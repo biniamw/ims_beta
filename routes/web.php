@@ -123,13 +123,16 @@ Route::get('/printbar','ItemController@printbar');
 Route::get('/geteset','ItemController@geteset');
 Route::get('/getitemcodes','ItemController@getitemcodes');
 Route::get('/getoldsknumber/{sku}','ItemController@getoldsknumber');
-Route::post('dropzone/upload', 'ItemController@upload')->name('dropzone.upload');
+Route::post('/dropzone/upload', [ItemController::class, 'upload'])->name('dropzone.upload');
 Route::get('dropzone/fetch/{id}', 'ItemController@fetch')->name('dropzone.fetch');
 Route::get('dropzone/delete', 'ItemController@destroy')->name('dropzone.delete');
 Route::get('checkitemimage/{id}','ItemController@fetch');
 
 Route::post('/showSupplierData/{id}','ItemController@showSupplierData');
 Route::post('/showCompatibleData/{id}','ItemController@showCompatibleData');
+Route::post('/fetchItemDoc','ItemController@fetchItemDoc');
+Route::post('/uploadItemDocument','ItemController@uploadItemDocument');
+Route::post('/showItemDocumentData/{recid}','ItemController@showItemDocumentData');
 
 //Customer Route Start
 Route::get('/customer','CustomerController@index');

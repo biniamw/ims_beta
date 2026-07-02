@@ -10,6 +10,7 @@
         "production": "mix --production"
     },
     "devDependencies": {
+        "@shufo/prettier-plugin-blade": "^1.16.2",
         "axios": "^0.21.4",
         "bootstrap": "^4.0.0",
         "browser-sync": "^3.0.2",
@@ -20,6 +21,7 @@
         "lodash": "^4.17.19",
         "popper.js": "^1.16.1",
         "postcss": "^8.4.39",
+        "prettier": "^3.9.4",
         "pusher-js": "^7.0.3",
         "resolve-url-loader": "^4.0.0",
         "sass": "^1.20.1",

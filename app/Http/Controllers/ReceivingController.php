@@ -3535,7 +3535,7 @@ class ReceivingController extends Controller
         }
     }
 
-    public function fetchReceivingDoc(){
+    public function fetchItemDoc(){
         $receiving_id = $_POST['receiving_id'];
         $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$receiving_id.' AND documents.record_type="receiving" ORDER BY documents.id ASC');
     

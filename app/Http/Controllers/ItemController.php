@@ -97,11 +97,14 @@ class ItemController extends Controller
         $itemtypes = DB::select('SELECT * FROM item_types WHERE item_types.status="Active" ORDER BY item_types.type ASC');
         $supplier_data = DB::select('SELECT customers.id,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS customer FROM customers WHERE customers.CustomerCategory IN("Supplier","Customer&Supplier") AND customers.ActiveStatus="Active" ORDER BY customers.Name ASC');
         $item_data = DB::select('SELECT regitems.id,regitems.Name,regitems.Type FROM regitems WHERE regitems.ActiveStatus="Active" ORDER BY regitems.Name ASC');
+        $doc_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=90 AND lookuprefs.Status=1 ORDER BY lookuprefs.id ASC'); 
         $lastsku = DB::table('regitems')->latest()->first();
+        $curdate = Carbon::today()->toDateString();
 
         $item_properties = [
           'category' => $category,'uom' => $uom,'taxtypes' => $taxtypes,'supplier_data' => $supplier_data,
-          'lastsku' => $lastsku,'setings' => $setings,'itemtypes' => $itemtypes,'item_data' => $item_data
+          'lastsku' => $lastsku,'setings' => $setings,'itemtypes' => $itemtypes,'item_data' => $item_data,
+          'doc_type_data' => $doc_type_data,'curdate' => $curdate
         ];
 
         if($request->ajax()) {
@@ -376,28 +379,20 @@ class ItemController extends Controller
                         return datatables()->of($itemlog)->addIndexColumn()->toJson();
       // return Response::json(['items' => $group]);
     }
+
     public function upload(Request $request){
         $image = $request->file('file');
         $imageid = $request->itemsid;
-      //   $imageName = $imageid . '-' . time() . '.' . $image->extension();
-      //   $path='itemimage/'.$imageName;
-      //   $input['imagename'] = $imageid.$image->getClientOriginalName();
-      //   $filePath = public_path('/itemimage');
-      //   $img = Image::make($image->path());
-      //   $img->resize(350, 250, function ($const) {
-      //   $const->aspectRatio();
-      // })->save($filePath.'/'.$input['imagename']);
-
         $imageName = $image->getClientOriginalName();
         $filePath = public_path('/itemimage');
         $image->move(public_path('itemimage'),$imageName);
-        $itemimg = itemimage::updateOrCreate(['imagename' => $imageName,'regitem_id'=>$request->regitemsid],
+        $itemimg = itemimage::updateOrCreate(['imagename' => $imageName,'regitem_id' => $request->regitemsid],
         [
-          'imagename' =>$imageName,
-          'regitem_id' =>$request->regitemsid,
+          'imagename' => $imageName,
+          'regitem_id' => $request->regitemsid,
           'imagepath' => $filePath
         ]);
-        return response()->json(['success' =>$imageName]);
+        return response()->json(['success' => $imageName]);
     }
       public function fetch($id){
             $images='';
@@ -758,6 +753,95 @@ class ItemController extends Controller
       ]);
     }
 
+    public function uploadItemDocument(Request $request){
+      $user = Auth()->user()->username;
+      $userid = Auth()->user()->id;
+      $findid = $request->uploadRecDoc;
+      $rec = Regitem::find($findid);
+      $document_upload_data = [];
+
+      $rules = array(
+          'docrow.*.document_type' => 'required',
+          'docrow.*.doc_upload_hidden' => 'required',
+          'docrow.*.doc_status' => 'required',
+      );
+      $v2 = Validator::make($request->all(), $rules);
+
+      if($v2->passes() && $request->docrow != null){
+          DB::beginTransaction();
+          try{
+              foreach ($request->docrow as $key => $value){
+                  $doc = $value['doc_upload'] ?? "";
+                  if($doc != null) {
+                      $doc_file = $value['doc_upload'];
+                      $actual_name = $doc_file->getClientOriginalName();
+                      $documentations = $this->randNumber().$findid.'_'.'doc.' . $value['doc_upload']->extension();
+                      $docPathIdentification = public_path() . '/storage/uploads/Item/SupportingDocument';
+                      $docpathnameIdentification = '/storage/uploads/Item/SupportingDocument/'.$documentations;
+                      $doc_file->move($docPathIdentification, $documentations);
+                  }
+                  if($doc == null) {
+                      $documentations = $value['documents'];
+                      $actual_name = $value['doc_actual_name'];
+                  }
+                  $document_upload_data[] = [
+                      "record_id" => $findid,
+                      "record_type" => "item",
+                      "document_type" => $value['document_type'],
+                      "date" => $value['upload_date'],
+                      "doc_name" => $documentations,
+                      "actual_file_name" => $actual_name,
+                      "remark" => $value['doc_remark'],
+                      "status" => $value['doc_status'],
+                      "created_at" => Carbon::now(),
+                      "updated_at" => Carbon::now()
+                  ];
+              }
+
+              DB::table('documents')->where('record_id',$findid)->where('record_type',"item")->delete();
+              DB::table('documents')->insert($document_upload_data);
+
+              DB::table('actions')->insert([
+                  'user_id' => $userid,
+                  'pageid' => $findid,
+                  'pagename' => "item",
+                  'action' => "Document-Uploaded",
+                  'status' => "Document-Uploaded",
+                  'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                  'created_at' => Carbon::now(),
+                  'updated_at'=>Carbon::now()
+              ]);
+
+              DB::commit();
+              return Response::json(['success' => 1,'rec_id' => $findid]);
+          }
+          catch(Exception $e){
+              DB::rollBack();
+              return Response::json(['dberrors' =>  $e->getMessage()]);
+          }
+      }
+      else if($v2->fails()){
+          return response()->json(['errorv2' => $v2->errors()->all()]);
+      }
+      else if($request->docrow == null){
+          return response()->json(['emptyerror' => "error"]);
+      }
+    }
+
+    public function fetchItemDoc(){
+      $item_id = $_POST['item_id'];
+      $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$item_id.' AND documents.record_type="item" ORDER BY documents.id ASC');
+  
+      return response()->json(['document_data' => $document_data]);
+    }
+
+    public function showItemDocumentData($id){
+      $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$id.' AND documents.record_type="item" ORDER BY documents.id ASC');
+      return datatables()->of($document_data)
+      ->addIndexColumn()
+      ->make(true);
+    }
+
     public function getsknumber()
     {
         $setings=DB::table('settings')->latest()->first();
@@ -1099,6 +1183,8 @@ else
                     return $im;
                   }
 
-
+  public function randNumber(): int{
+    return random_int(100000, 999999);
+  }
 }
 
