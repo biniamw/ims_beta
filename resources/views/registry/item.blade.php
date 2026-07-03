@@ -53,22 +53,16 @@
 											<tr>
 												<th style="display: none;"></th>
 												<th style="width:3%;">#</th>
-												<th style="width:10%;">Code</th>
-												<th style="width:10%;">Name</th>
-												<th style="width:10%;">Barcode No.</th>
-												<th style="width:6%;">Group</th>
-												<th style="width:6%;">Category</th>
-												<th style="width:6%;" title="Unit of Measurement">UOM</th>
-												<th style="width:9%;">RT Price</th>
-												<th style="width:9%;">WS Price</th>
-												<th style="width:9%;">WS Min Qty</th>
-												<th style="width:10%;">WS Max Qty</th>
-												<th style="display:none;"></th>
-												<th style="display:none;"></th>
+												<th style="width:11%;">Code</th>
+												<th style="width:20%;">Name</th>
+												<th style="width:12%;">Barcode No.</th>
+												<th style="width:10%;">Group</th>
+												<th style="width:14%;">Category</th>
+												<th style="width:8%;" title="Unit of Measurement">UOM</th>
+												<th style="width:10%;">Default Price</th>
 												<th style="width:8%;">Status</th>
 												<th style="width:4%;">Action</th>
-												<th style="display:none;"></th>
-												<th style="display:none;"></th>
+												<th style="display: none;"></th>
 											</tr>
 										</thead>
 										<tbody class="table table-sm"></tbody>
@@ -2827,7 +2821,7 @@
 				scrollCollapse: true,
 				deferRender: true,
 				fixedHeader: true,
-				dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1'><'col-sm-3 col-md-2 col-6 mt-1'><'col-sm-3 col-md-2 col-6 mt-1'><'col-sm-3 col-md-2 col-6 mt-1 custom-4'><'col-sm-3 col-md-2 col-6 mt-1'>>" +
+				dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1 product-filter-1'><'col-sm-3 col-md-2 col-6 mt-1 product-filter-2'><'col-sm-3 col-md-2 col-6 mt-1 custom-3'><'col-sm-3 col-md-2 col-6 mt-1 custom-4'><'col-sm-3 col-md-2 col-6 mt-1 custom-5'>>" +
 					"<'row'<'col-sm-12 margin_top_class'tr>>" +
 					"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
 				ajax: {
@@ -2858,62 +2852,37 @@
 					{
 						data: 'Code',
 						name: 'Code',
-						width: "10%"
+						width: "11%"
 					},
 					{
 						data: 'Name',
 						name: 'Name',
-						width: "10%"
+						width: "20%"
 					},
 					{
 						data: 'SKUNumber',
 						name: 'SKUNumber',
-						width: "10%"
+						width: "12%"
 					},
 					{
 						data: 'itemGroup',
 						name: 'itemGroup',
-						width: "6%"
+						width: "10%"
 					},
 					{
 						data: 'Category',
 						name: 'Category',
-						width: "6%"
+						width: "14%"
 					},
 					{
 						data: 'UOM',
 						name: 'UOM',
-						width: "6%"
+						width: "8%"
 					},
 					{
-						data: 'RetailerPrice',
-						name: 'RetailerPrice',
-						width: "9%"
-					},
-					{
-						data: 'WholesellerPrice',
-						name: 'WholesellerPrice',
-						width: "9%"
-					},
-					{
-						data: 'wholeSellerMinAmount',
-						name: 'wholeSellerMinAmount',
-						width: "9%"
-					},
-					{
-						data: 'MinimumStock',
-						name: 'MinimumStock',
+						data: 'default_price_at',
+						name: 'default_price_at',
 						width: "10%"
-					},
-					{
-						data: 'Balance',
-						name: 'Balance',
-						'visible': false
-					},
-					{
-						data: 'PendingQuantity',
-						name: 'PendingQuantity',
-						'visible': false
 					},
 					{
 						data: 'ActiveStatus',
@@ -2935,15 +2904,10 @@
 						width: "4%"
 					},
 					{
-						data: 'MaxCost',
-						name: 'MaxCost',
-						'visible': false
+						data: 'CategoryId',
+						name: 'CategoryId',
+						visible: false
 					},
-					{
-						data: 'averageCost',
-						name: 'averageCost',
-						'visible': false
-					}
 				],
 				columnDefs: [{
 						targets: 8,
@@ -2952,14 +2916,14 @@
 							var maximum = 0;
 							var balance = row.Balance || 0;
 							var pending = row.PendingQuantity;
-							var minstock = row.MinimumStock || 0;
+							var minstock = row.MinimumStock || 0; 
 							var maxc = parseFloat(balance) - parseFloat(minstock);
 							maximum = maxc >= 0 ? maxc : 0;
 							var minimumstock = row.MinimumStock || 0;
 							var allBalance = parseFloat(balance) - parseFloat(pending);
 							var wholesalefeaturetable = $('#wholesalefeaturetable').val();
 							var costType = $('#costtype').val();
-							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost;
+							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost; 
 							switch (data) {
 								case 0:
 									return '';
@@ -2967,49 +2931,9 @@
 								default:
 									if (parseFloat(data) < parseFloat(maxCostVal)) {
 										return '<span class="badge badge-light-danger">unc</span>';
-									} else {
-										if (allBalance <= 0) {
-											return "<p style='text-decoration:line-through;text-decoration-color:red;'>" +
-												data + "</p>";
-										} else {
-											return numberendering(data);
-										}
-									}
-							}
-						}
-					},
-					{
-						targets: 9,
-						render: function(data, type, row, meta) {
-							var numberendering = $.fn.dataTable.render.number(',', '.', 2, ).display;
-							var maximum = 0;
-							var balance = row.Balance || 0;
-							var pending = row.PendingQuantity;
-							var minstock = row.MinimumStock || 0;
-							var wholesaleminamount = row.wholeSellerMinAmount || 0;
-							var maxc = parseFloat(balance) - parseFloat(minstock);
-							maximum = maxc >= 0 ? maxc : 0;
-							var minimumstock = row.MinimumStock || 0;
-							var allBalance = parseFloat(balance) - parseFloat(pending);
-							var wholesalefeaturetable = $('#wholesalefeaturetable').val();
-							var costType = $('#costtype').val();
-							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost;
-							switch (data) {
-								case 0:
-									return '';
-									break;
-								default:
-									if (parseFloat(data) < parseFloat(maxCostVal)) {
-										return '<span class="badge badge-light-danger">unc</span>';
-									} else {
-										if (parseFloat(allBalance) <= 0 || parseFloat(allBalance) < parseFloat(
-												minimumstock) || parseFloat(allBalance) < parseFloat(
-												wholesaleminamount) || parseFloat(allBalance) - parseFloat(
-												minimumstock) < parseFloat(wholesaleminamount) || parseFloat(
-												allBalance) - parseFloat(minimumstock) <= 0 || parseFloat(
-												maximum) < parseFloat(wholesaleminamount)) {
-											return "<p style='text-decoration:line-through;text-decoration-color:red;'>" +
-												data + "</p>";
+									} else { 
+										if (parseFloat(allBalance) <= 0) {
+											return `<span style='text-decoration:line-through;text-decoration-color:red;margin:0px;'>${data}</span>`;
 										} else {
 											return numberendering(data);
 										}
@@ -3019,74 +2943,6 @@
 					},
 					{
 						targets: 10,
-						render: function(data, type, row, meta) {
-							var maximum = 0;
-							var balance = row.Balance || 0;
-							var pending = row.PendingQuantity;
-							var minstock = row.MinimumStock || 0;
-							var wholesaleminamount = row.wholeSellerMinAmount || 0;
-							var maxc = parseFloat(balance) - parseFloat(minstock);
-							maximum = maxc >= 0 ? maxc : 0;
-							var minimumstock = row.MinimumStock || 0;
-							var allBalance = parseFloat(balance) - parseFloat(pending);
-							var numberendering = $.fn.dataTable.render.number(',', '.', 2, ).display;
-							switch (data) {
-								case 0:
-									return '';
-									break;
-								default:
-									if (parseFloat(allBalance) <= 0 || parseFloat(allBalance) < parseFloat(
-											minimumstock) || parseFloat(allBalance) < parseFloat(
-											wholesaleminamount) || parseFloat(allBalance) - parseFloat(
-											minimumstock) < parseFloat(wholesaleminamount) || parseFloat(
-											allBalance) - parseFloat(minimumstock) <= 0 || parseFloat(
-											maximum) < parseFloat(wholesaleminamount)) {
-										return "<p style='text-decoration:line-through;text-decoration-color:red;'>" +
-											data + "</p>";
-									} else {
-										return data;
-									}
-							}
-						}
-					},
-					{
-						targets: 11,
-						render: function(data, type, row, meta) {
-							var maximum = 0;
-							var maxreturn = '';
-							var balance = row.Balance || 0;
-							var pending = row.PendingQuantity;
-							var minimumstock = row.MinimumStock || 0;
-							var wholesaleminamount = row.wholeSellerMinAmount || 0;
-							var allBalance = parseFloat(balance) - parseFloat(pending);
-							var numberendering = $.fn.dataTable.render.number(',', '.', 2, ).display;
-							if (parseFloat(minimumstock) > 0) {
-								var maxc = parseFloat(balance) - parseFloat(minimumstock) - parseFloat(
-									pending);
-								maximum = maxc > 0 ? maxc : 0;
-								maxreturn = maximum >= row.wholeSellerMinAmount ? maximum : 0;
-							}
-							switch (row.wholeSellerMinAmount) {
-								case 0:
-									return '';
-									break;
-								default:
-									if (parseFloat(allBalance) <= 0 || parseFloat(allBalance) < parseFloat(
-											minimumstock) || parseFloat(allBalance) < parseFloat(
-											wholesaleminamount) || parseFloat(allBalance) - parseFloat(
-											minimumstock) < parseFloat(wholesaleminamount) || parseFloat(
-											allBalance) - parseFloat(minimumstock) <= 0 || parseFloat(
-											maxreturn) < parseFloat(wholesaleminamount)) {
-										return "<p style='text-decoration:line-through;text-decoration-color:red;'>" +
-											maxreturn + "</p>";
-									} else {
-										return maxreturn;
-									}
-							}
-						}
-					},
-					{
-						targets: 15,
 						render: function(data, type, row, meta) {
 							var anchor = '';
 							var maxreturn = '';
@@ -3140,6 +2996,75 @@
 				$(this).addClass('selected');
 				gblIndex = $(this).index();
 			});
+
+			appendItemFilterFn();
+		}
+
+		function appendItemFilterFn(){
+			var item_group = $(`
+                <select class="selectpicker form-control dropdownclass" id="item_group" name="item_group[]" title="Select group here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Group ({0})">
+                    <option selected value="Local">Local</option>
+                    <option selected value="Imported">Imported</option>
+					<option selected value="Local, Imported">Both</option>
+                </select>
+            `);
+
+			$('.product-filter-1').html(item_group);
+            $('#item_group')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#item_group option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    itemtable.column(5).search('^$', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+					var searchRegex = search.map(function(value) {
+						return '^' + value + '$'; // Exact match from start to end
+					}).join('|');
+                    itemtable.column(5).search(searchRegex, true, false).draw();
+                }
+            });
+
+			var category_filter = $(`
+                <select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
+                    @foreach ($category as $cat_filter)
+                        <option selected value="{{ $cat_filter->id }}">{{ $cat_filter->Name }}</option>
+                    @endforeach
+                </select>
+            `);
+
+			$('.product-filter-2').html(category_filter);
+            $('#category_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#category_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    itemtable.column(11).search('^$', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    var searchRegex = search.join('|'); // OR-separated values for regex
+                    itemtable.column(11).search(searchRegex, true, false).draw();
+                }
+            });
 		}
 
 		$("#addbutton").click(function() {
@@ -3266,7 +3191,6 @@
 
 		function generateItemCodeFn() {
 			var code_hidden = $("#codeHidden").val();
-			alert(code_hidden);
 			if (code_hidden == "") {
 				manageProductCodeFn();
 			} else {
@@ -5194,6 +5118,50 @@
 			window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
 		});
 
+		function itemDeleteFn(id) {
+			Swal.fire({
+				title: warning_title,
+				text: delete_record_text1,
+				icon: warning_icon,
+				showCloseButton: true,
+				showCancelButton: true,
+				allowOutsideClick: false,
+				confirmButtonText: 'Delete',
+				cancelButtonText: 'Close',
+				customClass: {
+					confirmButton: 'btn btn-info',
+					cancelButton: 'btn btn-danger'
+				}
+			}).then(function(result) {
+				if (result.value) {
+					deleteItemFn(id);
+				} else if (result.dismiss === Swal.DismissReason.cancel) {}
+			});
+		}
+
+		function deleteItemFn(recordId) {
+			$.ajax({
+				url: '/itemdelete/' + recordId,
+				type: 'DELETE',
+				beforeSend: function() {
+					blockPage(cardSection, 'Deleting product...');
+				},
+				success: function(data) {
+					if (data.success) {
+						toastrMessage('success', "Successful", "Success");
+						refreshtbl();
+						$("#docInfoModal").modal('hide');
+					} else if (data.deleteErrors) {
+						toastrMessage('error', 'Please contact administrator', 'Error');
+						unblockPage(cardSection);
+					} else if (data.errors) {
+						toastrMessage('error', 'This product can not be deleted, There is a transaction linked with this product', 'Error');
+						unblockPage(cardSection);
+					}
+				}
+			});
+		}
+
 		//-----Start document upload-------
 		function openDocumentUploadFn(rec_id) {
 			var item_id = null;
@@ -5624,14 +5592,6 @@
 				averagecost);
 		});
 
-		$('#itemdeletebutton').click(function() {
-			var id = $('#ids').val();
-			$('#did').val(id);
-			$('#deleteitem').modal('show');
-		});
-
-
-
 		function checkminstockpermission(group) {
 			switch (group) {
 				case 'Imported':
@@ -5909,50 +5869,6 @@
 			$("#averagecostbvlbl").removeClass("badge badge-pill badge-light-danger mr-1");
 			$('#maxcostbvlbl').removeClass('badge badge-pill badge-light-danger mr-1');
 		}
-
-
-
-		$('#deletebtnitem').click(function() {
-			var cid = document.forms['itemdeleteform'].elements['did'].value;
-			var registerForm = $("#itemdeleteform");
-			var formData = registerForm.serialize();
-			console.log('ccid==' + cid)
-			$.ajax({
-				url: '/itemdelete/' + cid,
-				type: 'DELETE',
-				data: formData,
-				beforeSend: function() {
-					$('#deletebtnitem').text('Deleting Item...');
-				},
-				success: function(data) {
-					if (data.success) {
-						toastrMessage('success', data.success, 'Delete');
-						$('#deletebtnitem').text('Delete');
-						$('#deleteitem').modal('hide');
-						$('#deletebtnconversion').text('Delete');
-						var oTable = $('#itemdataables').dataTable();
-						oTable.fnDraw(false);
-					}
-					if (data.deleteErrors) {
-						toastrMessage('error',
-							'This Item Can not be Deleted, There is data with these items on other tables',
-							'Error');
-						$('#deletebtnitem').text('Delete');
-						$('#deleteitem').modal('hide');
-						$('#deletebtnconversion').text('Delete');
-						var oTable = $('#itemdataables').dataTable();
-						oTable.fnDraw(false);
-					}
-					if (data.errors) {
-						toastrMessage('error', data.errors, 'Error');
-						$('#deletebtnitem').text('Delete');
-						$('#deleteitem').modal('hide');
-						var oTable = $('#itemdataables').dataTable();
-						oTable.fnDraw(false);
-					}
-				}
-			})
-		});
 
 		function makebatchupdaterequest() {
 			var registerForm = $("#batchupdateform");

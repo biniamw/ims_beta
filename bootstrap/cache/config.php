@@ -201,7 +201,7 @@
   ),
   'cache' => 
   array (
-    'default' => 'file',
+    'default' => 'redis',
     'stores' => 
     array (
       'apc' => 
@@ -360,7 +360,7 @@
       ),
       'redis' => 
       array (
-        'client' => 'phpredis',
+        'client' => 'predis',
         'options' => 
         array (
           'cluster' => 'redis',
@@ -387,7 +387,7 @@
     'migrations' => 'migrations',
     'redis' => 
     array (
-      'client' => 'phpredis',
+      'client' => 'predis',
       'options' => 
       array (
         'cluster' => 'redis',
@@ -763,7 +763,7 @@
         'tax_type' => 'percentage',
       ),
     ),
-    'due_date' => 'Oct 02nd ,2026',
+    'due_date' => 'Oct 03rd ,2026',
     'with_pagination' => true,
     'duplicate_header' => false,
   ),

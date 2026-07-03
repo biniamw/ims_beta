@@ -1,8 +1,0 @@
-{
-    "indentSize": 1,
-    "wrapAttributes": "preserve",
-    "wrapLineLength": 9999,
-    "indentInnerHtml": true,
-    "sortTailwindcssClasses": false,
-    "sortHtmlAttributes": "none"
-}

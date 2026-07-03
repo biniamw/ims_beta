@@ -121,10 +121,109 @@ class ItemController extends Controller
         return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
     }
 
-    public function showItemData($type){
+    public function showItemData($type,Request $request){
+
+      // try {
+      //       // Get DataTable parameters
+      //       $draw = (int) $request->get('draw', 1);
+      //       $start = (int) $request->get('start', 0);
+      //       $length = (int) $request->get('length', 10);
+      //       $search = $request->get('search')['value'] ?? '';
+      //       $orderColumnIndex = (int) ($request->get('order')[0]['column'] ?? 0);
+      //       $orderDir = $request->get('order')[0]['dir'] ?? 'asc';
+      //       $columns = $request->get('columns', []);
+            
+      //       // Get column name for ordering
+      //       $orderColumn = isset($columns[$orderColumnIndex]['data']) 
+      //           ? $columns[$orderColumnIndex]['data'] 
+      //           : 'id';
+            
+      //       // Create cache key based on request parameters
+      //       $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
+      //           'start' => $start,
+      //           'length' => $length,
+      //           'search' => $search,
+      //           'order_column' => $orderColumn,
+      //           'order_dir' => $orderDir,
+      //           'draw' => $draw
+      //       ]));
+            
+      //       // Try to get from cache
+      //       $cachedData = Cache::get($cacheKey);
+            
+      //       if ($cachedData) {
+      //           return response()->json($cachedData);
+      //       }
+            
+      //       // Build base query - ONLY SELECT NEEDED COLUMNS
+      //       $query = DB::table('regitems')
+      //       ->select(['regitems.*','uoms.Name AS UOM','categories.Name AS Category',DB::raw('(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance'),DB::raw('(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity')])
+      //       ->leftJoin('categories','regitems.CategoryId','categories.id')
+      //       ->leftJoin('uoms','regitems.MeasurementId','uoms.id');
+            
+      //       // Apply search filter
+      //       if (!empty($search)) {
+      //           $query->where(function($q) use ($search) {
+      //               $q->where('regitems.Name', 'LIKE', "%{$search}%")
+      //                 ->orWhere('Code', 'LIKE', "%{$search}%")
+      //                 ->orWhere('RetailerPrice', 'LIKE', "%{$search}%");
+      //           });
+      //       }
+            
+      //       // Get total count before pagination
+      //       $totalRecords = DB::table('regitems')->count();
+            
+      //       // Apply sorting
+      //       $allowedColumns = ['Name'];
+      //       if (in_array($orderColumn, $allowedColumns)) {
+      //           $query->orderBy($orderColumn, $orderDir);
+      //       }
+            
+      //       // Get paginated results
+      //       $items = $query->skip($start)->take($length)->get();
+            
+      //       // Prepare response
+      //       $response = [
+      //           'draw' => $draw,
+      //           'recordsTotal' => $totalRecords,
+      //           'recordsFiltered' => $totalRecords,
+      //           'data' => $items->map(function($item, $key) use ($start) {
+      //                   // Add index column (starting from 1)
+      //                   $item->row_number = $start + $key + 1;
+      //                   return $item;})
+      //       ];
+            
+      //       // Cache the response
+      //       Cache::put($cacheKey, $response, self::CACHE_TTL);
+            
+      //       return response()->json($response);
+            
+      //   } catch (\Exception $e) {
+      //       return response()->json([
+      //           'error' => true,
+      //           'message' => $e->getMessage()
+      //       ], 500);
+      //   }
+    
+
       try{
+        
         $item = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
-          return DB::select('SELECT regitems.id,regitems.Type,regitems.Name,regitems.itemGroup,regitems.Code,regitems.MaxCost,regitems.averageCost,uoms.Name as UOM,categories.Name as Category,regitems.RetailerPrice,regitems.WholesellerPrice,regitems.wholeSellerMinAmount,regitems.TaxTypeId,regitems.RequireSerialNumber,regitems.RequireExpireDate,regitems.PartNumber,regitems.Description,regitems.SKUNumber,regitems.BarcodeType,regitems.ActiveStatus,regitems.MinimumStock,(SELECT (sum(COALESCE(StockIn,0))-sum(COALESCE(StockOut,0))) from transactions where transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) and transactions.StoreId in(select id from stores where stores.ActiveStatus="Active") and transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories on regitems.CategoryId=categories.id INNER JOIN uoms on regitems.MeasurementId=uoms.id where regitems.IsDeleted=1 ORDER BY id ASC');
+          $items = [];
+          DB::table('regitems')
+            ->select(['regitems.*','uoms.Name AS UOM','categories.Name AS Category',DB::raw('(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance'),DB::raw('(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity')])
+            ->leftJoin('categories','regitems.CategoryId','categories.id')
+            ->leftJoin('uoms','regitems.MeasurementId','uoms.id')
+            ->orderBy('regitems.id','DESC')
+            ->chunk(1000, function ($chunk) use (&$items) {
+                foreach ($chunk as $row) {
+                    $items[] = (array) $row;
+                }
+            });
+
+            return $items;
+
+          //return DB::select('SELECT regitems.*,uoms.Name AS UOM,categories.Name AS Category,(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories ON regitems.CategoryId=categories.id LEFT JOIN uoms ON regitems.MeasurementId=uoms.id WHERE regitems.IsDeleted=1 ORDER BY id ASC');
         });
         return datatables()->of($item)->addIndexColumn()->toJson();
       }
@@ -468,7 +567,7 @@ class ItemController extends Controller
         'row.*.supplier' => 'required',
         'row.*.uom' => 'required',
         'row.*.quantity' => 'required',
-        'row.*.price' => 'required',
+        'row.*.price' => 'nullable',
         'row.*.availablity' => 'required',
       ];
 
@@ -1009,8 +1108,12 @@ else
     }
     
 
-    public function delete($id)
-    {
+    public function delete($id){
+      $user = Auth()->user()->username;
+      $userid = Auth()->user()->id;
+      $users = Auth()->user();
+
+      DB::beginTransaction();
       try{
         $item = Regitem::FindorFail($id);
         $salecount = Salesitem::where('ItemId', $id)->count();
@@ -1019,16 +1122,28 @@ else
         
         if($salecount==0 && $recievecount==0 && $beginingcount==0){
           $item->delete();
+
+          $actions = "Delete";
+          DB::table('actions')->insert([
+            'user_id' => $userid,
+            'pageid' => $id,
+            'pagename' => "item",
+            'action' => $actions,
+            'status' => $actions,
+            'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+            'reason' => "",
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now()
+          ]);
+          DB::commit();
           return Response::json(['success' => 'Item Record Deleted success fully','salecount'=>$salecount,'recievecount'=>$recievecount,'beginingcount'=>$beginingcount]);
         }
         else{
           return Response::json(['errors' => 'Impossible to delete this items','salecount'=>$salecount,'recievecount'=>$recievecount,'beginingcount'=>$beginingcount]);
         }
-
-        
       }
-      catch(Exception $e)
-      {
+      catch(Exception $e){
+        DB::rollBack();
         return Response::json(['deleteErrors' => $e->getMessage()]);
       }
     }
