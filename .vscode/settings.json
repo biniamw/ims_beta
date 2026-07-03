@@ -1,0 +1,9 @@
+{
+    "editor.defaultFormatter": "shufo.vscode-blade-formatter",
+    "editor.formatOnSave": true,
+    "[blade]": {
+        "editor.defaultFormatter": "shufo.vscode-blade-formatter"
+    },
+    "bladeFormatter.format.wrapAttributes": "preserve",
+    "bladeFormatter.format.indentSize": 1
+}

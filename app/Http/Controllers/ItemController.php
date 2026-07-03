@@ -490,7 +490,7 @@ class ItemController extends Controller
             $savename = $number.'.'.'png';
             $barcodepath = public_path() . '/barcode/'.$savename;
             $barcodename = "barcode/".$savename;
-            //file_put_contents($barcodepath,$barcode);
+            file_put_contents($barcodepath,$barcode);
           }
         } 
         else{
@@ -575,7 +575,7 @@ class ItemController extends Controller
             'max_price_at' => $request->MaxSellingPriceAfterTax,
 
             'item_code_mode' => $request->ItemCodeMode,
-            'old_item_code' => $request->codeHidden,
+            'old_item_code' => ($itemcode_mode == "Generated" && $settings->ItemCodeType == 1 && $findid == null) ? $request->code : $request->codeHidden,
             'BarcodeType' => $request->BarcodeTypes,
             'oldBarcodeType' => $oldbarcodetype,
             'IsDeleted' => 1,
@@ -616,7 +616,7 @@ class ItemController extends Controller
           DB::table('compatible_items')->where('compatible_items.base_item_id',$item->id)->delete();
           DB::table('compatible_items')->insert($compatible_items);
 
-          if($old_code == null && $itemcode_mode == "Generate" && $settings->ItemCodeType == 1){
+          if($old_code == null && $itemcode_mode == "Generated" && $settings->ItemCodeType == 1){
             DB::select('UPDATE settings SET ItemCodeNumber=ItemCodeNumber+1 WHERE id=1');
           }
 

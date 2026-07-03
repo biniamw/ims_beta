@@ -2,1437 +2,1859 @@
 @section('title')
 @endsection
 @section('content')
-    <div class="app-content content">
-        <section id="responsive-datatable fit-content">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header border-bottom mb-0 pb-0">
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                <div class="row">
-                                    <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-3" style="text-align: left !important;align-items: center;padding: 10px 5px;">
-                                        <h3 class="card-title form_title">Goods Receiving</h3>
-                                    </div>
-                                    <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-6" style="text-align: center !important;">
-                                        <ul class="nav nav-tabs justify-content-center" role="tablist"> 
-                                            <li class="nav-item">
-                                                <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-dolly"></i><span class="tab-text">Purchase</span></a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>                                
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-3" style="text-align: right !important;align-items: center;padding: 10px 5px;">
-                                        <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="refreshReceivingDataFn()"><i class="fas fa-sync-alt"></i></button>
-                                        @if (auth()->user()->can('Receiving-Add'))
-                                        <button type="button" class="btn btn-gradient-info btn-sm addrecbutton header-prop" id="addrecbutton"><i class="fas fa-plus"></i><span class="header-text">&nbsp Add</span></button>
-                                        @endcan 
-                                    </div>
+<div class="app-content content">
+    <section id="responsive-datatable fit-content">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header border-bottom mb-0 pb-0">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-3"
+                                    style="text-align: left !important;align-items: center;padding: 10px 5px;">
+                                    <h3 class="card-title form_title">Goods Receiving</h3>
+                                </div>
+                                <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-6"
+                                    style="text-align: center !important;">
+                                    <ul class="nav nav-tabs justify-content-center" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active header-tab pur-view receiving-tab-view"
+                                                id="purchase-tab" data-toggle="tab" href="#purchase-view"
+                                                aria-controls="purchase-tab" role="tab" aria-selected="false"
+                                                title="Purchase List"><i class="fas fa-dolly"></i><span
+                                                    class="tab-text">Purchase</span></a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link header-tab prd-view receiving-tab-view"
+                                                id="production-tab" data-toggle="tab" href="#production-view"
+                                                aria-controls="production-tab" role="tab" aria-selected="true"
+                                                title="Production List"><i class="fas fa-industry"></i><span
+                                                    class="tab-text">Production</span></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-3"
+                                    style="text-align: right !important;align-items: center;padding: 10px 5px;">
+                                    <button type="button"
+                                        class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm"
+                                        onclick="refreshReceivingDataFn()"><i class="fas fa-sync-alt"></i></button>
+                                    @if (auth()->user()->can('Receiving-Add'))
+                                    <button type="button" class="btn btn-gradient-info btn-sm addrecbutton header-prop"
+                                        id="addrecbutton"><i class="fas fa-plus"></i><span class="header-text">&nbsp
+                                            Add</span></button>
+                                    @endcan
                                 </div>
                             </div>
                         </div>
-                        
-                        <div class="card-datatable">
-                            <div class="tab-content">
-                                <div class="tab-pane active pur-view receiving-tab-view" id="purchase-view" aria-labelledby="purchase-view" role="tabpanel">
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div class="row mt-1 border-bottom mx-n2 pl-1">
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-secondary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                    </div>
+
+                    <div class="card-datatable">
+                        <div class="tab-content">
+                            <div class="tab-pane active pur-view receiving-tab-view" id="purchase-view"
+                                aria-labelledby="purchase-view" role="tabpanel">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mt-1 border-bottom mx-n2 pl-1">
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-secondary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_draft_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Draft</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_draft_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Draft</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-warning mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-warning mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_pending_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Pending</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_pending_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Pending</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-primary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-primary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_checked_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Checked</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_checked_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Checked</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-success mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-success mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_confirmed_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Confirmed</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_confirmed_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Confirmed</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-danger mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-danger mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_void_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Void</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_void_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Void</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-6 col-sm-3 col-lg custom-col mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-secondary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
-                                                            </div>
+                                        </div>
+                                        <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-secondary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-dolly"></i>
                                                         </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_total_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Total</p>
-                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_total_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Total</p>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-12 col-sm-6 col-lg custom-col mb-1" title="Purchase Orders and Invoices ready for receiving" id="ready_for_receiving_div" style="display: none;">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-success mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fa-solid fa-check-double"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 receiving_status_record_lbl" id="receiving_ready_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Ready for Receiving</p>
+                                        </div>
+                                        <div class="col-12 col-sm-6 col-lg custom-col mb-1"
+                                            title="Purchase Orders and Invoices ready for receiving"
+                                            id="ready_for_receiving_div" style="display: none;">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-success mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fa-solid fa-check-double"></i>
                                                         </div>
                                                     </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span
+                                                            class="font-weight-bolder mb-0 receiving_status_record_lbl"
+                                                            id="receiving_ready_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Ready for Receiving</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>      
-                                    </div>
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div class="row main_datatable" id="receiving_tbl" style="display: none;">
-                                            <div style="width:99%; margin-left:0.5%;">
-                                                <table id="laravel-datatable-crud" class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt transaction_tbl" style="width: 100%;">
-                                                    <thead>
-                                                        <tr>
-                                                            <th style="width: 0%;display:none;"></th>
-                                                            <th style="width: 3%;">#</th>
-                                                            <th style="width: 12%;" title="Good Receiving Voucher Number">GRV No.</th>
-                                                            <th style="width: 14%;">Reference Type</th>
-                                                            <th style="width: 15%;">Reference</th>
-                                                            <th style="width: 7%;">Product Type</th>
-                                                            <th style="width: 14%;">Supplier Name</th>
-                                                            <th style="width: 7%;" title="Taxpayer Identification Number">TIN</th> 
-                                                            <th style="width: 7%;">Payment Type</th>
-                                                            <th style="width: 11%;">Station</th>
-                                                            <th style="width: 6%;">Invoice Type</th>
-                                                            <th style="width: 6%;" title="MRC Number">MRC No.</th>
-                                                            <th style="width: 6%;" title="Document or FS Number">FS No.</th>
-                                                            <th style="width: 6%;" title="Invoice or Reference Number">Invoice No.</th>
-                                                            <th style="width: 6%;">Invoice Date</th>
-                                                            <th style="width: 8%;">Received Date</th>
-                                                            <th style="width: 6%;">Status</th>
-                                                            <th style="width: 4%;">Action</th>
-                                                            <th style="width: 0%;display:none;"></th>
-                                                            <th style="width: 0%;display:none;"></th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table table-sm"></tbody>
-                                                </table>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                
-                                <div class="tab-pane prd-view receiving-tab-view" id="production-view" aria-labelledby="production-view" role="tabpanel">
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div class="row mt-1 border-bottom">
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-secondary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_draft_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Draft</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-warning mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_pending_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Pending</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-primary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_checked_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Checked</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-xl-2 col-lg-2 col-md-3 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-success mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_confirmed_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Confirmed</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-danger mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_void_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Void</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
-                                                <div class="stat-item">
-                                                    <div class="media">
-                                                        <div class="avatar bg-light-secondary mr-1">
-                                                            <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
-                                                            </div>
-                                                        </div>
-                                                        <div class="media-body my-auto mr-1">
-                                                            <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl" id="prd_rec_total_record_lbl"></span>
-                                                            <p class="card-text font-small-3 mb-0">Total</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>      
-                                    </div>
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div class="row main_datatable" id="prd_tbl">
-                                            <div style="width:99%; margin-left:0.5%;">
-                                                <table id="laravel-datatable-crud-prd" class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt" style="width: 100%">
-                                                    <thead>
-                                                        <tr>
-                                                            <th style="width: 0%;display:none;"></th>
-                                                            <th style="width: 3%;">#</th>
-                                                            <th style="width: 15%;" title="Good Receiving Voucher Number">GRV No.</th>
-                                                            <th style="width: 16%;" title="Production Number">Production No.</th>
-                                                            <th style="width: 16%;" title="Requisition Number">Requisition No.</th>
-                                                            <th style="width: 16%;">Station</th>
-                                                            <th style="width: 15%;">Date</th>
-                                                            <th style="width: 15%;">Status</th>
-                                                            <th style="width: 4%;">Action</th>
-                                                            <th style="width: 0%;display:none;"></th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="table table-sm"></tbody>
-                                                </table>
-                                            </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row main_datatable" id="receiving_tbl" style="display: none;">
+                                        <div style="width:99%; margin-left:0.5%;">
+                                            <table id="laravel-datatable-crud"
+                                                class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt transaction_tbl"
+                                                style="width: 100%;">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 0%;display:none;"></th>
+                                                        <th style="width: 3%;">#</th>
+                                                        <th style="width: 12%;" title="Good Receiving Voucher Number">
+                                                            GRV No.</th>
+                                                        <th style="width: 14%;">Reference Type</th>
+                                                        <th style="width: 15%;">Reference</th>
+                                                        <th style="width: 7%;">Product Type</th>
+                                                        <th style="width: 14%;">Supplier Name</th>
+                                                        <th style="width: 7%;" title="Taxpayer Identification Number">
+                                                            TIN</th>
+                                                        <th style="width: 7%;">Payment Type</th>
+                                                        <th style="width: 11%;">Station</th>
+                                                        <th style="width: 6%;">Invoice Type</th>
+                                                        <th style="width: 6%;" title="MRC Number">MRC No.</th>
+                                                        <th style="width: 6%;" title="Document or FS Number">FS No.</th>
+                                                        <th style="width: 6%;" title="Invoice or Reference Number">
+                                                            Invoice No.</th>
+                                                        <th style="width: 6%;">Invoice Date</th>
+                                                        <th style="width: 8%;">Received Date</th>
+                                                        <th style="width: 6%;">Status</th>
+                                                        <th style="width: 4%;">Action</th>
+                                                        <th style="width: 0%;display:none;"></th>
+                                                        <th style="width: 0%;display:none;"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="table table-sm"></tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <input type="hidden" class="form-control" name="fiscalyearval" id="fiscalyearval" value="{{$fiscalyr}}" readonly/>
-                            <input type="hidden" class="form-control" name="currentdateval" id="currentdateval" value="{{$curdate}}" readonly/>
-                            <input type="hidden" class="form-control" name="receiving_mode" id="receiving_mode" value="{{$receiving_mode}}" readonly/>
+
+                            <div class="tab-pane prd-view receiving-tab-view" id="production-view"
+                                aria-labelledby="production-view" role="tabpanel">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row mt-1 border-bottom">
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-secondary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_draft_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Draft</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-warning mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_pending_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Pending</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-primary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_checked_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Checked</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-2 col-lg-2 col-md-3 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-success mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_confirmed_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Confirmed</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-danger mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_void_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Void</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-4 col-4 mb-1">
+                                            <div class="stat-item">
+                                                <div class="media">
+                                                    <div class="avatar bg-light-secondary mr-1">
+                                                        <div class="avatar-content">
+                                                            <i class="fas fa-industry"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="media-body my-auto mr-1">
+                                                        <span class="font-weight-bolder mb-0 prd_rec_status_record_lbl"
+                                                            id="prd_rec_total_record_lbl"></span>
+                                                        <p class="card-text font-small-3 mb-0">Total</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row main_datatable" id="prd_tbl">
+                                        <div style="width:99%; margin-left:0.5%;">
+                                            <table id="laravel-datatable-crud-prd"
+                                                class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt"
+                                                style="width: 100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 0%;display:none;"></th>
+                                                        <th style="width: 3%;">#</th>
+                                                        <th style="width: 15%;" title="Good Receiving Voucher Number">
+                                                            GRV No.</th>
+                                                        <th style="width: 16%;" title="Production Number">Production No.
+                                                        </th>
+                                                        <th style="width: 16%;" title="Requisition Number">Requisition
+                                                            No.</th>
+                                                        <th style="width: 16%;">Station</th>
+                                                        <th style="width: 15%;">Date</th>
+                                                        <th style="width: 15%;">Status</th>
+                                                        <th style="width: 4%;">Action</th>
+                                                        <th style="width: 0%;display:none;"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="table table-sm"></tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                        <input type="hidden" class="form-control" name="fiscalyearval" id="fiscalyearval"
+                            value="{{$fiscalyr}}" readonly />
+                        <input type="hidden" class="form-control" name="currentdateval" id="currentdateval"
+                            value="{{$curdate}}" readonly />
+                        <input type="hidden" class="form-control" name="receiving_mode" id="receiving_mode"
+                            value="{{$receiving_mode}}" readonly />
                     </div>
                 </div>
             </div>
-        </section>
-    </div>
+        </div>
+    </section>
+</div>
 
-    <!--Start Info Modal -->
-    <div class="modal fade text-left fit-content" id="docInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="docInfoModal" aria-hidden="true" style="overflow-y: scroll;">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title form_title" id="receivinginfomodaltitle">Receiving Information</h4>
-                    <div class="row">
-                        <div style="text-align: right;" class="form_title info_modal_title_lbl" id="statustitles"></div>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    </div>  
+<!--Start Info Modal -->
+<div class="modal fade text-left fit-content" id="docInfoModal" data-keyboard="false" data-backdrop="static"
+    tabindex="-1" role="dialog" aria-labelledby="docInfoModal" aria-hidden="true" style="overflow-y: scroll;">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title form_title" id="receivinginfomodaltitle">Receiving Information</h4>
+                <div class="row">
+                    <div style="text-align: right;" class="form_title info_modal_title_lbl" id="statustitles"></div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
                 </div>
-                <form id="receivingInfoForm">
-                    @csrf
-                    <div class="modal-body" style="overflow-y:auto;max-height:calc(100vh - 200px);">
-                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                            <div class="row">
-                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                    <section id="card-text-alignment">
-                                        <div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom" data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
-                                            <h5 class="mb-0 form_title receiving_header_info"><i class="far fa-info-circle"></i> Basic Information</h5>
-                                            <div class="d-flex align-items-center header-tab">
-                                                <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
-                                                <div class="collapse-icon">
-                                                    <i class="fas text-secondary fa-minus-circle"></i>
-                                                </div>
+            </div>
+            <form id="receivingInfoForm">
+                @csrf
+                <div class="modal-body" style="overflow-y:auto;max-height:calc(100vh - 200px);">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <section id="card-text-alignment">
+                                    <div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom"
+                                        data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
+                                        <h5 class="mb-0 form_title receiving_header_info"><i
+                                                class="far fa-info-circle"></i> Basic Information</h5>
+                                        <div class="d-flex align-items-center header-tab">
+                                            <span
+                                                class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
+                                            <div class="collapse-icon">
+                                                <i class="fas text-secondary fa-minus-circle"></i>
                                             </div>
                                         </div>
-                                        <div class="collapse show infoscl shadow pl-1 pr-1">
-                                            <div class="row mb-1">
-                                                
-                                                <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
-                                                    <div class="card shadow-none border m-0">
-                                                        <div class="card-body">
-                                                            <h6 class="card-title mb-0">
-                                                                <i class="fas fa-share-alt"></i> Source Information
-                                                            </h6>
-                                                            <hr class="my-50">
-                                                            <table class="infotbl" style="width:100%;font-size:12px;">
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Source Type</label></td>
-                                                                    <td><label class="info_lbl" id="info_source_type" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                                <tr class="purchase_tr">
-                                                                    <td><label class="info_lbl">Reference Type</label></td>
-                                                                    <td><label class="info_lbl" id="infoReferenceType" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                                <tr class="procurement_cl purchase_tr" id="reference_td">
-                                                                    <td><label class="info_lbl">Reference</label></td>
-                                                                    <td><label class="info_lbl" id="infoReference" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                                <tr class="purchase_tr">
-                                                                    <td><label class="info_lbl">Product Type</label></td>
-                                                                    <td><label class="info_lbl" id="infoProductType" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                    </div>
+                                    <div class="collapse show infoscl shadow pl-1 pr-1">
+                                        <div class="row mb-1">
 
-                                                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 info_common_div" id="info_purchase_div">
-                                                    <div class="card shadow-none border m-0">
-                                                        <div class="card-body mb-0">
-                                                            <h6 class="card-title mb-0"><i class="fas fa-dolly"></i> Purchase Information</h6>
-                                                            <hr class="my-50">
-                                                            <div class="row">
-                                                                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                                    <table class="infotbl" style="width:100%;font-size:12px;">
-                                                                        <tr>
-                                                                            <td colspan="2" class="text-center"><b><u>Supplier Information</u></b></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Supplier Name">Name</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocCustomerName" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Supplier Code">Code</label></td>
-                                                                            <td><label class="info_lbl" id="infoCusCode" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Supplier Category">Category</label></td>
-                                                                            <td><label class="info_lbl" id="infoCusCategory" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Taxpayer Identification Number">TIN</label></td>
-                                                                            <td><label class="info_lbl" id="infoCusTin" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Vat Registration Number">VAT No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoCusVat" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl" title="Supplier Phone Number">Phone No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoCusPhone" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="procurement_cl">
-                                                                            <td><label class="info_lbl" title="Document Number">Document No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocNumber" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                    </table>
-                                                                </div>
-                                                                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 receipt_data_cl">
-                                                                    <table class="infotbl" style="width:100%;font-size:12px;">
-                                                                        <tr>
-                                                                            <td colspan="2" class="text-center"><b><u>Receipt Information</u></b></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl">Payment Type</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocPaymentType" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl">Receiving Type</label></td>
-                                                                            <td><label class="info_lbl" id="infoVoucherStatus" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="receipt-prop">
-                                                                            <td><label class="info_lbl">Invoice Type</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocVoucherType" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="receipt-prop">
-                                                                            <td><label class="info_lbl">Invoice Date</label></td>
-                                                                            <td><label class="info_lbl infoDocDate" id="infoInvoiceDocDate" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="receipt-prop">
-                                                                            <td><label class="info_lbl" title="Manual Document or FS Number">FS No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocVoucherNumber" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="receipt-prop">
-                                                                            <td><label class="info_lbl" title="Invoice Number">Invoice No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoinvoicenumber" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="receipt-prop">
-                                                                            <td><label class="info_lbl" title="MRC Number">MRC No.</label></td>
-                                                                            <td><label class="info_lbl" id="infoDocMrcNumber" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="infowitholdrectr" style="display: none;">
-                                                                            <td><label class="info_lbl" title="Withholding Receipt Number">Withholding Rec. No.</label></td>
-                                                                            <td><label id="infoWitholdReceiptLbl" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr class="infowitholdrectr" style="display: none;">
-                                                                            <td><label class="info_lbl" title="Withholding Receipt Date">Withholding Rec. Date</label></td>
-                                                                            <td><label id="infoWitholdDateLbl" style="font-weight: bold;"></label></td>
-                                                                        </tr>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 info_common_div" id="info_production_div">
-                                                    <div class="card shadow-none border m-0">
-                                                        <div class="card-body">
-                                                            <h6 class="card-title mb-0"><i class="fas fa-industry"></i> Production Information</h6>
-                                                            <hr class="my-50">
-                                                            <table class="infotbl" style="width:100%;font-size:12px;">
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Production No.</label></td>
-                                                                    <td><label class="info_lbl" id="info_receiving_prdno" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Requisition No.</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="info_receiving_reqno"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Delivered By</label></td>
-                                                                    <td><label class="info_lbl info_delivered_by" style="font-weight: bold;" id="info_delivered_by_pur"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Production Date</label></td>
-                                                                    <td><label class="info_lbl infoDocDate" id="infoProductionDocDate" style="font-weight: bold;"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
-                                                    <div class="card shadow-none border mb-1">
-                                                        <div class="card-body">
-                                                            <h6 class="card-title mb-0"><i class="fas fa-database"></i> General Information</h6>
-                                                            <hr class="my-50">
-                                                            <table class="infotbl" style="width:100%;font-size:12px;">
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Station</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="infoDocReceivingStore"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Received By</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="info_received_by"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Received Date</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="info_received_date"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label class="info_lbl">Remark</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="info_receiving_remark"></label></td>
-                                                                </tr>
-                                                                <tr class="delivery_info_cl" style="display: none;">
-                                                                    <td colspan="2" class="text-center"><b><u>Delivery Information</u></b></td>
-                                                                </tr>
-                                                                <tr class="delivery_info_cl" style="display: none;">
-                                                                    <td><label class="info_lbl">Delivered By</label></td>
-                                                                    <td><label class="info_lbl info_delivered_by" style="font-weight: bold;" id="info_delivered_by_prd"></label></td>
-                                                                </tr>
-                                                                <tr class="delivery_info_cl" style="display: none;">
-                                                                    <td><label class="info_lbl">Plate No.</label></td>
-                                                                    <td><label class="info_lbl" style="font-weight: bold;" id="info_plate_no"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                        </div>
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
+                                                <div class="card shadow-none border m-0">
+                                                    <div class="card-body">
+                                                        <h6 class="card-title mb-0">
+                                                            <i class="fas fa-share-alt"></i> Source Information
+                                                        </h6>
+                                                        <hr class="my-50">
+                                                        <table class="infotbl" style="width:100%;font-size:12px;">
+                                                            <tr>
+                                                                <td><label class="info_lbl">Source Type</label></td>
+                                                                <td><label class="info_lbl" id="info_source_type"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="purchase_tr">
+                                                                <td><label class="info_lbl">Reference Type</label></td>
+                                                                <td><label class="info_lbl" id="infoReferenceType"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="procurement_cl purchase_tr" id="reference_td">
+                                                                <td><label class="info_lbl">Reference</label></td>
+                                                                <td><label class="info_lbl" id="infoReference"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="purchase_tr">
+                                                                <td><label class="info_lbl">Product Type</label></td>
+                                                                <td><label class="info_lbl" id="infoProductType"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                        </table>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </section>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                    <div class="tab-pane rec_info_tab tab-view" id="info-rec-view" role="tabpanel" aria-labelledby="info-rec-view">
-                                        <ul class="nav nav-tabs nav-fill" role="tablist">
-                                            <li class="nav-item formnavitm note">
-                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Items"><i class="fas fa-list-ul"></i><span class="tab-text">Items</span></a>                                
-                                            </li>
-                                            <li class="nav-item formnavitm note">
-                                                <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab" data-toggle="tab" href="#info_rec_doc_view" aria-controls="info_rec_doc_tab" role="tab" aria-selected="true" title="Documents"><i class="fas fa-file-alt"></i><span class="tab-text">Documents</span></a>                                
-                                            </li>
-                                        </ul>
-                                        <div class="tab-content formtabcon" style="margin-top:-14px;">
-                                            <div class="tab-pane receiving-view active tab-view active-tab-view border" id="info_rec_item_view" aria-labelledby="info_rec_item_view" role="tabpanel">
-                                                <div class="row mt-0 mr-1 ml-1 mb-1">
-                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                        <div class="table-responsive scroll scrdiv">
-                                                            <div class="row infoRecDiv">
-                                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" id="receiving_item_div">
-                                                                    <table id="docRecInfoItem" class="display table-bordered table-striped dt-responsive defaultdatatable mb-0 info_datatable receiving_item_dt" style="width: 100%;">
-                                                                        <thead>
-                                                                            <tr>
-                                                                                <th style="display: none;"></th>
-                                                                                <th style="width: 2%"></th>
-                                                                                <th style="width: 3%">#</th>
-                                                                                <th style="width: 10%">Item Code</th>
-                                                                                <th style="width: 20%">Item Name</th>
-                                                                                <th style="width: 10%" title="Barcode Number">Barcode No.</th>
-                                                                                <th style="width: 7%" title="Unit of Measurement">UOM</th>
-                                                                                <th style="width: 7%">Quantity</th>
-                                                                                <th style="width: 8%">Unit Cost</th>
-                                                                                <th id="before_total_cost" style="width: 10%">Before Tax</th>
-                                                                                <th style="width: 10%">Tax Amount</th>
-                                                                                <th style="width: 10%">Total Cost</th>
-                                                                                <th style="width: 3%"></th>
-                                                                                <th style="display: none;"></th>
-                                                                                <th style="display: none;"></th>
-                                                                            </tr>
-                                                                        </thead>
-                                                                        <tbody class="table table-sm"></tbody>
-                                                                    </table>
-                                                                </div>
+
+                                            <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 info_common_div"
+                                                id="info_purchase_div">
+                                                <div class="card shadow-none border m-0">
+                                                    <div class="card-body mb-0">
+                                                        <h6 class="card-title mb-0"><i class="fas fa-dolly"></i>
+                                                            Purchase Information</h6>
+                                                        <hr class="my-50">
+                                                        <div class="row">
+                                                            <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                                <table class="infotbl"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tr>
+                                                                        <td colspan="2" class="text-center">
+                                                                            <b><u>Supplier Information</u></b></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Supplier Name">Name</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoDocCustomerName"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Supplier Code">Code</label></td>
+                                                                        <td><label class="info_lbl" id="infoCusCode"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Supplier Category">Category</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl" id="infoCusCategory"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Taxpayer Identification Number">TIN</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl" id="infoCusTin"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Vat Registration Number">VAT
+                                                                                No.</label></td>
+                                                                        <td><label class="info_lbl" id="infoCusVat"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Supplier Phone Number">Phone
+                                                                                No.</label></td>
+                                                                        <td><label class="info_lbl" id="infoCusPhone"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="procurement_cl">
+                                                                        <td><label class="info_lbl"
+                                                                                title="Document Number">Document
+                                                                                No.</label></td>
+                                                                        <td><label class="info_lbl" id="infoDocNumber"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                </table>
                                                             </div>
-                                                            <div class="row">
-                                                                <div class="col-xl-9 col-lg-6 col-md-3 col-sm-3 col-12" id="witholdingtablediv"></div>
-                                                                <div class="col-xl-3 col-lg-6 col-md-9 col-sm-9 col-12 mt-1 receipt_data_total_price" style="text-align: right;">
-                                                                    <table style="width: 100%;font-size:12px" class="rtable infoRecDiv" id="receiving_pricing_tbl">
-                                                                        <tr>
-                                                                            <td style="text-align: right;width:55%;">
-                                                                                <label id="info_subtotal_lbl" class="info_lbl">Sub Total</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;width:45%;">
-                                                                                <label id="infosubtotalLbl" class="formattedNum info_lbl" style="font-weight: bold;"></label>
-                                                                                <input type="hidden" class="form-control" name="infosubtotali" id="infosubtotali" readonly="true" value="0" />
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr class="vatpropinfo">
-                                                                            <td style="text-align: right;">
-                                                                                <label class="info_lbl" id="info_tax_pricing_tbl">Tax</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;">
-                                                                                <label id="infotaxLbl" class="formattedNum info_lbl" style="font-weight: bold;"></label>
-                                                                                <input type="hidden" class="form-control" name="infotaxi" id="infotaxi" readonly="true" value="0" />
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr class="vatpropinfo">
-                                                                            <td style="text-align: right;">
-                                                                                <label class="info_lbl">Grand Total</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;">
-                                                                                <label id="infograndtotalLbl" class="formattedNum info_lbl" style="font-weight: bold;"></label>
-                                                                                <input type="hidden" class="form-control" name="infograndtotali" id="infograndtotali" readonly="true" value="0" />
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr id="infowitholdingTr" style="display: none">
-                                                                            <td style="text-align: right;">
-                                                                                <label id="settledLabelPr" class="badge badge-success withold_lbl withhold_sett_lbl" style="font-size: 9px;font-weight:bold;">Settled</label>
-                                                                                <label id="notsettledLabelPr" class="badge badge-warning withold_lbl withhold_notsett_lbl" style="font-size: 9px;font-weight:bold;">Not-Settled</label>
-                                                                                <label id="infowitholdingTitle" class="info_lbl">Witholding</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;">
-                                                                                <label id="infowitholdinglbl" class="formattedNum info_lbl" style="font-weight: bold;"></label>
-                                                                                <input type="hidden" class="form-control" name="infowitholdingi" id="infowitholdingi" readonly="true" value="0" />
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr id="infonetpayTr" style="display: none">
-                                                                            <td style="text-align: right;">
-                                                                                <label class="info_lbl">Net Pay</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;">
-                                                                                <label id="infoNetPayLbl" class="formattedNum info_lbl" style="font-weight: bold;"></label>
-                                                                                <input type="hidden" class="form-control" name="infoNetPayi" id="infoNetPayi" readonly="true" value="0" />
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr style="display: none;">
-                                                                            <td style="text-align: right;">
-                                                                                <label class="info_lbl">No. of Items</label>
-                                                                            </td>
-                                                                            <td style="text-align: center;">
-                                                                                <label id="infonumberofItemsLbl" class="info_lbl" style="font-weight: bold;"></label>
-                                                                            </td>
-                                                                        </tr>
-                                                                    </table>
-                                                                </div>
+                                                            <div
+                                                                class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 receipt_data_cl">
+                                                                <table class="infotbl"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tr>
+                                                                        <td colspan="2" class="text-center">
+                                                                            <b><u>Receipt Information</u></b></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Payment Type</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoDocPaymentType"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Receiving
+                                                                                Type</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoVoucherStatus"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="receipt-prop">
+                                                                        <td><label class="info_lbl">Invoice Type</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoDocVoucherType"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="receipt-prop">
+                                                                        <td><label class="info_lbl">Invoice Date</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl infoDocDate"
+                                                                                id="infoInvoiceDocDate"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="receipt-prop">
+                                                                        <td><label class="info_lbl"
+                                                                                title="Manual Document or FS Number">FS
+                                                                                No.</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoDocVoucherNumber"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="receipt-prop">
+                                                                        <td><label class="info_lbl"
+                                                                                title="Invoice Number">Invoice
+                                                                                No.</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoinvoicenumber"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="receipt-prop">
+                                                                        <td><label class="info_lbl"
+                                                                                title="MRC Number">MRC No.</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="infoDocMrcNumber"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="infowitholdrectr" style="display: none;">
+                                                                        <td><label class="info_lbl"
+                                                                                title="Withholding Receipt Number">Withholding
+                                                                                Rec. No.</label></td>
+                                                                        <td><label id="infoWitholdReceiptLbl"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="infowitholdrectr" style="display: none;">
+                                                                        <td><label class="info_lbl"
+                                                                                title="Withholding Receipt Date">Withholding
+                                                                                Rec. Date</label></td>
+                                                                        <td><label id="infoWitholdDateLbl"
+                                                                                style="font-weight: bold;"></label></td>
+                                                                    </tr>
+                                                                </table>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="tab-pane receiving-view tab-view border" id="info_rec_doc_view" aria-labelledby="info_rec_doc_view" role="tabpanel">
-                                                <div class="row mt-0 mr-1 ml-1 mb-1">
-                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" id="document_div" style="display: none;">
-                                                        <table id="info-document-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable" style="width: 100%;">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th style="display: none;"></th>
-                                                                    <th style="width:3%;">#</th>
-                                                                    <th style="width:13%;">Type</th>
-                                                                    <th style="width:10%;">Date</th>
-                                                                    <th style="width:40%;">Document</th>
-                                                                    <th style="width:24%;">Remark</th>
-                                                                    <th style="width:10%;">Status</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody class="table table-sm"></tbody>
+
+                                            <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 info_common_div"
+                                                id="info_production_div">
+                                                <div class="card shadow-none border m-0">
+                                                    <div class="card-body">
+                                                        <h6 class="card-title mb-0"><i class="fas fa-industry"></i>
+                                                            Production Information</h6>
+                                                        <hr class="my-50">
+                                                        <table class="infotbl" style="width:100%;font-size:12px;">
+                                                            <tr>
+                                                                <td><label class="info_lbl">Production No.</label></td>
+                                                                <td><label class="info_lbl" id="info_receiving_prdno"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Requisition No.</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="info_receiving_reqno"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Delivered By</label></td>
+                                                                <td><label class="info_lbl info_delivered_by"
+                                                                        style="font-weight: bold;"
+                                                                        id="info_delivered_by_pur"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Production Date</label></td>
+                                                                <td><label class="info_lbl infoDocDate"
+                                                                        id="infoProductionDocDate"
+                                                                        style="font-weight: bold;"></label></td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
+                                                <div class="card shadow-none border mb-1">
+                                                    <div class="card-body">
+                                                        <h6 class="card-title mb-0"><i class="fas fa-database"></i>
+                                                            General Information</h6>
+                                                        <hr class="my-50">
+                                                        <table class="infotbl" style="width:100%;font-size:12px;">
+                                                            <tr>
+                                                                <td><label class="info_lbl">Station</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="infoDocReceivingStore"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Received By</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="info_received_by"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Received Date</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="info_received_date"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label class="info_lbl">Remark</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="info_receiving_remark"></label></td>
+                                                            </tr>
+                                                            <tr class="delivery_info_cl" style="display: none;">
+                                                                <td colspan="2" class="text-center"><b><u>Delivery
+                                                                            Information</u></b></td>
+                                                            </tr>
+                                                            <tr class="delivery_info_cl" style="display: none;">
+                                                                <td><label class="info_lbl">Delivered By</label></td>
+                                                                <td><label class="info_lbl info_delivered_by"
+                                                                        style="font-weight: bold;"
+                                                                        id="info_delivered_by_prd"></label></td>
+                                                            </tr>
+                                                            <tr class="delivery_info_cl" style="display: none;">
+                                                                <td><label class="info_lbl">Plate No.</label></td>
+                                                                <td><label class="info_lbl" style="font-weight: bold;"
+                                                                        id="info_plate_no"></label></td>
+                                                            </tr>
                                                         </table>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
+                                </section>
                             </div>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                            <div class="row">
-                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:left">
-                                    <div class="btn-group dropup">
-                                        <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp Actions</span>
-                                        </button>
-                                        <ul class="dropdown-menu" id="receiving_action_ul"></ul>
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <div class="tab-pane rec_info_tab tab-view" id="info-rec-view" role="tabpanel"
+                                    aria-labelledby="info-rec-view">
+                                    <ul class="nav nav-tabs nav-fill" role="tablist">
+                                        <li class="nav-item formnavitm note">
+                                            <a class="nav-link active receiving-tabs tab-title active-tab-title"
+                                                id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view"
+                                                aria-controls="info_rec_item_tab" role="tab" aria-selected="true"
+                                                title="Items"><i class="fas fa-list-ul"></i><span
+                                                    class="tab-text">Items</span></a>
+                                        </li>
+                                        <li class="nav-item formnavitm note">
+                                            <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab"
+                                                data-toggle="tab" href="#info_rec_doc_view"
+                                                aria-controls="info_rec_doc_tab" role="tab" aria-selected="true"
+                                                title="Documents"><i class="fas fa-file-alt"></i><span
+                                                    class="tab-text">Documents</span></a>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content formtabcon" style="margin-top:-14px;">
+                                        <div class="tab-pane receiving-view active tab-view active-tab-view border"
+                                            id="info_rec_item_view" aria-labelledby="info_rec_item_view"
+                                            role="tabpanel">
+                                            <div class="row mt-0 mr-1 ml-1 mb-1">
+                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                    <div class="table-responsive scroll scrdiv">
+                                                        <div class="row infoRecDiv">
+                                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12"
+                                                                id="receiving_item_div">
+                                                                <table id="docRecInfoItem"
+                                                                    class="display table-bordered table-striped dt-responsive defaultdatatable mb-0 info_datatable receiving_item_dt"
+                                                                    style="width: 100%;">
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th style="display: none;"></th>
+                                                                            <th style="width: 2%"></th>
+                                                                            <th style="width: 3%">#</th>
+                                                                            <th style="width: 10%">Item Code</th>
+                                                                            <th style="width: 20%">Item Name</th>
+                                                                            <th style="width: 10%"
+                                                                                title="Barcode Number">Barcode No.</th>
+                                                                            <th style="width: 7%"
+                                                                                title="Unit of Measurement">UOM</th>
+                                                                            <th style="width: 7%">Quantity</th>
+                                                                            <th style="width: 8%">Unit Cost</th>
+                                                                            <th id="before_total_cost"
+                                                                                style="width: 10%">Before Tax</th>
+                                                                            <th style="width: 10%">Tax Amount</th>
+                                                                            <th style="width: 10%">Total Cost</th>
+                                                                            <th style="width: 3%"></th>
+                                                                            <th style="display: none;"></th>
+                                                                            <th style="display: none;"></th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody class="table table-sm"></tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-xl-9 col-lg-6 col-md-3 col-sm-3 col-12"
+                                                                id="witholdingtablediv"></div>
+                                                            <div class="col-xl-3 col-lg-6 col-md-9 col-sm-9 col-12 mt-1 receipt_data_total_price"
+                                                                style="text-align: right;">
+                                                                <table style="width: 100%;font-size:12px"
+                                                                    class="rtable infoRecDiv"
+                                                                    id="receiving_pricing_tbl">
+                                                                    <tr>
+                                                                        <td style="text-align: right;width:55%;">
+                                                                            <label id="info_subtotal_lbl"
+                                                                                class="info_lbl">Sub Total</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;width:45%;">
+                                                                            <label id="infosubtotalLbl"
+                                                                                class="formattedNum info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                            <input type="hidden" class="form-control"
+                                                                                name="infosubtotali" id="infosubtotali"
+                                                                                readonly="true" value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr class="vatpropinfo">
+                                                                        <td style="text-align: right;">
+                                                                            <label class="info_lbl"
+                                                                                id="info_tax_pricing_tbl">Tax</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;">
+                                                                            <label id="infotaxLbl"
+                                                                                class="formattedNum info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                            <input type="hidden" class="form-control"
+                                                                                name="infotaxi" id="infotaxi"
+                                                                                readonly="true" value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr class="vatpropinfo">
+                                                                        <td style="text-align: right;">
+                                                                            <label class="info_lbl">Grand Total</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;">
+                                                                            <label id="infograndtotalLbl"
+                                                                                class="formattedNum info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                            <input type="hidden" class="form-control"
+                                                                                name="infograndtotali"
+                                                                                id="infograndtotali" readonly="true"
+                                                                                value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr id="infowitholdingTr" style="display: none">
+                                                                        <td style="text-align: right;">
+                                                                            <label id="settledLabelPr"
+                                                                                class="badge badge-success withold_lbl withhold_sett_lbl"
+                                                                                style="font-size: 9px;font-weight:bold;">Settled</label>
+                                                                            <label id="notsettledLabelPr"
+                                                                                class="badge badge-warning withold_lbl withhold_notsett_lbl"
+                                                                                style="font-size: 9px;font-weight:bold;">Not-Settled</label>
+                                                                            <label id="infowitholdingTitle"
+                                                                                class="info_lbl">Witholding</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;">
+                                                                            <label id="infowitholdinglbl"
+                                                                                class="formattedNum info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                            <input type="hidden" class="form-control"
+                                                                                name="infowitholdingi"
+                                                                                id="infowitholdingi" readonly="true"
+                                                                                value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr id="infonetpayTr" style="display: none">
+                                                                        <td style="text-align: right;">
+                                                                            <label class="info_lbl">Net Pay</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;">
+                                                                            <label id="infoNetPayLbl"
+                                                                                class="formattedNum info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                            <input type="hidden" class="form-control"
+                                                                                name="infoNetPayi" id="infoNetPayi"
+                                                                                readonly="true" value="0" />
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr style="display: none;">
+                                                                        <td style="text-align: right;">
+                                                                            <label class="info_lbl">No. of Items</label>
+                                                                        </td>
+                                                                        <td style="text-align: center;">
+                                                                            <label id="infonumberofItemsLbl"
+                                                                                class="info_lbl"
+                                                                                style="font-weight: bold;"></label>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="tab-pane receiving-view tab-view border" id="info_rec_doc_view"
+                                            aria-labelledby="info_rec_doc_view" role="tabpanel">
+                                            <div class="row mt-0 mr-1 ml-1 mb-1">
+                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12"
+                                                    id="document_div" style="display: none;">
+                                                    <table id="info-document-datatable"
+                                                        class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
+                                                        style="width: 100%;">
+                                                        <thead>
+                                                            <tr>
+                                                                <th style="display: none;"></th>
+                                                                <th style="width:3%;">#</th>
+                                                                <th style="width:13%;">Type</th>
+                                                                <th style="width:10%;">Date</th>
+                                                                <th style="width:40%;">Document</th>
+                                                                <th style="width:24%;">Remark</th>
+                                                                <th style="width:10%;">Status</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="table table-sm"></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:right">
-                                    <input type="hidden" class="form-control" name="usernamelbl" id="usernamelbl" readonly="true" value="{{$user}}">
-                                    <input type="hidden" class="form-control" name="selectedids" id="selectedids" readonly="true">
-                                    <input type="hidden" class="form-control" name="recordIds" id="recordIds" readonly="true">
-                                    <input type="hidden" class="form-control" name="statusIds" id="statusIds" readonly="true">
-                                    <input type="hidden" class="form-control" name="customerIdInp" id="customerIdInp" readonly="true">
-                                    <input type="hidden" class="form-control" name="info_source_types" id="info_source_types" readonly="true">
-                                    <input type="hidden" class="form-control" name="info_reference_type" id="info_reference_type" readonly="true">
-                                    <input type="hidden" class="form-control" name="info_cost_visibility" id="info_cost_visibility" readonly="true">
-                                    <input type="hidden" class="form-control" name="info_voucher_status" id="info_voucher_status" readonly="true">
-
-                                    <input type="hidden" class="form-control" name="infoWitholdPercent" id="infoWitholdPercent" readonly="true">
-                                    <input type="hidden" class="form-control" name="currentStatus" id="currentStatus" readonly="true">
-                                    <input type="hidden" class="form-control" name="forwardReqId" id="forwardReqId" readonly="true">
-                                    <input type="hidden" class="form-control" name="newForwardStatusValue" id="newForwardStatusValue" readonly="true">
-                                    <input type="hidden" class="form-control" name="forwarkBtnTextValue" id="forwarkBtnTextValue" readonly="true">
-                                    <input type="hidden" class="form-control" name="forwardActionValue" id="forwardActionValue" readonly="true">
-                                    
-                                    <button id="closebuttonrec" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                                </div>
                             </div>
                         </div>
-                        
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="row">
+                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:left">
+                                <div class="btn-group dropup">
+                                    <button type="button"
+                                        class="btn btn-outline-info dropdown-toggle hide-arrow action-btn"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp
+                                            Actions</span>
+                                    </button>
+                                    <ul class="dropdown-menu" id="receiving_action_ul"></ul>
+                                </div>
+                            </div>
+                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:right">
+                                <input type="hidden" class="form-control" name="usernamelbl" id="usernamelbl"
+                                    readonly="true" value="{{$user}}">
+                                <input type="hidden" class="form-control" name="selectedids" id="selectedids"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="recordIds" id="recordIds"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="statusIds" id="statusIds"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="customerIdInp" id="customerIdInp"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="info_source_types"
+                                    id="info_source_types" readonly="true">
+                                <input type="hidden" class="form-control" name="info_reference_type"
+                                    id="info_reference_type" readonly="true">
+                                <input type="hidden" class="form-control" name="info_cost_visibility"
+                                    id="info_cost_visibility" readonly="true">
+                                <input type="hidden" class="form-control" name="info_voucher_status"
+                                    id="info_voucher_status" readonly="true">
+
+                                <input type="hidden" class="form-control" name="infoWitholdPercent"
+                                    id="infoWitholdPercent" readonly="true">
+                                <input type="hidden" class="form-control" name="currentStatus" id="currentStatus"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="forwardReqId" id="forwardReqId"
+                                    readonly="true">
+                                <input type="hidden" class="form-control" name="newForwardStatusValue"
+                                    id="newForwardStatusValue" readonly="true">
+                                <input type="hidden" class="form-control" name="forwarkBtnTextValue"
+                                    id="forwarkBtnTextValue" readonly="true">
+                                <input type="hidden" class="form-control" name="forwardActionValue"
+                                    id="forwardActionValue" readonly="true">
+
+                                <button id="closebuttonrec" type="button" class="btn btn-danger"
+                                    data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
         </div>
     </div>
-    <!-- End Info Modal -->
+</div>
+<!-- End Info Modal -->
 
-    <!--Start Registration Modal -->
-    <div class="modal fade text-left fit-content" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="inlineForm" aria-hidden="true" style="overflow-y:scroll;">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="newreceivingmodaltitles">Add Receiving</h4>
-                    <div class="row">
-                        <div style="text-align: right;" id="statusdisplay"></div>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    </div>   
+<!--Start Registration Modal -->
+<div class="modal fade text-left fit-content" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1"
+    role="dialog" aria-labelledby="inlineForm" aria-hidden="true" style="overflow-y:scroll;">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="newreceivingmodaltitles">Add Receiving</h4>
+                <div class="row">
+                    <div style="text-align: right;" id="statusdisplay"></div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
                 </div>
-                <form id="RegisterRec">
-                    {{ csrf_field() }}
-                    <div class="modal-body">
-                        <div class="row"> 
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-0 mb-1">
-                                <div class="demo-inline-spacing">
-                                    <div class="custom-control custom-radio mt-0">
-                                        <input type="radio" id="SourceType1" name="SourceType" class="custom-control-input" value="Purchase"/>
-                                        <label class="custom-control-label form_lbl" for="SourceType1">Purchase</label>
+            </div>
+            <form id="RegisterRec">
+                {{ csrf_field() }}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-0 mb-1">
+                            <div class="demo-inline-spacing">
+                                <div class="custom-control custom-radio mt-0">
+                                    <input type="radio" id="SourceType1" name="SourceType" class="custom-control-input"
+                                        value="Purchase" />
+                                    <label class="custom-control-label form_lbl" for="SourceType1">Purchase</label>
+                                </div>
+                                <div class="custom-control custom-radio mt-0">
+                                    <input type="radio" id="SourceType2" name="SourceType" class="custom-control-input"
+                                        value="Production" />
+                                    <label class="custom-control-label form_lbl" for="SourceType2">Production</label>
+                                </div>
+                            </div>
+                            <span class="text-danger">
+                                <strong id="source_type-error" class="errordatalabel"></strong>
+                            </span>
+                        </div>
+
+                        <div class="col-xl-9 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 purchase_class major_class"
+                            style="display: none;">
+                            <fieldset class="fset">
+                                <legend>Purchase Data</legend>
+                                <div class="row">
+                                    <div class="col-xl-7 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                        <div class="divider" style="margin-top:-1rem;">
+                                            <div class="divider-text"><b>Source Data</b></div>
+                                        </div>
+                                        <div class="row" style="margin-top:-1rem;">
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-1"
+                                                style="position: relative;" class="select-wrapper">
+                                                <label class="form_lbl">Reference Type<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control" name="ReferenceType"
+                                                    id="ReferenceType"></select>
+                                                <span class="text-danger">
+                                                    <strong id="reference-type-error"
+                                                        class="errordatalabel purchase_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-5 col-lg-4 col-md-4 col-sm-12 col-12 mb-1 reference_doc default_hidden_div"
+                                                id="reference_doc_div">
+                                                <label class="form_lbl" title="Reference">Reference<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control" name="Reference"
+                                                    id="Reference"></select>
+                                                <span class="text-danger">
+                                                    <strong id="reference-doc-error"
+                                                        class="errordatalabel purchase_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-12 col-12 mb-1"
+                                                id="product_type_div">
+                                                <label class="form_lbl">Product Type<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control" name="ProductType" id="ProductType"
+                                                    onchange="productTypeFn()">
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="product-type-error"
+                                                        class="errordatalabel purchase_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 source_data_dynamic_div"
+                                                id="src_expiry_date">
+                                                <label class="form_lbl" id="reference_date_lbl"></label>
+                                            </div>
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 source_data_dynamic_div"
+                                                id="src_cost_visibility">
+                                                <div class="form-check form-check-inline">
+                                                    <div class="custom-control custom-control-primary custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input"
+                                                            id="VisibleCost" name="VisibleCost" />
+                                                        <label class="custom-control-label form_lbl"
+                                                            for="VisibleCost">Show Cost Columns</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="custom-control custom-radio mt-0">
-                                        <input type="radio" id="SourceType2" name="SourceType" class="custom-control-input" value="Production"/>
-                                        <label class="custom-control-label form_lbl" for="SourceType2">Production</label>
+
+                                    <div class="col-xl-5 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                        <div class="divider" style="margin-top:-1rem;">
+                                            <div class="divider-text"><b>Supplier Data</b></div>
+                                        </div>
+                                        <div class="row" style="margin-top:-1rem;">
+                                            <div class="col-xl-7 col-lg-7 col-md-7 col-sm-7 col-12 mb-1">
+                                                <label class="form_lbl">Supplier<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control purchase_select" name="supplier"
+                                                    id="supplier" onchange="supplierVal()"></select>
+                                                <span class="text-danger">
+                                                    <strong id="supplier-error"
+                                                        class="errordatalabel purchase_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-12 mb-1"
+                                                id="document_no_div">
+                                                <label class="form_lbl" title="Document Number">Document No.</label>
+                                                <input type="text" name="DocumentNumber" id="DocumentNumber"
+                                                    placeholder="Enter document number here"
+                                                    class="form-control mainforminp purchase_input"
+                                                    onkeyup="docNumberFn()" />
+                                                <span class="text-danger">
+                                                    <strong id="docnumber-error"
+                                                        class="errordatalabel purchase_error"></strong>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 receipt_data_div">
+                                        <div class="divider" style="margin-top:-1rem;">
+                                            <div class="divider-text">
+                                                <b>Receipt Data</b>
+                                                <div class="form-check form-check-inline mb-1">
+                                                    <div class="custom-control custom-control-primary custom-checkbox">
+                                                        <input type="checkbox" class="custom-control-input"
+                                                            title="If checked purchase have receipt else no receipt found!"
+                                                            id="VoucherSt" name="VoucherStatus" checked />
+                                                        <label class="custom-control-label form_lbl"
+                                                            for="VoucherSt"></label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" style="margin-top:-1rem;">
+                                            <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Payment Type<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control purchase_select receipt_select"
+                                                    name="PaymentType" id="PaymentType" onchange="paymentTypeVal()">
+                                                    <option selected disabled value=""></option>
+                                                    <option value="Cash">Cash</option>
+                                                    <option value="Credit">Credit</option>
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="paymentType-error"
+                                                        class="errordatalabel purchase_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label id="invoice_deliver_lbl" class="form_lbl">Date<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <input type="text" id="date" name="date"
+                                                    class="form-control flatpickr-basic mainforminp purchase_input receipt_input"
+                                                    placeholder="YYYY-MM-DD" onchange="dateVal()" />
+                                                <span class="text-danger">
+                                                    <strong id="date-error"
+                                                        class="errordatalabel purchase_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
+                                                <label class="form_lbl">Invoice Type<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select
+                                                    class="select2 form-control purchase_select with_select receipt_select"
+                                                    name="voucherType" id="voucherType" onchange="voucherTypeVal()">
+                                                    <option selected disabled value=""></option>
+                                                    <option class="regularoption" value="Fiscal-Receipt">Fiscal-Receipt
+                                                    </option>
+                                                    <option class="regularoption" value="Manual-Receipt">Manual-Receipt
+                                                    </option>
+                                                    <option class="irregularoption" value="Declarasion">Declarasion
+                                                    </option>
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="voucherType-error"
+                                                        class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
+                                                <label class="form_lbl">FS No.<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <input type="text" placeholder="Enter FS/Doc no. here"
+                                                    class="form-control invtypeval mainforminp purchase_input with_input receipt_input"
+                                                    name="VoucherNumber" id="VoucherNumber" onkeyup="voucherNumberval()"
+                                                    onkeypress="return ValidateOnlyNum(event);" />
+                                                <span class="text-danger">
+                                                    <strong id="voucherNumber-error"
+                                                        class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
+                                                <label class="form_lbl" title="Invoice/ Reference Number">Invoice
+                                                    No.</label>
+                                                <input type="text" placeholder="Enter invoice/ reference no. here"
+                                                    class="form-control invtypeval mainforminp purchase_input with_input receipt_input"
+                                                    name="InvoiceNumber" id="InvoiceNumber"
+                                                    onkeyup="invoiceNumberval()" />
+                                                <span class="text-danger">
+                                                    <strong id="invoiceNumber-error"
+                                                        class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                            <div
+                                                class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
+                                                <label class="form_lbl">MRC No.<b
+                                                        style="color: red; font-size:16px;">*</b></label>
+                                                <select
+                                                    class="select2 form-control purchase_select with_select receipt_select"
+                                                    name="MrcNumber" id="MrcNumber" onchange="mrcNumberVal()">
+                                                    <option selected disabled value=""></option>
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="mrcNumber-error"
+                                                        class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <span class="text-danger">
-                                    <strong id="source_type-error" class="errordatalabel"></strong>
-                                </span>
-                            </div>
-
-                            <div class="col-xl-9 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 purchase_class major_class" style="display: none;">
-                                <fieldset class="fset">
-                                    <legend>Purchase Data</legend>
-                                    <div class="row">
-                                        <div class="col-xl-7 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-                                            <div class="divider" style="margin-top:-1rem;">
-                                                <div class="divider-text"><b>Source Data</b></div>
-                                            </div>
-                                            <div class="row" style="margin-top:-1rem;">
-                                                <div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 mb-1" style="position: relative;" class="select-wrapper">
-                                                    <label class="form_lbl">Reference Type<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control" name="ReferenceType" id="ReferenceType"></select>
-                                                    <span class="text-danger">
-                                                        <strong id="reference-type-error" class="errordatalabel purchase_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-5 col-lg-4 col-md-4 col-sm-12 col-12 mb-1 reference_doc default_hidden_div" id="reference_doc_div">
-                                                    <label class="form_lbl" title="Reference">Reference<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control" name="Reference" id="Reference"></select>
-                                                    <span class="text-danger">
-                                                        <strong id="reference-doc-error" class="errordatalabel purchase_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-3 col-lg-4 col-md-4 col-sm-12 col-12 mb-1" id="product_type_div">
-                                                    <label class="form_lbl">Product Type<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control" name="ProductType" id="ProductType" onchange="productTypeFn()">
-                                                    </select>
-                                                    <span class="text-danger">
-                                                        <strong id="product-type-error" class="errordatalabel purchase_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 source_data_dynamic_div" id="src_expiry_date">
-                                                    <label class="form_lbl" id="reference_date_lbl"></label>
-                                                </div>
-                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 source_data_dynamic_div" id="src_cost_visibility">
-                                                    <div class="form-check form-check-inline">
-                                                        <div class="custom-control custom-control-primary custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="VisibleCost" name="VisibleCost"/>
-                                                            <label class="custom-control-label form_lbl" for="VisibleCost">Show Cost Columns</label>                                  
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-5 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-                                            <div class="divider" style="margin-top:-1rem;">
-                                                <div class="divider-text"><b>Supplier Data</b></div>
-                                            </div>
-                                            <div class="row" style="margin-top:-1rem;">
-                                                <div class="col-xl-7 col-lg-7 col-md-7 col-sm-7 col-12 mb-1">
-                                                    <label class="form_lbl">Supplier<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control purchase_select" name="supplier" id="supplier" onchange="supplierVal()"></select>
-                                                    <span class="text-danger">
-                                                        <strong id="supplier-error" class="errordatalabel purchase_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-12 mb-1" id="document_no_div">
-                                                    <label class="form_lbl" title="Document Number">Document No.</label>
-                                                    <input type="text" name="DocumentNumber" id="DocumentNumber" placeholder="Enter document number here" class="form-control mainforminp purchase_input" onkeyup="docNumberFn()"/>
-                                                    <span class="text-danger">
-                                                        <strong id="docnumber-error" class="errordatalabel purchase_error"></strong>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 receipt_data_div">
-                                            <div class="divider" style="margin-top:-1rem;">
-                                                <div class="divider-text">
-                                                    <b>Receipt Data</b>
-                                                    <div class="form-check form-check-inline mb-1">
-                                                        <div class="custom-control custom-control-primary custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" title="If checked purchase have receipt else no receipt found!" id="VoucherSt" name="VoucherStatus" checked/>
-                                                            <label class="custom-control-label form_lbl" for="VoucherSt"></label>                                  
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row" style="margin-top:-1rem;">
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                                    <label class="form_lbl">Payment Type<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control purchase_select receipt_select" name="PaymentType" id="PaymentType" onchange="paymentTypeVal()">
-                                                        <option selected disabled value=""></option>
-                                                        <option value="Cash">Cash</option>
-                                                        <option value="Credit">Credit</option>
-                                                    </select>
-                                                    <span class="text-danger">
-                                                        <strong id="paymentType-error" class="errordatalabel purchase_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                                    <label id="invoice_deliver_lbl" class="form_lbl">Date<b style="color: red; font-size:16px;">*</b></label>
-                                                    <input type="text" id="date" name="date" class="form-control flatpickr-basic mainforminp purchase_input receipt_input" placeholder="YYYY-MM-DD" onchange="dateVal()"/>
-                                                    <span class="text-danger">
-                                                        <strong id="date-error" class="errordatalabel purchase_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
-                                                    <label class="form_lbl">Invoice Type<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control purchase_select with_select receipt_select" name="voucherType" id="voucherType" onchange="voucherTypeVal()">
-                                                        <option selected disabled value=""></option>
-                                                        <option class="regularoption" value="Fiscal-Receipt">Fiscal-Receipt</option>
-                                                        <option class="regularoption" value="Manual-Receipt">Manual-Receipt</option>
-                                                        <option class="irregularoption" value="Declarasion">Declarasion</option>
-                                                    </select>
-                                                    <span class="text-danger">
-                                                        <strong id="voucherType-error" class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
-                                                    <label class="form_lbl">FS No.<b style="color: red; font-size:16px;">*</b></label>
-                                                    <input type="text" placeholder="Enter FS/Doc no. here" class="form-control invtypeval mainforminp purchase_input with_input receipt_input" name="VoucherNumber" id="VoucherNumber" onkeyup="voucherNumberval()" onkeypress="return ValidateOnlyNum(event);" />
-                                                    <span class="text-danger">
-                                                        <strong id="voucherNumber-error" class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
-                                                    <label class="form_lbl" title="Invoice/ Reference Number">Invoice No.</label>
-                                                    <input type="text" placeholder="Enter invoice/ reference no. here" class="form-control invtypeval mainforminp purchase_input with_input receipt_input" name="InvoiceNumber" id="InvoiceNumber" onkeyup="invoiceNumberval()"/>
-                                                    <span class="text-danger">
-                                                        <strong id="invoiceNumber-error" class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 with_rec invprop">
-                                                    <label class="form_lbl">MRC No.<b style="color: red; font-size:16px;">*</b></label>
-                                                    <select class="select2 form-control purchase_select with_select receipt_select" name="MrcNumber" id="MrcNumber" onchange="mrcNumberVal()">
-                                                        <option selected disabled value=""></option>
-                                                    </select>
-                                                    <span class="text-danger">
-                                                        <strong id="mrcNumber-error" class="errlblclass errordatalabel purchase_error with_error receipt_error"></strong>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </div>
-
-                            <div class="col-xl-9 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 production_class major_class" style="display: none;">
-                                <fieldset class="fset">
-                                    <legend>Production Data</legend>
-                                    <div class="row">
-                                        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Production No.<b style="color: red; font-size:16px;">*</b></label>
-                                            <input type="text" placeholder="Enter production number here" class="form-control mainforminp production_input" name="productionNumber" id="production_number" onkeyup="productionNumFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="production-number-error" class="errordatalabel production_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Requisition No.</label>
-                                            <input type="text" placeholder="Enter requisition number here" class="form-control mainforminp production_input" name="requisitionNumber" id="requisition_number" onkeyup="requisitionNumFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="req-number-error" class="errordatalabel production_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Delivered By</label>
-                                            <input type="text" name="ProductionDeliveredBy" id="ProductionDeliveredBy" placeholder="Enter name here" class="form-control mainforminp production_input" onkeyup="prdDeliveredByFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="prd-deliveredby-error" class="errordatalabel production_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                           <label class="form_lbl">Production Date</label>
-                                            <input type="text" name="ProductionDate" id="ProductionDate" placeholder="YYYY-MM-DD" class="form-control mainforminp production_input" onchange="productionDateFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="production-date-error" class="errordatalabel production_error"></strong>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </div>
-
-                            <div class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 global_class">
-                                <fieldset class="fset">
-                                    <legend>General Data</legend>
-                                    <div class="row">  
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Station<b style="color: red; font-size:16px;">*</b></label>
-                                            <select class="select2 form-control" name="store" id="store" onchange="stationFn()">
-                                                <option selected disabled value=""></option>
-                                                @foreach ($storeSrc as $storeSrc)
-                                                    <option value="{{ $storeSrc->StoreId }}">{{ $storeSrc->StoreName }}</option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="store-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Received By<b style="color: red; font-size:16px;">*</b></label>
-                                            <select class="select2 form-control" name="ReceivedBy" id="ReceivedBy" onchange="recievedByFn()">
-                                                <option selected disabled value=""></option>
-                                                @foreach ($uses_data as $receivedby)
-                                                    <option value="{{ $receivedby->username }}"> {{ $receivedby->username }}</option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="receivedby-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                           <label class="form_lbl">Received Date<b style="color: red; font-size:16px;">*</b></label>
-                                            <input type="text" name="ReceivedDate" id="ReceivedDate" placeholder="YYYY-MM-DD" class="form-control mainforminp" onchange="receivedDateFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="received-date-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Remark</label>
-                                            <textarea type="text" placeholder="Enter remark here" class="form-control mainforminp" name="Memo" id="Memo" rows="1"></textarea>
-                                            <span class="text-danger">
-                                                <strong id="memo-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="divider major_class purchase_class" style="margin-top:-1rem;">
-                                        <div class="divider-text"><b>Delivery Data</b></div>
-                                    </div>
-                                    <div class="row major_class purchase_class" style="margin-top:-1rem;">
-                                        <div class="col-xl-12 col-lg-12 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
-                                            <label id="purchase_deliver_lbl" class="form_lbl">Purchased By<b style="color: red; font-size:16px;">*</b></label>
-                                            <select class="select2 form-control purchase_select" name="Purchaser" id="Purchaser" onchange="purchaserVal()">
-                                                <option selected disabled value=""></option>
-                                                @foreach ($purchaser as $purchaser)
-                                                    <option value="{{ $purchaser->username }}"> {{ $purchaser->username }}</option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="purchaser-error" class="errordatalabel purchase_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl">Delivered By</label>
-                                            <input type="text" name="DeliveredBy" id="DeliveredBy" placeholder="Enter Name here" class="form-control mainforminp purchase_input" onkeyup="deliveredByFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="deliveredby-error" class="errordatalabel purchase_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
-                                            <label class="form_lbl" title="Plate Number">Plate No.</label>
-                                            <input type="text" name="PlateNumber" id="PlateNumber" placeholder="Enter Truck plate number here" class="form-control mainforminp purchase_input" onkeyup="plateNumFn()" style="text-transform:uppercase"/>
-                                            <span class="text-danger">
-                                                <strong id="platenum-error" class="errordatalabel purchase_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-12 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
-                                            <label class="form_lbl" title="Phone Number">Phone No.</label>
-                                            <input type="tel" placeholder="+251-XXX-XX-XX-XX" class="form-control mainforminp phone_number purchase_input" name="DriverPhoneNo" id="DriverPhoneNo" onkeyup="driverPhoneFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="driverphone-error" class="errordatalabel purchase_error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-12 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
-                                            <label class="form_lbl" title="Driver License Number">Driver License No.</label>
-                                            <input type="text" placeholder="Enter Driver license number here" class="form-control mainforminp purchase_input" name="DriverLicenseNo" id="DriverLicenseNo" onkeyup="driverLicFn()"/>
-                                            <span class="text-danger">
-                                                <strong id="driverlic-error" class="errordatalabel purchase_error"></strong>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </fieldset>
-                            </div>
+                            </fieldset>
                         </div>
-                        <hr class="mb-1"/>
-                        <div class="row receiving_child_data_div"> 
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                <div class="table-responsive pr-0 pl-0" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 0rem;padding: 0 1rem;">
-                                    <table id="dynamicTable" class="mb-0 rtable form_dynamic_table fit-content" style="width:100%;min-width: 950px;">
-                                        <thead>
-                                            <tr>
-                                                <th class="form_lbl" style="width:3%;">#</th>
-                                                <th class="form_lbl" style="width:21%">Item Name<b style="color: red; font-size:16px;">*</b></th>
-                                                <th class="form_lbl" style="width:11%" title="Unit of Measurement">UOM</th>
-                                                <th class="form_lbl proc_module" style="width:12%" title="Ordered Quantity">Ordered Qty.</th>
-                                                <th class="form_lbl proc_module" style="width:12%" title="Remaining Quantity">Remaining Qty.</th>
-                                                <th class="form_lbl" style="width:12%" id="qty_header">Quantity<b style="color: red; font-size:16px;">*</b></th>
-                                                <th class="form_lbl cost_visibility_div unorder_price_col prd_price_con" style="width:12%">Unit Cost<b style="color: red; font-size:16px;">*</b></th>
-                                                <th class="form_lbl cost_visibility_div unorder_price_col prd_price_con" style="width:12%" id="beforeAfterTax">Before Tax</th>
-                                                <th style="width:12%" class="form_lbl vatproperty cost_visibility_div">Tax Amount</th>
-                                                <th style="width:12%" class="form_lbl vatproperty cost_visibility_div">Total Cost</th>
-                                                <th class="form_lbl" style="width:5%"></th>
-                                            </tr>
+
+                        <div class="col-xl-9 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 production_class major_class"
+                            style="display: none;">
+                            <fieldset class="fset">
+                                <legend>Production Data</legend>
+                                <div class="row">
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Production No.<b
+                                                style="color: red; font-size:16px;">*</b></label>
+                                        <input type="text" placeholder="Enter production number here"
+                                            class="form-control mainforminp production_input" name="productionNumber"
+                                            id="production_number" onkeyup="productionNumFn()" />
+                                        <span class="text-danger">
+                                            <strong id="production-number-error"
+                                                class="errordatalabel production_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Requisition No.</label>
+                                        <input type="text" placeholder="Enter requisition number here"
+                                            class="form-control mainforminp production_input" name="requisitionNumber"
+                                            id="requisition_number" onkeyup="requisitionNumFn()" />
+                                        <span class="text-danger">
+                                            <strong id="req-number-error"
+                                                class="errordatalabel production_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Delivered By</label>
+                                        <input type="text" name="ProductionDeliveredBy" id="ProductionDeliveredBy"
+                                            placeholder="Enter name here"
+                                            class="form-control mainforminp production_input"
+                                            onkeyup="prdDeliveredByFn()" />
+                                        <span class="text-danger">
+                                            <strong id="prd-deliveredby-error"
+                                                class="errordatalabel production_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Production Date</label>
+                                        <input type="text" name="ProductionDate" id="ProductionDate"
+                                            placeholder="YYYY-MM-DD" class="form-control mainforminp production_input"
+                                            onchange="productionDateFn()" />
+                                        <span class="text-danger">
+                                            <strong id="production-date-error"
+                                                class="errordatalabel production_error"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 global_class">
+                            <fieldset class="fset">
+                                <legend>General Data</legend>
+                                <div class="row">
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Station<b
+                                                style="color: red; font-size:16px;">*</b></label>
+                                        <select class="select2 form-control" name="store" id="store"
+                                            onchange="stationFn()">
+                                            <option selected disabled value=""></option>
+                                            @foreach ($storeSrc as $storeSrc)
+                                            <option value="{{ $storeSrc->StoreId }}">{{ $storeSrc->StoreName }}</option>
+                                            @endforeach
+                                        </select>
+                                        <span class="text-danger">
+                                            <strong id="store-error" class="errordatalabel"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Received By<b
+                                                style="color: red; font-size:16px;">*</b></label>
+                                        <select class="select2 form-control" name="ReceivedBy" id="ReceivedBy"
+                                            onchange="recievedByFn()">
+                                            <option selected disabled value=""></option>
+                                            @foreach ($uses_data as $receivedby)
+                                            <option value="{{ $receivedby->username }}"> {{ $receivedby->username }}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="text-danger">
+                                            <strong id="receivedby-error" class="errordatalabel"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Received Date<b
+                                                style="color: red; font-size:16px;">*</b></label>
+                                        <input type="text" name="ReceivedDate" id="ReceivedDate"
+                                            placeholder="YYYY-MM-DD" class="form-control mainforminp"
+                                            onchange="receivedDateFn()" />
+                                        <span class="text-danger">
+                                            <strong id="received-date-error" class="errordatalabel"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Remark</label>
+                                        <textarea type="text" placeholder="Enter remark here"
+                                            class="form-control mainforminp" name="Memo" id="Memo" rows="1"></textarea>
+                                        <span class="text-danger">
+                                            <strong id="memo-error" class="errordatalabel"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="divider major_class purchase_class" style="margin-top:-1rem;">
+                                    <div class="divider-text"><b>Delivery Data</b></div>
+                                </div>
+                                <div class="row major_class purchase_class" style="margin-top:-1rem;">
+                                    <div class="col-xl-12 col-lg-12 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
+                                        <label id="purchase_deliver_lbl" class="form_lbl">Purchased By<b
+                                                style="color: red; font-size:16px;">*</b></label>
+                                        <select class="select2 form-control purchase_select" name="Purchaser"
+                                            id="Purchaser" onchange="purchaserVal()">
+                                            <option selected disabled value=""></option>
+                                            @foreach ($purchaser as $purchaser)
+                                            <option value="{{ $purchaser->username }}"> {{ $purchaser->username }}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="text-danger">
+                                            <strong id="purchaser-error" class="errordatalabel purchase_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl">Delivered By</label>
+                                        <input type="text" name="DeliveredBy" id="DeliveredBy"
+                                            placeholder="Enter Name here"
+                                            class="form-control mainforminp purchase_input" onkeyup="deliveredByFn()" />
+                                        <span class="text-danger">
+                                            <strong id="deliveredby-error"
+                                                class="errordatalabel purchase_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
+                                        <label class="form_lbl" title="Plate Number">Plate No.</label>
+                                        <input type="text" name="PlateNumber" id="PlateNumber"
+                                            placeholder="Enter Truck plate number here"
+                                            class="form-control mainforminp purchase_input" onkeyup="plateNumFn()"
+                                            style="text-transform:uppercase" />
+                                        <span class="text-danger">
+                                            <strong id="platenum-error" class="errordatalabel purchase_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-12 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
+                                        <label class="form_lbl" title="Phone Number">Phone No.</label>
+                                        <input type="tel" placeholder="+251-XXX-XX-XX-XX"
+                                            class="form-control mainforminp phone_number purchase_input"
+                                            name="DriverPhoneNo" id="DriverPhoneNo" onkeyup="driverPhoneFn()" />
+                                        <span class="text-danger">
+                                            <strong id="driverphone-error"
+                                                class="errordatalabel purchase_error"></strong>
+                                        </span>
+                                    </div>
+                                    <div class="col-xl-12 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" style="display:none">
+                                        <label class="form_lbl" title="Driver License Number">Driver License No.</label>
+                                        <input type="text" placeholder="Enter Driver license number here"
+                                            class="form-control mainforminp purchase_input" name="DriverLicenseNo"
+                                            id="DriverLicenseNo" onkeyup="driverLicFn()" />
+                                        <span class="text-danger">
+                                            <strong id="driverlic-error" class="errordatalabel purchase_error"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                    <hr class="mb-1" />
+                    <div class="row receiving_child_data_div">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="table-responsive pr-0 pl-0"
+                                style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 0rem;padding: 0 1rem;">
+                                <table id="dynamicTable" class="mb-0 rtable form_dynamic_table fit-content"
+                                    style="width:100%;min-width: 950px;">
+                                    <thead>
+                                        <tr>
+                                            <th class="form_lbl" style="width:3%;">#</th>
+                                            <th class="form_lbl" style="width:21%">Item Name<b
+                                                    style="color: red; font-size:16px;">*</b></th>
+                                            <th class="form_lbl" style="width:11%" title="Unit of Measurement">UOM</th>
+                                            <th class="form_lbl proc_module" style="width:12%" title="Ordered Quantity">
+                                                Ordered Qty.</th>
+                                            <th class="form_lbl proc_module" style="width:12%"
+                                                title="Remaining Quantity">Remaining Qty.</th>
+                                            <th class="form_lbl" style="width:12%" id="qty_header">Quantity<b
+                                                    style="color: red; font-size:16px;">*</b></th>
+                                            <th class="form_lbl cost_visibility_div unorder_price_col prd_price_con"
+                                                style="width:12%">Unit Cost<b style="color: red; font-size:16px;">*</b>
+                                            </th>
+                                            <th class="form_lbl cost_visibility_div unorder_price_col prd_price_con"
+                                                style="width:12%" id="beforeAfterTax">Before Tax</th>
+                                            <th style="width:12%" class="form_lbl vatproperty cost_visibility_div">Tax
+                                                Amount</th>
+                                            <th style="width:12%" class="form_lbl vatproperty cost_visibility_div">Total
+                                                Cost</th>
+                                            <th class="form_lbl" style="width:5%"></th>
+                                        </tr>
                                         <thead>
                                         <tbody></tbody>
-                                    </table>
-                                </div>
-                                <table class="mb-0">
-                                    <tr>
-                                        <td>
-                                            <button type="button" name="adds" id="adds" class="btn btn-success btn-sm"><i class="fa fa-plus" aria-hidden="true"></i>  Add New</button>
-                                        <td>
-                                    </tr>
                                 </table>
                             </div>
-                            <div class="col-xl-9 col-lg-8 col-md-5 col-sm-5 col-12"></div>
-                            <div class="col-xl-3 col-lg-4 col-md-7 col-sm-7 col-12" style="text-align: right;">
-                                <table style="width:100%;" id="pricingTable" class="rtable cost_visibility_div unorder_price_div prd_price_con">
-                                    <tr>
-                                        <td style="text-align: right;width:45%">
-                                            <label id="subGrandTotalLbl" class="form_lbl">Sub Total</label>
-                                        </td>
-                                        <td style="text-align: center; width:55%">
-                                            <label id="subtotalLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
-                                            <input type="hidden" class="form-control" name="subtotali" id="subtotali" readonly="true" value="0" />
-                                        </td>
-                                    </tr>
-                                    <tr class="vatproperty">
-                                        <td style="text-align: right;">
-                                            <label class="form_lbl" id="pricing_tbl_tax">Tax</label>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <label id="taxLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
-                                            <input type="hidden" class="form-control" name="taxi" id="taxi" readonly="true" value="0" />
-                                        </td>
-                                    </tr>
-                                    <tr class="vatproperty">
-                                        <td style="text-align: right;">
-                                            <label class="form_lbl">Grand Total</label>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <label id="grandtotalLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
-                                            <input type="hidden" class="form-control" name="grandtotali" id="grandtotali" readonly="true" value="0" />
-                                        </td>
-                                    </tr>
-                                    <tr id="witholdingTr">
-                                        <td style="text-align: right;">
-                                            <label id="withodingTitleLbl" class="form_lbl">Witholding</label>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <label id="witholdingAmntLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
-                                            <input type="hidden" class="form-control" name="witholdingAmntin" id="witholdingAmntin" readonly="true" value="0" />
-                                        </td>
-                                    </tr>
-                                    <tr id="netpayTr">
-                                        <td style="text-align: right;">
-                                            <label class="form_lbl">Net Pay</label>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <label id="netpayLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
-                                            <input type="hidden" class="form-control" name="netpayin" id="netpayin" readonly="true" value="0" />
-                                        </td>
-                                    </tr>  
-                                    <tr style="display: none;">
-                                        <td style="text-align: right;">
-                                            <label class="form_lbl">No. of Items</label>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <label id="numberofItemsLbl form_lbl" style="font-weight: bold;">0</label>
-                                        </td>
-                                    </tr>
-                                </table>
-                                <table style="width:100%;" class="mt-1">
-                                    <tr>
-                                        <td style="text-align: right;align-items: center;" colspan="2">
-                                            @can('Receiving-Hide')
-                                                <div class="form-check form-check-inline" id="hideGRV">
-                                                    <div class="custom-control custom-control-primary custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="hideGRVCBX" name="hideGRVCBX"/>
-                                                        <label class="custom-control-label mr-1" for="hideGRVCBX" style="font-size:12px">Hide GRV</label>                                  
-                                                    </div>
-                                                    <input type="hidden" class="form-control" name="hidegrvcheckbox" id="hidegrvcheckbox" readonly="true" value="0" />
-                                                </div>
-                                            @endcan
-                                            <div class="form-check form-check-inline" id="printgrvdiv">
-                                                <div class="custom-control custom-control-primary custom-checkbox ml-1">
-                                                    <input type="checkbox" class="custom-control-input" id="printGRVCBX" name="printGRVCBX" checked/>
-                                                    <label class="custom-control-label" for="printGRVCBX" style="font-size:12px">Print GRV</label>                                  
-                                                </div>
-                                                <input type="hidden" class="form-control" name="checkboxVali" id="checkboxVali" readonly="true" value="" />
+                            <table class="mb-0">
+                                <tr>
+                                    <td>
+                                        <button type="button" name="adds" id="adds" class="btn btn-success btn-sm"><i
+                                                class="fa fa-plus" aria-hidden="true"></i> Add New</button>
+                                    <td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-xl-9 col-lg-8 col-md-5 col-sm-5 col-12"></div>
+                        <div class="col-xl-3 col-lg-4 col-md-7 col-sm-7 col-12" style="text-align: right;">
+                            <table style="width:100%;" id="pricingTable"
+                                class="rtable cost_visibility_div unorder_price_div prd_price_con">
+                                <tr>
+                                    <td style="text-align: right;width:45%">
+                                        <label id="subGrandTotalLbl" class="form_lbl">Sub Total</label>
+                                    </td>
+                                    <td style="text-align: center; width:55%">
+                                        <label id="subtotalLbl" class="formattedNum form_lbl form_reset_cls"
+                                            style="font-weight: bold;"></label>
+                                        <input type="hidden" class="form-control" name="subtotali" id="subtotali"
+                                            readonly="true" value="0" />
+                                    </td>
+                                </tr>
+                                <tr class="vatproperty">
+                                    <td style="text-align: right;">
+                                        <label class="form_lbl" id="pricing_tbl_tax">Tax</label>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label id="taxLbl" class="formattedNum form_lbl form_reset_cls"
+                                            style="font-weight: bold;"></label>
+                                        <input type="hidden" class="form-control" name="taxi" id="taxi" readonly="true"
+                                            value="0" />
+                                    </td>
+                                </tr>
+                                <tr class="vatproperty">
+                                    <td style="text-align: right;">
+                                        <label class="form_lbl">Grand Total</label>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label id="grandtotalLbl" class="formattedNum form_lbl form_reset_cls"
+                                            style="font-weight: bold;"></label>
+                                        <input type="hidden" class="form-control" name="grandtotali" id="grandtotali"
+                                            readonly="true" value="0" />
+                                    </td>
+                                </tr>
+                                <tr id="witholdingTr">
+                                    <td style="text-align: right;">
+                                        <label id="withodingTitleLbl" class="form_lbl">Witholding</label>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label id="witholdingAmntLbl" class="formattedNum form_lbl form_reset_cls"
+                                            style="font-weight: bold;"></label>
+                                        <input type="hidden" class="form-control" name="witholdingAmntin"
+                                            id="witholdingAmntin" readonly="true" value="0" />
+                                    </td>
+                                </tr>
+                                <tr id="netpayTr">
+                                    <td style="text-align: right;">
+                                        <label class="form_lbl">Net Pay</label>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label id="netpayLbl" class="formattedNum form_lbl form_reset_cls"
+                                            style="font-weight: bold;"></label>
+                                        <input type="hidden" class="form-control" name="netpayin" id="netpayin"
+                                            readonly="true" value="0" />
+                                    </td>
+                                </tr>
+                                <tr style="display: none;">
+                                    <td style="text-align: right;">
+                                        <label class="form_lbl">No. of Items</label>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <label id="numberofItemsLbl form_lbl" style="font-weight: bold;">0</label>
+                                    </td>
+                                </tr>
+                            </table>
+                            <table style="width:100%;" class="mt-1">
+                                <tr>
+                                    <td style="text-align: right;align-items: center;" colspan="2">
+                                        @can('Receiving-Hide')
+                                        <div class="form-check form-check-inline" id="hideGRV">
+                                            <div class="custom-control custom-control-primary custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" id="hideGRVCBX"
+                                                    name="hideGRVCBX" />
+                                                <label class="custom-control-label mr-1" for="hideGRVCBX"
+                                                    style="font-size:12px">Hide GRV</label>
                                             </div>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
+                                            <input type="hidden" class="form-control" name="hidegrvcheckbox"
+                                                id="hidegrvcheckbox" readonly="true" value="0" />
+                                        </div>
+                                        @endcan
+                                        <div class="form-check form-check-inline" id="printgrvdiv">
+                                            <div class="custom-control custom-control-primary custom-checkbox ml-1">
+                                                <input type="checkbox" class="custom-control-input" id="printGRVCBX"
+                                                    name="printGRVCBX" checked />
+                                                <label class="custom-control-label" for="printGRVCBX"
+                                                    style="font-size:12px">Print GRV</label>
+                                            </div>
+                                            <input type="hidden" class="form-control" name="checkboxVali"
+                                                id="checkboxVali" readonly="true" value="" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
                         </div>
                     </div>
+                </div>
 
-                    <div class="modal-footer">
-                        <div style="display:none;">
-                            <select class="select2 form-control" name="ReferenceTypeDefault" id="ReferenceTypeDefault">
-                                @foreach ($ref_type_data as $ref_type)
-                                    <option value="{{ $ref_type->id }}">{{ $ref_type->LookupName }}</option>
-                                @endforeach
-                            </select>
-                            <select class="select2 form-control" name="item_default" id="item_default">
-                                <option selected disabled value=""></option>
-                                @foreach ($itemSrcs as $itm)
-                                    <option data-type="{{ $itm->Type }}" value="{{ $itm->id }}">{{ $itm->items }}</option>
-                                @endforeach 
-                            </select>
-                            <select class="select2 form-control" name="supplier_default" id="supplier_default">
-                                <option selected disabled value=""></option>
-                                @foreach ($customerSrc as $cusdata)
-                                    <option value="{{ $cusdata->id }}">{{ $cusdata->customer }}</option>
-                                @endforeach
-                            </select>
-                            <select class="select2 form-control" name="proc_data_default" id="proc_data_default">
-                                <option selected disabled value=""></option>
-                                @foreach ($proc_data as $p_data)
-                                    <option data-type="{{$p_data->type}}" value="{{ $p_data->rec_id }}">{{ $p_data->proc_data }}</option>
-                                @endforeach
-                            </select>
-                            <select class="select2 form-control" name="proc_item_default" id="proc_item_default">
-                                <option selected disabled value=""></option>
-                            </select>
-                        </div>
-                        <input type="hidden" class="form-control" name="cdatevals" id="cdatevals" readonly="true" value="{{$curdate}}"/>
-                        <input type="hidden" class="form-control" name="hiddenstoreval" id="hiddenstoreval" readonly="true"/>
-                        <input type="hidden" class="form-control mainforminp" name="formId" id="formId" readonly="true"/>
-                        <input type="hidden" class="form-control" name="tid" id="tid" readonly="true"/>
-                        <input type="hidden" class="form-control" name="receivingId" id="receivingId" readonly="true"/>
-                        <input type="hidden" class="form-control" name="operationtypes" id="operationtypes" readonly="true" value="1"/>
-                        <input type="hidden" class="form-control" name="witholdMinAmounti" id="witholdMinAmounti" readonly="true"/>
-                        <input type="hidden" class="form-control" name="witholdPercenti" id="witholdPercenti" readonly="true"/>
-                        <input type="hidden" class="form-control" name="commonVal" id="commonVal" readonly="true"/>
-                        <input type="hidden" class="form-control" name="holdnumberi" id="holdnumberi" readonly="true" value=""/>
-                        <input type="hidden" class="form-control" name="receivingnumberi" id="receivingnumberi" readonly="true" value=""/>
-                        @can('Receiving-Add')
-                            <button id="savebutton" type="button" class="btn btn-info form_btn">Save</button>
-                        @endcan
-                        <button id="closebuttonk" type="button" class="btn btn-danger form_btn closebutton" data-dismiss="modal">Close</button>
+                <div class="modal-footer">
+                    <div style="display:none;">
+                        <select class="select2 form-control" name="ReferenceTypeDefault" id="ReferenceTypeDefault">
+                            @foreach ($ref_type_data as $ref_type)
+                            <option value="{{ $ref_type->id }}">{{ $ref_type->LookupName }}</option>
+                            @endforeach
+                        </select>
+                        <select class="select2 form-control" name="item_default" id="item_default">
+                            <option selected disabled value=""></option>
+                            @foreach ($itemSrcs as $itm)
+                            <option data-type="{{ $itm->Type }}" value="{{ $itm->id }}">{{ $itm->items }}</option>
+                            @endforeach
+                        </select>
+                        <select class="select2 form-control" name="supplier_default" id="supplier_default">
+                            <option selected disabled value=""></option>
+                            @foreach ($customerSrc as $cusdata)
+                            <option value="{{ $cusdata->id }}">{{ $cusdata->customer }}</option>
+                            @endforeach
+                        </select>
+                        <select class="select2 form-control" name="proc_data_default" id="proc_data_default">
+                            <option selected disabled value=""></option>
+                            @foreach ($proc_data as $p_data)
+                            <option data-type="{{$p_data->type}}" value="{{ $p_data->rec_id }}">{{ $p_data->proc_data }}
+                            </option>
+                            @endforeach
+                        </select>
+                        <select class="select2 form-control" name="proc_item_default" id="proc_item_default">
+                            <option selected disabled value=""></option>
+                        </select>
                     </div>
-                </form>
-            </div>
+                    <input type="hidden" class="form-control" name="cdatevals" id="cdatevals" readonly="true"
+                        value="{{$curdate}}" />
+                    <input type="hidden" class="form-control" name="hiddenstoreval" id="hiddenstoreval"
+                        readonly="true" />
+                    <input type="hidden" class="form-control mainforminp" name="formId" id="formId" readonly="true" />
+                    <input type="hidden" class="form-control" name="tid" id="tid" readonly="true" />
+                    <input type="hidden" class="form-control" name="receivingId" id="receivingId" readonly="true" />
+                    <input type="hidden" class="form-control" name="operationtypes" id="operationtypes" readonly="true"
+                        value="1" />
+                    <input type="hidden" class="form-control" name="witholdMinAmounti" id="witholdMinAmounti"
+                        readonly="true" />
+                    <input type="hidden" class="form-control" name="witholdPercenti" id="witholdPercenti"
+                        readonly="true" />
+                    <input type="hidden" class="form-control" name="commonVal" id="commonVal" readonly="true" />
+                    <input type="hidden" class="form-control" name="holdnumberi" id="holdnumberi" readonly="true"
+                        value="" />
+                    <input type="hidden" class="form-control" name="receivingnumberi" id="receivingnumberi"
+                        readonly="true" value="" />
+                    @can('Receiving-Add')
+                    <button id="savebutton" type="button" class="btn btn-info form_btn">Save</button>
+                    @endcan
+                    <button id="closebuttonk" type="button" class="btn btn-danger form_btn closebutton"
+                        data-dismiss="modal">Close</button>
+                </div>
+            </form>
         </div>
     </div>
-    <!--End Registation Modal -->
+</div>
+<!--End Registation Modal -->
 
-    <!--Start backward action modal -->
-    <div class="modal fade text-left fit-content" id="backwardActionModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="backwardActionModal" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+<!--Start backward action modal -->
+<div class="modal fade text-left fit-content" id="backwardActionModal" data-keyboard="false" data-backdrop="static"
+    tabindex="-1" role="dialog" aria-labelledby="backwardActionModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Confirmation</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="backwardActionForm">
+                @csrf
+                <div class="modal-body">
+                    <label style="font-size: 14px;" id="backwardActionLabel"></label>
+                    <div class="form-group">
+                        <textarea type="text" placeholder="Enter reason here" class="form-control" rows="3"
+                            name="CommentOrReason" id="CommentOrReason" onkeyup="receivingReasonFn()"></textarea>
+                        <span class="text-danger">
+                            <strong id="commentres-error"></strong>
+                        </span>
+                    </div>
                 </div>
-                <form id="backwardActionForm">
-                    @csrf
-                    <div class="modal-body">
-                        <label style="font-size: 14px;" id="backwardActionLabel"></label>
-                        <div class="form-group">
-                            <textarea type="text" placeholder="Enter reason here" class="form-control" rows="3" name="CommentOrReason" id="CommentOrReason" onkeyup="receivingReasonFn()"></textarea>
+                <div class="modal-footer">
+                    <input type="hidden" class="form-control" name="backwardReqId" id="backwardReqId" readonly="true">
+                    <input type="hidden" class="form-control" name="newBackwardStatusValue" id="newBackwardStatusValue"
+                        readonly="true">
+                    <input type="hidden" class="form-control" name="backwardBtnTextValue" id="backwardBtnTextValue"
+                        readonly="true">
+                    <input type="hidden" class="form-control" name="backwardActionValue" id="backwardActionValue"
+                        readonly="true">
+                    <button id="backwardActionBtn" type="button" class="btn btn-info"></button>
+                    <button id="closebuttonbackwardAction" type="button" class="btn btn-danger"
+                        data-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End backward action modal -->
+
+<!--Start Void modal -->
+<div class="modal fade text-left fit-content" id="voidreasonmodal" data-keyboard="false" data-backdrop="static"
+    tabindex="-1" role="dialog" aria-labelledby="voidreasonmodal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="void-title">Confirmation</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="voidReason()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="voidreasonform">
+                @csrf
+                <div class="modal-body">
+                    <label class="form_lbl">Reason</label>
+                    <textarea type="text" placeholder="Enter reason here" class="form-control Reason" rows="3"
+                        name="Reason" id="Reason" onkeyup="voidReason()"></textarea>
+                    <span class="text-danger">
+                        <strong id="void-error"></strong>
+                    </span>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" class="form-control voidid" name="voidid" id="voidid" readonly="true">
+                    <input type="hidden" class="form-control vstatus" name="vstatus" id="vstatus" readonly="true">
+                    <button id="voidbtn" type="button" class="btn btn-info">Void</button>
+                    <button id="closebuttoni" type="button" class="btn btn-danger" data-dismiss="modal"
+                        onclick="voidReason()">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- End Void modal -->
+
+<!-- start manage withold modal-->
+<div class="modal modal-slide-in event-sidebar fade fit-content" id="witholdManageModal" data-keyboard="false"
+    data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="witholdManageModal" aria-hidden="true">
+    <form id="ManageWitholdForm">
+        <div class="modal-dialog sidebar-xl withholding_mgt_modal" style="width: 50%;">
+            <div class="modal-content p-0">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                    style="color: #ea5455 !important;font-weight:bold;">x</button>
+                <div class="modal-header mb-1">
+                    <h5 class="modal-title form_title" id="manage-withold-title">Withholding Management</h5>
+                    <div class="info_modal_title_lbl info_modal_title_lbl"
+                        style="text-align: center;padding-right:30px;" id="managewitholdlbl"></div>
+                </div>
+                <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
+                    style="overflow-y:auto;height:100vh;">
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="card shadow-none border">
+                                <div class="card-body p-1">
+                                    {{-- <h6 class="card-title mb-0"><i class="fas fa-sliders-h"></i> Withholding
+                                        Management</h6>
+                                    <hr class="my-50"> --}}
+                                    <div class="row">
+                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive"
+                                            id="withholding_dt_div">
+                                            <table id="witholdingTables"
+                                                class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable">
+                                                <thead>
+                                                    <th style="display: none;"></th>
+                                                    <th style="display: none;"></th>
+                                                    <th style="width: 5%">#</th>
+                                                    <th style="width: 21%" title="Good Receiving Voucher Number">GRV No.
+                                                    </th>
+                                                    <th style="width: 15%" title="Document or FS Number">FS No.</th>
+                                                    <th style="width: 20%" title="Withholding Receipt Number">Rec. No.
+                                                    </th>
+                                                    <th style="width: 20%" title="Withholding Receipt Date">Rec. Date
+                                                    </th>
+                                                    <th style="width: 15%">Sub Total</th>
+                                                    <th style="display: none;"></th>
+                                                    <th style="width: 4%;">
+                                                        <div class="text-center custom-control custom-control-primary custom-checkbox"
+                                                            style="padding: 0px 2px 0px 2px !important;">
+                                                            <input type="checkbox" class="custom-control-input"
+                                                                data-id="settle_all_grv" id="settle_all_grv"
+                                                                name="settle_all_grv[]" />
+                                                            <label class="custom-control-label" for="settle_all_grv"
+                                                                style="font-size:0px"></label>
+                                                        </div>
+                                                    </th>
+                                                </thead>
+                                                <tbody class="table table-sm"></tbody>
+                                                <tfoot class="table table-sm">
+                                                    <tr>
+                                                        <td colspan="7"
+                                                            style="text-align:right;padding-right:2px !important">
+                                                            <label id="witholdAmountTotalTitle"
+                                                                style="font-size: 12px;font-weight:bold;">Total</label>
+                                                        </td>
+                                                        <td style="padding-left:7px !important;">
+                                                            <label id="witholdSubtotalLbl"
+                                                                style="font-size: 12px;font-weight:bold;"></label>
+                                                        </td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td colspan="7"
+                                                            style="text-align:right;padding-right:2px !important">
+                                                            <label id="witholdreceiptlbl" class="badge badge-success"
+                                                                style="font-size: 9px;font-weight:bold;display:none;"></label>
+                                                            <label id="settledLabel"
+                                                                class="badge badge-success withold_status_class"
+                                                                style="font-size: 9px;font-weight:bold;">Fully-Settled</label>
+                                                            <label id="partialsettledLabel"
+                                                                class="badge badge-primary withold_status_class"
+                                                                style="font-size: 9px;font-weight:bold;">Partially-Settled</label>
+                                                            <label id="notsettledLabel"
+                                                                class="badge badge-warning withold_status_class"
+                                                                style="font-size: 9px;font-weight:bold;">Not-Settled</label>
+                                                            <label id="witholdAmountLblTitle"
+                                                                style="font-size: 12px;font-weight:bold;"></label>
+                                                        </td>
+                                                        <td style="padding-left:7px !important;">
+                                                            <label id="witholdAmountLbl"
+                                                                style="font-size: 12px;font-weight:bold;"></label>
+                                                        </td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="display: none;">
+                                        <div class="col-xl-6 col-lg-4 col-md-4 col-sm-2 col-12"></div>
+                                        <div class="col-xl-6 col-lg-8 col-md-8 col-sm-10 col-12 mt-1"
+                                            style="text-align: right">
+                                            @can('Withold-Settle')
+                                            <button id="settlemodalbtn" type="button"
+                                                class="btn btn-icon btn-gradient-info btn-sm SettleWiholdBtn"
+                                                title="Add / Edit Withholding Receipt"><i
+                                                    class="fa fa-plus"></i></button>
+                                            <button id="unsettlemodalbtn" type="button"
+                                                class="btn btn-icon btn-gradient-warning btn-sm UnSettleWiholdBtn"
+                                                title="Remove Withholding Receipt"><i
+                                                    class="fa fa-minus-circle"></i></button>
+                                            @endcan
+                                        </div>
+                                    </div>
+                                    <div class="row mt-1 mb-1">
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"></div>
+                                        @can('Withold-Settle')
+                                        <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12 border"
+                                            style="display: none;" id="receipt_div">
+                                            <div class="row mt-1 mb-1">
+                                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                    <label class="form_lbl">Receipt No.<b
+                                                            style="color: red; font-size:16px;">*</b></label>
+                                                    <input type="number" placeholder="Enter receipt number here..."
+                                                        class="form-control mainforminp" name="ReceiptNumber"
+                                                        id="ReceiptNumber" onkeyup="ReceiptNumberVal()"
+                                                        onkeypress="return ValidateOnlyNum(event);" />
+                                                    <span class="text-danger">
+                                                        <strong id="receipt-error"
+                                                            class="errlblclass errordatalabel"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                    <label class="form_lbl">Receipt Date<b
+                                                            style="color: red; font-size:16px;">*</b></label>
+                                                    <input type="text" placeholder="YYYY-MM-DD"
+                                                        class="form-control mainforminp" name="ReceiptDate"
+                                                        id="ReceiptDate" onchange="ReceiptDateFn()" />
+                                                    <span class="text-danger">
+                                                        <strong id="receipt-date-error"
+                                                            class="errlblclass errordatalabel"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 text-center">
+                                                    <button id="settlewitholdbtn" type="button"
+                                                        class="btn btn-info btn-sm">Settle</button>
+                                                    <button id="unSettlewitholdbtn" type="button"
+                                                        class="btn btn-info btn-sm">Unsettle</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @endcan
+                                        <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12" style="display: none;">
+                            <div class="card shadow-none border">
+                                <div class="card-body p-1">
+                                    <h6 class="card-title mb-0"><i class="fas fa-database"></i> Current Record
+                                        Information</h6>
+                                    <hr class="my-50">
+                                    <div class="row">
+                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive"
+                                            id="current_record_canvas"></div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-xl-6 col-lg-5 col-md-5 col-sm-4 col-12"></div>
+                                        <div class="col-xl-6 col-lg-7 col-md-7 col-sm-8 col-12 mt-1"
+                                            id="current_rec_pricing_canvas" style="text-align: right;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" class="form-control" name="currRecId" id="currRecId" readonly="true" />
+                    <input type="hidden" class="form-control" name="witholdRecFlag" id="witholdRecFlag"
+                        readonly="true" />
+                    <input type="hidden" class="form-control" name="settWitholdPercent" id="settWitholdPercent"
+                        readonly="true" />
+                    <button id="closebutton-withold" type="button" class="btn btn-danger"
+                        data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<!--/ end manage withold modal-->
+
+<!-- start manage document modal-->
+<div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false"
+    data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
+    <form id="ManageDocumentForm">
+        <div class="modal-dialog sidebar-xl" style="width: 95%;">
+            <div class="modal-content p-0">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"
+                    style="color: #ea5455 !important;font-weight:bold;">x</button>
+                <div class="modal-header mb-1">
+                    <h5 class="modal-title form_title" id="manage-document-title">Manage Documents</h5>
+                    <div class="info_modal_title_lbl info_modal_title_lbl"
+                        style="text-align: center;padding-right:30px;"></div>
+                </div>
+                <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
+                    style="overflow-y:auto;height:100vh;">
+                    <div class="row mr-1 ml-1">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12"
+                            style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
+                            <table id="documentDynamicTable" class="mt-0 rtable form_dynamic_table"
+                                style="width: 100%;min-width: 900px;">
+                                <thead>
+                                    <tr style="text-align:center;">
+                                        <th style="width:3%;">#</th>
+                                        <th style="width:20%;">Type</th>
+                                        <th style="width:20%;">Date</th>
+                                        <th style="width:20%;">Document</th>
+                                        <th style="width:20%;">Remark</th>
+                                        <th style="width:14%;">Status</th>
+                                        <th style="width:3%;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
+                                            <button type="button" name="docmnt_btn" id="docmnt_btn"
+                                                class="btn btn-sm btn-light"
+                                                style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i
+                                                    class="fa fa-plus fa-lg" aria-hidden="true"
+                                                    style="font-size: :14%;"></i></button>
+                                        </th>
+                                        <th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;"></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
                             <span class="text-danger">
-                                <strong id="commentres-error"></strong>
+                                <strong class="errordatalabel" id="docmnt-doc-error"></strong>
                             </span>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <input type="hidden" class="form-control" name="backwardReqId" id="backwardReqId" readonly="true">
-                        <input type="hidden" class="form-control" name="newBackwardStatusValue" id="newBackwardStatusValue" readonly="true">
-                        <input type="hidden" class="form-control" name="backwardBtnTextValue" id="backwardBtnTextValue" readonly="true">
-                        <input type="hidden" class="form-control" name="backwardActionValue" id="backwardActionValue" readonly="true">
-                        <button id="backwardActionBtn" type="button" class="btn btn-info"></button>
-                        <button id="closebuttonbackwardAction" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+                <div class="modal-footer">
+                    <div style="display: none;">
+                        <select class="select2 form-control" name="DocumentTypeDefault" id="DocumentTypeDefault">
+                            <option selected disabled value=""></option>
+                            @foreach ($doc_type_data as $doc_type)
+                            <option value="{{ $doc_type->id }}">{{ $doc_type->LookupName }}</option>
+                            @endforeach
+                        </select>
+                        <input type="hidden" class="form-control" name="uploadReceivingDoc" id="uploadReceivingDoc"
+                            readonly="true">
                     </div>
-                </form>
+                    <button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
+                    <button id="closebutton-doc" type="button" class="btn btn-danger form_btn"
+                        data-dismiss="modal">Close</button>
+                </div>
             </div>
         </div>
-    </div>
-    <!-- End backward action modal -->
+    </form>
+</div>
+<!--/ end manage document modal-->
 
-    <!--Start Void modal -->
-    <div class="modal fade text-left fit-content" id="voidreasonmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="voidreasonmodal" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="void-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="voidReason()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="voidreasonform">
-                    @csrf
-                    <div class="modal-body">
-                        <label class="form_lbl">Reason</label>
-                        <textarea type="text" placeholder="Enter reason here" class="form-control Reason" rows="3" name="Reason" id="Reason" onkeyup="voidReason()"></textarea>
-                        <span class="text-danger">
-                            <strong id="void-error"></strong>
-                        </span>
-                    </div>
-                    <div class="modal-footer">
-                        <input type="hidden" class="form-control voidid" name="voidid" id="voidid" readonly="true">
-                        <input type="hidden" class="form-control vstatus" name="vstatus" id="vstatus" readonly="true">
-                        <button id="voidbtn" type="button" class="btn btn-info">Void</button>
-                        <button id="closebuttoni" type="button" class="btn btn-danger" data-dismiss="modal" onclick="voidReason()">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End Void modal -->
+@include('layout.universal-component')
 
-    <!-- start manage withold modal-->
-    <div class="modal modal-slide-in event-sidebar fade fit-content" id="witholdManageModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="witholdManageModal" aria-hidden="true">
-        <form id="ManageWitholdForm">    
-            <div class="modal-dialog sidebar-xl withholding_mgt_modal" style="width: 50%;">
-                <div class="modal-content p-0">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
-                    <div class="modal-header mb-1">
-                        <h5 class="modal-title form_title" id="manage-withold-title">Withholding Management</h5>
-                        <div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;" id="managewitholdlbl"></div>
-                    </div>
-                    <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
-                        <div class="row">
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                <div class="card shadow-none border">
-                                    <div class="card-body p-1">
-                                        {{-- <h6 class="card-title mb-0"><i class="fas fa-sliders-h"></i> Withholding Management</h6>
-                                        <hr class="my-50"> --}}
-                                        <div class="row">
-                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive" id="withholding_dt_div">
-                                                <table id="witholdingTables" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable">
-                                                    <thead>
-                                                        <th style="display: none;"></th>
-                                                        <th style="display: none;"></th>
-                                                        <th style="width: 5%">#</th>
-                                                        <th style="width: 21%" title="Good Receiving Voucher Number">GRV No.</th>
-                                                        <th style="width: 15%" title="Document or FS Number">FS No.</th>
-                                                        <th style="width: 20%" title="Withholding Receipt Number">Rec. No.</th>
-                                                        <th style="width: 20%" title="Withholding Receipt Date">Rec. Date</th>
-                                                        <th style="width: 15%">Sub Total</th>
-                                                        <th style="display: none;"></th>
-                                                        <th style="width: 4%;">
-                                                            <div class="text-center custom-control custom-control-primary custom-checkbox" style="padding: 0px 2px 0px 2px !important;">
-                                                                <input type="checkbox" class="custom-control-input" data-id="settle_all_grv" id="settle_all_grv" name="settle_all_grv[]"/>
-                                                                <label class="custom-control-label" for="settle_all_grv" style="font-size:0px"></label>                                  
-                                                            </div>
-                                                        </th>
-                                                    </thead>
-                                                    <tbody class="table table-sm"></tbody>
-                                                    <tfoot class="table table-sm">
-                                                        <tr>
-                                                            <td colspan="7" style="text-align:right;padding-right:2px !important">
-                                                                <label id="witholdAmountTotalTitle" style="font-size: 12px;font-weight:bold;">Total</label>
-                                                            </td>
-                                                            <td style="padding-left:7px !important;">
-                                                                <label id="witholdSubtotalLbl" style="font-size: 12px;font-weight:bold;"></label>
-                                                            </td>
-                                                            <td></td>
-                                                            <td></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="7" style="text-align:right;padding-right:2px !important">
-                                                                <label id="witholdreceiptlbl" class="badge badge-success" style="font-size: 9px;font-weight:bold;display:none;"></label>
-                                                                <label id="settledLabel" class="badge badge-success withold_status_class" style="font-size: 9px;font-weight:bold;">Fully-Settled</label>
-                                                                <label id="partialsettledLabel" class="badge badge-primary withold_status_class" style="font-size: 9px;font-weight:bold;">Partially-Settled</label>
-                                                                <label id="notsettledLabel" class="badge badge-warning withold_status_class" style="font-size: 9px;font-weight:bold;">Not-Settled</label>
-                                                                <label id="witholdAmountLblTitle" style="font-size: 12px;font-weight:bold;"></label>
-                                                            </td>
-                                                            <td style="padding-left:7px !important;">
-                                                                <label id="witholdAmountLbl" style="font-size: 12px;font-weight:bold;"></label>
-                                                            </td>
-                                                            <td></td>
-                                                            <td></td>
-                                                        </tr>
-                                                    </tfoot>
-                                                </table>
-                                            </div>
-                                        </div>
-                                        <div class="row" style="display: none;">
-                                            <div class="col-xl-6 col-lg-4 col-md-4 col-sm-2 col-12"></div>
-                                            <div class="col-xl-6 col-lg-8 col-md-8 col-sm-10 col-12 mt-1" style="text-align: right">
-                                                @can('Withold-Settle')
-                                                    <button id="settlemodalbtn" type="button" class="btn btn-icon btn-gradient-info btn-sm SettleWiholdBtn" title="Add / Edit Withholding Receipt"><i class="fa fa-plus"></i></button>
-                                                    <button id="unsettlemodalbtn" type="button" class="btn btn-icon btn-gradient-warning btn-sm UnSettleWiholdBtn" title="Remove Withholding Receipt"><i class="fa fa-minus-circle"></i></button>
-                                                @endcan
-                                            </div>
-                                        </div>
-                                        <div class="row mt-1 mb-1">
-                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"></div>
-                                            @can('Withold-Settle')
-                                            <div class="col-xl-8 col-lg-8 col-md-8 col-sm-8 col-12 border" style="display: none;" id="receipt_div">
-                                                <div class="row mt-1 mb-1">
-                                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                                        <label class="form_lbl">Receipt No.<b style="color: red; font-size:16px;">*</b></label>
-                                                        <input type="number" placeholder="Enter receipt number here..." class="form-control mainforminp" name="ReceiptNumber" id="ReceiptNumber" onkeyup="ReceiptNumberVal()" onkeypress="return ValidateOnlyNum(event);" />
-                                                        <span class="text-danger">
-                                                            <strong id="receipt-error" class="errlblclass errordatalabel"></strong>
-                                                        </span>
-                                                    </div>
-                                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                                        <label class="form_lbl">Receipt Date<b style="color: red; font-size:16px;">*</b></label>
-                                                        <input type="text" placeholder="YYYY-MM-DD" class="form-control mainforminp" name="ReceiptDate" id="ReceiptDate" onchange="ReceiptDateFn()"/>
-                                                        <span class="text-danger">
-                                                            <strong id="receipt-date-error" class="errlblclass errordatalabel"></strong>
-                                                        </span>
-                                                    </div>
-                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 text-center">
-                                                        <button id="settlewitholdbtn" type="button" class="btn btn-info btn-sm">Settle</button>
-                                                        <button id="unSettlewitholdbtn" type="button" class="btn btn-info btn-sm">Unsettle</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            @endcan
-                                           <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"></div>
-                                        </div>
-                                    </div>
-                                </div> 
-                            </div>
-
-                            <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12" style="display: none;">
-                                <div class="card shadow-none border">
-                                    <div class="card-body p-1">
-                                        <h6 class="card-title mb-0"><i class="fas fa-database"></i> Current Record Information</h6>
-                                        <hr class="my-50">
-                                        <div class="row">
-                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive" id="current_record_canvas"></div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-xl-6 col-lg-5 col-md-5 col-sm-4 col-12"></div>
-                                            <div class="col-xl-6 col-lg-7 col-md-7 col-sm-8 col-12 mt-1" id="current_rec_pricing_canvas" style="text-align: right;"></div>
-                                        </div>
-                                    </div>
-                                </div>                                
-                            </div>
-
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <input type="hidden" class="form-control" name="currRecId" id="currRecId" readonly="true"/>
-                        <input type="hidden" class="form-control" name="witholdRecFlag" id="witholdRecFlag" readonly="true"/>
-                        <input type="hidden" class="form-control" name="settWitholdPercent" id="settWitholdPercent" readonly="true"/>
-                        <button id="closebutton-withold" type="button" class="btn btn-danger" data-dismiss="modal">Close</button> 
-                    </div>
-                </div>
-            </div>
-        </form>
-    </div>
-    <!--/ end manage withold modal-->
-
-    <!-- start manage document modal-->
-    <div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
-        <form id="ManageDocumentForm">    
-            <div class="modal-dialog sidebar-xl" style="width: 95%;">
-                <div class="modal-content p-0">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
-                    <div class="modal-header mb-1">
-                        <h5 class="modal-title form_title" id="manage-document-title">Manage Documents</h5>
-                        <div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;"></div>
-                    </div>
-                    <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
-                        <div class="row mr-1 ml-1">
-                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
-                                <table id="documentDynamicTable" class="mt-0 rtable form_dynamic_table" style="width: 100%;min-width: 900px;">
-                                    <thead>
-                                        <tr style="text-align:center;">
-                                            <th style="width:3%;">#</th>
-                                            <th style="width:20%;">Type</th>
-                                            <th style="width:20%;">Date</th>
-                                            <th style="width:20%;">Document</th>
-                                            <th style="width:20%;">Remark</th>
-                                            <th style="width:14%;">Status</th>
-                                            <th style="width:3%;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
-                                                <button type="button" name="docmnt_btn" id="docmnt_btn" class="btn btn-sm btn-light" style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i class="fa fa-plus fa-lg" aria-hidden="true" style="font-size: :14%;"></i></button>
-                                            </th>
-                                            <th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;"></th>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                                <span class="text-danger">
-                                    <strong class="errordatalabel" id="docmnt-doc-error"></strong>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <div style="display: none;">
-                            <select class="select2 form-control" name="DocumentTypeDefault" id="DocumentTypeDefault">
-                                <option selected disabled value=""></option>
-                                @foreach ($doc_type_data as $doc_type)
-                                    <option value="{{ $doc_type->id }}">{{ $doc_type->LookupName }}</option>
-                                @endforeach
-                            </select>
-                            <input type="hidden" class="form-control" name="uploadReceivingDoc" id="uploadReceivingDoc" readonly="true">
-                        </div>
-                        <button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
-                        <button id="closebutton-doc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button> 
-                    </div>
-                </div>
-            </div>
-        </form>
-    </div>
-    <!--/ end manage document modal-->
-    
-    @include('layout.universal-component')
-
-    @include('parts.batch_serial')
-    <script type="text/javascript">
-        var errorcolor = "#ffcccc";
+@include('parts.batch_serial')
+<script type="text/javascript">
+    var errorcolor = "#ffcccc";
         var voideditor;
         var fyears = $('#fiscalyearval').val();
         var currentdate = $('#currentdateval').val();
@@ -6859,5 +7281,5 @@
             // Format as UUID
             return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
         }
-    </script>
+</script>
 @endsection
