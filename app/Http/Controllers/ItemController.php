@@ -123,116 +123,110 @@ class ItemController extends Controller
 
     public function showItemData($type,Request $request){
 
-      // try {
-      //       // Get DataTable parameters
-      //       $draw = (int) $request->get('draw', 1);
-      //       $start = (int) $request->get('start', 0);
-      //       $length = (int) $request->get('length', 10);
-      //       $search = $request->get('search')['value'] ?? '';
-      //       $orderColumnIndex = (int) ($request->get('order')[0]['column'] ?? 0);
-      //       $orderDir = $request->get('order')[0]['dir'] ?? 'asc';
-      //       $columns = $request->get('columns', []);
-            
-      //       // Get column name for ordering
-      //       $orderColumn = isset($columns[$orderColumnIndex]['data']) 
-      //           ? $columns[$orderColumnIndex]['data'] 
-      //           : 'id';
-            
-      //       // Create cache key based on request parameters
-      //       $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
-      //           'start' => $start,
-      //           'length' => $length,
-      //           'search' => $search,
-      //           'order_column' => $orderColumn,
-      //           'order_dir' => $orderDir,
-      //           'draw' => $draw
-      //       ]));
-            
-      //       // Try to get from cache
-      //       $cachedData = Cache::get($cacheKey);
-            
-      //       if ($cachedData) {
-      //           return response()->json($cachedData);
-      //       }
-            
-      //       // Build base query - ONLY SELECT NEEDED COLUMNS
-      //       $query = DB::table('regitems')
-      //       ->select(['regitems.*','uoms.Name AS UOM','categories.Name AS Category',DB::raw('(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance'),DB::raw('(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity')])
-      //       ->leftJoin('categories','regitems.CategoryId','categories.id')
-      //       ->leftJoin('uoms','regitems.MeasurementId','uoms.id');
-            
-      //       // Apply search filter
-      //       if (!empty($search)) {
-      //           $query->where(function($q) use ($search) {
-      //               $q->where('regitems.Name', 'LIKE', "%{$search}%")
-      //                 ->orWhere('Code', 'LIKE', "%{$search}%")
-      //                 ->orWhere('RetailerPrice', 'LIKE', "%{$search}%");
-      //           });
-      //       }
-            
-      //       // Get total count before pagination
-      //       $totalRecords = DB::table('regitems')->count();
-            
-      //       // Apply sorting
-      //       $allowedColumns = ['Name'];
-      //       if (in_array($orderColumn, $allowedColumns)) {
-      //           $query->orderBy($orderColumn, $orderDir);
-      //       }
-            
-      //       // Get paginated results
-      //       $items = $query->skip($start)->take($length)->get();
-            
-      //       // Prepare response
-      //       $response = [
-      //           'draw' => $draw,
-      //           'recordsTotal' => $totalRecords,
-      //           'recordsFiltered' => $totalRecords,
-      //           'data' => $items->map(function($item, $key) use ($start) {
-      //                   // Add index column (starting from 1)
-      //                   $item->row_number = $start + $key + 1;
-      //                   return $item;})
-      //       ];
-            
-      //       // Cache the response
-      //       Cache::put($cacheKey, $response, self::CACHE_TTL);
-            
-      //       return response()->json($response);
-            
-      //   } catch (\Exception $e) {
-      //       return response()->json([
-      //           'error' => true,
-      //           'message' => $e->getMessage()
-      //       ], 500);
-      //   }
+      try {
+          // Get request params
+          [$draw, $start, $length, $search] = [
+              (int) $request->get('draw', 1),
+              (int) $request->get('start', 0),
+              (int) $request->get('length', 10),
+              $request->get('search')['value'] ?? ''
+          ];
+
+          $itemGroup = json_decode($request->get('item_group', '[]'), true);
+          $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+
+          // Cache key
+          $cacheKey = self::CACHE_KEY . '_' . md5("{$start}{$length}{$search}");
+          
+          // Return cached
+          if ($cached = Cache::get($cacheKey)) {
+              return response()->json($cached);
+          }
+
+          $searchColumns = [
+            'regitems.Code',
+            'regitems.Name',
+            'regitems.SKUNumber',
+            'regitems.itemGroup',
+            'regitems.default_price_bt',
+            'regitems.default_price_at',
+            'regitems.ActiveStatus',
+            'uoms.Name',
+            'categories.Name'
+          ];
+          
+          // Build query
+          $query = DB::table('regitems')
+              ->select(['regitems.*', 'uoms.Name AS UOM', 'categories.Name AS Category',
+                  DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
+                  DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
+              ])
+              ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
+              ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
+              ->orderBy('regitems.id','DESC');
+          
+
+
+          $query->whereIn('regitems.itemGroup', $itemGroup);
+          $query->whereIn('regitems.CategoryId', $itemCategory);
+        
+          // Apply search
+          if ($search) {
+              $query->where(function($q) use ($search, $searchColumns) {
+                  foreach ($searchColumns as $column) {
+                      $q->orWhere($column, 'LIKE', "%{$search}%");
+                  }
+              });
+          }
+          
+          // Get results with pagination
+          $items = $query->skip($start)->take($length)->get();
+          $total = DB::table('regitems')->count();
+          
+          // Add index
+          $items->map(fn($item, $key) => tap($item, fn($i) => $i->DT_RowIndex = $start + $key + 1));
+          
+          // Prepare response
+          $response = compact('draw', 'total', 'items') + ['recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $items];
+          
+          // Cache and return
+          Cache::put($cacheKey, $response, self::CACHE_TTL);
+          
+          return response()->json($response);
+          
+      } catch (\Exception $e) {
+          return response()->json(['error' => true, 'message' => $e->getMessage()], 500);
+      }
+
     
 
-      try{
+      // try{
         
-        $item = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
-          $items = [];
-          DB::table('regitems')
-            ->select(['regitems.*','uoms.Name AS UOM','categories.Name AS Category',DB::raw('(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance'),DB::raw('(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity')])
-            ->leftJoin('categories','regitems.CategoryId','categories.id')
-            ->leftJoin('uoms','regitems.MeasurementId','uoms.id')
-            ->orderBy('regitems.id','DESC')
-            ->chunk(1000, function ($chunk) use (&$items) {
-                foreach ($chunk as $row) {
-                    $items[] = (array) $row;
-                }
-            });
+      //   $item = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
+      //     $items = [];
+      //     DB::table('regitems')
+      //       ->select(['regitems.*','uoms.Name AS UOM','categories.Name AS Category',DB::raw('(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance'),DB::raw('(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity')])
+      //       ->leftJoin('categories','regitems.CategoryId','categories.id')
+      //       ->leftJoin('uoms','regitems.MeasurementId','uoms.id')
+      //       ->orderBy('regitems.id','DESC')
+      //       ->chunk(1000, function ($chunk) use (&$items) {
+      //           foreach ($chunk as $row) {
+      //               $items[] = (array) $row;
+      //           }
+      //       });
 
-            return $items;
+      //       return $items;
 
-          //return DB::select('SELECT regitems.*,uoms.Name AS UOM,categories.Name AS Category,(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories ON regitems.CategoryId=categories.id LEFT JOIN uoms ON regitems.MeasurementId=uoms.id WHERE regitems.IsDeleted=1 ORDER BY id ASC');
-        });
-        return datatables()->of($item)->addIndexColumn()->toJson();
-      }
-      catch (\Exception $e) {
-          return response()->json([
-              'error' => true,
-              'message' => $e->getMessage()
-          ], 500);
-      }
+      //     //return DB::select('SELECT regitems.*,uoms.Name AS UOM,categories.Name AS Category,(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories ON regitems.CategoryId=categories.id LEFT JOIN uoms ON regitems.MeasurementId=uoms.id WHERE regitems.IsDeleted=1 ORDER BY id ASC');
+      //   });
+      //   return datatables()->of($item)->addIndexColumn()->toJson();
+      // }
+      // catch (\Exception $e) {
+      //     return response()->json([
+      //         'error' => true,
+      //         'message' => $e->getMessage()
+      //     ], 500);
+      // }
 
       // $item = DB::select('SELECT regitems.id,regitems.Type,regitems.Name,regitems.itemGroup,regitems.Code,regitems.MaxCost,regitems.averageCost,uoms.Name as UOM,categories.Name as Category,regitems.RetailerPrice,regitems.WholesellerPrice,regitems.wholeSellerMinAmount,regitems.TaxTypeId,regitems.RequireSerialNumber,regitems.RequireExpireDate,regitems.PartNumber,regitems.Description,regitems.SKUNumber,regitems.BarcodeType,regitems.ActiveStatus,regitems.MinimumStock,(SELECT (sum(COALESCE(StockIn,0))-sum(COALESCE(StockOut,0))) from transactions where transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) and transactions.StoreId in(select id from stores where stores.ActiveStatus="Active") and transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories on regitems.CategoryId=categories.id INNER JOIN uoms on regitems.MeasurementId=uoms.id where regitems.IsDeleted=1 ORDER BY id ASC');
       // return datatables()->of($item)->addIndexColumn()->toJson();   
@@ -557,8 +551,8 @@ class ItemController extends Controller
         'price_type' => 'required',
         'MinSellingPriceBeforeTax' => 'required_if:price_type,Flexible',
         'MinSellingPriceAfterTax' => 'required_if:price_type,Flexible',
-        'SellingPriceBeforeTax' => 'required',
-        'SellingPriceAfterTax' => 'required',
+        'SellingPriceBeforeTax' => 'nullable',
+        'SellingPriceAfterTax' => 'nullable',
         'MaxSellingPriceBeforeTax' => 'required_if:price_type,Flexible',
         'MaxSellingPriceAfterTax' => 'required_if:price_type,Flexible'
       ];

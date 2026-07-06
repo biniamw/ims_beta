@@ -201,7 +201,6 @@
   ),
   'cache' => 
   array (
-    'default' => 'redis',
     'stores' => 
     array (
       'apc' => 
@@ -261,6 +260,16 @@
         'region' => 'us-east-1',
         'table' => 'cache',
         'endpoint' => NULL,
+      ),
+      'default' => 'redis',
+      'stores' => 
+      array (
+        'redis' => 
+        array (
+          'driver' => 'redis',
+          'connection' => 'cache',
+          'prefix' => 'laravel_cache',
+        ),
       ),
     ),
     'prefix' => 'laravel_cache',
