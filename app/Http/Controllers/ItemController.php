@@ -123,27 +123,229 @@ class ItemController extends Controller
 
     public function showItemData($type,Request $request){
 
-      try {
-          // Get request params
-          [$draw, $start, $length, $search] = [
-              (int) $request->get('draw', 1),
-              (int) $request->get('start', 0),
-              (int) $request->get('length', 10),
-              $request->get('search')['value'] ?? ''
-          ];
+  //     try {
+  //         // Get DataTables parameters
+  //         $draw = (int) $request->get('draw', 1);
+  //         $start = (int) $request->get('start', 0);
+  //         $length = (int) $request->get('length', 10);
+  //         $search = $request->get('search')['value'] ?? '';
 
-          $itemGroup = json_decode($request->get('item_group', '[]'), true);
-          $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+  //         // Filters
+  //         $itemGroup = json_decode($request->get('item_group', '[]'), true);
+  //         $itemCategory = json_decode($request->get('category_filter', '[]'), true);
 
-          // Cache key
-          $cacheKey = self::CACHE_KEY . '_' . md5("{$start}{$length}{$search}");
+  //         // Create unique cache key
+  //         $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
+  //             'start'      => $start,
+  //             'length'     => $length,
+  //             'search'     => $search,
+  //             'itemGroup'  => $itemGroup,
+  //             'category'   => $itemCategory
+  //         ]));
+
+
+  //         $searchColumns = [
+  //             'regitems.Code',
+  //             'regitems.Name',
+  //             'regitems.SKUNumber',
+  //             'regitems.itemGroup',
+  //             'regitems.default_price_bt',
+  //             'regitems.default_price_at',
+  //             'regitems.ActiveStatus',
+  //             'uoms.Name',
+  //             'categories.Name'
+  //         ];
+
+
+  //       // Cache only the query result
+  //       $items = Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () use (
+  //             $start,
+  //             $length,
+  //             $search,
+  //             $itemGroup,
+  //             $itemCategory,
+  //             $searchColumns
+  //         ) {
+
+  //         // Build query
+  //         $query = DB::table('regitems')
+  //             ->select(['regitems.*', 'uoms.Name AS UOM', 'categories.Name AS Category',
+  //                 DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
+  //                 DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
+  //             ])
+  //             ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
+  //             ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
+  //             ->orderBy('regitems.id','DESC');
           
-          // Return cached
-          if ($cached = Cache::get($cacheKey)) {
-              return response()->json($cached);
-          }
+  //         $query->whereIn('regitems.itemGroup', $itemGroup);
+  //         $query->whereIn('regitems.CategoryId', $itemCategory);
 
-          $searchColumns = [
+  //         if ($search) {
+  //             $query->where(function($q) use ($search, $searchColumns) {
+  //                 foreach ($searchColumns as $column) {
+  //                     $q->orWhere($column, 'LIKE', "%{$search}%");
+  //                 }
+  //             });
+  //         }
+          
+  //         return $query
+  //             ->orderBy('regitems.id','DESC')
+  //             ->skip($start)
+  //             ->take($length)
+  //             ->get();
+
+  //       });
+
+  //       // Total records cache
+  //       $total = Cache::remember(
+  //           'regitems_total_count',
+  //           self::CACHE_TTL,
+  //           function () {
+  //               return DB::table('regitems')->count();
+  //           }
+  //       );
+
+  //       // Add DataTables row index
+  //       $items->transform(function ($item, $key) use ($start) {
+  //         $item->DT_RowIndex = $start + $key + 1;
+  //         return $item;
+  //       });
+
+
+
+  //   // DataTables required response
+  //   return response()->json([
+  //       'draw' => $draw,
+  //       'recordsTotal' => $total,
+  //       'recordsFiltered' => $total,
+  //       'data' => $items
+  //   ]);
+  // } 
+  // catch (\Exception $e) {
+  //     return response()->json([
+  //         'error' => true,
+  //         'message' => $e->getMessage()
+  //     ], 500);
+  // }
+
+      // try {
+      //     // Get request params
+      //     [$draw, $start, $length, $search] = [
+      //         (int) $request->get('draw', 1),
+      //         (int) $request->get('start', 0),
+      //         (int) $request->get('length', 10),
+      //         $request->get('search')['value'] ?? ''
+      //     ];
+
+      //     $itemGroup = json_decode($request->get('item_group', '[]'), true);
+      //     $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+
+      //     // Cache key
+      //     $cacheKey = self::CACHE_KEY . '_' . md5("{$start}{$length}{$search}");
+          
+      //     // Return cached
+      //     if ($cached = Cache::get($cacheKey)) {
+      //         return response()->json($cached);
+      //     }
+
+      //     $searchColumns = [
+      //       'regitems.Code',
+      //       'regitems.Name',
+      //       'regitems.SKUNumber',
+      //       'regitems.itemGroup',
+      //       'regitems.default_price_bt',
+      //       'regitems.default_price_at',
+      //       'regitems.ActiveStatus',
+      //       'uoms.Name',
+      //       'categories.Name'
+      //     ];
+          
+      //     // Build query
+      //     $query = DB::table('regitems')
+      //         ->select(['regitems.*', 'uoms.Name AS UOM', 'categories.Name AS Category',
+      //             DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
+      //             DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
+      //         ])
+      //         ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
+      //         ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
+      //         ->orderBy('regitems.id','DESC');
+          
+
+      //     $query->whereIn('regitems.itemGroup', $itemGroup);
+      //     $query->whereIn('regitems.CategoryId', $itemCategory);
+        
+      //     // Apply search
+      //     if ($search) {
+      //         $query->where(function($q) use ($search, $searchColumns) {
+      //             foreach ($searchColumns as $column) {
+      //                 $q->orWhere($column, 'LIKE', "%{$search}%");
+      //             }
+      //         });
+      //     }
+          
+      //     // Get results with pagination
+      //     $items = $query->skip($start)->take($length)->get();
+      //     $total = DB::table('regitems')->count();
+      //     $filteredTotal = $query->count(); // Important! Use the filtered query count
+          
+      //     // Add index
+      //     $items = $items->map(function($item, $key) use ($start) {
+      //         $item->DT_RowIndex = $start + $key + 1;
+      //         return $item;
+      //     });
+          
+      //     // Prepare response
+      //     $response = [
+      //       'draw' => $draw,
+      //       'recordsTotal' => $total,
+      //       'recordsFiltered' => $filteredTotal, // Use filtered count
+      //       'data' => $items->toArray() // Ensure it's an array
+      //     ];
+          
+      //     if (!empty($items)) {
+      //         Cache::put($cacheKey, $response, self::CACHE_TTL);
+      //     }
+          
+      //     return response()->json($response);
+          
+      // } catch (\Exception $e) {
+      //     return response()->json(['error' => true, 'message' => $e->getMessage()], 500);
+      // }
+
+
+      try {
+        // Get request params
+        $draw = (int) $request->get('draw', 1);
+        $start = (int) $request->get('start', 0);
+        $length = (int) $request->get('length', 10);
+        $search = $request->get('search')['value'] ?? '';
+        
+        // Get order parameters
+        $orderColumn = $request->get('order')[0]['column'] ?? 0;
+        $orderDirection = $request->get('order')[0]['dir'] ?? 'desc';
+        $columns = $request->get('columns', []);
+        
+        $itemGroup = json_decode($request->get('item_group', '[]'), true);
+        $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+        
+        // Cache key - include filters
+        $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
+            'start' => $start,
+            'length' => $length,
+            'search' => $search,
+            'order_column' => $orderColumn,
+            'order_direction' => $orderDirection,
+            'itemGroup' => $itemGroup,
+            'itemCategory' => $itemCategory,
+            'draw' => $draw // Include draw to ensure uniqueness
+        ]));
+        
+        // Check cache
+        if ($cached = Cache::get($cacheKey)) {
+            return response()->json($cached);
+        }
+        
+        $searchColumns = [
             'regitems.Code',
             'regitems.Name',
             'regitems.SKUNumber',
@@ -153,50 +355,79 @@ class ItemController extends Controller
             'regitems.ActiveStatus',
             'uoms.Name',
             'categories.Name'
-          ];
-          
-          // Build query
-          $query = DB::table('regitems')
-              ->select(['regitems.*', 'uoms.Name AS UOM', 'categories.Name AS Category',
-                  DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
-                  DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
-              ])
-              ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
-              ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
-              ->orderBy('regitems.id','DESC');
-          
-
-
-          $query->whereIn('regitems.itemGroup', $itemGroup);
-          $query->whereIn('regitems.CategoryId', $itemCategory);
+        ];
         
-          // Apply search
-          if ($search) {
-              $query->where(function($q) use ($search, $searchColumns) {
-                  foreach ($searchColumns as $column) {
-                      $q->orWhere($column, 'LIKE', "%{$search}%");
-                  }
-              });
-          }
-          
-          // Get results with pagination
-          $items = $query->skip($start)->take($length)->get();
-          $total = DB::table('regitems')->count();
-          
-          // Add index
-          $items->map(fn($item, $key) => tap($item, fn($i) => $i->DT_RowIndex = $start + $key + 1));
-          
-          // Prepare response
-          $response = compact('draw', 'total', 'items') + ['recordsTotal' => $total, 'recordsFiltered' => $total, 'data' => $items];
-          
-          // Cache and return
-          Cache::put($cacheKey, $response, self::CACHE_TTL);
-          
-          return response()->json($response);
-          
-      } catch (\Exception $e) {
-          return response()->json(['error' => true, 'message' => $e->getMessage()], 500);
-      }
+        // Build query
+        $query = DB::table('regitems')
+            ->select([
+                'regitems.*', 
+                'uoms.Name AS UOM', 
+                'categories.Name AS Category',
+                DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
+                DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
+            ])
+            ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
+            ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
+            ->orderBy('regitems.id','DESC');
+        
+        // Apply filters (only if not empty)
+
+        $query->whereIn('regitems.itemGroup', $itemGroup);
+
+        $query->whereIn('regitems.CategoryId', $itemCategory);
+        
+        // Apply search
+        if (!empty($search)) {
+            $query->where(function($q) use ($search, $searchColumns) {
+                foreach ($searchColumns as $column) {
+                    $q->orWhere($column, 'LIKE', "%{$search}%");
+                }
+            });
+        }
+        
+        // Get filtered total BEFORE pagination
+        $filteredTotal = $query->count();
+        
+        // Get total count (unfiltered) - consider caching this
+        $total = DB::table('regitems')->count();
+        
+        // Get paginated results
+        $items = $query->skip($start)->take($length)->get();
+        
+        // Format data with index
+        $data = $items->map(function($item, $key) use ($start) {
+            // Convert to array
+            $itemArray = (array) $item;
+            $itemArray['DT_RowIndex'] = $start + $key + 1;
+            return $itemArray;
+        })->toArray();
+        
+        // Prepare response
+        $response = [
+            'draw' => $draw,
+            'recordsTotal' => $total,
+            'recordsFiltered' => $filteredTotal,
+            'data' => $data
+        ];
+        
+        // Cache response (with TTL)
+        Cache::put(self::CACHE_KEY, $response, self::CACHE_TTL);
+        
+        return response()->json($response);
+        
+    } catch (\Exception $e) {
+        // Log error
+        \Log::error('DataTable Error: ' . $e->getMessage(), [
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'trace' => $e->getTraceAsString()
+        ]);
+        
+        return response()->json([
+            'error' => true,
+            'message' => $e->getMessage()
+        ], 500);
+    }
 
     
 
@@ -545,14 +776,14 @@ class ItemController extends Controller
         ],
         'Uom'=> 'required',
         'Category' => 'required',
-        'TypeId' => 'required',
+        'TypeId' => 'nullable',
         'item_type' => 'required_if:product_class,Goods',
         'item_group' => 'required_if:product_class,Goods',
         'price_type' => 'required',
         'MinSellingPriceBeforeTax' => 'required_if:price_type,Flexible',
         'MinSellingPriceAfterTax' => 'required_if:price_type,Flexible',
-        'SellingPriceBeforeTax' => 'nullable',
-        'SellingPriceAfterTax' => 'nullable',
+        'SellingPriceBeforeTax' => 'required_if:price_type,Flexible',
+        'SellingPriceAfterTax' => 'required_if:price_type,Flexible',
         'MaxSellingPriceBeforeTax' => 'required_if:price_type,Flexible',
         'MaxSellingPriceAfterTax' => 'required_if:price_type,Flexible'
       ];

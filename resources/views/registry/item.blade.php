@@ -19,7 +19,7 @@
 											style="text-align: right !important;align-items: center;padding: 10px 5px;">
 											<button type="button"
 												class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm"
-												onclick="refreshtbl()"><i class="fas fa-sync-alt"></i></button>
+												onclick="refreshMainDatatbleFn()"><i class="fas fa-sync-alt"></i></button>
 											<div class="btn-group">
 												@can('Item-Add')
 													<button type="button"
@@ -740,145 +740,6 @@
 		</div>
 	</div>
 
-	<div class="modal fade text-left" id="batchupdateformodal" data-keyboard="false" data-backdrop="static"
-		tabindex="-1"
-		role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y: scroll;">
-		<div class="modal-dialog modal-xl" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h4 class="modal-title" id="myModalLabel33">Multiple price update </h4>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"
-						onclick="closebatchModalWithClearValidation()">
-						<span aria-hidden="true">&times;</span>
-					</button>
-				</div>
-				<form id="batchupdateform">
-					{{ csrf_field() }}
-					<div class="modal-body">
-						<div class="col-md-12">
-							<div class="row">
-								<div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-									<label strong style="font-size: 14px;">Group <b style="color:red;">*</b> </label>
-									<select class="selectpicker form-control" name="itemGroup[]" id="batchgroup" multiple
-										data-live-search="true" title="Select item group"
-										data-style="btn btn-outline-secondary waves-effect">
-										@can('Multiple-Price-Update-Local')
-											<option value='Local'>Local</option>
-										@endcan
-										@can('Multpile-Price-Update-Import')
-											<option value='Imported'>Imported</option>
-										@endcan
-									</select>
-									<span class="text-danger">
-										<strong id="batchgroup-error"></strong>
-									</span>
-								</div>
-								<div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="">
-									<label strong style="font-size: 14px;">Category <b style="color:red;">*</b> </label>
-									<select class="selectpicker form-control" name="category[]" id="batchcategory"
-										multiple
-										data-live-search="true" title="Select category"
-										data-style="btn btn-outline-secondary waves-effect" data-actions-box="true"
-										data-selected-text-format="count"
-										data-count-selected-text="Selected category ({0})">
-										@foreach ($category as $cat)
-											<option value="{{ $cat->id }}">{{ $cat->Name }}</option>
-										@endforeach
-									</select>
-
-									<span class="text-danger">
-										<strong id="batchcategory-error"></strong>
-									</span>
-								</div>
-								<div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="">
-									<label strong style="font-size: 14px;">Item <b style="color:red;">*</b> </label>
-									<select class="selectpicker form-control" name="item[]" id="batchitem" multiple
-										data-actions-box="true" data-live-search="true" title="Select items"
-										data-style="btn btn-outline-secondary waves-effect"
-										data-selected-text-format="count" data-count-selected-text="Selected items ({0})">
-									</select>
-									<span class="text-danger">
-										<strong id="batchitem-error"></strong>
-									</span>
-								</div>
-								<div class="col-xl-2 col-md-12 col-sm-12 mb-2" id="">
-									<label strong style="font-size: 14px;">Plus/Minus <b style="color:red;">*</b></label>
-									<select class="selectpicker  form-control" name="increaseDescrease"
-										id="increaseDescrease" title="Select values"
-										data-style="btn btn-outline-secondary waves-effect" data-live-search="true"
-										data-show-subtext="true">
-										<option value="1" data-content="<i class='fa fa-plus'></i> Plus">Plus
-										</option>
-										<option value="2" data-content="<i class='fa fa-minus'></i> Minus">Minus
-										</option>
-
-									</select>
-									<span class="text-danger">
-										<strong id="increaseDescrease-error"></strong>
-									</span>
-								</div>
-								<div class="col-xl-1 col-md-12 col-sm-12 mb-2" id="">
-									<label strong style="font-size: 14px;">%<b style="color:red;">*</b></label>
-									<input type="number" placeholder="Enter percent to discount" class="form-control"
-										name="percent" id="percent" onkeypress="clearpercernterror()" autofocus />
-									<span class="text-danger">
-										<strong id="batchpercent-error"></strong>
-									</span>
-								</div>
-								<div class="col-xl-2 col-md-12 col-sm-12 mb-2" id="">
-									<div class="demo-inline-spacing">
-										<button type="button" id="batchupadtepreviewbutton"
-											class="btn btn-info btn-sm waves-effect waves-float waves-light">
-											<i data-feather='eye'></i>
-											<span id="loadid"></span>
-											<span id="saveid">View</span>
-										</button>
-									</div>
-								</div>
-							</div>
-							<div class="row" id="card-block">
-								<div class="col-xl-12 col-md-12 col-sm-12" id="dividerdiv">
-									<div class="divider">
-										<div class="divider-text">Selection item list </div>
-									</div>
-								</div>
-								<div class="table-responsive" id="batchupdatedatablediv">
-									<table id="batchupdatedatable"
-										class="display table-bordered table-striped table-hover dt-responsive mb-0"
-										style="width: 100%">
-										<thead>
-											<tr>
-												<th>#</th>
-												<th>Group</th>
-												<th>Code</th>
-												<th>Name</th>
-												<th>SKU #</th>
-												<th>Category</th>
-												<th>UOM</th>
-												<th>Cost</th>
-												<th>Ret Price</th>
-												<th>Ws Price</th>
-												<th>New Ret price</th>
-												<th>New Ws Price</th>
-											</tr>
-										</thead>
-
-									</table>
-
-								</div>
-							</div>
-						</div>
-					</div>
-					<div class="modal-footer">
-						<button id="batchupadtesavebutton" type="button" class="btn btn-info">Save</button>
-						<button id="closebutton1" type="button" class="btn btn-danger" data-dismiss="modal"
-							onclick="closebatchModalWithClearValidation()">Close</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
-
 	{{-- // item register modal-body --}}
 	<div class="modal fade text-left fit-content" id="addItemForm" data-keyboard="false" data-backdrop="static"
 		tabindex="-1" role="dialog" aria-labelledby="docInfoModal" aria-hidden="true" style="overflow-y: scroll;">
@@ -919,13 +780,13 @@
 													</div>
 													<div class="custom-control custom-radio mt-0">
 														<input type="radio" id="product_class2" name="product_class"
-															class="custom-control-input" value="Commodity" />
+															class="custom-control-input" disabled value="Commodity" />
 														<label class="custom-control-label form_lbl"
 															for="product_class2">Commodity</label>
 													</div>
 													<div class="custom-control custom-radio mt-0">
 														<input type="radio" id="product_class3" name="product_class"
-															class="custom-control-input" value="Service" />
+															class="custom-control-input" disabled value="Service" />
 														<label class="custom-control-label form_lbl"
 															for="product_class3">Service</label>
 													</div>
@@ -1139,7 +1000,7 @@
 												class="fas fa-bars"></i><span
 												class="tab-text">Basic</span></a>
 									</li>
-									@can('Inventory-Tab-View')
+									@can('Inventory-Tab-Manage')
 									<li class="nav-item formnavitm note">
 										<a class="nav-link item-tabs tab-title" id="item-inventory-tab" data-toggle="tab"
 											href="#item-inventory-view" aria-controls="item-inventory-tab" role="tab"
@@ -1147,7 +1008,7 @@
 												class="tab-text">Inventory</span></a>
 									</li>
 									@endcan
-									@can('Purchase-Tab-View')
+									@can('Purchase-Tab-Manage')
 									<li class="nav-item formnavitm note">
 										<a class="nav-link item-tabs tab-title" id="item-purchase-tab" data-toggle="tab"
 											href="#item-purchase-view" aria-controls="item-purchase-tab" role="tab"
@@ -1155,7 +1016,7 @@
 												class="tab-text">Purchase</span></a>
 									</li>
 									@endcan
-									@can('Sales-Tab-View')
+									@can('Sales-Tab-Manage')
 									<li class="nav-item formnavitm note">
 										<a class="nav-link item-tabs tab-title" id="item-sales-tab" data-toggle="tab"
 											href="#item-sales-view" aria-controls="item-sales-tab" role="tab"
@@ -1666,307 +1527,9 @@
 											</div>
 										</div>
 									</div>
-
 								</div>
 							</div>
 						</div>
-
-						<section id="section-block" style="display:none;">
-							<div class="row">
-								<div class="col-md-9" id="itemsdiv">
-									<div class="row" id="headerblock">
-										<div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="withDiv"
-											style="display: none;">
-											<label strong style="font-size: 14px;">Type </label>
-
-
-
-											<div class="" id='typeblock'>
-												<select class="select2 form-control" name="TypeId" id="TypeId">
-													<option value="Goods">Goods</option>
-													<option value="Consumption">Consumption</option>
-													<option value="Fixed Asset">Fixed Asset</option>
-													<option value="Service">Service</option>
-												</select>
-											</div>
-											<span class="text-danger">
-												<strong id="type-error"></strong>
-											</span>
-										</div>
-										<div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="GroupDiv"
-											style="display: none;">
-											<label strong style="font-size: 14px;">Group </label>
-											<div class="" id="groupblock">
-												<select class="select2 form-control"
-													data-placeholder="select item group"
-													name="group" id="igroup" onchange="cleargroupvalidation()">
-													<option value="" selected disabled></option>
-													@can('Local-item-edit')
-														<option value="Local">Local</option>
-													@endcan
-													@can('Import-item-edit')
-														<option value="Imported">Imported</option>
-													@endcan
-												</select>
-											</div>
-
-										</div>
-
-
-
-
-
-										<div class="col-xl-2 col-md-6 col-sm-12 mb-2 costdiv" style="display: none;">
-											<label strong style="font-size: 14px;text-align:center;"
-												id="mincostlabel">Min
-												Cost</label>
-											<div class="input-group">
-												<input type="number" step="any" placeholder="Before VAT"
-													class="form-control" name="mincostbv" id="mincostbv"
-													onkeyup="copyMinCostBv()" onkeypress="return ValidateNum(event);"
-													style="color:black;font-weight:bold; border-style:solid;" readonly />
-												<input type="number" step="any" placeholder="After VAT"
-													class="form-control"
-													name="mincost" id="mincost" onkeyup="copyMinCost()"
-													onkeypress="return ValidateNum(event);" readonly />
-											</div>
-											<span class="text-danger">
-												<strong id="maxcost-error"></strong>
-											</span>
-										</div>
-
-										<div class="col-xl-2 col-md-6 col-sm-12 mb-2 costdiv" style="display: none;">
-											<label strong style="font-size: 14px;text-align:center;"
-												id="averagecostlabel">Average Cost</label>
-											<div class="input-group">
-												<input type="number" step="any" placeholder="Before VAT"
-													class="form-control" name="averagecostbv" id="averagecostbv"
-													onkeyup="copyAverageCostBv()"
-													onkeypress="return ValidateNum(event);"
-													@if ($setings->costType == 1) style="color:green;font-weight:bold;
-                                            border-style:solid;border-color:green;" @else
-                                            style="color:black;font-weight:bold; border-style:solid;" @endif
-													readonly />
-												<input type="number" step="any" placeholder="After VAT"
-													class="form-control"
-													name="averagecost" id="averagecost" onkeyup="copyAverageCost()"
-													onkeypress="return ValidateNum(event);"
-													@if ($setings->costType == 1) style="color:green;border-color:green;" @endif
-													readonly />
-											</div>
-											<span class="text-danger">
-												<strong id="maxcost-error"></strong>
-											</span>
-										</div>
-										<div class="col-xl-2 col-md-6 col-sm-12 mb-2 costdiv" style="display: none;">
-											<label strong style="font-size: 14px;text-align:center;"
-												id="maxcostlabel">Max
-												Cost</label>
-											<div class="input-group">
-												<input type="number" step="any" placeholder="Before VAT"
-													class="form-control" name="maxcostbv" id="maxcostbv"
-													onkeyup="copyMaxCostBv()" onkeypress="return ValidateNum(event);"
-													@if ($setings->costType == 0) style="color:green;font-weight:bold;
-                                            border-style:solid;border-color:green" @else
-                                            style="color:black;font-weight:bold; border-style:solid;" @endif
-													readonly />
-												<input type="number" step="any" placeholder="After VAT"
-													class="form-control"
-													name="maxcost" id="maxcost" onkeyup="copyMaxCost()"
-													onkeypress="return ValidateNum(event);"
-													@if ($setings->costType == 0) style="color:green;border-color:green" @endif
-													readonly />
-											</div>
-											<span class="text-danger">
-												<strong id="maxcost-error"></strong>
-											</span>
-										</div>
-										<div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="retailerDiv">
-											<table style="width: 100%">
-												<tr>
-													<td><label strong style="font-size: 14px;" id="pmretaillbl">PM
-															%</label>
-													</td>
-													<td style="width: 50%;"><label strong style="font-size: 14px;"
-															id="lblretailprice">Retail Price</label></td>
-
-												</tr>
-												<tr>
-													<td colspan="2">
-														<div class="input-group">
-
-															<input type="text" step="any" placeholder="PM+%"
-																class="form-control" name="pmretail" id="pmretail"
-																onkeypress="return ValidateNum(event);"
-																onkeyup="calculateretailpercent()" />
-															<input type="number" step="any"
-																placeholder="Before VAT"
-																class="form-control" name="retailPricebv"
-																id="retailPricebv"
-																onkeyup="retailerPriceValidationbv()"
-																onkeypress="return ValidateNum(event);"
-																style="color:black;font-weight:bold; border-style:solid;" />
-															<input type="number" step="any"
-																placeholder="After VAT"
-																class="form-control" name="retailPrice"
-																id="retailPrice"
-																onkeyup="retailerPriceValidation()"
-																onkeypress="return ValidateNum(event);" />
-														</div>
-													</td>
-												</tr>
-												<tr>
-													<td>
-														<span class="text-danger">
-															<strong id="retailPrice-error"></strong>
-														</span>
-													</td>
-												</tr>
-											</table>
-										</div>
-
-										@if ($setings->wholesalefeature == 1)
-											<div class="col-xl-6 col-md-6 col-sm-12 mb-2" id="wholesellerDiv">
-												<table style="width: 100%">
-													<tr>
-														<td><label strong style="font-size: 14px;">PM %</label></td>
-														<td style="width: 50%;"><label strong
-																style="font-size: 14px;">Wholesale
-																Price</label></td>
-														<td><label strong style="font-size: 14px;">Min</label></td>
-														<td><label strong style="font-size: 14px;">Max</label></td>
-													</tr>
-													<tr>
-														<td colspan="4">
-															<div class="input-group">
-																<input type="text" step="any"
-																	placeholder="PM+%"
-																	class="form-control" name="pmwholesale"
-																	id="pmwholesale"
-																	onkeypress="return ValidateNum(event);"
-																	onkeyup="calculatewholesalepercent()" />
-																<input type="number" step="any"
-																	placeholder="Before VAT"
-																	class="form-control" name="wholeSellerPricebv"
-																	id="wholeSellerPricebv"
-																	onkeyup="wholesellerPriceValidationBv()"
-																	onkeypress="return ValidateNum(event);"
-																	style="color:black;font-weight:bold; border-style:solid;" />
-																<input type="number" step="any"
-																	placeholder="After VAT"
-																	class="form-control" name="wholeSellerPrice"
-																	id="wholeSellerPrice"
-																	onkeyup="wholesellerPriceValidation()"
-																	onkeypress="return ValidateNum(event);" />
-																<input type="number" step="any"
-																	placeholder="Min qty"
-																	class="form-control" name="wholeSellerMinAmount"
-																	id="wholeSellerMinAmount"
-																	onkeyup="wholeSellerMinAmountValidation()"
-																	onkeypress="return ValidateNum(event);" readonly />
-																<input type="number" step="any"
-																	placeholder="Max qty"
-																	class="form-control" name="wholeSellerMaxAmount"
-																	id="wholeSellerMaxAmount"
-																	onkeyup="wholeSellerMaxAmountValidation()"
-																	onkeypress="return ValidateNum(event);" readonly />
-															</div>
-														</td>
-													</tr>
-													<tr>
-														<td>
-															<span class="text-danger">
-																<strong id="wholeSellerPrice-error"></strong>
-															</span>
-														</td>
-														<td>
-															<span class="text-danger">
-																<strong id="wholeSellerMinAmount-error"></strong>
-															</span>
-														</td>
-														<td></td>
-													</tr>
-												</table>
-											</div>
-										@endif
-
-										@if ($setings->wholesalefeature == 1)
-											<div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="minimumstockdiv">
-												<table style="width: 100%">
-													<tr>
-														<td>
-															<label strong style="font-size: 14px;">Avalibale Stock</label>
-														</td>
-														<td>
-															<label strong style="font-size: 14px;">Minimum Stock</label>
-														</td>
-													</tr>
-													<tr>
-														<td colspan="2">
-															<div class="input-group">
-																<input type="number" step="any"
-																	placeholder="Avaliable Stock"
-																	class="form-control" name="balance" id="balance"
-																	onkeyup="minimumstockValidation()"
-																	onkeypress="return ValidateNum(event);" readonly />
-																<input type="number" step="any"
-																	placeholder="Minimum Stock"
-																	class="form-control" name="minimumstock"
-																	id="minimumstock"
-																	onkeyup="minimumstockValidation()"
-																	onkeypress="return ValidateNum(event);" />
-															</div>
-														</td>
-													</tr>
-													<tr>
-														<td></td>
-														<td>
-															<span class="text-danger">
-																<strong id="minimumstock-error"></strong>
-															</span>
-														</td>
-													</tr>
-												</table>
-											</div>
-										@endif
-
-
-
-
-
-
-
-
-										@php
-											$sk = $setings->prefix . $setings->skunumber;
-										@endphp
-
-									</div> <!-- end row-->
-								</div>
-								<div class="col-md-3" id="purchasedi" style="display: none;">
-									<section id="card-demo-example">
-										<div class="row match-height">
-											<div class="col-md-12 col-lg-12">
-												<div class="card">
-													<div class="card-body">
-														<h4 class="card-title">Product-Purchase Cost</h4>
-														<div class="table-responsive">
-
-														</div>
-													</div>
-												</div>
-											</div>
-
-											<div class="col-md-12 col-lg-12">
-
-											</div>
-										</div>
-									</section>
-								</div>
-						</section>
-
-
-
 					</div>
 					<div class="modal-footer">
 						<div style="display: none;">
@@ -2049,6 +1612,145 @@
 		</div>
 	</div>
 	{{-- end of item Register --}}
+
+	<div class="modal fade text-left" id="batchupdateformodal" data-keyboard="false" data-backdrop="static"
+		tabindex="-1"
+		role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y: scroll;">
+		<div class="modal-dialog modal-xl" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h4 class="modal-title" id="myModalLabel33">Multiple price update </h4>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close"
+						onclick="closebatchModalWithClearValidation()">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<form id="batchupdateform">
+					{{ csrf_field() }}
+					<div class="modal-body">
+						<div class="col-md-12">
+							<div class="row">
+								<div class="col-xl-2 col-md-6 col-sm-12 mb-2">
+									<label strong style="font-size: 14px;">Group <b style="color:red;">*</b> </label>
+									<select class="selectpicker form-control" name="itemGroup[]" id="batchgroup" multiple
+										data-live-search="true" title="Select item group"
+										data-style="btn btn-outline-secondary waves-effect">
+										@can('Multiple-Price-Update-Local')
+											<option value='Local'>Local</option>
+										@endcan
+										@can('Multpile-Price-Update-Import')
+											<option value='Imported'>Imported</option>
+										@endcan
+									</select>
+									<span class="text-danger">
+										<strong id="batchgroup-error"></strong>
+									</span>
+								</div>
+								<div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="">
+									<label strong style="font-size: 14px;">Category <b style="color:red;">*</b> </label>
+									<select class="selectpicker form-control" name="category[]" id="batchcategory"
+										multiple
+										data-live-search="true" title="Select category"
+										data-style="btn btn-outline-secondary waves-effect" data-actions-box="true"
+										data-selected-text-format="count"
+										data-count-selected-text="Selected category ({0})">
+										@foreach ($category as $cat)
+											<option value="{{ $cat->id }}">{{ $cat->Name }}</option>
+										@endforeach
+									</select>
+
+									<span class="text-danger">
+										<strong id="batchcategory-error"></strong>
+									</span>
+								</div>
+								<div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="">
+									<label strong style="font-size: 14px;">Item <b style="color:red;">*</b> </label>
+									<select class="selectpicker form-control" name="item[]" id="batchitem" multiple
+										data-actions-box="true" data-live-search="true" title="Select items"
+										data-style="btn btn-outline-secondary waves-effect"
+										data-selected-text-format="count" data-count-selected-text="Selected items ({0})">
+									</select>
+									<span class="text-danger">
+										<strong id="batchitem-error"></strong>
+									</span>
+								</div>
+								<div class="col-xl-2 col-md-12 col-sm-12 mb-2" id="">
+									<label strong style="font-size: 14px;">Plus/Minus <b style="color:red;">*</b></label>
+									<select class="selectpicker  form-control" name="increaseDescrease"
+										id="increaseDescrease" title="Select values"
+										data-style="btn btn-outline-secondary waves-effect" data-live-search="true"
+										data-show-subtext="true">
+										<option value="1" data-content="<i class='fa fa-plus'></i> Plus">Plus
+										</option>
+										<option value="2" data-content="<i class='fa fa-minus'></i> Minus">Minus
+										</option>
+
+									</select>
+									<span class="text-danger">
+										<strong id="increaseDescrease-error"></strong>
+									</span>
+								</div>
+								<div class="col-xl-1 col-md-12 col-sm-12 mb-2" id="">
+									<label strong style="font-size: 14px;">%<b style="color:red;">*</b></label>
+									<input type="number" placeholder="Enter percent to discount" class="form-control"
+										name="percent" id="percent" onkeypress="clearpercernterror()" autofocus />
+									<span class="text-danger">
+										<strong id="batchpercent-error"></strong>
+									</span>
+								</div>
+								<div class="col-xl-2 col-md-12 col-sm-12 mb-2" id="">
+									<div class="demo-inline-spacing">
+										<button type="button" id="batchupadtepreviewbutton"
+											class="btn btn-info btn-sm waves-effect waves-float waves-light">
+											<i data-feather='eye'></i>
+											<span id="loadid"></span>
+											<span id="saveid">View</span>
+										</button>
+									</div>
+								</div>
+							</div>
+							<div class="row" id="card-block">
+								<div class="col-xl-12 col-md-12 col-sm-12" id="dividerdiv">
+									<div class="divider">
+										<div class="divider-text">Selection item list </div>
+									</div>
+								</div>
+								<div class="table-responsive" id="batchupdatedatablediv">
+									<table id="batchupdatedatable"
+										class="display table-bordered table-striped table-hover dt-responsive mb-0"
+										style="width: 100%">
+										<thead>
+											<tr>
+												<th>#</th>
+												<th>Group</th>
+												<th>Code</th>
+												<th>Name</th>
+												<th>SKU #</th>
+												<th>Category</th>
+												<th>UOM</th>
+												<th>Cost</th>
+												<th>Ret Price</th>
+												<th>Ws Price</th>
+												<th>New Ret price</th>
+												<th>New Ws Price</th>
+											</tr>
+										</thead>
+
+									</table>
+
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button id="batchupadtesavebutton" type="button" class="btn btn-info">Save</button>
+						<button id="closebutton1" type="button" class="btn btn-danger" data-dismiss="modal"
+							onclick="closebatchModalWithClearValidation()">Close</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
 
 	<div class="modal fade text-left" id="deleteitem" data-keyboard="false" data-backdrop="static" tabindex="-1"
 		role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -2204,8 +1906,7 @@
 	<!--/ end manage document modal-->
 
 	@include('layout.universal-component')
-@endsection
-@section('scripts')
+
 	<script type="text/javascript">
 		var gblIndex = 0;
 		var itemtable = '';
@@ -2985,20 +2686,22 @@
 							var allBalance = parseFloat(balance) - parseFloat(pending);
 							var wholesalefeaturetable = $('#wholesalefeaturetable').val();
 							var costType = $('#costtype').val();
-							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost; 
+							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost;
+							var def_price_bt = row.default_price_bt;
+							def_price_bt = def_price_bt >= 0 ? def_price_bt : 0;
 							switch (data) {
 								case 0:
 									return '';
 									break;
 								default:
-									if (parseFloat(data) < parseFloat(maxCostVal)) {
-										return '<span class="badge badge-light-danger">unc</span>';
+									if (parseFloat(def_price_bt) < parseFloat(maxCostVal)) {
+										return '<span class="badge badge-light-danger" title="Default price is under cost">unc</span>';
 									} else { 
 										if(isNaN(parseFloat(data))){
 											return "";
 										}
 										else if (parseFloat(allBalance) <= 0) {
-											return `<span style='text-decoration:line-through;text-decoration-color:red;margin:0px;'>${data}</span>`;
+											return `<span style='text-decoration:line-through;text-decoration-color:red;margin:0px;'>${numberendering(data)}</span>`;
 										} else {
 											return numberendering(data);
 										}
@@ -3250,7 +2953,7 @@
 
 		function manageProductCodeFn() {
 			var item_code_type = $('#ItemCodeType').val();
-			if (parseInt(item_code_type) == 1) {
+			if(parseInt(item_code_type) == 1) {
 				$.ajax({
 					url: '/getitemcodes',
 					type: 'GET',
@@ -3558,7 +3261,7 @@
 				$('#barcodeinfocode').text(value.Code);
 				var itemdescription = value.Description;
 				var img =
-					`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:100%;height:15rem;"/>`;
+					`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
 				$("#barcodeinfoimages").html(img);
 
 				if (value.imageName == null) {
@@ -4068,7 +3771,7 @@
 				var itemdescription = value.Description;
 				var bt = value.BarcodeType;
 				var balance = parseFloat(value.AvailableQuantity) - parseFloat(pending);
-				var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode  image not found"  />`;
+				var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode image not found"  />`;
 				var prd_class = value.Type;
 				product_class_global_var = value.Type;
 				var pr_type = value.price_type;
