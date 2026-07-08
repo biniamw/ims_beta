@@ -312,7 +312,6 @@ class ItemController extends Controller
       //     return response()->json(['error' => true, 'message' => $e->getMessage()], 500);
       // }
 
-
       try {
         // Get request params
         $draw = (int) $request->get('draw', 1);
@@ -405,7 +404,7 @@ class ItemController extends Controller
         // Prepare response
         $response = [
             'draw' => $draw,
-            'recordsTotal' => $total,
+            'recordsTotal' => $filteredTotal,
             'recordsFiltered' => $filteredTotal,
             'data' => $data
         ];
@@ -639,8 +638,6 @@ class ItemController extends Controller
           {
               return Response::json(['errors' => $validator->errors()]);
           }
-
-      
     }
 
     public function batchupdatepreview($item){
@@ -705,37 +702,56 @@ class ItemController extends Controller
     }
 
     public function upload(Request $request){
-        $image = $request->file('file');
-        $imageid = $request->itemsid;
-        $imageName = $image->getClientOriginalName();
-        $filePath = public_path('/itemimage');
-        $image->move(public_path('itemimage'),$imageName);
-        $itemimg = itemimage::updateOrCreate(['imagename' => $imageName,'regitem_id' => $request->regitemsid],
-        [
-          'imagename' => $imageName,
-          'regitem_id' => $request->regitemsid,
-          'imagepath' => $filePath
-        ]);
-        return response()->json(['success' => $imageName]);
+      ini_set('max_execution_time', '30000');
+      ini_set("pcre.backtrack_limit", "30000");
+      $user = Auth()->user()->username;
+      $userid = Auth()->user()->id;
+      $image = $request->file('file');
+      $imageid = $request->itemsid;
+      $imageName = $image->getClientOriginalName();
+      $filePath = public_path('/itemimage');
+      $image->move(public_path('itemimage'),$imageName);
+      $itemimg = itemimage::updateOrCreate(['imagename' => $imageName,'regitem_id' => $request->regitemsid],
+      [
+        'imagename' => $imageName,
+        'regitem_id' => $request->regitemsid,
+        'imagepath' => $filePath
+      ]);
+
+      DB::table('actions')->insert([
+        'user_id' => $userid,
+        'pageid' => $request->regitemsid,
+        'pagename' => "item",
+        'action' => "Image-Uploaded",
+        'status' => "Image-Uploaded",
+        'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+        'reason' => "",
+        'created_at' => Carbon::now(),
+        'updated_at' => Carbon::now()
+      ]);
+
+      return response()->json(['success' => $imageName]);
     }
-      public function fetch($id){
-            $images='';
-            $success=0;
-            $exist= $images=itemimage::where('regitem_id',$id)->exists();
-            switch ($exist) {
-              case True:
-                $images= $images=itemimage::where('regitem_id',$id)->orderBy('id','DESC')->get();
-                $success=1;
-                break;
-              default:
-              $success=0;
-                break;
-            }
-          return Response::json([
-                      'success' => $success,
-                      'images'=>$images,
-                        ]);
-        }
+
+    public function fetch($id){
+      $images='';
+      $success=0;
+      $exist= $images=itemimage::where('regitem_id',$id)->exists();
+      switch ($exist) {
+        case True:
+          $images= $images=itemimage::where('regitem_id',$id)->orderBy('id','DESC')->get();
+          $success=1;
+          break;
+        default:
+        $success=0;
+          break;
+      }
+
+      return Response::json([
+        'success' => $success,
+        'images'=>$images,
+      ]);
+    }
 
 
     public function store(Request $request){
@@ -962,7 +978,7 @@ class ItemController extends Controller
         }
         catch(Exception $e){
           DB::rollBack();
-          return Response::json(['dberrors' =>  $e->getMessage()]);
+          return Response::json(['dberrors' => $e->getMessage()]);
         }
       }
       else if($validator->fails()){
@@ -1006,7 +1022,7 @@ class ItemController extends Controller
       $product_type_data = collect($product_type); // Convert to collection if not already
       $product_type_refined = $product_type_data->pluck('type')->implode(', ');
 
-      $item = DB::select('SELECT regitems.*,uoms.Name AS uom_name,categories.Name AS category_name,"'.$product_type_refined.'" AS product_type,(SELECT (sum(COALESCE(StockIn,0))-sum(COALESCE(StockOut,0))) from transactions where transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) and transactions.StoreId in(select id from stores where stores.ActiveStatus="Active") and transactions.ItemId='.$id.') AS AvailableQuantity,(SELECT IFNULL(SUM(salesitems.Quantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories on regitems.CategoryId=categories.id LEFT JOIN uoms on regitems.MeasurementId=uoms.id WHERE regitems.id='.$id);
+      $item = DB::select('SELECT regitems.*,uoms.Name AS uom_name,categories.Name AS category_name,taxtype.Name AS tax_type_name,"'.$product_type_refined.'" AS product_type,(SELECT (sum(COALESCE(StockIn,0))-sum(COALESCE(StockOut,0))) from transactions where transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) and transactions.StoreId in(select id from stores where stores.ActiveStatus="Active") and transactions.ItemId='.$id.') AS AvailableQuantity,(SELECT IFNULL(SUM(salesitems.Quantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories on regitems.CategoryId=categories.id LEFT JOIN uoms on regitems.MeasurementId=uoms.id LEFT JOIN taxtype ON regitems.TaxTypeId=taxtype.Value WHERE regitems.id='.$id);
       $exist = $images=itemimage::where('regitem_id',$id)->exists();
       switch ($exist) {
         case True:

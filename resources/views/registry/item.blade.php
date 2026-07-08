@@ -151,86 +151,92 @@
 				<form id="itemInfoForm">
 					{{ csrf_field() }}
 					<div class="modal-body">
-						<div class="row">
-							<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-								<ul class="nav nav-tabs info-note" role="tablist">
-									<li class="nav-item genformnavcon">
-										<a class="nav-link genformnav disabled" id="Info-general-tab" data-toggle="tab"
-											href="#infogeneralview" aria-controls="Info-general-tab" role="tab"
-											aria-selected="false" title="General Information"><i
-												class="fas fa-database"></i><span class="tab-text">General
-												Information</span></a>
-									</li>
-								</ul>
-								<div class="tab-content genformtabcon"
-									style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
-									<div class="tab-pane genformtab active" id="infogeneralview"
-										aria-labelledby="infogeneralview" role="tabpanel">
-										<div class="row m-1">
-											<div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
-												<table class="infotbl" style="width:100%;font-size:12px;">
-													<tr>
-														<td><label class="info_lbl">Class</label></td>
-														<td><label class="info_lbl" id="product_class_lbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl">Code</label></td>
-														<td><label class="info_lbl" id="itemcodeInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl">Name</label></td>
-														<td><label class="info_lbl" id="itemInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr class="non_service_info">
-														<td><label class="info_lbl" title="Barcode Number">Barcode
-																No.</label></td>
-														<td><label class="info_lbl" id="skuInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl"
-																title="Unit of Measurement">UOM</label>
-														</td>
-														<td><label class="info_lbl" id="uomInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-												</table>
-											</div>
-											<div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
-												<table class="infotbl" style="width:100%;font-size:12px;">
-													<tr>
-														<td><label class="info_lbl">Category</label></td>
-														<td><label class="info_lbl" id="itemCategoryInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl">Tax Type</label></td>
-														<td><label class="info_lbl" id="taxInfoLbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr class="non_service_info">
-														<td><label class="info_lbl">Product Type</label></td>
-														<td><label class="info_lbl" id="product_type_lbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl">Description</label></td>
-														<td><label class="info_lbl" id="imagedescription"
-																style="font-weight:bold;"></label></td>
-													</tr>
-													<tr>
-														<td><label class="info_lbl">Status</label></td>
-														<td><label class="info_lbl" id="status_lbl"
-																style="font-weight:bold;"></label></td>
-													</tr>
-												</table>
+						<div class="row mb-1">
+							<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+								<section id="card-text-alignment">
+									<div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom" data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
+										<h5 class="mb-0 form_title item_header_info"><i class="fas fa-database"></i> General Information</h5>
+										<div class="d-flex align-items-center header-tab">
+											<span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
+											<div class="collapse-icon">
+												<i class="fas text-secondary fa-minus-circle"></i>
 											</div>
 										</div>
 									</div>
-								</div>
+									<div class="collapse show infoscl shadow p-1">
+										<div class="row mb-1">
+											<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+												<div class="card shadow-none border m-0">
+													<div class="card-body">
+														<div class="row">
+															<div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
+																<table class="infotbl" style="width:100%;font-size:12px;">
+																	<tr>
+																		<td><label class="info_lbl">Class</label></td>
+																		<td><label class="info_lbl" id="product_class_lbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl">Code</label></td>
+																		<td><label class="info_lbl" id="itemcodeInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl">Name</label></td>
+																		<td><label class="info_lbl" id="itemInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr class="non_service_info">
+																		<td><label class="info_lbl" title="Barcode Number">Barcode
+																				No.</label></td>
+																		<td><label class="info_lbl" id="skuInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl"
+																				title="Unit of Measurement">UOM</label>
+																		</td>
+																		<td><label class="info_lbl" id="uomInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																</table>
+															</div>
+															<div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
+																<table class="infotbl" style="width:100%;font-size:12px;">
+																	<tr>
+																		<td><label class="info_lbl">Category</label></td>
+																		<td><label class="info_lbl" id="itemCategoryInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl">Tax Type</label></td>
+																		<td><label class="info_lbl" id="taxInfoLbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr class="non_service_info">
+																		<td><label class="info_lbl">Product Type</label></td>
+																		<td><label class="info_lbl" id="product_type_lbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl">Description</label></td>
+																		<td><label class="info_lbl" id="imagedescription"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																	<tr>
+																		<td><label class="info_lbl">Status</label></td>
+																		<td><label class="info_lbl" id="status_lbl"
+																				style="font-weight:bold;"></label></td>
+																	</tr>
+																</table>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</section>
 							</div>
 						</div>
 						<div class="row">
@@ -656,12 +662,10 @@
 																	<b><label id="barcodeinfocode"></label></b>
 																	<div class="mb-1" id="barcodeinfoimages"></div>
 																	<b><label id="barcodeskuNumber"></label></b>
-																	<input type="hidden" name="printid"
-																		id="printid" />
-																	<button id="printbutton" type="button"
-																		class="btn btn-outline-info btn-sm header-prop"><i
-																			class="fas fa-print"></i><span
-																			class="header-text">&nbsp Print</span></button>
+																	<input type="hidden" name="printid" id="printid" />
+																	<button id="printbutton" type="button" class="btn btn-outline-info btn-sm header-prop">
+																		<i class="fas fa-print"></i>
+																		<span class="header-text">&nbsp Print</span></button>
 																</div>
 																<div id="nobarcodediv"></div>
 															</div>
@@ -702,7 +706,6 @@
 											</div>
 										</div>
 									</div>
-
 								</div>
 							</div>
 						</div>
@@ -730,7 +733,7 @@
 									<input type="hidden" class="form-control" name="pendingdata" id="pendingdata"
 										readonly="true">
 									<button id="closebutton" type="button" class="btn btn-danger form_btn"
-										data-dismiss="modal" onclick="refreshtbl1()">Close</button>
+										data-dismiss="modal">Close</button>
 								</div>
 							</div>
 						</div>
@@ -1752,39 +1755,6 @@
 		</div>
 	</div>
 
-	<div class="modal fade text-left" id="deleteitem" data-keyboard="false" data-backdrop="static" tabindex="-1"
-		role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h4 class="modal-title" id="myModalLabel33">Item Delete </h4>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"
-						onclick="closeModalWithClearValidation()">
-						<span aria-hidden="true">&times;</span>
-					</button>
-				</div>
-				<form id="itemdeleteform">
-					@csrf
-					<div class="modal-body">
-						<label strong style="font-size: 16px;">Are you sure you want to delete</label>
-						<div class="form-group">
-							<input type="hidden" placeholder="id" class="form-control" name="did"
-								id="did">
-							<span class="text-danger">
-								<strong id="uname-error"></strong>
-							</span>
-						</div>
-					</div>
-					<div class="modal-footer">
-						<button id="deletebtnitem" type="button" class="btn btn-info">Delete</button>
-						<button id="closebutton" type="button" class="btn btn-danger"
-							onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
-
 	<!-- start image upload modal-->
 	<div class="modal modal-slide-in event-sidebar fade fit-content" id="imageuploadmodal" data-keyboard="false"
 		data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="imageuploadmodal"
@@ -1792,7 +1762,7 @@
 		<div class="modal-dialog sidebar-xl" style="width: 95%;">
 			<div class="modal-content p-0">
 				<button type="button" class="close" data-dismiss="modal" aria-label="Close"
-					style="color: #ea5455 !important;font-weight:bold;">x</button>
+					style="color: #ea5455 !important;font-weight:bold;" onclick="closeUploadFormFn()">x</button>
 				<div class="modal-header mb-1">
 					<h5 class="modal-title form_title">Upload Images</h5>
 					<div class="info_modal_title_lbl info_modal_title_lbl"
@@ -1824,7 +1794,7 @@
 				</div>
 				<div class="modal-footer">
 					<button id="submit-all" type="button" class="btn btn-info form_btn">Upload</button>
-					<button type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-danger form_btn" onclick="closeUploadFormFn()" data-dismiss="modal">Close</button>
 				</div>
 			</div>
 		</div>
@@ -1921,6 +1891,10 @@
 		var z3 = 0;
 		var can_change_prd_class = true;
 		var product_class_global_var = "";
+		var myDropzone = null;
+
+		// IMPORTANT: Prevent auto-discovery
+		Dropzone.autoDiscover = false;
 		var options1 = {
 			width: 500,
 			zoomWidth: 500,
@@ -2028,17 +2002,6 @@
 				},
 				success: async function(response) {
 					await appendImagesFn(response);
-					createItemInfoFn(id, 0, 0);
-
-					$(".info-tab-title").removeClass("active");
-					$(".info-tab-view").removeClass("active");
-
-					$("#info-v-image-tab").addClass("active");
-					$("#info-v-image-view").addClass("active");
-
-					$("#item-info-others-tab").addClass("active");
-					$("#item-info-others-view").addClass("active");
-
 					unblockPage(cardSection);
 				},
 				error: function() {
@@ -2056,7 +2019,7 @@
                             <div class="border" style="padding: 2px;">
                                 <img src="itemimage/${valueOfElement.imagename}" class="pb-1 img-fluid" style="width:100%; height:200px;object-fit: cover;"/>
                                 <div class="item-options text-center">
-                                    <a href="#" class="btn btn-outline-secondary btn-sm header-prop btn-wishlist remove-wishlist" id="${valueOfElement.id}"><i class="fas fa-times"></i><span class="header-text">&nbsp Remove</span></a>
+                                    <a href="#" class="btn btn-outline-info btn-sm header-prop btn-wishlist remove-wishlist" id="${valueOfElement.id}"><i class="fas fa-times"></i><span class="header-text">&nbsp Remove</span></a>
                                 </div>
                             </div>
                         </div>`);
@@ -2456,14 +2419,12 @@
 			$('#batchupadtesavebutton').hide();
 		});
 
-
 		//****************************************
 		//****************************************
 		//****************************************
 		//****************************************
 		//****************************************
 		//Starting a new modification.......
-
 		$(document).ready(async function() {
 			$("#newcodegenerate").hide();
 			$("#imagepreview").hide();
@@ -2471,14 +2432,10 @@
 			var weight = window.innerHeight;
 			await itemdatalist('#itemdataables', 'All');
 
-			// Disable auto-discovery to prevent conflicts
-			Dropzone.autoDiscover = false;
-
-			var myDropzone = null;
-
 			// Initialize Dropzone with proper configuration
 			myDropzone = new Dropzone("#dropzoneForm", {
 				autoProcessQueue: false,
+				parallelUploads: 10, // Process all files at once
 				acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg",
 				addRemoveLinks: true,
 				clickable: true, // Make sure click is enabled
@@ -2509,7 +2466,7 @@
 			var submitButton = document.querySelector("#submit-all");
 			if (submitButton) {
 				submitButton.addEventListener('click', function() {
-					if (myDropzone.length === 0) {
+					if (myDropzone.files.length === 0) {
 						toastrMessage('error', "Please add at least one file to upload.", "Error");
 						return;
 					}
@@ -2519,9 +2476,9 @@
 
 					var id = $('#regitemsid').val();
 					if (id) {
-						load_images(id);
+						// load_images(id);
 					}
-					$("#imageuploadmodal").modal('hide');
+					// $("#imageuploadmodal").modal('hide');
 				});
 			} else {
 				console.error('Submit button #submit-all not found');
@@ -2534,18 +2491,42 @@
 				}
 				var id = $('#regitemsid').val();
 				if (id) {
-					load_images(id);
+					
+					
 				}
 			});
 
 			// Success event
-			myDropzone.on("success", function(file, response) {
-				//console.log('File uploaded successfully:', response);
+			myDropzone.on("success", function(file, response) {});
+
+			myDropzone.on("processing", function(file) {
+				blockPage(cardSection, 'Uploading images...');
+			});
+
+			myDropzone.on("queuecomplete", function() {
+				var id = $('#regitemsid').val();
+				load_images(id);
+				createItemInfoFn(id, 0, 0);
+
+				$(".info-tab-title").removeClass("active");
+				$(".info-tab-view").removeClass("active");
+
+				$("#info-v-image-tab").addClass("active");
+				$("#info-v-image-view").addClass("active");
+
+				$("#item-info-others-tab").addClass("active");
+				$("#item-info-others-view").addClass("active");
+				
+				
+				// Close modal after delay
+				setTimeout(function() {
+					$("#imageuploadmodal").modal('hide');
+					myDropzone.removeAllFiles();
+				}, 1000);
 			});
 		});
 
 		function itemdatalist(tables, type) {
-			
 			itemtable = $('#itemdataables').DataTable({
 				destroy: true,
 				processing: true,
@@ -2558,7 +2539,7 @@
 				"pagingType": "simple",
 				language: {
 					search: '',
-					searchPlaceholder: "Search here"
+					searchPlaceholder: "Search here",
 				},
 				//scrollY:'100%',
 				scrollY: '65vh',
@@ -3226,7 +3207,7 @@
 				$('#skuInfoLbl').text(value.SKUNumber);
 				$('#uomInfoLbl').text(value.uom_name);
 				$('#itemCategoryInfoLbl').text(value.category_name);
-				$('#taxInfoLbl').text(`${value.TaxTypeId} %`);
+				$('#taxInfoLbl').text(value.tax_type_name);
 				$('#product_type_lbl').text(value.product_type);
 				$('#imagedescription').html(value.Description);
 				$('#status_lbl').html(value.ActiveStatus == "Active" ?
@@ -3307,151 +3288,6 @@
 					upload_doc_link = "";
 				}
 
-
-
-
-				// var bt = value.BarcodeType;
-				// var itemgrioup = value.itemGroup;
-				// var retailprice=value.RetailerPrice>0?value.RetailerPrice:'';
-				// var wholesaleprice=value.WholesellerPrice>0?value.WholesellerPrice:'';
-				// var wholesaleminamount=value.wholeSellerMinAmount>0?value.wholeSellerMinAmount:'';
-				// var maxcost=value.MaxCost>0?value.MaxCost:'';
-				// var avgcost=value.averageCost>0?value.averageCost:'';
-				// var mincost=value.minCost>0?value.minCost:'';
-				// var pendingqty=value.PendingQuantity||0;
-				// var balance=value.AvailableQuantity||0;
-				// var minstock=value.MinimumStock;
-				// var rpm=value.pmretail;
-				// var wspm=value.pmwholesale;
-				// var retailpricebv=parseFloat(retailprice/1.15).toFixed(2);
-				// var wholesalepricebv=parseFloat(wholesaleprice/1.15).toFixed(2);
-				// var maxcostbv=parseFloat(maxcost/1.15).toFixed(2);
-				// var avgcostbv=parseFloat(avgcost/1.15).toFixed(2);
-				// var mincostbv=parseFloat(mincost/1.15).toFixed(2);
-				// retailpricebv=retailpricebv>0?retailpricebv:'';
-				// wholesalepricebv=wholesalepricebv>0?wholesalepricebv:'';
-				// maxcostbv=maxcostbv>0?maxcostbv:'';
-				// avgcostbv=avgcostbv>0?avgcostbv:'';
-				// mincostbv=mincostbv>0?mincostbv:'';
-				// maximumqty=parseFloat(value.AvailableQuantity)-parseFloat(value.PendingQuantity)-parseFloat(value.MinimumStock);
-				// $('#wholesalemax').val(maximumqty);
-				// $('#pendingdata').val(value.PendingQuantity);
-				// setItemPrice(retailprice,wholesaleprice,retailpricebv,wholesalepricebv,maximumqty,pendingqty,minstock,balance,wholesaleminamount,maxcost);
-
-				// if (itemgrioup == "Local") {
-
-				//     var localitemstoreminquantity=$('#localitemstoreminquantity').val();
-				//     var localcostpermission=$('#localcost').val();
-				//     var localitemeditpermission=$('#localitemeditpermission').val();
-				//     $('#printbutton').show();
-				//     switch (localitemstoreminquantity) {
-				//         case '1':
-				//             $('#costables').show();
-				//             break;
-
-				//         default:
-				//             $('#costables').hide();
-				//             break;
-				//     }
-				//     switch (localitemeditpermission) {
-				//         case '1':
-				//             $('#itemeditbutton').show();
-				//             break;
-
-				//         default:
-				//             $('#itemeditbutton').hide();
-				//             break;
-				//     }
-				//     switch (localcostpermission) {
-				//         case '1':
-				//             setPriceInformation(mincostbv,mincost,avgcostbv,avgcost,maxcostbv,maxcost,rpm,wspm,retailprice,wholesaleprice);
-				//             removeColorAccessDeniedinformation();
-				//             switch (costtype) {
-				//                 case '1':
-				//                     if(parseFloat(avgcost)>0){
-				//                         setAverageCostColor();
-				//                     } else{
-				//                         removeAverageCostColor();
-				//                     }
-
-				//                     break;
-				//                 case '0':
-				//                     if(parseFloat(maxcost)>0){
-				//                         setMaxCostColor();
-				//                     } else{
-				//                         removeMaxCostColor();
-				//                     }
-
-				//                 break;
-				//                 default:
-				//                     break;
-				//             }
-				//             break;                                
-				//         default:
-				//             setAccessDeniedinformation();
-				//             removeAverageCostColor();
-				//             removeMaxCostColor();
-				//             break;
-				//     }
-				// }
-				// if (itemgrioup == "Imported") {
-				//     var importcostpermission=$('#importcost').val();
-				//     var importitemeditpermission=$('#importitemeditpermission').val();
-				//     var importitemstoreminquantity=$('#importitemstoreminquantity').val();
-				//     $('#printbutton').show();
-				//     switch (importitemstoreminquantity) {
-				//         case '1':
-				//             $('#costables').show();
-				//             break;
-				//         default:
-				//             $('#costables').hide();
-				//             break;
-				//     }
-				//     switch (importitemeditpermission) {
-				//         case '1':
-				//             $('#itemeditbutton').show();
-				//             break;
-				//         default: 
-				//         $('#itemeditbutton').hide();
-				//             break;
-				//     }
-				//     switch (importcostpermission) {
-				//         case '1':
-				//             setPriceInformation(mincostbv,mincost,avgcostbv,avgcost,maxcostbv,maxcost,rpm,wspm,retailprice,wholesaleprice);
-				//             removeColorAccessDeniedinformation();
-				//             switch (costtype) {
-				//                 case '1':
-				//                     if(parseFloat(avgcost)>0){
-				//                         setAverageCostColor();
-				//                         } else{
-				//                             removeAverageCostColor();
-				//                         }
-
-				//                     break;
-				//                 case '0':
-				//                     if(parseFloat(maxcost)>0){
-				//                         setMaxCostColor();
-				//                     } else{
-				//                         removeMaxCostColor();
-				//                     }
-				//                 break;
-				//                 default:
-				//                     break;
-				//             }
-				//             break;
-				//         default:
-				//             setAccessDeniedinformation();
-				//             removeAverageCostColor();
-				//             removeMaxCostColor();
-				//             break;
-				//     }
-				// }
-				// if (bt == "Generate") {
-				//     $('#barcodeDiv').show();
-				// } else {
-				//     $('#barcodeDiv').hide();
-				// }
-
 				costTablesetColor(costtype);
 				manageProductPurchaseCostTableFn(value.minCost, value.averageCost, value.MaxCost, value.TaxTypeId);
 			});
@@ -3509,6 +3345,7 @@
 
 			$("#item_action_ul").empty().append(action_links);
 			fetchItemDynamicDataFn(recordId);
+			$(".infoscl").collapse('show'); 
 		}
 
 		function fetchItemDynamicDataFn(recordId) {
@@ -4335,6 +4172,7 @@
 				$('.flexible_attribute').hide();
 				$('.flexible_input').val("");
 				$('.flexible_error').html("");
+				$('.default_price_error').html("");
 			}
 		}
 
@@ -4905,7 +4743,7 @@
 
 		$('#printbutton').click(function() {
 			var cid = $('#ids').val();
-			var link = '/printbarcodes/' + cid;
+			var link = `/printbarcodes/${cid}`;
 			window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
 		});
 
@@ -5295,6 +5133,46 @@
 			}
 		}
 		//-----End document upload---------
+
+		//------Start collapsible------
+		$(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
+            e.stopPropagation();
+            const collapse = $(this);
+            const container = collapse.closest('.card, .modal-content, .row');
+            const infoTarget = container.find('.item_header_info');
+            const collapseId = collapse.attr('id');
+            const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
+
+            const isOpening = e.type === 'show';
+
+            $('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
+            $('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
+
+            if (isOpening) {
+                const originalHeader = `<i class="fas fa-database"></i> General Information`;
+                infoTarget.html(originalHeader);
+            } 
+            else {
+                // Section is COLLAPSING: Show the data summary
+                const item_class = container.find('#product_class_lbl').text().trim();
+				const item_code = container.find('#itemcodeInfoLbl').text().trim();
+				const item_name = container.find('#itemInfoLbl').text().trim();
+                const item_status = container.find('#status_lbl').text().trim();
+                const summaryItem = `
+                    Class: <b>${item_class}</b>,
+					Code: <b>${item_code}</b>,
+					Name: <b>${item_name}</b>,
+                    Status: <b style="color: ${item_status == "Active" ? "#28c76f" : "#ea5455"}">${item_status}</b>`;
+
+                infoTarget.html(summaryItem);
+            }
+        });
+		//------End collapsible------
+
+		function closeUploadFormFn(){
+			var id = $('#regitemsid').val();
+			createItemInfoFn(id, 0, 0);
+		} 
 
 		//****************************************
 		//****************************************
