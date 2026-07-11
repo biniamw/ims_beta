@@ -17,6 +17,7 @@ class SalesOrderController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+
     public function index()
     {
         $user=Auth()->user()->FullName;
