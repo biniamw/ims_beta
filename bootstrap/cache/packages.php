@@ -1,13 +1,13 @@
 <?php return array (
   'barryvdh/laravel-dompdf' => 
   array (
-    'providers' => 
-    array (
-      0 => 'Barryvdh\\DomPDF\\ServiceProvider',
-    ),
     'aliases' => 
     array (
       'PDF' => 'Barryvdh\\DomPDF\\Facade',
+    ),
+    'providers' => 
+    array (
+      0 => 'Barryvdh\\DomPDF\\ServiceProvider',
     ),
   ),
   'beyondcode/laravel-websockets' => 
@@ -37,13 +37,13 @@
   ),
   'facade/ignition' => 
   array (
-    'providers' => 
-    array (
-      0 => 'Facade\\Ignition\\IgnitionServiceProvider',
-    ),
     'aliases' => 
     array (
       'Flare' => 'Facade\\Ignition\\Facades\\Flare',
+    ),
+    'providers' => 
+    array (
+      0 => 'Facade\\Ignition\\IgnitionServiceProvider',
     ),
   ),
   'fideloper/proxy' => 
@@ -62,26 +62,26 @@
   ),
   'intervention/image' => 
   array (
-    'providers' => 
-    array (
-      0 => 'Intervention\\Image\\ImageServiceProvider',
-    ),
     'aliases' => 
     array (
       'Image' => 'Intervention\\Image\\Facades\\Image',
     ),
+    'providers' => 
+    array (
+      0 => 'Intervention\\Image\\ImageServiceProvider',
+    ),
   ),
   'jimmyjs/laravel-report-generator' => 
   array (
+    'aliases' => 
+    array (
+      'CSVReport' => 'Jimmyjs\\ReportGenerator\\Facades\\CSVReportFacade::class',
+      'PdfReport' => 'Jimmyjs\\ReportGenerator\\Facades\\PdfReportFacade',
+      'ExcelReport' => 'Jimmyjs\\ReportGenerator\\Facades\\ExcelReportFacade',
+    ),
     'providers' => 
     array (
       0 => 'Jimmyjs\\ReportGenerator\\ServiceProvider',
-    ),
-    'aliases' => 
-    array (
-      'PdfReport' => 'Jimmyjs\\ReportGenerator\\Facades\\PdfReportFacade',
-      'ExcelReport' => 'Jimmyjs\\ReportGenerator\\Facades\\ExcelReportFacade',
-      'CSVReport' => 'Jimmyjs\\ReportGenerator\\Facades\\CSVReportFacade::class',
     ),
   ),
   'laravel/sail' => 
@@ -126,13 +126,13 @@
   ),
   'laraveldaily/laravel-invoices' => 
   array (
-    'providers' => 
-    array (
-      0 => 'LaravelDaily\\Invoices\\InvoiceServiceProvider',
-    ),
     'aliases' => 
     array (
       'Invoice' => 'LaravelDaily\\Invoices\\Facades\\Invoice',
+    ),
+    'providers' => 
+    array (
+      0 => 'LaravelDaily\\Invoices\\InvoiceServiceProvider',
     ),
   ),
   'maatwebsite/excel' => 
@@ -148,14 +148,14 @@
   ),
   'milon/barcode' => 
   array (
-    'providers' => 
-    array (
-      0 => 'Milon\\Barcode\\BarcodeServiceProvider',
-    ),
     'aliases' => 
     array (
       'DNS1D' => 'Milon\\Barcode\\Facades\\DNS1DFacade',
       'DNS2D' => 'Milon\\Barcode\\Facades\\DNS2DFacade',
+    ),
+    'providers' => 
+    array (
+      0 => 'Milon\\Barcode\\BarcodeServiceProvider',
     ),
   ),
   'nesbot/carbon' => 
@@ -185,26 +185,26 @@
   ),
   'samuelterra22/laravel-report-generator' => 
   array (
+    'aliases' => 
+    array (
+      'CSVReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\CSVReportFacade::class',
+      'PdfReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\PdfReportFacade',
+      'ExcelReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\ExcelReportFacade',
+    ),
     'providers' => 
     array (
       0 => 'SamuelTerra22\\ReportGenerator\\ServiceProvider',
     ),
-    'aliases' => 
-    array (
-      'PdfReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\PdfReportFacade',
-      'ExcelReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\ExcelReportFacade',
-      'CSVReport' => 'SamuelTerra22\\ReportGenerator\\Facades\\CSVReportFacade::class',
-    ),
   ),
   'simplesoftwareio/simple-qrcode' => 
   array (
-    'providers' => 
-    array (
-      0 => 'SimpleSoftwareIO\\QrCode\\QrCodeServiceProvider',
-    ),
     'aliases' => 
     array (
       'QrCode' => 'SimpleSoftwareIO\\QrCode\\Facades\\QrCode',
+    ),
+    'providers' => 
+    array (
+      0 => 'SimpleSoftwareIO\\QrCode\\QrCodeServiceProvider',
     ),
   ),
   'spatie/laravel-permission' => 
@@ -230,13 +230,13 @@
   ),
   'yajra/laravel-datatables-oracle' => 
   array (
-    'providers' => 
-    array (
-      0 => 'Yajra\\DataTables\\DataTablesServiceProvider',
-    ),
     'aliases' => 
     array (
       'DataTables' => 'Yajra\\DataTables\\Facades\\DataTables',
+    ),
+    'providers' => 
+    array (
+      0 => 'Yajra\\DataTables\\DataTablesServiceProvider',
     ),
   ),
 );

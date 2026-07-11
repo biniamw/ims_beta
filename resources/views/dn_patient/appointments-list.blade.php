@@ -466,7 +466,7 @@
                     <div class="modal-body custom-mod-body fit-content scroll scrdiv">
                         <form id="">
                             @csrf
-                            <section id="card-text-alignment">
+                            <section>
                                 <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
                                     data-toggle="collapse" data-target="#labInfoCollapse" aria-expanded="true">
                                     <h5 class="mb-0 form_title appointmentinfoheader">
@@ -2125,7 +2125,7 @@
                             @csrf
                             <input type="hidden" name="vitalSignID" id="vitalSignID" value="0"
                                 class="vts-text-field">
-                            <section id="card-text-alignment" class="basicinformtionforall">
+                            <section class="basicinformtionforall">
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
                                 </div>
@@ -2433,7 +2433,7 @@
                             <input type="hidden" name="rdg_doctor_id" id="rdg_doctor_id" value=''>
 
 
-                            <section id="card-text-alignment" class="basicinformtionforall">
+                            <section class="basicinformtionforall">
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
                                 </div>
@@ -2858,7 +2858,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <section id="card-text-alignment" class="laboratorysection" style="display: none;">
+                            <section class="laboratorysection" style="display: none;">
                                 <div class="card mb-3">
                                     <div class="card-body">
                                         <div class="row">
@@ -3203,13 +3203,13 @@ $isRestricted =
                             <div class="col-8 p-0 text-right">
                                 <span class="case-info-static-text form_title"></span>
                             </div>
-                            <div class="col-8 p-0 text-left">
+                            <div class="col-12 p-0 text-center">
                                 <div>
                                     <span class="form_title rdg_appointment_status_label"></span>
                                 </div>
                             </div>
                             <!-- Right Side: Status, Appt No, & Queue Info -->
-                            <div class="col-4 p-0 text-right">
+                            <div class="col-12 p-0 text-center">
                                 <div class="mt-25">
                                     <span class="form_title apt-queue-label-target"></span>
                                 </div>
@@ -3269,130 +3269,11 @@ $isRestricted =
                                     </div>
                                 </div>
                                 <div class="collapse show" id="radioBasicCollapseInformation">
-                                    <div class="row">
-                                        <div class="col-6 col-md-6 col-lg-4 mb-1">
-                                            <div class="card h-100 shadow-none border">
-                                                <div class="card-body p-1">
-                                                    <h4 class="card-title font-small-3 mb-0"><i
-                                                            class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                    <hr class="my-50">
-                                                    <div id="patient_info_content" class="font-small-3">
-                                                        <div class="row">
-                                                            <table class="table infotbl table-sm table-borderless"
-                                                                style="width:100%;font-size:12px;">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Patient ID</small>
-                                                                        </td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_patient_id_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">DRN</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_drn_no_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Name</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_patient_name_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Phone No</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_phone_no_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Gender</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_gender_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Age</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_age_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">DOB</small></td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_dob_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Blood Type</small>
-                                                                        </td>
-                                                                        <td><small
-                                                                                class="font-weight-bold apt_blood_type_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                    <section>
+                                        <div class="row">
+                                            @include('layout.patientbasicinfo')
                                         </div>
-                                        <div class="col-6 col-md-6 col-lg-4 mb-1">
-                                            <div class="card h-100 shadow-none border">
-                                                <div class="card-body p-1">
-                                                    <h6 class="card-title mb-0 font-small-3"><i
-                                                            class="fas fa-calendar-alt mr-50"></i>Appointment Information
-                                                    </h6>
-                                                    <hr class="my-50">
-                                                    <div id="appointment_info_content" class="font-small-3"
-                                                        style="max-height: 180px; overflow-y: auto;">
-                                                        <table class="infotbl table table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment No.</small>
-                                                                    </td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appoitment Mode</small>
-                                                                    </td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_visiting_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment Type</small>
-                                                                    </td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment Date</small>
-                                                                    </td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_date_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Examining
-                                                                            physician</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
+                                    </section>
                                 </div>
                             </div>
                         </div>
@@ -3601,7 +3482,9 @@ $isRestricted =
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer custom-mod-footer">
+
+                </div>
+                <div class="modal-footer custom-mod-footer">
                         <div class="col-12">
                             <input type="hidden" name="rdgID" id="rdgID">
                             <input type="hidden" name="rdgAptID" id="rdgAptID">
@@ -3715,7 +3598,6 @@ $isRestricted =
                         </div>
                         </div>
                     </div>
-                </div>
             </div>
         </div>
         <div class="modal modal-slide-in event-sidebar fade" id="laboratoryInfoModal" data-keyboard="false"
@@ -3747,7 +3629,7 @@ $isRestricted =
                         </div>
                     </div>
                     <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
-                        <section id="card-text-alignment">
+                        <section>
                             <div class="row">
                                 <div class="col-12 mb-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
@@ -4853,7 +4735,7 @@ $isRestricted =
                                 </button>
                             </div>
                         <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
-                            <section id="card-text-alignment">
+                            <section>
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
                                 </div>
@@ -5134,7 +5016,7 @@ $isRestricted =
                                 </button>
                             </div>
                         <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
-                            <section id="card-text-alignment">
+                            <section>
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
                                 </div>
@@ -5330,7 +5212,7 @@ $isRestricted =
                         <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid"
                             value="0">
                         <input type="hidden" name="prescription_id" id="prescription_id" value="">
-                        <section id="card-text-alignment" class="prescriptionbasicinformtionforall">
+                        <section class="prescriptionbasicinformtionforall">
                             <div class="row">
                                 <div class="col-12 mb-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
@@ -5638,7 +5520,7 @@ $isRestricted =
                         <input type="hidden" name="request_vital_id" id="request_vital_id" value="0">
                         <input type="hidden" name="request_vital_appointment_id" id="request_vital_appointment_id"
                             value="">
-                        <section id="card-text-alignment" class="requestvitalbasicinformtionforall">
+                        <section class="requestvitalbasicinformtionforall">
                             <div class="row">
                                 <div class="col-12 mb-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
