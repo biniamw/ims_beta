@@ -1,0 +1,1215 @@
+
+
+/* Settings Consent start */
+
+        #questionsTable_div {
+            overflow: hidden; /* Container handles overflow */
+            max-height: 400px; /* Adjust as needed */
+        }
+
+        #questionsTable {
+            display: table; /* Preserve table layout */
+            width: 100%; /* Ensure full width of container */
+            border-collapse: collapse; /* Remove gaps */
+            table-layout: fixed; /* Ensure consistent column widths */
+        }
+
+        #questionsTable thead {
+            position: sticky; /* Freeze the header */
+            top: 0; /* Stick to the top */
+            z-index: 2; /* Increase z-index to ensure it stays above tbody */
+
+        }
+
+        #questionsTable thead th {
+
+            padding: 8px; /* Consistent padding */
+            border-bottom: 2px solid #dee2e6; /* Optional: Add border for separation */
+            /* Remove inline width attributes; use CSS for consistency */
+        }
+
+        #questionsTable tbody {
+            display: block; /* Enable independent scrolling */
+            max-height: inherit; /* Inherit max-height from container */
+            overflow-y: auto; /* Enable vertical scrolling only */
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+
+        }
+
+        #questionsTable tr {
+            display: table; /* Ensure rows behave as table rows */
+            width: 100%; /* Full width */
+        }
+
+
+
+
+        #concet_form_modal .error-message-option {
+            margin-top: 10px;
+            font-size: 0.875rem;
+            display: block !important; /* Force display */
+            clear: both;
+            color: #dc3545;
+            border: 1px solid red; /* Temporary highlight */
+            background-color: #ffebee; /* Light red background for visibility */
+            padding: 5px;
+            width: 100%; /* Ensure it spans the item */
+        }
+
+        #concet_form_modal .error-text.text-danger {
+            padding: 2px 0;
+            color: #dc3545 !important;
+        }
+
+        #concet_form_modal .option-item {
+            position: relative;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            min-height: 40px; /* Ensure enough space */
+        }
+
+        #concet_form_modal .option-item .form-control,
+        #concet_form_modal .option-item .form-select,
+        #concet_form_modal .option-item .select2-container {
+            margin-right: 5px;
+            margin-bottom: 5px; /* Space below each field */
+        }
+
+
+        /* Textarea containers */
+        #concet_form_modal .option-description {
+            display: none;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* Radio textareas - always visible when selected */
+        #concet_form_modal #consent-container input[type="radio"].option-trigger:checked ~ .option-description {
+            display: block;
+        }
+
+        /* Checkbox textareas - only for required */
+        /* input[type="checkbox"].option-trigger[data-required]:checked ~ .option-description {
+            display: block;
+        } */
+        #concet_form_modal #consent-container input[type="checkbox"].option-trigger:checked ~ .option-description {
+            display: block;
+        }
+
+        /* Make required fields more noticeable */
+        #concet_form_modal #consent-container [data-required] + label {
+            font-weight: 500;
+        }
+
+       #concet_form_modal .type-badge {
+            font-size: 0.9em;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #333;
+            margin-left: 8px;
+            display: inline-block;
+        }
+
+        #concet_form_modal .type-badge:not(:has(br)) {
+            white-space: nowrap;
+        }
+
+
+
+
+        #concet_form_modal .type-badge strong {
+            font-weight: 700;
+        }
+          #concet_form_modal .action-container {
+            min-height: 180px;
+            max-width: 100%;
+            min-width: 400px;
+            padding: 5px;
+
+            overflow-x: auto;
+            overflow-y: auto;
+            white-space: nowrap;
+
+            scrollbar-width: thin;           /* Firefox */
+            -ms-overflow-style: none;        /* IE and Edge */
+          }
+
+          /* Chrome, Edge, Safari: hide scroll arrows */
+          #concet_form_modal .action-container::-webkit-scrollbar-button {
+            display: none;
+          }
+
+          /* Optional: style scrollbar itself (clean look) */
+          #concet_form_modal .action-container::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+          }
+
+          #concet_form_modal .action-container::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 4px;
+          }
+
+          #concet_form_modal .action-container::-webkit-scrollbar-track {
+            background-color: #f0f0f0;
+          }
+
+
+
+
+            #concet_form_modal .action-timeline {
+              padding-left: 20px;
+              position: relative;
+            }
+
+            #concet_form_modal .action-item {
+              position: relative;
+              margin-bottom: 15px;
+            }
+
+            #concet_form_modal .action-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            }
+
+            #concet_form_modal .action-status {
+              font-weight: bold;
+              color: #007bff;
+            }
+
+            #concet_form_modal .action-timestamp {
+              color: #6c757d;
+              font-size: 0.9em;
+            }
+
+            #concet_form_modal .action-reason {
+              color: #6c757d;
+              margin-top: 5px;
+              font-size: 0.9em;
+            }
+
+            #concet_form_modal .action-item::before {
+              content: '';
+              position: absolute;
+              top: 5px;
+              left: -20px;
+              width: 10px;
+              height: 10px;
+              background: #007bff;
+              border-radius: 50%;
+            }
+
+            #concet_form_modal .action-item:nth-child(1)::before {
+              background: #ff9800;
+            }
+
+            #concet_form_modal .action-item:nth-child(2)::before {
+              background: #ff9800;
+            }
+
+            #concet_form_modal .action-item:nth-child(3)::before {
+              background: #9c27b0;
+            }
+
+            #concet_form_modal .action-item:nth-child(4)::before {
+              background: #4caf50;
+            }
+
+            #concet_form_modal .action-item:nth-child(5)::before {
+              background: #4caf50;
+            }
+
+            #concet_form_modal .action-item::after {
+              content: '';
+              position: absolute;
+              top: 15px;
+              bottom: -15px;
+              left: -16px;
+              width: 2px;
+              background: #007bff;
+            }
+
+            #concet_form_modal .action-item:last-child::after {
+              display: none;
+            }
+      /* Reset thead background and color */
+      table#questionsTable thead,
+      table#questionsTable thead tr,
+      table#questionsTable thead th {
+        color: inherit !important;
+      }
+
+      /* Remove background reset from tbody rows and cells */
+      table#questionsTable tbody tr,
+      table#questionsTable tbody td {
+        color: inherit !important;
+        /* no background-color here */
+      }
+
+      /* Optional: Add Bootstrap striped and hover manually */
+      table#questionsTable tbody tr:nth-child(odd) {
+        background-color: #f8f9fa; /* light gray for stripes */
+      }
+
+      table#questionsTable tbody tr:hover {
+        background-color: #e9ecef; /* light hover color */
+      }
+
+
+      #concentDetailsTable thead {
+        background-color: transparent !important;
+      }
+
+      #concentDetailsTable tbody {
+        background-color: transparent !important;
+      }
+      #consent-forms .table-bordered, #consent-forms .table-bordered th, #consent-forms .table-bordered td, #concet_form_modal .table-bordered, #concet_form_modal .table-bordered th, #concet_form_modal .table-bordered td {
+          border: 1px solid #dee2e6 !important;
+      }
+
+            /* Lock body scroll */
+        #concet_form_modal .modal-open-lock {
+          overflow: hidden;
+        }
+
+        /* Slide from right */
+        #concet_form_modal.modal.right-slide .modal-dialog {
+          position: fixed;
+          right: 0;
+          margin: auto;
+          width: 100%;
+          max-width: 1000px; /* Adjust as needed */
+
+          transform: translateX(100%);
+          transition: transform 0.3s ease-out;
+        }
+
+        #concet_form_modal.modal.right-slide.show .modal-dialog {
+          transform: translateX(0);
+        }
+
+
+
+      /* Right-to-left sliding styles for edit mode */
+      #add_consent_modal.right-slide .modal-dialog {
+        transform: translateX(100%); /* Start off-screen to the right */
+        transition: transform 0.3s ease-out;
+        margin: 0; /* Remove default margin */
+        position: fixed;
+        right: 0;
+        top: 0;
+        min-width: 1700px;
+
+        bottom: 0;
+        height: 200vh; /* Full height of viewport */
+      }
+
+            /* Right-to-left sliding styles for edit mode */
+  
+      @keyframes modal-zoom-bounce {
+        0%   { transform: scale(1); }
+        40%  { transform: scale(1.03); }
+        100% { transform: scale(1); }
+      }
+
+      #range_form.zoom-bounce .modal-dialog {
+        animation: modal-zoom-bounce 0.25s ease-in-out;
+      }
+
+      #add_consent_modal.right-slide.show .modal-dialog {
+        transform: translateX(0); /* Slide in to the left */
+      }
+
+
+
+
+      /* Ensure modal-dialog is a flex container in right-slide mode */
+      #add_consent_modal.right-slide .modal-dialog {
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Modal content flexbox layout to pin footer to bottom */
+      #add_consent_modal .modal-content {
+        height: 100%; /* Full height of modal dialog */
+        border: 0; /* Remove default border */
+        border-radius: 0; /* Remove rounded corners for edge-to-edge look */
+        display: flex; /* Make modal-content a flex container */
+        flex-direction: column; /* Stack children vertically */
+
+        overflow: hidden; /* Prevent internal overflow issues */
+      }
+      #add_consent_modal .modal-body {
+        overflow: visible !important;
+      }
+
+      /* Modal body grows to fill available space */
+      #add_consent_modal .modal-body {
+        flex: 1 1 auto; /* Grow to fill available space */
+        overflow-y: auto; /* Enable scrolling for body content */
+        min-height: 0; /* Fix for flexbox height issues in some browsers */
+      }
+
+      /* Modal footer stays at the bottom */
+      #add_consent_modal .modal-footer {
+        flex-shrink: 0; /* Prevent footer from shrinking */
+        border-top: 1px solid #dee2e6; /* Keep default border for separation */
+      }
+
+      /* Optional: Adjust modal backdrop */
+      #add_consent_modal .modal-backdrop {
+        background-color: rgba(0, 0, 0, 0.5); /* Adjust opacity as needed */
+      }
+    /* Start Concent style */
+     /* Scoped styles for the modal with ID add_consent_modal */
+
+    #concet_form_modal {
+        --primary-color: #2c3e50;
+        --secondary-color: #3498db;
+        --accent-color: #e74c3c;
+        --light-gray: #f8f9fa;
+        --medium-gray: #e9ecef;
+        --dark-gray: #495057;
+        --text-color: #212529;
+        --border-radius: 8px;
+        --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        --hover-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --gradient: linear-gradient(135deg, #c097ed 0%, #819dcb 100%);
+        --container-bg: rgba(255, 255, 255, 0.95);
+      }
+
+
+      #concet_form_modal .form-option-container {
+          margin-bottom: 1rem;
+          position: relative;
+
+      }
+
+
+
+
+
+
+      #concet_form_modal .description-hint {
+          font-size: 0.8rem;
+          color: #6c757d;
+          margin-top: 0.25rem;
+      }
+
+
+
+      #concet_form_modal .form-option {
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+      }
+
+      #concet_form_modal .form-option:hover label {
+          color: #3498db;
+      }
+      #concet_form_modal .form-option label {
+          cursor: pointer;
+          margin-left: 0.75rem;
+          transition: all 0.2s ease;
+      }
+
+
+      /* Outer Container Enhancements */
+      #consent-container {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        color: var(--text-color);
+        min-width: 500px;
+        margin: 0rem auto;
+        padding: 1rem;
+        background: var(--container-bg);
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0, 0, 0, 0.12); /* More visible border */
+        position: relative;
+        overflow: hidden;
+      }
+      #consent-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.03) 1px, transparent 0);
+        background-size: 24px 24px;
+        opacity: 0.3;
+        z-index: -1;
+      }
+
+      /* Rest of your existing styles... */
+      #concet_form_modal .consent-title {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+        position: relative;
+        display: inline-block;
+      }
+
+
+      #concet_form_modal .consent-title::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--secondary-color);
+        border-radius: 3px;
+        transition: width 0.3s ease;
+      }
+
+      #concet_form_modal .consent-description {
+        color: var(--dark-gray);
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+      }
+
+      #concet_form_modal .question-text {
+        font-size: 1.10rem;
+        /* font-weight: 600; */
+        /* margin-bottom: 1.25rem; */
+        color: var(--primary-color);
+      }
+
+      /* Enhanced Card Styles with Subtle Hover Effects */
+      #concet_form_modal .consent-multi-section {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        transition: var(--transition);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+      }
+
+      #concet_form_modal .consent-multi-section:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--hover-shadow);
+        border-color: var(--secondary-color);
+      }
+
+      #concet_form_modal .consent-questions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.75rem;
+      }
+
+      #concet_form_modal .consent-question-card,
+      #concet_form_modal .consent-single-section {
+        background-color: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        padding: 1.5rem;
+        transition: var(--transition);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* New Hover Effect - Border Highlight */
+      #concet_form_modal .consent-question-card::before,
+      #concet_form_modal .consent-single-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s ease;
+      }
+
+      #concet_form_modal .consent-question-card:hover,
+      #concet_form_modal .consent-single-section:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--hover-shadow);
+        background-color: var(--hover-highlight);
+      }
+
+      #concet_form_modal .consent-question-card:hover::before,
+      #concet_form_modal .consent-single-section:hover::before {
+        transform: scaleX(1);
+      }
+
+      /* Keep original text colors */
+      #concet_form_modal .consent-question-card:hover .question-text,
+      #concet_form_modal .consent-single-section:hover .question-text,
+      #concet_form_modal .consent-question-card:hover .consent-description,
+      #concet_form_modal .consent-single-section:hover .consent-description {
+        color: inherit;
+      }
+
+      /* Enhanced Form Elements */
+      #concet_form_modal #consent-container .form-control {
+        margin-right: 0.75rem;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      #concet_form_modal .form-option {
+        margin-bottom: 0.85rem;
+        display: flex;
+        align-items: center;
+        transition: var(--transition);
+      }
+
+      #concet_form_modal .consent-question-card:hover .form-option,
+      #concet_form_modal .consent-single-section:hover .form-option {
+        transform: translateX(3px);
+      }
+
+      #concet_form_modal .form-option label {
+        cursor: pointer;
+        margin-left: 0.75rem;
+        transition: var(--transition);
+      }
+
+
+      /* Checkbox and Radio Custom Styling */
+      #concet_form_modal #consent-container input[type="checkbox"],
+      #concet_form_modal #consent-container input[type="radio"] {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--medium-gray);
+        border-radius: 3px;
+        outline: none;
+        transition: var(--transition);
+        position: relative;
+        cursor: pointer;
+      }
+      #concet_form_modal #consent-container input[type="radio"] {
+        border-radius: 50%;
+      }
+      #concet_form_modal #consent-container input[type="checkbox"]:checked,
+      #concet_form_modal #consent-container input[type="radio"]:checked {
+        background-color: var(--secondary-color);
+        border-color: var(--secondary-color);
+      }
+      #concet_form_modal #consent-container input[type="checkbox"]:checked::before {
+        content: "\2713";
+        position: absolute;
+        color: white;
+        font-size: 12px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      #concet_form_modal #consent-container input[type="radio"]:checked::before {
+        content: '';
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background-color: white;
+        border-radius: 50%;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* Responsive Adjustments */
+      @media (max-width: 768px) {
+
+        #concet_form_modal .consent-questions-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1rem; /* Optional: adds space between columns and rows */
+        }
+
+
+        #concet_form_modal .consent-title {
+          font-size: 1.3rem;
+        }
+
+        #concet_form_modal .consent-multi-section,
+        #concet_form_modal .consent-question-card,
+        #concet_form_modal .consent-single-section {
+          padding: 1.25rem;
+        }
+      }
+
+      /* Animation for cards */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      #concet_form_modal .consent-question-card,
+      #concet_form_modal .consent-single-section {
+        animation: fadeInUp 0.5s ease forwards;
+        opacity: 0;
+      }
+
+      #concet_form_modal .consent-question-card:nth-child(1) { animation-delay: 0.1s; }
+      #concet_form_modal .consent-question-card:nth-child(2) { animation-delay: 0.2s; }
+      #concet_form_modal .consent-question-card:nth-child(3) { animation-delay: 0.3s; }
+      #concet_form_modal .consent-single-section:nth-child(1) { animation-delay: 0.1s; }
+      #concet_form_modal .consent-single-section:nth-child(2) { animation-delay: 0.2s; }
+      #concet_form_modal .consent-single-section:nth-child(3) { animation-delay: 0.3s; }
+
+        /* Option item styling */
+      #concet_form_modal .option-item {
+          /* color: rgb(13, 13, 14); */
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 8px;
+          padding: 8px;
+          /* background: #5b127c; */
+          border-radius: 4px;
+          transition: all 0.2s;
+      }
+
+
+
+
+
+
+      /* Invalid state styling */
+      #concet_form_modal .is-invalid,
+      #concet_form_modal .is-invalid:focus {
+          border-color: #dc3545 !important;
+      }
+
+      #concet_form_modal .select2-container.is-invalid .select2-selection {
+          border-color: #dc3545 !important;
+      }
+
+      /* Error message styling */
+      #concet_form_modal .error-message-option {
+          margin: 4px 0 8px 0;
+      }
+
+      #concet_form_modal .error-text {
+          color: #dc3545;
+          font-size: 0.8rem;
+          padding: 6px 12px;
+          background: #fff2f2;
+          border-left: 3px solid #dc3545;
+          border-radius: 0 4px 4px 0;
+          display: inline-block;
+      }
+
+      /* Optional/Required tag styling */
+      #concet_form_modal .option-required {
+           /* background-color: rgb(124, 15, 179);
+           color: rgb(124, 15, 179); */
+          font-size: 0.8rem;
+          padding: 6px 12px;
+          /* background: #fefefe; */
+          border-radius: 4px;
+          /* border: 1px solid #ced4da; */
+          cursor: pointer;
+      }
+
+      #concet_form_modal .option-status_id_option_active {
+          color: #10e710;
+          font-size: 0.8rem;
+
+      }
+      #concet_form_modal .option-status_id_option_inactive {
+          color: #fd0000;
+          font-size: 0.8rem;
+
+      }
+       /* Optional/status id tag styling */
+      #concet_form_modal .option-status_id {
+          color: #5e35a4;
+          font-size: 0.8rem;
+          padding: 6px 12px;
+          background: #e9ecef;
+          border-radius: 4px;
+          border: 1px solid #5e35a4;
+          cursor: pointer;
+      }
+      #concet_form_modal .option-status_id_option_active {
+          color: #10e710;
+          font-size: 0.8rem;
+
+      }
+      #concet_form_modal .option-status_id_option_inactive {
+          color: #fd0000;
+          font-size: 0.8rem;
+
+      }
+
+      /* Select2 customization */
+      #concet_form_modal .select2-container .select2-selection {
+          height: 38px;
+          border: 1px solid #ced4da;
+      }
+
+      #concet_form_modal .select2-container--default .select2-selection--single .select2-selection__rendered {
+          line-height: 36px;
+      }
+        /* Option item styling */
+      #concet_form_modal .option-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 8px;
+          padding: 8px;
+          background: #f8f9fa;
+          border-radius: 4px;
+      }
+
+      #concet_form_modal .option-item input {
+          flex: 1;
+          min-width: 200px;
+      }
+
+      #concet_form_modal .option-required {
+          width: 100px;
+      }
+      /* .option-required option:hover {
+        background-color: #7215dd; !important;
+        color: #7215dd; !important;
+      } */
+
+
+      #concet_form_modal .option-status_id {
+          width: 100px;
+      }
+
+      /* Error message styling */
+      #concet_form_modal .error-message-option {
+          margin-top: 4px;
+          margin-bottom: 8px;
+      }
+
+      #concet_form_modal .error-text {
+          color: #dc3545;
+          font-size: 0.8rem;
+          padding: 4px 8px;
+          background: #fff2f2;
+          border-left: 3px solid #dc3545;
+          border-radius: 0 4px 4px 0;
+      }
+
+      /* Optional/Required tag styling */
+
+
+      /* Invalid state */
+      #concet_form_modal .is-invalid {
+          border-color: #dc3545;
+      }
+      /* Error message styling */
+      #concet_form_modal .error-message-container {
+          position: relative;
+          height: 0;
+          overflow: visible;
+      }
+
+      #concet_form_modal .error-text {
+          color: #dc3545;
+          font-size: 0.75rem;
+          margin-top: 2px;
+          padding: 2px 5px;
+          background: #fff2f2;
+          border-left: 2px solid #dc3545;
+          display: inline-block;
+      }
+      #concet_form_modal .error-text {
+          display: block;
+          margin-top: 4px;
+      }
+
+      #concet_form_modal .error-message-container + .error-message-container,
+      #concet_form_modal .error-text + .error-text {
+          display: none !important;
+      }
+      #concet_form_modal .error-message-option .error-text {
+          display: block;
+          margin-left: 0;
+          width: 100%;
+      }
+
+      #concet_form_modal .error-message-global {
+          color: #dc3545;
+
+
+          background: #fff2f2;
+          border-left: 3px solid #dc3545;
+      }
+
+      /* Fix alignment for form elements */
+      #concet_form_modal .question-row td {
+          vertical-align: top;
+          padding-bottom: 0px;
+      }
+
+      #concet_form_modal .question-row .form-control,
+      #concet_form_modal .question-row .form-select {
+          margin-bottom: 1px;
+      }
+
+      /* Ensure select2 elements maintain alignment */
+      #concet_form_modal .select2-container {
+          margin-bottom: 2px !important;
+      }
+        /* Error message styling */
+      #concet_form_modal .error-message-container {
+          position: relative;
+          height: 0;
+          overflow: visible;
+      }
+
+      #concet_form_modal .error-text {
+          color: #dc3545;
+          font-size: 0.75rem;
+          margin-top: 2px;
+          padding: 2px 5px;
+          background: #fff2f2;
+          border-left: 2px solid #dc3545;
+          display: inline-block;
+      }
+
+      #concet_form_modal .error-message-option .error-text {
+          display: block;
+          margin-left: 0;
+          width: 100%;
+      }
+
+      #concet_form_modal .error-message-global {
+          color: #dc3545;
+          padding: 8px;
+          margin-bottom: 15px;
+          background: #fff2f2;
+          border-left: 3px solid #dc3545;
+      }
+
+      /* Fix alignment for form elements */
+      #concet_form_modal .question-row td {
+          vertical-align: top;
+          padding-bottom: 5px;
+      }
+
+      #concet_form_modal .question-row .form-control,
+      #concet_form_modal .question-row .form-select {
+          margin-bottom: 2px;
+      }
+
+      /* Ensure select2 elements maintain alignment */
+      #concet_form_modal .select2-container {
+          margin-bottom: 2px !important;
+      }
+
+        #formContainer {
+          max-width: 1800px;
+          margin: 0 auto;
+          background-color: #f8f9fa;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        #concet_form_modal .error-message-container {
+            min-height: 20px; /* Reserve space for error message */
+            position: relative;
+        }
+
+
+
+
+        #questionsTable th {
+          font-weight: 600;
+          padding: 12px 8px;
+        }
+
+        #questionsTable td {
+          padding: 12px 8px;
+          vertical-align: middle;
+        }
+
+        #addOptionBtn {
+          transition: all 0.2s ease;
+        }
+
+        #addOptionBtn:hover {
+          transform: translateY(-1px);
+        }
+
+        #concet_form_modal .option-item {
+          transition: all 0.2s ease;
+          border-radius: 4px;
+        }
+
+        #concet_form_modal .option-item:hover {
+          background-color: #f1f5fd;
+        }
+
+        #concet_form_modal .options-container {
+          background-color: #f8fafc;
+          border-radius: 6px;
+          border-left: 3px solid #0d6efd;
+        }
+
+        #concet_form_modal .btn-action {
+          width: 32px;
+          height: 32px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          border-radius: 4px;
+        }
+      /*
+        #concet_form_modal .option-required {
+          min-width: 120px;
+        } */
+
+        #concet_form_modal .modal-lgx {
+          max-width: 1200px; /* Customize to your preferred width */
+        }
+
+        /* Styles specific to #concentTable (likely a data table) */
+        #concentTable tbody tr.selected {
+          background-color: #e6f7ff !important;
+        }
+
+        #concentTable tbody tr {
+          cursor: pointer;
+        }
+
+
+
+
+
+
+
+        #concentTable_wrapper div.dataTables_processing {
+          position: absolute;
+          top: 50% !important;
+          left: 50% !important;
+          transform: translate(-50%, -50%);
+          background: rgba(255, 255, 255, 0.9);
+          padding: 12px 20px;
+          border-radius: 6px;
+          font-weight: 600;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+          z-index: 1000;
+        }
+
+        /* General form and container styles, also applies to #tableContainer */
+        #formContainer,
+        #tableContainer {
+          background-color: #fff;
+          border-radius: 10px;
+          padding: 10px;
+          box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #questionTextarea {
+          resize: none;
+        }
+
+        #addOptionBtn {
+          font-size: 0.9rem;
+        }
+
+        #formLayout {
+          max-width: 100%;
+        }
+
+        #concet_form_modal .form-label {
+          font-weight: 500;
+          margin-bottom: 0.3rem;
+        }
+
+        #concet_form_modal .input-group-text i {
+          width: 18px;
+          height: 18px;
+        }
+
+        #concet_form_modal .remove-option-btn i {
+          width: 16px;
+          height: 16px;
+        }
+        #concet_form_modal .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #concet_form_modal .spinner_page {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #17a2b8;
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+        }
+        /* conent view start */
+
+      /* concet view end */
+      #concent_info {
+        --bs-modal-width: 90%;
+        --bs-modal-max-width: 1200px;
+      }
+
+      #patientStatusLabel {
+        font-size: 1.1rem;
+        line-height: 1.5;
+      }
+
+      #parentInfo {
+        box-shadow: var(--box-shadow);
+
+        padding: 35px;
+        border-radius: 5px;
+        border: 1px solid #dee2e6;
+      }
+
+      #parentInfo .col-md-4 {
+        margin-bottom: 10px;
+      }
+
+
+
+      #concentDetailsTable {
+        width: 100%;
+
+      }
+
+      #concentDetailsTable th {
+        background-color: #e6f0fa; /* Light blue background */
+        color: #333; /* Darker text for contrast */
+        text-align: center;
+        font-weight: bold;
+      }
+
+      #concentDetailsTable td {
+        vertical-align: middle;
+        text-align: center;
+      }
+
+
+
+      #editParentBtn:hover {
+        background-color: #0056b3;
+        color: white;
+      }
+
+      #closeBtn:hover {
+        background-color: #dc3545;
+        color: white;
+      }
+
+/* settings consent end */
+
+/* Prevent consent form control styles from leaking to the rest of clients page */
+#clientInfoModal :not(#consent-container):not(#consent-container *) input[type="checkbox"],
+#clientInfoModal :not(#consent-container):not(#consent-container *) input[type="radio"] {
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  appearance: auto;
+  width: auto;
+  height: auto;
+  border: initial;
+  border-radius: initial;
+  background: initial;
+}
+
+/* Consent modal responsive layout fixes */
+#concet_form_modal #consent-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+#concet_form_modal .consent-questions-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+@media (min-width: 300px) and (max-width: 550px) {
+  #concet_form_modal .modal-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    margin: 0;
+  }
+
+  #concet_form_modal .modal-content {
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  #concet_form_modal .modal-body {
+    padding: 0.5rem;
+  }
+
+  #concet_form_modal #consent-container {
+    padding: 0.6rem;
+    min-width: 0;
+  }
+
+  #concet_form_modal .consent-questions-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  #concet_form_modal .consent-multi-section,
+  #concet_form_modal .consent-question-card,
+  #concet_form_modal .consent-single-section {
+    padding: 0.75rem;
+  }
+
+  #concet_form_modal .option-item {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  #concet_form_modal .option-item input,
+  #concet_form_modal .option-item .form-control,
+  #concet_form_modal .option-item .form-select,
+  #concet_form_modal .option-item .select2-container {
+    width: 100%;
+    min-width: 0;
+    margin-right: 0;
+  }
+
+  #concet_form_modal .modal-footer .btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 551px) and (max-width: 768px) {
+  #concet_form_modal #consent-container {
+    min-width: 0;
+  }
+
+  #concet_form_modal .consent-questions-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+}

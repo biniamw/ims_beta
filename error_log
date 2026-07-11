@@ -1,0 +1,117 @@
+[11-Sep-2021 20:18:38 Europe/London] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/systemte/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/systemte/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/systemte/ims/bootstrap/app.php on line 17
+[11-Sep-2021 20:45:40 Europe/London] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/systemte/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/systemte/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/systemte/ims/bootstrap/app.php on line 17
+[11-Sep-2021 20:49:49 Europe/London] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/systemte/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/systemte/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/systemte/ims/bootstrap/app.php on line 17
+[11-Sep-2021 21:06:02 Europe/London] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/systemte/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/systemte/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/systemte/ims/bootstrap/app.php on line 17
+[11-Sep-2021 21:30:59 Europe/London] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/systemte/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/systemte/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/systemte/ims/bootstrap/app.php on line 17
+[03-Dec-2023 14:15:50 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:16:08 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:16:18 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:18:08 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:18:31 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:18:58 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:21:29 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[03-Dec-2023 14:22:54 UTC] PHP Fatal error:  Uncaught ReflectionException: Class env does not exist in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php:877
+Stack trace:
+#0 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(877): ReflectionClass->__construct('env')
+#1 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(758): Illuminate\Container\Container->build('env')
+#2 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(841): Illuminate\Container\Container->resolve('env', Array, true)
+#3 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(694): Illuminate\Foundation\Application->resolve('env', Array)
+#4 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Foundation/Application.php(826): Illuminate\Container\Container->make('env', Array)
+#5 /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php(1423): Illuminate\Foundation\Application->make('env')
+#6 /home/erpeth/ims/vendo in /home/erpeth/ims/vendor/laravel/framework/src/Illuminate/Container/Container.php on line 879
+[04-Dec-2023 06:54:22 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function Composer\Autoload\includeFile() in /home/erpeth/ims/vendor/composer/ClassLoader.php:428
+Stack trace:
+#0 [internal function]: Composer\Autoload\ClassLoader->loadClass('Illuminate\\Foun...')
+#1 /home/erpeth/ims/bootstrap/app.php(17): spl_autoload_call('Illuminate\\Foun...')
+#2 /home/erpeth/ims/artisan(20): require_once('/home/erpeth/im...')
+#3 {main}
+  thrown in /home/erpeth/ims/vendor/composer/ClassLoader.php on line 428
+[04-Dec-2023 06:55:08 UTC] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/erpeth/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/erpeth/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/erpeth/ims/bootstrap/app.php on line 17
+[04-Dec-2023 06:59:18 UTC] PHP Fatal error:  Uncaught Error: Class 'Illuminate\Foundation\Application' not found in /home/erpeth/ims/bootstrap/app.php:17
+Stack trace:
+#0 /home/erpeth/ims/artisan(20): require_once()
+#1 {main}
+  thrown in /home/erpeth/ims/bootstrap/app.php on line 17
+[15-Jul-2024 19:25:24 Africa/Addis_Ababa] PHP Fatal error:  Cannot use empty array elements in arrays in /home/erpeth/ims/database/seeders/PermissionTableSeeder.php on line 257
+[02-Dec-2025 15:31:38 Africa/Addis_Ababa] PHP Fatal error:  Cannot use App\Http\Controllers\service_controller as service_controller because the name is already in use in /home/erpeth/ims/routes/web.php on line 14
+[09-May-2026 17:15:56 Africa/Addis_Ababa] PHP Fatal error:  Cannot declare class AddCommtypeToReceivingdetails, because the name is already in use in /home/erpeth/ims/database/migrations/2024_10_22_102208_add_commtype_to_receivingdetails.php on line 0

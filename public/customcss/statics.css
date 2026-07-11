@@ -1,0 +1,112 @@
+/*start of dn css */
+        .stats-container {
+            min-height: 60px;
+            max-width: 100%;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            white-space: nowrap;
+            scrollbar-width: thin;
+            transition: all 0.3s ease;
+        }
+        .stats-container:hover {
+            overflow-x: auto;
+        }
+        /* Add red border to invalid Select2 */
+        .select2-container--default .select2-selection--single.is-invalid {
+            border: 1px solid #dc3545 !important;
+        }
+        /* For multiple select */
+        .select2-container--default .select2-selection--multiple.is-invalid {
+            border: 1px solid #dc3545 !important;
+        }
+        .nav-tabs {
+            scroll-behavior: smooth;
+        }
+        /* Hide scrollbar but allow scrolling */
+        .overflow-auto {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+        .overflow-auto::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari, Opera */
+        }
+         /* Responsive tabs styling */
+        .nav-scrollable-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+        .nav-scrollable-wrapper::-webkit-scrollbar {
+            display: none;
+            /* Chrome/Safari */
+        }
+        
+        .nav-tabs {
+            display: inline-flex;
+            white-space: nowrap;
+            border-bottom: 0;
+        }
+        .nav-tabs .nav-link {
+            padding: 0.5rem 1rem;
+            min-width: max-content;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 767.98px) {
+            .header-container {
+                margin-top: 0;
+            }
+        }
+        @media (min-width: 768px) {
+            /* Center tabs on desktop */
+            .header-container {
+                flex-wrap: nowrap;
+            }
+            .header-container>div:nth-child(2) {
+                flex-grow: 0;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            /* Tablet-specific adjustments */
+            .nav-tabs .nav-link {
+                padding: 0.5rem 0.75rem;
+            }
+        }
+         /* Styling for inactive parent modal */
+            .inactive-modal {
+                pointer-events: none;
+                /* Disable interaction */
+                /* opacity: 0.5; */
+            }
+            .summary-label {
+                text-align: right;
+            }
+            .summary-value {
+                font-weight: bold;
+                text-align: center;
+                font-size: 16;
+            }
+            .summary-label-text {
+                font-size: 16px;
+            }
+            .summary-value-text {
+                font-size: 16px;
+            }
+            /* modal from rightside */
+            .modal-dialog-right {
+                margin-right: 0;
+                height: 98vh;
+            }
+            .modal.fade.modal-right .modal-dialog {
+                transform: translate(125%, 0px);
+            }
+            .modal.show.modal-right .modal-dialog {
+                transform: none;
+            }
+        /* end of dn css */
