@@ -3203,13 +3203,13 @@ $isRestricted =
                             <div class="col-8 p-0 text-right">
                                 <span class="case-info-static-text form_title"></span>
                             </div>
-                            <div class="col-8 p-0 text-left">
+                            <div class="col-12 p-0 text-center">
                                 <div>
                                     <span class="form_title rdg_appointment_status_label"></span>
                                 </div>
                             </div>
                             <!-- Right Side: Status, Appt No, & Queue Info -->
-                            <div class="col-4 p-0 text-right">
+                            <div class="col-12 p-0 text-center">
                                 <div class="mt-25">
                                     <span class="form_title apt-queue-label-target"></span>
                                 </div>
