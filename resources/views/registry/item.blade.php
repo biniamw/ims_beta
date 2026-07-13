@@ -1360,35 +1360,20 @@
 															</div>
 														</fieldset>
 													</div>
-													<div
-														class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 flexible_attribute">
+													<div class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 flexible_attribute">
 														<fieldset class="fset2 tab-manage-permission sales-section">
 															<legend class="mb-0 form_lbl">Maximum Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-																	<label class="form_lbl">Before Tax<b
-																			style="color: red; font-size:16px;">*</b></label>
-																	<input type="number" name="MaxSellingPriceBeforeTax"
-																		id="MaxSellingPriceBeforeTax" step="any"
-																		placeholder="Enter max price (before tax) here"
-																		class="form-control mainforminp flexible_input"
-																		onkeyup="maxSellingPriceBeforeTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="maxVerifyPriceBeforeTaxFn()" />
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+																	<label class="form_lbl">Before Tax<b style="color: red; font-size:16px;">*</b></label>
+																	<input type="number" name="MaxSellingPriceBeforeTax" id="MaxSellingPriceBeforeTax" step="any" placeholder="Enter max price (before tax) here" class="form-control mainforminp flexible_input" onkeyup="maxSellingPriceBeforeTaxFn()" onkeypress="return ValidateNum(event);" onblur="maxVerifyPriceBeforeTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="max_selling_price_bt_error"
-																			class="errordatalabel sales_error flexible_error maximum_price_error"></strong>
+																		<strong id="max_selling_price_bt_error" class="errordatalabel sales_error flexible_error maximum_price_error"></strong>
 																	</span>
 																</div>
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<label class="form_lbl">After Tax<b
-																			style="color: red; font-size:16px;">*</b></label>
-																	<input type="number" name="MaxSellingPriceAfterTax"
-																		id="MaxSellingPriceAfterTax" step="any"
-																		placeholder="Enter max price (after tax) here"
-																		class="form-control mainforminp flexible_input"
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<label class="form_lbl">After Tax<b style="color: red; font-size:16px;">*</b></label>
+																	<input type="number" name="MaxSellingPriceAfterTax" id="MaxSellingPriceAfterTax" step="any" placeholder="Enter max price (after tax) here" class="form-control mainforminp flexible_input"
 																		onkeyup="maxSellingPriceAfterTaxFn()"
 																		onkeypress="return ValidateNum(event);"
 																		onblur="maxVerifyPriceAfterTaxFn()" />
@@ -1402,109 +1387,93 @@
 													</div>
 
 													@can('Purchase-Tab-View')
-													<div class="col-xl-3 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 non_service_div"
-														style="text-align: right;">
-														<table style="width: 100%;font-size:12px;"
-															class="rtable text-center">
+													<div class="col-xl-3 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 non_service_div" style="text-align: right;">
+														<table style="width: 100%;font-size:12px;" class="rtable text-center">
 															<tr>
 																<td colspan="3">
-																	<label class="info_lbl"
-																		style="font-weight: bold;">Product
-																		Cost</label>
+																	<label class="info_lbl" style="font-weight: bold;">Product Cost</label>
 																</td>
 															</tr>
 															<tr>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">Cost Type</label>
+																<td>
+																	<label class="info_lbl" style="font-weight: bold;">Cost Type</label>
 																</td>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">Before Tax</label>
+																<td>
+																	<label class="info_lbl" style="font-weight: bold;">Before Tax</label>
 																</td>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">After Tax</label>
+																<td>
+																	<label class="info_lbl" style="font-weight: bold;">After Tax</label>
 																</td>
 															</tr>
 															<tr>
-																<td title="Minimum Cost"><label class="info_lbl">Min.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl min_cost_bt_lbl costing_data_lbl"
-																		id="mincostbvlbl"></label></td>
-																<td><label
-																		class="info_lbl min_cost_at_lbl costing_data_lbl"
-																		id="mincostlbl"></label></td>
+																<td title="Minimum Cost">
+																	<label class="info_lbl">Min. Cost</label>
+																</td>
+																<td>
+																	<label class="info_lbl min_cost_bt_lbl costing_data_lbl" id="mincostbvlbl"></label>
+																</td>
+																<td>
+																	<label class="info_lbl min_cost_at_lbl costing_data_lbl" id="mincostlbl"></label>
+																</td>
 															</tr>
 															<tr id="averagecostabletr">
-																<td title="Average Cost"><label class="info_lbl">Avg.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl avg_cost_bt_lbl costing_data_lbl"
-																		id="averagecostbvlbl"></label></td>
-																<td><label
-																		class="info_lbl avg_cost_at_lbl costing_data_lbl"
-																		id="averagecostlbl"></label></td>
+																<td title="Average Cost">
+																	<label class="info_lbl">Avg. Cost</label>
+																</td>
+																<td>
+																	<label class="info_lbl avg_cost_bt_lbl costing_data_lbl" id="averagecostbvlbl"></label>
+																</td>
+																<td>
+																	<label class="info_lbl avg_cost_at_lbl costing_data_lbl" id="averagecostlbl"></label>
+																</td>
 															</tr>
 															<tr id="maxcostabletr">
-																<td title="Maximum Cost"><label class="info_lbl">Max.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl max_cost_bt_lbl costing_data_lbl"
-																		id="maxcostbvlbl"></label></td>
-																<td><label
-																		class="info_lbl max_cost_at_lbl costing_data_lbl"
-																		id="maxcostlbl"></label></td>
+																<td title="Maximum Cost">
+																	<label class="info_lbl">Max. Cost</label>
+																</td>
+																<td>
+																	<label class="info_lbl max_cost_bt_lbl costing_data_lbl" id="maxcostbvlbl"></label>
+																</td>
+																<td>
+																	<label class="info_lbl max_cost_at_lbl costing_data_lbl" id="maxcostlbl"></label>
+																</td>
 															</tr>
 														</table>
 													</div>
 													@endcan
-
 												</div>
 											</fieldset>
 										</div>
 										<div class="col-xl-3 col-lg-3 col-md-12 col-sm-12 col-12 mb-1">
 											<label class="form_lbl">Compatible Products</label>
-											<select class="select2 form-control" name="CompatibleProducts[]"
-												id="CompatibleProducts" multiple
-												onchange="compatibleProductFn()"></select>
+											<select class="select2 form-control" name="CompatibleProducts[]" id="CompatibleProducts" multiple onchange="compatibleProductFn()"></select>
 											<span class="text-danger">
-												<strong id="compatible_products-error"
-													class="errordatalabel sales_error"></strong>
+												<strong id="compatible_products-error"class="errordatalabel sales_error"></strong>
 											</span>
 										</div>
 									</div>
 								</div>
 
-								<div class="tab-pane item-views tab-view" id="item-others-view"
-									aria-labelledby="item-others-view" role="tabpanel">
+								<div class="tab-pane item-views tab-view" id="item-others-view" aria-labelledby="item-others-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Others</a></div>
 											</div>
 										</div>
-										<div class="col-xl-4 col-lg-6 col-md-12 col-sm-12 col-12 mb-1 non_service_div"
-											id="barcode_div">
+										<div class="col-xl-4 col-lg-6 col-md-12 col-sm-12 col-12 mb-1 non_service_div" id="barcode_div">
 											<label class="form_lbl">Barcode</label>
 											<div id="barcodeDiv">
 												<div class="text-center">
 													<b><label id="barcodeCode"></label></b>
 												</div>
-												<div id="barcodeimages" class="text-center" style="display: none;">
+												<div id="barcodeimages" class="text-center" style="display: none;"></div>
+												<div id="barcodeimagesupdate" class="text-center" style="display: none;"></div>
+												<div class="custom-control custom-control-primary custom-checkbox mt-1" id="printbardiv">
+													<input type="checkbox" class="custom-control-input non_service_checkbox" id="printBar" name="printBar" />
+													<label class="custom-control-label" for="printBar">Print Barcode</label>
+													<input type="hidden" class="form-control" name="checkboxVali" id="checkboxVali" readonly />
 												</div>
-												<div id="barcodeimagesupdate" class="text-center"
-													style="display: none;"></div>
-												<div class="custom-control custom-control-primary custom-checkbox mt-1"
-													id="printbardiv">
-													<input type="checkbox"
-														class="custom-control-input non_service_checkbox" id="printBar"
-														name="printBar" />
-													<label class="custom-control-label" for="printBar">Print
-														Barcode</label>
-													<input type="hidden" class="form-control" name="checkboxVali"
-														id="checkboxVali" readonly />
-												</div>
-
 												<div style="padding-left: 20%">
 													<b><label id="barcodeNumberss"></label></b>
 													<b><label id="barcodeNumber"></label></b>
@@ -1543,46 +1512,30 @@
 
 						<input type="hidden" class="form-control mainforminp" name="id" id="ids" value="" />
 						<input type="hidden" class="form-control" name="notifiablemaxcostid" id="notifiablemaxcostid" />
-						<input type="hidden" class="form-control" name="notifiablereailerpriceid"
-							id="notifiablereailerpriceid" />
-						<input type="hidden" class="form-control" name="notifiablewholesellerpriceid"
-							id="notifiablewholesellerpriceid" />
+						<input type="hidden" class="form-control" name="notifiablereailerpriceid" id="notifiablereailerpriceid" />
+						<input type="hidden" class="form-control" name="notifiablewholesellerpriceid" id="notifiablewholesellerpriceid" />
 						<input type="hidden" class="form-control" name="operationType" id="operationType" value="1" />
 						<input type="hidden" class="form-control" name="IsNewItemCode" id="IsNewItemCode" value="" />
-						<input type="hidden" class="form-control mainforminp" readonly name="skuNumberupdate"
-							id="skuNumberupdate" />
+						<input type="hidden" class="form-control mainforminp" readonly name="skuNumberupdate" id="skuNumberupdate" />
 						<input type="hidden" class="form-control" name="OldItemCode" id="OldItemCode" value="" />
-						<input type="hidden" class="form-control mainforminp" readonly name="ItemCodeMode"
-							id="ItemCodeMode" value="" />
-						<input type="hidden" class="form-control mainforminp" name="codeHidden" id="codeHidden"
-							value="" />
-						<input type="hidden" class="form-control" name="skuNumberHidden" id="skuNumberHidden"
-							value="" />
+						<input type="hidden" class="form-control mainforminp" readonly name="ItemCodeMode" id="ItemCodeMode" value="" />
+						<input type="hidden" class="form-control mainforminp" name="codeHidden" id="codeHidden" value="" />
+						<input type="hidden" class="form-control" name="skuNumberHidden" id="skuNumberHidden" value="" />
 						<input type="hidden" class="form-control" name="BarcodeTypes" id="BarcodeTypes" value="None" />
-						<input type="hidden" class="form-control mainforminp" name="BarcodeTypesupdate"
-							id="BarcodeTypesupdate" value="None" />
+						<input type="hidden" class="form-control mainforminp" name="BarcodeTypesupdate" id="BarcodeTypesupdate" value="None" />
 						<input type="hidden" class="form-control" name="skgenerate" id="skgenerate" />
 						<input type="hidden" class="form-control" name="lastbarcode" id="lastbarcode" value="" />
-						<input type="hidden" class="form-control" name="barcoderequire" id="barcoderequire"
-							value="{{ $setings->BarcodeRequire }}" readonly />
-						<input type="hidden" class="form-control" placeholder="max cost" name="maxcosti"
-							id="maxcosti" />
-						<input type="hidden" class="form-control" placeholder="max cost" name="averageCostInp"
-							id="averageCostInp" />
-						<input type="hidden" class="form-control" placeholder="max cost" name="minCostInp"
-							id="minCostInp" />
-						<input type="hidden" class="form-control" name="pmwholesalehidden" id="pmwholesalehidden"
-							readonly />
+						<input type="hidden" class="form-control" name="barcoderequire" id="barcoderequire" value="{{ $setings->BarcodeRequire }}" readonly />
+						<input type="hidden" class="form-control" placeholder="max cost" name="maxcosti" id="maxcosti" />
+						<input type="hidden" class="form-control" placeholder="max cost" name="averageCostInp" id="averageCostInp" />
+						<input type="hidden" class="form-control" placeholder="max cost" name="minCostInp" id="minCostInp" />
+						<input type="hidden" class="form-control" name="pmwholesalehidden" id="pmwholesalehidden" readonly />
 						<input type="hidden" class="form-control" name="pmretailhidden" id="pmretailhidden" readonly />
-						<input type="hidden" class="form-control" name="retailPricehidden" id="retailPricehidden"
-							readonly />
-						<input type="hidden" class="form-control" name="wholeSellerPricehidden"
-							id="wholeSellerPricehidden" readonly />
+						<input type="hidden" class="form-control" name="retailPricehidden" id="retailPricehidden" readonly />
+						<input type="hidden" class="form-control" name="wholeSellerPricehidden" id="wholeSellerPricehidden" readonly />
 					</div>
-					<button id="savebutton" type="button"
-						class="btn btn-info waves-effect waves-float waves-light">Save</button>
-					<button id="closebuttonitem" type="button" class="btn btn-danger"
-						data-dismiss="modal">Close</button>
+					<button id="savebutton" type="button" class="btn btn-info waves-effect waves-float waves-light">Save</button>
+					<button id="closebuttonitem" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
 				</div>
 			</form>
 		</div>
@@ -1719,8 +1672,7 @@
 				</div>
 				<div class="modal-footer">
 					<button id="batchupadtesavebutton" type="button" class="btn btn-info">Save</button>
-					<button id="closebutton1" type="button" class="btn btn-danger" data-dismiss="modal"
-						onclick="closebatchModalWithClearValidation()">Close</button>
+					<button id="closebutton1" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
 				</div>
 			</form>
 		</div>
@@ -1728,16 +1680,13 @@
 </div>
 
 <!-- start image upload modal-->
-<div class="modal modal-slide-in event-sidebar fade fit-content" id="imageuploadmodal" data-keyboard="false"
-	data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="imageuploadmodal" aria-hidden="true">
+<div class="modal modal-slide-in event-sidebar fade fit-content" id="imageuploadmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="imageuploadmodal" aria-hidden="true">
 	<div class="modal-dialog sidebar-xl" style="width: 95%;">
 		<div class="modal-content p-0">
-			<button type="button" class="close" data-dismiss="modal" aria-label="Close"
-				style="color: #ea5455 !important;font-weight:bold;" onclick="closeUploadFormFn()">x</button>
+			<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;" onclick="closeUploadFormFn()">x</button>
 			<div class="modal-header mb-1">
 				<h5 class="modal-title form_title">Upload Images</h5>
-				<div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;">
-				</div>
+				<div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;"></div>
 			</div>
 			<div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
 				<div class="row m-1">
@@ -1762,8 +1711,7 @@
 			</div>
 			<div class="modal-footer">
 				<button id="submit-all" type="button" class="btn btn-info form_btn">Upload</button>
-				<button type="button" class="btn btn-danger form_btn" onclick="closeUploadFormFn()"
-					data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-danger form_btn" onclick="closeUploadFormFn()" data-dismiss="modal">Close</button>
 			</div>
 		</div>
 	</div>
@@ -1771,25 +1719,19 @@
 <!--/ end image upload modal-->
 
 <!-- start manage document modal-->
-<div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false"
-	data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
+<div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
 	<form id="ManageDocumentForm">
 		<div class="modal-dialog sidebar-xl" style="width: 95%;">
 			<div class="modal-content p-0">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close"
-					style="color: #ea5455 !important;font-weight:bold;">x</button>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
 				<div class="modal-header mb-1">
 					<h5 class="modal-title form_title" id="manage-document-title">Manage Documents</h5>
-					<div class="info_modal_title_lbl info_modal_title_lbl"
-						style="text-align: center;padding-right:30px;"></div>
+					<div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;"></div>
 				</div>
-				<div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
-					style="overflow-y:auto;height:100vh;">
+				<div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
 					<div class="row mr-1 ml-1">
-						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12"
-							style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
-							<table id="documentDynamicTable" class="mt-0 rtable form_dynamic_table"
-								style="width: 100%;min-width: 900px;">
+						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
+							<table id="documentDynamicTable" class="mt-0 rtable form_dynamic_table" style="width: 100%;min-width: 900px;">
 								<thead>
 									<tr style="text-align:center;">
 										<th style="width:3%;">#</th>
@@ -1805,11 +1747,7 @@
 								<tfoot>
 									<tr>
 										<th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
-											<button type="button" name="docmnt_btn" id="docmnt_btn"
-												class="btn btn-sm btn-light"
-												style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i
-													class="fa fa-plus fa-lg" aria-hidden="true"
-													style="font-size: :14%;"></i></button>
+											<button type="button" name="docmnt_btn" id="docmnt_btn" class="btn btn-sm btn-light" style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i class="fa fa-plus fa-lg" aria-hidden="true" style="font-size: :14%;"></i></button>
 										</th>
 										<th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;">
 										</th>
@@ -1833,801 +1771,2077 @@
 						<input type="hidden" class="form-control" name="uploadRecDoc" id="uploadRecDoc" readonly="true">
 					</div>
 					<button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
-					<button id="closebutton-doc" type="button" class="btn btn-danger form_btn"
-						data-dismiss="modal">Close</button>
+					<button id="closebutton-doc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
 				</div>
 			</div>
 		</div>
 	</form>
 </div>
 <!--/ end manage document modal-->
-
 @include('layout.universal-component')
 @endsection
 @section('scripts')
 <script type="text/javascript">
 	var gblIndex = 0;
-		var itemtable = '';
-		var focustables = '';
-		var errorcolor = "#ffcccc";
-		var currentdate = $('#currentdateval').val();
-		var j = 0;
-		var i = 0;
-		var m = 0;
-		var x3 = 0;
-		var y3 = 0;
-		var z3 = 0;
-		var can_change_prd_class = true;
-		var product_class_global_var = "";
-		var myDropzone = null;
+	var itemtable = '';
+	var focustables = '';
+	var errorcolor = "#ffcccc";
+	var currentdate = $('#currentdateval').val();
+	var j = 0;
+	var i = 0;
+	var m = 0;
+	var x3 = 0;
+	var y3 = 0;
+	var z3 = 0;
+	var can_change_prd_class = true;
+	var product_class_global_var = "";
+	var myDropzone = null;
+	$(function() {
+		productCodeSection = $('#product_code_div');
+	});
 
-		// IMPORTANT: Prevent auto-discovery
-		Dropzone.autoDiscover = false;
-		var options1 = {
-			width: 500,
-			zoomWidth: 500,
-			offset: {
-				vertical: 0,
-				horizontal: 10
-			},
-			"zoomPosition": "left"
-		};
+	// IMPORTANT: Prevent auto-discovery
+	Dropzone.autoDiscover = false;
+	var options1 = {
+		width: 500,
+		zoomWidth: 500,
+		offset: {
+			vertical: 0,
+			horizontal: 10
+		},
+		"zoomPosition": "left"
+	};
 
-		// If the width and height of the image are not known or to adjust the image to the container of it
-		var options2 = {
-			fillContainer: true,
-			offset: {
-				vertical: 0,
-				horizontal: 10,
-				"zoomPosition": "left",
-				"scale": "2"
-			}
-		};
-		new ImageZoom(document.getElementById("img-container"), options2);
+	// If the width and height of the image are not known or to adjust the image to the container of it
+	var options2 = {
+		fillContainer: true,
+		offset: {
+			vertical: 0,
+			horizontal: 10,
+			"zoomPosition": "left",
+			"scale": "2"
+		}
+	};
 
-		function ValidateFactorNum(evt, element) {
-			var charCode = (evt.which) ? evt.which : evt.keyCode;
-			// Allow numbers (0-9)
-			if (charCode > 31 && (charCode < 48 || charCode > 57)) {
-				// Allow a single decimal point (.)
-				if (charCode === 46) {
-					// If a decimal point already exists in the input field value, block the second one
-					if (element.value.indexOf('.') !== -1) {
-						return false;
-					}
-					return true;
+	new ImageZoom(document.getElementById("img-container"), options2);
+
+	function ValidateFactorNum(evt, element) {
+		var charCode = (evt.which) ? evt.which : evt.keyCode;
+		// Allow numbers (0-9)
+		if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+			// Allow a single decimal point (.)
+			if (charCode === 46) {
+				// If a decimal point already exists in the input field value, block the second one
+				if (element.value.indexOf('.') !== -1) {
+					return false;
 				}
-				return false;
+				return true;
 			}
-			return true;
+			return false;
 		}
+		return true;
+	}
 
-		$('.filter-select').change(function() {
-			var activetab = $('ul#apptabs li a.active').closest('li').attr('id')
-			var search = [];
-			$.each($('.filter-select option:selected'), function() {
-				search.push($(this).val());
+	$('.filter-select').change(function() {
+		var activetab = $('ul#apptabs li a.active').closest('li').attr('id')
+		var search = [];
+		$.each($('.filter-select option:selected'), function() {
+			search.push($(this).val());
+		});
+		search = search.join('|');
+		itemtable.column(5).search(search, true, false).draw();
+	});
+
+	// Multiple Files
+	$('#multipleimageuploadbutton').click(function() {
+		var id = $('#regitemsid').val();
+		$('#imagePanel').hide();
+		load_images(id);
+	});
+
+	function openImageUploadFn(id) {
+		$('#itemsid').val(id);
+		$('#regitemsid').val(id);
+		$('#imagePanel').hide();
+		load_images(id);
+		$('#imageuploadmodal').modal('show');
+	}
+
+	$(document).on('click', '.remove-wishlist', function() {
+		var name = $(this).attr('id');
+		removeitemimages(name);
+	});
+
+	function load_images(id) {
+		$.ajax({
+			type: "GET",
+			url: "dropzone/fetch/" + id,
+			beforeSend: function() {
+				blockPage(cardSection, "Loading images...");
+			},
+			success: async function(response) {
+				await appendImagesFn(response);
+				unblockPage(cardSection);
+			},
+			error: function() {
+				unblockPage(cardSection);
+			},
+		})
+	}
+
+	function appendImagesFn(response) {
+		$("#appimages").empty();
+		switch (response.success) {
+			case 1:
+				$.each(response.images, function(indexInArray, valueOfElement) {
+					$("#appimages").append(`<div class="col-xl-2 col-lg-3 col-md-3 col-sm-4 col-6" style="padding: 2px;">
+						<div class="border" style="padding: 2px;">
+							<img src="itemimage/${valueOfElement.imagename}" class="pb-1 img-fluid" style="width:100%; height:200px;object-fit: cover;"/>
+							<div class="item-options text-center">
+								<a href="#" class="btn btn-outline-info btn-sm header-prop btn-wishlist remove-wishlist" id="${valueOfElement.id}"><i class="fas fa-times"></i><span class="header-text">&nbsp Remove</span></a>
+							</div>
+						</div>
+					</div>`);
+				});
+				$('#imagePanel').show();
+				break;
+			default:
+				$('#imagePanel').hide();
+				break;
+		}
+	}
+
+	function removeitemimages(params) {
+		Swal.fire({
+			title: warning_title,
+			icon: warning_icon,
+			html: "Are you sure do you want to remove this image",
+			showCloseButton: true,
+			showCancelButton: true,
+			allowOutsideClick: false,
+			confirmButtonText: "Remove",
+			cancelButtonText: "Cancel",
+			customClass: {
+				confirmButton: 'btn btn-info',
+				cancelButton: 'btn btn-danger'
+			}
+		}).then(function(e) {
+			if (e.value === true) {
+				let token = $('meta[name="csrf-token"]').attr('content');
+				$.ajax({
+					type: 'GET',
+					url: "{{ route('dropzone.delete') }}",
+					data: {
+						name: params
+					},
+					success: function(resp) {
+						if (resp.success) {
+							toastrMessage('success', "Successful", "Success");
+							var id = $('#regitemsid').val();
+							// $('#imagePanel').hide();
+							load_images(id);
+						} else {
+							swal.fire("Whoops!", 'Something went wrong please contact support team.',
+								"error");
+						}
+					},
+					error: function(resp) {
+						swal.fire("Error!", 'Something went wrong.', "error");
+					}
+				});
+			} else {
+				e.dismiss;
+			}
+		}, function(dismiss) {
+			return false;
+		})
+	}
+
+	function clearpercernterror() {
+		$('#batchpercent-error').html('');
+		$('#batchupadtepreviewbutton').show();
+	}
+
+	$('#batchgroup').on('change', function() {
+		$('#batchgroup-error').html('');
+		$("#batchcategory").attr('disabled', false);
+		$('#batchcategory').selectpicker('refresh');
+	});
+
+	$('#batchitem').on('change', function() {
+		$('#batchitem-error').html('');
+		$('#increaseDescrease').attr("disabled", false);
+		$('#increaseDescrease').selectpicker('refresh');
+	});
+
+	$('#increaseDescrease').on('change', function() {
+		$('#increaseDescrease-error').html('');
+		$('#percent').attr("disabled", false);
+		var incr = $('#increaseDescrease').val() || 0;
+		if (incr == 1) {
+			$("#percent").attr({
+				style: "color:green;font-weight:bold;border-style:solid;border-color:green;"
 			});
-			search = search.join('|');
-			itemtable.column(5).search(search, true, false).draw();
+		} else if (incr == 2) {
+			$("#percent").attr({
+				style: "color:#ff9f43;font-weight:bold;border-style:solid;border-color:#ff9f43;"
+			});
+		}
+	});
+
+	$('#batchcategory').on('change', function() {
+		$('#batchcategory-error').html('');
+		$("#batchitem").attr('disabled', false);
+		$('#batchitem').selectpicker('refresh');
+		var cate = $('#batchcategory').val() || 0;
+		$('#batchitem').empty();
+		var registerForm = $("#batchupdateform");
+		var formData = registerForm.serialize();
+		if (cate != 0) {
+			$.ajax({
+				type: "POST",
+				url: "getbatchitem",
+				data: formData,
+				dataType: "json",
+				success: function(response) {
+					if (response.errors) {
+						if (response.errors.itemGroup) {
+							$('#batchgroup-error').html(response.errors.itemGroup[0]);
+							$('#batchcategory').val(null).trigger('change');
+						}
+					} else {
+						$.each(response.items, function(index, value) {
+							var optionedit = "<option value='" + value.id + "'>" + value.Code +
+								"," + value.Name + "," + value.SKUNumber + "</option>";
+							$("#batchitem").append(optionedit);
+						});
+						$('#batchitem').selectpicker('refresh');
+					}
+				}
+			});
+		}
+	});
+
+	function setFocus() {
+		$($(focustables + ' tbody > tr')[gblIndex]).addClass('selected');
+	}
+
+	function checkforefresh() {
+		$('.sideImage').html('');
+		$('#carouselExampleFade').html('');
+		var id = $('#regitemsid').val();
+		$.ajax({
+			type: "GET",
+			url: "{{ url('checkitemimage') }}/" + id,
+			success: function(response) {
+				switch (response.success) {
+					case 1:
+						$('#img-container').show();
+						setitemimages(response.images);
+						break;
+					default:
+						shownoimages();
+						$('#img-container').hide();
+						break;
+				}
+			}
+		});
+	}
+
+	function setitemimages(images) {
+		$('.sideImage').empty();
+		$.each(images, function(indexInArray, valueOfElement) {
+			if (parseInt(indexInArray) == 0) {
+				$('#featured').attr('src', 'itemimage/' + valueOfElement.imagename);
+				$('#featured').css({
+					'width': '100%',
+					'height': '300px',
+					'object-fit': 'fit'
+				});
+			}
+			$('.sideImage').append(`
+				<div class="flex-shrink-0 imageforhover border shadow" style="padding:5px;">
+					<img src="itemimage/${valueOfElement.imagename}" style="width:80px;height:80px;object-fit:cover">
+				</div>`);
+		});
+	}
+
+	$(document).on('mousedown', '.imageforhover img', function() {
+		var path = $(this).attr('src');
+		$('#featured').attr('src', path);
+		$('#featured').css({
+			'width': '100%',
+			'height': '300px',
+			'object-fit': 'fit'
+		});
+	});
+
+	function shownoimages() {
+		$('#carouselExampleFade').append(
+			`<section id="alerts-closable">
+			<div class="row">
+				<div class="col-12">
+					<div class="alert alert-warning fade show" role="alert">
+						<div class="alert-body">
+							Image not uploaded. You can upload an image for reference if needed.
+						</div>
+					</div>
+					<button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
+					<button id="closebutton-doc" type="button" class="btn btn-danger form_btn"
+						data-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</section>`);
+	}
+
+	function codeActive() {
+		$('#code').prop('readonly', false);
+	}
+
+	function generatecode() {
+		var itcodetype = null;
+		$("#generate_item_code").hide();
+		$.get("getitemcodes", function(data, textStatus, jqXHR) {
+			$.each(data.setings, function(index, value) {
+				itcodetype = value.ItemCodeType;
+			});
+
+			if (parseInt(itcodetype) == 1) {
+				$('#code').val(data.docNumber);
+				$("#generate_item_code").show();
+			}
 		});
 
-		// Multiple Files
-		$('#multipleimageuploadbutton').click(function() {
-			var id = $('#regitemsid').val();
-			$('#imagePanel').hide();
-			load_images(id);
+		$("#newcodegenerate").hide();
+		$('#code-error').html('');
+	}
+
+	$('body').on('click', '.batchupdate', function() {
+		$("#batchupdateformodal").modal('show');
+		$('#batchcategory').attr("disabled", true);
+		$('#batchcategory').selectpicker('refresh');
+		$('#increaseDescrease').attr("disabled", true);
+		$('#increaseDescrease').selectpicker("refresh");
+		$('#percent').attr("disabled", true);
+		$('#batchitem').attr("disabled", true);
+		$('#batchitem').selectpicker('refresh');
+		$('#batchupadtepreviewbutton').hide();
+		$('#batchupdatedatablediv').hide();
+		$('#dividerdiv').hide();
+		$('#batchupadtesavebutton').hide();
+	});
+
+	//****************************************
+	//****************************************
+	//****************************************
+	//****************************************
+	//****************************************
+	//Starting a new modification.......
+	$(document).ready(async function() {
+		$("#newcodegenerate").hide();
+		$("#imagepreview").hide();
+		$('#imagePanel').hide();
+		var weight = window.innerHeight;
+		await itemdatalist('#itemdataables', 'All');
+
+		// Initialize Dropzone with proper configuration
+		myDropzone = new Dropzone("#dropzoneForm", {
+			autoProcessQueue: false,
+			parallelUploads: 10, // Process all files at once
+			acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg",
+			addRemoveLinks: true,
+			clickable: true, // Make sure click is enabled
+			maxFiles: 10,
+			maxFilesize: 5, // MB
+			dictDefaultMessage: "Drop files here or click to upload",
+			dictFallbackMessage: "Your browser does not support drag and drop.",
+			dictFileTooBig: "File is too big Max filesize",
+			dictInvalidFileType: "You can't upload files of this type.",
+			dictResponseError: "Server responded with code.",
+			dictCancelUpload: "Cancel upload",
+			dictCancelUploadConfirmation: "Are you sure you want to cancel this upload?",
+			dictRemoveFile: "Remove file",
+			dictMaxFilesExceeded: "You can not upload any more files.",
+			dictFileTypeNotAllowed: "You can't upload files of this type."
 		});
 
-		function openImageUploadFn(id) {
-			$('#itemsid').val(id);
-			$('#regitemsid').val(id);
-			$('#imagePanel').hide();
-			load_images(id);
-			$('#imageuploadmodal').modal('show');
+		// Add event listeners
+		myDropzone.on('addedfile', function(file) {
+			// console.log('File added:', file.name);
+		});
+
+		myDropzone.on('error', function(file, errorMessage) {
+			toastrMessage('error', "Please contact administrator", "Error");
+		});
+
+		// Submit button handler
+		var submitButton = document.querySelector("#submit-all");
+		if (submitButton) {
+			submitButton.addEventListener('click', function() {
+				if (myDropzone.files.length === 0) {
+					toastrMessage('error', "Please add at least one file to upload.", "Error");
+					return;
+				}
+
+				// Process the queue
+				myDropzone.processQueue();
+
+				var id = $('#regitemsid').val();
+				if (id) {
+					// load_images(id);
+				}
+				// $("#imageuploadmodal").modal('hide');
+			});
+		} else {
+			console.error('Submit button #submit-all not found');
 		}
 
-		$(document).on('click', '.remove-wishlist', function() {
-			var name = $(this).attr('id');
-			removeitemimages(name);
+		// Complete event
+		myDropzone.on("complete", function() {
+			if (this.getQueuedFiles().length === 0 && this.getUploadingFiles().length === 0) {
+				this.removeAllFiles();
+			}
+			var id = $('#regitemsid').val();
+			if (id) {
+				
+				
+			}
 		});
 
-		function load_images(id) {
-			$.ajax({
-				type: "GET",
-				url: "dropzone/fetch/" + id,
-				beforeSend: function() {
-					blockPage(cardSection, "Loading images...");
+		// Success event
+		myDropzone.on("success", function(file, response) {});
+
+		myDropzone.on("processing", function(file) {
+			blockPage(cardSection, 'Uploading images...');
+		});
+
+		myDropzone.on("queuecomplete", function() {
+			var id = $('#regitemsid').val();
+			load_images(id);
+			createItemInfoFn(id, 0, 0);
+
+			$(".info-tab-title").removeClass("active");
+			$(".info-tab-view").removeClass("active");
+
+			$("#info-v-image-tab").addClass("active");
+			$("#info-v-image-view").addClass("active");
+
+			$("#item-info-others-tab").addClass("active");
+			$("#item-info-others-view").addClass("active");
+			
+			
+			// Close modal after delay
+			setTimeout(function() {
+				$("#imageuploadmodal").modal('hide');
+				myDropzone.removeAllFiles();
+			}, 1000);
+		});
+	});
+
+	function itemdatalist(tables, type) {
+		itemtable = $('#itemdataables').DataTable({
+			destroy: true,
+			processing: true,
+			serverSide: true,
+			searchHighlight: true,
+			"order": [
+				[0, "desc"]
+			],
+			"lengthMenu": [25, 50, 100, 250, 500],
+			"pagingType": "simple",
+			language: {
+				search: '',
+				searchPlaceholder: "Search here",
+			},
+			//scrollY:'100%',
+			scrollY: '65vh',
+			scrollX: true,
+			scrollCollapse: true,
+			deferRender: true,
+			fixedHeader: true,
+			dom: "<'row'<'col-sm-3 col-md-2 col-4'f><'col-sm-3 col-md-2 col-4 mt-1 product-filter-1'><'col-sm-3 col-md-2 col-4 mt-1 product-filter-2'>>" +
+				"<'row'<'col-sm-12'tr>>" +
+				"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+			ajax: {
+				headers: {
+					'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
 				},
-				success: async function(response) {
-					await appendImagesFn(response);
-					unblockPage(cardSection);
+				url: "{{ url('itemdata') }}/" + type,
+				type: 'DELETE',
+				data: function(d) {
+					var selected_item_grp = $('#item_group option:selected');
+					var selected_category = $('#category_filter option:selected');
+					var itemGroupFilter = [];
+					var categoryFilter = [];
+					
+					$.each(selected_item_grp, function() {
+						itemGroupFilter.push($(this).val());
+					});
+
+					$.each(selected_category, function() {
+						categoryFilter.push($(this).val());
+					});
+					
+					// ✅ Send as JSON string
+					d.item_group = JSON.stringify(itemGroupFilter);
+					d.category_filter = JSON.stringify(categoryFilter);
+				},
+				beforeSend: function() {
+					blockPage(cardSection, 'Loading products...');
+				},
+				complete: function() {
+					setFocus('#itemdataables');
+					$('#itemdataables').DataTable().columns.adjust();
 				},
 				error: function() {
 					unblockPage(cardSection);
 				},
-			})
-		}
-
-		function appendImagesFn(response) {
-			$("#appimages").empty();
-			switch (response.success) {
-				case 1:
-					$.each(response.images, function(indexInArray, valueOfElement) {
-						$("#appimages").append(`<div class="col-xl-2 col-lg-3 col-md-3 col-sm-4 col-6" style="padding: 2px;">
-                            <div class="border" style="padding: 2px;">
-                                <img src="itemimage/${valueOfElement.imagename}" class="pb-1 img-fluid" style="width:100%; height:200px;object-fit: cover;"/>
-                                <div class="item-options text-center">
-                                    <a href="#" class="btn btn-outline-info btn-sm header-prop btn-wishlist remove-wishlist" id="${valueOfElement.id}"><i class="fas fa-times"></i><span class="header-text">&nbsp Remove</span></a>
-                                </div>
-                            </div>
-                        </div>`);
-					});
-					$('#imagePanel').show();
-					break;
-				default:
-					$('#imagePanel').hide();
-					break;
-			}
-		}
-
-		function removeitemimages(params) {
-			Swal.fire({
-				title: warning_title,
-				icon: warning_icon,
-				html: "Are you sure do you want to remove this image",
-				showCloseButton: true,
-				showCancelButton: true,
-				allowOutsideClick: false,
-				confirmButtonText: "Remove",
-				cancelButtonText: "Cancel",
-				customClass: {
-					confirmButton: 'btn btn-info',
-					cancelButton: 'btn btn-danger'
-				}
-			}).then(function(e) {
-				if (e.value === true) {
-					let token = $('meta[name="csrf-token"]').attr('content');
-					$.ajax({
-						type: 'GET',
-						url: "{{ route('dropzone.delete') }}",
-						data: {
-							name: params
-						},
-						success: function(resp) {
-							if (resp.success) {
-								toastrMessage('success', "Successful", "Success");
-								var id = $('#regitemsid').val();
-								// $('#imagePanel').hide();
-								load_images(id);
-							} else {
-								swal.fire("Whoops!", 'Something went wrong please contact support team.',
-									"error");
-							}
-						},
-						error: function(resp) {
-							swal.fire("Error!", 'Something went wrong.', "error");
-						}
-					});
-				} else {
-					e.dismiss;
-				}
-			}, function(dismiss) {
-				return false;
-			})
-		}
-
-		function refreshtbl1() {
-			var oTable = $(focustables).dataTable();
-			oTable.fnDraw(false);
-		}
-
-		function clearpercernterror() {
-			$('#batchpercent-error').html('');
-			$('#batchupadtepreviewbutton').show();
-		}
-
-		$('#batchgroup').on('change', function() {
-			$('#batchgroup-error').html('');
-			$("#batchcategory").attr('disabled', false);
-			$('#batchcategory').selectpicker('refresh');
-		});
-
-		$('#batchitem').on('change', function() {
-			$('#batchitem-error').html('');
-			$('#increaseDescrease').attr("disabled", false);
-			$('#increaseDescrease').selectpicker('refresh');
-		});
-
-		$('#increaseDescrease').on('change', function() {
-			$('#increaseDescrease-error').html('');
-			$('#percent').attr("disabled", false);
-			var incr = $('#increaseDescrease').val() || 0;
-			if (incr == 1) {
-				$("#percent").attr({
-					style: "color:green;font-weight:bold;border-style:solid;border-color:green;"
-				});
-			} else if (incr == 2) {
-				$("#percent").attr({
-					style: "color:#ff9f43;font-weight:bold;border-style:solid;border-color:#ff9f43;"
-				});
-			}
-		});
-
-		$('#batchcategory').on('change', function() {
-			$('#batchcategory-error').html('');
-			$("#batchitem").attr('disabled', false);
-			$('#batchitem').selectpicker('refresh');
-			var cate = $('#batchcategory').val() || 0;
-			$('#batchitem').empty();
-			var registerForm = $("#batchupdateform");
-			var formData = registerForm.serialize();
-			if (cate != 0) {
-				$.ajax({
-					type: "POST",
-					url: "getbatchitem",
-					data: formData,
-					dataType: "json",
-					success: function(response) {
-						if (response.errors) {
-							if (response.errors.itemGroup) {
-								$('#batchgroup-error').html(response.errors.itemGroup[0]);
-								$('#batchcategory').val(null).trigger('change');
-							}
+			},
+			columns: [{
+					data: 'id',
+					visible: false
+				},
+				{
+					data: 'DT_RowIndex',
+					width: "3%"
+				},
+				{
+					data: 'Code',
+					name: 'Code',
+					width: "11%"
+				},
+				{
+					data: 'Name',
+					name: 'Name',
+					width: "20%"
+				},
+				{
+					data: 'SKUNumber',
+					name: 'SKUNumber',
+					width: "12%"
+				},
+				{
+					data: 'itemGroup',
+					name: 'itemGroup',
+					width: "10%"
+				},
+				{
+					data: 'Category',
+					name: 'Category',
+					width: "14%"
+				},
+				{
+					data: 'UOM',
+					name: 'UOM',
+					width: "8%"
+				},
+				{
+					data: 'default_price_at',
+					name: 'default_price_at',
+					width: "10%"
+				},
+				{
+					data: 'ActiveStatus',
+					name: 'ActiveStatus',
+					"render": function(data, type, row, meta) {
+						if (data == "Active") {
+							return `<span class="badge bg-success bg-glow">${data}</span>`;
+						} else if (data == "Inactive") {
+							return `<span class="badge bg-danger bg-glow">${data}</span>`;
 						} else {
-							$.each(response.items, function(index, value) {
-								var optionedit = "<option value='" + value.id + "'>" + value.Code +
-									"," + value.Name + "," + value.SKUNumber + "</option>";
-								$("#batchitem").append(optionedit);
-							});
-							$('#batchitem').selectpicker('refresh');
+							return `<span class="badge bg-warning bg-glow">${data}</span>`;
 						}
-					}
-				});
-			}
-		});
-
-		function setFocus() {
-			$($(focustables + ' tbody > tr')[gblIndex]).addClass('selected');
-		}
-
-		function checkforefresh() {
-			$('.sideImage').html('');
-			$('#carouselExampleFade').html('');
-			var id = $('#regitemsid').val();
-			$.ajax({
-				type: "GET",
-				url: "{{ url('checkitemimage') }}/" + id,
-				success: function(response) {
-					switch (response.success) {
-						case 1:
-							$('#img-container').show();
-							setitemimages(response.images);
-							break;
-						default:
-							shownoimages();
-							$('#img-container').hide();
-							break;
-					}
-				}
-			});
-		}
-
-		function setitemimages(images) {
-			$('.sideImage').empty();
-			$.each(images, function(indexInArray, valueOfElement) {
-				if (parseInt(indexInArray) == 0) {
-					$('#featured').attr('src', 'itemimage/' + valueOfElement.imagename);
-					$('#featured').css({
-						'width': '100%',
-						'height': '300px',
-						'object-fit': 'fit'
-					});
-				}
-				$('.sideImage').append(`
-                    <div class="flex-shrink-0 imageforhover border shadow" style="padding:5px;">
-                        <img src="itemimage/${valueOfElement.imagename}" style="width:80px;height:80px;object-fit:cover">
-                    </div>`);
-			});
-		}
-
-		$(document).on('mousedown', '.imageforhover img', function() {
-			var path = $(this).attr('src');
-			$('#featured').attr('src', path);
-			$('#featured').css({
-				'width': '100%',
-				'height': '300px',
-				'object-fit': 'fit'
-			});
-		});
-
-		function shownoimages() {
-			$('#carouselExampleFade').append(
-				`<section id="alerts-closable">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="alert alert-warning fade show" role="alert">
-                            <div class="alert-body">
-                                Image not uploaded. You can upload an image for reference if needed.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>`);
-		}
-
-		function codeActive() {
-			$('#code').prop('readonly', false);
-		}
-
-		function generatecode() {
-			var itcodetype = null;
-			$("#generate_item_code").hide();
-			$.get("getitemcodes", function(data, textStatus, jqXHR) {
-				$.each(data.setings, function(index, value) {
-					itcodetype = value.ItemCodeType;
-				});
-
-				if (parseInt(itcodetype) == 1) {
-					$('#code').val(data.docNumber);
-					$("#generate_item_code").show();
-				}
-			});
-
-			$("#newcodegenerate").hide();
-			$('#code-error').html('');
-		}
-
-		$('body').on('click', '.batchupdate', function() {
-			$("#batchupdateformodal").modal('show');
-			$('#batchcategory').attr("disabled", true);
-			$('#batchcategory').selectpicker('refresh');
-			$('#increaseDescrease').attr("disabled", true);
-			$('#increaseDescrease').selectpicker("refresh");
-			$('#percent').attr("disabled", true);
-			$('#batchitem').attr("disabled", true);
-			$('#batchitem').selectpicker('refresh');
-			$('#batchupadtepreviewbutton').hide();
-			$('#batchupdatedatablediv').hide();
-			$('#dividerdiv').hide();
-			$('#batchupadtesavebutton').hide();
-		});
-
-
-		//****************************************
-		//****************************************
-		//****************************************
-		//****************************************
-		//****************************************
-		//Starting a new modification.......
-		$(document).ready(async function() {
-			$("#newcodegenerate").hide();
-			$("#imagepreview").hide();
-			$('#imagePanel').hide();
-			var weight = window.innerHeight;
-			await itemdatalist('#itemdataables', 'All');
-
-			// Initialize Dropzone with proper configuration
-			myDropzone = new Dropzone("#dropzoneForm", {
-				autoProcessQueue: false,
-				parallelUploads: 10, // Process all files at once
-				acceptedFiles: ".png,.jpg,.gif,.bmp,.jpeg",
-				addRemoveLinks: true,
-				clickable: true, // Make sure click is enabled
-				maxFiles: 10,
-				maxFilesize: 5, // MB
-				dictDefaultMessage: "Drop files here or click to upload",
-				dictFallbackMessage: "Your browser does not support drag and drop.",
-				dictFileTooBig: "File is too big Max filesize",
-				dictInvalidFileType: "You can't upload files of this type.",
-				dictResponseError: "Server responded with code.",
-				dictCancelUpload: "Cancel upload",
-				dictCancelUploadConfirmation: "Are you sure you want to cancel this upload?",
-				dictRemoveFile: "Remove file",
-				dictMaxFilesExceeded: "You can not upload any more files.",
-				dictFileTypeNotAllowed: "You can't upload files of this type."
-			});
-
-			// Add event listeners
-			myDropzone.on('addedfile', function(file) {
-				// console.log('File added:', file.name);
-			});
-
-			myDropzone.on('error', function(file, errorMessage) {
-				toastrMessage('error', "Please contact administrator", "Error");
-			});
-
-			// Submit button handler
-			var submitButton = document.querySelector("#submit-all");
-			if (submitButton) {
-				submitButton.addEventListener('click', function() {
-					if (myDropzone.files.length === 0) {
-						toastrMessage('error', "Please add at least one file to upload.", "Error");
-						return;
-					}
-
-					// Process the queue
-					myDropzone.processQueue();
-
-					var id = $('#regitemsid').val();
-					if (id) {
-						// load_images(id);
-					}
-					// $("#imageuploadmodal").modal('hide');
-				});
-			} else {
-				console.error('Submit button #submit-all not found');
-			}
-
-			// Complete event
-			myDropzone.on("complete", function() {
-				if (this.getQueuedFiles().length === 0 && this.getUploadingFiles().length === 0) {
-					this.removeAllFiles();
-				}
-				var id = $('#regitemsid').val();
-				if (id) {
-					
-					
-				}
-			});
-
-			// Success event
-			myDropzone.on("success", function(file, response) {});
-
-			myDropzone.on("processing", function(file) {
-				blockPage(cardSection, 'Uploading images...');
-			});
-
-			myDropzone.on("queuecomplete", function() {
-				var id = $('#regitemsid').val();
-				load_images(id);
-				createItemInfoFn(id, 0, 0);
-
-				$(".info-tab-title").removeClass("active");
-				$(".info-tab-view").removeClass("active");
-
-				$("#info-v-image-tab").addClass("active");
-				$("#info-v-image-view").addClass("active");
-
-				$("#item-info-others-tab").addClass("active");
-				$("#item-info-others-view").addClass("active");
-				
-				
-				// Close modal after delay
-				setTimeout(function() {
-					$("#imageuploadmodal").modal('hide');
-					myDropzone.removeAllFiles();
-				}, 1000);
-			});
-		});
-
-		function itemdatalist(tables, type) {
-			itemtable = $('#itemdataables').DataTable({
-				destroy: true,
-				processing: true,
-				serverSide: true,
-				searchHighlight: true,
-				"order": [
-					[0, "desc"]
-				],
-				"lengthMenu": [25, 50, 100, 250, 500],
-				"pagingType": "simple",
-				language: {
-					search: '',
-					searchPlaceholder: "Search here",
+					},
+					width: "8%"
 				},
-				//scrollY:'100%',
-				scrollY: '65vh',
-				scrollX: true,
-				scrollCollapse: true,
-				deferRender: true,
-				fixedHeader: true,
-				dom: "<'row'<'col-sm-3 col-md-2 col-4'f><'col-sm-3 col-md-2 col-4 mt-1 product-filter-1'><'col-sm-3 col-md-2 col-4 mt-1 product-filter-2'>>" +
-					"<'row'<'col-sm-12'tr>>" +
-					"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-				ajax: {
-					headers: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-					},
-					url: "{{ url('itemdata') }}/" + type,
-					type: 'DELETE',
-					data: function(d) {
-						var selected_item_grp = $('#item_group option:selected');
-						var selected_category = $('#category_filter option:selected');
-						var itemGroupFilter = [];
-						var categoryFilter = [];
-						
-						$.each(selected_item_grp, function() {
-							itemGroupFilter.push($(this).val());
-						});
-
-						$.each(selected_category, function() {
-							categoryFilter.push($(this).val());
-						});
-						
-						// ✅ Send as JSON string
-						d.item_group = JSON.stringify(itemGroupFilter);
-						d.category_filter = JSON.stringify(categoryFilter);
-					},
-					beforeSend: function() {
-						blockPage(cardSection, 'Loading products...');
-					},
-					complete: function() {
-						setFocus('#itemdataables');
-						$('#itemdataables').DataTable().columns.adjust();
-					},
-					error: function() {
-						unblockPage(cardSection);
-					},
+				{
+					data: 'id',
+					name: 'id',
+					width: "4%"
 				},
-				columns: [{
-						data: 'id',
-						visible: false
-					},
-					{
-						data: 'DT_RowIndex',
-						width: "3%"
-					},
-					{
-						data: 'Code',
-						name: 'Code',
-						width: "11%"
-					},
-					{
-						data: 'Name',
-						name: 'Name',
-						width: "20%"
-					},
-					{
-						data: 'SKUNumber',
-						name: 'SKUNumber',
-						width: "12%"
-					},
-					{
-						data: 'itemGroup',
-						name: 'itemGroup',
-						width: "10%"
-					},
-					{
-						data: 'Category',
-						name: 'Category',
-						width: "14%"
-					},
-					{
-						data: 'UOM',
-						name: 'UOM',
-						width: "8%"
-					},
-					{
-						data: 'default_price_at',
-						name: 'default_price_at',
-						width: "10%"
-					},
-					{
-						data: 'ActiveStatus',
-						name: 'ActiveStatus',
-						"render": function(data, type, row, meta) {
-							if (data == "Active") {
-								return `<span class="badge bg-success bg-glow">${data}</span>`;
-							} else if (data == "Inactive") {
-								return `<span class="badge bg-danger bg-glow">${data}</span>`;
-							} else {
-								return `<span class="badge bg-warning bg-glow">${data}</span>`;
-							}
-						},
-						width: "8%"
-					},
-					{
-						data: 'id',
-						name: 'id',
-						width: "4%"
-					},
-					{
-						data: 'CategoryId',
-						name: 'CategoryId',
-						visible: false
-					},
-				],
-				columnDefs: [{
-						targets: 8,
-						render: function(data, type, row, meta) {
-							var numberendering = $.fn.dataTable.render.number(',', '.', 2, ).display;
-							var maximum = 0;
-							var balance = row.Balance || 0;
-							var pending = row.PendingQuantity;
-							var minstock = row.MinimumStock || 0; 
-							var maxc = parseFloat(balance) - parseFloat(minstock);
-							maximum = maxc >= 0 ? maxc : 0;
-							var minimumstock = row.MinimumStock || 0;
-							var allBalance = parseFloat(balance) - parseFloat(pending);
-							var wholesalefeaturetable = $('#wholesalefeaturetable').val();
-							var costType = $('#costtype').val();
-							var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost;
-							var def_price_bt = row.default_price_bt;
-							def_price_bt = def_price_bt >= 0 ? def_price_bt : 0;
-							switch (data) {
-								case 0:
-									return '';
-									break;
-								default:
-									if (parseFloat(def_price_bt) < parseFloat(maxCostVal)) {
-										return '<span class="badge badge-light-danger" title="Default price is under cost">unc</span>';
-									} else { 
-										if(isNaN(parseFloat(data))){
-											return "";
-										}
-										else if (parseFloat(allBalance) <= 0) {
-											return `<span style='text-decoration:line-through;text-decoration-color:red;margin:0px;'>${numberendering(data)}</span>`;
-										} else {
-											return numberendering(data);
-										}
+				{
+					data: 'CategoryId',
+					name: 'CategoryId',
+					visible: false
+				},
+			],
+			columnDefs: [{
+					targets: 8,
+					render: function(data, type, row, meta) {
+						var numberendering = $.fn.dataTable.render.number(',', '.', 2, ).display;
+						var maximum = 0;
+						var balance = row.Balance || 0;
+						var pending = row.PendingQuantity;
+						var minstock = row.MinimumStock || 0; 
+						var maxc = parseFloat(balance) - parseFloat(minstock);
+						maximum = maxc >= 0 ? maxc : 0;
+						var minimumstock = row.MinimumStock || 0;
+						var allBalance = parseFloat(balance) - parseFloat(pending);
+						var wholesalefeaturetable = $('#wholesalefeaturetable').val();
+						var costType = $('#costtype').val();
+						var maxCostVal = costType == 0 ? row.MaxCost : row.averageCost;
+						var def_price_bt = row.default_price_bt;
+						def_price_bt = def_price_bt >= 0 ? def_price_bt : 0;
+						switch (data) {
+							case 0:
+								return '';
+								break;
+							default:
+								if (parseFloat(def_price_bt) < parseFloat(maxCostVal)) {
+									return '<span class="badge badge-light-danger" title="Default price is under cost">unc</span>';
+								} else { 
+									if(isNaN(parseFloat(data))){
+										return "";
 									}
-							}
-						}
-					},
-					{
-						targets: 10,
-						render: function(data, type, row, meta) {
-							var anchor = '';
-							var maxreturn = '';
-							var balance = row.Balance || 0;
-							var minimumstock = row.MinimumStock || 0;
-							var pendingquantity = row.PendingQuantity || 0;
-							var minamount = row.wholeSellerMinAmount || 0;
-							var maxcost = row.MaxCost || 0;
-							var averagcostcost = row.averageCost || 0;
-							if (parseFloat(minimumstock) > 0) {
-								var maxc = parseFloat(balance) - parseFloat(minimumstock) - parseFloat(
-									pendingquantity);
-								maxreturn = maxc >= 0 ? maxc : 0;
-								maxreturn = maxreturn >= row.wholeSellerMinAmount ? maxreturn : 0;
-							}
-							anchor =
-								'<div class="text-center"><a class="showItem" href="javascript:void(0)"  data-id="' +
-								data + '" data-category="' + row.Category + '" data-uom="' + row.UOM +
-								'" data-max="' + maxreturn + '" data-pending="' + pendingquantity +
-								'" data-balance="' + balance + '" data-minstock="' + minimumstock +
-								'" data-minamount="' + minamount + '" data-maxicost="' + maxcost +
-								'" data-averagecost="' + averagcostcost +
-								'" title="view items"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>';
-							return anchor;
+									else if (parseFloat(allBalance) <= 0) {
+										return `<span style='text-decoration:line-through;text-decoration-color:red;margin:0px;'>${numberendering(data)}</span>`;
+									} else {
+										return numberendering(data);
+									}
+								}
 						}
 					}
-				],
-				"initComplete": function(settings, json) {
-					unblockPage(cardSection);
 				},
-				drawCallback: function() {
-					this.api().columns().every(function() {
-						var column = this;
-						var header = $(column.header()).text().trim();
+				{
+					targets: 10,
+					render: function(data, type, row, meta) {
+						var anchor = '';
+						var maxreturn = '';
+						var balance = row.Balance || 0;
+						var minimumstock = row.MinimumStock || 0;
+						var pendingquantity = row.PendingQuantity || 0;
+						var minamount = row.wholeSellerMinAmount || 0;
+						var maxcost = row.MaxCost || 0;
+						var averagcostcost = row.averageCost || 0;
+						if (parseFloat(minimumstock) > 0) {
+							var maxc = parseFloat(balance) - parseFloat(minimumstock) - parseFloat(
+								pendingquantity);
+							maxreturn = maxc >= 0 ? maxc : 0;
+							maxreturn = maxreturn >= row.wholeSellerMinAmount ? maxreturn : 0;
+						}
+						anchor =
+							'<div class="text-center"><a class="showItem" href="javascript:void(0)"  data-id="' +
+							data + '" data-category="' + row.Category + '" data-uom="' + row.UOM +
+							'" data-max="' + maxreturn + '" data-pending="' + pendingquantity +
+							'" data-balance="' + balance + '" data-minstock="' + minimumstock +
+							'" data-minamount="' + minamount + '" data-maxicost="' + maxcost +
+							'" data-averagecost="' + averagcostcost +
+							'" title="view items"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>';
+						return anchor;
+					}
+				}
+			],
+			"initComplete": function(settings, json) {
+				unblockPage(cardSection);
+			},
+			drawCallback: function() {
+				this.api().columns().every(function() {
+					var column = this;
+					var header = $(column.header()).text().trim();
 
-						$(column.nodes()).each(function() {
-							$(this).attr('data-title', header);
-						});
+					$(column.nodes()).each(function() {
+						$(this).attr('data-title', header);
 					});
-					$(tables).DataTable().columns.adjust();
-					unblockPage(cardSection);
-				},
-				fixedHeader: {
-					header: true,
-					headerOffset: $('.header-navbar').outerHeight(),
-				},
-			});
-
-			$('#itemdataables tbody').on('click', 'tr', function() {
-				$('#itemdataables tbody > tr').removeClass('selected');
-				$(this).addClass('selected');
-				gblIndex = $(this).index();
-			});
-
-			$('#item_group').selectpicker('destroy').remove();
-			$('#category_filter').selectpicker('destroy').remove();
-
-			appendItemFilterFn();
-		}
-
-		function appendItemFilterFn(){
-			var item_group = $(`
-                <select class="selectpicker form-control dropdownclass" id="item_group" name="item_group[]" title="Select group here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Group ({0})">
-                    <option selected value="Local">Local</option>
-                    <option selected value="Imported">Imported</option>
-					<option selected value="Local, Imported">Both</option>
-                </select>
-            `);
-
-			$('.product-filter-1').html(item_group);
-            $('#item_group')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#item_group option:selected');
-                var search = [];
-
-				// Collect selected option values
-				$.each(selected, function() {
-					search.push($(this).val());
 				});
-
-                if (search.length === 0) {
-					console.warn("Nothing selected");
-                    // No option selected: force DataTable to return no data
-                    itemtable.column(5).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-					var searchRegex = search.map(function(value) {
-						return '^' + value + '$'; // Exact match from start to end
-					}).join('|');
-                    itemtable.column(5).search(searchRegex, true, false).draw();
-                }
-            });
-
-			var category_filter = $(`
-                <select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
-                    @foreach ($category as $cat_filter)
-                        <option selected value="{{ $cat_filter->id }}">{{ $cat_filter->Name }}</option>
-                    @endforeach
-                </select>
-            `);
-
-			$('.product-filter-2').html(category_filter);
-            $('#category_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#category_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    itemtable.column(11).search('^$', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    var searchRegex = search.join('|'); // OR-separated values for regex
-                    itemtable.column(11).search(searchRegex, true, false).draw();
-                }
-            });
-		}
-
-		$("#addbutton").click(function() {
-			resetItemFormFn();
-			managePriceFn();
-			manageProductCodeFn();
-
-			$('#operationType').val(1);
-			$('input[name="item_group[]"]').prop('checked', true);
-			$("#item_form_title").html('Add Product');
-			$('#savebutton').text('Save');
-			$('#savebutton').prop("disabled", false);
-			$('#barcodeimagesupdate').hide();
-			$("#barcodeimagesupdate").html("");
-			$("#addItemForm").modal('show');
+				$(tables).DataTable().columns.adjust();
+				unblockPage(cardSection);
+			},
+			fixedHeader: {
+				header: true,
+				headerOffset: $('.header-navbar').outerHeight(),
+			},
 		});
 
-		function resetItemFormFn() {
-			$('#Uom').val(null).select2({
-				placeholder: "Select uom here",
+		$('#itemdataables tbody').on('click', 'tr', function() {
+			$('#itemdataables tbody > tr').removeClass('selected');
+			$(this).addClass('selected');
+			gblIndex = $(this).index();
+		});
+
+		$('#item_group').selectpicker('destroy').remove();
+		$('#category_filter').selectpicker('destroy').remove();
+
+		appendItemFilterFn();
+	}
+
+	function appendItemFilterFn(){
+		var item_group = $(`
+			<select class="selectpicker form-control dropdownclass" id="item_group" name="item_group[]" title="Select group here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Group ({0})">
+				<option selected value="Local">Local</option>
+				<option selected value="Imported">Imported</option>
+				<option selected value="Local, Imported">Both</option>
+			</select>
+		`);
+
+		$('.product-filter-1').html(item_group);
+		$('#item_group')
+		.selectpicker()
+		.off('changed.bs.select') 
+		.on('changed.bs.select', function () {  
+			var selected = $('#item_group option:selected');
+			var search = [];
+
+			// Collect selected option values
+			$.each(selected, function() {
+				search.push($(this).val());
 			});
 
-			$('#Category').val(null).select2({
-				placeholder: "Select category here",
+			if (search.length === 0) {
+				console.warn("Nothing selected");
+				// No option selected: force DataTable to return no data
+				itemtable.column(5).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+			} else {
+				// Options selected: build regex for filtering
+				//var searchRegex = search.join('|'); // OR-separated values for regex
+				var searchRegex = search.map(function(value) {
+					return '^' + value + '$'; // Exact match from start to end
+				}).join('|');
+				itemtable.column(5).search(searchRegex, true, false).draw();
+			}
+		});
+
+		var category_filter = $(`
+			<select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
+				@foreach ($category as $cat_filter)
+					<option selected value="{{ $cat_filter->id }}">{{ $cat_filter->Name }}</option>
+				@endforeach
+			</select>
+		`);
+
+		$('.product-filter-2').html(category_filter);
+		$('#category_filter')
+		.selectpicker()
+		.off('changed.bs.select') 
+		.on('changed.bs.select', function () {  
+			var selected = $('#category_filter option:selected');
+			var search = [];
+
+			// Collect selected option values
+			$.each(selected, function() {
+				search.push($(this).val());
 			});
 
-			$('#TaxType').val(15).select2({
-				placeholder: "Select tax type here",
+			if (search.length === 0) {
+				// No option selected: force DataTable to return no data
+				itemtable.column(11).search('^$', true, false).draw(); // Match an impossible pattern
+			} else {
+				// Options selected: build regex for filtering
+				var searchRegex = search.join('|'); // OR-separated values for regex
+				itemtable.column(11).search(searchRegex, true, false).draw();
+			}
+		});
+	}
+
+	$("#addbutton").click(function() {
+		resetItemFormFn();
+		managePriceFn();
+		manageProductCodeFn();
+
+		$('#operationType').val(1);
+		$('input[name="item_group[]"]').prop('checked', true);
+		$("#item_form_title").html('Add Product');
+		$('#savebutton').text('Save');
+		$('#savebutton').prop("disabled", false);
+		$('#barcodeimagesupdate').hide();
+		$("#barcodeimagesupdate").html("");
+		$("#addItemForm").modal('show');
+	});
+
+	function resetItemFormFn() {
+		$('#Uom').val(null).select2({
+			placeholder: "Select uom here",
+		});
+
+		$('#Category').val(null).select2({
+			placeholder: "Select category here",
+		});
+
+		$('#TaxType').val(15).select2({
+			placeholder: "Select tax type here",
+			minimumResultsForSearch: -1
+		});
+
+		$('#status').val("Active").select2({
+			placeholder: "Select status here",
+			minimumResultsForSearch: -1
+		});
+
+		$('#ReqSerialNumber').val("Not-Require").select2({
+			placeholder: "Select value here",
+			minimumResultsForSearch: -1
+		});
+
+		$('#ReqExpireDate').val("Not-Require").select2({
+			placeholder: "Select value here",
+			minimumResultsForSearch: -1
+		});
+
+		$('#CompatibleProducts').val(null).select2({
+			placeholder: "Select compatible product here",
+		});
+
+		$('#dynamicTable > tbody').empty();
+
+		$('input[name="product_class"]').prop('checked', false);
+		$('input[id="product_class1"]').prop('checked', true);
+		$('input[name="item_type[]"]').prop('checked', false);
+		
+		$('input[name="price_type"]').prop('checked', false);
+		$('input[id="price_type2"]').prop('checked', true);
+		$('#printBar').prop('checked', false);
+		$("#maxcostabletr").removeClass("table-success");
+
+		manageProductClassFn();
+		managePricingFn();
+		manageCompatibleItemFn();
+		manageTabPermissions();
+		itemTabMgtFn();
+		unlockContainerFn();
+
+		can_change_prd_class = true;
+		product_class_global_var = "";
+
+		$('.mainforminp').val("");
+		$('.errordatalabel').html("");
+		$('.costing_data_lbl').html("");
+	}
+
+	function manageTabPermissions(){
+		var inventory_permission = $('#inventory_manage_permission').val();
+		var purchase_permission = $('#purchase_manage_permission').val();
+		var sales_permission = $('#sales_manage_permission').val();
+
+		$('.tab-manage-permission').hide();
+
+		if(parseInt(inventory_permission) == 1){
+			$('#inventory-section').show();
+		}
+		if(parseInt(purchase_permission) == 1){
+			$('#purchase-section').show();
+		}
+		if(parseInt(sales_permission) == 1){
+			$('.sales-section').show();
+		}
+	}
+
+	function managePriceFn() {
+		var priceupdate = $('#priceupdate').val();
+		switch (priceupdate) {
+			case '1':
+				$('#retailPricebv').prop('readonly', false);
+				$('#retailPrice').prop('readonly', false);
+				$('#wholeSellerPricebv').prop('readonly', false);
+				$('#wholeSellerPrice').prop('readonly', false);
+
+				break;
+			default:
+				$('#retailPricebv').prop('readonly', true);
+				$('#retailPrice').prop('readonly', true);
+				$('#wholeSellerPricebv').prop('readonly', true);
+				$('#wholeSellerPrice').prop('readonly', true);
+
+				break;
+		}
+	}
+
+	function manageProductCodeFn() {
+		var item_code_type = $('#ItemCodeType').val();
+		if(parseInt(item_code_type) == 1) {
+			$.ajax({
+				url: '/getitemcodes',
+				type: 'GET',
+				beforeSend: function() {
+					blockPage(productCodeSection, "");
+				},
+				success: async function(data) {
+					await getItemCodeFn(data);
+					unblockPage(productCodeSection);
+				},
+				error: function() {
+					unblockPage(productCodeSection);
+				},
+			});
+		} else {
+
+		}
+		//$('#generate_item_code').hide();
+	}
+
+	function getItemCodeFn(data) {
+		$("#code").val(data.docNumber);
+		$("#codeHidden").val("");
+		$("#ItemCodeMode").val("Generated");
+	}
+
+	function generateItemCodeFn() {
+		var code_hidden = $("#codeHidden").val();
+		if (code_hidden == "") {
+			manageProductCodeFn();
+		} else {
+			$("#code").val(code_hidden);
+		}
+		$('#code-error').html("");
+	}
+
+	$('#savebutton').click(function() {
+		var registerForm = $("#RegisterItem");
+		var formData = registerForm.serialize();
+		var optype = $("#operationType").val();
+		var progress_text = "";
+		$.ajax({
+			type: "POST",
+			url: "{{ url('saveitems') }}",
+			data: formData,
+			dataType: "json",
+			beforeSend: function() {
+				if (parseInt(optype) == 1) {
+					$('#savebutton').text('Saving...');
+					$('#savebutton').prop("disabled", true);
+					progress_text = "Saving product...";
+				} else if (parseInt(optype) == 2) {
+					$('#savebutton').text('Updating...');
+					$('#savebutton').prop("disabled", true);
+					progress_text = "Updating product...";
+				}
+
+				blockPage(cardSection, progress_text);
+			},
+			success: async function(data) {
+				await saveItemFn(data);
+			},
+			error: function() {
+				unblockPage(cardSection);
+			},
+		});
+	});
+
+	function saveItemFn(data) {
+		var optype = $("#operationType").val();
+		if (data.errors) {
+			if (data.errors.product_class) {
+				$('#product_class_error').html(data.errors.product_class[0]);
+			}
+			if (data.errors.name) {
+				$('#name-error').html(data.errors.name[0]);
+			}
+			if (data.errors.code) {
+				$('#code-error').html(data.errors.code[0]);
+			}
+			if (data.errors.Category) {
+				$('#category-error').html(data.errors.Category[0]);
+			}
+			if (data.errors.Uom) {
+				$('#uom-error').html(data.errors.Uom[0]);
+			}
+			if (data.errors.skuNumber) {
+				$('#skuNumber-error').html(data.errors.skuNumber[0]);
+			}
+			if (data.errors.item_type) {
+				var text = data.errors.item_type[0];
+				text = text.replace("item type", "product type");
+				$('#product_type-error').html(text);
+			}
+
+			//start sales tab
+			if (data.errors.MinSellingPriceBeforeTax) {
+				$('#min_selling_price_bt_error').html(data.errors.MinSellingPriceBeforeTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.MinSellingPriceAfterTax) {
+				$('#min_selling_price_at_error').html(data.errors.MinSellingPriceAfterTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.SellingPriceBeforeTax) {
+				$('#selling_price_bt_error').html(data.errors.SellingPriceBeforeTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.SellingPriceAfterTax) {
+				$('#selling_price_at_error').html(data.errors.SellingPriceAfterTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.MaxSellingPriceBeforeTax) {
+				$('#max_selling_price_bt_error').html(data.errors.MaxSellingPriceBeforeTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.MaxSellingPriceAfterTax) {
+				$('#max_selling_price_at_error').html(data.errors.MaxSellingPriceAfterTax[0]);
+				tabMgtSalesFn();
+			}
+			if (data.errors.CompatibleProducts) {
+				$('#compatible_products-error').html(data.errors.CompatibleProducts[0]);
+				tabMgtSalesFn();
+			}
+
+			//start purchase tab
+			if (data.errors.item_group) {
+				var text = data.errors.item_group[0];
+				text = text.replace("item group", "product group");
+				$('#group-error').html(text);
+				tabMgtPurchaseFn();
+			}
+			const supplierErrorsExist = Object.keys(data.errors).some(key => key.startsWith('row.'));
+			if (supplierErrorsExist) {
+				$('#dynamicTable > tbody > tr').each(function(index) {
+					let indx = $(this).find('.vals').val();
+					var supplier = $(`#supplier${indx}`).val();
+					var uom = $(`#uom${indx}`).val();
+					var qty = $(`#quantity${indx}`).val();
+					var price = $(`#price${indx}`).val();
+					var availablity = $(`#availablity${indx}`).val();
+					if (isNaN(parseInt(supplier)) || parseInt(supplier) == 0) {
+						$(`#select2-supplier${indx}-container`).parent().css('background-color', errorcolor);
+					}
+					if (isNaN(parseInt(uom)) || parseInt(uom) == 0) {
+						$(`#select2-uom${indx}-container`).parent().css('background-color', errorcolor);
+					}
+					if (isNaN(parseInt(qty))) {
+						$(`#quantity${indx}`).css("background", errorcolor);
+					}
+					if (isNaN(parseInt(price))) {
+						$(`#price${indx}`).css("background", errorcolor);
+					}
+					if (availablity == "") {
+						$(`#select2-availablity${indx}-container`).parent().css('background-color', errorcolor);
+					}
+				});
+				tabMgtPurchaseFn();
+			}
+
+			//start inventory tab
+			if (data.errors.ReqSerialNumber) {
+				$('#requireSerialNumber-error').html(data.errors.ReqSerialNumber[0]);
+				tabMgtInventoryFn();
+			}
+			if (data.errors.ReqExpireDate) {
+				$('#requireExpireDate-error').html(data.errors.ReqExpireDate[0]);
+				tabMgtInventoryFn();
+			}
+
+			//start basic tab
+			if (data.errors.partNumber) {
+				$('#partNumber-error').html(data.errors.partNumber[0]);
+				tabMgtBasicFn();
+			}
+			if (data.errors.lowStock) {
+				var text = data.errors.lowStock[0];
+				text = text.replace("low stock", "reorder point");
+				$('#lowStock-error').html(text);
+				tabMgtBasicFn();
+			}
+			if (data.errors.lotDescription) {
+				$('#lot_description-error').html(data.errors.lotDescription[0]);
+				tabMgtBasicFn();
+			}
+			if (data.errors.factor) {
+				$('#factor-error').html(data.errors.factor[0]);
+				tabMgtBasicFn();
+			}
+			if (data.errors.cartoonSize) {
+				$('#cartoon_size-error').html(data.errors.cartoonSize[0]);
+				tabMgtBasicFn();
+			}
+
+			if (parseInt(optype) == 1) {
+				$('#savebutton').text('Save');
+				$('#savebutton').prop("disabled", false);
+			} else if (parseInt(optype) == 2) {
+				$('#savebutton').text('Update');
+				$('#savebutton').prop("disabled", false);
+			}
+			toastrMessage('error', "Check your inputs", "Error");
+			unblockPage(cardSection);
+		} else if (data.dberrors) {
+			toastrMessage('error', "Please contact administrator", "Error");
+			unblockPage(cardSection);
+		} else if (data.success) {
+			toastrMessage('success', 'Successful', 'Success');
+
+			if (parseInt(optype) == 1) {
+				refreshtbl();
+			} else if (parseInt(optype) == 2) {
+				createItemInfoFn(data.latest, 0, 0);
+				itemInfoTabMgtFn();
+				refreshtbl();
+			}
+			$("#addItemForm").modal('hide');
+
+			var isChecked = $('#printBar').is(':checked');
+			if (isChecked) {
+				var link = '/printbarcodes/' + data.latest;
+				window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
+			}
+		}
+	}
+
+	function showitemInformation(itemid, uom, category, maxicost, averagecost) {
+		createItemInfoFn(itemid, maxicost, averagecost);
+		itemInfoTabMgtFn();
+		$('#docInfoModal').modal('show');
+	}
+
+	function createItemInfoFn(itemid, maxicost, averagecost) {
+		var localpriceupdate = $('#localitempriceupdate').val();
+		var importpriceupdate = $('#importitempriceupdate').val();
+		var maximumqty = 0;
+		$('.sideImage').html('');
+		$('#carouselExampleFade').html('');
+
+		$.ajax({
+			type: "get",
+			url: "{{ url('showitem') }}" + '/' + itemid,
+			dataType: "json",
+			beforeSend: function() {
+				blockPage(cardSection, 'Fetching product data...');
+			},
+			success: async function(data) {
+				await getItemDataFn(data);
+			},
+			error: function() {
+				unblockPage(cardSection);
+			}
+		});
+	}
+
+	function getItemDataFn(data) {
+		var recordId = data.item_id;
+		var costtype = $('#costtype').val();
+		var action_log = "";
+		var action_links = "";
+		var lidata = "";
+		var upload_image_link = "";
+		var upload_doc_link = "";
+		$.each(data.item, function(index, value) {
+			var product_class = value.Type;
+			$('#ids').val(value.id);
+			$('#product_class_lbl').text(product_class);
+			$('#itemcodeInfoLbl').text(value.Code);
+			$('#itemInfoLbl').text(value.Name);
+			$('#skuInfoLbl').text(value.SKUNumber);
+			$('#uomInfoLbl').text(value.uom_name);
+			$('#itemCategoryInfoLbl').text(value.category_name);
+			$('#taxInfoLbl').text(value.tax_type_name);
+			$('#product_type_lbl').text(value.product_type);
+			$('#imagedescription').html(value.Description);
+			$('#status_lbl').html(value.ActiveStatus == "Active" ?
+				`<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:12px;'>${value.ActiveStatus}</span>` :
+				`<span style='color:#e74a3b;font-weight:bold;text-shadow;1px 1px 10px #e74a3b;font-size:12px;'>${value.ActiveStatus}</span>`
+			);
+
+			$('#partnumberInfoLbl').text(value.PartNumber);
+			$('#reorderInfoLbl').text(value.LowStock);
+			$('#lot_description_lbl').text(value.lot_description);
+			$('#factorInfoLbl').text(value.standard_factor);
+			$('#cartoon_size_lbl').text(value.cartoon_size == null ? "" : value.cartoon_size);
+
+			$('#is_serial_no_req_lbl').html(value.RequireSerialNumber);
+			$('#is_batch_no_req_lbl').html(value.RequireExpireDate);
+
+			$('#itemgroupInfoLbl').text(value.itemGroup);
+
+			$('#price_type_lbl').html(`Price Type: <b>${value.price_type}</b>`);
+
+			$('#min_bt_lbl').text(isNaN(parseFloat(value.min_price_bt)) ? "" : numformat(parseFloat(value.min_price_bt).toFixed(2)));
+			$('#min_at_lbl').text(isNaN(parseFloat(value.min_price_at)) ? "" : numformat(parseFloat(value.min_price_at).toFixed(2)));
+
+			$('#default_bt_lbl').text(isNaN(parseFloat(value.default_price_bt)) ? "" : numformat(parseFloat(value.default_price_bt).toFixed(2)));
+			$('#default_at_lbl').text(isNaN(parseFloat(value.default_price_at)) ? "" : numformat(parseFloat(value.default_price_at).toFixed(2)));
+
+			$('#max_bt_lbl').text(isNaN(parseFloat(value.max_price_bt)) ? "" : numformat(parseFloat(value.max_price_bt).toFixed(2)));
+			$('#max_at_lbl').text(isNaN(parseFloat(value.max_price_at)) ? "" : numformat(parseFloat(value.max_price_at).toFixed(2)));
+
+			$('#itemtype').val(value.itemGroup);
+
+			$('#barcodeinfocode').text(value.Code);
+			var itemdescription = value.Description;
+			var img =
+				`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
+			$("#barcodeinfoimages").html(img);
+
+			if (value.imageName == null) {
+				$('#barcodeinfo').hide();
+				$('#nobarcodediv').html(`<section id="alerts-closable">
+					<div class="row">
+						<div class="col-12">
+							<div class="alert alert-warning fade show" role="alert">
+								<div class="alert-body">
+									Barcode not found!
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>`);
+			} else if (value.imageName != null) {
+				$('#barcodeinfo').show();
+				$('#nobarcodediv').html("");
+			}
+
+			$('#product_cost_lbl').html("");
+
+			productClassMgtFn(product_class);
+			priceTypeMgtFn(value.price_type);
+
+			if (product_class == "Goods" || product_class == "Commodity") {
+				upload_image_link = `
+					<li><hr class="dropdown-divider"></li>
+					<li>
+						<a class="dropdown-item" id="imageuploadbutton" onclick="openImageUploadFn(${recordId})" title="Open image upload form">
+						<span><i class="fa-regular fa-cloud-arrow-up"></i> Image Upload</span>
+						</a>
+					</li>`;
+
+				upload_doc_link = `
+					<li>
+						<a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
+						<span><i class="fa-regular fa-cloud-arrow-up"></i> Document Upload</span>
+						</a>
+					</li>`;
+			} else if (product_class == "Service") {
+				upload_image_link = "";
+				upload_doc_link = "";
+			}
+
+			costTablesetColor(costtype);
+			manageProductPurchaseCostTableFn(value.minCost, value.averageCost, value.MaxCost, value.TaxTypeId);
+		});
+		// show ite images
+
+		$.each(data.activitydata, function(key, value) {
+			var classes = "";
+			if (value.action == "Edited") {
+				classes = "warning";
+			} else if (value.action == "Created") {
+				classes = "success";
+			} else {
+				classes = "secondary";
+			}
+			lidata +=
+				`<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+		});
+
+		$("#universal-action-log-canvas").empty().append(lidata);
+
+		switch (data.success) {
+			case 1:
+				$('#img-container').show();
+				setitemimages(data.itemimage);
+				break;
+			default:
+				shownoimages();
+				$('#img-container').hide();
+				break;
+		}
+
+		action_links = `
+			<li>
+				<a class="dropdown-item viewItemAction" onclick="viewItemFn(${recordId})" data-id="viewactionbtn${recordId}" id="viewactionbtn${recordId}" title="View user log">
+				<span><i class="fa-solid fa-eye"></i> View User Log</span>  
+				</a>
+			</li>
+			<li><hr class="dropdown-divider"></li>
+			@can('Item-Delete')
+			<li>
+				<a class="dropdown-item itemEdit" onclick="itemEditFn(${recordId})" data-id="itemeditbutton${recordId}" id="itemeditbutton" title="Open product edit page">
+				<span><i class="fa-solid fa-pencil"></i> Edit</span>  
+				</a>
+			</li>
+			@endcan
+			@can('Item-Delete')
+			<li>
+				<a class="dropdown-item itemDelete" onclick="itemDeleteFn(${recordId})" data-id="itemdeletebutton${recordId}" id="itemdeletebutton" title="Open product delete confirmation">
+				<span><i class="fa-solid fa-xmark"></i> Delete</span>  
+				</a>
+			</li>
+			@endcan
+			${upload_image_link}
+			${upload_doc_link}`;
+
+		$("#item_action_ul").empty().append(action_links);
+		fetchItemDynamicDataFn(recordId);
+		$(".infoscl").collapse('show'); 
+	}
+
+	function fetchItemDynamicDataFn(recordId) {
+		$('#info-supplier-datatable').DataTable({
+			destroy: true,
+			processing: true,
+			serverSide: false,
+			paging: false,
+			info: false,
+			searchHighlight: true,
+			searching: true,
+			"order": [
+				[0, "asc"]
+			],
+			language: {
+				search: '',
+				searchPlaceholder: "Search here"
+			},
+			autoWidth: false,
+			deferRender: true,
+			dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end'>>" +
+				"<'row'<'col-sm-12'tr>>" +
+				"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+			ajax: {
+				headers: {
+					'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+				},
+				url: '/showSupplierData/' + recordId,
+				type: 'POST',
+			},
+			columns: [{
+					data: 'DT_RowIndex',
+					width: '3%',
+				},
+				{
+					data: 'supplier',
+					name: 'supplier',
+					width: '40%',
+				},
+				{
+					data: 'uom_name',
+					name: 'uom_name',
+					width: '10%',
+				},
+				{
+					data: 'quantity',
+					name: 'quantity',
+					width: '10%',
+					render: $.fn.dataTable.render.number(',', '.', 0, '')
+				},
+				{
+					data: 'price',
+					name: 'price',
+					width: '10%',
+					render: $.fn.dataTable.render.number(',', '.', 2, '')
+				},
+				{
+					data: 'availability',
+					name: 'availability',
+					width: '10%',
+				},
+				{
+					data: 'remark',
+					name: 'remark',
+					width: '17%',
+				},
+			],
+		});
+
+		$('#info-compatible-datatable').DataTable({
+			destroy: true,
+			processing: true,
+			serverSide: false,
+			paging: false,
+			info: false,
+			searchHighlight: true,
+			searching: true,
+			"order": [
+				[0, "asc"]
+			],
+			language: {
+				search: '',
+				searchPlaceholder: "Search here"
+			},
+			autoWidth: false,
+			deferRender: true,
+			dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end'>>" +
+				"<'row'<'col-sm-12'tr>>" +
+				"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+			ajax: {
+				headers: {
+					'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+				},
+				url: '/showCompatibleData/' + recordId,
+				type: 'POST',
+			},
+			columns: [{
+					data: 'DT_RowIndex',
+					width: '3%',
+				},
+				{
+					data: 'comp_items',
+					name: 'comp_items',
+					width: '97%',
+				},
+			],
+		});
+
+		$('#info-document-datatable').DataTable({
+			destroy: true,
+			processing: true,
+			serverSide: true,
+			paging: false,
+			info: false,
+			searchHighlight: true,
+			"order": [
+				[0, "asc"]
+			],
+			language: {
+				search: '',
+				searchPlaceholder: "Search here"
+			},
+			autoWidth: false,
+			deferRender: true,
+			dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
+				"<'row'<'col-sm-12'tr>>" +
+				"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+			ajax: {
+				headers: {
+					'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+				},
+				url: '/showItemDocumentData/' + recordId,
+				type: 'POST',
+			},
+			columns: [{
+					data: 'id',
+					name: 'id',
+					'visible': false
+				},
+				{
+					data: 'DT_RowIndex',
+					width: '3%',
+				},
+				{
+					data: 'doc_type',
+					name: 'doc_type',
+					width: '13%',
+				},
+				{
+					data: 'date',
+					name: 'date',
+					width: '10%',
+				},
+				{
+					data: 'actual_file_name',
+					name: 'actual_file_name',
+					width: '40%',
+					"render": function(data, type, row, meta) {
+						return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
+					}
+				},
+				{
+					data: 'remark',
+					name: 'remark',
+					width: '24%',
+				},
+				{
+					data: 'status',
+					name: 'status',
+					"render": function(data, type, row, meta) {
+						if (data == "Active") {
+							return `<span class="badge bg-success bg-glow">${data}</span>`;
+						} else if (data == "Inactive") {
+							return `<span class="badge bg-danger bg-glow">${data}</span>`;
+						} else {
+							return `<span class="badge bg-warning bg-glow">${data}</span>`;
+						}
+					},
+					width: "10%"
+				},
+			],
+			"initComplete": function(settings, json) {
+				unblockPage(cardSection);
+			},
+		});
+	}
+
+	function viewItemFn(recordId) {
+		$("#action-log-title").html("User Log Information");
+		$("#action-log-universal-modal").modal('show');
+	}
+
+	function itemEditFn(id) {
+		resetItemFormFn();
+		$.ajax({
+			type: "GET",
+			url: "{{ url('itemedit') }}/" + id,
+			data: "",
+			dataType: "",
+			beforeSend: function() {
+				blockPage(cardSection, 'Fetching product data...');
+			},
+			success: async function(response) {
+				await getItemEditDataFn(response);
+				unblockPage(cardSection);
+			},
+			error: function() {
+				unblockPage(cardSection);
+			}
+		});
+
+		$('#ids').val(id);
+		$('#operationType').val(2);
+		$("#item_form_title").html('Edit Product');
+		$('#savebutton').text('Update');
+		$('#savebutton').prop("disabled", false);
+		$('#printOrderReq').prop('checked', false);
+		$("#addItemForm").modal('show');
+	}
+
+	function getItemEditDataFn(response) {
+		var wholesalefeaturetable = $('#wholesalefeaturetable').val();
+		var importcostpermission = $('#importcost').val();
+		var localcostpermission = $('#localcost').val();
+		var localpriceupdate = $('#localitempriceupdate').val();
+		var importpriceupdate = $('#importitempriceupdate').val();
+		var costtype = $('#costtype').val();
+		var ItemType = $('#itemtype').val();
+		var wsalemax = $('#wholesalemax').val() || 0;
+		var pending = $('#pendingdata').val() || 0;
+
+		var compatible_prd = "";
+
+		var transaction = response.transaction;
+		if (parseInt(transaction) == 0 || isNaN(parseInt(transaction))) {
+			can_change_prd_class = true;
+			unlockContainerFn();
+		} else if (parseInt(transaction) > 0) {
+			can_change_prd_class = false;
+			lockContainerFn();
+		}
+
+		$.each(response.item, function(index, value) {
+			var mxnc = value.MaxCost > 0 ? value.MaxCost : '';
+			var mnc = value.minCost > 0 ? value.minCost : '';
+			var avc = value.averageCost > 0 ? value.averageCost : '';
+			var max = value.MaxCost || 0;
+			var avalableqty = value.AvailableQuantity || 0;
+			var minstock = value.MinimumStock || 0;
+			var wsmin = value.wholeSellerMinAmount || 0;
+			var maxws = parseFloat(avalableqty) - parseFloat(minstock);
+			maxws = maxws > 0 ? maxws : 0;
+			var mresult = (parseFloat(max) / 1.15).toFixed(2);
+			var mincostbv = (parseFloat(value.minCost) / 1.15).toFixed(2);
+			var avresult = (parseFloat(value.averageCost) / 1.15).toFixed(2);
+			mresult = mresult > 0 ? mresult : '';
+			avresult = avresult > 0 ? avresult : '';
+			mresult = mresult > 0 ? mresult : '';
+			mincostbv = mincostbv > 0 ? mincostbv : '';
+			var itemdescription = value.Description;
+			var bt = value.BarcodeType;
+			var balance = parseFloat(value.AvailableQuantity) - parseFloat(pending);
+			var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode image not found"  />`;
+			var prd_class = value.Type;
+			product_class_global_var = value.Type;
+			var pr_type = value.price_type;
+			var product_group = value.itemGroup;
+
+			$(`input[name="product_class"][value="${prd_class}"]`).prop('checked', true);
+			$('#code').val(value.Code);
+			$('#name').val(value.Name);
+			$('#skuNumber').val(value.SKUNumber);
+			$('#skuNumberupdate').val(value.oldSKUNumber);
+			$('#skuNumberupdatehidden').val(value.SKUNumber);
+
+			$('#minCostInp').val(value.minCost);
+			$('#averageCostInp').val(value.averageCost);
+			$('#maxcosti').val(value.MaxCost);
+
+			$('#Uom').val(value.MeasurementId).select2();
+			$('#Category').val(value.CategoryId).select2();
+			$('#TaxType').val(value.TaxTypeId).select2();
+
+			$.each(response.product_type_ids, function(index, prd_type_val) {
+				$(`input[name="item_type[]"][value="${prd_type_val}"]`).prop('checked', true);
+			});
+
+			$('#description').val(value.Description);
+			$('#status').val(value.ActiveStatus).select2({
 				minimumResultsForSearch: -1
 			});
 
-			$('#status').val("Active").select2({
-				placeholder: "Select status here",
+			$('#partNumber').val(value.PartNumber);
+			$('#lowStock').val(value.LowStock);
+			$('#lotDescription').val(value.lot_description);
+			$('#factor').val(value.standard_factor);
+			$('#cartoonSize').val(value.cartoon_size);
+
+			$('#ReqSerialNumber').val(value.RequireSerialNumber).select2({
 				minimumResultsForSearch: -1
 			});
+			$('#ReqExpireDate').val(value.RequireExpireDate).select2({
+				minimumResultsForSearch: -1
+			});
+
+			if (prd_class == "Goods" || prd_class == "Commodity") {
+				var productGroupArray = product_group.split(',').map(function(prd_grp) {
+					return prd_grp.trim();
+				});
+			}
+
+			$.each(productGroupArray, function(idx, prd_grp_val) {
+				$(`input[name="item_group[]"][value="${prd_grp_val}"]`).prop('checked', true);
+			});
+
+			$(`input[name="price_type"][value="${value.price_type}"]`).prop('checked', true);
+
+			$('#MinSellingPriceBeforeTax').val(value.min_price_bt);
+			$('#MinSellingPriceAfterTax').val(value.min_price_at);
+
+			$('#SellingPriceBeforeTax').val(value.default_price_bt);
+			$('#SellingPriceAfterTax').val(value.default_price_at);
+
+			$('#MaxSellingPriceBeforeTax').val(value.max_price_bt);
+			$('#MaxSellingPriceAfterTax').val(value.max_price_at);
+
+			$('#maxcost').val(mxnc);
+			$('#mincost').val(mnc);
+			$('#averagecost').val(avc);
+
+			$('#maxcosti').val(value.MaxCost);
+			$('#notifiablemaxcostid').val(value.MaxCost);
+			$('#itemimageupdate').val(value.path);
+			$('#barcodeCode').html(value.Code);
+			$('#BarcodeTypes').val(value.BarcodeType);
+			$('#BarcodeTypesupdate').val(value.BarcodeType);
+			$('#lastbarcode').val(value.id);
+
+			$('#pmwholesale').val(value.pmwholesale);
+			$('#pmretail').val(value.pmretail);
+			$('#balance').val(balance);
+			$('#wholeSellerMaxAmount').val(wsalemax);
+			$('#maxcostbv').val(mresult);
+			$('#averagecostbv').val(avresult);
+			$('#mincostbv').val(mincostbv);
+			$("#barcodeimagesupdate").html(img);
+			$("#barcodeimages").html("");
+			$('#BarcodeTypes').val(bt);
+
+			if (prd_class == "Goods" || prd_class == "Commodity") {
+				$('.non_service_div').show();
+				$('#generateBtn').show();
+				$('#barcodeDiv').hide();
+			}
+			if (prd_class == "Service") {
+				$('.non_service_div').hide();
+				$('.non_service_input').val("");
+				$('.non_service_error').html("");
+				$('.non_service_checkbox').prop('checked', false);
+			}
+
+			if (pr_type == "Flexible") {
+				$('.flexible_attribute').show();
+			}
+			if (pr_type == "Fixed") {
+				$('.flexible_attribute').hide();
+			}
+
+			// var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:60%;height:15rem;" />`;
+			// $("#barcodeinfoimages").html(img);
+
+			if (value.imageName == null) {
+				$('#barcodeDiv').hide();
+				$('#barcodeimagesupdate').hide();
+
+				// $('#nobarcodediv').html(`<section id="alerts-closable">
+			//     <div class="row">
+			//         <div class="col-12">
+			//             <div class="alert alert-warning fade show" role="alert">
+			//                 <div class="alert-body">
+			//                     Barcode not found!
+			//                 </div>
+			//             </div>
+			//         </div>
+			//     </div>
+			// </section>`);
+			} else if (value.imageName != null) {
+				$('#barcodeDiv').show();
+				$('#barcodeimagesupdate').show();
+				$('#nobarcodediv').html("");
+			}
+
+			manageCompatibleItemFn();
+			manageProductPurchaseCostTableFn(value.minCost, value.averageCost, value.MaxCost, value.TaxTypeId);
+
+			$('#ItemCodeMode').val(value.item_code_mode);
+			$('#codeHidden').val(value.old_item_code);
+
+			// switch (costtype) {
+			//     case '1': // average cost vlaues
+			//         if(value.averageCost>0){
+			//             $('#pmretail').prop('readonly', false);
+			//             $('#pmwholesale').prop('readonly', false);
+			//         } else{
+			//             $('#pmretail').prop('readonly', true);
+			//             $('#pmwholesale').prop('readonly', true);
+			//         }
+			//         break;
+			//     case '0': // maximum cost value
+			//         if(value.MaxCost>0){
+			//             $('#pmretail').prop('readonly', false);
+			//             $('#pmwholesale').prop('readonly', false);
+			//         } else{
+			//             $('#pmretail').prop('readonly', true);
+			//             $('#pmwholesale').prop('readonly', true);
+			//         }
+			//         break;
+			//     default:
+			//         break;
+			// }
+
+			// switch(value.RetailerPrice){
+			//     case 0:
+			//         $('#retailPrice').val('');
+			//         $('#retailPricehidden').val('');
+			//         $('#notifiablereailerpriceid').val('');
+			//         $('#retailPricebv').val('');
+
+			//     break;
+			//     default:
+			//         var retailPricebeforeVat = (parseFloat(value.RetailerPrice) / 1.15).toFixed(2);
+			//         $('#retailPrice').val(value.RetailerPrice);
+			//         $('#retailPricehidden').val(value.RetailerPrice);
+			//         $('#notifiablereailerpriceid').val(value.RetailerPrice);
+			//         $('#retailPricebv').val(retailPricebeforeVat);
+			// }
+
+			// switch(value.WholesellerPrice){
+			//     case 0:
+			//         $('#wholeSellerPrice').val('');
+			//         $('#wholeSellerPricehidden').val('');
+			//         $('#wholeSellerPricebv').val('');
+			//         $('#notifiablewholesellerpriceid').val('');
+			//         $("#wholeSellerMinAmount").prop("readonly", true);
+
+			//     break;
+			//     default:
+			//         var wholesalePricebeforeVat = (parseFloat(value.WholesellerPrice) / 1.15).toFixed(2);
+			//         $('#wholeSellerPrice').val(value.WholesellerPrice);
+			//         $('#wholeSellerPricehidden').val(value.WholesellerPrice);
+			//         $('#notifiablewholesellerpriceid').val(value.WholesellerPrice);
+			//         $('#wholeSellerPricebv').val(wholesalePricebeforeVat);
+			//         $("#wholeSellerMinAmount").prop("readonly", false);
+			// }
+
+			// switch(value.MinimumStock){
+			//     case 0:
+			//         $('#minimumstock').val('');
+			//     break;
+			//     default:
+			//         $('#minimumstock').val(value.MinimumStock);
+			// }
+
+			// switch(value.wholeSellerMinAmount){
+			//     case 0:
+			//     $('#wholeSellerMinAmount').val('');
+			//     break;
+			//     default:
+			//     $('#wholeSellerMinAmount').val(value.wholeSellerMinAmount);
+			// }
+
+			// switch (value.itemGroup) {
+			//     case 'Imported':
+			//         switch (importpriceupdate) {
+			//             case '1':
+			//                     $('#retailPricebv').prop('readonly', false);
+			//                     $('#retailPrice').prop('readonly', false);
+			//                     $('#wholeSellerPricebv').prop('readonly', false);
+			//                     $('#wholeSellerPrice').prop('readonly', false);
+			//                     $('#wholeSellerMinAmount').prop('readonly', false);
+			//                     $('#pmwholesale').prop('readonly', false);
+			//                     $('#pmretail').prop('readonly', false);
+			//                 break;
+			//             default:
+			//                     $('#retailPricebv').prop('readonly', true);
+			//                     $('#retailPrice').prop('readonly', true);
+			//                     $('#wholeSellerPricebv').prop('readonly', true);
+			//                     $('#wholeSellerPrice').prop('readonly', true);
+			//                     $('#wholeSellerMinAmount').prop('readonly', true);
+			//                     $('#pmwholesale').prop('readonly', true);
+			//                     $('#pmretail').prop('readonly', true);
+			//                 break;
+			//         }
+			//         if(max!=0){
+			//             if(importcostpermission==1){
+			//             $('#mincostbvlbl').html(mincostbv);  
+			//             $('#averagecostbvlbl').html(avresult); 
+			//             $('#maxcostbvlbl').html(mresult);
+			//             $('#mincostlbl').html(mnc);
+			//             $('#averagecostlbl').html(avc);
+			//             $('#maxcostlbl').html(mxnc);
+			//             costTablesetColor(costtype);
+			//             removeclassfromcost();
+			//         }
+			//         else{
+			//             addclasstocost(value.pmwholesale,value.pmretail);
+			//             removeAverageCostColor();
+			//             removeMaxCostColor();
+			//         }
+			//         }else{
+			//             $('#mincostbvlbl').html(mincostbv);  
+			//             $('#averagecostbvlbl').html(avresult); 
+			//             $('#maxcostbvlbl').html(mresult);
+			//             $('#mincostlbl').html(mnc);
+			//             $('#averagecostlbl').html(avc);
+			//             $('#maxcostlbl').html(mxnc);
+			//             removeAverageCostColor();
+			//             removeMaxCostColor();
+			//         }
+
+			//         break;
+			//     default:
+			//         switch (localpriceupdate) {
+			//             case '1':
+			//                 $('#retailPricebv').prop('readonly', false);
+			//                 $('#retailPrice').prop('readonly', false);
+			//                 $('#wholeSellerPricebv').prop('readonly', false);
+			//                 $('#wholeSellerPrice').prop('readonly', false);
+			//                 $('#wholeSellerMinAmount').prop('readonly', false);
+			//                 $('#pmwholesale').prop('readonly', false);
+			//                 $('#pmretail').prop('readonly', false);
+			//                 break;
+			//             default:
+			//                 $('#retailPricebv').prop('readonly', true);
+			//                 $('#retailPrice').prop('readonly', true);
+			//                 $('#wholeSellerPricebv').prop('readonly', true);
+			//                 $('#wholeSellerPrice').prop('readonly', true);
+			//                 $('#wholeSellerMinAmount').prop('readonly', true);
+			//                 $('#pmwholesale').prop('readonly', true);
+			//                 $('#pmretail').prop('readonly', true);
+			//                 break;
+			//         }
+			//         if(max!=0){
+			//             if(localcostpermission==1){
+			//                 $('#mincostbvlbl').html(mincostbv);  
+			//                 $('#averagecostbvlbl').html(avresult); 
+			//                 $('#maxcostbvlbl').html(mresult);
+			//                 $('#mincostlbl').html(mnc);
+			//                 $('#averagecostlbl').html(avc);
+			//                 $('#maxcostlbl').html(mxnc);
+			//                 removeclassfromcost();
+			//                 costTablesetColor(costtype);
+
+			//                 switch (value.pmretail) {
+			//                     case 0:
+			//                         $('#pmretail').val('');
+			//                         break;
+			//                     default:
+			//                         $('#pmretail').val(value.pmretail);
+			//                         break;
+			//                 }
+			//                 switch (value.pmwholesale) {
+			//                     case 0:
+			//                         $('#pmwholesale').val('');
+			//                         break;
+			//                     default:
+			//                         $('#pmwholesale').val(value.pmwholesale);
+			//                         break;
+			//                 }
+
+			//                 }
+			//             else{
+			//                 addclasstocost(value.pmwholesale,value.pmretail);
+			//                 removeAverageCostColor();
+			//                 removeMaxCostColor();
+			//             }
+			//         }else{
+			//             removeAverageCostColor();
+			//             removeMaxCostColor();
+			//             $('#mincostbvlbl').html(mincostbv);  
+			//             $('#averagecostbvlbl').html(avresult); 
+			//             $('#maxcostbvlbl').html(mresult);
+			//             $('#mincostlbl').html(mnc);
+			//             $('#averagecostlbl').html(avc);
+			//             $('#maxcostlbl').html(mxnc);
+			//         }
+			//         break;
+			// }
+
+			somedivhideandshow(value.Type);
+			checkminstockpermission(value.itemGroup);
+			editransaction(transaction);
+		});
+
+		$.each(response.compatible_data, function(index, value) {
+			compatible_prd += `<option selected value='${value.compatible_item_id}'>${value.comp_items}</option>`;
+		});
+
+		$(`#CompatibleProducts option[value="${response.item_id}"]`).remove();
+		$('#CompatibleProducts').append(compatible_prd);
+
+		$.each(response.supplier_data, function(index, value) {
+			++i;
+			++m;
+			++j;
+
+			$("#dynamicTable > tbody").append(`<tr id="rowind${m}">
+				<td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
+				<td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
+				<td style="width:25%;"><select id="supplier${m}" class="select2 form-control supplier" onchange="supplierFn(this)" name="row[${m}][supplier]"></select></td>
+				<td style="width:10%;"><select id="uom${m}" class="select2 form-control uom" onchange="uomFn(this)" name="row[${m}][uom]"></select></td>
+				<td style="width:12%;"><input type="number" name="row[${m}][quantity]" placeholder="Enter quantity here" id="quantity${m}" class="quantity form-control numeral-mask" onkeyup="quantityFn(this)" onkeypress="return ValidateNum(event);" value="${value.quantity}"/></td>
+				<td style="width:12%;"><input type="number" name="row[${m}][price]" placeholder="Enter price here" id="price${m}" class="price form-control numeral-mask" onkeyup="priceFn(this)" onkeypress="return ValidateNum(event);" value="${value.price}"/></td>
+				<td style="width:15%;"><select id="availablity${m}" class="select2 form-control availablity" name="row[${m}][availablity]" onchange="availablityFn(this)"></select></td>
+				<td style="width:20%;"><input type="text" name="row[${m}][remark]" placeholder="Enter remark here" id="remark${m}" class="remark form-control" onkeyup="remarkFn(this)" value="${value.remark}"/></td>
+				<td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+			</tr>`);
+
+			var default_supplier = `<option selected value='${value.supplier_id}'>${value.supplier}</option>`;
+			var default_uom = `<option selected value='${value.uom_id}'>${value.uom_name}</option>`;
+			var default_av_status =
+				`<option selected value='${value.availability}'>${value.availability}</option>`;
+
+			$('#dynamicTable > tbody > tr').each(function(index, tr) {
+				let supp_id = $(this).find('.supplier').val();
+				$(`#supplier${m} option[value="${value.supplier_id}"]`).remove();
+			});
+			$(`#supplier${m} option[value="${value.supplier_id}"]`).remove();
+			$(`#supplier${m}`).append(default_supplier).select2();
+
+			$(`#uom${m} option[value="${value.uom_id}"]`).remove();
+			$(`#uom${m}`).append(default_uom).select2();
+
+			var availablity_status =
+				'<option value="Available">Available</option><option value="Not-Available">Not-Available</option>';
+			$(`#availablity${m}`).append(availablity_status);
+			$(`#availablity${m} option[value="${value.availability}"]`).remove();
+			$(`#availablity${m}`).append(default_av_status).select2({
+				minimumResultsForSearch: -1
+			});
+
+			$(`#select2-supplier${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
+			});
+			$(`#select2-uom${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
+			});
+			$(`#select2-availablity${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
+			});
+		});
+		renumberRows();
+	}
+
+	function lockContainerFn() {
+		$('.non_editable_containers').css({
+			'pointer-events': 'none',
+			'opacity': '0.7',
+			'background-color': '#f8f9fa',
+			'border': '1px solid #ffcdd2 ',
+			'user-select': 'none'
+		});
+
+		var $overlay = $('<div class="container_lock_overlay"></div>').css({
+			'position': 'absolute',
+			'top': '0',
+			'left': '0',
+			'width': '100%',
+			'height': '100%',
+			'z-index': '10',
+			'pointer-events': 'auto', // This allows events
+			'background': 'transparent'
+		});
+
+		$('.non_editable_containers').append($overlay);
+	}
+
+	function unlockContainerFn() {
+		$('.non_editable_containers').css({
+			'pointer-events': 'auto',
+			'opacity': '1',
+			'background-color': 'transparent',
+			'border': '1px solid transparent',
+			'user-select': 'auto'
+		});
+
+		$('.container_lock_overlay').remove();
+	}
+
+	$(document).on('dblclick', '.container_lock_overlay', function() {
+		var have_permission = $('#transactionEdit').val();
+		if (have_permission) {
+			unlockContainerFn();
+		}
+	});
+
+	function manageProductPurchaseCostTableFn(min_cost, avg_cost, max_cost, tax_type) {
+		//var tax_type = $('#TaxType').val();
+
+		tax_type = tax_type == '' ? 0 : tax_type;
+		var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+
+		min_cost = min_cost == '' ? 0 : min_cost;
+		avg_cost = avg_cost == '' ? 0 : avg_cost;
+		max_cost = max_cost == '' ? 0 : max_cost;
+
+		var min_cost_at = parseFloat(min_cost) * parseFloat(tax_quotient);
+		var avg_cost_at = parseFloat(avg_cost) * parseFloat(tax_quotient);
+		var max_cost_at = parseFloat(max_cost) * parseFloat(tax_quotient);
+
+		$('.min_cost_bt_lbl').text(isNaN(parseFloat(min_cost)) || parseFloat(min_cost) == 0 ? "" : numformat(parseFloat(min_cost).toFixed(2)));
+		$('.min_cost_at_lbl').text(isNaN(parseFloat(min_cost_at)) || parseFloat(min_cost_at) == 0 ? "" : numformat(parseFloat(min_cost_at).toFixed(2)));
+
+		$('.avg_cost_bt_lbl').text(isNaN(parseFloat(avg_cost)) || parseFloat(avg_cost) == 0 ? "" : numformat(parseFloat(avg_cost).toFixed(2)));
+		$('.avg_cost_at_lbl').text(isNaN(parseFloat(avg_cost_at)) || parseFloat(avg_cost_at) == 0 ? "" : numformat(parseFloat(avg_cost_at).toFixed(2)));
+
+		$('.max_cost_bt_lbl').text(isNaN(parseFloat(max_cost)) || parseFloat(max_cost) == 0 ? "" : numformat(parseFloat(max_cost).toFixed(2)));
+		$('.max_cost_at_lbl').text(isNaN(parseFloat(max_cost_at)) || parseFloat(max_cost_at) == 0 ? "" : numformat(parseFloat(max_cost_at).toFixed(2)));
+	}
+
+	function manageProductPurchaseCostFormFn() {
+		var tax_type = $('#TaxType').val();
+		var min_cost = $('#minCostInp').val();
+		var avg_cost = $('#averageCostInp').val();
+		var max_cost = $('#maxcosti').val();
+
+		tax_type = tax_type == '' ? 0 : tax_type;
+		var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+
+		min_cost = min_cost == '' ? 0 : min_cost;
+		avg_cost = avg_cost == '' ? 0 : avg_cost;
+		max_cost = max_cost == '' ? 0 : max_cost;
+
+		var min_cost_at = parseFloat(min_cost) * parseFloat(tax_quotient);
+		var avg_cost_at = parseFloat(avg_cost) * parseFloat(tax_quotient);
+		var max_cost_at = parseFloat(max_cost) * parseFloat(tax_quotient);
+
+		//$('#mincostbvlbl').text(numformat(parseFloat(min_cost).toFixed(2)));
+		$('#mincostlbl').text(isNaN(parseFloat(min_cost_at)) || parseFloat(min_cost_at) == 0 ? "" : numformat(parseFloat(min_cost_at).toFixed(2)));
+
+		//$('#averagecostbvlbl').text(numformat(parseFloat(avg_cost).toFixed(2)));
+		$('#averagecostlbl').text(isNaN(parseFloat(avg_cost_at)) || parseFloat(avg_cost_at) == 0 ? "" : numformat(parseFloat(avg_cost_at).toFixed(2)));
+
+		//$('#maxcostbvlbl').text(numformat(parseFloat(max_cost).toFixed(2)));
+		$('#maxcostlbl').text(isNaN(parseFloat(max_cost_at)) || parseFloat(max_cost_at) == 0 ? "" : numformat(parseFloat(max_cost_at).toFixed(2)));
+	}
+
+	$('input[name="product_class"]').on('change', function() {
+		if (can_change_prd_class) {
+			var prd_class = $(this).val();
+			$('#product_class_error').html("");
+			manageProductClassFn();
+			manageCompatibleItemFn();
+		} else {
+			$(`input[name="product_class"][value="${product_class_global_var}"]`).prop('checked', true);
+			toastrMessage('error',
+				"You can not change product class, because there is a transaction linked with this product.",
+				"Error");
+		}
+	});
+
+	function manageProductClassFn() {
+		var prd_class = $('input[name="product_class"]:checked').val();
+		if (prd_class == "Goods" || prd_class == "Commodity") {
+			$('.non_service_div').show();
+			$('#generateBtn').show();
+			$('#barcodeDiv').hide();
+		} else if (prd_class == "Service") {
+			$('.non_service_div').hide();
+			$('.non_service_input').val("");
+			$('.non_service_error').html("");
+			$('.non_service_checkbox').prop('checked', false);
 
 			$('#ReqSerialNumber').val("Not-Require").select2({
 				placeholder: "Select value here",
@@ -2645,2785 +3859,1508 @@
 
 			$('#dynamicTable > tbody').empty();
 
-			$('input[name="product_class"]').prop('checked', false);
-			$('input[id="product_class1"]').prop('checked', true);
-			$('input[name="item_type[]"]').prop('checked', false);
-			
-			$('input[name="price_type"]').prop('checked', false);
-			$('input[id="price_type2"]').prop('checked', true);
-			$('#printBar').prop('checked', false);
-			$("#maxcostabletr").removeClass("table-success");
-
-			manageProductClassFn();
-			managePricingFn();
-			manageCompatibleItemFn();
-			manageTabPermissions();
-			itemTabMgtFn();
-			unlockContainerFn();
-
-			can_change_prd_class = true;
-			product_class_global_var = "";
-
-			$('.mainforminp').val("");
-			$('.errordatalabel').html("");
-			$('.costing_data_lbl').html("");
+			$('#barcodeimages').empty();
 		}
+	}
 
-		function manageTabPermissions(){
-			var inventory_permission = $('#inventory_manage_permission').val();
-			var purchase_permission = $('#purchase_manage_permission').val();
-			var sales_permission = $('#sales_manage_permission').val();
+	$('input[name="price_type"]').on('change', function() {
+		var price_type = $(this).val();
+		managePricingFn();
+	});
 
-			$('.tab-manage-permission').hide();
+	$(document).on('change', '.item_type', function() {
+		$('#product_type-error').html("");
+	});
 
-			if(parseInt(inventory_permission) == 1){
-				$('#inventory-section').show();
-			}
-			if(parseInt(purchase_permission) == 1){
-				$('#purchase-section').show();
-			}
-			if(parseInt(sales_permission) == 1){
-				$('.sales-section').show();
-			}
+	$(document).on('change', '.item_group_class', function() {
+		$('#group-error').html("");
+	});
+
+	function managePricingFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		if (price_type == "Flexible") {
+			$('.flexible_attribute').show();
+		} else if (price_type == "Fixed") {
+			$('.flexible_attribute').hide();
+			$('.flexible_input').val("");
+			$('.flexible_error').html("");
+			$('.default_price_error').html("");
 		}
+	}
 
-		function managePriceFn() {
-			var priceupdate = $('#priceupdate').val();
-			switch (priceupdate) {
-				case '1':
-					$('#retailPricebv').prop('readonly', false);
-					$('#retailPrice').prop('readonly', false);
-					$('#wholeSellerPricebv').prop('readonly', false);
-					$('#wholeSellerPrice').prop('readonly', false);
+	function manageCompatibleItemFn() {
+		var product_class = $('input[name="product_class"]:checked').val();
+		var item_options = $("#item_default");
 
-					break;
-				default:
-					$('#retailPricebv').prop('readonly', true);
-					$('#retailPrice').prop('readonly', true);
-					$('#wholeSellerPricebv').prop('readonly', true);
-					$('#wholeSellerPrice').prop('readonly', true);
-
-					break;
-			}
-		}
-
-		function manageProductCodeFn() {
-			var item_code_type = $('#ItemCodeType').val();
-			if(parseInt(item_code_type) == 1) {
-				$.ajax({
-					url: '/getitemcodes',
-					type: 'GET',
-					beforeSend: function() {
-						blockPage(productCodeSection, "");
-					},
-					success: async function(data) {
-						await getItemCodeFn(data);
-						unblockPage(productCodeSection);
-					},
-					error: function() {
-						unblockPage(productCodeSection);
-					},
-				});
-			} else {
-
-			}
-			//$('#generate_item_code').hide();
-		}
-
-		function getItemCodeFn(data) {
-			$("#code").val(data.docNumber);
-			$("#codeHidden").val("");
-			$("#ItemCodeMode").val("Generated");
-		}
-
-		function generateItemCodeFn() {
-			var code_hidden = $("#codeHidden").val();
-			if (code_hidden == "") {
-				manageProductCodeFn();
-			} else {
-				$("#code").val(code_hidden);
-			}
-			$('#code-error').html("");
-		}
-
-		$('#savebutton').click(function() {
-			var registerForm = $("#RegisterItem");
-			var formData = registerForm.serialize();
-			var optype = $("#operationType").val();
-			var progress_text = "";
-			$.ajax({
-				type: "POST",
-				url: "{{ url('saveitems') }}",
-				data: formData,
-				dataType: "json",
-				beforeSend: function() {
-					if (parseInt(optype) == 1) {
-						$('#savebutton').text('Saving...');
-						$('#savebutton').prop("disabled", true);
-						progress_text = "Saving product...";
-					} else if (parseInt(optype) == 2) {
-						$('#savebutton').text('Updating...');
-						$('#savebutton').prop("disabled", true);
-						progress_text = "Updating product...";
-					}
-
-					blockPage(cardSection, progress_text);
-				},
-				success: async function(data) {
-					await saveItemFn(data);
-				},
-				error: function() {
-					unblockPage(cardSection);
-				},
-			});
+		$('#CompatibleProducts').empty().append(item_options.find(`option[data-type="${product_class}"]`).clone());
+		$('#CompatibleProducts').val(null).select2({
+			placeholder: "Select compatible product here",
 		});
+	}
 
-		function saveItemFn(data) {
-			var optype = $("#operationType").val();
-			if (data.errors) {
-				if (data.errors.product_class) {
-					$('#product_class_error').html(data.errors.product_class[0]);
-				}
-				if (data.errors.name) {
-					$('#name-error').html(data.errors.name[0]);
-				}
-				if (data.errors.code) {
-					$('#code-error').html(data.errors.code[0]);
-				}
-				if (data.errors.Category) {
-					$('#category-error').html(data.errors.Category[0]);
-				}
-				if (data.errors.Uom) {
-					$('#uom-error').html(data.errors.Uom[0]);
-				}
-				if (data.errors.skuNumber) {
-					$('#skuNumber-error').html(data.errors.skuNumber[0]);
-				}
-				if (data.errors.item_type) {
-					var text = data.errors.item_type[0];
-					text = text.replace("item type", "product type");
-					$('#product_type-error').html(text);
-				}
+	$("#adds").click(function() {
+		++i;
+		++m;
+		++j;
+		var lastrowcount = $('#dynamicTable > tbody > tr:last').find('td').eq(1).find('input').val();
+		var supplier = $(`#supplier${lastrowcount}`).val();
+		var supplier_option;
+		var uom_option;
+		var default_option = `<option selected disabled value=""></option>`;
 
-				//start sales tab
-				if (data.errors.MinSellingPriceBeforeTax) {
-					$('#min_selling_price_bt_error').html(data.errors.MinSellingPriceBeforeTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.MinSellingPriceAfterTax) {
-					$('#min_selling_price_at_error').html(data.errors.MinSellingPriceAfterTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.SellingPriceBeforeTax) {
-					$('#selling_price_bt_error').html(data.errors.SellingPriceBeforeTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.SellingPriceAfterTax) {
-					$('#selling_price_at_error').html(data.errors.SellingPriceAfterTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.MaxSellingPriceBeforeTax) {
-					$('#max_selling_price_bt_error').html(data.errors.MaxSellingPriceBeforeTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.MaxSellingPriceAfterTax) {
-					$('#max_selling_price_at_error').html(data.errors.MaxSellingPriceAfterTax[0]);
-					tabMgtSalesFn();
-				}
-				if (data.errors.CompatibleProducts) {
-					$('#compatible_products-error').html(data.errors.CompatibleProducts[0]);
-					tabMgtSalesFn();
-				}
+		if (supplier !== undefined && isNaN(parseInt(supplier))) {
+			$(`#select2-supplier${lastrowcount}-container`).parent().css('background-color', errorcolor);
+			toastrMessage('error', "Please insert valid data on highlighted field", "Error");
+		} else {
+			$("#dynamicTable > tbody").append(`<tr id="rowind${m}">
+				<td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
+				<td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
+				<td style="width:25%;"><select id="supplier${m}" class="select2 form-control supplier" onchange="supplierFn(this)" name="row[${m}][supplier]"></select></td>
+				<td style="width:10%;"><select id="uom${m}" class="select2 form-control uom" onchange="uomFn(this)" name="row[${m}][uom]"></select></td>
+				<td style="width:12%;"><input type="number" name="row[${m}][quantity]" placeholder="Enter quantity here" id="quantity${m}" class="quantity form-control numeral-mask" onkeyup="quantityFn(this)" onkeypress="return ValidateNum(event);"/></td>
+				<td style="width:12%;"><input type="number" name="row[${m}][price]" placeholder="Enter price here" id="price${m}" class="price form-control numeral-mask" onkeyup="priceFn(this)" onkeypress="return ValidateNum(event);"/></td>
+				<td style="width:15%;"><select id="availablity${m}" class="select2 form-control availablity" name="row[${m}][availablity]" onchange="availablityFn(this)"></select></td>
+				<td style="width:20%;"><input type="text" name="row[${m}][remark]" placeholder="Enter remark here" id="remark${m}" class="remark form-control" onkeyup="remarkFn(this)"/></td>
+				<td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+			</tr>`);
 
-				//start purchase tab
-				if (data.errors.item_group) {
-					var text = data.errors.item_group[0];
-					text = text.replace("item group", "product group");
-					$('#group-error').html(text);
-					tabMgtPurchaseFn();
-				}
-				const supplierErrorsExist = Object.keys(data.errors).some(key => key.startsWith('row.'));
-				if (supplierErrorsExist) {
-					$('#dynamicTable > tbody > tr').each(function(index) {
-						let indx = $(this).find('.vals').val();
-						var supplier = $(`#supplier${indx}`).val();
-						var uom = $(`#uom${indx}`).val();
-						var qty = $(`#quantity${indx}`).val();
-						var price = $(`#price${indx}`).val();
-						var availablity = $(`#availablity${indx}`).val();
-						if (isNaN(parseInt(supplier)) || parseInt(supplier) == 0) {
-							$(`#select2-supplier${indx}-container`).parent().css('background-color', errorcolor);
-						}
-						if (isNaN(parseInt(uom)) || parseInt(uom) == 0) {
-							$(`#select2-uom${indx}-container`).parent().css('background-color', errorcolor);
-						}
-						if (isNaN(parseInt(qty))) {
-							$(`#quantity${indx}`).css("background", errorcolor);
-						}
-						if (isNaN(parseInt(price))) {
-							$(`#price${indx}`).css("background", errorcolor);
-						}
-						if (availablity == "") {
-							$(`#select2-availablity${indx}-container`).parent().css('background-color', errorcolor);
-						}
-					});
-					tabMgtPurchaseFn();
-				}
+			supplier_option = $("#supplier_default > option").clone();
+			$(`#supplier${m}`).append(supplier_option);
 
-				//start inventory tab
-				if (data.errors.ReqSerialNumber) {
-					$('#requireSerialNumber-error').html(data.errors.ReqSerialNumber[0]);
-					tabMgtInventoryFn();
-				}
-				if (data.errors.ReqExpireDate) {
-					$('#requireExpireDate-error').html(data.errors.ReqExpireDate[0]);
-					tabMgtInventoryFn();
-				}
+			uom_option = $("#uom_default > option").clone();
+			$(`#uom${m}`).append(uom_option);
 
-				//start basic tab
-				if (data.errors.partNumber) {
-					$('#partNumber-error').html(data.errors.partNumber[0]);
-					tabMgtBasicFn();
-				}
-				if (data.errors.lowStock) {
-					var text = data.errors.lowStock[0];
-					text = text.replace("low stock", "reorder point");
-					$('#lowStock-error').html(text);
-					tabMgtBasicFn();
-				}
-				if (data.errors.lotDescription) {
-					$('#lot_description-error').html(data.errors.lotDescription[0]);
-					tabMgtBasicFn();
-				}
-				if (data.errors.factor) {
-					$('#factor-error').html(data.errors.factor[0]);
-					tabMgtBasicFn();
-				}
-				if (data.errors.cartoonSize) {
-					$('#cartoon_size-error').html(data.errors.cartoonSize[0]);
-					tabMgtBasicFn();
-				}
-
-				if (parseInt(optype) == 1) {
-					$('#savebutton').text('Save');
-					$('#savebutton').prop("disabled", false);
-				} else if (parseInt(optype) == 2) {
-					$('#savebutton').text('Update');
-					$('#savebutton').prop("disabled", false);
-				}
-				toastrMessage('error', "Check your inputs", "Error");
-				unblockPage(cardSection);
-			} else if (data.dberrors) {
-				toastrMessage('error', "Please contact administrator", "Error");
-				unblockPage(cardSection);
-			} else if (data.success) {
-				toastrMessage('success', 'Successful', 'Success');
-
-				if (parseInt(optype) == 1) {
-					refreshtbl();
-				} else if (parseInt(optype) == 2) {
-					createItemInfoFn(data.latest, 0, 0);
-					itemInfoTabMgtFn();
-					refreshtbl();
-				}
-				$("#addItemForm").modal('hide');
-
-				var isChecked = $('#printBar').is(':checked');
-				if (isChecked) {
-					var link = '/printbarcodes/' + data.latest;
-					window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
-				}
-			}
-		}
-
-		function showitemInformation(itemid, uom, category, maxicost, averagecost) {
-			createItemInfoFn(itemid, maxicost, averagecost);
-			itemInfoTabMgtFn();
-			$('#docInfoModal').modal('show');
-		}
-
-		function createItemInfoFn(itemid, maxicost, averagecost) {
-			var localpriceupdate = $('#localitempriceupdate').val();
-			var importpriceupdate = $('#importitempriceupdate').val();
-			var maximumqty = 0;
-			$('.sideImage').html('');
-			$('#carouselExampleFade').html('');
-
-			$.ajax({
-				type: "get",
-				url: "{{ url('showitem') }}" + '/' + itemid,
-				dataType: "json",
-				beforeSend: function() {
-					blockPage(cardSection, 'Fetching product data...');
-				},
-				success: async function(data) {
-					await getItemDataFn(data);
-				},
-				error: function() {
-					unblockPage(cardSection);
-				}
-			});
-		}
-
-		function getItemDataFn(data) {
-			var recordId = data.item_id;
-			var costtype = $('#costtype').val();
-			var action_log = "";
-			var action_links = "";
-			var lidata = "";
-			var upload_image_link = "";
-			var upload_doc_link = "";
-			$.each(data.item, function(index, value) {
-				var product_class = value.Type;
-				$('#ids').val(value.id);
-				$('#product_class_lbl').text(product_class);
-				$('#itemcodeInfoLbl').text(value.Code);
-				$('#itemInfoLbl').text(value.Name);
-				$('#skuInfoLbl').text(value.SKUNumber);
-				$('#uomInfoLbl').text(value.uom_name);
-				$('#itemCategoryInfoLbl').text(value.category_name);
-				$('#taxInfoLbl').text(value.tax_type_name);
-				$('#product_type_lbl').text(value.product_type);
-				$('#imagedescription').html(value.Description);
-				$('#status_lbl').html(value.ActiveStatus == "Active" ?
-					`<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:12px;'>${value.ActiveStatus}</span>` :
-					`<span style='color:#e74a3b;font-weight:bold;text-shadow;1px 1px 10px #e74a3b;font-size:12px;'>${value.ActiveStatus}</span>`
-				);
-
-				$('#partnumberInfoLbl').text(value.PartNumber);
-				$('#reorderInfoLbl').text(value.LowStock);
-				$('#lot_description_lbl').text(value.lot_description);
-				$('#factorInfoLbl').text(value.standard_factor);
-				$('#cartoon_size_lbl').text(value.cartoon_size == null ? "" : value.cartoon_size);
-
-				$('#is_serial_no_req_lbl').html(value.RequireSerialNumber);
-				$('#is_batch_no_req_lbl').html(value.RequireExpireDate);
-
-				$('#itemgroupInfoLbl').text(value.itemGroup);
-
-				$('#price_type_lbl').html(`Price Type: <b>${value.price_type}</b>`);
-
-				$('#min_bt_lbl').text(isNaN(parseFloat(value.min_price_bt)) ? "" : numformat(parseFloat(value.min_price_bt).toFixed(2)));
-				$('#min_at_lbl').text(isNaN(parseFloat(value.min_price_at)) ? "" : numformat(parseFloat(value.min_price_at).toFixed(2)));
-
-				$('#default_bt_lbl').text(isNaN(parseFloat(value.default_price_bt)) ? "" : numformat(parseFloat(value.default_price_bt).toFixed(2)));
-				$('#default_at_lbl').text(isNaN(parseFloat(value.default_price_at)) ? "" : numformat(parseFloat(value.default_price_at).toFixed(2)));
-
-				$('#max_bt_lbl').text(isNaN(parseFloat(value.max_price_bt)) ? "" : numformat(parseFloat(value.max_price_bt).toFixed(2)));
-				$('#max_at_lbl').text(isNaN(parseFloat(value.max_price_at)) ? "" : numformat(parseFloat(value.max_price_at).toFixed(2)));
-
-				$('#itemtype').val(value.itemGroup);
-
-				$('#barcodeinfocode').text(value.Code);
-				var itemdescription = value.Description;
-				var img =
-					`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
-				$("#barcodeinfoimages").html(img);
-
-				if (value.imageName == null) {
-					$('#barcodeinfo').hide();
-					$('#nobarcodediv').html(`<section id="alerts-closable">
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="alert alert-warning fade show" role="alert">
-                                    <div class="alert-body">
-                                        Barcode not found!
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>`);
-				} else if (value.imageName != null) {
-					$('#barcodeinfo').show();
-					$('#nobarcodediv').html("");
-				}
-
-				$('#product_cost_lbl').html("");
-
-				productClassMgtFn(product_class);
-				priceTypeMgtFn(value.price_type);
-
-				if (product_class == "Goods" || product_class == "Commodity") {
-					upload_image_link = `
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item" id="imageuploadbutton" onclick="openImageUploadFn(${recordId})" title="Open image upload form">
-                            <span><i class="fa-regular fa-cloud-arrow-up"></i> Image Upload</span>
-                            </a>
-                        </li>`;
-
-					upload_doc_link = `
-                        <li>
-                            <a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
-                            <span><i class="fa-regular fa-cloud-arrow-up"></i> Document Upload</span>
-                            </a>
-                        </li>`;
-				} else if (product_class == "Service") {
-					upload_image_link = "";
-					upload_doc_link = "";
-				}
-
-				costTablesetColor(costtype);
-				manageProductPurchaseCostTableFn(value.minCost, value.averageCost, value.MaxCost, value.TaxTypeId);
-			});
-			// show ite images
-
-			$.each(data.activitydata, function(key, value) {
-				var classes = "";
-				if (value.action == "Edited") {
-					classes = "warning";
-				} else if (value.action == "Created") {
-					classes = "success";
-				} else {
-					classes = "secondary";
-				}
-				lidata +=
-					`<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+			$('#dynamicTable > tbody > tr').each(function(index, tr) {
+				let supp_id = $(this).find('.supplier').val();
+				$(`#supplier${m} option[value="${supp_id}"]`).remove();
 			});
 
-			$("#universal-action-log-canvas").empty().append(lidata);
-
-			switch (data.success) {
-				case 1:
-					$('#img-container').show();
-					setitemimages(data.itemimage);
-					break;
-				default:
-					shownoimages();
-					$('#img-container').hide();
-					break;
-			}
-
-			action_links = `
-                <li>
-                    <a class="dropdown-item viewItemAction" onclick="viewItemFn(${recordId})" data-id="viewactionbtn${recordId}" id="viewactionbtn${recordId}" title="View user log">
-                    <span><i class="fa-solid fa-eye"></i> View User Log</span>  
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                @can('Item-Delete')
-                <li>
-                    <a class="dropdown-item itemEdit" onclick="itemEditFn(${recordId})" data-id="itemeditbutton${recordId}" id="itemeditbutton" title="Open product edit page">
-                    <span><i class="fa-solid fa-pencil"></i> Edit</span>  
-                    </a>
-                </li>
-                @endcan
-                @can('Item-Delete')
-                <li>
-                    <a class="dropdown-item itemDelete" onclick="itemDeleteFn(${recordId})" data-id="itemdeletebutton${recordId}" id="itemdeletebutton" title="Open product delete confirmation">
-                    <span><i class="fa-solid fa-xmark"></i> Delete</span>  
-                    </a>
-                </li>
-                @endcan
-                ${upload_image_link}
-                ${upload_doc_link}`;
-
-			$("#item_action_ul").empty().append(action_links);
-			fetchItemDynamicDataFn(recordId);
-			$(".infoscl").collapse('show'); 
-		}
-
-		function fetchItemDynamicDataFn(recordId) {
-			$('#info-supplier-datatable').DataTable({
-				destroy: true,
-				processing: true,
-				serverSide: false,
-				paging: false,
-				info: false,
-				searchHighlight: true,
-				searching: true,
-				"order": [
-					[0, "asc"]
-				],
-				language: {
-					search: '',
-					searchPlaceholder: "Search here"
-				},
-				autoWidth: false,
-				deferRender: true,
-				dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end'>>" +
-					"<'row'<'col-sm-12'tr>>" +
-					"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-				ajax: {
-					headers: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-					},
-					url: '/showSupplierData/' + recordId,
-					type: 'POST',
-				},
-				columns: [{
-						data: 'DT_RowIndex',
-						width: '3%',
-					},
-					{
-						data: 'supplier',
-						name: 'supplier',
-						width: '40%',
-					},
-					{
-						data: 'uom_name',
-						name: 'uom_name',
-						width: '10%',
-					},
-					{
-						data: 'quantity',
-						name: 'quantity',
-						width: '10%',
-						render: $.fn.dataTable.render.number(',', '.', 0, '')
-					},
-					{
-						data: 'price',
-						name: 'price',
-						width: '10%',
-						render: $.fn.dataTable.render.number(',', '.', 2, '')
-					},
-					{
-						data: 'availability',
-						name: 'availability',
-						width: '10%',
-					},
-					{
-						data: 'remark',
-						name: 'remark',
-						width: '17%',
-					},
-				],
+			$(`#supplier${m}`).append(default_option).select2({
+				placeholder: "Select supplier here",
 			});
 
-			$('#info-compatible-datatable').DataTable({
-				destroy: true,
-				processing: true,
-				serverSide: false,
-				paging: false,
-				info: false,
-				searchHighlight: true,
-				searching: true,
-				"order": [
-					[0, "asc"]
-				],
-				language: {
-					search: '',
-					searchPlaceholder: "Search here"
-				},
-				autoWidth: false,
-				deferRender: true,
-				dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end'>>" +
-					"<'row'<'col-sm-12'tr>>" +
-					"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-				ajax: {
-					headers: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-					},
-					url: '/showCompatibleData/' + recordId,
-					type: 'POST',
-				},
-				columns: [{
-						data: 'DT_RowIndex',
-						width: '3%',
-					},
-					{
-						data: 'comp_items',
-						name: 'comp_items',
-						width: '97%',
-					},
-				],
+			$(`#uom${m}`).append(default_option).select2({
+				placeholder: "Select UOM here",
 			});
 
-			$('#info-document-datatable').DataTable({
-				destroy: true,
-				processing: true,
-				serverSide: true,
-				paging: false,
-				info: false,
-				searchHighlight: true,
-				"order": [
-					[0, "asc"]
-				],
-				language: {
-					search: '',
-					searchPlaceholder: "Search here"
-				},
-				autoWidth: false,
-				deferRender: true,
-				dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
-					"<'row'<'col-sm-12'tr>>" +
-					"<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-				ajax: {
-					headers: {
-						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-					},
-					url: '/showItemDocumentData/' + recordId,
-					type: 'POST',
-				},
-				columns: [{
-						data: 'id',
-						name: 'id',
-						'visible': false
-					},
-					{
-						data: 'DT_RowIndex',
-						width: '3%',
-					},
-					{
-						data: 'doc_type',
-						name: 'doc_type',
-						width: '13%',
-					},
-					{
-						data: 'date',
-						name: 'date',
-						width: '10%',
-					},
-					{
-						data: 'actual_file_name',
-						name: 'actual_file_name',
-						width: '40%',
-						"render": function(data, type, row, meta) {
-							return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
-						}
-					},
-					{
-						data: 'remark',
-						name: 'remark',
-						width: '24%',
-					},
-					{
-						data: 'status',
-						name: 'status',
-						"render": function(data, type, row, meta) {
-							if (data == "Active") {
-								return `<span class="badge bg-success bg-glow">${data}</span>`;
-							} else if (data == "Inactive") {
-								return `<span class="badge bg-danger bg-glow">${data}</span>`;
-							} else {
-								return `<span class="badge bg-warning bg-glow">${data}</span>`;
-							}
-						},
-						width: "10%"
-					},
-				],
-				"initComplete": function(settings, json) {
-					unblockPage(cardSection);
-				},
-			});
-		}
-
-		function viewItemFn(recordId) {
-			$("#action-log-title").html("User Log Information");
-			$("#action-log-universal-modal").modal('show');
-		}
-
-		function itemEditFn(id) {
-			resetItemFormFn();
-			$.ajax({
-				type: "GET",
-				url: "{{ url('itemedit') }}/" + id,
-				data: "",
-				dataType: "",
-				beforeSend: function() {
-					blockPage(cardSection, 'Fetching product data...');
-				},
-				success: async function(response) {
-					await getItemEditDataFn(response);
-					unblockPage(cardSection);
-				},
-				error: function() {
-					unblockPage(cardSection);
-				}
+			var availablity_status =
+				'<option value="Available">Available</option><option value="Not-Available">Not-Available</option>';
+			$(`#availablity${m}`).append(availablity_status).select2({
+				placeholder: "Select availablity here",
+				minimumResultsForSearch: -1
 			});
 
-			$('#ids').val(id);
-			$('#operationType').val(2);
-			$("#item_form_title").html('Edit Product');
-			$('#savebutton').text('Update');
-			$('#savebutton').prop("disabled", false);
-			$('#printOrderReq').prop('checked', false);
-			$("#addItemForm").modal('show');
-		}
-
-		function getItemEditDataFn(response) {
-			var wholesalefeaturetable = $('#wholesalefeaturetable').val();
-			var importcostpermission = $('#importcost').val();
-			var localcostpermission = $('#localcost').val();
-			var localpriceupdate = $('#localitempriceupdate').val();
-			var importpriceupdate = $('#importitempriceupdate').val();
-			var costtype = $('#costtype').val();
-			var ItemType = $('#itemtype').val();
-			var wsalemax = $('#wholesalemax').val() || 0;
-			var pending = $('#pendingdata').val() || 0;
-
-			var compatible_prd = "";
-
-			var transaction = response.transaction;
-			if (parseInt(transaction) == 0 || isNaN(parseInt(transaction))) {
-				can_change_prd_class = true;
-				unlockContainerFn();
-			} else if (parseInt(transaction) > 0) {
-				can_change_prd_class = false;
-				lockContainerFn();
-			}
-
-			$.each(response.item, function(index, value) {
-				var mxnc = value.MaxCost > 0 ? value.MaxCost : '';
-				var mnc = value.minCost > 0 ? value.minCost : '';
-				var avc = value.averageCost > 0 ? value.averageCost : '';
-				var max = value.MaxCost || 0;
-				var avalableqty = value.AvailableQuantity || 0;
-				var minstock = value.MinimumStock || 0;
-				var wsmin = value.wholeSellerMinAmount || 0;
-				var maxws = parseFloat(avalableqty) - parseFloat(minstock);
-				maxws = maxws > 0 ? maxws : 0;
-				var mresult = (parseFloat(max) / 1.15).toFixed(2);
-				var mincostbv = (parseFloat(value.minCost) / 1.15).toFixed(2);
-				var avresult = (parseFloat(value.averageCost) / 1.15).toFixed(2);
-				mresult = mresult > 0 ? mresult : '';
-				avresult = avresult > 0 ? avresult : '';
-				mresult = mresult > 0 ? mresult : '';
-				mincostbv = mincostbv > 0 ? mincostbv : '';
-				var itemdescription = value.Description;
-				var bt = value.BarcodeType;
-				var balance = parseFloat(value.AvailableQuantity) - parseFloat(pending);
-				var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode image not found"  />`;
-				var prd_class = value.Type;
-				product_class_global_var = value.Type;
-				var pr_type = value.price_type;
-				var product_group = value.itemGroup;
-
-				$(`input[name="product_class"][value="${prd_class}"]`).prop('checked', true);
-				$('#code').val(value.Code);
-				$('#name').val(value.Name);
-				$('#skuNumber').val(value.SKUNumber);
-				$('#skuNumberupdate').val(value.oldSKUNumber);
-				$('#skuNumberupdatehidden').val(value.SKUNumber);
-
-				$('#minCostInp').val(value.minCost);
-				$('#averageCostInp').val(value.averageCost);
-				$('#maxcosti').val(value.MaxCost);
-
-				$('#Uom').val(value.MeasurementId).select2();
-				$('#Category').val(value.CategoryId).select2();
-				$('#TaxType').val(value.TaxTypeId).select2();
-
-				$.each(response.product_type_ids, function(index, prd_type_val) {
-					$(`input[name="item_type[]"][value="${prd_type_val}"]`).prop('checked', true);
-				});
-
-				$('#description').val(value.Description);
-				$('#status').val(value.ActiveStatus).select2({
-					minimumResultsForSearch: -1
-				});
-
-				$('#partNumber').val(value.PartNumber);
-				$('#lowStock').val(value.LowStock);
-				$('#lotDescription').val(value.lot_description);
-				$('#factor').val(value.standard_factor);
-				$('#cartoonSize').val(value.cartoon_size);
-
-				$('#ReqSerialNumber').val(value.RequireSerialNumber).select2({
-					minimumResultsForSearch: -1
-				});
-				$('#ReqExpireDate').val(value.RequireExpireDate).select2({
-					minimumResultsForSearch: -1
-				});
-
-				if (prd_class == "Goods" || prd_class == "Commodity") {
-					var productGroupArray = product_group.split(',').map(function(prd_grp) {
-						return prd_grp.trim();
-					});
-				}
-
-				$.each(productGroupArray, function(idx, prd_grp_val) {
-					$(`input[name="item_group[]"][value="${prd_grp_val}"]`).prop('checked', true);
-				});
-
-				$(`input[name="price_type"][value="${value.price_type}"]`).prop('checked', true);
-
-				$('#MinSellingPriceBeforeTax').val(value.min_price_bt);
-				$('#MinSellingPriceAfterTax').val(value.min_price_at);
-
-				$('#SellingPriceBeforeTax').val(value.default_price_bt);
-				$('#SellingPriceAfterTax').val(value.default_price_at);
-
-				$('#MaxSellingPriceBeforeTax').val(value.max_price_bt);
-				$('#MaxSellingPriceAfterTax').val(value.max_price_at);
-
-				$('#maxcost').val(mxnc);
-				$('#mincost').val(mnc);
-				$('#averagecost').val(avc);
-
-				$('#maxcosti').val(value.MaxCost);
-				$('#notifiablemaxcostid').val(value.MaxCost);
-				$('#itemimageupdate').val(value.path);
-				$('#barcodeCode').html(value.Code);
-				$('#BarcodeTypes').val(value.BarcodeType);
-				$('#BarcodeTypesupdate').val(value.BarcodeType);
-				$('#lastbarcode').val(value.id);
-
-				$('#pmwholesale').val(value.pmwholesale);
-				$('#pmretail').val(value.pmretail);
-				$('#balance').val(balance);
-				$('#wholeSellerMaxAmount').val(wsalemax);
-				$('#maxcostbv').val(mresult);
-				$('#averagecostbv').val(avresult);
-				$('#mincostbv').val(mincostbv);
-				$("#barcodeimagesupdate").html(img);
-				$("#barcodeimages").html("");
-				$('#BarcodeTypes').val(bt);
-
-				if (prd_class == "Goods" || prd_class == "Commodity") {
-					$('.non_service_div').show();
-					$('#generateBtn').show();
-					$('#barcodeDiv').hide();
-				}
-				if (prd_class == "Service") {
-					$('.non_service_div').hide();
-					$('.non_service_input').val("");
-					$('.non_service_error').html("");
-					$('.non_service_checkbox').prop('checked', false);
-				}
-
-				if (pr_type == "Flexible") {
-					$('.flexible_attribute').show();
-				}
-				if (pr_type == "Fixed") {
-					$('.flexible_attribute').hide();
-				}
-
-				// var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:60%;height:15rem;" />`;
-				// $("#barcodeinfoimages").html(img);
-
-				if (value.imageName == null) {
-					$('#barcodeDiv').hide();
-					$('#barcodeimagesupdate').hide();
-
-					// $('#nobarcodediv').html(`<section id="alerts-closable">
-				//     <div class="row">
-				//         <div class="col-12">
-				//             <div class="alert alert-warning fade show" role="alert">
-				//                 <div class="alert-body">
-				//                     Barcode not found!
-				//                 </div>
-				//             </div>
-				//         </div>
-				//     </div>
-				// </section>`);
-				} else if (value.imageName != null) {
-					$('#barcodeDiv').show();
-					$('#barcodeimagesupdate').show();
-					$('#nobarcodediv').html("");
-				}
-
-				manageCompatibleItemFn();
-				manageProductPurchaseCostTableFn(value.minCost, value.averageCost, value.MaxCost, value.TaxTypeId);
-
-				$('#ItemCodeMode').val(value.item_code_mode);
-				$('#codeHidden').val(value.old_item_code);
-
-				// switch (costtype) {
-				//     case '1': // average cost vlaues
-				//         if(value.averageCost>0){
-				//             $('#pmretail').prop('readonly', false);
-				//             $('#pmwholesale').prop('readonly', false);
-				//         } else{
-				//             $('#pmretail').prop('readonly', true);
-				//             $('#pmwholesale').prop('readonly', true);
-				//         }
-				//         break;
-				//     case '0': // maximum cost value
-				//         if(value.MaxCost>0){
-				//             $('#pmretail').prop('readonly', false);
-				//             $('#pmwholesale').prop('readonly', false);
-				//         } else{
-				//             $('#pmretail').prop('readonly', true);
-				//             $('#pmwholesale').prop('readonly', true);
-				//         }
-				//         break;
-				//     default:
-				//         break;
-				// }
-
-				// switch(value.RetailerPrice){
-				//     case 0:
-				//         $('#retailPrice').val('');
-				//         $('#retailPricehidden').val('');
-				//         $('#notifiablereailerpriceid').val('');
-				//         $('#retailPricebv').val('');
-
-				//     break;
-				//     default:
-				//         var retailPricebeforeVat = (parseFloat(value.RetailerPrice) / 1.15).toFixed(2);
-				//         $('#retailPrice').val(value.RetailerPrice);
-				//         $('#retailPricehidden').val(value.RetailerPrice);
-				//         $('#notifiablereailerpriceid').val(value.RetailerPrice);
-				//         $('#retailPricebv').val(retailPricebeforeVat);
-				// }
-
-				// switch(value.WholesellerPrice){
-				//     case 0:
-				//         $('#wholeSellerPrice').val('');
-				//         $('#wholeSellerPricehidden').val('');
-				//         $('#wholeSellerPricebv').val('');
-				//         $('#notifiablewholesellerpriceid').val('');
-				//         $("#wholeSellerMinAmount").prop("readonly", true);
-
-				//     break;
-				//     default:
-				//         var wholesalePricebeforeVat = (parseFloat(value.WholesellerPrice) / 1.15).toFixed(2);
-				//         $('#wholeSellerPrice').val(value.WholesellerPrice);
-				//         $('#wholeSellerPricehidden').val(value.WholesellerPrice);
-				//         $('#notifiablewholesellerpriceid').val(value.WholesellerPrice);
-				//         $('#wholeSellerPricebv').val(wholesalePricebeforeVat);
-				//         $("#wholeSellerMinAmount").prop("readonly", false);
-				// }
-
-				// switch(value.MinimumStock){
-				//     case 0:
-				//         $('#minimumstock').val('');
-				//     break;
-				//     default:
-				//         $('#minimumstock').val(value.MinimumStock);
-				// }
-
-				// switch(value.wholeSellerMinAmount){
-				//     case 0:
-				//     $('#wholeSellerMinAmount').val('');
-				//     break;
-				//     default:
-				//     $('#wholeSellerMinAmount').val(value.wholeSellerMinAmount);
-				// }
-
-				// switch (value.itemGroup) {
-				//     case 'Imported':
-				//         switch (importpriceupdate) {
-				//             case '1':
-				//                     $('#retailPricebv').prop('readonly', false);
-				//                     $('#retailPrice').prop('readonly', false);
-				//                     $('#wholeSellerPricebv').prop('readonly', false);
-				//                     $('#wholeSellerPrice').prop('readonly', false);
-				//                     $('#wholeSellerMinAmount').prop('readonly', false);
-				//                     $('#pmwholesale').prop('readonly', false);
-				//                     $('#pmretail').prop('readonly', false);
-				//                 break;
-				//             default:
-				//                     $('#retailPricebv').prop('readonly', true);
-				//                     $('#retailPrice').prop('readonly', true);
-				//                     $('#wholeSellerPricebv').prop('readonly', true);
-				//                     $('#wholeSellerPrice').prop('readonly', true);
-				//                     $('#wholeSellerMinAmount').prop('readonly', true);
-				//                     $('#pmwholesale').prop('readonly', true);
-				//                     $('#pmretail').prop('readonly', true);
-				//                 break;
-				//         }
-				//         if(max!=0){
-				//             if(importcostpermission==1){
-				//             $('#mincostbvlbl').html(mincostbv);  
-				//             $('#averagecostbvlbl').html(avresult); 
-				//             $('#maxcostbvlbl').html(mresult);
-				//             $('#mincostlbl').html(mnc);
-				//             $('#averagecostlbl').html(avc);
-				//             $('#maxcostlbl').html(mxnc);
-				//             costTablesetColor(costtype);
-				//             removeclassfromcost();
-				//         }
-				//         else{
-				//             addclasstocost(value.pmwholesale,value.pmretail);
-				//             removeAverageCostColor();
-				//             removeMaxCostColor();
-				//         }
-				//         }else{
-				//             $('#mincostbvlbl').html(mincostbv);  
-				//             $('#averagecostbvlbl').html(avresult); 
-				//             $('#maxcostbvlbl').html(mresult);
-				//             $('#mincostlbl').html(mnc);
-				//             $('#averagecostlbl').html(avc);
-				//             $('#maxcostlbl').html(mxnc);
-				//             removeAverageCostColor();
-				//             removeMaxCostColor();
-				//         }
-
-				//         break;
-				//     default:
-				//         switch (localpriceupdate) {
-				//             case '1':
-				//                 $('#retailPricebv').prop('readonly', false);
-				//                 $('#retailPrice').prop('readonly', false);
-				//                 $('#wholeSellerPricebv').prop('readonly', false);
-				//                 $('#wholeSellerPrice').prop('readonly', false);
-				//                 $('#wholeSellerMinAmount').prop('readonly', false);
-				//                 $('#pmwholesale').prop('readonly', false);
-				//                 $('#pmretail').prop('readonly', false);
-				//                 break;
-				//             default:
-				//                 $('#retailPricebv').prop('readonly', true);
-				//                 $('#retailPrice').prop('readonly', true);
-				//                 $('#wholeSellerPricebv').prop('readonly', true);
-				//                 $('#wholeSellerPrice').prop('readonly', true);
-				//                 $('#wholeSellerMinAmount').prop('readonly', true);
-				//                 $('#pmwholesale').prop('readonly', true);
-				//                 $('#pmretail').prop('readonly', true);
-				//                 break;
-				//         }
-				//         if(max!=0){
-				//             if(localcostpermission==1){
-				//                 $('#mincostbvlbl').html(mincostbv);  
-				//                 $('#averagecostbvlbl').html(avresult); 
-				//                 $('#maxcostbvlbl').html(mresult);
-				//                 $('#mincostlbl').html(mnc);
-				//                 $('#averagecostlbl').html(avc);
-				//                 $('#maxcostlbl').html(mxnc);
-				//                 removeclassfromcost();
-				//                 costTablesetColor(costtype);
-
-				//                 switch (value.pmretail) {
-				//                     case 0:
-				//                         $('#pmretail').val('');
-				//                         break;
-				//                     default:
-				//                         $('#pmretail').val(value.pmretail);
-				//                         break;
-				//                 }
-				//                 switch (value.pmwholesale) {
-				//                     case 0:
-				//                         $('#pmwholesale').val('');
-				//                         break;
-				//                     default:
-				//                         $('#pmwholesale').val(value.pmwholesale);
-				//                         break;
-				//                 }
-
-				//                 }
-				//             else{
-				//                 addclasstocost(value.pmwholesale,value.pmretail);
-				//                 removeAverageCostColor();
-				//                 removeMaxCostColor();
-				//             }
-				//         }else{
-				//             removeAverageCostColor();
-				//             removeMaxCostColor();
-				//             $('#mincostbvlbl').html(mincostbv);  
-				//             $('#averagecostbvlbl').html(avresult); 
-				//             $('#maxcostbvlbl').html(mresult);
-				//             $('#mincostlbl').html(mnc);
-				//             $('#averagecostlbl').html(avc);
-				//             $('#maxcostlbl').html(mxnc);
-				//         }
-				//         break;
-				// }
-
-				somedivhideandshow(value.Type);
-				checkminstockpermission(value.itemGroup);
-				editransaction(transaction);
+			$(`#select2-supplier${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
+			});
+			$(`#select2-uom${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
+			});
+			$(`#select2-availablity${m}-container`).parent().css({
+				"position": "relative",
+				"z-index": "2",
+				"display": "grid",
+				"table-layout": "fixed",
+				"width": "100%"
 			});
 
-			$.each(response.compatible_data, function(index, value) {
-				compatible_prd += `<option selected value='${value.compatible_item_id}'>${value.comp_items}</option>`;
-			});
-
-			$(`#CompatibleProducts option[value="${response.item_id}"]`).remove();
-			$('#CompatibleProducts').append(compatible_prd);
-
-			$.each(response.supplier_data, function(index, value) {
-				++i;
-				++m;
-				++j;
-
-				$("#dynamicTable > tbody").append(`<tr id="rowind${m}">
-                    <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
-                    <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
-                    <td style="width:25%;"><select id="supplier${m}" class="select2 form-control supplier" onchange="supplierFn(this)" name="row[${m}][supplier]"></select></td>
-                    <td style="width:10%;"><select id="uom${m}" class="select2 form-control uom" onchange="uomFn(this)" name="row[${m}][uom]"></select></td>
-                    <td style="width:12%;"><input type="number" name="row[${m}][quantity]" placeholder="Enter quantity here" id="quantity${m}" class="quantity form-control numeral-mask" onkeyup="quantityFn(this)" onkeypress="return ValidateNum(event);" value="${value.quantity}"/></td>
-                    <td style="width:12%;"><input type="number" name="row[${m}][price]" placeholder="Enter price here" id="price${m}" class="price form-control numeral-mask" onkeyup="priceFn(this)" onkeypress="return ValidateNum(event);" value="${value.price}"/></td>
-                    <td style="width:15%;"><select id="availablity${m}" class="select2 form-control availablity" name="row[${m}][availablity]" onchange="availablityFn(this)"></select></td>
-                    <td style="width:20%;"><input type="text" name="row[${m}][remark]" placeholder="Enter remark here" id="remark${m}" class="remark form-control" onkeyup="remarkFn(this)" value="${value.remark}"/></td>
-                    <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
-                </tr>`);
-
-				var default_supplier = `<option selected value='${value.supplier_id}'>${value.supplier}</option>`;
-				var default_uom = `<option selected value='${value.uom_id}'>${value.uom_name}</option>`;
-				var default_av_status =
-					`<option selected value='${value.availability}'>${value.availability}</option>`;
-
-				$('#dynamicTable > tbody > tr').each(function(index, tr) {
-					let supp_id = $(this).find('.supplier').val();
-					$(`#supplier${m} option[value="${value.supplier_id}"]`).remove();
-				});
-				$(`#supplier${m} option[value="${value.supplier_id}"]`).remove();
-				$(`#supplier${m}`).append(default_supplier).select2();
-
-				$(`#uom${m} option[value="${value.uom_id}"]`).remove();
-				$(`#uom${m}`).append(default_uom).select2();
-
-				var availablity_status =
-					'<option value="Available">Available</option><option value="Not-Available">Not-Available</option>';
-				$(`#availablity${m}`).append(availablity_status);
-				$(`#availablity${m} option[value="${value.availability}"]`).remove();
-				$(`#availablity${m}`).append(default_av_status).select2({
-					minimumResultsForSearch: -1
-				});
-
-				$(`#select2-supplier${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-				$(`#select2-uom${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-				$(`#select2-availablity${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-			});
 			renumberRows();
 		}
+	});
 
-		function lockContainerFn() {
-			$('.non_editable_containers').css({
-				'pointer-events': 'none',
-				'opacity': '0.7',
-				'background-color': '#f8f9fa',
-				'border': '1px solid #ffcdd2 ',
-				'user-select': 'none'
-			});
+	$(document).on('click', '.remove-tr', function() {
+		$(this).parents('tr').remove();
+		renumberRows();
+		--i;
+	});
 
-			var $overlay = $('<div class="container_lock_overlay"></div>').css({
-				'position': 'absolute',
-				'top': '0',
-				'left': '0',
-				'width': '100%',
-				'height': '100%',
-				'z-index': '10',
-				'pointer-events': 'auto', // This allows events
-				'background': 'transparent'
-			});
-
-			$('.non_editable_containers').append($overlay);
-		}
-
-		function unlockContainerFn() {
-			$('.non_editable_containers').css({
-				'pointer-events': 'auto',
-				'opacity': '1',
-				'background-color': 'transparent',
-				'border': '1px solid transparent',
-				'user-select': 'auto'
-			});
-
-			$('.container_lock_overlay').remove();
-		}
-
-		$(document).on('dblclick', '.container_lock_overlay', function() {
-			var have_permission = $('#transactionEdit').val();
-			if (have_permission) {
-				unlockContainerFn();
-			}
+	function renumberRows() {
+		var ind;
+		$('#dynamicTable > tbody > tr').each(function(index, el) {
+			$(this).children('td').first().text(index += 1);
 		});
+	}
 
-		function manageProductPurchaseCostTableFn(min_cost, avg_cost, max_cost, tax_type) {
-			//var tax_type = $('#TaxType').val();
-
-			tax_type = tax_type == '' ? 0 : tax_type;
-			var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
-
-			min_cost = min_cost == '' ? 0 : min_cost;
-			avg_cost = avg_cost == '' ? 0 : avg_cost;
-			max_cost = max_cost == '' ? 0 : max_cost;
-
-			var min_cost_at = parseFloat(min_cost) * parseFloat(tax_quotient);
-			var avg_cost_at = parseFloat(avg_cost) * parseFloat(tax_quotient);
-			var max_cost_at = parseFloat(max_cost) * parseFloat(tax_quotient);
-
-			$('.min_cost_bt_lbl').text(isNaN(parseFloat(min_cost)) || parseFloat(min_cost) == 0 ? "" : numformat(parseFloat(min_cost).toFixed(2)));
-			$('.min_cost_at_lbl').text(isNaN(parseFloat(min_cost_at)) || parseFloat(min_cost_at) == 0 ? "" : numformat(parseFloat(min_cost_at).toFixed(2)));
-
-			$('.avg_cost_bt_lbl').text(isNaN(parseFloat(avg_cost)) || parseFloat(avg_cost) == 0 ? "" : numformat(parseFloat(avg_cost).toFixed(2)));
-			$('.avg_cost_at_lbl').text(isNaN(parseFloat(avg_cost_at)) || parseFloat(avg_cost_at) == 0 ? "" : numformat(parseFloat(avg_cost_at).toFixed(2)));
-
-			$('.max_cost_bt_lbl').text(isNaN(parseFloat(max_cost)) || parseFloat(max_cost) == 0 ? "" : numformat(parseFloat(max_cost).toFixed(2)));
-			$('.max_cost_at_lbl').text(isNaN(parseFloat(max_cost_at)) || parseFloat(max_cost_at) == 0 ? "" : numformat(parseFloat(max_cost_at).toFixed(2)));
-		}
-
-		function manageProductPurchaseCostFormFn() {
-			var tax_type = $('#TaxType').val();
-			var min_cost = $('#minCostInp').val();
-			var avg_cost = $('#averageCostInp').val();
-			var max_cost = $('#maxcosti').val();
-
-			tax_type = tax_type == '' ? 0 : tax_type;
-			var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
-
-			min_cost = min_cost == '' ? 0 : min_cost;
-			avg_cost = avg_cost == '' ? 0 : avg_cost;
-			max_cost = max_cost == '' ? 0 : max_cost;
-
-			var min_cost_at = parseFloat(min_cost) * parseFloat(tax_quotient);
-			var avg_cost_at = parseFloat(avg_cost) * parseFloat(tax_quotient);
-			var max_cost_at = parseFloat(max_cost) * parseFloat(tax_quotient);
-
-			//$('#mincostbvlbl').text(numformat(parseFloat(min_cost).toFixed(2)));
-			$('#mincostlbl').text(isNaN(parseFloat(min_cost_at)) || parseFloat(min_cost_at) == 0 ? "" : numformat(parseFloat(min_cost_at).toFixed(2)));
-
-			//$('#averagecostbvlbl').text(numformat(parseFloat(avg_cost).toFixed(2)));
-			$('#averagecostlbl').text(isNaN(parseFloat(avg_cost_at)) || parseFloat(avg_cost_at) == 0 ? "" : numformat(parseFloat(avg_cost_at).toFixed(2)));
-
-			//$('#maxcostbvlbl').text(numformat(parseFloat(max_cost).toFixed(2)));
-			$('#maxcostlbl').text(isNaN(parseFloat(max_cost_at)) || parseFloat(max_cost_at) == 0 ? "" : numformat(parseFloat(max_cost_at).toFixed(2)));
-		}
-
-		$('input[name="product_class"]').on('change', function() {
-			if (can_change_prd_class) {
-				var prd_class = $(this).val();
-				$('#product_class_error').html("");
-				manageProductClassFn();
-				manageCompatibleItemFn();
-			} else {
-				$(`input[name="product_class"][value="${product_class_global_var}"]`).prop('checked', true);
-				toastrMessage('error',
-					"You can not change product class, because there is a transaction linked with this product.",
-					"Error");
-			}
+	function supplierFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#select2-supplier${cid}-container`).parent().css({
+			"background": "white",
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
 		});
+	}
 
-		function manageProductClassFn() {
-			var prd_class = $('input[name="product_class"]:checked').val();
-			if (prd_class == "Goods" || prd_class == "Commodity") {
-				$('.non_service_div').show();
-				$('#generateBtn').show();
-				$('#barcodeDiv').hide();
-			} else if (prd_class == "Service") {
-				$('.non_service_div').hide();
-				$('.non_service_input').val("");
-				$('.non_service_error').html("");
-				$('.non_service_checkbox').prop('checked', false);
-
-				$('#ReqSerialNumber').val("Not-Require").select2({
-					placeholder: "Select value here",
-					minimumResultsForSearch: -1
-				});
-
-				$('#ReqExpireDate').val("Not-Require").select2({
-					placeholder: "Select value here",
-					minimumResultsForSearch: -1
-				});
-
-				$('#CompatibleProducts').val(null).select2({
-					placeholder: "Select compatible product here",
-				});
-
-				$('#dynamicTable > tbody').empty();
-
-				$('#barcodeimages').empty();
-			}
-		}
-
-		$('input[name="price_type"]').on('change', function() {
-			var price_type = $(this).val();
-			managePricingFn();
+	function uomFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#select2-uom${cid}-container`).parent().css({
+			"background": "white",
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
 		});
+	}
 
-		$(document).on('change', '.item_type', function() {
-			$('#product_type-error').html("");
+	function quantityFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#quantity${cid}`).css("background", "white");
+	}
+
+	function priceFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#price${cid}`).css("background", "white");
+	}
+
+	function availablityFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#select2-availablity${cid}-container`).parent().css({
+			"background": "white",
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
 		});
+	}
 
-		$(document).on('change', '.item_group_class', function() {
-			$('#group-error').html("");
-		});
+	function remarkFn(ele) {
+		var cid = $(ele).closest('tr').find('.vals').val();
+		$(`#remark${cid}`).css("background", "white");
+	}
 
-		function managePricingFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
-			if (price_type == "Flexible") {
-				$('.flexible_attribute').show();
-			} else if (price_type == "Fixed") {
-				$('.flexible_attribute').hide();
-				$('.flexible_input').val("");
-				$('.flexible_error').html("");
-				$('.default_price_error').html("");
-			}
-		}
+	function taxTypeValidation() {
+		calculateTaxPricingFn();
+		manageProductPurchaseCostFormFn();
+		$('#taxType-error').html("");
+	}
 
-		function manageCompatibleItemFn() {
-			var product_class = $('input[name="product_class"]:checked').val();
-			var item_options = $("#item_default");
+	function minSellingPriceBeforeTaxFn() {
+		calculateAllPricingFn("min", "before");
+		$('.minimum_price_error').html("");
+		//$('#min_selling_price_bt_error').html("");
+	}
 
-			$('#CompatibleProducts').empty().append(item_options.find(`option[data-type="${product_class}"]`).clone());
-			$('#CompatibleProducts').val(null).select2({
-				placeholder: "Select compatible product here",
-			});
-		}
+	function minSellingPriceAfterTaxFn() {
+		calculateAllPricingFn("min", "after");
+		$('.minimum_price_error').html("");
+		//$('#min_selling_price_at_error').html("");
+	}
 
-		$("#adds").click(function() {
-			++i;
-			++m;
-			++j;
-			var lastrowcount = $('#dynamicTable > tbody > tr:last').find('td').eq(1).find('input').val();
-			var supplier = $(`#supplier${lastrowcount}`).val();
-			var supplier_option;
-			var uom_option;
-			var default_option = `<option selected disabled value=""></option>`;
+	function sellingPriceBeforeTaxFn() {
+		calculateAllPricingFn("default", "before");
+		$('.default_price_error').html("");
+		//$('#selling_price_bt_error').html("");
+	}
 
-			if (supplier !== undefined && isNaN(parseInt(supplier))) {
-				$(`#select2-supplier${lastrowcount}-container`).parent().css('background-color', errorcolor);
-				toastrMessage('error', "Please insert valid data on highlighted field", "Error");
-			} else {
-				$("#dynamicTable > tbody").append(`<tr id="rowind${m}">
-                    <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
-                    <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
-                    <td style="width:25%;"><select id="supplier${m}" class="select2 form-control supplier" onchange="supplierFn(this)" name="row[${m}][supplier]"></select></td>
-                    <td style="width:10%;"><select id="uom${m}" class="select2 form-control uom" onchange="uomFn(this)" name="row[${m}][uom]"></select></td>
-                    <td style="width:12%;"><input type="number" name="row[${m}][quantity]" placeholder="Enter quantity here" id="quantity${m}" class="quantity form-control numeral-mask" onkeyup="quantityFn(this)" onkeypress="return ValidateNum(event);"/></td>
-                    <td style="width:12%;"><input type="number" name="row[${m}][price]" placeholder="Enter price here" id="price${m}" class="price form-control numeral-mask" onkeyup="priceFn(this)" onkeypress="return ValidateNum(event);"/></td>
-                    <td style="width:15%;"><select id="availablity${m}" class="select2 form-control availablity" name="row[${m}][availablity]" onchange="availablityFn(this)"></select></td>
-                    <td style="width:20%;"><input type="text" name="row[${m}][remark]" placeholder="Enter remark here" id="remark${m}" class="remark form-control" onkeyup="remarkFn(this)"/></td>
-                    <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
-                </tr>`);
+	function sellingPriceAfterTaxFn() {
+		calculateAllPricingFn("default", "after");
+		$('.default_price_error').html("");
+		//$('#selling_price_at_error').html("");
+	}
 
-				supplier_option = $("#supplier_default > option").clone();
-				$(`#supplier${m}`).append(supplier_option);
+	function maxSellingPriceBeforeTaxFn() {
+		calculateAllPricingFn("max", "before");
+		$('.maximum_price_error').html("");
+		//$('#max_selling_price_bt_error').html("");
+	}
 
-				uom_option = $("#uom_default > option").clone();
-				$(`#uom${m}`).append(uom_option);
+	function maxSellingPriceAfterTaxFn() {
+		calculateAllPricingFn("max", "after");
+		$('.maximum_price_error').html("");
+		//$('#max_selling_price_at_error').html("");
+	}
 
-				$('#dynamicTable > tbody > tr').each(function(index, tr) {
-					let supp_id = $(this).find('.supplier').val();
-					$(`#supplier${m} option[value="${supp_id}"]`).remove();
-				});
-
-				$(`#supplier${m}`).append(default_option).select2({
-					placeholder: "Select supplier here",
-				});
-
-				$(`#uom${m}`).append(default_option).select2({
-					placeholder: "Select UOM here",
-				});
-
-				var availablity_status =
-					'<option value="Available">Available</option><option value="Not-Available">Not-Available</option>';
-				$(`#availablity${m}`).append(availablity_status).select2({
-					placeholder: "Select availablity here",
-					minimumResultsForSearch: -1
-				});
-
-				$(`#select2-supplier${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-				$(`#select2-uom${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-				$(`#select2-availablity${m}-container`).parent().css({
-					"position": "relative",
-					"z-index": "2",
-					"display": "grid",
-					"table-layout": "fixed",
-					"width": "100%"
-				});
-
-				renumberRows();
-			}
-		});
-
-		$(document).on('click', '.remove-tr', function() {
-			$(this).parents('tr').remove();
-			renumberRows();
-			--i;
-		});
-
-		function renumberRows() {
-			var ind;
-			$('#dynamicTable > tbody > tr').each(function(index, el) {
-				$(this).children('td').first().text(index += 1);
-			});
-		}
-
-		function supplierFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#select2-supplier${cid}-container`).parent().css({
-				"background": "white",
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-		}
-
-		function uomFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#select2-uom${cid}-container`).parent().css({
-				"background": "white",
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-		}
-
-		function quantityFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#quantity${cid}`).css("background", "white");
-		}
-
-		function priceFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#price${cid}`).css("background", "white");
-		}
-
-		function availablityFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#select2-availablity${cid}-container`).parent().css({
-				"background": "white",
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-		}
-
-		function remarkFn(ele) {
-			var cid = $(ele).closest('tr').find('.vals').val();
-			$(`#remark${cid}`).css("background", "white");
-		}
-
-		function taxTypeValidation() {
-			calculateTaxPricingFn();
-			manageProductPurchaseCostFormFn();
-			$('#taxType-error').html("");
-		}
-
-		function minSellingPriceBeforeTaxFn() {
-			calculateAllPricingFn("min", "before");
-			$('.minimum_price_error').html("");
-			//$('#min_selling_price_bt_error').html("");
-		}
-
-		function minSellingPriceAfterTaxFn() {
-			calculateAllPricingFn("min", "after");
-			$('.minimum_price_error').html("");
-			//$('#min_selling_price_at_error').html("");
-		}
-
-		function sellingPriceBeforeTaxFn() {
-			calculateAllPricingFn("default", "before");
-			$('.default_price_error').html("");
-			//$('#selling_price_bt_error').html("");
-		}
-
-		function sellingPriceAfterTaxFn() {
-			calculateAllPricingFn("default", "after");
-			$('.default_price_error').html("");
-			//$('#selling_price_at_error').html("");
-		}
-
-		function maxSellingPriceBeforeTaxFn() {
-			calculateAllPricingFn("max", "before");
-			$('.maximum_price_error').html("");
-			//$('#max_selling_price_bt_error').html("");
-		}
-
-		function maxSellingPriceAfterTaxFn() {
-			calculateAllPricingFn("max", "after");
-			$('.maximum_price_error').html("");
-			//$('#max_selling_price_at_error').html("");
-		}
-
-		function minVerifyPriceBeforeTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
-			var min_before_tax = $('#MinSellingPriceBeforeTax').val();
-			min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
-			if (price_type == "Flexible" && parseFloat(min_before_tax) > 0) {
-				var default_before_tax = $('#SellingPriceBeforeTax').val();
-				var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
-
-				default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
-				max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
-
-				if (parseFloat(min_before_tax) >= parseFloat(default_before_tax) && parseFloat(default_before_tax) > 0) {
-					$('#min_selling_price_bt_error').html("Minimum price cannot be greater or equal to default price");
-					$('#MinSellingPriceBeforeTax').val("");
-					$('#MinSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(min_before_tax) >= parseFloat(max_before_tax) && parseFloat(max_before_tax) > 0) {
-					$('#min_selling_price_bt_error').html("Minimum price cannot be greater or equal to maximum price");
-					$('#MinSellingPriceBeforeTax').val("");
-					$('#MinSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-			}
-		}
-
-		function minVerifyPriceAfterTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
-			var max_after_tax = $('#MaxSellingPriceAfterTax').val();
-			max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
-			if (price_type == "Flexible" && parseFloat(max_after_tax) > 0) {
-				var min_after_tax = $('#MinSellingPriceAfterTax').val();
-				var default_after_tax = $('#SellingPriceAfterTax').val();
-
-				min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
-				default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
-
-				if (parseFloat(min_after_tax) >= parseFloat(default_after_tax) && parseFloat(default_after_tax) > 0) {
-					$('#min_selling_price_at_error').html("Minimum price cannot be greater or equal to default price");
-					$('#MinSellingPriceBeforeTax').val("");
-					$('#MinSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(min_after_tax) >= parseFloat(max_after_tax) && parseFloat(max_after_tax) > 0) {
-					$('#min_selling_price_at_error').html("Minimum price cannot be greater or equal to default price");
-					$('#MinSellingPriceBeforeTax').val("");
-					$('#MinSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-			}
-		}
-
-		function defaultVerifyPriceBeforeTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
+	function minVerifyPriceBeforeTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var min_before_tax = $('#MinSellingPriceBeforeTax').val();
+		min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
+		if (price_type == "Flexible" && parseFloat(min_before_tax) > 0) {
 			var default_before_tax = $('#SellingPriceBeforeTax').val();
-			default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
-			if (price_type == "Flexible" && parseFloat(default_before_tax) > 0) {
-				var min_before_tax = $('#MinSellingPriceBeforeTax').val();
-				var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
-
-				min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
-				max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
-
-				if (parseFloat(default_before_tax) <= parseFloat(min_before_tax) && parseFloat(min_before_tax) > 0) {
-					$('#selling_price_bt_error').html("Default price cannot be less or equal to minimum price");
-					$('#SellingPriceBeforeTax').val("");
-					$('#SellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(default_before_tax) >= parseFloat(max_before_tax) && parseFloat(max_before_tax) > 0) {
-					$('#selling_price_bt_error').html("Default price cannot be greater or equal to maximum price");
-					$('#SellingPriceBeforeTax').val("");
-					$('#SellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-			}
-		}
-
-		function defaultVerifyPriceAfterTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
-			var default_after_tax = $('#SellingPriceAfterTax').val();
-			default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
-
-			if (price_type == "Flexible" && parseFloat(default_after_tax) > 0) {
-				var min_after_tax = $('#MinSellingPriceAfterTax').val();
-				var max_after_tax = $('#MaxSellingPriceAfterTax').val();
-
-				min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
-				max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
-
-				if (parseFloat(default_after_tax) <= parseFloat(min_after_tax) && parseFloat(min_after_tax) > 0) {
-					$('#selling_price_at_error').html("Default price cannot be less or equal to minimum price");
-					$('#SellingPriceBeforeTax').val("");
-					$('#SellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(default_after_tax) >= parseFloat(max_after_tax) && parseFloat(max_after_tax) > 0) {
-					$('#selling_price_at_error').html("Default price cannot be greater or equal to maximum price");
-					$('#SellingPriceBeforeTax').val("");
-					$('#SellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-			}
-		}
-
-		function maxVerifyPriceBeforeTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
 			var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
+
+			default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
 			max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
 
-			if (price_type == "Flexible" && parseFloat(max_before_tax) > 0) {
-				var min_before_tax = $('#MinSellingPriceBeforeTax').val();
-				var default_before_tax = $('#SellingPriceBeforeTax').val();
-
-				min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
-				default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
-
-				if (parseFloat(max_before_tax) <= parseFloat(default_before_tax) && parseFloat(default_before_tax) > 0) {
-					$('#max_selling_price_bt_error').html("Maximum price cannot be less or equal to default price");
-					$('#MaxSellingPriceBeforeTax').val("");
-					$('#MaxSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(max_before_tax) <= parseFloat(min_before_tax) && parseFloat(min_before_tax) > 0) {
-					$('#max_selling_price_bt_error').html("Maximum price cannot be less or equal to minimum price");
-					$('#MaxSellingPriceBeforeTax').val("");
-					$('#MaxSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
+			if (parseFloat(min_before_tax) >= parseFloat(default_before_tax) && parseFloat(default_before_tax) > 0) {
+				$('#min_selling_price_bt_error').html("Minimum price cannot be greater or equal to default price");
+				$('#MinSellingPriceBeforeTax').val("");
+				$('#MinSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+			if (parseFloat(min_before_tax) >= parseFloat(max_before_tax) && parseFloat(max_before_tax) > 0) {
+				$('#min_selling_price_bt_error').html("Minimum price cannot be greater or equal to maximum price");
+				$('#MinSellingPriceBeforeTax').val("");
+				$('#MinSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
 			}
 		}
+	}
 
-		function maxVerifyPriceAfterTaxFn() {
-			var price_type = $('input[name="price_type"]:checked').val();
+	function minVerifyPriceAfterTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var max_after_tax = $('#MaxSellingPriceAfterTax').val();
+		max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
+		if (price_type == "Flexible" && parseFloat(max_after_tax) > 0) {
+			var min_after_tax = $('#MinSellingPriceAfterTax').val();
+			var default_after_tax = $('#SellingPriceAfterTax').val();
+
+			min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
+			default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
+
+			if (parseFloat(min_after_tax) >= parseFloat(default_after_tax) && parseFloat(default_after_tax) > 0) {
+				$('#min_selling_price_at_error').html("Minimum price cannot be greater or equal to default price");
+				$('#MinSellingPriceBeforeTax').val("");
+				$('#MinSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+			if (parseFloat(min_after_tax) >= parseFloat(max_after_tax) && parseFloat(max_after_tax) > 0) {
+				$('#min_selling_price_at_error').html("Minimum price cannot be greater or equal to default price");
+				$('#MinSellingPriceBeforeTax').val("");
+				$('#MinSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+		}
+	}
+
+	function defaultVerifyPriceBeforeTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var default_before_tax = $('#SellingPriceBeforeTax').val();
+		default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
+		if (price_type == "Flexible" && parseFloat(default_before_tax) > 0) {
+			var min_before_tax = $('#MinSellingPriceBeforeTax').val();
+			var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
+
+			min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
+			max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
+
+			if (parseFloat(default_before_tax) <= parseFloat(min_before_tax) && parseFloat(min_before_tax) > 0) {
+				$('#selling_price_bt_error').html("Default price cannot be less or equal to minimum price");
+				$('#SellingPriceBeforeTax').val("");
+				$('#SellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+			if (parseFloat(default_before_tax) >= parseFloat(max_before_tax) && parseFloat(max_before_tax) > 0) {
+				$('#selling_price_bt_error').html("Default price cannot be greater or equal to maximum price");
+				$('#SellingPriceBeforeTax').val("");
+				$('#SellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+		}
+	}
+
+	function defaultVerifyPriceAfterTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var default_after_tax = $('#SellingPriceAfterTax').val();
+		default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
+
+		if (price_type == "Flexible" && parseFloat(default_after_tax) > 0) {
+			var min_after_tax = $('#MinSellingPriceAfterTax').val();
 			var max_after_tax = $('#MaxSellingPriceAfterTax').val();
+
+			min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
 			max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
 
-			if (price_type == "Flexible" && parseFloat(max_after_tax) > 0) {
-				var min_after_tax = $('#MinSellingPriceAfterTax').val();
-				var default_after_tax = $('#SellingPriceAfterTax').val();
-
-				min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
-				default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
-
-				if (parseFloat(max_after_tax) <= parseFloat(default_after_tax) && parseFloat(default_after_tax) > 0) {
-					$('#max_selling_price_at_error').html("Maximum price cannot be less or equal to default price");
-					$('#MaxSellingPriceBeforeTax').val("");
-					$('#MaxSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
-				if (parseFloat(max_after_tax) <= parseFloat(min_after_tax) && parseFloat(min_after_tax) > 0) {
-					$('#max_selling_price_at_error').html("Maximum price cannot be less or equal to mimimum price");
-					$('#MaxSellingPriceBeforeTax').val("");
-					$('#MaxSellingPriceAfterTax').val("");
-					toastrMessage("error", "Please enter a valid data on the field", "Error");
-				}
+			if (parseFloat(default_after_tax) <= parseFloat(min_after_tax) && parseFloat(min_after_tax) > 0) {
+				$('#selling_price_at_error').html("Default price cannot be less or equal to minimum price");
+				$('#SellingPriceBeforeTax').val("");
+				$('#SellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+			if (parseFloat(default_after_tax) >= parseFloat(max_after_tax) && parseFloat(max_after_tax) > 0) {
+				$('#selling_price_at_error').html("Default price cannot be greater or equal to maximum price");
+				$('#SellingPriceBeforeTax').val("");
+				$('#SellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
 			}
 		}
+	}
 
-		function calculateAllPricingFn(price_mode, tax_status) {
-			var tax_type = $('#TaxType').val();
-			var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+	function maxVerifyPriceBeforeTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
+		max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
 
-			if (price_mode == "min") {
-				var min_before_tax = $('#MinSellingPriceBeforeTax').val();
-				var min_after_tax = $('#MinSellingPriceAfterTax').val();
-				min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
-				min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
+		if (price_type == "Flexible" && parseFloat(max_before_tax) > 0) {
+			var min_before_tax = $('#MinSellingPriceBeforeTax').val();
+			var default_before_tax = $('#SellingPriceBeforeTax').val();
 
-				if (tax_status == "before") {
-					var after_tax_price = parseFloat(min_before_tax) * parseFloat(tax_quotient);
-					$('#MinSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-				} else if (tax_status == "after") {
-					var before_tax_price = parseFloat(min_after_tax) / parseFloat(tax_quotient);
-					$('#MinSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
-				}
+			min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
+			default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
+
+			if (parseFloat(max_before_tax) <= parseFloat(default_before_tax) && parseFloat(default_before_tax) > 0) {
+				$('#max_selling_price_bt_error').html("Maximum price cannot be less or equal to default price");
+				$('#MaxSellingPriceBeforeTax').val("");
+				$('#MaxSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
 			}
-
-			if (price_mode == "default") {
-				var default_before_tax = $('#SellingPriceBeforeTax').val();
-				var default_after_tax = $('#SellingPriceAfterTax').val();
-				default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
-				default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
-
-				if (tax_status == "before") {
-					var after_tax_price = parseFloat(default_before_tax) * parseFloat(tax_quotient);
-					$('#SellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-				} else if (tax_status == "after") {
-					var before_tax_price = parseFloat(default_after_tax) / parseFloat(tax_quotient);
-					$('#SellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
-				}
-			}
-
-			if (price_mode == "max") {
-				var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
-				var max_after_tax = $('#MaxSellingPriceAfterTax').val();
-				max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
-				max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
-
-				if (tax_status == "before") {
-					var after_tax_price = parseFloat(max_before_tax) * parseFloat(tax_quotient);
-					$('#MaxSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-				} else if (tax_status == "after") {
-					var before_tax_price = parseFloat(max_after_tax) / parseFloat(tax_quotient);
-					$('#MaxSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
-				}
+			if (parseFloat(max_before_tax) <= parseFloat(min_before_tax) && parseFloat(min_before_tax) > 0) {
+				$('#max_selling_price_bt_error').html("Maximum price cannot be less or equal to minimum price");
+				$('#MaxSellingPriceBeforeTax').val("");
+				$('#MaxSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
 			}
 		}
+	}
 
-		function calculateTaxPricingFn() {
-			var tax_type = $('#TaxType').val();
-			var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+	function maxVerifyPriceAfterTaxFn() {
+		var price_type = $('input[name="price_type"]:checked').val();
+		var max_after_tax = $('#MaxSellingPriceAfterTax').val();
+		max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
+
+		if (price_type == "Flexible" && parseFloat(max_after_tax) > 0) {
+			var min_after_tax = $('#MinSellingPriceAfterTax').val();
+			var default_after_tax = $('#SellingPriceAfterTax').val();
+
+			min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
+			default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
+
+			if (parseFloat(max_after_tax) <= parseFloat(default_after_tax) && parseFloat(default_after_tax) > 0) {
+				$('#max_selling_price_at_error').html("Maximum price cannot be less or equal to default price");
+				$('#MaxSellingPriceBeforeTax').val("");
+				$('#MaxSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+			if (parseFloat(max_after_tax) <= parseFloat(min_after_tax) && parseFloat(min_after_tax) > 0) {
+				$('#max_selling_price_at_error').html("Maximum price cannot be less or equal to mimimum price");
+				$('#MaxSellingPriceBeforeTax').val("");
+				$('#MaxSellingPriceAfterTax').val("");
+				toastrMessage("error", "Please enter a valid data on the field", "Error");
+			}
+		}
+	}
+
+	function calculateAllPricingFn(price_mode, tax_status) {
+		var tax_type = $('#TaxType').val();
+		var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+
+		if (price_mode == "min") {
 			var min_before_tax = $('#MinSellingPriceBeforeTax').val();
 			var min_after_tax = $('#MinSellingPriceAfterTax').val();
-
-			var default_before_tax = $('#SellingPriceBeforeTax').val();
-			var default_after_tax = $('#SellingPriceAfterTax').val();
-
-			var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
-			var max_after_tax = $('#MaxSellingPriceAfterTax').val();
-
-			tax_type = tax_type == '' ? 0 : tax_type;
 			min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
 			min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
-			default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
-			default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
-			max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
-			max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
 
-			if (parseFloat(min_before_tax) > 0 && parseFloat(min_after_tax) >= 0) {
+			if (tax_status == "before") {
 				var after_tax_price = parseFloat(min_before_tax) * parseFloat(tax_quotient);
 				$('#MinSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-			}
-			if (parseFloat(min_before_tax) == 0 && parseFloat(min_after_tax) > 0) {
+			} else if (tax_status == "after") {
 				var before_tax_price = parseFloat(min_after_tax) / parseFloat(tax_quotient);
 				$('#MinSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
 			}
+		}
 
-			if (parseFloat(default_before_tax) > 0 && parseFloat(default_after_tax) >= 0) {
+		if (price_mode == "default") {
+			var default_before_tax = $('#SellingPriceBeforeTax').val();
+			var default_after_tax = $('#SellingPriceAfterTax').val();
+			default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
+			default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
+
+			if (tax_status == "before") {
 				var after_tax_price = parseFloat(default_before_tax) * parseFloat(tax_quotient);
 				$('#SellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-			}
-			if (parseFloat(default_before_tax) == 0 && parseFloat(default_after_tax) > 0) {
+			} else if (tax_status == "after") {
 				var before_tax_price = parseFloat(default_after_tax) / parseFloat(tax_quotient);
 				$('#SellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
 			}
+		}
 
-			if (parseFloat(max_before_tax) > 0 && parseFloat(max_after_tax) >= 0) {
+		if (price_mode == "max") {
+			var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
+			var max_after_tax = $('#MaxSellingPriceAfterTax').val();
+			max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
+			max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
+
+			if (tax_status == "before") {
 				var after_tax_price = parseFloat(max_before_tax) * parseFloat(tax_quotient);
 				$('#MaxSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
-			}
-			if (parseFloat(max_before_tax) == 0 && parseFloat(max_after_tax) > 0) {
+			} else if (tax_status == "after") {
 				var before_tax_price = parseFloat(max_after_tax) / parseFloat(tax_quotient);
 				$('#MaxSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
 			}
 		}
+	}
 
-		function itemTabMgtFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
+	function calculateTaxPricingFn() {
+		var tax_type = $('#TaxType').val();
+		var tax_quotient = (parseFloat(tax_type) / 100) + parseInt(1);
+		var min_before_tax = $('#MinSellingPriceBeforeTax').val();
+		var min_after_tax = $('#MinSellingPriceAfterTax').val();
 
-			$(".active-tab-title").addClass("active");
-			$(".active-tab-view").addClass("active");
+		var default_before_tax = $('#SellingPriceBeforeTax').val();
+		var default_after_tax = $('#SellingPriceAfterTax').val();
+
+		var max_before_tax = $('#MaxSellingPriceBeforeTax').val();
+		var max_after_tax = $('#MaxSellingPriceAfterTax').val();
+
+		tax_type = tax_type == '' ? 0 : tax_type;
+		min_before_tax = min_before_tax == '' ? 0 : min_before_tax;
+		min_after_tax = min_after_tax == '' ? 0 : min_after_tax;
+		default_before_tax = default_before_tax == '' ? 0 : default_before_tax;
+		default_after_tax = default_after_tax == '' ? 0 : default_after_tax;
+		max_before_tax = max_before_tax == '' ? 0 : max_before_tax;
+		max_after_tax = max_after_tax == '' ? 0 : max_after_tax;
+
+		if (parseFloat(min_before_tax) > 0 && parseFloat(min_after_tax) >= 0) {
+			var after_tax_price = parseFloat(min_before_tax) * parseFloat(tax_quotient);
+			$('#MinSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
+		}
+		if (parseFloat(min_before_tax) == 0 && parseFloat(min_after_tax) > 0) {
+			var before_tax_price = parseFloat(min_after_tax) / parseFloat(tax_quotient);
+			$('#MinSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
 		}
 
-		function itemInfoTabMgtFn() {
+		if (parseFloat(default_before_tax) > 0 && parseFloat(default_after_tax) >= 0) {
+			var after_tax_price = parseFloat(default_before_tax) * parseFloat(tax_quotient);
+			$('#SellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
+		}
+		if (parseFloat(default_before_tax) == 0 && parseFloat(default_after_tax) > 0) {
+			var before_tax_price = parseFloat(default_after_tax) / parseFloat(tax_quotient);
+			$('#SellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
+		}
+
+		if (parseFloat(max_before_tax) > 0 && parseFloat(max_after_tax) >= 0) {
+			var after_tax_price = parseFloat(max_before_tax) * parseFloat(tax_quotient);
+			$('#MaxSellingPriceAfterTax').val(parseFloat(after_tax_price).toFixed(2));
+		}
+		if (parseFloat(max_before_tax) == 0 && parseFloat(max_after_tax) > 0) {
+			var before_tax_price = parseFloat(max_after_tax) / parseFloat(tax_quotient);
+			$('#MaxSellingPriceBeforeTax').val(parseFloat(before_tax_price).toFixed(2));
+		}
+	}
+
+	function itemTabMgtFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+
+		$(".active-tab-title").addClass("active");
+		$(".active-tab-view").addClass("active");
+	}
+
+	function itemInfoTabMgtFn() {
+		$(".info-tab-title").removeClass("active");
+		$(".info-tab-view").removeClass("active");
+
+		$("#item-info-basic-tab").addClass("active");
+		$("#item-info-basic-view").addClass("active");
+
+		$("#info-v-image-tab").addClass("active");
+		$("#info-v-image-view").addClass("active");
+	}
+
+	function tabMgtBasicFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+		$("#item-basic-tab").addClass("active");
+		$("#item-basic-view").addClass("active");
+	}
+
+	function tabMgtInventoryFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+		$("#item-inventory-tab").addClass("active");
+		$("#item-inventory-view").addClass("active");
+	}
+
+	function tabMgtPurchaseFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+		$("#item-purchase-tab").addClass("active");
+		$("#item-purchase-view").addClass("active");
+	}
+
+	function tabMgtSalesFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+		$("#item-sales-tab").addClass("active");
+		$("#item-sales-view").addClass("active");
+	}
+
+	function tabMgtOthersFn() {
+		$(".tab-title").removeClass("active");
+		$(".tab-view").removeClass("active");
+		$("#item-others-tab").addClass("active");
+		$("#item-others-view").addClass("active");
+	}
+
+	function productClassMgtFn(type) {
+		if (type == "Service") {
+			$(".non_service_info").hide();
+		} else {
+			$(".non_service_info").show();
+		}
+	}
+
+	function priceTypeMgtFn(pr_type) {
+		if (pr_type == "Fixed") {
+			$(".flexible_class_info").hide();
+		} else {
+			$(".flexible_class_info").show();
+		}
+	}
+
+	function costTablesetColor(costtype) {
+		switch (costtype) {
+			case '1':
+				setAverageCostColor();
+				break;
+			case '0':
+				setMaxCostColor();
+				break;
+			default:
+				break;
+		}
+	}
+
+	function setAverageCostColor() {
+		$("#averagecosttr").addClass("table-success");
+		$("#averagecostabletr").addClass("table-success");
+	}
+
+	function setMaxCostColor() {
+		$("#maxcosttr").addClass("table-success");
+		$("#maxcostabletr").addClass("table-success");
+	}
+
+	function removeAverageCostColor() {
+		$("#averagecosttr").removeClass("table-success");
+		$("#averagecostabletr").removeClass("table-success");
+	}
+
+	function removeMaxCostColor() {
+		$("#maxcostabletr").removeClass("table-success");
+		$("#maxcosttr").removeClass("table-success");
+	}
+
+	function refreshtbl() {
+		itemtable.ajax.reload(function() {
+			unblockPage(cardSection);
+		}, false);
+	}
+
+	function refreshMainDatatbleFn() {
+		var oTable = $('#itemdataables').dataTable();
+		oTable.fnDraw(false);
+	}
+
+	$('#printbutton').click(function() {
+		var cid = $('#ids').val();
+		var link = `/printbarcodes/${cid}`;
+		window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
+	});
+
+	function itemDeleteFn(id) {
+		Swal.fire({
+			title: warning_title,
+			text: delete_record_text1,
+			icon: warning_icon,
+			showCloseButton: true,
+			showCancelButton: true,
+			allowOutsideClick: false,
+			confirmButtonText: 'Delete',
+			cancelButtonText: 'Close',
+			customClass: {
+				confirmButton: 'btn btn-info',
+				cancelButton: 'btn btn-danger'
+			}
+		}).then(function(result) {
+			if (result.value) {
+				deleteItemFn(id);
+			} else if (result.dismiss === Swal.DismissReason.cancel) {}
+		});
+	}
+
+	function deleteItemFn(recordId) {
+		$.ajax({
+			url: '/itemdelete/' + recordId,
+			type: 'DELETE',
+			beforeSend: function() {
+				blockPage(cardSection, 'Deleting product...');
+			},
+			success: function(data) {
+				if (data.success) {
+					toastrMessage('success', "Successful", "Success");
+					refreshtbl();
+					$("#docInfoModal").modal('hide');
+				} else if (data.deleteErrors) {
+					toastrMessage('error', 'Please contact administrator', 'Error');
+					unblockPage(cardSection);
+				} else if (data.errors) {
+					toastrMessage('error', 'This product can not be deleted, There is a transaction linked with this product', 'Error');
+					unblockPage(cardSection);
+				}
+			}
+		});
+	}
+
+	//-----Start document upload-------
+	function openDocumentUploadFn(rec_id) {
+		var item_id = null;
+		var default_date = "1900-01-01";
+		$.ajax({
+			url: '/fetchItemDoc',
+			type: 'POST',
+			data: {
+				item_id: rec_id,
+			},
+			beforeSend: function() {
+				blockPage(cardSection, 'Fetching documents...');
+			},
+			complete: function() {
+				unblockPage(cardSection);
+			},
+			success: function(data) {
+				$("#documentDynamicTable > tbody").empty();
+				$.each(data.document_data, function(key, value) {
+					++y3;
+					++z3;
+					++x3;
+					$("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
+						<td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
+						<td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
+						<td style="width:20%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
+						<td style="width:20%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" value="${value.date}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
+						<td style="width:20%;">
+							<div class="input-group">
+								<input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
+								<button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view view-doc" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
+								<input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][documents]" id="documents${z3}"/>
+								<input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
+								<input type="hidden" class="form-control" value="${value.actual_file_name}" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
+							<div>
+						</td>
+						<td style="width:20%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" value="${value.remark == "" || value.remark == null ? "" : value.remark}" placeholder="Enter remark here"/></td>
+						<td style="width:14%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
+						<td style="width:3%;text-align:center;"></td>
+					</tr>`);
+
+					var default_document_type =
+						`<option selected value="${value.document_type}">${value.doc_type}</option>`;
+
+					var doc_type_opt = $("#DocumentTypeDefault > option").clone();
+					$(`#document_type${z3}`).append(doc_type_opt);
+					$(`#document_type${z3} option[value="${value.document_type}"]`).remove();
+					$(`#document_type${z3}`).append(default_document_type);
+					$(`#document_type${z3}`).select2({
+						dropdownCssClass: 'cusprop'
+					});
+
+					var statusdefopt =
+						`<option selected value="${value.status}">${value.status}</option>`;
+					var statusopt =
+						'<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+					$(`#doc_status${z3}`).append(statusopt);
+					$(`#doc_status${z3} option[value="${value.status}"]`).remove();
+					$(`#doc_status${z3}`).append(statusdefopt).select2({
+						minimumResultsForSearch: -1
+					});
+
+					flatpickr(`#upload_date${z3}`, {
+						dateFormat: 'Y-m-d',
+						allowInput: true,
+						clickOpens: true,
+						minDate: default_date,
+						maxDate: currentdate
+					});
+					$(`#select2-document_type${z3}-container`).parent().css({
+						"position": "relative",
+						"z-index": "2",
+						"display": "grid",
+						"table-layout": "fixed",
+						"width": "100%"
+					});
+					$(`#select2-doc_status${z3}-container`).parent().css({
+						"position": "relative",
+						"z-index": "2",
+						"display": "grid",
+						"table-layout": "fixed",
+						"width": "100%"
+					});
+				});
+				renumberDocRows();
+			}
+		});
+
+		$('#uploadRecDoc').val(rec_id);
+		$('#uploadDocButton').text('Upload');
+		$('#uploadDocButton').prop("disabled", false);
+		$('#manageDocumentModal').modal('show');
+	}
+
+	$("#docmnt_btn").click(function() {
+		var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
+		var default_date = "1900-01-01";
+		++y3;
+		++z3;
+		++x3;
+
+		$("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
+			<td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
+			<td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
+			<td style="width:20%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
+			<td style="width:20%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
+			<td style="width:20%;">
+				<div class="input-group">
+					<input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
+					<button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;display:none;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
+					<input type="hidden" class="form-control" name="docrow[${z3}][documents]" id="documents${z3}"/>
+					<input type="hidden" class="form-control" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
+					<input type="hidden" class="form-control" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
+				<div>
+			</td>
+			<td style="width:20%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" placeholder="Write Remark here..."/></td>
+			<td style="width:14%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
+			<td style="width:3%;text-align:center;"><button type="button" id="remove_doc_btn${z3}" class="btn btn-light btn-sm remove_doc_btn" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+		</tr>`);
+
+		var default_option = `<option selected disabled value=""></option>`;
+		var doc_type_opt = $("#DocumentTypeDefault > option").clone();
+		$(`#document_type${z3}`).append(doc_type_opt);
+		$(`#document_type${z3}`).append(default_option);
+		$(`#document_type${z3}`).val(null).select2({
+			placeholder: "Select type here...",
+			dropdownCssClass: 'cusprop',
+		});
+
+		var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+		$(`#doc_status${z3}`).append(statusopt).select2({
+			placeholder: "Select status here",
+			minimumResultsForSearch: -1
+		});
+
+		renumberDocRows();
+		flatpickr(`#upload_date${z3}`, {
+			dateFormat: 'Y-m-d',
+			allowInput: true,
+			clickOpens: true,
+			minDate: default_date,
+			maxDate: currentdate
+		});
+		$(`#select2-document_type${z3}-container`).parent().css({
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
+		});
+		$(`#select2-doc_status${z3}-container`).parent().css({
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
+		});
+		$("#docmnt-doc-error").html("");
+	});
+
+	$(document).on('click', '.remove_doc_btn', function() {
+		$(this).parents('tr').remove();
+		var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
+		renumberDocRows();
+		--x3;
+	});
+
+	function docmntUploadFn(ele) {
+		var cont_val = $(ele).closest('tr').find('.docvals').val();
+		$(`#doc_view${cont_val}`).show();
+		$(`#doc_upload${cont_val}`).css("background", "white");
+		$(`#doc_upload_hidden${cont_val}`).val(cont_val);
+	}
+
+	function uploadDateFn(ele) {
+		var cont_val = $(ele).closest('tr').find('.docvals').val();
+		$(`#upload_date${cont_val}`).css("background", "white");
+	}
+
+	function docTypeFn(ele) {
+		var doc_indx = $(ele).closest('tr').find('.docvals').val();
+		$(`#select2-document_type${doc_indx}-container`).parent().css({
+			"background-color": "white",
+			"position": "relative",
+			"z-index": "2",
+			"display": "grid",
+			"table-layout": "fixed",
+			"width": "100%"
+		});
+	}
+
+	function previewDocFn(ele, type) {
+		var indx = "";
+		var rec_id = "";
+		var file_name = "";
+		var file_inp = "";
+		var document_folder = "";
+		if (type == "doc") {
+			indx = $(ele).closest('tr').find('.docvals').val();
+			rec_id = $(`#documents${indx}`).val();
+			file_name = $(`#documents${indx}`).val();
+			file_inp = `doc_upload${indx}`;
+			document_folder = "SupportingDocument";
+		}
+		if (type == "con") {
+			indx = $(ele).closest('tr').find('.contvals').val();
+			rec_id = $(`#contracts${indx}`).val();
+			file_name = $(`#contracts${indx}`).val();
+			file_inp = `cont_document${indx}`;
+			document_folder = "Contracts";
+		}
+
+		const features = 'width=1000,height=700,scrollbars=yes,resizable=yes,location=yes,toolbar=yes,menubar=yes';
+
+		// =========================
+		// ADD / CREATE MODE
+		// =========================
+		if (!rec_id) {
+
+			const fileInput = $(`#${file_inp}`)[0];
+
+			if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+				toastrMessage('error', 'Please select a file first!', 'Error');
+				return;
+			}
+
+			const file = fileInput.files[0];
+
+			const isImage = file.type.startsWith('image/');
+			const isPDF = file.type === 'application/pdf';
+
+			if (!isImage && !isPDF) {
+				toastrMessage('error', 'Only PDF and Image files can be opened in new window!', 'Error');
+				return;
+			}
+
+			const blobUrl = URL.createObjectURL(file);
+			window.open(blobUrl, '_blank', features);
+
+			setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+			return;
+		}
+
+		// =========================
+		// EDIT MODE
+		// =========================
+		if (!file_name) {
+			toastrMessage('error', 'No file found!', 'Error');
+			return;
+		}
+
+		const filePath = `/storage/uploads/Item/${document_folder}/${file_name}`;
+		window.open(filePath, '_blank', features);
+	}
+
+	function openDocFn(row_id, doc_name, doc_type) {
+		var link = `../../../storage/uploads/Item/SupportingDocument/${doc_name}`;
+		window.open(link, '', 'width=1200,height=800,scrollbars=yes');
+	}
+
+	function renumberDocRows() {
+		$('#documentDynamicTable tr').each(function(index, el) {
+			$(this).children('td').first().text(index++);
+		});
+	}
+
+	$('#ManageDocumentForm').submit(function(e) {
+		e.preventDefault();
+		let formData = new FormData(this);
+		$.ajax({
+			url: '/uploadItemDocument',
+			type: 'POST',
+			data: formData,
+			contentType: false,
+			processData: false,
+			beforeSend: function() {
+				blockPage(cardSection, 'Uploading documents...');
+
+				$('#uploadDocButton').text('Uploading...');
+				$('#uploadDocButton').prop("disabled", true);
+			},
+			success: async function(data) {
+				await uploadDocumentFn(data);
+				unblockPage(cardSection);
+			},
+			error: function() {
+				unblockPage(cardSection);
+			}
+		});
+	});
+
+	function uploadDocumentFn(data) {
+		if (data.errorv2) {
+			$('#documentDynamicTable > tbody > tr').each(function(index) {
+				let k = $(this).find('.docvals').val()
+				var doc_type = $(`#document_type${k}`).val();
+				var doc_date = $(`#upload_date${k}`).val();
+				var docuplaod = $(`#doc_upload${k}`).val();
+				var doc_upload = $(`#contract_hidden${k}`).val();
+
+				if (isNaN(parseFloat(doc_type)) || parseFloat(doc_type) == 0) {
+					$(`#select2-document_type${k}-container`).parent().css('background-color', errorcolor);
+				}
+				if (($(`#upload_date${k}`).val()) != undefined) {
+					if (doc_date == "" || doc_date == null) {
+						$(`#upload_date${k}`).css("background", errorcolor);
+					}
+				}
+				if (doc_upload == null || doc_upload == "") {
+					$(`#doc_upload${k}`).css("background", errorcolor);
+				}
+			});
+			$('#uploadDocButton').text('Upload');
+			$('#uploadDocButton').prop("disabled", false);
+			toastrMessage('error', "Please fill all highlighted required fields", "Error");
+			unblockPage(cardSection);
+		} else if (data.dberrors) {
+			$('#uploadDocButton').text('Upload');
+			$('#uploadDocButton').prop("disabled", false);
+			toastrMessage('error', "Please contact administrator", "Error");
+			unblockPage(cardSection);
+		} else if (data.emptyerror) {
+			$('#uploadDocButton').text('Upload');
+			$('#uploadDocButton').prop("disabled", false);
+			toastrMessage('error', "You should add atleast one document", "Error");
+			unblockPage(cardSection);
+		} else if (data.success) {
+			toastrMessage('success', "Successful", "Success");
+			createItemInfoFn(data.rec_id, 0, 0);
+
 			$(".info-tab-title").removeClass("active");
 			$(".info-tab-view").removeClass("active");
 
-			$("#item-info-basic-tab").addClass("active");
-			$("#item-info-basic-view").addClass("active");
+			$("#info-document-tab").addClass("active");
+			$("#info-document-view").addClass("active");
 
-			$("#info-v-image-tab").addClass("active");
-			$("#info-v-image-view").addClass("active");
+			$("#item-info-others-tab").addClass("active");
+			$("#item-info-others-view").addClass("active");
+			$("#manageDocumentModal").modal('hide');
 		}
+	}
+	//-----End document upload---------
 
-		function tabMgtBasicFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
-			$("#item-basic-tab").addClass("active");
-			$("#item-basic-view").addClass("active");
+	//------Start collapsible------
+	$(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
+		e.stopPropagation();
+		const collapse = $(this);
+		const container = collapse.closest('.card, .modal-content, .row');
+		const infoTarget = container.find('.item_header_info');
+		const collapseId = collapse.attr('id');
+		const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
+
+		const isOpening = e.type === 'show';
+
+		$('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
+		$('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
+
+		if (isOpening) {
+			const originalHeader = `<i class="fas fa-database"></i> General Information`;
+			infoTarget.html(originalHeader);
+		} 
+		else {
+			// Section is COLLAPSING: Show the data summary
+			const item_class = container.find('#product_class_lbl').text().trim();
+			const item_code = container.find('#itemcodeInfoLbl').text().trim();
+			const item_name = container.find('#itemInfoLbl').text().trim();
+			const item_status = container.find('#status_lbl').text().trim();
+			const summaryItem = `
+				Class: <b>${item_class}</b>,
+				Code: <b>${item_code}</b>,
+				Name: <b>${item_name}</b>,
+				Status: <b style="color: ${item_status == "Active" ? "#28c76f" : "#ea5455"}">${item_status}</b>`;
+
+			infoTarget.html(summaryItem);
 		}
+	});
+	//------End collapsible------
 
-		function tabMgtInventoryFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
-			$("#item-inventory-tab").addClass("active");
-			$("#item-inventory-view").addClass("active");
-		}
+	function closeUploadFormFn(){
+		var id = $('#regitemsid').val();
+		createItemInfoFn(id, 0, 0);
+	} 
 
-		function tabMgtPurchaseFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
-			$("#item-purchase-tab").addClass("active");
-			$("#item-purchase-view").addClass("active");
-		}
+	//****************************************
+	//****************************************
+	//****************************************
+	//****************************************
+	//****************************************
+	//Ending a new modification.......
 
-		function tabMgtSalesFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
-			$("#item-sales-tab").addClass("active");
-			$("#item-sales-view").addClass("active");
-		}
-
-		function tabMgtOthersFn() {
-			$(".tab-title").removeClass("active");
-			$(".tab-view").removeClass("active");
-			$("#item-others-tab").addClass("active");
-			$("#item-others-view").addClass("active");
-		}
-
-		function productClassMgtFn(type) {
-			if (type == "Service") {
-				$(".non_service_info").hide();
-			} else {
-				$(".non_service_info").show();
-			}
-		}
-
-		function priceTypeMgtFn(pr_type) {
-			if (pr_type == "Fixed") {
-				$(".flexible_class_info").hide();
-			} else {
-				$(".flexible_class_info").show();
-			}
-		}
-
-		function costTablesetColor(costtype) {
-			switch (costtype) {
-				case '1':
-					setAverageCostColor();
-					break;
-				case '0':
-					setMaxCostColor();
-					break;
-				default:
-					break;
-			}
-		}
-
-		function setAverageCostColor() {
-			$("#averagecosttr").addClass("table-success");
-			$("#averagecostabletr").addClass("table-success");
-		}
-
-		function setMaxCostColor() {
-			$("#maxcosttr").addClass("table-success");
-			$("#maxcostabletr").addClass("table-success");
-		}
-
-		function removeAverageCostColor() {
-			$("#averagecosttr").removeClass("table-success");
-			$("#averagecostabletr").removeClass("table-success");
-		}
-
-		function removeMaxCostColor() {
-			$("#maxcostabletr").removeClass("table-success");
-			$("#maxcosttr").removeClass("table-success");
-		}
-
-		function refreshtbl() {
-			itemtable.ajax.reload(function() {
-				unblockPage(cardSection);
-			}, false);
-		}
-
-		function refreshMainDatatbleFn() {
-			var oTable = $('#itemdataables').dataTable();
-			oTable.fnDraw(false);
-		}
-
-		$('#printbutton').click(function() {
-			var cid = $('#ids').val();
-			var link = `/printbarcodes/${cid}`;
-			window.open(link, 'Barcodes', 'width=1200,height=800,scrollbars=yes');
-		});
-
-		function itemDeleteFn(id) {
-			Swal.fire({
-				title: warning_title,
-				text: delete_record_text1,
-				icon: warning_icon,
-				showCloseButton: true,
-				showCancelButton: true,
-				allowOutsideClick: false,
-				confirmButtonText: 'Delete',
-				cancelButtonText: 'Close',
-				customClass: {
-					confirmButton: 'btn btn-info',
-					cancelButton: 'btn btn-danger'
+	$('#batchupadtesavebutton').click(function() {
+		$.when(makebatchupdaterequest()).then(function successHandler(response) {
+			if (response.errors) {
+				if (response.errors.category) {
+					$('#batchcategory-error').html(response.errors.category[0]);
 				}
-			}).then(function(result) {
-				if (result.value) {
-					deleteItemFn(id);
-				} else if (result.dismiss === Swal.DismissReason.cancel) {}
-			});
-		}
+				if (response.errors.itemGroup) {
+					$('#batchgroup-error').html(response.errors.itemGroup[0]);
+				}
+				if (response.errors.percent) {
+					$('#batchpercent-error').html(response.errors.percent[0]);
+				}
+				if (response.errors.item) {
+					$('#batchitem-error').html(response.errors.item[0]);
+				}
+				if (response.errors.increaseDescrease) {
+					var text = response.errors.increaseDescrease[0];
+					text = text.replace("increase descrease", "plus or minus");
+					$('#increaseDescrease-error').html(text);
+				}
+			}
+			if (response.success) {
+				$('#batchupadtesavebutton').text('Save');
+				$('#batchupadtesavebutton').prop('disabled', false);
+				toastrMessage('success', 'Successfully update the price', 'Multiple price update')
+				$("#batchupdateformodal").modal('hide');
+				$("#batchupdateform")[0].reset();
+				var oTable = $('#itemdataables').dataTable();
+				oTable.fnDraw(false);
+				closebatchModalWithClearValidation();
+			}
 
-		function deleteItemFn(recordId) {
-			$.ajax({
-				url: '/itemdelete/' + recordId,
+		}, function errorHandler() {
+			console.log('error occured');
+			toastrMessage('error', 'Error is occured', 'Error');
+		})
+
+		return false;
+	});
+
+	$('#batchupadtepreviewbutton').click(function() {
+		$('#batchupdatedatablediv').show();
+		$('#dividerdiv').show();
+		$('#batchupadtesavebutton').show();
+		var registerForm = $("#batchupdateform");
+		var formData = registerForm.serialize();
+		var item = $('#batchitem').val();
+		var itemtable = $('#batchupdatedatable').DataTable({
+			responsive: true,
+			processing: true,
+			serverSide: true,
+			destroy: true,
+			"lengthMenu": [
+				[50, 100],
+				[50, 100]
+			],
+			language: {
+				search: '',
+				searchPlaceholder: "Search here",
+			},
+			"dom": "<'row'<'col-lg-10 col-md-10 col-xs-1'f><'col-lg-2 col-md-2 col-xs-8'>>" +
+				"<'row'<'col-sm-12'tr>>" +
+				"<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-3'i><'col-sm-12 col-md-5'p>>",
+			ajax: {
+				async: true,
+				url: "{{ url('batchupdatepreview') }}/" + item,
 				type: 'DELETE',
-				beforeSend: function() {
-					blockPage(cardSection, 'Deleting product...');
-				},
-				success: function(data) {
-					if (data.success) {
-						toastrMessage('success', "Successful", "Success");
-						refreshtbl();
-						$("#docInfoModal").modal('hide');
-					} else if (data.deleteErrors) {
-						toastrMessage('error', 'Please contact administrator', 'Error');
-						unblockPage(cardSection);
-					} else if (data.errors) {
-						toastrMessage('error', 'This product can not be deleted, There is a transaction linked with this product', 'Error');
-						unblockPage(cardSection);
-					}
-				}
-			});
-		}
 
-		//-----Start document upload-------
-		function openDocumentUploadFn(rec_id) {
-			var item_id = null;
-			var default_date = "1900-01-01";
-			$.ajax({
-				url: '/fetchItemDoc',
-				type: 'POST',
-				data: {
-					item_id: rec_id,
-				},
 				beforeSend: function() {
-					blockPage(cardSection, 'Fetching documents...');
+					$('#batchupadtepreviewbutton').prop('disabled', true);
+					$('#loadid').addClass('spinner-border spinner-border-sm');
+					$('#saveid').addClass('sml-25 align-middle').text('Please wait...');
+					cardSection.block({
+						message: '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
+						//timeout: 1000,
+						css: {
+							backgroundColor: 'transparent',
+							color: '#fff',
+							border: '0'
+						},
+						overlayCSS: {
+							opacity: 0.5
+						}
+					});
 				},
 				complete: function() {
-					unblockPage(cardSection);
-				},
-				success: function(data) {
-					$("#documentDynamicTable > tbody").empty();
-					$.each(data.document_data, function(key, value) {
-						++y3;
-						++z3;
-						++x3;
-						$("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
-                            <td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
-                            <td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
-                            <td style="width:20%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
-                            <td style="width:20%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" value="${value.date}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
-                            <td style="width:20%;">
-                                <div class="input-group">
-                                    <input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
-                                    <button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view view-doc" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
-                                    <input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][documents]" id="documents${z3}"/>
-                                    <input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
-                                    <input type="hidden" class="form-control" value="${value.actual_file_name}" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
-                                <div>
-                            </td>
-                            <td style="width:20%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" value="${value.remark == "" || value.remark == null ? "" : value.remark}" placeholder="Enter remark here"/></td>
-                            <td style="width:14%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
-                            <td style="width:3%;text-align:center;"></td>
-                        </tr>`);
-
-						var default_document_type =
-							`<option selected value="${value.document_type}">${value.doc_type}</option>`;
-
-						var doc_type_opt = $("#DocumentTypeDefault > option").clone();
-						$(`#document_type${z3}`).append(doc_type_opt);
-						$(`#document_type${z3} option[value="${value.document_type}"]`).remove();
-						$(`#document_type${z3}`).append(default_document_type);
-						$(`#document_type${z3}`).select2({
-							dropdownCssClass: 'cusprop'
-						});
-
-						var statusdefopt =
-							`<option selected value="${value.status}">${value.status}</option>`;
-						var statusopt =
-							'<option value="Active">Active</option><option value="Inactive">Inactive</option>';
-						$(`#doc_status${z3}`).append(statusopt);
-						$(`#doc_status${z3} option[value="${value.status}"]`).remove();
-						$(`#doc_status${z3}`).append(statusdefopt).select2({
-							minimumResultsForSearch: -1
-						});
-
-						flatpickr(`#upload_date${z3}`, {
-							dateFormat: 'Y-m-d',
-							allowInput: true,
-							clickOpens: true,
-							minDate: default_date,
-							maxDate: currentdate
-						});
-						$(`#select2-document_type${z3}-container`).parent().css({
-							"position": "relative",
-							"z-index": "2",
-							"display": "grid",
-							"table-layout": "fixed",
-							"width": "100%"
-						});
-						$(`#select2-doc_status${z3}-container`).parent().css({
-							"position": "relative",
-							"z-index": "2",
-							"display": "grid",
-							"table-layout": "fixed",
-							"width": "100%"
-						});
+					$('#batchupadtepreviewbutton').prop('disabled', false);
+					$('#loadid').removeClass('spinner-border spinner-border-sm');
+					$('#saveid').text('View');
+					cardSection.block({
+						message: '',
+						timeout: 1,
+						css: {
+							backgroundColor: '',
+							color: '',
+							border: ''
+						},
 					});
-					renumberDocRows();
-				}
-			});
-
-			$('#uploadRecDoc').val(rec_id);
-			$('#uploadDocButton').text('Upload');
-			$('#uploadDocButton').prop("disabled", false);
-			$('#manageDocumentModal').modal('show');
-		}
-
-		$("#docmnt_btn").click(function() {
-			var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
-			var default_date = "1900-01-01";
-			++y3;
-			++z3;
-			++x3;
-
-			$("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
-                <td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
-                <td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
-                <td style="width:20%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
-                <td style="width:20%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
-                <td style="width:20%;">
-                    <div class="input-group">
-                        <input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
-                        <button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;display:none;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
-                        <input type="hidden" class="form-control" name="docrow[${z3}][documents]" id="documents${z3}"/>
-                        <input type="hidden" class="form-control" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
-                        <input type="hidden" class="form-control" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
-                    <div>
-                </td>
-                <td style="width:20%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" placeholder="Write Remark here..."/></td>
-                <td style="width:14%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
-                <td style="width:3%;text-align:center;"><button type="button" id="remove_doc_btn${z3}" class="btn btn-light btn-sm remove_doc_btn" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
-            </tr>`);
-
-			var default_option = `<option selected disabled value=""></option>`;
-			var doc_type_opt = $("#DocumentTypeDefault > option").clone();
-			$(`#document_type${z3}`).append(doc_type_opt);
-			$(`#document_type${z3}`).append(default_option);
-			$(`#document_type${z3}`).val(null).select2({
-				placeholder: "Select type here...",
-				dropdownCssClass: 'cusprop',
-			});
-
-			var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
-			$(`#doc_status${z3}`).append(statusopt).select2({
-				placeholder: "Select status here",
-				minimumResultsForSearch: -1
-			});
-
-			renumberDocRows();
-			flatpickr(`#upload_date${z3}`, {
-				dateFormat: 'Y-m-d',
-				allowInput: true,
-				clickOpens: true,
-				minDate: default_date,
-				maxDate: currentdate
-			});
-			$(`#select2-document_type${z3}-container`).parent().css({
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-			$(`#select2-doc_status${z3}-container`).parent().css({
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-			$("#docmnt-doc-error").html("");
-		});
-
-		$(document).on('click', '.remove_doc_btn', function() {
-			$(this).parents('tr').remove();
-			var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
-			renumberDocRows();
-			--x3;
-		});
-
-		function docmntUploadFn(ele) {
-			var cont_val = $(ele).closest('tr').find('.docvals').val();
-			$(`#doc_view${cont_val}`).show();
-			$(`#doc_upload${cont_val}`).css("background", "white");
-			$(`#doc_upload_hidden${cont_val}`).val(cont_val);
-		}
-
-		function uploadDateFn(ele) {
-			var cont_val = $(ele).closest('tr').find('.docvals').val();
-			$(`#upload_date${cont_val}`).css("background", "white");
-		}
-
-		function docTypeFn(ele) {
-			var doc_indx = $(ele).closest('tr').find('.docvals').val();
-			$(`#select2-document_type${doc_indx}-container`).parent().css({
-				"background-color": "white",
-				"position": "relative",
-				"z-index": "2",
-				"display": "grid",
-				"table-layout": "fixed",
-				"width": "100%"
-			});
-		}
-
-		function previewDocFn(ele, type) {
-			var indx = "";
-			var rec_id = "";
-			var file_name = "";
-			var file_inp = "";
-			var document_folder = "";
-			if (type == "doc") {
-				indx = $(ele).closest('tr').find('.docvals').val();
-				rec_id = $(`#documents${indx}`).val();
-				file_name = $(`#documents${indx}`).val();
-				file_inp = `doc_upload${indx}`;
-				document_folder = "SupportingDocument";
-			}
-			if (type == "con") {
-				indx = $(ele).closest('tr').find('.contvals').val();
-				rec_id = $(`#contracts${indx}`).val();
-				file_name = $(`#contracts${indx}`).val();
-				file_inp = `cont_document${indx}`;
-				document_folder = "Contracts";
-			}
-
-			const features = 'width=1000,height=700,scrollbars=yes,resizable=yes,location=yes,toolbar=yes,menubar=yes';
-
-			// =========================
-			// ADD / CREATE MODE
-			// =========================
-			if (!rec_id) {
-
-				const fileInput = $(`#${file_inp}`)[0];
-
-				if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-					toastrMessage('error', 'Please select a file first!', 'Error');
-					return;
-				}
-
-				const file = fileInput.files[0];
-
-				const isImage = file.type.startsWith('image/');
-				const isPDF = file.type === 'application/pdf';
-
-				if (!isImage && !isPDF) {
-					toastrMessage('error', 'Only PDF and Image files can be opened in new window!', 'Error');
-					return;
-				}
-
-				const blobUrl = URL.createObjectURL(file);
-				window.open(blobUrl, '_blank', features);
-
-				setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-				return;
-			}
-
-			// =========================
-			// EDIT MODE
-			// =========================
-			if (!file_name) {
-				toastrMessage('error', 'No file found!', 'Error');
-				return;
-			}
-
-			const filePath = `/storage/uploads/Item/${document_folder}/${file_name}`;
-			window.open(filePath, '_blank', features);
-		}
-
-		function openDocFn(row_id, doc_name, doc_type) {
-			var link = `../../../storage/uploads/Item/SupportingDocument/${doc_name}`;
-			window.open(link, '', 'width=1200,height=800,scrollbars=yes');
-		}
-
-		function renumberDocRows() {
-			$('#documentDynamicTable tr').each(function(index, el) {
-				$(this).children('td').first().text(index++);
-			});
-		}
-
-		$('#ManageDocumentForm').submit(function(e) {
-			e.preventDefault();
-			let formData = new FormData(this);
-			$.ajax({
-				url: '/uploadItemDocument',
-				type: 'POST',
-				data: formData,
-				contentType: false,
-				processData: false,
-				beforeSend: function() {
-					blockPage(cardSection, 'Uploading documents...');
-
-					$('#uploadDocButton').text('Uploading...');
-					$('#uploadDocButton').prop("disabled", true);
 				},
-				success: async function(data) {
-					await uploadDocumentFn(data);
-					unblockPage(cardSection);
+			},
+			columns: [{
+					data: 'DT_RowIndex'
 				},
-				error: function() {
-					unblockPage(cardSection);
-				}
-			});
-		});
+				{
+					data: 'itemGroup',
+					name: 'itemGroup'
+				},
+				{
+					data: 'Code',
+					name: 'Code'
+				},
+				{
+					data: 'Name',
+					name: 'Name'
+				},
+				{
+					data: 'SKUNumber',
+					name: 'SKUNumber'
+				},
+				{
+					data: 'category',
+					name: 'category'
+				},
+				{
+					data: 'UOM',
+					name: 'UOM'
+				},
+				{
+					data: 'MaxCost',
+					render: $.fn.dataTable.render.number(',', '.', 2)
+				},
+				{
+					data: 'RetailerPrice',
+					name: 'RetailerPrice',
+					render: $.fn.dataTable.render.number(',', '.', 2)
+				},
+				{
+					data: 'WholesellerPrice',
+					name: 'WholesellerPrice',
+					render: $.fn.dataTable.render.number(',', '.', 2)
+				},
+				{
+					data: 'id',
+					name: 'id'
+				},
+				{
+					data: 'id',
+					name: 'id'
+				},
+			],
+			columnDefs: [{
+				targets: 10,
+				render: function(data, type, row, meta) {
+					var percent = $('#percent').val();
+					var incrdecr = $('#increaseDescrease').val();
+					var percentoadd = parseFloat(percent / 100) + 1;
 
-		function uploadDocumentFn(data) {
-			if (data.errorv2) {
-				$('#documentDynamicTable > tbody > tr').each(function(index) {
-					let k = $(this).find('.docvals').val()
-					var doc_type = $(`#document_type${k}`).val();
-					var doc_date = $(`#upload_date${k}`).val();
-					var docuplaod = $(`#doc_upload${k}`).val();
-					var doc_upload = $(`#contract_hidden${k}`).val();
-
-					if (isNaN(parseFloat(doc_type)) || parseFloat(doc_type) == 0) {
-						$(`#select2-document_type${k}-container`).parent().css('background-color', errorcolor);
-					}
-					if (($(`#upload_date${k}`).val()) != undefined) {
-						if (doc_date == "" || doc_date == null) {
-							$(`#upload_date${k}`).css("background", errorcolor);
+					if (incrdecr == 1) {
+						var newprice = row.RetailerPrice * percentoadd;
+						var num = $.fn.dataTable.render.number(',', '.', 2).display(newprice);
+						return "<span class='badge badge-light-success'>" + num + "</span>";
+					} else if (incrdecr == 2) {
+						var newprice = row.RetailerPrice / percentoadd;
+						if (newprice > row.MaxCost) {
+							var num = $.fn.dataTable.render.number(',', '.', 2).display(
+								newprice);
+							return "<span class='badge badge-light-warning'>" + num +
+								"</span>";
+						} else {
+							var num = $.fn.dataTable.render.number(',', '.', 2).display(row
+								.RetailerPrice);
+							return "<span class='badge badge-light-danger'>" + num + "</span>";
 						}
 					}
-					if (doc_upload == null || doc_upload == "") {
-						$(`#doc_upload${k}`).css("background", errorcolor);
-					}
-				});
-				$('#uploadDocButton').text('Upload');
-				$('#uploadDocButton').prop("disabled", false);
-				toastrMessage('error', "Please fill all highlighted required fields", "Error");
-				unblockPage(cardSection);
-			} else if (data.dberrors) {
-				$('#uploadDocButton').text('Upload');
-				$('#uploadDocButton').prop("disabled", false);
-				toastrMessage('error', "Please contact administrator", "Error");
-				unblockPage(cardSection);
-			} else if (data.emptyerror) {
-				$('#uploadDocButton').text('Upload');
-				$('#uploadDocButton').prop("disabled", false);
-				toastrMessage('error', "You should add atleast one document", "Error");
-				unblockPage(cardSection);
-			} else if (data.success) {
-				toastrMessage('success', "Successful", "Success");
-				createItemInfoFn(data.rec_id, 0, 0);
-
-				$(".info-tab-title").removeClass("active");
-				$(".info-tab-view").removeClass("active");
-
-				$("#info-document-tab").addClass("active");
-				$("#info-document-view").addClass("active");
-
-				$("#item-info-others-tab").addClass("active");
-				$("#item-info-others-view").addClass("active");
-				$("#manageDocumentModal").modal('hide');
-			}
-		}
-		//-----End document upload---------
-
-		//------Start collapsible------
-		$(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
-            e.stopPropagation();
-            const collapse = $(this);
-            const container = collapse.closest('.card, .modal-content, .row');
-            const infoTarget = container.find('.item_header_info');
-            const collapseId = collapse.attr('id');
-            const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
-
-            const isOpening = e.type === 'show';
-
-            $('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
-            $('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
-
-            if (isOpening) {
-                const originalHeader = `<i class="fas fa-database"></i> General Information`;
-                infoTarget.html(originalHeader);
-            } 
-            else {
-                // Section is COLLAPSING: Show the data summary
-                const item_class = container.find('#product_class_lbl').text().trim();
-				const item_code = container.find('#itemcodeInfoLbl').text().trim();
-				const item_name = container.find('#itemInfoLbl').text().trim();
-                const item_status = container.find('#status_lbl').text().trim();
-                const summaryItem = `
-                    Class: <b>${item_class}</b>,
-					Code: <b>${item_code}</b>,
-					Name: <b>${item_name}</b>,
-                    Status: <b style="color: ${item_status == "Active" ? "#28c76f" : "#ea5455"}">${item_status}</b>`;
-
-                infoTarget.html(summaryItem);
-            }
-        });
-		//------End collapsible------
-
-		function closeUploadFormFn(){
-			var id = $('#regitemsid').val();
-			createItemInfoFn(id, 0, 0);
-		} 
-
-		//****************************************
-		//****************************************
-		//****************************************
-		//****************************************
-		//****************************************
-		//Ending a new modification.......
-
-		$('#batchupadtesavebutton').click(function() {
-			$.when(makebatchupdaterequest()).then(function successHandler(response) {
-				if (response.errors) {
-					if (response.errors.category) {
-						$('#batchcategory-error').html(response.errors.category[0]);
-					}
-					if (response.errors.itemGroup) {
-						$('#batchgroup-error').html(response.errors.itemGroup[0]);
-					}
-					if (response.errors.percent) {
-						$('#batchpercent-error').html(response.errors.percent[0]);
-					}
-					if (response.errors.item) {
-						$('#batchitem-error').html(response.errors.item[0]);
-					}
-					if (response.errors.increaseDescrease) {
-						var text = response.errors.increaseDescrease[0];
-						text = text.replace("increase descrease", "plus or minus");
-						$('#increaseDescrease-error').html(text);
-					}
 				}
-				if (response.success) {
-					$('#batchupadtesavebutton').text('Save');
-					$('#batchupadtesavebutton').prop('disabled', false);
-					toastrMessage('success', 'Successfully update the price', 'Multiple price update')
-					$("#batchupdateformodal").modal('hide');
-					$("#batchupdateform")[0].reset();
-					var oTable = $('#itemdataables').dataTable();
-					oTable.fnDraw(false);
-					closebatchModalWithClearValidation();
-				}
-
-			}, function errorHandler() {
-				console.log('error occured');
-				toastrMessage('error', 'Error is occured', 'Error');
-			})
-
-			return false;
-		});
-
-		$('#batchupadtepreviewbutton').click(function() {
-			$('#batchupdatedatablediv').show();
-			$('#dividerdiv').show();
-			$('#batchupadtesavebutton').show();
-			var registerForm = $("#batchupdateform");
-			var formData = registerForm.serialize();
-			var item = $('#batchitem').val();
-			var itemtable = $('#batchupdatedatable').DataTable({
-				responsive: true,
-				processing: true,
-				serverSide: true,
-				destroy: true,
-				"lengthMenu": [
-					[50, 100],
-					[50, 100]
-				],
-				language: {
-					search: '',
-					searchPlaceholder: "Search here",
-				},
-				"dom": "<'row'<'col-lg-10 col-md-10 col-xs-1'f><'col-lg-2 col-md-2 col-xs-8'>>" +
-					"<'row'<'col-sm-12'tr>>" +
-					"<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-3'i><'col-sm-12 col-md-5'p>>",
-				ajax: {
-					async: true,
-					url: "{{ url('batchupdatepreview') }}/" + item,
-					type: 'DELETE',
-
-					beforeSend: function() {
-						$('#batchupadtepreviewbutton').prop('disabled', true);
-						$('#loadid').addClass('spinner-border spinner-border-sm');
-						$('#saveid').addClass('sml-25 align-middle').text('Please wait...');
-						cardSection.block({
-							message: '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-							//timeout: 1000,
-							css: {
-								backgroundColor: 'transparent',
-								color: '#fff',
-								border: '0'
-							},
-							overlayCSS: {
-								opacity: 0.5
-							}
-						});
-					},
-					complete: function() {
-						$('#batchupadtepreviewbutton').prop('disabled', false);
-						$('#loadid').removeClass('spinner-border spinner-border-sm');
-						$('#saveid').text('View');
-						cardSection.block({
-							message: '',
-							timeout: 1,
-							css: {
-								backgroundColor: '',
-								color: '',
-								border: ''
-							},
-						});
-					},
-				},
-				columns: [{
-						data: 'DT_RowIndex'
-					},
-					{
-						data: 'itemGroup',
-						name: 'itemGroup'
-					},
-					{
-						data: 'Code',
-						name: 'Code'
-					},
-					{
-						data: 'Name',
-						name: 'Name'
-					},
-					{
-						data: 'SKUNumber',
-						name: 'SKUNumber'
-					},
-					{
-						data: 'category',
-						name: 'category'
-					},
-					{
-						data: 'UOM',
-						name: 'UOM'
-					},
-					{
-						data: 'MaxCost',
-						render: $.fn.dataTable.render.number(',', '.', 2)
-					},
-					{
-						data: 'RetailerPrice',
-						name: 'RetailerPrice',
-						render: $.fn.dataTable.render.number(',', '.', 2)
-					},
-					{
-						data: 'WholesellerPrice',
-						name: 'WholesellerPrice',
-						render: $.fn.dataTable.render.number(',', '.', 2)
-					},
-					{
-						data: 'id',
-						name: 'id'
-					},
-					{
-						data: 'id',
-						name: 'id'
-					},
-				],
-				columnDefs: [{
-					targets: 10,
-					render: function(data, type, row, meta) {
-						var percent = $('#percent').val();
-						var incrdecr = $('#increaseDescrease').val();
-						var percentoadd = parseFloat(percent / 100) + 1;
-
-						if (incrdecr == 1) {
-							var newprice = row.RetailerPrice * percentoadd;
-							var num = $.fn.dataTable.render.number(',', '.', 2).display(newprice);
-							return "<span class='badge badge-light-success'>" + num + "</span>";
-						} else if (incrdecr == 2) {
-							var newprice = row.RetailerPrice / percentoadd;
-							if (newprice > row.MaxCost) {
-								var num = $.fn.dataTable.render.number(',', '.', 2).display(
-									newprice);
-								return "<span class='badge badge-light-warning'>" + num +
-									"</span>";
-							} else {
-								var num = $.fn.dataTable.render.number(',', '.', 2).display(row
-									.RetailerPrice);
-								return "<span class='badge badge-light-danger'>" + num + "</span>";
-							}
+			}, {
+				targets: 11,
+				render: function(data, type, row, meta) {
+					var percent = $('#percent').val();
+					var incrdecr = $('#increaseDescrease').val();
+					var percentoadd = parseFloat(percent / 100) + 1;
+					if (incrdecr == 1) {
+						var newprice = row.WholesellerPrice * percentoadd;
+						var num = $.fn.dataTable.render.number(',', '.', 2).display(newprice);
+						return "<span class='badge badge-light-success'>" + num + "</span>";
+					} else if (incrdecr == 2) {
+						var newprice = row.WholesellerPrice / percentoadd;
+						var retprice = row.RetailerPrice / percentoadd;
+						if (retprice > row.MaxCost) {
+							var num = $.fn.dataTable.render.number(',', '.', 2).display(
+								newprice);
+							return "<span class='badge badge-light-warning'>" + num +
+								"</span>";
+						} else {
+							var num = $.fn.dataTable.render.number(',', '.', 2).display(row
+								.WholesellerPrice);
+							return "<span class='badge badge-light-danger'>" + num + "</span>";
 						}
 					}
-				}, {
-					targets: 11,
-					render: function(data, type, row, meta) {
-						var percent = $('#percent').val();
-						var incrdecr = $('#increaseDescrease').val();
-						var percentoadd = parseFloat(percent / 100) + 1;
-						if (incrdecr == 1) {
-							var newprice = row.WholesellerPrice * percentoadd;
-							var num = $.fn.dataTable.render.number(',', '.', 2).display(newprice);
-							return "<span class='badge badge-light-success'>" + num + "</span>";
-						} else if (incrdecr == 2) {
-							var newprice = row.WholesellerPrice / percentoadd;
-							var retprice = row.RetailerPrice / percentoadd;
-							if (retprice > row.MaxCost) {
-								var num = $.fn.dataTable.render.number(',', '.', 2).display(
-									newprice);
-								return "<span class='badge badge-light-warning'>" + num +
-									"</span>";
-							} else {
-								var num = $.fn.dataTable.render.number(',', '.', 2).display(row
-									.WholesellerPrice);
-								return "<span class='badge badge-light-danger'>" + num + "</span>";
-							}
-						}
-					}
-				}]
-			});
-		});
-
-		function removeNameValidation() {
-			$('#name-error').html("");
-		}
-
-		function removeCodeValidation() {
-			var item_code_type = $('#ItemCodeType').val();
-			var code = $('#code').val();
-			if (parseInt(item_code_type) == 1) {
-				var code_hidden = $('#codeHidden').val();
-
-				if (code == code_hidden) {
-					$('#generate_item_code').show();
-					$("#ItemCodeMode").val("Generated");
-				} else if (code != code_hidden) {
-					$('#generate_item_code').show();
-					$("#ItemCodeMode").val("Manual");
 				}
+			}]
+		});
+	});
+
+	function removeNameValidation() {
+		$('#name-error').html("");
+	}
+
+	function removeCodeValidation() {
+		var item_code_type = $('#ItemCodeType').val();
+		var code = $('#code').val();
+		if (parseInt(item_code_type) == 1) {
+			var code_hidden = $('#codeHidden').val();
+
+			if (code == code_hidden) {
+				$('#generate_item_code').show();
+				$("#ItemCodeMode").val("Generated");
+			} else if (code != code_hidden) {
+				$('#generate_item_code').show();
+				$("#ItemCodeMode").val("Manual");
 			}
-
-			$('#barcodeCode').html(code);
-			$('#code-error').html("");
 		}
 
-		function categoryValidation() {
-			$('#category-error').html("");
+		$('#barcodeCode').html(code);
+		$('#code-error').html("");
+	}
+
+	function categoryValidation() {
+		$('#category-error').html("");
+	}
+
+	function uomValidation() {
+		$('#uom-error').html("");
+	}
+
+	function cleargroupvalidation() {
+		$('#group-error').html("");
+	}
+
+	function priceTypeFn() {
+		$('#price_type-error').html("");
+	}
+
+	function compatibleProductFn() {
+		$('#compatible_products-error').html("");
+	}
+
+	function reqSerialNumValidation() {
+		$('#requireSerialNumber-error').html("");
+	}
+
+	function reqExpDateValidation() {
+		$('#requireExpireDate-error').html("");
+	}
+
+	function partNumberValidation() {
+		$('#partNumber-error').html("");
+	}
+
+	function lowStockValidation() {
+		$('#lowStock-error').html("");
+	}
+
+	function lotDescriptionFn() {
+		$('#lot_description-error').html("");
+	}
+
+	function factorFn() {
+		$('#factor-error').html("");
+	}
+
+	function cartoonSizeFn() {
+		$('#cartoon_size-error').html("");
+	}
+
+	function skuValidation() {
+		$('#skuNumber-error').html("");
+	}
+
+	function removeStatusValidation() {
+		$('#activeStatus-error').html("");
+	}
+
+	function removeSknumbervalidation() {
+		compareBarcodeNoFn();
+		$('#skuNumber-error').html("");
+	}
+
+	function compareBarcodeNoFn() {
+		var current_barcode_no = $('#skuNumber').val();
+		var hidden_barcode_no = $('#skuNumberHidden').val();
+
+		if (current_barcode_no == hidden_barcode_no) {
+			$("#generateBtn").show();
+			$("#barcode_div").show();
+			$('#BarcodeTypes').val("Generate");
+		} else {
+			$("#generateBtn").show();
+			$("#barcode_div").hide();
+			$('#BarcodeTypes').val("Read");
 		}
+	}
 
-		function uomValidation() {
-			$('#uom-error').html("");
-		}
+	function descriptionValidation() {
+		$('#description-error').html("");
+	}
+	// end of show items
 
-		function cleargroupvalidation() {
-			$('#group-error').html("");
-		}
+	//Start Close modal with clear validations
+	function closebatchModalWithClearValidation() {
+		$('#batchcategory-error').html('');
+		$('#batchgroup-error').html('');
+		$('#batchpercent-error').html('');
+		$('#batchitem-error').html('');
+		$('#increaseDescrease-error').html('');
+		$('#batchgroup').val(null).trigger('change');
+		$('#batchcategory').val(null).trigger('change');
+		$('#batchitem').val(null).trigger('change');
+		$('#increaseDescrease').val(null).trigger('change');
+		$("#batchupdateform")[0].reset();
+		$("#percent").attr({
+			style: ""
+		});
+	}
 
-		function priceTypeFn() {
-			$('#price_type-error').html("");
-		}
-
-		function compatibleProductFn() {
-			$('#compatible_products-error').html("");
-		}
-
-		function reqSerialNumValidation() {
-			$('#requireSerialNumber-error').html("");
-		}
-
-		function reqExpDateValidation() {
-			$('#requireExpireDate-error').html("");
-		}
-
-		function partNumberValidation() {
-			$('#partNumber-error').html("");
-		}
-
-		function lowStockValidation() {
-			$('#lowStock-error').html("");
-		}
-
-		function lotDescriptionFn() {
-			$('#lot_description-error').html("");
-		}
-
-		function factorFn() {
-			$('#factor-error').html("");
-		}
-
-		function cartoonSizeFn() {
-			$('#cartoon_size-error').html("");
-		}
-
-		function skuValidation() {
-			$('#skuNumber-error').html("");
-		}
-
-		function removeStatusValidation() {
-			$('#activeStatus-error').html("");
-		}
-
-		function removeSknumbervalidation() {
-			compareBarcodeNoFn();
-			$('#skuNumber-error').html("");
-		}
-
-		function compareBarcodeNoFn() {
-			var current_barcode_no = $('#skuNumber').val();
-			var hidden_barcode_no = $('#skuNumberHidden').val();
-
-			if (current_barcode_no == hidden_barcode_no) {
-				$("#generateBtn").show();
-				$("#barcode_div").show();
+	//Start Generate barcode
+	function GenerateBarcode() {
+		var id = $('#ids').val() || 0;
+		var barcode = $('#BarcodeTypesupdate').val() || 0;
+		var sknumber = $('#skuNumberupdate').val();
+		if ($('#code').val().length === 0) {
+			$('#code-error').html("Code is required");
+			toastrMessage('error', 'Code is required', 'Error');
+		} else {
+			if ((barcode == "Read" || barcode == 0) && (sknumber == null || sknumber == "")) {
 				$('#BarcodeTypes').val("Generate");
-			} else {
-				$("#generateBtn").show();
-				$("#barcode_div").hide();
-				$('#BarcodeTypes').val("Read");
-			}
-		}
-
-		function descriptionValidation() {
-			$('#description-error').html("");
-		}
-		// end of show items
-
-		//Start Close modal with clear validations
-		function closebatchModalWithClearValidation() {
-			$('#batchcategory-error').html('');
-			$('#batchgroup-error').html('');
-			$('#batchpercent-error').html('');
-			$('#batchitem-error').html('');
-			$('#increaseDescrease-error').html('');
-			$('#batchgroup').val(null).trigger('change');
-			$('#batchcategory').val(null).trigger('change');
-			$('#batchitem').val(null).trigger('change');
-			$('#increaseDescrease').val(null).trigger('change');
-			$("#batchupdateform")[0].reset();
-			$("#percent").attr({
-				style: ""
-			});
-		}
-
-		//Start Generate barcode
-		function GenerateBarcode() {
-			var id = $('#ids').val() || 0;
-			var barcode = $('#BarcodeTypesupdate').val() || 0;
-			var sknumber = $('#skuNumberupdate').val();
-			if ($('#code').val().length === 0) {
-				$('#code-error').html("Code is required");
-				toastrMessage('error', 'Code is required', 'Error');
-			} else {
-				if ((barcode == "Read" || barcode == 0) && (sknumber == null || sknumber == "")) {
-					$('#BarcodeTypes').val("Generate");
-					$('#barcodeimages').show();
-					$('#barcodeimagesupdate').show();
-					$('#barcode_div').show();
-
-					$.ajax({
-						url: '/getsknumber',
-						type: 'GET',
-						beforeSend: function() {
-							blockPage(customPageSection, "Generating barcode...");
-						},
-						success: async function(data) {
-							await getBarcodeImageFn(data);
-						},
-						error: function() {
-							unblockPage(customPageSection);
-						},
-					});
-				} else {
-					$('#BarcodeTypes').val("Generate");
-					$('#barcodeimages').show();
-					$('#barcodeimagesupdate').show();
-					$('#barcode_div').show();
-
-					$.ajax({
-						type: "GET",
-						url: "{{ url('getoldsknumber') }}/" + sknumber,
-						beforeSend: function() {
-							blockPage(customPageSection, "Generating barcode...");
-						},
-						success: async function(response) {
-							await getBarcodeImageFn2(response);
-							unblockPage(customPageSection);
-						},
-						error: function() {
-							unblockPage(customPageSection);
-						},
-					});
-					$('#skuNumber').val(sknumber);
-				}
-
-				var skupdate = $("#skupdate").val();
-				var barCodeCodeTxt = $("#code").val();
-				var barCodeCodeLbl = $("#barcodeCode").val();
-				$('#closeGenBtn').show();
-				$('#generateBtn').show();
-				$('#readBtn').hide();
-				barCodeCodeLbl.html(barCodeCodeTxt.val());
-				$("#barcodeDiv").show();
-				$('#skuNumber-error').html("");
-			}
-		}
-		//End Generate barcode
-
-		function getBarcodeImageFn(data) {
-			if (data.maxerror) {
-				toastrMessage('error', data.maxerror, "Error");
-				unblockPage(customPageSection);
-			} else if (data.minierror) {
-				toastrMessage('error', data.minierror, "Error");
-				unblockPage(customPageSection);
-			} else if (data.systemerror) {
-				toastrMessage('error', data.minierror, "Error");
-				unblockPage(customPageSection);
-			} else if (data.success) {
-				$("#skupdate").val(data.setting.skunumber);
-				$("#skuNumber").val(data.setting.prefix + data.numberpaddging);
-				$("#skuNumberHidden").val(data.setting.prefix + data.numberpaddging);
+				$('#barcodeimages').show();
+				$('#barcodeimagesupdate').show();
+				$('#barcode_div').show();
 
 				$.ajax({
-					url: '/getgeneratebarcode',
+					url: '/getsknumber',
 					type: 'GET',
 					beforeSend: function() {
 						blockPage(customPageSection, "Generating barcode...");
 					},
 					success: async function(data) {
-						await getBarcodeImageFn3(data);
+						await getBarcodeImageFn(data);
+					},
+					error: function() {
+						unblockPage(customPageSection);
+					},
+				});
+			} else {
+				$('#BarcodeTypes').val("Generate");
+				$('#barcodeimages').show();
+				$('#barcodeimagesupdate').show();
+				$('#barcode_div').show();
+
+				$.ajax({
+					type: "GET",
+					url: "{{ url('getoldsknumber') }}/" + sknumber,
+					beforeSend: function() {
+						blockPage(customPageSection, "Generating barcode...");
+					},
+					success: async function(response) {
+						await getBarcodeImageFn2(response);
 						unblockPage(customPageSection);
 					},
 					error: function() {
 						unblockPage(customPageSection);
 					},
 				});
+				$('#skuNumber').val(sknumber);
 			}
-		}
 
-		function getBarcodeImageFn2(response) {
-			$("#barcodeimagesupdate").html(response.generated_barcodeimage);
-		}
-
-		function getBarcodeImageFn3(data) {
-			$("#barcodeimages").html(data.generated_barcodeimage);
-			$('#barcodeDiv').show();
-			compareBarcodeNoFn();
-			toastrMessage("info", "Barcode is generated!</br>You can find in Others tab", "Info");
-		}
-
-		//Start Read barcode
-		function ReadBarcode() {
-			$("#skuNumber").val('');
-			$("#skuNumber").focus();
-			$('#barcodeDiv').hide();
-			$('#BarcodeTypes').val("Read");
+			var skupdate = $("#skupdate").val();
+			var barCodeCodeTxt = $("#code").val();
+			var barCodeCodeLbl = $("#barcodeCode").val();
 			$('#closeGenBtn').show();
-			$('#generateBtn').hide();
-			$('#readBtn').hide();
-		}
-		//End read barcode
-
-		//Start barcode close
-		function closeBarcode() {
-			$('#barcodeDiv').hide();
-			$('#BarcodeTypes').val("None");
-			$('#closeGenBtn').hide();
 			$('#generateBtn').show();
-			$('#readBtn').show();
-			$("#skuNumber").val('');
+			$('#readBtn').hide();
+			barCodeCodeLbl.html(barCodeCodeTxt.val());
+			$("#barcodeDiv").show();
+			$('#skuNumber-error').html("");
 		}
-		//End barcode close
-		
-		function minimumstockValidation() {
-			var minstock = $("#minimumstock").val() || 0;
-			var alablestock = $('#balance').val() || 0;
-			var maxvalue = parseFloat(alablestock) - parseFloat(minstock);
-			maxvalue = maxvalue > 0 ? maxvalue : 0;
-			$('#wholeSellerMaxAmount').val(maxvalue);
-		}
+	}
+	//End Generate barcode
 
-		function numformat(val) {
-			while (/(\d+)(\d{3})/.test(val.toString())) {
-				val = val.toString().replace(/(\d+)(\d{3})/, '$1' + ',' + '$2');
-			}
-			return val;
+	function getBarcodeImageFn(data) {
+		if (data.maxerror) {
+			toastrMessage('error', data.maxerror, "Error");
+			unblockPage(customPageSection);
+		} else if (data.minierror) {
+			toastrMessage('error', data.minierror, "Error");
+			unblockPage(customPageSection);
+		} else if (data.systemerror) {
+			toastrMessage('error', data.minierror, "Error");
+			unblockPage(customPageSection);
+		} else if (data.success) {
+			$("#skupdate").val(data.setting.skunumber);
+			$("#skuNumber").val(data.setting.prefix + data.numberpaddging);
+			$("#skuNumberHidden").val(data.setting.prefix + data.numberpaddging);
+
+			$.ajax({
+				url: '/getgeneratebarcode',
+				type: 'GET',
+				beforeSend: function() {
+					blockPage(customPageSection, "Generating barcode...");
+				},
+				success: async function(data) {
+					await getBarcodeImageFn3(data);
+					unblockPage(customPageSection);
+				},
+				error: function() {
+					unblockPage(customPageSection);
+				},
+			});
 		}
+	}
+
+	function getBarcodeImageFn2(response) {
+		$("#barcodeimagesupdate").html(response.generated_barcodeimage);
+	}
+
+	function getBarcodeImageFn3(data) {
+		$("#barcodeimages").html(data.generated_barcodeimage);
+		$('#barcodeDiv').show();
+		compareBarcodeNoFn();
+		toastrMessage("info", "Barcode is generated!</br>You can find in Others tab", "Info");
+	}
+
+	//Start Read barcode
+	function ReadBarcode() {
+		$("#skuNumber").val('');
+		$("#skuNumber").focus();
+		$('#barcodeDiv').hide();
+		$('#BarcodeTypes').val("Read");
+		$('#closeGenBtn').show();
+		$('#generateBtn').hide();
+		$('#readBtn').hide();
+	}
+	//End read barcode
+
+	//Start barcode close
+	function closeBarcode() {
+		$('#barcodeDiv').hide();
+		$('#BarcodeTypes').val("None");
+		$('#closeGenBtn').hide();
+		$('#generateBtn').show();
+		$('#readBtn').show();
+		$("#skuNumber").val('');
+	}
+	//End barcode close
+	
+	function minimumstockValidation() {
+		var minstock = $("#minimumstock").val() || 0;
+		var alablestock = $('#balance').val() || 0;
+		var maxvalue = parseFloat(alablestock) - parseFloat(minstock);
+		maxvalue = maxvalue > 0 ? maxvalue : 0;
+		$('#wholeSellerMaxAmount').val(maxvalue);
+	}
+
+	function numformat(val) {
+		while (/(\d+)(\d{3})/.test(val.toString())) {
+			val = val.toString().replace(/(\d+)(\d{3})/, '$1' + ',' + '$2');
+		}
+		return val;
+	}
 </script>
 @endsection
