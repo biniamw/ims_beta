@@ -33,8 +33,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/sweetalert2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/app-ecommerce.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/jquery-explr-1.4.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.bootstrap4.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/fixedColumns.bootstrap4.min.css') }}">
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
