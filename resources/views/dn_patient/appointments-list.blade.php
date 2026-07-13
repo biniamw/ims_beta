@@ -1202,7 +1202,7 @@ Payment Orders
                                         </div>
                                     </div>
                                     <table id="radiography-requests-table"
-                                        class="display table-bordered table-striped rdg-requests-table fit-content">
+                                        class="display table-bordered table-striped rdg-requests-table">
                                         <thead>
                                             <tr>
                                                 <th>#</th>
@@ -1210,7 +1210,7 @@ Payment Orders
                                                 <th>Case#</th>
                                                 <th>Appointment#</th>
                                                 <th>Physician</th>
-                                                <th>Radiologist</th>
+                                                <th>Radiologist/Radio Technician</th>
                                                 <th>Room#</th>
                                                 <th>Priority</th>
                                                 <th>Result Date</th>
@@ -2360,13 +2360,12 @@ Payment Orders
         style="width:70%">
 
         <div class="modal-content custom-mod-content p-0">
-            <div class="modal-header custom-mod-header mb-1">
-
-                <div class="row w-100 m-0 d-flex d-md-none mr-1">
+            <div class="modal-header custom-mod-header mb-1 mr-1">
+                <div class="row w-100 m-0 d-flex d-md-none">
                     <!-- Left Side: Title & Patient Info -->
                     <div class="col-4 p-0 text-left">
                         <h5 class="modal-title form_title exampleModalLabelsliders">
-                            Radiography Information
+                            Assigment
                         </h5>
                     </div>
                     <div class="col-8 p-0 text-right">
@@ -2374,17 +2373,17 @@ Payment Orders
                     </div>
                     <div class="col-12 p-0 text-center">
                         <div>
-                            <span class="form_title rdg_appointment_status_label"></span>
+                            <span class="form_title apt-no-label-target"></span>
+                            <span class="form_title apt-status-label-target"></span>
                         </div>
                     </div>
                     <!-- Right Side: Status, Appt No, & Queue Info -->
                     <div class="col-12 p-0 text-center">
-                        <div class="mt-25">
+                        <div>
                             <span class="form_title apt-queue-label-target"></span>
                         </div>
                     </div>
                 </div>
-
                 <div class="row w-100 m-0 d-none d-md-flex align-items-center">
                     <!-- Left Column: Title (Takes 5 slots out of 12) -->
                     <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
@@ -2812,7 +2811,7 @@ Payment Orders
                                             style="min-height: 100px;"></div>
                                     </div>
                                     <div class="row form-group errorclear">
-                                        <div class="col-md-6 col-lg-7">
+                                        <div class="col-md-8">
                                             <label>Physician Finding <span class="text-danger">*</span></label>
                                             <div id="findings_editor" class="ckeditor-container border rounded"
                                                 style="min-height: 150px;"></div>
@@ -2820,10 +2819,10 @@ Payment Orders
                                                 <strong id="radiography_finding-error" class="rmerror"></strong>
                                             </span>
                                         </div>
-                                        <div class="col-md-6 col-lg-5 mb-1" id="col-finding">
+                                        <div class="col-md-4 mb-1" id="col-finding">
                                             <div class="d-flex align-items-center justify-content-between mb-50 toggle-chart"
                                                 data-target=".findingradiography-chart-grid" style="cursor: pointer;">
-                                                <label class="font-weight-bold mb-0" style="cursor: pointer;">Dental
+                                                <label class="font-weight-bold mb-0" style="cursor: pointer;">Finding
                                                     Chart</label>
                                                 <span class="status-icon text-primary"><i data-feather="eye"></i></span>
                                             </div>
@@ -3150,6 +3149,7 @@ Payment Orders
     <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl"
         style="width: 70%;">
         <div class="modal-content custom-mod-content p-0">
+
             <div class="modal-header">
                 <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
                 <div class="row w-100 m-0 d-flex d-md-none mr-1">
@@ -3201,6 +3201,7 @@ Payment Orders
                             <span class="form_title apt-queue-label-target"></span>
                         </div>
                     </div>
+
                 </div>
                 <!-- Close Button -->
                 <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close"
@@ -3208,15 +3209,33 @@ Payment Orders
                     <span aria-hidden="true" class="text-secondary">&times;</span>
                 </button>
             </div>
-
             <div class="modal-body custom-mod-body fit-content flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
-                <section>
-                    <div class="row">
-                        @include('layout.patientbasicinfo')
+                <div class="row">
+                    <div class="col-12 mb-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                            data-toggle="collapse" data-target="#radioBasicCollapseInformation" aria-expanded="true">
+                            <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
+                                <i data-feather='info'></i> Basic information
+                            </h5>
+                            <div class="d-flex align-items-center">
+                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                    Collapse
+                                </small>
+                                <div class="collapse-icon">
+                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="collapse show" id="radioBasicCollapseInformation">
+                            <section>
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
+                                </div>
+                            </section>
+                        </div>
                     </div>
-                </section>
+                </div>
                 <div class="row" id="radiographyviewrow">
-                    <!-- Radiography Request Section -->
                     <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
                         <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
                             data-toggle="collapse" data-target="#radiograptyRequestCollapseInformation"
@@ -3235,10 +3254,12 @@ Payment Orders
                         </div>
                         <div class="collapse show" id="radiograptyRequestCollapseInformation">
                             <div class="row">
+
                                 <div class="col-12 mb-150">
                                     <div class="card bg-light shadow-none border mb-0">
                                         <div class="card-body py-1 px-1">
                                             <div class="row align-items-center">
+
                                                 <div
                                                     class="col-6 col-sm-4 col-md-4 col-lg-2 mb-1 mb-lg-0 border-sm-right">
                                                     <div class="py-25">
@@ -3312,6 +3333,7 @@ Payment Orders
                                                             class="badge badge-light-secondary"></span>
                                                     </div>
                                                 </div>
+
                                             </div>
                                         </div>
                                     </div>
@@ -3350,1517 +3372,97 @@ Payment Orders
                                                         <i class="fa-solid fa-clipboard text-secondary mr-50"></i>Dental
                                                         Chart
                                                     </small>
+
                                                     <div class="radinfo-gridvb border rounded p-50 bg-white overflow-auto"
                                                         style="min-height: 160px;">
                                                         <div class="inforadiography-chart-grid"></div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Radiography Submission Section -->
-                    <div class="col-12 mb-1 border-info shadow-sm rounded-lg infosubmission">
-                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                            data-toggle="collapse" data-target="#radiograptySubmissionCollapseInformation"
-                            aria-expanded="true">
-                            <h5 class="mb-0 font-weight-bolder">
-                                <i data-feather='info'></i> Radiography Submission
-                            </h5>
-                            <div class="d-flex align-items-center">
-                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                    Collapse
-                                </small>
-                                <div class="collapse-icon">
-                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse show" id="radiograptySubmissionCollapseInformation">
-                            <div class="row m-1">
-                                <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 border-right">
-                                    <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
-                                    </small>
-                                    <div id="file-list-memo" class="border rounded p-1 bg-light mb-1">
-                                        <p class="text-muted">Loading memo...</p>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
-                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
-                                        data-target=".radinfo-grid" style="cursor: pointer;">
-                                        <span class="font-small-3 font-weight-bold">
-                                            <i class="fas fa-th mr-25"></i>Dental Chart
-                                        </span>
-                                    </div>
-                                    <div class="radinfo-gridvb" style="min-height: 160px;">
-                                        <div class="infosubmission-chart-grid"></div>
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div id="file-list-container">
-                                        <p class="text-muted">Loading files...</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Radiography Finding Section -->
-                    <div class="col-12 mb-1 border-success shadow-sm rounded-lg infofinding">
-                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                            data-toggle="collapse" data-target="#radiograptyfindingCollapseInformation"
-                            aria-expanded="true">
-                            <h5 class="mb-0 font-weight-bolder">
-                                <i data-feather='info'></i> Radiography Finding
-                            </h5>
-                            <div class="d-flex align-items-center">
-                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                    Collapse
-                                </small>
-                                <div class="collapse-icon">
-                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse show" id="radiograptyfindingCollapseInformation">
-                            <div class="row m-1">
-                                <div class="col-12 border-right mb-1">
-                                    <div id="ai-suggestion-container"></div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 border-right">
-                                    <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
-                                    </small>
-                                    <div id="radiogarpy-finding-container">
-                                        <p class="text-muted">Loading radiography findings...</p>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
-                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
-                                        data-target=".radinfo-grid" style="cursor: pointer;">
-                                        <span class="font-small-3 font-weight-bold">
-                                            <i class="fas fa-th mr-25"></i>Dental Chart
-                                        </span>
-                                    </div>
-                                    <div class="radinfo-gridvb" style="min-height: 160px;">
-                                        <div class="infofinding-chart-grid"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer custom-mod-footer">
-                <div class="col-12">
-                    <input type="hidden" name="rdgID" id="rdgID">
-                    <input type="hidden" name="rdgAptID" id="rdgAptID">
-                    <div class="row">
-                        <div class="col-6 text-left">
-                            <div class="btn-group dropup">
-                                <button type="button"
-                                    class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <i class="fa-solid fa-caret-up fa-xl"></i>
-                                    <span class="btn-text">&nbsp; Actions</span>
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item view-user-log-btn" href="javascript:void(0)"
-                                            title="View user log">
-                                            <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgEditButton" class="dropdown-item vtActionButtons"
-                                            href="javascript:void(0)" style="display: none;">
-                                            <i class="fa-solid fa-pen mr-50"></i> Edit
-                                        </a>
-                                    </li>
-                                    @can('Radiography Request')
-                                    <li>
-                                        <a id="rdgVerifyButton" class="dropdown-item vtActionButtons"
-                                            style="display: none;">
-                                            <i class="fa-solid fa-check mr-50"></i> Request
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgbacktoButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    <li>
-                                        <a id="rdgSubmitButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-upload mr-50"></i> Submit
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgbacktosubmit" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
-                                        </a>
-                                    </li>
-                                    @can('Radiography Assign Physician')
-                                    <li>
-                                        <a id="rdgassignphysician" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-user mr-50"></i> Assign Physician
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('Radiography Call(absent on call)')
-                                    <li>
-                                        <a id="rdgbacktorequest" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back to Request
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgoncallButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-phone mr-50"></i> Call
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('Radiography Complete')
-                                    <li>
-                                        <a id="rdgbacktofinding" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-backward mr-50"></i> Back To Finding
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgfinishButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-file-medical mr-50"></i> Complete
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('Radiography Void')
-                                    <li class="dropdown-divider"></li>
-                                    <li>
-                                        <a id="rdgVoidButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-trash mr-50"></i> Void
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgUndoVoidButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-rotate-left mr-50 text-muted"></i> Undo Void
-                                        </a>
-                                    </li>
-                                    @endcan
-                                    @can('Radiography Call(absent on call)')
-                                    <li>
-                                        <a id="rdginchairButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-chair mr-50"></i> In Chair
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a id="rdgabsentoncallButton" href="javascript:void(0)"
-                                            class="dropdown-item vtActionButtons" style="display: none;">
-                                            <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
-                                        </a>
-                                    </li>
-                                    @endcan
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="col-6 text-right">
-                            <button type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</div>
-<div class="modal modal-slide-in event-sidebar fade" id="laboratoryInfoModal" data-keyboard="false"
-    data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="#laboratoryInfoModal" aria-hidden="true"
-    style="overflow-y:scroll;">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl"
-        style="width: 70%;">
-        <div class="modal-content custom-mod-content p-1">
-            <div class="modal-header custom-mod-header d-flex align-items-center justify-content-between py-1">
-                <h5 class="modal-title font-weight-bolder" id="laboratoryInfoModalLabel">Laboratory Information
-                </h5>
-
-                <div class="flex-grow-1 text-center px-1">
-                    <div class="case-info-static-text font-weight-bolder text-truncate">
-                    </div>
-                </div>
-
-                <div class="d-flex align-items-center">
-                    <div class="d-flex flex-column align-items-end mr-1">
-                        <div class="mb-25">
-                            <span id="lab_status_label" class="small"></span>
-                        </div>
-                        <span class="font-weight-bold text-dark small apt_queue_no_label-top">
-                        </span>
-                    </div>
-
-                    <button type="button" class="close ml-50" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            </div>
-            <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
-                <section>
-                    <div class="row">
-                        <div class="col-12 mb-1">
-                            <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                data-toggle="collapse" data-target="#basicCollapseInformation" aria-expanded="true">
-                                <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                    <i data-feather='info'></i> Basic information
-                                </h5>
-                                <div class="d-flex align-items-center">
-                                    <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                        Collapse
-                                    </small>
-                                    <div class="collapse-icon">
-                                        <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="collapse show" id="basicCollapseInformation">
-                                <div class="row">
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h4 class="card-title font-small-3 mb-0"><i
-                                                        class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                <hr class="my-50">
-                                                <div id="patient_info_content" class="font-small-3">
-                                                    <div class="row">
-                                                        <table class="table infotbl table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Patient
-                                                                            ID</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_id_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DRN</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_drn_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Name</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_name_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Phone No</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_phone_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Gender</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_gender_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Age</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_age_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DOB</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_dob_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Blood
-                                                                            Type</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_blood_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h6 class="card-title mb-0 font-small-3"><i
-                                                        class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                    Information</h6>
-                                                <hr class="my-50">
-                                                <div id="appointment_info_content" class="font-small-3"
-                                                    style="max-height: 180px; overflow-y: auto;">
-                                                    <table class="infotbl table table-sm table-borderless"
-                                                        style="width:100%;font-size:12px;">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        No.</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_no_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appoitment
-                                                                        Mode</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_visiting_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Type</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Date</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_date_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Examining
-                                                                        physician</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1 font-small-3">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1" style="height: 18px;">
-                                                <h6 class="card-title mb-0"><i class="fas fa-history mr-50"></i>Action
-                                                </h6>
-                                                <hr class="my-50">
-                                                <div class="scroll scrdiv">
-                                                    <ul class="timeline" id="lbrt_minilog" style="height: 220px;">
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-
-                </section>
-                <div class="row">
-                    <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
-                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                            data-toggle="collapse" data-target="#laboratoryCollapseInformation" aria-expanded="true">
-                            <h5 class="mb-0 font-weight-bolder">
-                                <i class="fas fa-tooth mr-50"></i> Laboratory Request
-                            </h5>
-                            <div class="d-flex align-items-center">
-                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                    Collapse
-                                </small>
-                                <div class="collapse-icon">
-                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse show" id="laboratoryCollapseInformation">
-                            <div class="row m-1">
-                                <div class="col-12 mb-1 bg-light">
-                                    <div class="card-body py-1 border-bottom">
-                                        <div class="row align-items-center">
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
                                                 <div>
-                                                    <small class="text-muted d-block font-small-1">Type</small>
-                                                    <span id="lab_type_label"
-                                                        class="badge badge-pill badge-light-secondary"></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
-                                                <div>
-                                                    <small class="text-muted d-block font-small-1"> <i
-                                                            data-feather="user" class="text-secondary mr-50"
-                                                            style="width: 14px;"></i>Physician</small>
-                                                    <span id="lab_physician_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
-                                                <small class="text-muted d-block font-small-1"> <i data-feather="user"
-                                                        class="text-secondary mr-50" style="width: 14px;"></i>Lab
-                                                    Techician</small>
-                                                <span id="lab_technician_label"
-                                                    class="font-weight-bolder text-dark"></span>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
-                                                <div>
-                                                    <small class="text-muted d-block  font-small-1">Room
-                                                        No.</small>
-                                                    <span id="lab_room_no_label"
-                                                        class="badge badge-pill badge-light-secondary"></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
-                                                <div>
-                                                    <small class="text-muted d-block font-small-1">Priority</small>
-                                                    <span id="lab_priority_label"
-                                                        class="badge badge-light-primary"></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
-                                                <small class="text-muted d-block font-small-1">Result Require
-                                                    Date</small>
-                                                <div class="d-flex align-items-center">
-                                                    <i data-feather="calendar" class="text-success mr-50"
-                                                        style="width: 14px;"></i>
-                                                    <span id="lab_result_date_label"
-                                                        class="font-weight-bolder text-dark"></span>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
-                                                <div>
-                                                    <small class="text-muted d-block  font-small-1">Result Deliver
-                                                        Date</small>
-                                                    <div class="d-flex align-items-center">
-                                                        <i data-feather="calendar" class="text-success mr-50"
-                                                            style="width: 14px;"></i>
-                                                        <span id="lab_request_date_label"
-                                                            class="font-weight-bolder text-dark"></span>
-                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-12 mb-1 bg-light">
-                                    <div id="viewDynamicContainer">
-                                    </div>
-                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-12 mb-1 border-primary shadow-sm rounded-lg labinfosubmisson">
-                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                            data-toggle="collapse" data-target="#laboratorySubmissionCollapseInformation"
-                            aria-expanded="true">
-                            <h5 class="mb-0 font-weight-bolder">
-                                <i class="fas fa-tooth mr-50"></i>Laboratory Submission
-                            </h5>
-                            <div class="d-flex align-items-center">
-                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                    Collapse
-                                </small>
-                                <div class="collapse-icon">
-                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse show" id="laboratorySubmissionCollapseInformation">
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <div id="lab-file-list-memo" class="border rounded p-1 bg-light">
-                                        <p class="text-muted">Loading memo...</p>
+                            <div class="col-12 mb-1 border-info shadow-sm rounded-lg infosubmission">
+                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                    data-toggle="collapse" data-target="#radiograptySubmissionCollapseInformation"
+                                    aria-expanded="true">
+                                    <h5 class="mb-0 font-weight-bolder">
+                                        <i data-feather='info'></i> Radiography Submission
+                                    </h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                            Collapse
+                                        </small>
+                                        <div class="collapse-icon">
+                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
-                                        data-target=".labsubmission-grid" style="cursor: pointer;">
-                                        <span class="font-small-3 font-weight-bold">
-                                            <i class="fas fa-th mr-25"></i>Dental Chart
-                                        </span>
-                                    </div>
-                                    <div class="labsubmission-grid-container" style="min-height: 160px;">
-                                        <div class="lab-infosubmission-chart-grid"></div>
-                                    </div>
-                                </div>
-                                <div class="col-md-12 mb-2">
-                                    <div id="lab-file-list-container">
-                                        <p class="text-muted">Loading files...</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 mb-1 border-success shadow-sm rounded-lg labinfodoctorenote">
-                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                            data-toggle="collapse" data-target="#laboratorydoctorenoteCollapseInformation"
-                            aria-expanded="true">
-                            <h5 class="mb-0 font-weight-bolder">
-                                <i class="fas fa-tooth mr-50"></i>Doctor Note
-                            </h5>
-                            <div class="d-flex align-items-center">
-                                <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                    Collapse
-                                </small>
-                                <div class="collapse-icon">
-                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="collapse show" id="laboratorydoctorenoteCollapseInformation">
-                            <div class="row">
-                                <div class="col-md-8">
-
-                                    <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light mb-1">
-                                        <p class="text-muted">Loading memo...</p>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
-                                        data-target=".labsubmission-grid" style="cursor: pointer;">
-                                        <span class="font-small-3 font-weight-bold">
-                                            <i class="fas fa-th mr-25"></i>Dental Chart
-                                        </span>
-                                    </div>
-                                    <div class="labsubmission-grid-container" style="min-height: 160px;">
-                                        <div class="doctore-lab-infosubmission-chart-grid"></div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <div class="col-xl-12 col-lg-12">
-                    <input type="hidden" name="labID" id="labID">
-                    <input type="hidden" name="labAptID" id="labAptID">
-                    <div class="row">
-                        <div class="col-xl-8 col-lg-12">
-                            <button type="button" id="labEditButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-pen"></i> Edit
-                            </button>
-
-                            @can('Laboratory Assign Physician')
-                            <button type="button" id="labassignphysician"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-user"></i> Assign Physician
-                            </button>
-                            @endcan
-                            <button type="button" id="externalLabVerifybutton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-check"></i> Verify
-                            </button>
-
-
-                            @can('Laboratory Request')
-                            <button type="button" id="labbacktodraft"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-arrow-left"></i> Back to draft
-                            </button>
-                            <button type="button" id="labVerifyButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-check"></i> Request
-                            </button>
-                            <button type="button" id="labbacktorequest"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-arrow-left"></i> Back to request
-                            </button>
-                            <button type="button" id="labacktorequest"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-arrow-left"></i> Back
-                            </button>
-                            @endcan
-                            @can('Laboratory Submit')
-                            <button type="button" id="labSubmitButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                Submit
-                            </button>
-                            <button type="button" id="labbacktosubmit"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-arrow-left"></i> Back to submit
-                            </button>
-                            @endcan
-                            @can('Laboratory Schedule')
-                            <button type="button" id="labSubmisionDateButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fas fa-calendar-check mr-50"></i>
-                                <span>Schedule</span>
-                            </button>
-                            @endcan
-                            @can('Laboratory Call(absent on call)')
-                            <button type="button" id="laboncallButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-phone"></i> call
-                            </button>
-
-                            <button type="button" id="lababsentoncallButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-phone"></i> Absent on call
-                            </button>
-                            @endcan
-                            @can('Laboratory Inchair')
-                            <button type="button" id="labinchairButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-chair"></i> In Chair
-                            </button>
-                            @endcan
-
-                            @can('Laboratory Complete')
-                            <button type="button" id="labcompleteButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-sharp fa-solid fa-circle-check"></i> Complete
-                            </button>
-                            @endcan
-
-                            <button type="button" id="externalLabPrintButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                <i class="fa-solid fa-print"></i> Print
-                            </button>
-                            @can('Laboratory Void')
-                            <button type="button" id="labVoidButton"
-                                class="btn btn-danger btn-sm waves-effect waves-float waves-light vtActionButtons"
-                                style="display: none">
-                                <i class="fa-sharp fa-solid fa-trash"></i> Void
-                            </button>
-                            <button type="button" id="labUndoVoidButton"
-                                class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons"
-                                style="display: none">
-                                <i class="fa-sharp fa-solid fa-undo"></i> Undo Void
-                            </button>
-                            @endcan
-
-                        </div>
-                        <div class="col-xl-1 col-lg-12">
-                        </div>
-                        <div class="col-xl-3 col-lg-12" style="text-align:right;">
-                            <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"><i
-                                    class="fa-regular fa-xmark"></i> Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{{-- Patient info modal --}}
-<div class="modal fade modal-right" id="patientInfoModal" tabindex="-1" role="dialog" aria-labelledby="ptInfoModalTitle"
-    aria-hidden="true" data-keyboard="false" data-backdrop="static">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable modal-xl modal-dialog custom-mod-dialog-right"
-        role="document">
-        <div class="modal-content custom-mod-content">
-            <!-- Fixed Modal Header -->
-            <div class="modal-header custom-mod-header d-flex justify-content-between align-items-start">
-                <div>
-                    <h5 class="modal-title mb-1" id="ptInfoModalTitle">Patient Information</h5>
-                </div>
-                <div class="d-flex align-items-center">
-                    <div id="patientStatusLabel" class="pt-html-label mr-2"></div>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            </div>
-            <div class="modal-body custom-mod-body">
-                <input type="hidden" name="id" id="id" value="0">
-                <!-- Patient Info Card -->
-                <div class="card mb-3">
-                    <div class="card-header d-flex justify-content-between align-items-center py-2">
-                        <small style="font-weight: bold;">Basic and Other Information</small>
-                        <div class="text-center mx-3 flex-grow-1">
-                            <!-- Put center data you want here -->
-                        </div>
-                        <b id="ptInfoAccordionToggle" class="text-primary cursor-pointer"
-                            onclick="$('.card-content').collapse('toggle')">- Collapse</b>
-                    </div>
-                    <div class="card-content collapse show">
-                        <div class="card-body">
-                            <div class="row">
-                                <!-- Left Column - Patient Photo & Basic Info -->
-                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 pr-lg-2 pr-md-2 pr-sm-0"
-                                    style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                    <div class="d-flex">
-                                        <div class="me-2 text-center">
-                                            <div class="image_with_badge_container position-relative">
-                                                <img src="https://placehold.co/120x120" id="photo_preview_label"
-                                                    class="rounded-circle img-fluid img-thumbnail"
-                                                    style="border: 5px solid #cd7f32; max-width: 100%; min-width: 100%; max-height: 100%; min-height: 100%;"
-                                                    alt="patient photo" data-toggle="modal" href="#photoPreviewModal"
-                                                    data-id="https://placehold.co/120x120">
-                                                <span class="badge badge-pill badge-light badge-on-image pt-html-label"
-                                                    id="status_label">Active</span>
-                                            </div>
-                                            <div class="text-center">
-                                                <b id="layalty_status_label"
-                                                    style="color: #cd7f32; font-size: 0.7rem;"></b>
+                                <div class="collapse show" id="radiograptySubmissionCollapseInformation">
+                                    <div class="row m-1">
+                                        <div class="col-12 col-sm-6 col-md-8 col-lg-8 col-xl-8 border-right">
+                                            <div id="file-list-memo" class="border rounded p-1 bg-light">
+                                                <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
-                                        <div class="flex-grow-1 pl-2">
-                                            <div class="d-flex flex-column">
-                                                <div><small>Patient ID <span id="patient_id_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>DRN <span id="drn_no_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>Name <span id="full_name_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>Gender <span id="gender_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>Age <span id="age_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>DoB <span id="birth_date_label"
-                                                            style="font-weight: bold;"></span></small></div>
-                                                <div><small>Blood Type <span id="blood_type_label"
-                                                            style="font-weight: bold;"></span></small></div>
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4 border-right">
+                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
+                                                data-target=".radinfo-grid" style="cursor: pointer;">
+                                                <span class="font-small-3 font-weight-bold">
+                                                    <i class="fas fa-th mr-25"></i>Dental Chart
+                                                </span>
+                                            </div>
+                                            <div class="radinfo-gridvb" style="min-height: 160px;">
+                                                <div class="infosubmission-chart-grid"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div id="file-list-container">
+                                                <p class="text-muted">Loading files...</p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Middle Column - Additional Info -->
-                                <div class="col-xl-7 col-lg-12 pr-2"
-                                    style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                    <ul class="nav nav-tabs patient-info-tabs justify-content-center small"
-                                        id="patientInfoTabs" role="tablist" style="font-size: 0.875rem;">
-                                        <li class="nav-item">
-                                            <a class="nav-link active" id="basics-tab" data-toggle="tab"
-                                                href="#basicsTab" role="tab" aria-controls="basicsTab"
-                                                aria-selected="true">Basic</a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a class="nav-link" id="payment-tab" data-toggle="tab" href="#paymentTab"
-                                                role="tab" aria-controls="paymentTab"
-                                                aria-selected="false">Benefiter/Insurance</a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a class="nav-link" id="family-tab" data-toggle="tab" href="#familyTab"
-                                                role="tab" aria-controls="familyTab" aria-selected="false">Relatives
-                                                Info</a>
-                                        </li>
-                                    </ul>
-                                    <div class="tab-content">
-                                        <!-- Basic Information Tab -->
-                                        <div class="tab-pane active" id="basicsTab" role="tabpanel"
-                                            aria-labelledby="basics-tab">
-                                            <div class="row">
-                                                <div class="col-md-4">
-                                                    <div><small>Occupation: <span id="occupation_label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Marital Status: <span id="marital_status_label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Religion: <span id="religion_label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Payment Info: <span id="payment_info_label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Primary Language: <span id="language_label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Additional Languages: <span id="other_languages_label"
-                                                                style="font-weight: bold;">N/A</span></small>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-5">
-                                                    <div><small>Registered on: <span id="reg_date_label"
-                                                                class="pt-text-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Nationality: <span id="nationality_label"
-                                                                class="pt-text-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Phone: <span id="phone_no_label" class="pt-html-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Email: <span id="email_label" class="pt-text-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Full Address: <span id="full_address_label"
-                                                                class="pt-html-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Street Address: <span id="street_address_label"
-                                                                class="pt-html-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                    <div><small>Identification: <span id="id_scan_preview_label"
-                                                                class="pt-html-label"
-                                                                style="font-weight: bold;"></span></small></div>
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <div class="alert alert-danger p-2">
-                                                        <div><small><b><u>Emergency Information:</u></b></small>
-                                                        </div>
-                                                        <div><small><b id="emergency_full_name_label"
-                                                                    class="pt-text-label"></b></small></div>
-                                                        <div><small><b id="emergency_phone_no_label"
-                                                                    class="pt-html-label"></b></small></div>
-                                                        <div><small><b id="emergency_street_address_label"
-                                                                    class="pt-html-label"></b></small></div>
-                                                    </div>
-                                                </div>
+                            </div>
+
+                            <div class="col-12 mb-1 border-success shadow-sm rounded-lg infofinding">
+                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                    data-toggle="collapse" data-target="#radiograptyfindingCollapseInformation"
+                                    aria-expanded="true">
+                                    <h5 class="mb-0 font-weight-bolder">
+                                        <i data-feather='info'></i> Radiography Finding
+                                    </h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                            Collapse
+                                        </small>
+                                        <div class="collapse-icon">
+                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="radiograptyfindingCollapseInformation">
+                                    <div class="row m-1">
+                                        <div class="col-12 border-right mb-1">
+                                            <div id="ai-suggestion-container"></div>
+                                        </div>
+                                        <div class="col-12 col-sm-6 col-md-8 col-lg-8 col-xl-8 border-right">
+                                            <div id="radiogarpy-finding-container">
+                                                <p class="text-muted">Loading radiography findings...</p>
                                             </div>
                                         </div>
-                                        <!-- Benefiter/Insurance Tab -->
-                                        <div class="tab-pane" id="paymentTab" role="tabpanel"
-                                            aria-labelledby="payment-tab">
-                                            <div class="table-responsive">
-                                                <table class="table table-bordered table-striped table-hover"
-                                                    id="paymentInfoTable">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Type</th>
-                                                            <th>Company</th>
-                                                            <th>Name</th>
-                                                            <th>Status</th>
-                                                            <th>Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="paymentInfoTableBody"></tbody>
-                                                </table>
+                                        <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4 border-right">
+                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
+                                                data-target=".radinfo-grid" style="cursor: pointer;">
+                                                <span class="font-small-3 font-weight-bold">
+                                                    <i class="fas fa-th mr-25"></i>Dental Chart
+                                                </span>
                                             </div>
-                                        </div>
-                                        <!-- Relatives Info Tab -->
-                                        <div class="tab-pane" id="familyTab" role="tabpanel"
-                                            aria-labelledby="family-tab">
-                                            <div class="table-responsive">
-                                                <table class="table table-bordered table-striped table-hover"
-                                                    id="relativesTable">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Type</th>
-                                                            <th>Name</th>
-                                                            <th>Mobile</th>
-                                                            <th>Relation</th>
-                                                            <th>Status</th>
-                                                            <th>Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="ptRelativesTableBody"></tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Right Column - Actions -->
-                                <div class="col-xl-2 col-lg-12"
-                                    style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;height: 10rem">
-                                    <h5 class="mb-2">Actions</h5>
-                                    <div class="scroll scrdiv" style="height: 10rem; overflow-y: auto;">
-                                        <ul class="timeline" id="pt_minilog"></ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Bottom Tabs -->
-                <div class="nav-horizontal">
-                    <ul class="nav nav-tabs justify-content-center" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" id="tabOne" data-toggle="tab" href="#tab1" role="tab"
-                                aria-selected="true">Cards</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabTwo" data-toggle="tab" href="#tab2" role="tab"
-                                aria-selected="false">Appointments</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabThree" data-toggle="tab" href="#tab3" role="tab"
-                                aria-selected="false">Medical Questionnaire</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabFour" data-toggle="tab" href="#tab4" role="tab"
-                                aria-selected="false">Treatments</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabFive" data-toggle="tab" href="#tab5" role="tab"
-                                aria-selected="false">Prescriptions</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabSix" data-toggle="tab" href="#tab6" role="tab"
-                                aria-selected="false">Laboratory</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabSeven" data-toggle="tab" href="#tab7" role="tab"
-                                aria-selected="false">Invoices</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tabEight" data-toggle="tab" href="#tab8" role="tab"
-                                aria-selected="false">Files</a>
-                        </li>
-                    </ul>
-                    <div class="tab-content mt-2">
-                        <div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="tabOne">
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <input type="hidden" id="num_of_cards">
-                                    <div class="table-responsive">
-                                        <table class="display table-bordered table-striped table-hover"
-                                            id="ptCardTable">
-                                            <thead>
-                                                <tr>
-                                                    <th rowspan="2">#</th>
-                                                    <th colspan="2" style="text-align: center;">Payment Order
-                                                    </th>
-                                                    <th rowspan="2">Card Type</th>
-                                                    <th rowspan="2">Issued on</th>
-                                                    <th rowspan="2">Expires on</th>
-                                                    <th rowspan="2">Status</th>
-                                                    <th rowspan="2">Action</th>
-                                                </tr>
-                                                <tr style="text-align: center;">
-                                                    <th>Ref#</th>
-                                                    <th>Status</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="ptCardTableBody"></tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                                <div class="col-md-4" id="ptCardPreview">
-                                    <div class="card-preview-container border rounded p-2">
-                                        <!-- Preview area with auto height -->
-                                        <div class="position-relative w-100">
-                                            <object data="#" type="text/html" id="cardPreviewURL" class="w-100"
-                                                style="min-height: 300px; border: none;">
-                                                <div class="preview-unavailable d-flex flex-column justify-content-center align-items-center"
-                                                    style="min-height: 200px;">
-                                                    <i class="fas fa-image fa-3x text-muted mb-2"></i>
-                                                    <p class="text-muted">Preview not available</p>
-                                                </div>
-                                            </object>
-                                            {{-- <button id="cardPrintBtn" class="btn btn-outline-secondary">
-                                                <i class="fas fa-print"></i>
-                                            </button> --}}
-                                        </div>
-                                        <!-- Button row -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tabTwo">
-                            Appointments here</div>
-                        <div class="tab-pane" id="tab3" role="tabpanel" aria-labelledby="tabThree">
-                            Medical
-                            Questionnaires here</div>
-                        <div class="tab-pane" id="tab4" role="tabpanel" aria-labelledby="tabFour">
-                            Procedures and Treatments here</div>
-                        <div class="tab-pane" id="tab5" role="tabpanel" aria-labelledby="tabFive">
-                            Prescriptions here</div>
-                        <div class="tab-pane" id="tab6" role="tabpanel" aria-labelledby="tabSix">
-                            Laboratory
-                            here</div>
-                        <div class="tab-pane" id="tab7" role="tabpanel" aria-labelledby="tabSeven">
-                            Invoices
-                            here</div>
-                        <div class="tab-pane" id="tab8" role="tabpanel" aria-labelledby="tabEight">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-striped table-hover" id="filesTable">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>File Path</th>
-                                            <th>Description</th>
-                                            <th>Upload Date</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="filesTableBody"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <div class="row w-100">
-                    <div class="col-md-5">
-                        @can('Patient-Edit')
-                        {{-- <button type="button" id="patientEditButton" class="btn btn-info"><i
-                                class="fa-sharp fa-solid fa-pen mr-1"></i>Edit</button> --}}
-                        @endcan
-                    </div>
-                    <div class="col-md-7 text-right">
-                        <button type="button" class="btn btn-danger" onclick="patientsTableRefresh()"
-                            data-dismiss="modal">
-                            <i class="fa-regular fa-xmark mr-1"></i>Close
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="dailyServedAppointmentsModal" tabindex="-1"
-    aria-labelledby="dailyServedAppointmentsModalLabel" aria-hidden="true">
-    <div class="modal-dialog custom-mod-dialog modal-xl">
-        <div class="modal-content custom-mod-content">
-            <div class="modal-header custom-mod-header">
-                <h4>My Daily Served Appointments</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body custom-mod-body">
-                <div class="row">
-                    <div class="col">
-
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col">
-                        <div class="table-responsive">
-                            <table
-                                class="display table-bordered table-striped table-hover dt-responsive mb-0 dataTable no-footer"
-                                id="dailyServedAppointments">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">Appointment No.</th>
-                                        <th scope="col">Patient ID</th>
-                                        <th scope="col">Patient Name</th>
-                                        <th scope="col">Phone No.</th>
-                                        <th scope="col">Appointment Type</th>
-                                        <th scope="col">Queue No.</th>
-                                        <th scope="col">Queue for</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="dailyServedAppointmentsTableBody">
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <div class="row w-100">
-                    <div class="col-md-5">
-                    </div>
-                    <div class="col-md-7 text-right">
-                        <button type="button" class="btn btn-danger btn-sm" onclick="" data-dismiss="modal">
-                            <i class="fa-regular fa-xmark mr-1"></i>Close
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal modal-slide-in event-sidebar fade" id="concet_form_modal" data-keyboard="false" data-backdrop="static"
-    tabindex="-1" role="dialog" aria-labelledby=".concet_form_modalTitle" aria-hidden="true">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl"
-        style="width: 70%;">
-
-        <div class="modal-content custom-mod-content p-0">
-
-            <div class="modal-header custom-mod-header">
-                <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
-                <div class="row w-100 m-0 d-flex d-md-none">
-                    <!-- Left Side: Title & Patient Info -->
-                    <div class="col-4 p-0 text-left">
-                        <h5 class="modal-title form_title concet_form_modalTitle">
-                            Add Medical Questionnaire
-                        </h5>
-                    </div>
-                    <div class="col-8 p-0 text-right">
-                        <span class="case-info-static-text form_title"></span>
-                    </div>
-                    <div class="col-6 p-0 text-left">
-                        <div>
-                            <span class="form_title vts_appointment_no_label"></span>
-                            <span class="form_title vts_appointment_status_label"></span>
-                        </div>
-                    </div>
-                    <!-- Right Side: Status, Appt No, & Queue Info -->
-                    <div class="col-6 p-0 text-right">
-                        <div class="mt-25">
-                            <span class="form_title apt-queue-label-target"></span>
-                        </div>
-                    </div>
-                </div>
-                <!-- 2. DESKTOP ROW (Hidden on small screens, visible on md and up) -->
-                <div class="row w-100 m-0 d-none d-md-flex align-items-center">
-                    <!-- Left Column: Title (Takes 5 slots out of 12) -->
-                    <div class="col-md-6 col-lg-4 col-xl-4 p-0">
-                        <h5 class="modal-title form_title concet_form_modalTitle">
-                            Add Medical Questionnaire
-                        </h5>
-                    </div>
-                    <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
-                    <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-center">
-                        <span class="case-info-static-text form_title"></span>
-                    </div>
-                    <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
-                    <div class="col-md-12 col-lg-4 col-xl-4 p-0 text-center text-right">
-                        <div>
-                            <span class="form_title apt-no-label-target"></span>
-                            <span class="form_title apt-status-label-target"></span>
-                        </div>
-                        <div>
-                            <span
-                                class="apt-html-label apt_queue_no_label-top form_title apt-queue-label-target"></span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Close Button -->
-                <!-- Absolute Positioned Close Trigger Button -->
-                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close"
-                    style="right: 15px; top: 12px; z-index: 5;">
-                    <span aria-hidden="true" class="text-secondary">&times;</span>
-                </button>
-
-            </div>
-
-
-            <!-- Make modal-body custom-mod-body scrollable -->
-            <div class="modal-body custom-mod-body fit-content scroll scrdiv" style="flex-grow: 1 !important;">
-
-                {{-- /// --}}
-                <form id="consent-form" novalidate>
-                    @csrf
-                    <div class="row">
-                        @include('layout.patientbasicinfo')
-                        <!-- Collection Mode -->
-                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6">
-                            <div class="form-group">
-                                <label for="md_mode">Collection Mode <span class="text-danger">*</span></label>
-                                <div>
-                                    <select id="md_mode" name="collection_mode"
-                                        class="custom-select select2 md-select-box"
-                                        onchange="removeTextfieldValidation(this)">
-                                        <option value="" hidden selected>- Select</option>
-                                        @foreach (config('dn_options.med_quest_mode') as $key => $value)
-                                        <option value="{{ $key }}">{{ $value }}</option>
-                                        @endforeach
-                                    </select>
-                                    <b class="text-danger md-error-label" id="md_mode-error"></b>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Type -->
-                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6">
-                            <div class="form-group">
-                                <label for="type_sc">Type <span class="text-danger">*</span></label>
-                                <div>
-                                    <select id="type_sc" name="type_sc" class="custom-select select2 md-select-box"
-                                        onchange="removeTextfieldValidation(this)">
-                                        <option value="" hidden selected>- Select</option>
-                                        @foreach (config('dn_options.med_quest_type') as $key => $value)
-                                        <option value="{{ $key }}">{{ $value }}</option>
-                                        @endforeach
-                                    </select>
-                                    <b class="text-danger md-error-label" id="type_sc-error"></b>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Service -->
-                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6" id="service_div">
-                            <div class="form-group">
-                                <label for="md_service">Service <span class="text-danger">*</span></label>
-                                <div>
-                                    <select id="md_service" name="service" class="custom-select select2 md-select-box"
-                                        onchange="removeTextfieldValidation(this)">
-                                        <option value="" hidden selected>- Select</option>
-                                        @foreach ($services as $service)
-                                        <option value="{{ $service->mq_id }}">{{ $service->language }} -
-                                            {{ $service->ServiceName }}</option>
-                                        @endforeach
-                                    </select>
-                                    <b class="text-danger md-error-label" id="md_service-error"></b>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Category -->
-                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6" id="category_div" style="display: none;">
-                            <div class="form-group">
-                                <label for="md_category">Category <span class="text-danger">*</span></label>
-                                <div>
-                                    <select id="md_category" name="category" class="custom-select select2 md-select-box"
-                                        onchange="removeTextfieldValidation(this)">
-                                        <option value="" hidden selected>- Select</option>
-                                        @foreach ($categories as $category)
-                                        <option value="{{ $category->mq_id }}">{{ $category->language }} -
-                                            {{ $category->Name }}</option>
-                                        @endforeach
-                                    </select>
-                                    <b class="text-danger md-error-label" id="md_category-error"></b>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Button -->
-                        <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-4 col-6 mb-1">
-                            <div class="form-group">
-                                <label for="" style="color: white;">view btn</label>
-                                <div>
-                                    <button type="button" class="btn btn-info w-100" id="show_concete_div">
-                                        <i class="fas fa-eye"></i> View
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="consent-container" class="consent-container" style="display: none;">
-                    </div>
-                    <input type="hidden" name="pt_med_quest_id" id="pt_med_quest_id" class="md-text-field" value="">
-                    <input type="hidden" name="med_patientID" id="med_patientID" class="md-text-field" value="">
-                    <input type="hidden" name="med_appt_id" id="med_appt_id" class="md-text-field" value="">
-                </form>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <button type="submit" class="btn btn-info" id="submit_conete" style="display: none;"
-                    onclick="medQuestSave();">
-                    <i class="fas fa-plus"></i> Save
-                </button>
-                <button id="closebutton_service" data-dismiss="modal" type="button" class="btn btn-danger">
-                    <i class="fa-regular fa-xmark"></i> Close
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="modal modal-slide-in event-sidebar fade fit-modal" id="vitalSignInfoModal" data-keyboard="false"
-    data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-    <form class="m-0 p-0">
-        <div class="modal-dialog custom-mod-dialog sidebar-xl" style="width: 75%;">
-            <div class="modal-content custom-mod-content p-0">
-
-                <div class="modal-header custom-mod-header mb-1 mr-1">
-                    <div class="row w-100 m-0 d-flex d-md-none mr-1">
-                        <!-- Left Side: Title & Patient Info -->
-                        <div class="col-4 p-0 text-left">
-                            <h5 class="modal-title form_title">
-                                Vital Sign Info
-                            </h5>
-                        </div>
-                        <div class="col-8 p-0 text-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
-                        <div class="col-6 p-0 text-left">
-                            <div>
-                                <span class="form_title vts_appointment_no_label"></span>
-                                <span class="form_title vts_appointment_status_label"></span>
-                            </div>
-                        </div>
-                        <!-- Right Side: Status, Appt No, & Queue Info -->
-                        <div class="col-6 p-0 text-right">
-                            <div class="">
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row w-100 m-0 d-none d-md-flex align-items-center">
-                        <!-- Left Column: Title (Takes 5 slots out of 12) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
-                            <h5 class="modal-title form_title">
-                                Vital Sign Information
-                            </h5>
-                        </div>
-                        <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
-                        <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
-                            <div>
-                                <span class="form_title vts_appointment_no_label"></span>
-                                <span class="form_title vts_appointment_status_label"></span>
-                            </div>
-
-                            <div class="d-lg-none d-md-none d-xl-block">
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-
-                        </div>
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
-                            <div>
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Absolute Positioned Close Trigger Button -->
-                    <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
-                        aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
-                        <span aria-hidden="true" class="text-secondary">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
-                    style="overflow-y:auto;height:100vh;">
-                    <section>
-                        <div class="row">
-                            @include('layout.patientbasicinfo')
-                        </div>
-                    </section>
-
-
-                    <div class="row">
-                        <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
-                            <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                data-toggle="collapse" data-target="#vitalsDetailsCollapse" aria-expanded="true">
-                                <h5 class="mb-0 font-weight-bolder">
-                                    <i class="fas fa-heartbeat mr-50 text-secondary animate-pulse"></i> Vital
-                                    information
-                                </h5>
-                                <div class="d-flex align-items-center">
-                                    <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                        Collapse
-                                    </small>
-                                    <div class="collapse-icon">
-                                        <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="collapse show" id="vitalsDetailsCollapse">
-                                <div class="row m-1">
-                                    <div class="col-12 mb-1 bg-light rounded-lg">
-                                        <div class="card-body py-1 border-bottom">
-                                            <div class="row align-items-center">
-                                                <!-- Triage Type -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <div>
-                                                        <small class="text-muted d-block font-small-1">
-                                                            <i
-                                                                class="fa-solid fa-notes-medical text-secondary mr-50"></i>Triage
-                                                            Type
-                                                        </small>
-                                                        <span id="vts_triage_type_label"
-                                                            class="badge badge-light-secondary"></span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Appt No -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i
-                                                            class="fa-solid fa-list-ol text-secondary mr-50"></i>Reference
-                                                    </small>
-                                                    <span id="vts_reference_label"
-                                                        class="badge badge-pill badge-light-secondary"></span>
-                                                </div>
-
-                                                <!-- Collection Mode -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <div>
-                                                        <small class="text-muted d-block font-small-1">
-                                                            <i
-                                                                class="fa-solid fa-hand-holding-medical text-secondary mr-50"></i>Collection
-                                                            Mode
-                                                        </small>
-                                                        <span id="vts_collection_mode_label"
-                                                            class="badge badge-pill badge-light-secondary"></span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Collection Date -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <div>
-                                                        <small class="text-muted d-block font-small-1">
-                                                            <i
-                                                                class="fa-solid fa-calendar-days text-secondary mr-50"></i>Collection
-                                                            Date
-                                                        </small>
-                                                        <span id="vts_collection_date_label"
-                                                            class="badge badge-light-secondary"></span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Expired On -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1"> <i
-                                                            class="fa-solid fa-calendar-xmark text-danger mr-50"></i>Expired
-                                                        On Date</small>
-                                                    <div class="d-flex align-items-center">
-
-                                                        <span id="vts_expired_on_label"
-                                                            class="badge badge-light-secondary"></span>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Collected On -->
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <div>
-                                                        <small class="text-muted d-block font-small-1"> <i
-                                                                class="fa-solid fa-calendar-check text-success mr-50"></i>Collected
-                                                            On</small>
-                                                        <div class="d-flex align-items-center">
-
-                                                            <span id="vts_collected_on_label"
-                                                                class="badge badge-light-secondary"></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row m-1">
-                                    <div class="col-12 mb-1 bg-light rounded-lg">
-                                        <div class="card-body py-1 border-bottom">
-                                            <div class="row align-items-center">
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i class="fa-solid fa-heart-pulse text-danger mr-50"></i>Blood
-                                                        Pressure
-                                                    </small>
-                                                    <span id="vts_blood_pressure_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
-
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i class="fa-solid fa-heart text-danger mr-50"></i>Pulse/HR
-                                                    </small>
-                                                    <span id="vts_pulse_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
-
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i
-                                                            class="fa-solid fa-temperature-half text-warning mr-50"></i>Temperature
-                                                    </small>
-                                                    <span id="vts_temperature_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
-
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i class="fa-solid fa-weight-scale text-info mr-50"></i>Weight
-                                                    </small>
-                                                    <span id="vts_weight_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
-
-                                                <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2">
-                                                    <small class="text-muted d-block font-small-1">
-                                                        <i class="fa-solid fa-droplet text-success mr-50"></i>FBS
-                                                    </small>
-                                                    <span id="vts_fasting_blood_sugar_label"
-                                                        class="badge badge-light-secondary"></span>
-                                                </div>
+                                            <div class="radinfo-gridvb" style="min-height: 160px;">
+                                                <div class="infofinding-chart-grid"></div>
                                             </div>
                                         </div>
                                     </div>
@@ -4868,188 +3470,19 @@ Payment Orders
                             </div>
                         </div>
                     </div>
-
 
                 </div>
                 <div class="modal-footer custom-mod-footer">
-                    <input type="hidden" name="vtsID" id="vtsID">
-                    <input type="hidden" name="vtsAptID" id="vtsAptID">
-                    <input type="hidden" name="vtsDoctorID" id="vtsDoctorID">
-
                     <div class="col-12">
+                        <input type="hidden" name="rdgID" id="rdgID">
+                        <input type="hidden" name="rdgAptID" id="rdgAptID">
                         <div class="row">
-                            <!-- Left Column: Actions Dropup Menu -->
                             <div class="col-6 text-left">
                                 <div class="btn-group dropup">
                                     <button type="button"
                                         class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
                                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp;
-                                            Actions</span>
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item view-user-log-btn" href="javascript:void(0)"
-                                                title="View user log">
-                                                <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
-                                            </a>
-                                        </li>
-                                        @can('Edit-Vital-Sign')
-                                        <li>
-                                            <a type="button" id="vitalEditButton"
-                                                class="dropdown-item mr-50 vtActionButtons">
-                                                <i class="fas fa-pen mr-25"></i> Edit
-                                            </a>
-                                        </li>
-                                        @endcan
-                                        @can('Verify-Vital-Sign')
-                                        <li>
-                                            <a type="button" id="vitalVerifyButton"
-                                                class="dropdown-item mr-50 vtActionButtons">
-                                                <i class="fas fa-check mr-25"></i> Verify
-                                            </a>
-                                            <a type="button" id="vitalBackToDraftButton"
-                                                class="dropdown-item mr-50 vtActionButtons" style="display: none">
-                                                <i class="fas fa-arrow-left mr-25"></i> Back to draft
-                                            </a>
-                                        </li>
-                                        @endcan
-                                        @can('Submit-Vital-Sign')
-                                        <li>
-                                            <a type="button" id="vitalSubmitButton"
-                                                class="dropdown-item mr-50 vtActionButtons">
-                                                <i class="fas fa-save mr-25"></i> Submit
-                                            </a>
-                                            <a type="button" id="vitalUndoVoidButton"
-                                                class="dropdown-item vtActionButtons" style="display: none">
-                                                <i class="fas fa-rotate-left mr-25"></i> Undo Void
-                                            </a>
-                                        </li>
-                                        @endcan
-                                        @can('Void-Vital-Sign')
-                                        <li>
-                                            <a type="button" id="vitalVoidButton" class="dropdown-item vtActionButtons"
-                                                style="display: none">
-                                                <i class="fas fa-trash mr-25"></i> Void
-                                            </a>
-                                        </li>
-                                        @endcan
-                                        <li>
-                                            <a type="button" id="print_concent" class="dropdown-item"
-                                                onclick="print_client()" style="display: none;">
-                                                <i class="fa-solid fa-print"></i> Print
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <!-- Right Column: Close Button -->
-                            <div class="col-6 text-right">
-                                <button type="button" class="btn btn-danger form_btn"
-                                    data-dismiss="modal">Close</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>
-</div>
-
-<!-- start action log modal-->
-<div class="modal modal-slide-in event-sidebar fade fit-modal" id="concet_info_modal" data-keyboard="false"
-    data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-    <form class="m-0 p-0">
-        <div class="modal-dialog custom-mod-dialog sidebar-xl" style="width: 75%;">
-            <div class="modal-content custom-mod-content p-0">
-
-                <div class="modal-header custom-mod-header mb-1 mr-1">
-
-                    <div class="row w-100 m-0 d-flex d-md-none mr-1">
-                        <!-- Left Side: Title & Patient Info -->
-                        <div class="col-4 p-0 text-left">
-                            <h5 class="modal-title form_title">
-                                Med. Questionnaire Info
-                            </h5>
-                        </div>
-                        <div class="col-8 p-0 text-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
-                        <div class="col-6 p-0 text-left">
-                            <div>
-                                <span class="form_title md_ref_no_label-top"></span>
-                                <span class="form_title md_status_label"></span>
-                            </div>
-                        </div>
-                        <!-- Right Side: Status, Appt No, & Queue Info -->
-                        <div class="col-6 p-0 text-right">
-                            <div class="">
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row w-100 m-0 d-none d-md-flex align-items-center">
-                        <!-- Left Column: Title (Takes 5 slots out of 12) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left">
-                            <h5 class="modal-title form_title">
-                                Medical Questionnaire Information
-                            </h5>
-                        </div>
-                        <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
-                        <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
-                            <div>
-                                <span class="form_title md_ref_no_label-top"></span>
-                                <span class="form_title md_status_label"></span>
-                            </div>
-
-                            <div class="d-lg-none d-md-none d-xl-block">
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
-                            <div>
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Absolute Positioned Close Trigger Button -->
-                    <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
-                        aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
-                        <span aria-hidden="true" class="text-secondary">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
-                    style="overflow-y:auto;height:100vh;">
-                    <section>
-                        <div class="row">
-                            @include('layout.patientbasicinfo')
-                        </div>
-                    </section>
-                    <div id="consent-container-info" class="consent-container"></div>
-                </div>
-                <div class="modal-footer custom-mod-footer">
-                    <input type="hidden" name="client_id_concent" id="client_id_concent" class="md-hidden-text-field"
-                        value="">
-                    <input type="hidden" id="id_concent" class="md-hidden-text-field">
-                    <input type="hidden" id="mode_concent" class="md-hidden-text-field">
-                    <input type="hidden" id="type_concent" class="md-hidden-text-field">
-                    <input type="hidden" id="med_quest_form_id" class="md-hidden-text-field">
-                    <div class="col-12">
-                        <div class="row">
-                            <!-- Left Column: Actions Dropup Menu -->
-                            <div class="col-6 text-left">
-                                <div class="btn-group dropup">
-                                    <button type="button"
-                                        class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i>
+                                        <i class="fa-solid fa-caret-up fa-xl"></i>
                                         <span class="btn-text">&nbsp; Actions</span>
                                     </button>
                                     <ul class="dropdown-menu">
@@ -5059,63 +3492,110 @@ Payment Orders
                                                 <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
                                             </a>
                                         </li>
-                                        @can('Edit-Medical-Questionary')
                                         <li>
-                                            <a type="button" id="medQuestEditButton"
-                                                class="dropdown-item mdActionButtons"
-                                                onclick="edit_concet('${id}', '${mode}', '${type}')"
-                                                style="display: none">
-                                                <i class="fa-sharp fa-solid fa-pen mr-25"></i> Edit
+                                            <a id="rdgEditButton" class="dropdown-item vtActionButtons"
+                                                href="javascript:void(0)" style="display: none;">
+                                                <i class="fa-solid fa-pen mr-50"></i> Edit
                                             </a>
                                         </li>
-                                        @endcan
-                                        @can('Verify-Medical-Questionary')
+                                        @can('Radiography Request')
                                         <li>
-                                            <a type="button" id="medQuestVerifyButton"
-                                                class="dropdown-item mr-50 mdActionButtons">
-                                                <i class="fas fa-check mr-25"></i> Verify
-                                            </a>
-                                            <a type="button" id="medQuestBackToDraftButton"
-                                                class="dropdown-item mr-50 mdActionButtons" style="display: none">
-                                                <i class="fas fa-arrow-left mr-25"></i> Back To Draft
-                                            </a>
-                                            <a type="button" id="medQuestBackToVerifyButton"
-                                                class="dropdown-item mdActionButtons" style="display: none">
-                                                <i class="fas fa-rotate-left mr-25"></i> To Verify
+                                            <a id="rdgVerifyButton" class="dropdown-item vtActionButtons"
+                                                style="display: none;">
+                                                <i class="fa-solid fa-check mr-50"></i> Request
                                             </a>
                                         </li>
-                                        @endcan
-                                        @can('Submit-Medical-Questionary')
                                         <li>
-                                            <a type="button" id="medQuestSubmitButton"
-                                                class="dropdown-item mr-50 mdActionButtons">
-                                                <i class="fas fa-save mr-25"></i> Submit
-                                            </a>
-                                        </li>
-                                        @endcan
-                                        @can('Void-Medical-Questionary')
-                                        <li>
-                                            <a type="button" id="medQuestVoidButton"
-                                                class="dropdown-item waves-effect mr-50 mdActionButtons"
-                                                style="display: none">
-                                                <i class="fas fa-trash mr-25"></i> Void
-                                            </a>
-                                            <a type="button" id="medQuestUndoVoidButton"
-                                                class="dropdown-item mdActionButtons" style="display: none">
-                                                <i class="fas fa-undo mr-25"></i> Undo Void
+                                            <a id="rdgbacktoButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
                                             </a>
                                         </li>
                                         @endcan
                                         <li>
-                                            <a type="button" id="print_concent" class="dropdown-item"
-                                                onclick="print_client()" style="display: none;">
-                                                <i class="fa-solid fa-print"></i> Print
+                                            <a id="rdgSubmitButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-upload mr-50"></i> Submit
                                             </a>
                                         </li>
+                                        <li>
+                                            <a id="rdgbacktosubmit" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
+                                            </a>
+                                        </li>
+                                        @can('Radiography Assign Physician')
+                                        <li>
+                                            <a id="rdgassignphysician" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-user mr-50"></i> Assign Physician
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Radiography Call(absent on call)')
+                                        <li>
+                                            <a id="rdgbacktorequest" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-arrow-left mr-50"></i> Back to Request
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a id="rdgoncallButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-phone mr-50"></i> Call
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Radiography Complete')
+                                        <li>
+                                            <a id="rdgbacktofinding" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-backward mr-50"></i> Back To Finding
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a id="rdgfinishButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-file-medical mr-50"></i> Complete
+                                            </a>
+                                        </li>
+                                        @endcan
+
+                                        @can('Radiography Void')
+                                        <li class="dropdown-divider"></li>
+                                        <li>
+                                            <a id="rdgVoidButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-trash mr-50"></i> Void
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a id="rdgUndoVoidButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-rotate-left mr-50 text-muted"></i> Undo Void
+                                            </a>
+                                        </li>
+                                        @endcan
+
+                                        @can('Radiography Call(absent on call)')
+
+                                        <li>
+                                            <a id="rdginchairButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-chair mr-50"></i> In Chair
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a id="rdgabsentoncallButton" href="javascript:void(0)"
+                                                class="dropdown-item vtActionButtons" style="display: none;">
+                                                <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
+                                            </a>
+                                        </li>
+                                        @endcan
                                     </ul>
                                 </div>
                             </div>
-                            <!-- Right Column: Close Button -->
+
                             <div class="col-6 text-right">
                                 <button type="button" class="btn btn-danger form_btn"
                                     data-dismiss="modal">Close</button>
@@ -5125,1201 +3605,2837 @@ Payment Orders
                 </div>
             </div>
         </div>
-    </form>
-</div>
-<!--/ end action log modal-->
+        <div class="modal modal-slide-in event-sidebar fade" id="laboratoryInfoModal" data-keyboard="false"
+            data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="#laboratoryInfoModal" aria-hidden="true"
+            style="overflow-y:scroll;">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl"
+                style="width: 70%;">
+                <div class="modal-content custom-mod-content p-1">
+                    <div class="modal-header custom-mod-header d-flex align-items-center justify-content-between py-1">
+                        <h5 class="modal-title font-weight-bolder" id="laboratoryInfoModalLabel">Laboratory Information
+                        </h5>
 
-<!-- Bootstrap Confirmation Modal -->
-<div class="modal fade" id="dentalChartModal" tabindex="-1" aria-labelledby="dentalChartLabel" aria-hidden="true">
-    <div class="modal-dialog custom-mod-dialog modal-lg modal-dialog modal-dialog-centered">
-        <div class="modal-content custom-mod-content">
-            <div class="modal-header custom-mod-header">
-                <h5 class="modal-title"><i class="fas fa-tooth"></i> Dental Chart</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body custom-mod-body text-center">
-                <div id="dental-chart" class="d-flex flex-wrap justify-content-center gap-1">
-                    <!-- Teeth buttons -->
-                    <script>
-                        // Dynamically generate 1–32 teeth
-                                document.write([...Array(32).keys()].map(i =>
-                                    `<button class="btn btn-outline-secondary tooth-btn" data-tooth="${i + 1}">${i + 1}</button>`
-                                ).join(''));
-                    </script>
-                </div>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="labSubmissionModal" tabindex="-1" data-backdrop="static" role="dialog" aria-hidden="true">
-    <div class="modal-dialog custom-mod-dialog modal-md modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content custom-mod-content">
-            <div class="modal-header custom-mod-header">
-                <h5 class="modal-title">Add Schedule </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body custom-mod-body">
-                <input type="hidden" id="modal-lab-id">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group mb-2">
-                            <label class="form-label font-weight-bold">
-                                Date <span class="text-danger">*</span>
-                            </label>
-                            <input type="date" id="modal-delivery-date-only" class="form-control bg-white">
-                            <small id="error-delivery-date" class="text-danger d-none">Date is required</small>
+                        <div class="flex-grow-1 text-center px-1">
+                            <div class="case-info-static-text font-weight-bolder text-truncate">
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group mb-2">
-                            <div class="d-flex justify-content-between">
-                                <label class="form-label font-weight-bold">Time</label>
-                                <span id="clear-time-span" class="text-secondary small"
-                                    style="cursor: pointer; user-select: none;" title="Double click to clear">
-                                    (Double-click to clear)
+
+                        <div class="d-flex align-items-center">
+                            <div class="d-flex flex-column align-items-end mr-1">
+                                <div class="mb-25">
+                                    <span id="lab_status_label" class="small"></span>
+                                </div>
+                                <span class="font-weight-bold text-dark small apt_queue_no_label-top">
                                 </span>
                             </div>
-                            <input type="time" id="modal-delivery-time-only" class="form-control bg-white">
-                            <small id="error-delivery-time" class="text-danger d-none">Required</small>
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="form-group mb-0">
-                            <label class="form-label font-weight-bold">Memo</label>
-                            <textarea id="modal-reason" class="form-control" rows="4"
-                                placeholder="Enter your memo here..."></textarea>
-                            <small id="error-reason" class="text-danger d-none">Required</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <button type="button" id="btn-save-lab-submission" class="btn btn-sm btn-info waves-effect">
-                    <i class="fas fa-save mr-25"></i> Shedule
-                </button>
-                <button type="button" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                    <i class="fas fa-times mr-25"></i> Close
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
-        style="width: 70%;">
-        <form class="add-new-user modal-content custom-mod-content pt-0" id="prescription-form">
-            @csrf
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
-            <div class="modal-header custom-mod-header mb-1 d-flex align-items-center justify-content-between">
-                <h5 class="modal-title" id="prescrioptionModalLabelsliders">Add prescription</h5>
-                <div class="flex-grow-1 text-center px-1">
-                    <div class="case-info-static-text font-weight-bolder text-truncate">
-                    </div>
-                </div>
-                <div class="d-flex align-items-center ml-auto">
-                    <div class="d-flex flex-column align-items-end mr-1">
-                        <div>
-                            <span id="prescrptionmodaldocumnetnumber"></span>
+                            <button type="button" class="close ml-50" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
                         </div>
-                        <small class="text-muted">
-                            <span id="pres_queue_no" class="font-weight-bold text-dark apt_queue_no_label-top"></span>
-                        </small>
                     </div>
-                </div>
-            </div>
-            <div class="modal-body custom-mod-body flex-grow-1">
-                <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid" value="0">
-                <input type="hidden" name="prescription_id" id="prescription_id" value="">
-                <section class="prescriptionbasicinformtionforall">
-                    <div class="row">
-                        <div class="col-12 mb-1">
-                            <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                data-toggle="collapse" data-target="#prescriptionaddBasicCollapseInformation"
-                                aria-expanded="true">
-                                <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                    <i data-feather='info'></i> Basic information
-                                </h5>
-                                <div class="d-flex align-items-center">
-                                    <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                        Collapse
-                                    </small>
-                                    <div class="collapse-icon">
-                                        <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                    <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
+                        <section>
+                            <div class="row">
+                                <div class="col-12 mb-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                        data-toggle="collapse" data-target="#basicCollapseInformation"
+                                        aria-expanded="true">
+                                        <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
+                                            <i data-feather='info'></i> Basic information
+                                        </h5>
+                                        <div class="d-flex align-items-center">
+                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                                Collapse
+                                            </small>
+                                            <div class="collapse-icon">
+                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="collapse show" id="basicCollapseInformation">
+                                        <div class="row">
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h4 class="card-title font-small-3 mb-0"><i
+                                                                class="fas fa-user mr-50"></i>Patient Information</h4>
+                                                        <hr class="my-50">
+                                                        <div id="patient_info_content" class="font-small-3">
+                                                            <div class="row">
+                                                                <table class="table infotbl table-sm table-borderless"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Patient
+                                                                                    ID</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_id_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DRN</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_drn_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Name</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_name_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Phone
+                                                                                    No</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_phone_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Gender</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_gender_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Age</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_age_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DOB</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_dob_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Blood
+                                                                                    Type</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_blood_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h6 class="card-title mb-0 font-small-3"><i
+                                                                class="fas fa-calendar-alt mr-50"></i>Appointment
+                                                            Information</h6>
+                                                        <hr class="my-50">
+                                                        <div id="appointment_info_content" class="font-small-3"
+                                                            style="max-height: 180px; overflow-y: auto;">
+                                                            <table class="infotbl table table-sm table-borderless"
+                                                                style="width:100%;font-size:12px;">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                No.</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_no_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appoitment
+                                                                                Mode</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_visiting_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Type</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Date</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_date_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Examining
+                                                                                physician</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_assigned_doctor_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1 font-small-3">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1" style="height: 18px;">
+                                                        <h6 class="card-title mb-0"><i
+                                                                class="fas fa-history mr-50"></i>Action
+                                                        </h6>
+                                                        <hr class="my-50">
+                                                        <div class="scroll scrdiv">
+                                                            <ul class="timeline" id="lbrt_minilog"
+                                                                style="height: 220px;">
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                     </div>
                                 </div>
                             </div>
-                            <div class="collapse show" id="prescriptionaddBasicCollapseInformation">
-                                <div class="row">
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h4 class="card-title font-small-3 mb-0"><i
-                                                        class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                <hr class="my-50">
-                                                <div id="patient_info_content" class="font-small-3">
+
+                        </section>
+                        <div class="row">
+                            <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
+                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                    data-toggle="collapse" data-target="#laboratoryCollapseInformation"
+                                    aria-expanded="true">
+                                    <h5 class="mb-0 font-weight-bolder">
+                                        <i class="fas fa-tooth mr-50"></i> Laboratory Request
+                                    </h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                            Collapse
+                                        </small>
+                                        <div class="collapse-icon">
+                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="laboratoryCollapseInformation">
+                                    <div class="row m-1">
+                                        <div class="col-12 mb-1 bg-light">
+                                            <div class="card-body py-1 border-bottom">
+                                                <div class="row align-items-center">
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
+                                                        <div>
+                                                            <small class="text-muted d-block font-small-1">Type</small>
+                                                            <span id="lab_type_label"
+                                                                class="badge badge-pill badge-light-secondary"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                        <div>
+                                                            <small class="text-muted d-block font-small-1"> <i
+                                                                    data-feather="user" class="text-secondary mr-50"
+                                                                    style="width: 14px;"></i>Physician</small>
+                                                            <span id="lab_physician_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                        <small class="text-muted d-block font-small-1"> <i
+                                                                data-feather="user" class="text-secondary mr-50"
+                                                                style="width: 14px;"></i>Lab
+                                                            Techician</small>
+                                                        <span id="lab_technician_label"
+                                                            class="font-weight-bolder text-dark"></span>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
+                                                        <div>
+                                                            <small class="text-muted d-block  font-small-1">Room
+                                                                No.</small>
+                                                            <span id="lab_room_no_label"
+                                                                class="badge badge-pill badge-light-secondary"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                        <div>
+                                                            <small
+                                                                class="text-muted d-block font-small-1">Priority</small>
+                                                            <span id="lab_priority_label"
+                                                                class="badge badge-light-primary"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                        <small class="text-muted d-block font-small-1">Result Require
+                                                            Date</small>
+                                                        <div class="d-flex align-items-center">
+                                                            <i data-feather="calendar" class="text-success mr-50"
+                                                                style="width: 14px;"></i>
+                                                            <span id="lab_result_date_label"
+                                                                class="font-weight-bolder text-dark"></span>
+                                                        </div>
+                                                    </div>
+                                                    <div
+                                                        class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                        <div>
+                                                            <small class="text-muted d-block  font-small-1">Result
+                                                                Deliver
+                                                                Date</small>
+                                                            <div class="d-flex align-items-center">
+                                                                <i data-feather="calendar" class="text-success mr-50"
+                                                                    style="width: 14px;"></i>
+                                                                <span id="lab_request_date_label"
+                                                                    class="font-weight-bolder text-dark"></span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 mb-1 bg-light">
+                                            <div id="viewDynamicContainer">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-1 border-primary shadow-sm rounded-lg labinfosubmisson">
+                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                    data-toggle="collapse" data-target="#laboratorySubmissionCollapseInformation"
+                                    aria-expanded="true">
+                                    <h5 class="mb-0 font-weight-bolder">
+                                        <i class="fas fa-tooth mr-50"></i>Laboratory Submission
+                                    </h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                            Collapse
+                                        </small>
+                                        <div class="collapse-icon">
+                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="laboratorySubmissionCollapseInformation">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div id="lab-file-list-memo" class="border rounded p-1 bg-light">
+                                                <p class="text-muted">Loading memo...</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
+                                                data-target=".labsubmission-grid" style="cursor: pointer;">
+                                                <span class="font-small-3 font-weight-bold">
+                                                    <i class="fas fa-th mr-25"></i>Dental Chart
+                                                </span>
+                                            </div>
+                                            <div class="labsubmission-grid-container" style="min-height: 160px;">
+                                                <div class="lab-infosubmission-chart-grid"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-2">
+                                            <div id="lab-file-list-container">
+                                                <p class="text-muted">Loading files...</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mb-1 border-success shadow-sm rounded-lg labinfodoctorenote">
+                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                    data-toggle="collapse" data-target="#laboratorydoctorenoteCollapseInformation"
+                                    aria-expanded="true">
+                                    <h5 class="mb-0 font-weight-bolder">
+                                        <i class="fas fa-tooth mr-50"></i>Doctor Note
+                                    </h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                            Collapse
+                                        </small>
+                                        <div class="collapse-icon">
+                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="laboratorydoctorenoteCollapseInformation">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light">
+                                                <p class="text-muted">Loading memo...</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
+                                                data-target=".labsubmission-grid" style="cursor: pointer;">
+                                                <span class="font-small-3 font-weight-bold">
+                                                    <i class="fas fa-th mr-25"></i>Dental Chart
+                                                </span>
+                                            </div>
+                                            <div class="labsubmission-grid-container" style="min-height: 160px;">
+                                                <div class="doctore-lab-infosubmission-chart-grid"></div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <div class="col-xl-12 col-lg-12">
+                            <input type="hidden" name="labID" id="labID">
+                            <input type="hidden" name="labAptID" id="labAptID">
+                            <div class="row">
+                                <div class="col-xl-8 col-lg-12">
+                                    <button type="button" id="labEditButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-pen"></i> Edit
+                                    </button>
+
+                                    @can('Laboratory Assign Physician')
+                                    <button type="button" id="labassignphysician"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-user"></i> Assign Physician
+                                    </button>
+                                    @endcan
+                                    <button type="button" id="externalLabVerifybutton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-check"></i> Verify
+                                    </button>
+
+
+                                    @can('Laboratory Request')
+                                    <button type="button" id="labbacktodraft"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-arrow-left"></i> Back to draft
+                                    </button>
+                                    <button type="button" id="labVerifyButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-check"></i> Request
+                                    </button>
+                                    <button type="button" id="labbacktorequest"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-arrow-left"></i> Back to request
+                                    </button>
+                                    <button type="button" id="labacktorequest"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-arrow-left"></i> Back
+                                    </button>
+                                    @endcan
+                                    @can('Laboratory Submit')
+                                    <button type="button" id="labSubmitButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        Submit
+                                    </button>
+                                    <button type="button" id="labbacktosubmit"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-arrow-left"></i> Back to submit
+                                    </button>
+                                    @endcan
+                                    @can('Laboratory Schedule')
+                                    <button type="button" id="labSubmisionDateButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fas fa-calendar-check mr-50"></i>
+                                        <span>Schedule</span>
+                                    </button>
+                                    @endcan
+                                    @can('Laboratory Call(absent on call)')
+                                    <button type="button" id="laboncallButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-phone"></i> call
+                                    </button>
+
+                                    <button type="button" id="lababsentoncallButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-phone"></i> Absent on call
+                                    </button>
+                                    @endcan
+                                    @can('Laboratory Inchair')
+                                    <button type="button" id="labinchairButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-chair"></i> In Chair
+                                    </button>
+                                    @endcan
+
+                                    @can('Laboratory Complete')
+                                    <button type="button" id="labcompleteButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-sharp fa-solid fa-circle-check"></i> Complete
+                                    </button>
+                                    @endcan
+
+                                    <button type="button" id="externalLabPrintButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
+                                        <i class="fa-solid fa-print"></i> Print
+                                    </button>
+                                    @can('Laboratory Void')
+                                    <button type="button" id="labVoidButton"
+                                        class="btn btn-danger btn-sm waves-effect waves-float waves-light vtActionButtons"
+                                        style="display: none">
+                                        <i class="fa-sharp fa-solid fa-trash"></i> Void
+                                    </button>
+                                    <button type="button" id="labUndoVoidButton"
+                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons"
+                                        style="display: none">
+                                        <i class="fa-sharp fa-solid fa-undo"></i> Undo Void
+                                    </button>
+                                    @endcan
+
+                                </div>
+                                <div class="col-xl-1 col-lg-12">
+                                </div>
+                                <div class="col-xl-3 col-lg-12" style="text-align:right;">
+                                    <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"><i
+                                            class="fa-regular fa-xmark"></i> Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{-- Patient info modal --}}
+        <div class="modal fade modal-right" id="patientInfoModal" tabindex="-1" role="dialog"
+            aria-labelledby="ptInfoModalTitle" aria-hidden="true" data-keyboard="false" data-backdrop="static">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable modal-xl modal-dialog custom-mod-dialog-right"
+                role="document">
+                <div class="modal-content custom-mod-content">
+                    <!-- Fixed Modal Header -->
+                    <div class="modal-header custom-mod-header d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="modal-title mb-1" id="ptInfoModalTitle">Patient Information</h5>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div id="patientStatusLabel" class="pt-html-label mr-2"></div>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="modal-body custom-mod-body">
+                        <input type="hidden" name="id" id="id" value="0">
+                        <!-- Patient Info Card -->
+                        <div class="card mb-3">
+                            <div class="card-header d-flex justify-content-between align-items-center py-2">
+                                <small style="font-weight: bold;">Basic and Other Information</small>
+                                <div class="text-center mx-3 flex-grow-1">
+                                    <!-- Put center data you want here -->
+                                </div>
+                                <b id="ptInfoAccordionToggle" class="text-primary cursor-pointer"
+                                    onclick="$('.card-content').collapse('toggle')">- Collapse</b>
+                            </div>
+                            <div class="card-content collapse show">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <!-- Left Column - Patient Photo & Basic Info -->
+                                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 pr-lg-2 pr-md-2 pr-sm-0"
+                                            style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
+                                            <div class="d-flex">
+                                                <div class="me-2 text-center">
+                                                    <div class="image_with_badge_container position-relative">
+                                                        <img src="https://placehold.co/120x120" id="photo_preview_label"
+                                                            class="rounded-circle img-fluid img-thumbnail"
+                                                            style="border: 5px solid #cd7f32; max-width: 100%; min-width: 100%; max-height: 100%; min-height: 100%;"
+                                                            alt="patient photo" data-toggle="modal"
+                                                            href="#photoPreviewModal"
+                                                            data-id="https://placehold.co/120x120">
+                                                        <span
+                                                            class="badge badge-pill badge-light badge-on-image pt-html-label"
+                                                            id="status_label">Active</span>
+                                                    </div>
+                                                    <div class="text-center">
+                                                        <b id="layalty_status_label"
+                                                            style="color: #cd7f32; font-size: 0.7rem;"></b>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1 pl-2">
+                                                    <div class="d-flex flex-column">
+                                                        <div><small>Patient ID <span id="patient_id_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>DRN <span id="drn_no_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>Name <span id="full_name_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>Gender <span id="gender_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>Age <span id="age_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>DoB <span id="birth_date_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                        <div><small>Blood Type <span id="blood_type_label"
+                                                                    style="font-weight: bold;"></span></small></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Middle Column - Additional Info -->
+                                        <div class="col-xl-7 col-lg-12 pr-2"
+                                            style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
+                                            <ul class="nav nav-tabs patient-info-tabs justify-content-center small"
+                                                id="patientInfoTabs" role="tablist" style="font-size: 0.875rem;">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" id="basics-tab" data-toggle="tab"
+                                                        href="#basicsTab" role="tab" aria-controls="basicsTab"
+                                                        aria-selected="true">Basic</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" id="payment-tab" data-toggle="tab"
+                                                        href="#paymentTab" role="tab" aria-controls="paymentTab"
+                                                        aria-selected="false">Benefiter/Insurance</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" id="family-tab" data-toggle="tab"
+                                                        href="#familyTab" role="tab" aria-controls="familyTab"
+                                                        aria-selected="false">Relatives
+                                                        Info</a>
+                                                </li>
+                                            </ul>
+                                            <div class="tab-content">
+                                                <!-- Basic Information Tab -->
+                                                <div class="tab-pane active" id="basicsTab" role="tabpanel"
+                                                    aria-labelledby="basics-tab">
                                                     <div class="row">
-                                                        <table class="table infotbl table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
+                                                        <div class="col-md-4">
+                                                            <div><small>Occupation: <span id="occupation_label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Marital Status: <span id="marital_status_label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Religion: <span id="religion_label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Payment Info: <span id="payment_info_label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Primary Language: <span id="language_label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Additional Languages: <span
+                                                                        id="other_languages_label"
+                                                                        style="font-weight: bold;">N/A</span></small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <div><small>Registered on: <span id="reg_date_label"
+                                                                        class="pt-text-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Nationality: <span id="nationality_label"
+                                                                        class="pt-text-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Phone: <span id="phone_no_label"
+                                                                        class="pt-html-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Email: <span id="email_label"
+                                                                        class="pt-text-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Full Address: <span id="full_address_label"
+                                                                        class="pt-html-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Street Address: <span id="street_address_label"
+                                                                        class="pt-html-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                            <div><small>Identification: <span id="id_scan_preview_label"
+                                                                        class="pt-html-label"
+                                                                        style="font-weight: bold;"></span></small></div>
+                                                        </div>
+                                                        <div class="col-md-3">
+                                                            <div class="alert alert-danger p-2">
+                                                                <div><small><b><u>Emergency Information:</u></b></small>
+                                                                </div>
+                                                                <div><small><b id="emergency_full_name_label"
+                                                                            class="pt-text-label"></b></small></div>
+                                                                <div><small><b id="emergency_phone_no_label"
+                                                                            class="pt-html-label"></b></small></div>
+                                                                <div><small><b id="emergency_street_address_label"
+                                                                            class="pt-html-label"></b></small></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- Benefiter/Insurance Tab -->
+                                                <div class="tab-pane" id="paymentTab" role="tabpanel"
+                                                    aria-labelledby="payment-tab">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-striped table-hover"
+                                                            id="paymentInfoTable">
+                                                            <thead>
                                                                 <tr>
-                                                                    <td><small class="text-dark">Patient
-                                                                            ID</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_id_label"></small>
-                                                                    </td>
+                                                                    <th>#</th>
+                                                                    <th>Type</th>
+                                                                    <th>Company</th>
+                                                                    <th>Name</th>
+                                                                    <th>Status</th>
+                                                                    <th>Action</th>
                                                                 </tr>
+                                                            </thead>
+                                                            <tbody id="paymentInfoTableBody"></tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <!-- Relatives Info Tab -->
+                                                <div class="tab-pane" id="familyTab" role="tabpanel"
+                                                    aria-labelledby="family-tab">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-striped table-hover"
+                                                            id="relativesTable">
+                                                            <thead>
                                                                 <tr>
-                                                                    <td><small class="text-dark">DRN</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_drn_no_label"></small>
-                                                                    </td>
+                                                                    <th>#</th>
+                                                                    <th>Type</th>
+                                                                    <th>Name</th>
+                                                                    <th>Mobile</th>
+                                                                    <th>Relation</th>
+                                                                    <th>Status</th>
+                                                                    <th>Action</th>
                                                                 </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Name</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_name_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Phone No</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_phone_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Gender</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_gender_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Age</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_age_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DOB</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_dob_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Blood
-                                                                            Type</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_blood_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
+                                                            </thead>
+                                                            <tbody id="ptRelativesTableBody"></tbody>
                                                         </table>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h6 class="card-title mb-0 font-small-3"><i
-                                                        class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                    Information</h6>
-                                                <hr class="my-50">
-                                                <div id="appointment_info_content" class="font-small-3"
-                                                    style="max-height: 180px; overflow-y: auto;">
-                                                    <table class="infotbl table table-sm table-borderless"
-                                                        style="width:100%;font-size:12px;">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        No.</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_no_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appoitment
-                                                                        Mode</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_visiting_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Type</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Date</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_date_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Examining
-                                                                        physician</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-12 col-md-6 col-lg-4 mb-1 font-small-3 main-form">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1" style="height: 18px;">
-                                                <h6 class="card-title mb-0"><i class="fas fa-clock mr-50"></i>Case
-                                                    Informationbbb</h6>
-                                                <hr class="my-50">
-                                                <div id="queue_info_content" class="font-small-3">
-                                                    <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
-                                                        style="font-size: 12px; gap: 20px;">
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="text-dark mr-1">Case No:</span>
-                                                            <span class="font-weight-bold apt_case_id_label"></span>
-                                                        </div>
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="text-dark mr-1">Case Type:</span>
-                                                            <span class="font-weight-bold apt_case_type_label"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="card" style="display: none" id="chiefComplaintBox">
-                                                        <div class="card-header"
-                                                            style="background-color: hsl(47,83%,91%); border: 1px solid hsl(47,65%,84%); height: 0.5rem;">
-                                                            <h6 class="card-title"
-                                                                style="font-size: 12px; font-weight: bold;">
-                                                                Primary Reason For Visit:
-                                                            </h6>
-                                                        </div>
-                                                        <div class="card-body scroll scrdiv" id="customerInfoCardDiv"
-                                                            style="overflow-y: scroll; height: 140px; background-color: hsl(47,87%,94%); border: 1px solid hsl(47,65%,84%); width: auto;">
-                                                            <small>
-                                                                <span class="apt-text-label fw-bold"
-                                                                    id="apt_chief_complaint_label"></span>
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1 info-form">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body">
-                                                <h6 class="card-title mb-0"><i class="fas fa-history mr-50"></i>Action
-                                                </h6>
-                                                <hr class="my-50">
-                                                <div class="scroll scrdiv">
-                                                    <ul id="prescription_minilog" class="timeline font-small-2"
-                                                        style="height: 180px;">
-                                                        <!-- Timeline items will be appended here dynamically -->
-                                                    </ul>
-                                                </div>
+                                        <!-- Right Column - Actions -->
+                                        <div class="col-xl-2 col-lg-12"
+                                            style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;height: 10rem">
+                                            <h5 class="mb-2">Actions</h5>
+                                            <div class="scroll scrdiv" style="height: 10rem; overflow-y: auto;">
+                                                <ul class="timeline" id="pt_minilog"></ul>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row main-form" id="" style="display: none;">
-                        <div class="col-12">
-                            <div id="medication-list">
+                        <!-- Bottom Tabs -->
+                        <div class="nav-horizontal">
+                            <ul class="nav nav-tabs justify-content-center" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="tabOne" data-toggle="tab" href="#tab1" role="tab"
+                                        aria-selected="true">Cards</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabTwo" data-toggle="tab" href="#tab2" role="tab"
+                                        aria-selected="false">Appointments</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabThree" data-toggle="tab" href="#tab3" role="tab"
+                                        aria-selected="false">Medical Questionnaire</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabFour" data-toggle="tab" href="#tab4" role="tab"
+                                        aria-selected="false">Treatments</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabFive" data-toggle="tab" href="#tab5" role="tab"
+                                        aria-selected="false">Prescriptions</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabSix" data-toggle="tab" href="#tab6" role="tab"
+                                        aria-selected="false">Laboratory</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabSeven" data-toggle="tab" href="#tab7" role="tab"
+                                        aria-selected="false">Invoices</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="tabEight" data-toggle="tab" href="#tab8" role="tab"
+                                        aria-selected="false">Files</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content mt-2">
+                                <div class="tab-pane active" id="tab1" role="tabpanel" aria-labelledby="tabOne">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <input type="hidden" id="num_of_cards">
+                                            <div class="table-responsive">
+                                                <table class="display table-bordered table-striped table-hover"
+                                                    id="ptCardTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th rowspan="2">#</th>
+                                                            <th colspan="2" style="text-align: center;">Payment Order
+                                                            </th>
+                                                            <th rowspan="2">Card Type</th>
+                                                            <th rowspan="2">Issued on</th>
+                                                            <th rowspan="2">Expires on</th>
+                                                            <th rowspan="2">Status</th>
+                                                            <th rowspan="2">Action</th>
+                                                        </tr>
+                                                        <tr style="text-align: center;">
+                                                            <th>Ref#</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="ptCardTableBody"></tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4" id="ptCardPreview">
+                                            <div class="card-preview-container border rounded p-2">
+                                                <!-- Preview area with auto height -->
+                                                <div class="position-relative w-100">
+                                                    <object data="#" type="text/html" id="cardPreviewURL" class="w-100"
+                                                        style="min-height: 300px; border: none;">
+                                                        <div class="preview-unavailable d-flex flex-column justify-content-center align-items-center"
+                                                            style="min-height: 200px;">
+                                                            <i class="fas fa-image fa-3x text-muted mb-2"></i>
+                                                            <p class="text-muted">Preview not available</p>
+                                                        </div>
+                                                    </object>
+                                                    {{-- <button id="cardPrintBtn" class="btn btn-outline-secondary">
+                                                        <i class="fas fa-print"></i>
+                                                    </button> --}}
+                                                </div>
+                                                <!-- Button row -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="tab2" role="tabpanel" aria-labelledby="tabTwo">
+                                    Appointments here</div>
+                                <div class="tab-pane" id="tab3" role="tabpanel" aria-labelledby="tabThree">
+                                    Medical
+                                    Questionnaires here</div>
+                                <div class="tab-pane" id="tab4" role="tabpanel" aria-labelledby="tabFour">
+                                    Procedures and Treatments here</div>
+                                <div class="tab-pane" id="tab5" role="tabpanel" aria-labelledby="tabFive">
+                                    Prescriptions here</div>
+                                <div class="tab-pane" id="tab6" role="tabpanel" aria-labelledby="tabSix">
+                                    Laboratory
+                                    here</div>
+                                <div class="tab-pane" id="tab7" role="tabpanel" aria-labelledby="tabSeven">
+                                    Invoices
+                                    here</div>
+                                <div class="tab-pane" id="tab8" role="tabpanel" aria-labelledby="tabEight">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-striped table-hover" id="filesTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>File Path</th>
+                                                    <th>Description</th>
+                                                    <th>Upload Date</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="filesTableBody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
-                            <button type="button" class="btn btn-success btn-sm mb-1" id="add-medication-row">
-                                <i class="fas fa-plus mr-25"></i> Add Medication
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <div class="row w-100">
+                            <div class="col-md-5">
+                                @can('Patient-Edit')
+                                {{-- <button type="button" id="patientEditButton" class="btn btn-info"><i
+                                        class="fa-sharp fa-solid fa-pen mr-1"></i>Edit</button> --}}
+                                @endcan
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <button type="button" class="btn btn-danger" onclick="patientsTableRefresh()"
+                                    data-dismiss="modal">
+                                    <i class="fa-regular fa-xmark mr-1"></i>Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="dailyServedAppointmentsModal" tabindex="-1"
+            aria-labelledby="dailyServedAppointmentsModalLabel" aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-xl">
+                <div class="modal-content custom-mod-content">
+                    <div class="modal-header custom-mod-header">
+                        <h4>My Daily Served Appointments</h4>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body custom-mod-body">
+                        <div class="row">
+                            <div class="col">
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="table-responsive">
+                                    <table
+                                        class="display table-bordered table-striped table-hover dt-responsive mb-0 dataTable no-footer"
+                                        id="dailyServedAppointments">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">Appointment No.</th>
+                                                <th scope="col">Patient ID</th>
+                                                <th scope="col">Patient Name</th>
+                                                <th scope="col">Phone No.</th>
+                                                <th scope="col">Appointment Type</th>
+                                                <th scope="col">Queue No.</th>
+                                                <th scope="col">Queue for</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dailyServedAppointmentsTableBody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <div class="row w-100">
+                            <div class="col-md-5">
+                            </div>
+                            <div class="col-md-7 text-right">
+                                <button type="button" class="btn btn-danger btn-sm" onclick="" data-dismiss="modal">
+                                    <i class="fa-regular fa-xmark mr-1"></i>Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal modal-slide-in event-sidebar fade" id="concet_form_modal" data-keyboard="false"
+            data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby=".concet_form_modalTitle"
+            aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl"
+                style="width: 70%;">
+
+                <div class="modal-content custom-mod-content p-0">
+
+                    <div class="modal-header custom-mod-header">
+                        <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
+                        <div class="row w-100 m-0 d-flex d-md-none">
+                            <!-- Left Side: Title & Patient Info -->
+                            <div class="col-4 p-0 text-left">
+                                <h5 class="modal-title form_title concet_form_modalTitle">
+                                    Add Medical Questionnaire
+                                </h5>
+                            </div>
+                            <div class="col-8 p-0 text-right">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <div class="col-6 p-0 text-left">
+                                <div>
+                                    <span class="form_title vts_appointment_no_label"></span>
+                                    <span class="form_title vts_appointment_status_label"></span>
+                                </div>
+                            </div>
+                            <!-- Right Side: Status, Appt No, & Queue Info -->
+                            <div class="col-6 p-0 text-right">
+                                <div class="mt-25">
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 2. DESKTOP ROW (Hidden on small screens, visible on md and up) -->
+                        <div class="row w-100 m-0 d-none d-md-flex align-items-center">
+                            <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0">
+                                <h5 class="modal-title form_title concet_form_modalTitle">
+                                    Add Medical Questionnaire
+                                </h5>
+                            </div>
+                            <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-center">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                            <div class="col-md-12 col-lg-4 col-xl-4 p-0 text-center text-right">
+                                <div>
+                                    <span class="form_title apt-no-label-target"></span>
+                                    <span class="form_title apt-status-label-target"></span>
+                                </div>
+                                <div>
+                                    <span
+                                        class="apt-html-label apt_queue_no_label-top form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Close Button -->
+                        <!-- Absolute Positioned Close Trigger Button -->
+                        <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                            aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                            <span aria-hidden="true" class="text-secondary">&times;</span>
+                        </button>
+
+                    </div>
+
+
+                    <!-- Make modal-body custom-mod-body scrollable -->
+                    <div class="modal-body custom-mod-body fit-content scroll scrdiv" style="flex-grow: 1 !important;">
+
+                        {{-- /// --}}
+                        <form id="consent-form" novalidate>
+                            @csrf
+                            <div class="row">
+                                @include('layout.patientbasicinfo')
+                                <!-- Collection Mode -->
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6">
+                                    <div class="form-group">
+                                        <label for="md_mode">Collection Mode <span class="text-danger">*</span></label>
+                                        <div>
+                                            <select id="md_mode" name="collection_mode"
+                                                class="custom-select select2 md-select-box"
+                                                onchange="removeTextfieldValidation(this)">
+                                                <option value="" hidden selected>- Select</option>
+                                                @foreach (config('dn_options.med_quest_mode') as $key => $value)
+                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                @endforeach
+                                            </select>
+                                            <b class="text-danger md-error-label" id="md_mode-error"></b>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Type -->
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6">
+                                    <div class="form-group">
+                                        <label for="type_sc">Type <span class="text-danger">*</span></label>
+                                        <div>
+                                            <select id="type_sc" name="type_sc"
+                                                class="custom-select select2 md-select-box"
+                                                onchange="removeTextfieldValidation(this)">
+                                                <option value="" hidden selected>- Select</option>
+                                                @foreach (config('dn_options.med_quest_type') as $key => $value)
+                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                @endforeach
+                                            </select>
+                                            <b class="text-danger md-error-label" id="type_sc-error"></b>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Service -->
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6" id="service_div">
+                                    <div class="form-group">
+                                        <label for="md_service">Service <span class="text-danger">*</span></label>
+                                        <div>
+                                            <select id="md_service" name="service"
+                                                class="custom-select select2 md-select-box"
+                                                onchange="removeTextfieldValidation(this)">
+                                                <option value="" hidden selected>- Select</option>
+                                                @foreach ($services as $service)
+                                                <option value="{{ $service->mq_id }}">{{ $service->language }} -
+                                                    {{ $service->ServiceName }}</option>
+                                                @endforeach
+                                            </select>
+                                            <b class="text-danger md-error-label" id="md_service-error"></b>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Category -->
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-6" id="category_div"
+                                    style="display: none;">
+                                    <div class="form-group">
+                                        <label for="md_category">Category <span class="text-danger">*</span></label>
+                                        <div>
+                                            <select id="md_category" name="category"
+                                                class="custom-select select2 md-select-box"
+                                                onchange="removeTextfieldValidation(this)">
+                                                <option value="" hidden selected>- Select</option>
+                                                @foreach ($categories as $category)
+                                                <option value="{{ $category->mq_id }}">{{ $category->language }} -
+                                                    {{ $category->Name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <b class="text-danger md-error-label" id="md_category-error"></b>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Button -->
+                                <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-4 col-6 mb-1">
+                                    <div class="form-group">
+                                        <label for="" style="color: white;">view btn</label>
+                                        <div>
+                                            <button type="button" class="btn btn-info w-100" id="show_concete_div">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="consent-container" class="consent-container" style="display: none;">
+                            </div>
+                            <input type="hidden" name="pt_med_quest_id" id="pt_med_quest_id" class="md-text-field"
+                                value="">
+                            <input type="hidden" name="med_patientID" id="med_patientID" class="md-text-field" value="">
+                            <input type="hidden" name="med_appt_id" id="med_appt_id" class="md-text-field" value="">
+                        </form>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <button type="submit" class="btn btn-info" id="submit_conete" style="display: none;"
+                            onclick="medQuestSave();">
+                            <i class="fas fa-plus"></i> Save
+                        </button>
+                        <button id="closebutton_service" data-dismiss="modal" type="button" class="btn btn-danger">
+                            <i class="fa-regular fa-xmark"></i> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal modal-slide-in event-sidebar fade fit-modal" id="vitalSignInfoModal" data-keyboard="false"
+            data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <form class="m-0 p-0">
+                <div class="modal-dialog custom-mod-dialog sidebar-xl" style="width: 75%;">
+                    <div class="modal-content custom-mod-content p-0">
+
+                        <div class="modal-header custom-mod-header mb-1 mr-1">
+                            <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                                <!-- Left Side: Title & Patient Info -->
+                                <div class="col-4 p-0 text-left">
+                                    <h5 class="modal-title form_title">
+                                        Vital Sign Info
+                                    </h5>
+                                </div>
+                                <div class="col-8 p-0 text-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <div class="col-6 p-0 text-left">
+                                    <div>
+                                        <span class="form_title vts_appointment_no_label"></span>
+                                        <span class="form_title vts_appointment_status_label"></span>
+                                    </div>
+                                </div>
+                                <!-- Right Side: Status, Appt No, & Queue Info -->
+                                <div class="col-6 p-0 text-right">
+                                    <div class="">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row w-100 m-0 d-none d-md-flex align-items-center">
+                                <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
+                                    <h5 class="modal-title form_title">
+                                        Vital Sign Information
+                                    </h5>
+                                </div>
+                                <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
+                                    <div>
+                                        <span class="form_title vts_appointment_no_label"></span>
+                                        <span class="form_title vts_appointment_status_label"></span>
+                                    </div>
+
+                                    <div class="d-lg-none d-md-none d-xl-block">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+
+                                </div>
+                                <div
+                                    class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
+                                    <div>
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Absolute Positioned Close Trigger Button -->
+                            <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                                aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                                <span aria-hidden="true" class="text-secondary">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
+                            style="overflow-y:auto;height:100vh;">
+                            <section>
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
+                                </div>
+                            </section>
+
+
+                            <div class="row">
+                                <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                        data-toggle="collapse" data-target="#vitalsDetailsCollapse"
+                                        aria-expanded="true">
+                                        <h5 class="mb-0 font-weight-bolder">
+                                            <i class="fas fa-heartbeat mr-50 text-secondary animate-pulse"></i> Vital
+                                            information
+                                        </h5>
+                                        <div class="d-flex align-items-center">
+                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                                Collapse
+                                            </small>
+                                            <div class="collapse-icon">
+                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="collapse show" id="vitalsDetailsCollapse">
+                                        <div class="row m-1">
+                                            <div class="col-12 mb-1 bg-light rounded-lg">
+                                                <div class="card-body py-1 border-bottom">
+                                                    <div class="row align-items-center">
+                                                        <!-- Triage Type -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <div>
+                                                                <small class="text-muted d-block font-small-1">
+                                                                    <i
+                                                                        class="fa-solid fa-notes-medical text-secondary mr-50"></i>Triage
+                                                                    Type
+                                                                </small>
+                                                                <span id="vts_triage_type_label"
+                                                                    class="badge badge-light-secondary"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Appt No -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-list-ol text-secondary mr-50"></i>Reference
+                                                            </small>
+                                                            <span id="vts_reference_label"
+                                                                class="badge badge-pill badge-light-secondary"></span>
+                                                        </div>
+
+                                                        <!-- Collection Mode -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <div>
+                                                                <small class="text-muted d-block font-small-1">
+                                                                    <i
+                                                                        class="fa-solid fa-hand-holding-medical text-secondary mr-50"></i>Collection
+                                                                    Mode
+                                                                </small>
+                                                                <span id="vts_collection_mode_label"
+                                                                    class="badge badge-pill badge-light-secondary"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Collection Date -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <div>
+                                                                <small class="text-muted d-block font-small-1">
+                                                                    <i
+                                                                        class="fa-solid fa-calendar-days text-secondary mr-50"></i>Collection
+                                                                    Date
+                                                                </small>
+                                                                <span id="vts_collection_date_label"
+                                                                    class="badge badge-light-secondary"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Expired On -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1"> <i
+                                                                    class="fa-solid fa-calendar-xmark text-danger mr-50"></i>Expired
+                                                                On Date</small>
+                                                            <div class="d-flex align-items-center">
+
+                                                                <span id="vts_expired_on_label"
+                                                                    class="badge badge-light-secondary"></span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Collected On -->
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <div>
+                                                                <small class="text-muted d-block font-small-1"> <i
+                                                                        class="fa-solid fa-calendar-check text-success mr-50"></i>Collected
+                                                                    On</small>
+                                                                <div class="d-flex align-items-center">
+
+                                                                    <span id="vts_collected_on_label"
+                                                                        class="badge badge-light-secondary"></span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row m-1">
+                                            <div class="col-12 mb-1 bg-light rounded-lg">
+                                                <div class="card-body py-1 border-bottom">
+                                                    <div class="row align-items-center">
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-heart-pulse text-danger mr-50"></i>Blood
+                                                                Pressure
+                                                            </small>
+                                                            <span id="vts_blood_pressure_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-heart text-danger mr-50"></i>Pulse/HR
+                                                            </small>
+                                                            <span id="vts_pulse_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-temperature-half text-warning mr-50"></i>Temperature
+                                                            </small>
+                                                            <span id="vts_temperature_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+
+                                                        <div
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 border-right">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-weight-scale text-info mr-50"></i>Weight
+                                                            </small>
+                                                            <span id="vts_weight_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                                                            <small class="text-muted d-block font-small-1">
+                                                                <i
+                                                                    class="fa-solid fa-droplet text-success mr-50"></i>FBS
+                                                            </small>
+                                                            <span id="vts_fasting_blood_sugar_label"
+                                                                class="badge badge-light-secondary"></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="modal-footer custom-mod-footer">
+                            <input type="hidden" name="vtsID" id="vtsID">
+                            <input type="hidden" name="vtsAptID" id="vtsAptID">
+                            <input type="hidden" name="vtsDoctorID" id="vtsDoctorID">
+
+                            <div class="col-12">
+                                <div class="row">
+                                    <!-- Left Column: Actions Dropup Menu -->
+                                    <div class="col-6 text-left">
+                                        <div class="btn-group dropup">
+                                            <button type="button"
+                                                class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
+                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span
+                                                    class="btn-text">&nbsp;
+                                                    Actions</span>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item view-user-log-btn" href="javascript:void(0)"
+                                                        title="View user log">
+                                                        <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
+                                                    </a>
+                                                </li>
+                                                @can('Edit-Vital-Sign')
+                                                <li>
+                                                    <a type="button" id="vitalEditButton"
+                                                        class="dropdown-item mr-50 vtActionButtons">
+                                                        <i class="fas fa-pen mr-25"></i> Edit
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Verify-Vital-Sign')
+                                                <li>
+                                                    <a type="button" id="vitalVerifyButton"
+                                                        class="dropdown-item mr-50 vtActionButtons">
+                                                        <i class="fas fa-check mr-25"></i> Verify
+                                                    </a>
+                                                    <a type="button" id="vitalBackToDraftButton"
+                                                        class="dropdown-item mr-50 vtActionButtons"
+                                                        style="display: none">
+                                                        <i class="fas fa-arrow-left mr-25"></i> Back to draft
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Submit-Vital-Sign')
+                                                <li>
+                                                    <a type="button" id="vitalSubmitButton"
+                                                        class="dropdown-item mr-50 vtActionButtons">
+                                                        <i class="fas fa-save mr-25"></i> Submit
+                                                    </a>
+                                                    <a type="button" id="vitalUndoVoidButton"
+                                                        class="dropdown-item vtActionButtons" style="display: none">
+                                                        <i class="fas fa-rotate-left mr-25"></i> Undo Void
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Void-Vital-Sign')
+                                                <li>
+                                                    <a type="button" id="vitalVoidButton"
+                                                        class="dropdown-item vtActionButtons" style="display: none">
+                                                        <i class="fas fa-trash mr-25"></i> Void
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                <li>
+                                                    <a type="button" id="print_concent" class="dropdown-item"
+                                                        onclick="print_client()" style="display: none;">
+                                                        <i class="fa-solid fa-print"></i> Print
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <!-- Right Column: Close Button -->
+                                    <div class="col-6 text-right">
+                                        <button type="button" class="btn btn-danger form_btn"
+                                            data-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- start action log modal-->
+        <div class="modal modal-slide-in event-sidebar fade fit-modal" id="concet_info_modal" data-keyboard="false"
+            data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <form class="m-0 p-0">
+                <div class="modal-dialog custom-mod-dialog sidebar-xl" style="width: 75%;">
+                    <div class="modal-content custom-mod-content p-0">
+
+                        <div class="modal-header custom-mod-header mb-1 mr-1">
+
+                            <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                                <!-- Left Side: Title & Patient Info -->
+                                <div class="col-4 p-0 text-left">
+                                    <h5 class="modal-title form_title">
+                                        Med. Questionnaire Info
+                                    </h5>
+                                </div>
+                                <div class="col-8 p-0 text-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <div class="col-6 p-0 text-left">
+                                    <div>
+                                        <span class="form_title md_ref_no_label-top"></span>
+                                        <span class="form_title md_status_label"></span>
+                                    </div>
+                                </div>
+                                <!-- Right Side: Status, Appt No, & Queue Info -->
+                                <div class="col-6 p-0 text-right">
+                                    <div class="">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row w-100 m-0 d-none d-md-flex align-items-center">
+                                <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left">
+                                    <h5 class="modal-title form_title">
+                                        Medical Questionnaire Information
+                                    </h5>
+                                </div>
+                                <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                                <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
+                                    <div>
+                                        <span class="form_title md_ref_no_label-top"></span>
+                                        <span class="form_title md_status_label"></span>
+                                    </div>
+
+                                    <div class="d-lg-none d-md-none d-xl-block">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
+                                    <div>
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Absolute Positioned Close Trigger Button -->
+                            <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                                aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                                <span aria-hidden="true" class="text-secondary">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor"
+                            style="overflow-y:auto;height:100vh;">
+                            <section>
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
+                                </div>
+                            </section>
+                            <div id="consent-container-info" class="consent-container"></div>
+                        </div>
+                        <div class="modal-footer custom-mod-footer">
+                            <input type="hidden" name="client_id_concent" id="client_id_concent"
+                                class="md-hidden-text-field" value="">
+                            <input type="hidden" id="id_concent" class="md-hidden-text-field">
+                            <input type="hidden" id="mode_concent" class="md-hidden-text-field">
+                            <input type="hidden" id="type_concent" class="md-hidden-text-field">
+                            <input type="hidden" id="med_quest_form_id" class="md-hidden-text-field">
+                            <div class="col-12">
+                                <div class="row">
+                                    <!-- Left Column: Actions Dropup Menu -->
+                                    <div class="col-6 text-left">
+                                        <div class="btn-group dropup">
+                                            <button type="button"
+                                                class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
+                                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i>
+                                                <span class="btn-text">&nbsp; Actions</span>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item view-user-log-btn" href="javascript:void(0)"
+                                                        title="View user log">
+                                                        <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
+                                                    </a>
+                                                </li>
+                                                @can('Edit-Medical-Questionary')
+                                                <li>
+                                                    <a type="button" id="medQuestEditButton"
+                                                        class="dropdown-item mdActionButtons"
+                                                        onclick="edit_concet('${id}', '${mode}', '${type}')"
+                                                        style="display: none">
+                                                        <i class="fa-sharp fa-solid fa-pen mr-25"></i> Edit
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Verify-Medical-Questionary')
+                                                <li>
+                                                    <a type="button" id="medQuestVerifyButton"
+                                                        class="dropdown-item mr-50 mdActionButtons">
+                                                        <i class="fas fa-check mr-25"></i> Verify
+                                                    </a>
+                                                    <a type="button" id="medQuestBackToDraftButton"
+                                                        class="dropdown-item mr-50 mdActionButtons"
+                                                        style="display: none">
+                                                        <i class="fas fa-arrow-left mr-25"></i> Back To Draft
+                                                    </a>
+                                                    <a type="button" id="medQuestBackToVerifyButton"
+                                                        class="dropdown-item mdActionButtons" style="display: none">
+                                                        <i class="fas fa-rotate-left mr-25"></i> To Verify
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Submit-Medical-Questionary')
+                                                <li>
+                                                    <a type="button" id="medQuestSubmitButton"
+                                                        class="dropdown-item mr-50 mdActionButtons">
+                                                        <i class="fas fa-save mr-25"></i> Submit
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('Void-Medical-Questionary')
+                                                <li>
+                                                    <a type="button" id="medQuestVoidButton"
+                                                        class="dropdown-item waves-effect mr-50 mdActionButtons"
+                                                        style="display: none">
+                                                        <i class="fas fa-trash mr-25"></i> Void
+                                                    </a>
+                                                    <a type="button" id="medQuestUndoVoidButton"
+                                                        class="dropdown-item mdActionButtons" style="display: none">
+                                                        <i class="fas fa-undo mr-25"></i> Undo Void
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                <li>
+                                                    <a type="button" id="print_concent" class="dropdown-item"
+                                                        onclick="print_client()" style="display: none;">
+                                                        <i class="fa-solid fa-print"></i> Print
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <!-- Right Column: Close Button -->
+                                    <div class="col-6 text-right">
+                                        <button type="button" class="btn btn-danger form_btn"
+                                            data-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <!--/ end action log modal-->
+
+        <!-- Bootstrap Confirmation Modal -->
+        <div class="modal fade" id="dentalChartModal" tabindex="-1" aria-labelledby="dentalChartLabel"
+            aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-lg modal-dialog modal-dialog-centered">
+                <div class="modal-content custom-mod-content">
+                    <div class="modal-header custom-mod-header">
+                        <h5 class="modal-title"><i class="fas fa-tooth"></i> Dental Chart</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body custom-mod-body text-center">
+                        <div id="dental-chart" class="d-flex flex-wrap justify-content-center gap-1">
+                            <!-- Teeth buttons -->
+                            <script>
+                                // Dynamically generate 1–32 teeth
+                                document.write([...Array(32).keys()].map(i =>
+                                    `<button class="btn btn-outline-secondary tooth-btn" data-tooth="${i + 1}">${i + 1}</button>`
+                                ).join(''));
+                            </script>
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="labSubmissionModal" tabindex="-1" data-backdrop="static" role="dialog"
+            aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-md modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content custom-mod-content">
+                    <div class="modal-header custom-mod-header">
+                        <h5 class="modal-title">Add Schedule </h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body custom-mod-body">
+                        <input type="hidden" id="modal-lab-id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label font-weight-bold">
+                                        Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" id="modal-delivery-date-only" class="form-control bg-white">
+                                    <small id="error-delivery-date" class="text-danger d-none">Date is required</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label font-weight-bold">Time</label>
+                                        <span id="clear-time-span" class="text-secondary small"
+                                            style="cursor: pointer; user-select: none;" title="Double click to clear">
+                                            (Double-click to clear)
+                                        </span>
+                                    </div>
+                                    <input type="time" id="modal-delivery-time-only" class="form-control bg-white">
+                                    <small id="error-delivery-time" class="text-danger d-none">Required</small>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group mb-0">
+                                    <label class="form-label font-weight-bold">Memo</label>
+                                    <textarea id="modal-reason" class="form-control" rows="4"
+                                        placeholder="Enter your memo here..."></textarea>
+                                    <small id="error-reason" class="text-danger d-none">Required</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <button type="button" id="btn-save-lab-submission" class="btn btn-sm btn-info waves-effect">
+                            <i class="fas fa-save mr-25"></i> Shedule
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
+                            <i class="fas fa-times mr-25"></i> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
+                style="width: 70%;">
+                <form class="add-new-user modal-content custom-mod-content pt-0" id="prescription-form">
+                    @csrf
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+                    <div class="modal-header custom-mod-header mb-1 d-flex align-items-center justify-content-between">
+                        <h5 class="modal-title" id="prescrioptionModalLabelsliders">Add prescription</h5>
+                        <div class="flex-grow-1 text-center px-1">
+                            <div class="case-info-static-text font-weight-bolder text-truncate">
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center ml-auto">
+                            <div class="d-flex flex-column align-items-end mr-1">
+                                <div>
+                                    <span id="prescrptionmodaldocumnetnumber"></span>
+                                </div>
+                                <small class="text-muted">
+                                    <span id="pres_queue_no"
+                                        class="font-weight-bold text-dark apt_queue_no_label-top"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body custom-mod-body flex-grow-1">
+                        <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid" value="0">
+                        <input type="hidden" name="prescription_id" id="prescription_id" value="">
+                        <section class="prescriptionbasicinformtionforall">
+                            <div class="row">
+                                <div class="col-12 mb-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                        data-toggle="collapse" data-target="#prescriptionaddBasicCollapseInformation"
+                                        aria-expanded="true">
+                                        <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
+                                            <i data-feather='info'></i> Basic information
+                                        </h5>
+                                        <div class="d-flex align-items-center">
+                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                                Collapse
+                                            </small>
+                                            <div class="collapse-icon">
+                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="collapse show" id="prescriptionaddBasicCollapseInformation">
+                                        <div class="row">
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h4 class="card-title font-small-3 mb-0"><i
+                                                                class="fas fa-user mr-50"></i>Patient Information</h4>
+                                                        <hr class="my-50">
+                                                        <div id="patient_info_content" class="font-small-3">
+                                                            <div class="row">
+                                                                <table class="table infotbl table-sm table-borderless"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Patient
+                                                                                    ID</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_id_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DRN</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_drn_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Name</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_name_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Phone
+                                                                                    No</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_phone_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Gender</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_gender_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Age</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_age_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DOB</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_dob_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Blood
+                                                                                    Type</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_blood_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h6 class="card-title mb-0 font-small-3"><i
+                                                                class="fas fa-calendar-alt mr-50"></i>Appointment
+                                                            Information</h6>
+                                                        <hr class="my-50">
+                                                        <div id="appointment_info_content" class="font-small-3"
+                                                            style="max-height: 180px; overflow-y: auto;">
+                                                            <table class="infotbl table table-sm table-borderless"
+                                                                style="width:100%;font-size:12px;">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                No.</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_no_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appoitment
+                                                                                Mode</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_visiting_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Type</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Date</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_date_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Examining
+                                                                                physician</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_assigned_doctor_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6 col-lg-4 mb-1 font-small-3 main-form">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1" style="height: 18px;">
+                                                        <h6 class="card-title mb-0"><i
+                                                                class="fas fa-clock mr-50"></i>Case
+                                                            Informationbbb</h6>
+                                                        <hr class="my-50">
+                                                        <div id="queue_info_content" class="font-small-3">
+                                                            <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
+                                                                style="font-size: 12px; gap: 20px;">
+                                                                <div class="d-flex align-items-center">
+                                                                    <span class="text-dark mr-1">Case No:</span>
+                                                                    <span
+                                                                        class="font-weight-bold apt_case_id_label"></span>
+                                                                </div>
+                                                                <div class="d-flex align-items-center">
+                                                                    <span class="text-dark mr-1">Case Type:</span>
+                                                                    <span
+                                                                        class="font-weight-bold apt_case_type_label"></span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="card" style="display: none"
+                                                                id="chiefComplaintBox">
+                                                                <div class="card-header"
+                                                                    style="background-color: hsl(47,83%,91%); border: 1px solid hsl(47,65%,84%); height: 0.5rem;">
+                                                                    <h6 class="card-title"
+                                                                        style="font-size: 12px; font-weight: bold;">
+                                                                        Primary Reason For Visit:
+                                                                    </h6>
+                                                                </div>
+                                                                <div class="card-body scroll scrdiv"
+                                                                    id="customerInfoCardDiv"
+                                                                    style="overflow-y: scroll; height: 140px; background-color: hsl(47,87%,94%); border: 1px solid hsl(47,65%,84%); width: auto;">
+                                                                    <small>
+                                                                        <span class="apt-text-label fw-bold"
+                                                                            id="apt_chief_complaint_label"></span>
+                                                                    </small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1 info-form">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body">
+                                                        <h6 class="card-title mb-0"><i
+                                                                class="fas fa-history mr-50"></i>Action
+                                                        </h6>
+                                                        <hr class="my-50">
+                                                        <div class="scroll scrdiv">
+                                                            <ul id="prescription_minilog" class="timeline font-small-2"
+                                                                style="height: 180px;">
+                                                                <!-- Timeline items will be appended here dynamically -->
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row main-form" id="" style="display: none;">
+                                <div class="col-12">
+                                    <div id="medication-list">
+                                    </div>
+                                    <button type="button" class="btn btn-success btn-sm mb-1" id="add-medication-row">
+                                        <i class="fas fa-plus mr-25"></i> Add Medication
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row info-form" style="display: none;">
+                                <div class="table-responsive">
+                                    <table id="prescription-items-detail-table"
+                                        class="display table-hover table-bordered w-100">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Medication</th>
+                                                <th>Dosage Form</th>
+                                                <th>Freq(AF)</th>
+                                                <th>Route(RA)</th>
+                                                <th>Duration</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="modal-footer custom-mod-footer d-flex justify-content-between">
+                        <div class="footer-actions">
+                            @can('Edit Prescription')
+                            <button type="button" id="editprescription" class="btn btn-sm btn-info">
+                                <i class="fas fa-edit mr-25"></i> Edit
+                            </button>
+                            @endcan
+                            @can('Verify Prescription')
+                            <button type="button" id="submitprescription" class="btn btn-sm btn-info waves-effect">
+                                <i class="fas fa-check-circle mr-25"></i> Verify
+                            </button>
+                            <button type="button" id="backtodrfatprescription" class="btn btn-sm btn-info waves-effect">
+                                <i class="fa-sharp fa-solid fa-arrow-left mr-25"></i> Back to draft
+                            </button>
+                            @endcan
+
+                            @can('Print Prescription')
+                            <button type="button" id="printprescription" class="btn btn-sm btn-info waves-effect">
+                                <i class="fas fa-print mr-25"></i> Print
+                            </button>
+                            @endcan
+                            @can('Void Prescription')
+                            <button type="button" id="voidprescription" class="btn btn-sm btn-danger waves-effect">
+                                <i class="fas fa-trash-alt mr-25"></i> Void
+                            </button>
+                            <button type="button" id="undovoidprescription" class="btn btn-sm btn-info waves-effect">
+                                <i class="fas fa-undo-alt mr-25"></i> Undo Void
+                            </button>
+                            @endcan
+                        </div>
+                        <div>
+                            @can('Add Prescription')
+                            <button type="button" id="saveprescription" class="btn btn-sm btn-info waves-effect">
+                                <i class="fas fa-save mr-25"></i> Save
+                            </button>
+                            @endcan
+                            <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
+                                <i class="fas fa-times mr-25"></i> Close
                             </button>
                         </div>
                     </div>
-                    <div class="row info-form" style="display: none;">
+                </form>
+            </div>
+        </div>
+
+        <div class="modal modal-slide-in new-user-modal fade" id="requestvitalmodal">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
+                style="width: 70%;">
+                <form class="add-new-user modal-content custom-mod-content pt-0" id="requestvital-form">
+                    @csrf
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+                    <div class="modal-header custom-mod-header mb-1 d-flex align-items-center justify-content-between">
+                        <h5 class="modal-title" id="requestvitalModaltitles">Request Vitals</h5>
+                        <div class="flex-grow-1 text-center px-1">
+                            <div class="case-info-static-text font-weight-bolder text-truncate">
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center ml-auto">
+                            <div class="d-flex flex-column align-items-end mr-1">
+                                <div>
+                                    <span id="requestvitalmodaldocumentnumber"></span>
+                                </div>
+                                <small class="text-muted">
+                                    <span id="pres_queue_no"
+                                        class="font-weight-bold text-dark apt_queue_no_label-top"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body custom-mod-body flex-grow-1">
+                        <input type="hidden" name="request_vital_id" id="request_vital_id" value="0">
+                        <input type="hidden" name="request_vital_appointment_id" id="request_vital_appointment_id"
+                            value="">
+                        <section class="requestvitalbasicinformtionforall">
+                            <div class="row">
+                                <div class="col-12 mb-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                        data-toggle="collapse" data-target="#requestvitaladdBasicCollapseInformation"
+                                        aria-expanded="true">
+                                        <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
+                                            <i data-feather='info'></i> Basic information
+                                        </h5>
+                                        <div class="d-flex align-items-center">
+                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
+                                                Collapse
+                                            </small>
+                                            <div class="collapse-icon">
+                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="collapse show" id="requestvitaladdBasicCollapseInformation">
+                                        <div class="row">
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h4 class="card-title font-small-3 mb-0"><i
+                                                                class="fas fa-user mr-50"></i>Patient Information</h4>
+                                                        <hr class="my-50">
+                                                        <div id="patient_info_content" class="font-small-3">
+                                                            <div class="row">
+                                                                <table class="table infotbl table-sm table-borderless"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Patient
+                                                                                    ID</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_id_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DRN</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_drn_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Name</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_name_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Phone
+                                                                                    No</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_phone_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Gender</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_gender_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Age</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_age_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DOB</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_dob_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Blood
+                                                                                    Type</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_blood_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1">
+                                                        <h6 class="card-title mb-0 font-small-3"><i
+                                                                class="fas fa-calendar-alt mr-50"></i>Appointment
+                                                            Information</h6>
+                                                        <hr class="my-50">
+                                                        <div id="appointment_info_content" class="font-small-3"
+                                                            style="max-height: 180px; overflow-y: auto;">
+                                                            <table class="infotbl table table-sm table-borderless"
+                                                                style="width:100%;font-size:12px;">
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                No.</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_no_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appoitment
+                                                                                Mode</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_visiting_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Type</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_type_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Appointment
+                                                                                Date</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_appointment_date_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><small class="text-dark">Examining
+                                                                                physician</small></td>
+                                                                        <td class="text-left"><small
+                                                                                class="font-weight-bold apt_assigned_doctor_label"></small>
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-lg-4 mb-1 font-small-3 main-form">
+                                                <div class="card h-100 shadow-none border">
+                                                    <div class="card-body p-1" style="height: 18px;">
+                                                        <h6 class="card-title mb-0"><i
+                                                                class="fas fa-clock mr-50"></i>Case
+                                                            Information</h6>
+                                                        <hr class="my-50">
+                                                        <div id="queue_info_content" class="font-small-3">
+                                                            <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
+                                                                style="font-size: 12px; gap: 20px;">
+                                                                <div class="d-flex align-items-center">
+                                                                    <span class="text-dark mr-1">Case No:</span>
+                                                                    <span
+                                                                        class="font-weight-bold apt_case_id_label"></span>
+                                                                </div>
+                                                                <div class="d-flex align-items-center">
+                                                                    <span class="text-dark mr-1">Case Type:</span>
+                                                                    <span
+                                                                        class="font-weight-bold apt_case_type_label"></span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="card" style="display: none"
+                                                                id="chiefComplaintBox">
+                                                                <div class="card-header"
+                                                                    style="background-color: hsl(47,83%,91%); border: 1px solid hsl(47,65%,84%); height: 0.5rem;">
+                                                                    <h6 class="card-title"
+                                                                        style="font-size: 12px; font-weight: bold;">
+                                                                        Primary Reason For Visit:
+                                                                    </h6>
+                                                                </div>
+                                                                <div class="card-body scroll scrdiv"
+                                                                    id="customerInfoCardDiv"
+                                                                    style="overflow-y: scroll; height: 140px; background-color: hsl(47,87%,94%); border: 1px solid hsl(47,65%,84%); width: auto;">
+                                                                    <small>
+                                                                        <span class="apt-text-label fw-bold"
+                                                                            id="apt_chief_complaint_label"></span>
+                                                                    </small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3">
+                                    <div class="form-group errorclear">
+                                        <label for="request_nurse">Assign Nurse<span class="text-danger">*</span>
+                                        </label>
+                                        <select id="request_nurse" name="request_nurse" class="select2"
+                                            data-placeholder="Select nurse">
+                                            <option value="10" selected>Triage Room</option>
+                                            @foreach ($nurses as $item)
+                                            <option value="{{ $item->id }}">{{ $item->Name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <span class="text-danger font-small-3">
+                                            <strong id="request_nurse-error" class="rmerror"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-3 col-lg-2 col-xl-2">
+                                    <div class="form-group">
+                                        <label for="assign_nurse_room_no">Room No.</label>
+                                        <select id="assign_nurse_room_no" name="assign_nurse_room_no"
+                                            class="custom-select select2" data-placeholder="Select Room No">
+                                            <option></option>
+                                            @for ($i = 1; $i <= 100; $i++) <option value="{{ $i }}">{{ $i }}</option>
+                                                @endfor
+                                        </select>
+                                        <span class="text-danger font-small-3">
+                                            <strong id="assign_nurse_room_no-error" class="rmerror"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-3 col-lg-2 col-xl-3">
+                                    <div class="form-group">
+                                        <label class="font-weight d-block">Priority <span class="text-danger">*</span>
+                                        </label>
+                                        <select id="request_nurse_is_priority" name="request_nurse_is_priority"
+                                            class="form-control custom-select select2">
+                                            @foreach (config('dn_options.radio_graphy_priority') as $key => $value)
+                                            <option value="{{ $key }}" {{ $loop->first ? 'selected' : '' }}>
+                                                {{ $value }}
+                                            </option>
+                                            @endforeach
+                                        </select>
+                                        <span class="text-danger font-small-3">
+                                            <strong id="request_nurse_is_priority-error" class="rmerror"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4">
+                                    <div class="form-group errorclear">
+                                        <label class="font-weight-bold font-small-3 text-dark mb-1" id="remarklabel">
+                                            <i class="fas fa-file-alt mr-25"></i>Memo <span class="text-danger">*</span>
+                                        </label>
+                                        <div id="vital-request_editor"
+                                            class="ckeditor-container border rounded bg-white"
+                                            style="min-height: 200px;">
+                                        </div>
+                                        <span class="text-danger font-small-3">
+                                            <strong id="reason-error" class="rmerror"></strong>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </section>
+                    </div>
+                    <div class="modal-footer custom-mod-footer d-flex justify-content-between">
+                        <div class="footer-actions">
+
+                        </div>
+                        <div>
+                            <button type="button" id="savevitalrequest" class="btn btn-sm btn-info waves-effect">
+                                <i class="fas fa-save mr-25"></i> Save
+                            </button>
+                            <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
+                                <i class="fas fa-times mr-25"></i> Close
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog"
+            aria-labelledby="confirmationModalLabel" aria-hidden="true" data-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="confirmationModalLabel">Confirmation</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <span id="confirmationMessage" class="text-secondary font-weight-bold"
+                            style="font-weight: 700;">
+                            Are you sure you want to proceed?
+                        </span>
+                        <div class="form-group" id="reason_box" style="display: none;">
+                            <textarea name="confirm_reason" id="confirm_reason" class="form-control"
+                                placeholder="Enter Reason"></textarea>
+                            <span class="text-danger font-weight-bold" style="font-weight: 700;"
+                                id="confirm_reason-error" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-info" id="confirmButton">Yes</button>
+                        <button type="button" class="btn btn-danger" id="cancelButton" data-dismiss="modal">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal modal-slide-in new-user-modal fade" id="treatment-modals-slide-in" data-backdrop="static"
+            data-bs-keyboard="false">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
+                style="width: 70%;">
+                <div class="modal-content custom-mod-content p-0">
+                    {{-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button> --}}
+
+                    <div class="modal-header custom-mod-header mb-1 mr-1">
+                        <div class="row w-100 m-0 d-flex d-md-none mr-2">
+                            <!-- Left Side: Title & Patient Info -->
+                            <div class="col-4 p-0 text-left">
+                                <h5 class="modal-title form_title treatmenttitle">
+                                    Add Treatment
+                                </h5>
+                            </div>
+                            <div class="col-8 p-0 text-right">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <div class="col-6 p-0 text-left">
+                                <div>
+                                    <span class="form_title"></span>
+                                    <span class="form_title"></span>
+                                </div>
+                            </div>
+                            <!-- Right Side: Status, Appt No, & Queue Info -->
+                            <div class="col-6 p-0 text-right">
+                                <div class="">
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row w-100 m-0 d-none d-md-flex">
+                            <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                            <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
+                                <h5 class="modal-title form_title treatmenttitle">
+                                    Add Treatment
+                                </h5>
+                            </div>
+                            <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                            <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                            <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
+                                <div>
+                                    <span class="form_title"></span>
+                                    <span class="form_title"></span>
+                                </div>
+                                <div class="d-lg-none d-md-none d-xl-block">
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                            <div
+                                class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
+                                <div>
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Absolute Positioned Close Trigger Button -->
+                        <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                            aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                            <span aria-hidden="true" class="text-secondary">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body custom-mod-body flex-grow-1">
+                        <form id="treatment-add-form">
+                            @csrf
+                            <input type="hidden" name="appointment_id" id="treatmentapptointid" value="0">
+                            <input type="hidden" name="treatment_id" id="treatment_id" value=''>
+                            <input type="hidden" name="treatment_type" id="treatment_type" value=''>
+                            <input type="hidden" name="treatment_doctor_id" id="treatment_doctor_id" value=''>
+                            <section id="treatment-basic-info-wrapper">
+                                <div class="row">
+                                    <div class="col-12 mb-1">
+                                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                            data-toggle="collapse" data-target="#treatmentAddBasicCollapseInformation"
+                                            aria-expanded="true">
+                                            <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
+                                                <i data-feather='info'></i> Basic information
+                                            </h5>
+                                            <div class="d-flex align-items-center">
+                                                <small
+                                                    class="text-uppercase font-weight-bold mr-50 toggle-text-label">Collapse</small>
+                                                <div class="collapse-icon">
+                                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="collapse show" id="treatmentAddBasicCollapseInformation">
+                                            <div class="row">
+                                                <div class="col-md-6 col-lg-4 mb-1">
+                                                    <div class="card h-100 shadow-none border">
+                                                        <div class="card-body p-1">
+                                                            <h4 class="card-title font-small-3 mb-0"><i
+                                                                    class="fas fa-user mr-50"></i>Patient Information
+                                                            </h4>
+                                                            <hr class="my-50">
+                                                            <div id="patient_info_content" class="font-small-3">
+                                                                <table class="table infotbl table-sm table-borderless"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Patient
+                                                                                    ID</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_id_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DRN</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_drn_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Name</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_patient_name_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Phone
+                                                                                    No</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_phone_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Gender</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_gender_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Age</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_age_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">DOB</small>
+                                                                            </td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_dob_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Blood
+                                                                                    Type</small></td>
+                                                                            <td><small
+                                                                                    class="font-weight-bold apt_blood_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6 col-lg-4 mb-1">
+                                                    <div class="card h-100 shadow-none border">
+                                                        <div class="card-body p-1">
+                                                            <h6 class="card-title mb-0 font-small-3"><i
+                                                                    class="fas fa-calendar-alt mr-50"></i>Appointment
+                                                                Information</h6>
+                                                            <hr class="my-50">
+                                                            <div id="appointment_info_content" class="font-small-3"
+                                                                style="max-height: 180px; overflow-y: auto;">
+                                                                <table class="infotbl table table-sm table-borderless"
+                                                                    style="width:100%;font-size:12px;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Appointment
+                                                                                    No.</small></td>
+                                                                            <td class="text-left"><small
+                                                                                    class="font-weight-bold apt_appointment_no_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Appoitment
+                                                                                    Mode</small></td>
+                                                                            <td class="text-left"><small
+                                                                                    class="font-weight-bold apt_visiting_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Appointment
+                                                                                    Type</small></td>
+                                                                            <td class="text-left"><small
+                                                                                    class="font-weight-bold apt_appointment_type_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Appointment
+                                                                                    Date</small></td>
+                                                                            <td class="text-left"><small
+                                                                                    class="font-weight-bold apt_appointment_date_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><small class="text-dark">Examining
+                                                                                    physician</small></td>
+                                                                            <td class="text-left"><small
+                                                                                    class="font-weight-bold apt_assigned_doctor_label"></small>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6 col-lg-4 mb-1 font-small-3">
+                                                    <div class="card h-100 shadow-none border">
+                                                        <div class="card-body p-1">
+                                                            <h6 class="card-title mb-0"><i
+                                                                    class="fas fa-clock mr-50"></i>Case
+                                                                Information</h6>
+                                                            <hr class="my-50">
+                                                            <div id="queue_info_content" class="font-small-3">
+                                                                <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
+                                                                    style="font-size: 12px; gap: 20px;">
+                                                                    <div class="d-flex align-items-center">
+                                                                        <span class="text-dark mr-1">Case No:</span>
+                                                                        <span
+                                                                            class="font-weight-bold apt_case_id_label"></span>
+                                                                    </div>
+                                                                    <div class="d-flex align-items-center">
+                                                                        <span class="text-dark mr-1">Case Type:</span>
+                                                                        <span
+                                                                            class="font-weight-bold apt_case_type_label"></span>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="card mt-1" style="display: none"
+                                                                    id="chiefComplaintBox">
+                                                                    <div class="card-header"
+                                                                        style="background-color: #fcf8e3; border: 1px solid #faebcc; padding: 5px 10px;">
+                                                                        <h6 class="card-title mb-0"
+                                                                            style="font-size: 12px; font-weight: bold;">
+                                                                            Primary Reason For Visit:</h6>
+                                                                    </div>
+                                                                    <div class="card-body scroll scrdiv"
+                                                                        id="customerInfoCardDiv"
+                                                                        style="overflow-y: auto; height: 100px; background-color: #fdfaf0; border: 1px solid #faebcc;">
+                                                                        <small><span class="apt-text-label fw-bold"
+                                                                                id="apt_chief_complaint_label"></span></small>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section id="section_chief_complaint" class="treatment-section fit-content"
+                                style="display: none;">
+                                <div class="card border">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
+                                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
+                                                    data-toggle="collapse" data-target="#treatmentCollapse"
+                                                    aria-expanded="true">
+                                                    <h5 class="mb-0 font-weight-bolder d-flex align-items-center">
+                                                        <i id="treatment-title-icon"
+                                                            class="fas fa-tooth mr-50 text-secondary"></i>
+                                                        <span id="treatment-title-text">Treatment</span>
+                                                    </h5>
+                                                    <div class="d-flex align-items-center">
+                                                        <small
+                                                            class="text-uppercase font-weight-bold mr-50 toggle-text-label text-muted">Collapse</small>
+                                                        <div class="collapse-icon">
+                                                            <i
+                                                                class="fas fa-minus-circle text-secondary toggle-icon"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="collapse show" id="treatmentCollapse">
+                                                    <div class="row m-0 p-1 form-group errorclear mainrowfirst">
+                                                        <div
+                                                            class="col-xl-6 col-lg-6 col-md-12 col-12 border-right mb-1">
+                                                            <label class="font-weight-bold text-dark mb-1">
+                                                                <i class="fas fa-file-alt mr-25 text-secondary"></i>
+                                                                Memo
+                                                                <span class="text-danger">*</span>
+                                                            </label>
+                                                            <div id="chief-of-complaint-memo_editor"
+                                                                class="ckeditor-container border rounded bg-white"
+                                                                style="min-height: 200px;"></div>
+                                                            <span class="text-danger font-small-3">
+                                                                <strong id="chief-of-complaint-memo_editor-error"
+                                                                    class="rmerror"></strong>
+                                                            </span>
+                                                        </div>
+                                                        <div class="col-xl-6 col-lg-6 col-md-12 col-12 mb-1">
+                                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1 cursor-pointer"
+                                                                data-target=".radiography-grid">
+                                                                <span class="font-small-3 font-weight-bold">
+                                                                    <i class="fas fa-th mr-25 text-info"></i> Dental
+                                                                    Chart
+                                                                </span>
+                                                            </div>
+                                                            <div class="radiography-grid-container border rounded p-50 bg-white shadow-sm"
+                                                                style="min-height: 160px;">
+                                                                <div class="chief-of-complaint-chart-grid"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row m-0 p-1 form-group errorclear historyrow">
+                                                        <div
+                                                            class="col-xl-6 col-lg-6 col-md-12 col-12 border-right mb-1">
+                                                            <label class="font-weight-bold text-dark mb-1">
+                                                                <i class="fas fa-file-alt mr-25 text-secondary"></i>
+                                                                History of Present Ilness
+                                                                <span class="text-danger">*</span>
+                                                            </label>
+                                                            <div id="history-of-present-ilness-memo_editor"
+                                                                class="ckeditor-container border rounded bg-white"
+                                                                style="min-height: 200px;"></div>
+                                                            <span class="text-danger font-small-3">
+                                                                <strong id="chief-of-complaint-memo_editor-error"
+                                                                    class="rmerror"></strong>
+                                                            </span>
+                                                        </div>
+                                                        <div class="col-xl-6 col-lg-6 col-md-12 col-12  mb-1">
+                                                            <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1 cursor-pointer"
+                                                                data-target=".radiography-grid">
+                                                                <span class="font-small-3 font-weight-bold">
+                                                                    <i class="fas fa-th mr-25 text-info"></i> Dental
+                                                                    Chart
+                                                                </span>
+                                                            </div>
+                                                            <div class="radiography-grid-container border rounded p-50 bg-white shadow-sm"
+                                                                style="min-height: 160px;">
+                                                                <div class="history-of-present-ilness-chart-grid"></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row" id="agreedtreatementrow">
+
+                                                    </div>
+
+                                                    {{-- <div id="chiefofcomlaintdata" class="row"></div>
+                                                    <div
+                                                        class="d-flex align-items-center justify-content-start mb-1 mt-2 border-top pt-2">
+                                                        <button type="button" class="btn btn-primary btn-sm shadow-sm"
+                                                            id="btn-add-more-complaint">
+                                                            <i class="fas fa-plus mr-1"></i>
+                                                            <span>Add More</span>
+                                                        </button>
+                                                    </div> --}}
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section id="section_findings" class="treatment-section" style="display: none;">
+                                <div class="card border">
+                                    <div class="card-body">
+                                        <h6>Clinical Findings</h6>
+                                        <div id="findings_editor"></div>
+                                    </div>
+                                </div>
+                            </section>
+                        </form>
+                    </div>
+                    <div class="modal-footer custom-mod-footer">
+                        <button type="button" id="savetreatment" class="btn btn-info">Save</button>
+                        <button type="reset" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal modal-slide-in new-user-modal fade" id="queueModal" data-bs-backdrop="static"
+            data-bs-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable w-100 container-xl my-md-5"
+                role="document">
+                <div class="modal-content custom-mod-content p-0">
+
+                    <div class="modal-header custom-mod-header py-1 px-1 position-relative bg-light border-bottom">
+                        <div class="row w-100 align-items-center m-0 pr-2 pr-md-4">
+                            <div class="col-12 text-left p-0">
+                                <h5 class="modal-title font-weight-bold text-dark"
+                                    style="font-size: 1.15rem; letter-spacing: -0.3px;">
+                                    Clinician Queue
+                                </h5>
+                            </div>
+                        </div>
+
+                        <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                            aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                            <span aria-hidden="true" class="text-secondary">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body custom-mod-body flex-grow-1 py-1 px-1">
                         <div class="table-responsive">
-                            <table id="prescription-items-detail-table"
-                                class="display table-hover table-bordered w-100">
-                                <thead class="thead-light">
+                            <table id="modalQueueTable"
+                                class="display table-bordered table-striped table-hover dt-responsive text-center w-100">
+                                <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Medication</th>
-                                        <th>Dosage Form</th>
-                                        <th>Freq(AF)</th>
-                                        <th>Route(RA)</th>
-                                        <th>Duration</th>
-                                        <th>Remarks</th>
+                                        <th>Physician</th>
+                                        <th>Patient</th>
+                                        <th>Appt#</th>
+                                        <th>Status</th>
+                                        <th>Queue for</th>
+                                        <th>Que no</th>
+                                        <th>Time</th>
+                                        <th>Details</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
                     </div>
-                </section>
-            </div>
-            <div class="modal-footer custom-mod-footer d-flex justify-content-between">
-                <div class="footer-actions">
-                    @can('Edit Prescription')
-                    <button type="button" id="editprescription" class="btn btn-sm btn-info">
-                        <i class="fas fa-edit mr-25"></i> Edit
-                    </button>
-                    @endcan
-                    @can('Verify Prescription')
-                    <button type="button" id="submitprescription" class="btn btn-sm btn-info waves-effect">
-                        <i class="fas fa-check-circle mr-25"></i> Verify
-                    </button>
-                    <button type="button" id="backtodrfatprescription" class="btn btn-sm btn-info waves-effect">
-                        <i class="fa-sharp fa-solid fa-arrow-left mr-25"></i> Back to draft
-                    </button>
-                    @endcan
 
-                    @can('Print Prescription')
-                    <button type="button" id="printprescription" class="btn btn-sm btn-info waves-effect">
-                        <i class="fas fa-print mr-25"></i> Print
-                    </button>
-                    @endcan
-                    @can('Void Prescription')
-                    <button type="button" id="voidprescription" class="btn btn-sm btn-danger waves-effect">
-                        <i class="fas fa-trash-alt mr-25"></i> Void
-                    </button>
-                    <button type="button" id="undovoidprescription" class="btn btn-sm btn-info waves-effect">
-                        <i class="fas fa-undo-alt mr-25"></i> Undo Void
-                    </button>
-                    @endcan
-                </div>
-                <div>
-                    @can('Add Prescription')
-                    <button type="button" id="saveprescription" class="btn btn-sm btn-info waves-effect">
-                        <i class="fas fa-save mr-25"></i> Save
-                    </button>
-                    @endcan
-                    <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                        <i class="fas fa-times mr-25"></i> Close
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
+                    <div class="modal-footer custom-mod-footer border-top p-1 d-flex justify-content-end">
+                        <button type="reset" class="btn btn-danger font-weight-bold" data-dismiss="modal">Close</button>
+                    </div>
 
-<div class="modal modal-slide-in new-user-modal fade" id="requestvitalmodal">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
-        style="width: 70%;">
-        <form class="add-new-user modal-content custom-mod-content pt-0" id="requestvital-form">
-            @csrf
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
-            <div class="modal-header custom-mod-header mb-1 d-flex align-items-center justify-content-between">
-                <h5 class="modal-title" id="requestvitalModaltitles">Request Vitals</h5>
-                <div class="flex-grow-1 text-center px-1">
-                    <div class="case-info-static-text font-weight-bolder text-truncate">
-                    </div>
-                </div>
-                <div class="d-flex align-items-center ml-auto">
-                    <div class="d-flex flex-column align-items-end mr-1">
-                        <div>
-                            <span id="requestvitalmodaldocumentnumber"></span>
-                        </div>
-                        <small class="text-muted">
-                            <span id="pres_queue_no" class="font-weight-bold text-dark apt_queue_no_label-top"></span>
-                        </small>
-                    </div>
                 </div>
             </div>
-            <div class="modal-body custom-mod-body flex-grow-1">
-                <input type="hidden" name="request_vital_id" id="request_vital_id" value="0">
-                <input type="hidden" name="request_vital_appointment_id" id="request_vital_appointment_id" value="">
-                <section class="requestvitalbasicinformtionforall">
-                    <div class="row">
-                        <div class="col-12 mb-1">
-                            <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                data-toggle="collapse" data-target="#requestvitaladdBasicCollapseInformation"
-                                aria-expanded="true">
-                                <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                    <i data-feather='info'></i> Basic information
+        </div>
+
+        <div class="modal modal-slide-in new-user-modal fade" id="pateintqueueModal" data-bs-backdrop="static"
+            data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="patientQueueModalTitle"
+            aria-hidden="true">
+
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable w-100 container-xl my-md-5"
+                role="document">
+                <div class="modal-content custom-mod-content p-0">
+
+                    <div class="modal-header custom-mod-header py-1 px-1 position-relative bg-light border-bottom">
+                        <div class="row w-100 align-items-center m-0 pr-2 pr-md-4">
+                            <div class="col-12 text-left p-0">
+                                <h5 class="modal-title font-weight-bold text-dark" id="patientQueueModalTitle"
+                                    style="font-size: 1.15rem; letter-spacing: -0.3px;">
+                                    Patient Queue History
                                 </h5>
-                                <div class="d-flex align-items-center">
-                                    <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                        Collapse
-                                    </small>
-                                    <div class="collapse-icon">
-                                        <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                    </div>
-                                </div>
                             </div>
-                            <div class="collapse show" id="requestvitaladdBasicCollapseInformation">
-                                <div class="row">
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h4 class="card-title font-small-3 mb-0"><i
-                                                        class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                <hr class="my-50">
-                                                <div id="patient_info_content" class="font-small-3">
-                                                    <div class="row">
-                                                        <table class="table infotbl table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Patient
-                                                                            ID</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_id_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DRN</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_drn_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Name</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_name_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Phone No</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_phone_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Gender</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_gender_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Age</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_age_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DOB</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_dob_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Blood
-                                                                            Type</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_blood_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1">
-                                                <h6 class="card-title mb-0 font-small-3"><i
-                                                        class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                    Information</h6>
-                                                <hr class="my-50">
-                                                <div id="appointment_info_content" class="font-small-3"
-                                                    style="max-height: 180px; overflow-y: auto;">
-                                                    <table class="infotbl table table-sm table-borderless"
-                                                        style="width:100%;font-size:12px;">
-                                                        <tbody>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        No.</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_no_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appoitment
-                                                                        Mode</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_visiting_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Type</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_type_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Appointment
-                                                                        Date</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_appointment_date_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td><small class="text-dark">Examining
-                                                                        physician</small></td>
-                                                                <td class="text-left"><small
-                                                                        class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-lg-4 mb-1 font-small-3 main-form">
-                                        <div class="card h-100 shadow-none border">
-                                            <div class="card-body p-1" style="height: 18px;">
-                                                <h6 class="card-title mb-0"><i class="fas fa-clock mr-50"></i>Case
-                                                    Information</h6>
-                                                <hr class="my-50">
-                                                <div id="queue_info_content" class="font-small-3">
-                                                    <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
-                                                        style="font-size: 12px; gap: 20px;">
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="text-dark mr-1">Case No:</span>
-                                                            <span class="font-weight-bold apt_case_id_label"></span>
-                                                        </div>
-                                                        <div class="d-flex align-items-center">
-                                                            <span class="text-dark mr-1">Case Type:</span>
-                                                            <span class="font-weight-bold apt_case_type_label"></span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="card" style="display: none" id="chiefComplaintBox">
-                                                        <div class="card-header"
-                                                            style="background-color: hsl(47,83%,91%); border: 1px solid hsl(47,65%,84%); height: 0.5rem;">
-                                                            <h6 class="card-title"
-                                                                style="font-size: 12px; font-weight: bold;">
-                                                                Primary Reason For Visit:
-                                                            </h6>
-                                                        </div>
-                                                        <div class="card-body scroll scrdiv" id="customerInfoCardDiv"
-                                                            style="overflow-y: scroll; height: 140px; background-color: hsl(47,87%,94%); border: 1px solid hsl(47,65%,84%); width: auto;">
-                                                            <small>
-                                                                <span class="apt-text-label fw-bold"
-                                                                    id="apt_chief_complaint_label"></span>
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        </div>
+
+                        <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                            aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                            <span aria-hidden="true" class="text-secondary">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body custom-mod-body flex-grow-1 py-1 px-1">
+                        <div class="table-responsive">
+                            <table id="pateintqueueQueueTable"
+                                class="display table-bordered table-striped table-hover dt-responsive text-center w-100">
+                                <thead>
+                                    <tr>
+                                        <th>Physician</th>
+                                        <th>Priority</th>
+                                        <th>Queue For</th>
+                                        <th>Status</th>
+                                        <th>Queue No</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3">
-                            <div class="form-group errorclear">
-                                <label for="request_nurse">Assign Nurse<span class="text-danger">*</span>
-                                </label>
-                                <select id="request_nurse" name="request_nurse" class="select2"
-                                    data-placeholder="Select nurse">
-                                    <option value="10" selected>Triage Room</option>
-                                    @foreach ($nurses as $item)
-                                    <option value="{{ $item->id }}">{{ $item->Name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger font-small-3">
-                                    <strong id="request_nurse-error" class="rmerror"></strong>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-2 col-xl-2">
-                            <div class="form-group">
-                                <label for="assign_nurse_room_no">Room No.</label>
-                                <select id="assign_nurse_room_no" name="assign_nurse_room_no"
-                                    class="custom-select select2" data-placeholder="Select Room No">
-                                    <option></option>
-                                    @for ($i = 1; $i <= 100; $i++) <option value="{{ $i }}">{{ $i }}</option>
-                                        @endfor
-                                </select>
-                                <span class="text-danger font-small-3">
-                                    <strong id="assign_nurse_room_no-error" class="rmerror"></strong>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-2 col-xl-3">
-                            <div class="form-group">
-                                <label class="font-weight d-block">Priority <span class="text-danger">*</span>
-                                </label>
-                                <select id="request_nurse_is_priority" name="request_nurse_is_priority"
-                                    class="form-control custom-select select2">
-                                    @foreach (config('dn_options.radio_graphy_priority') as $key => $value)
-                                    <option value="{{ $key }}" {{ $loop->first ? 'selected' : '' }}>
-                                        {{ $value }}
-                                    </option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger font-small-3">
-                                    <strong id="request_nurse_is_priority-error" class="rmerror"></strong>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4">
-                            <div class="form-group errorclear">
-                                <label class="font-weight-bold font-small-3 text-dark mb-1" id="remarklabel">
-                                    <i class="fas fa-file-alt mr-25"></i>Memo <span class="text-danger">*</span>
-                                </label>
-                                <div id="vital-request_editor" class="ckeditor-container border rounded bg-white"
-                                    style="min-height: 200px;">
-                                </div>
-                                <span class="text-danger font-small-3">
-                                    <strong id="reason-error" class="rmerror"></strong>
-                                </span>
-                            </div>
-                        </div>
+                    <div class="modal-footer custom-mod-footer border-top p-1 d-flex justify-content-end">
+                        <button type="reset" class="btn btn-danger font-weight-bold" data-dismiss="modal">Close</button>
                     </div>
 
-                </section>
-            </div>
-            <div class="modal-footer custom-mod-footer d-flex justify-content-between">
-                <div class="footer-actions">
-
                 </div>
-                <div>
-                    <button type="button" id="savevitalrequest" class="btn btn-sm btn-info waves-effect">
-                        <i class="fas fa-save mr-25"></i> Save
-                    </button>
-                    <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                        <i class="fas fa-times mr-25"></i> Close
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="modal fade" id="confirmationModal" tabindex="-1" role="dialog" aria-labelledby="confirmationModalLabel"
-    aria-hidden="true" data-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmationModalLabel">Confirmation</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <span id="confirmationMessage" class="text-secondary font-weight-bold" style="font-weight: 700;">
-                    Are you sure you want to proceed?
-                </span>
-                <div class="form-group" id="reason_box" style="display: none;">
-                    <textarea name="confirm_reason" id="confirm_reason" class="form-control"
-                        placeholder="Enter Reason"></textarea>
-                    <span class="text-danger font-weight-bold" style="font-weight: 700;" id="confirm_reason-error"
-                        class="text-danger"></span>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-info" id="confirmButton">Yes</button>
-                <button type="button" class="btn btn-danger" id="cancelButton" data-dismiss="modal">No</button>
             </div>
         </div>
-    </div>
-</div>
 
-<div class="modal modal-slide-in new-user-modal fade" id="treatment-modals-slide-in" data-backdrop="static"
-    data-bs-keyboard="false">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable"
-        style="width: 70%;">
-        <div class="modal-content custom-mod-content p-0">
-            {{-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button> --}}
-
-            <div class="modal-header custom-mod-header mb-1 mr-1">
-                <div class="row w-100 m-0 d-flex d-md-none mr-1">
-                    <!-- Left Side: Title & Patient Info -->
-                    <div class="col-4 p-0 text-left">
-                        <h5 class="modal-title form_title treatmenttitle">
-                            Add Treatment
-                        </h5>
-                    </div>
-                    <div class="col-8 p-0 text-right">
-                        <span class="case-info-static-text form_title"></span>
-                    </div>
-                    <div class="col-6 p-0 text-left">
-                        <div>
-                            <span class="form_title"></span>
-                            <span class="form_title"></span>
-                        </div>
-                    </div>
-                    <!-- Right Side: Status, Appt No, & Queue Info -->
-                    <div class="col-6 p-0 text-right">
-                        <div class="">
-                            <span class="form_title apt-queue-label-target"></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="row w-100 m-0 d-none d-md-flex">
-                    <!-- Left Column: Title (Takes 5 slots out of 12) -->
-                    <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
-                        <h5 class="modal-title form_title treatmenttitle">
-                            Add Treatment
-                        </h5>
-                    </div>
-                    <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
-                    <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
-                        <span class="case-info-static-text form_title"></span>
-                    </div>
-                    <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
-                    <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
-                        <div>
-                            <span class="form_title"></span>
-                            <span class="form_title"></span>
-                        </div>
-                        <div class="d-lg-none d-md-none d-xl-block">
-                            <span class="form_title apt-queue-label-target"></span>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
-                        <div>
-                            <span class="form_title apt-queue-label-target"></span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Absolute Positioned Close Trigger Button -->
-                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close"
-                    style="right: 15px; top: 12px; z-index: 5;">
-                    <span aria-hidden="true" class="text-secondary">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body custom-mod-body flex-grow-1">
-                <form id="treatment-add-form">
-                    @csrf
-                    <input type="hidden" name="appointment_id" id="treatmentapptointid" value="0">
-                    <input type="hidden" name="treatment_id" id="treatment_id" value=''>
-                    <input type="hidden" name="treatment_type" id="treatment_type" value=''>
-                    <input type="hidden" name="treatment_doctor_id" id="treatment_doctor_id" value=''>
-                    <section id="treatment-basic-info-wrapper">
-                        <div class="row">
-                            <div class="col-12 mb-1">
-                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                    data-toggle="collapse" data-target="#treatmentAddBasicCollapseInformation"
-                                    aria-expanded="true">
-                                    <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                        <i data-feather='info'></i> Basic information
-                                    </h5>
-                                    <div class="d-flex align-items-center">
-                                        <small
-                                            class="text-uppercase font-weight-bold mr-50 toggle-text-label">Collapse</small>
-                                        <div class="collapse-icon">
-                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="collapse show" id="treatmentAddBasicCollapseInformation">
-                                    <div class="row">
-                                        <div class="col-md-6 col-lg-4 mb-1">
-                                            <div class="card h-100 shadow-none border">
-                                                <div class="card-body p-1">
-                                                    <h4 class="card-title font-small-3 mb-0"><i
-                                                            class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                    <hr class="my-50">
-                                                    <div id="patient_info_content" class="font-small-3">
-                                                        <table class="table infotbl table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Patient
-                                                                            ID</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_id_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DRN</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_drn_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Name</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_patient_name_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Phone No</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_phone_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Gender</small>
-                                                                    </td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_gender_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Age</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_age_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">DOB</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_dob_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Blood
-                                                                            Type</small></td>
-                                                                    <td><small
-                                                                            class="font-weight-bold apt_blood_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6 col-lg-4 mb-1">
-                                            <div class="card h-100 shadow-none border">
-                                                <div class="card-body p-1">
-                                                    <h6 class="card-title mb-0 font-small-3"><i
-                                                            class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                        Information</h6>
-                                                    <hr class="my-50">
-                                                    <div id="appointment_info_content" class="font-small-3"
-                                                        style="max-height: 180px; overflow-y: auto;">
-                                                        <table class="infotbl table table-sm table-borderless"
-                                                            style="width:100%;font-size:12px;">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment
-                                                                            No.</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_no_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appoitment
-                                                                            Mode</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_visiting_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment
-                                                                            Type</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_type_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Appointment
-                                                                            Date</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_appointment_date_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><small class="text-dark">Examining
-                                                                            physician</small></td>
-                                                                    <td class="text-left"><small
-                                                                            class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-6 col-lg-4 mb-1 font-small-3">
-                                            <div class="card h-100 shadow-none border">
-                                                <div class="card-body p-1">
-                                                    <h6 class="card-title mb-0"><i class="fas fa-clock mr-50"></i>Case
-                                                        Information</h6>
-                                                    <hr class="my-50">
-                                                    <div id="queue_info_content" class="font-small-3">
-                                                        <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
-                                                            style="font-size: 12px; gap: 20px;">
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="text-dark mr-1">Case No:</span>
-                                                                <span class="font-weight-bold apt_case_id_label"></span>
-                                                            </div>
-                                                            <div class="d-flex align-items-center">
-                                                                <span class="text-dark mr-1">Case Type:</span>
-                                                                <span
-                                                                    class="font-weight-bold apt_case_type_label"></span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="card mt-1" style="display: none"
-                                                            id="chiefComplaintBox">
-                                                            <div class="card-header"
-                                                                style="background-color: #fcf8e3; border: 1px solid #faebcc; padding: 5px 10px;">
-                                                                <h6 class="card-title mb-0"
-                                                                    style="font-size: 12px; font-weight: bold;">
-                                                                    Primary Reason For Visit:</h6>
-                                                            </div>
-                                                            <div class="card-body scroll scrdiv"
-                                                                id="customerInfoCardDiv"
-                                                                style="overflow-y: auto; height: 100px; background-color: #fdfaf0; border: 1px solid #faebcc;">
-                                                                <small><span class="apt-text-label fw-bold"
-                                                                        id="apt_chief_complaint_label"></span></small>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <section id="section_chief_complaint" class="treatment-section fit-content" style="display: none;">
-                        <div class="card border">
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
-                                        <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                            data-toggle="collapse" data-target="#treatmentCollapse"
-                                            aria-expanded="true">
-                                            <h5 class="mb-0 font-weight-bolder d-flex align-items-center">
-                                                <i id="treatment-title-icon"
-                                                    class="fas fa-tooth mr-50 text-secondary"></i>
-                                                <span id="treatment-title-text">Treatment</span>
-                                            </h5>
-                                            <div class="d-flex align-items-center">
-                                                <small
-                                                    class="text-uppercase font-weight-bold mr-50 toggle-text-label text-muted">Collapse</small>
-                                                <div class="collapse-icon">
-                                                    <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="collapse show" id="treatmentCollapse">
-                                            <div class="row m-0 p-1 form-group errorclear mainrowfirst">
-                                                <div class="col-xl-6 col-lg-6 col-md-12 col-12 border-right mb-1">
-                                                    <label class="font-weight-bold text-dark mb-1">
-                                                        <i class="fas fa-file-alt mr-25 text-secondary"></i> Memo
-                                                        <span class="text-danger">*</span>
-                                                    </label>
-                                                    <div id="chief-of-complaint-memo_editor"
-                                                        class="ckeditor-container border rounded bg-white"
-                                                        style="min-height: 200px;"></div>
-                                                    <span class="text-danger font-small-3">
-                                                        <strong id="chief-of-complaint-memo_editor-error"
-                                                            class="rmerror"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-6 col-lg-6 col-md-12 col-12 mb-1">
-                                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1 cursor-pointer"
-                                                        data-target=".radiography-grid">
-                                                        <span class="font-small-3 font-weight-bold">
-                                                            <i class="fas fa-th mr-25 text-info"></i> Dental Chart
-                                                        </span>
-                                                    </div>
-                                                    <div class="radiography-grid-container border rounded p-50 bg-white shadow-sm"
-                                                        style="min-height: 160px;">
-                                                        <div class="chief-of-complaint-chart-grid"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="row m-0 p-1 form-group errorclear historyrow">
-                                                <div class="col-xl-6 col-lg-6 col-md-12 col-12 border-right mb-1">
-                                                    <label class="font-weight-bold text-dark mb-1">
-                                                        <i class="fas fa-file-alt mr-25 text-secondary"></i>
-                                                        History of Present Ilness
-                                                        <span class="text-danger">*</span>
-                                                    </label>
-                                                    <div id="history-of-present-ilness-memo_editor"
-                                                        class="ckeditor-container border rounded bg-white"
-                                                        style="min-height: 200px;"></div>
-                                                    <span class="text-danger font-small-3">
-                                                        <strong id="chief-of-complaint-memo_editor-error"
-                                                            class="rmerror"></strong>
-                                                    </span>
-                                                </div>
-                                                <div class="col-xl-6 col-lg-6 col-md-12 col-12  mb-1">
-                                                    <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1 cursor-pointer"
-                                                        data-target=".radiography-grid">
-                                                        <span class="font-small-3 font-weight-bold">
-                                                            <i class="fas fa-th mr-25 text-info"></i> Dental Chart
-                                                        </span>
-                                                    </div>
-                                                    <div class="radiography-grid-container border rounded p-50 bg-white shadow-sm"
-                                                        style="min-height: 160px;">
-                                                        <div class="history-of-present-ilness-chart-grid"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="row" id="agreedtreatementrow">
-
-                                            </div>
-
-                                            {{-- <div id="chiefofcomlaintdata" class="row"></div>
-                                            <div
-                                                class="d-flex align-items-center justify-content-start mb-1 mt-2 border-top pt-2">
-                                                <button type="button" class="btn btn-primary btn-sm shadow-sm"
-                                                    id="btn-add-more-complaint">
-                                                    <i class="fas fa-plus mr-1"></i>
-                                                    <span>Add More</span>
-                                                </button>
-                                            </div> --}}
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                    <section id="section_findings" class="treatment-section" style="display: none;">
-                        <div class="card border">
-                            <div class="card-body">
-                                <h6>Clinical Findings</h6>
-                                <div id="findings_editor"></div>
-                            </div>
-                        </div>
-                    </section>
-                </form>
-            </div>
-            <div class="modal-footer custom-mod-footer">
-                <button type="button" id="savetreatment" class="btn btn-info">Save</button>
-                <button type="reset" class="btn btn-danger" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="modal modal-slide-in new-user-modal fade" id="queueModal" data-bs-backdrop="static" data-bs-keyboard="false"
-    tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable w-100 container-xl my-md-5"
-        role="document">
-        <div class="modal-content custom-mod-content p-0">
-
-            <div class="modal-header custom-mod-header py-1 px-1 position-relative bg-light border-bottom">
-                <div class="row w-100 align-items-center m-0 pr-2 pr-md-4">
-                    <div class="col-12 text-left p-0">
-                        <h5 class="modal-title font-weight-bold text-dark"
-                            style="font-size: 1.15rem; letter-spacing: -0.3px;">
-                            Clinician Queue
-                        </h5>
-                    </div>
-                </div>
-
-                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close"
-                    style="right: 15px; top: 12px; z-index: 5;">
-                    <span aria-hidden="true" class="text-secondary">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body custom-mod-body flex-grow-1 py-1 px-1">
-                <div class="table-responsive">
-                    <table id="modalQueueTable"
-                        class="display table-bordered table-striped table-hover dt-responsive text-center w-100">
-                        <thead>
-                            <tr>
-                                <th>Physician</th>
-                                <th>Patient</th>
-                                <th>Appt#</th>
-                                <th>Status</th>
-                                <th>Queue for</th>
-                                <th>Que no</th>
-                                <th>Time</th>
-                                <th>Details</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="modal-footer custom-mod-footer border-top p-1 d-flex justify-content-end">
-                <button type="reset" class="btn btn-danger font-weight-bold" data-dismiss="modal">Close</button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-<div class="modal modal-slide-in new-user-modal fade" id="pateintqueueModal" data-bs-backdrop="static"
-    data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="patientQueueModalTitle" aria-hidden="true">
-
-    <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable w-100 container-xl my-md-5"
-        role="document">
-        <div class="modal-content custom-mod-content p-0">
-
-            <div class="modal-header custom-mod-header py-1 px-1 position-relative bg-light border-bottom">
-                <div class="row w-100 align-items-center m-0 pr-2 pr-md-4">
-                    <div class="col-12 text-left p-0">
-                        <h5 class="modal-title font-weight-bold text-dark" id="patientQueueModalTitle"
-                            style="font-size: 1.15rem; letter-spacing: -0.3px;">
-                            Patient Queue History
-                        </h5>
-                    </div>
-                </div>
-
-                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close"
-                    style="right: 15px; top: 12px; z-index: 5;">
-                    <span aria-hidden="true" class="text-secondary">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body custom-mod-body flex-grow-1 py-1 px-1">
-                <div class="table-responsive">
-                    <table id="pateintqueueQueueTable"
-                        class="display table-bordered table-striped table-hover dt-responsive text-center w-100">
-                        <thead>
-                            <tr>
-                                <th>Physician</th>
-                                <th>Priority</th>
-                                <th>Queue For</th>
-                                <th>Status</th>
-                                <th>Queue No</th>
-                                <th>Time</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="modal-footer custom-mod-footer border-top p-1 d-flex justify-content-end">
-                <button type="reset" class="btn btn-danger font-weight-bold" data-dismiss="modal">Close</button>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-@include('layout.universal-component')
-@endsection
-@section('scripts')
-<script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
-<script src={{ asset('app-assets/vendors/js/extensions/swiper.min.js') }}></script>
-<script src={{ asset('app-assets/js/scripts/extensions/ext-component-swiper.js') }}></script>
-<script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
-<script type="text/javascript">
-    const pusherKey = "{{ config('broadcasting.connections.pusher.key') }}";
+        @include('layout.universal-component')
+        @endsection
+        @section('scripts')
+        <script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js">
+        </script>
+        <script src={{ asset('app-assets/vendors/js/extensions/swiper.min.js') }}></script>
+        <script src={{ asset('app-assets/js/scripts/extensions/ext-component-swiper.js') }}></script>
+        <script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
+        <script type="text/javascript">
+            const pusherKey = "{{ config('broadcasting.connections.pusher.key') }}";
             const pusherCluster = "{{ config('broadcasting.connections.pusher.options.cluster') }}";
             const csrfToken = "{{ csrf_token() }}";
             const apiToken = $('meta[name="sanctum-token"]').attr('content');
@@ -25966,5 +26082,5 @@ function initializePatientSection(appointment) {
                     });
                 }
             });
-</script>
-@endsection
+        </script>
+        @endsection
