@@ -1,0 +1,452 @@
+
+.store-item {
+    border-left: 3px solid #dee2e6;
+    padding-left: 10px;
+}
+
+.mrc-container {
+    border-left: 2px solid #e9ecef;
+    padding-left: 15px;
+}
+
+.mrc-item {
+    padding-left: 5px;
+}
+
+.store-header {
+    margin-bottom: 10px;
+}
+
+.store-label {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.mrc-number {
+    font-family: monospace;
+    font-weight: 500;
+}
+
+.image_with_badge_container {
+    display: inline-block;
+    /* keeps the img with the badge if the img is forced to a new line */
+    position: relative;
+    margin-bottom: 5px;
+    width: 120px;
+    height: 120px;
+}
+
+.badge-on-image {
+    position: absolute;
+    bottom: 2px;
+    /* position where you want it */
+    right: 2px;
+    padding: 3px 6px;
+}
+
+table.dataTable span.highlight {
+    background-color: #FFFF88;
+}
+
+table.dataTable tbody tr.selected {
+    background-color: #E2E1E1;
+}
+
+.display {
+    font-size: 12px;
+}
+
+.d-flex {
+    font-size: 13px;
+}
+
+.table {
+    font-size: 12px;
+}
+
+.text-ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+    /* Adjust this value based on your layout */
+}
+
+.display thead {
+    background-color: #F3F4F6;
+}
+
+.display thead th {
+    border: 1px solid #D1D5DB;
+}
+
+.supplierselected {
+    background: #ccc;
+}
+
+.scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+.scroll::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+}
+
+.scroll::-webkit-scrollbar-thumb:horizontal {
+    border-radius: 5px;
+    height: 1px;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+}
+
+.scroll::-webkit-scrollbar-thumb:vertical {
+    border-radius: 5px;
+    width: 1px;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+}
+
+.scroll.scrollmenu a:hover {
+    background-color: #82868b;
+}
+
+.scrollhor::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollhor::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+
+}
+
+.scrollhor::-webkit-scrollbar-thumb:vertical {
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+
+}
+
+.scrollhor.scrollmenu a:hover {
+    background-color: #82868b;
+}
+
+.scrollver::-webkit-scrollbar {
+    width: 1px;
+    padding: 0px 0px 0px 0px;
+}
+
+.scrollver::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+
+}
+
+.scrollver::-webkit-scrollbar-thumb:vertical {
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+
+}
+
+.scrollver.scrollmenu a:hover {
+    background-color: #82868b;
+}
+
+.scrdiv {
+    overflow-x: hidden;
+
+}
+
+.scrdiv:hover {
+    overflow-x: scroll;
+}
+
+fieldset {
+    border: 0.5px solid #D3D3D3 !important;
+    border-radius: 5px;
+    padding: 15px;
+}
+
+fieldset legend {
+    color: #696969 !important;
+    padding: 5px 10px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px white;
+    margin-left: 20px;
+}
+
+.fset {
+    border: 0.5px solid #D3D3D3 !important;
+    border-radius: 5px;
+    padding: 15px;
+}
+
+.fset legend {
+    color: #696969 !important;
+    background-color: #F8F8F8;
+    padding: 5px 10px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px #D3D3D3;
+    margin-left: 20px;
+}
+
+.fset2 {
+    border: 0.5px solid #D3D3D3 !important;
+    border-radius: 5px;
+    padding: 15px;
+}
+
+.fset2 legend {
+    color: #696969 !important;
+    background: none !important;
+    /* ← removes background box */
+    border: none !important;
+    /* ← removes border */
+    box-shadow: none !important;
+    /* ← removes shadow */
+    padding: 0 10px 0 0;
+    /* ← only right padding for spacing */
+    font-size: 13px;
+    margin-left: 0;
+    /* ← aligns to the left */
+    width: auto;
+    float: none;
+    /* ← ensures normal flow */
+    display: inline-block;
+}
+
+.commprp {
+    width: 40% !important;
+}
+
+.cusmidprp {
+    width: 30% !important;
+}
+
+.cusprop {
+    width: 20% !important;
+}
+
+.dynamicselect2 {
+    width: 50% !important;
+}
+
+.dataTables_scrollBody::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+}
+
+.dataTables_scrollBody::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.3);
+    border-radius: 5px;
+}
+
+.dataTables_scrollBody::-webkit-scrollbar-thumb:horizontal {
+    border-radius: 5px;
+    height: 1px;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+}
+
+.dataTables_scrollBody::-webkit-scrollbar-thumb:vertical {
+    border-radius: 5px;
+    width: 1px;
+    overflow: hidden;
+    -webkit-box-shadow: inset 0 0 12px #82868b !important;
+}
+
+.dataTables_scrollBody.scrollmenu a:hover {
+    background-color: #82868b;
+}
+
+.dataTables_scrollBody:hover {
+    overflow-x: scroll;
+    overflow-y: scroll;
+}
+
+.infodatatbl thead tr th {
+    padding: 0px 0px 0px 7px;
+    text-align: left;
+}
+
+.infodatatbl tfoot tr th {
+    padding: 0px 0px 0px 7px;
+    text-align: left;
+}
+
+.google-visualization-orgchart-node {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-width: 10px !important;
+    padding: 1px !important;
+}
+
+.google-visualization-orgchart-table {
+    transform: scale(0.8);
+    /* Scale down the whole tree */
+    transform-origin: top left;
+}
+
+.strclass table tr td {
+    border-color: #00cfe8 !important;
+    border-width: 2px !important;
+}
+
+.serhighlight {
+    box-shadow: 0 0 10px 3px #28a745;
+}
+
+.google-visualization-orgchart-lineleft,
+.google-visualization-orgchart-lineright,
+.google-visualization-orgchart-linetop,
+.google-visualization-orgchart-linebottom {
+    border-color: #ccc !important;
+    /* or change this to your preferred line color */
+}
+
+.google-visualization-orgchart-linenode {
+    max-width: 2px !important;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #saleReportDatatables,
+    #saleReportDatatables * {
+        visibility: visible;
+    }
+
+}
+
+.dataTables_scrollBody {
+    min-height: 250px !important;
+}
+
+.rtable th {
+    text-align: center;
+    background: #f8f8f8;
+    padding: 6px 6px 6px 6px;
+    border: 0.1px solid #d9d7ce;
+}
+
+.rtable td {
+    padding: 0px 0px;
+    border: 0.1px solid #d9d7ce;
+}
+
+.report_table th {
+    text-align: center;
+    background: #f8f8f8;
+    padding: 6px 6px 6px 6px;
+    border: 0.1px solid #000000;
+}
+
+.report_table td {
+    padding: 0px 0px;
+    border: 0.1px solid #000000;
+}
+
+.custom-buttons {
+    padding: 10px !important;
+    text-align: right;
+    margin-top: 16px;
+}
+
+.text-style {
+    font-size: 11px;
+    text-align: left !important;
+    padding-left: 2px !important;
+}
+
+.cbegtable tr {
+    padding: 1px 1px;
+    border: 0.1px solid #d9d7ce;
+}
+
+.infotbl tr td label {
+    padding: 0px;
+    margin: 0px 0px 0.1rem !important;
+    border-collapse: collapse;
+}
+
+.infotbl td:first-child {
+    white-space: nowrap;
+    /* Keep label on one line */
+    padding-right: 10px;
+    /* Fixed gap */
+}
+
+.infotbl td:last-child {
+    width: 100%;
+    /* Take remaining space */
+}
+
+.tdselect2 {
+    white-space: nowrap;
+    max-width: 67px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.infodatatbl thead tr th {
+    padding: 0px 0px 0px 7px;
+    text-align: left;
+}
+
+.infodatatbl tfoot tr th {
+    padding: 0px 0px 0px 7px;
+    text-align: left;
+}
+
+.defaultdatatable thead tr th {
+    padding-left: 7px;
+    text-align: left;
+}
+
+.input-group>.select2-container {
+    width: auto !important;
+    flex: 1 1 auto !important;
+}
+
+.highlightsearch {
+    background-color: yellow;
+}
+
+#tbodydata tr {
+    transition: background-color 0.3s ease;
+}
+
+/* Style for focused rows on hover */
+#tbodydata tr:hover {
+    background-color: #f0f0f0;
+}
+
+/* Style for focused rows */
+#tbodydata tr:focus {
+    background-color: #e0e0e0;
+    outline: none;
+    /* Remove default focus outline */
+}
+
+#adjustment_header_tbl tr td {
+    padding: 0rem 0rem;
+}
+
+.select2-container {
+    width: 100% !important;
+}
+
+.select2-container--open {
+    z-index: 9999;
+}
+
+@supports (-webkit-touch-callout: none) {
+    .select2-dropdown {
+        transform: translateY(0px) !important;
+    }
+}
