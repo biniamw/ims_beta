@@ -1169,7 +1169,7 @@
                                                     </div>
                                                 </div>
                                                 <table id="radiography-requests-table"
-                                                    class="display table-bordered table-striped rdg-requests-table">
+                                                    class="display table-bordered table-striped rdg-requests-table fit-content">
                                                     <thead>
                                                         <tr>
                                                             <th>#</th>
@@ -1177,7 +1177,7 @@
                                                             <th>Case#</th>
                                                             <th>Appointment#</th>
                                                             <th>Physician</th>
-                                                            <th>Radiologist/Radio Technician</th>
+                                                            <th>Radiologist</th>
                                                             <th>Room#</th>
                                                             <th>Priority</th>
                                                             <th>Result Date</th>
@@ -2361,30 +2361,31 @@
             <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width:70%">
 
                 <div class="modal-content custom-mod-content p-0">
-                    <div class="modal-header custom-mod-header mb-1 mr-1">
-                                <div class="row w-100 m-0 d-flex d-md-none">
-                                    <!-- Left Side: Title & Patient Info -->
-                                    <div class="col-4 p-0 text-left">
-                                        <h5 class="modal-title form_title exampleModalLabelsliders">
-                                            Assigment
-                                        </h5>
-                                    </div>
-                                    <div class="col-8 p-0 text-right">
-                                        <span class="case-info-static-text form_title"></span>
-                                    </div>
-                                    <div class="col-12 p-0 text-center">
-                                        <div>
-                                            <span class="form_title apt-no-label-target"></span>
-                                            <span class="form_title apt-status-label-target"></span>
-                                        </div>
-                                    </div>
-                                    <!-- Right Side: Status, Appt No, & Queue Info -->
-                                    <div class="col-12 p-0 text-center">
-                                        <div>
-                                            <span class="form_title apt-queue-label-target"></span>
-                                        </div>
+                    <div class="modal-header custom-mod-header mb-1">
+
+                            <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                                <!-- Left Side: Title & Patient Info -->
+                                <div class="col-4 p-0 text-left">
+                                    <h5 class="modal-title form_title exampleModalLabelsliders">
+                                        Radiography Information
+                                    </h5>
+                                </div>
+                                <div class="col-8 p-0 text-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <div class="col-12 p-0 text-center">
+                                    <div>
+                                        <span class="form_title rdg_appointment_status_label"></span>
                                     </div>
                                 </div>
+                                <!-- Right Side: Status, Appt No, & Queue Info -->
+                                <div class="col-12 p-0 text-center">
+                                    <div class="mt-25">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
+                            </div>
+
                                 <div class="row w-100 m-0 d-none d-md-flex align-items-center">
                                         <!-- Left Column: Title (Takes 5 slots out of 12) -->
                                         <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
@@ -2832,7 +2833,7 @@
                                                     style="min-height: 100px;"></div>
                                             </div>
                                             <div class="row form-group errorclear">
-                                                <div class="col-md-8">
+                                                <div class="col-md-6 col-lg-7">
                                                     <label>Physician Finding <span class="text-danger">*</span></label>
                                                     <div id="findings_editor" class="ckeditor-container border rounded"
                                                         style="min-height: 150px;"></div>
@@ -2840,12 +2841,12 @@
                                                         <strong id="radiography_finding-error" class="rmerror"></strong>
                                                     </span>
                                                 </div>
-                                                <div class="col-md-4 mb-1" id="col-finding">
+                                                <div class="col-md-6 col-lg-5 mb-1" id="col-finding">
                                                     <div class="d-flex align-items-center justify-content-between mb-50 toggle-chart"
                                                         data-target=".findingradiography-chart-grid"
                                                         style="cursor: pointer;">
                                                         <label class="font-weight-bold mb-0"
-                                                            style="cursor: pointer;">Finding Chart</label>
+                                                            style="cursor: pointer;">Dental Chart</label>
                                                         <span class="status-icon text-primary"><i
                                                                 data-feather="eye"></i></span>
                                                     </div>
@@ -3190,9 +3191,8 @@ $isRestricted =
             aria-hidden="true" style="overflow-y:scroll;">
             <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width: 70%;">
                 <div class="modal-content custom-mod-content p-0">
-
                     <div class="modal-header">
-                    <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
+                        <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
                         <div class="row w-100 m-0 d-flex d-md-none mr-1">
                             <!-- Left Side: Title & Patient Info -->
                             <div class="col-4 p-0 text-left">
@@ -3215,7 +3215,7 @@ $isRestricted =
                                 </div>
                             </div>
                         </div>
-                    <!-- 2. DESKTOP ROW (Hidden on small screens, visible on md and up) -->
+                        <!-- 2. DESKTOP ROW (Hidden on small screens, visible on md and up) -->
                         <div class="row w-100 m-0 d-none d-md-flex mr-1">
                             <!-- Left Column: Title (Takes 5 slots out of 12) -->
                             <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-left">
@@ -3242,7 +3242,6 @@ $isRestricted =
                                     <span class="form_title apt-queue-label-target"></span>
                                 </div>
                             </div>
-
                         </div>
                         <!-- Close Button -->
                         <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
@@ -3250,34 +3249,15 @@ $isRestricted =
                             <span aria-hidden="true" class="text-secondary">&times;</span>
                         </button>
                     </div>
+
                     <div class="modal-body custom-mod-body fit-content flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
-                        <div class="row">
-                            <div class="col-12 mb-1">
-                                <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                    data-toggle="collapse" data-target="#radioBasicCollapseInformation"
-                                    aria-expanded="true">
-                                    <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                        <i data-feather='info'></i> Basic information
-                                    </h5>
-                                    <div class="d-flex align-items-center">
-                                        <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                            Collapse
-                                        </small>
-                                        <div class="collapse-icon">
-                                            <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                        </div>
-                                    </div>
+                            <section>
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
                                 </div>
-                                <div class="collapse show" id="radioBasicCollapseInformation">
-                                    <section>
-                                        <div class="row">
-                                            @include('layout.patientbasicinfo')
-                                        </div>
-                                    </section>
-                                </div>
-                            </div>
-                        </div>
+                            </section>
                         <div class="row" id="radiographyviewrow">
+                            <!-- Radiography Request Section -->
                             <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
                                 <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
                                     data-toggle="collapse" data-target="#radiograptyRequestCollapseInformation"
@@ -3296,12 +3276,10 @@ $isRestricted =
                                 </div>
                                 <div class="collapse show" id="radiograptyRequestCollapseInformation">
                                     <div class="row">
-
                                         <div class="col-12 mb-150">
                                             <div class="card bg-light shadow-none border mb-0">
                                                 <div class="card-body py-1 px-1">
                                                     <div class="row align-items-center">
-
                                                         <div class="col-6 col-sm-4 col-md-4 col-lg-2 mb-1 mb-lg-0 border-sm-right">
                                                             <div class="py-25">
                                                                 <small class="text-muted d-block font-small-1 mb-25">
@@ -3355,7 +3333,6 @@ $isRestricted =
                                                                 <span id="rdg_result_date_label" class="badge badge-light-secondary"></span>
                                                             </div>
                                                         </div>
-
                                                     </div>
                                                 </div>
                                             </div>
@@ -3385,18 +3362,19 @@ $isRestricted =
                                                             <small class="text-muted d-block mb-50 font-small-2">
                                                                 <i class="fa-solid fa-clipboard text-secondary mr-50"></i>Dental Chart
                                                             </small>
-
                                                             <div class="radinfo-gridvb border rounded p-50 bg-white overflow-auto" style="min-height: 160px;">
                                                                 <div class="inforadiography-chart-grid"></div>
                                                             </div>
                                                         </div>
-                                                    <div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Radiography Submission Section -->
                             <div class="col-12 mb-1 border-info shadow-sm rounded-lg infosubmission">
                                 <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
                                     data-toggle="collapse" data-target="#radiograptySubmissionCollapseInformation"
@@ -3415,12 +3393,14 @@ $isRestricted =
                                 </div>
                                 <div class="collapse show" id="radiograptySubmissionCollapseInformation">
                                     <div class="row m-1">
-                                        <div class="col-12 col-sm-6 col-md-8 col-lg-8 col-xl-8 border-right">
-                                            <div id="file-list-memo" class="border rounded p-1 bg-light">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 border-right">
+                                            <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
+                                            </small>
+                                            <div id="file-list-memo" class="border rounded p-1 bg-light mb-1">
                                                 <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4 border-right">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
                                             <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
                                                 data-target=".radinfo-grid" style="cursor: pointer;">
                                                 <span class="font-small-3 font-weight-bold">
@@ -3440,6 +3420,7 @@ $isRestricted =
                                 </div>
                             </div>
 
+                            <!-- Radiography Finding Section -->
                             <div class="col-12 mb-1 border-success shadow-sm rounded-lg infofinding">
                                 <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
                                     data-toggle="collapse" data-target="#radiograptyfindingCollapseInformation"
@@ -3461,12 +3442,14 @@ $isRestricted =
                                         <div class="col-12 border-right mb-1">
                                             <div id="ai-suggestion-container"></div>
                                         </div>
-                                        <div class="col-12 col-sm-6 col-md-8 col-lg-8 col-xl-8 border-right">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 border-right">
+                                            <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
+                                            </small>
                                             <div id="radiogarpy-finding-container">
                                                 <p class="text-muted">Loading radiography findings...</p>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4 border-right">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
                                             <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
                                                 data-target=".radinfo-grid" style="cursor: pointer;">
                                                 <span class="font-small-3 font-weight-bold">
@@ -3483,31 +3466,30 @@ $isRestricted =
                         </div>
                     </div>
 
-                </div>
-                <div class="modal-footer custom-mod-footer">
+                    <div class="modal-footer custom-mod-footer">
                         <div class="col-12">
                             <input type="hidden" name="rdgID" id="rdgID">
                             <input type="hidden" name="rdgAptID" id="rdgAptID">
                             <div class="row">
-                            <div class="col-6 text-left">
-                                <div class="btn-group dropup">
-                                    <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
+                                <div class="col-6 text-left">
+                                    <div class="btn-group dropup">
+                                        <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        <i class="fa-solid fa-caret-up fa-xl"></i>
-                                        <span class="btn-text">&nbsp; Actions</span>
-                                    </button>
-                                    <ul class="dropdown-menu">
-                                        <li>
-                                            <a class="dropdown-item view-user-log-btn" href="javascript:void(0)" title="View user log">
-                                                <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a id="rdgEditButton"  class="dropdown-item vtActionButtons" href="javascript:void(0)" style="display: none;">
-                                                <i class="fa-solid fa-pen mr-50"></i> Edit
-                                            </a>
-                                        </li>
-                                        @can('Radiography Request')
+                                            <i class="fa-solid fa-caret-up fa-xl"></i>
+                                            <span class="btn-text">&nbsp; Actions</span>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <a class="dropdown-item view-user-log-btn" href="javascript:void(0)" title="View user log">
+                                                    <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="rdgEditButton" class="dropdown-item vtActionButtons" href="javascript:void(0)" style="display: none;">
+                                                    <i class="fa-solid fa-pen mr-50"></i> Edit
+                                                </a>
+                                            </li>
+                                            @can('Radiography Request')
                                             <li>
                                                 <a id="rdgVerifyButton" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-check mr-50"></i> Request
@@ -3518,25 +3500,25 @@ $isRestricted =
                                                     <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
                                                 </a>
                                             </li>
-                                        @endcan
-                                        <li>
-                                            <a id="rdgSubmitButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                <i class="fa-solid fa-upload mr-50"></i> Submit
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a id="rdgbacktosubmit" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
-                                            </a>
-                                        </li>
-                                        @can('Radiography Assign Physician')
+                                            @endcan
+                                            <li>
+                                                <a id="rdgSubmitButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-upload mr-50"></i> Submit
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="rdgbacktosubmit" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
+                                                </a>
+                                            </li>
+                                            @can('Radiography Assign Physician')
                                             <li>
                                                 <a id="rdgassignphysician" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-user mr-50"></i> Assign Physician
                                                 </a>
                                             </li>
-                                        @endcan
-                                        @can('Radiography Call(absent on call)')
+                                            @endcan
+                                            @can('Radiography Call(absent on call)')
                                             <li>
                                                 <a id="rdgbacktorequest" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-arrow-left mr-50"></i> Back to Request
@@ -3547,8 +3529,8 @@ $isRestricted =
                                                     <i class="fa-solid fa-phone mr-50"></i> Call
                                                 </a>
                                             </li>
-                                        @endcan
-                                        @can('Radiography Complete')
+                                            @endcan
+                                            @can('Radiography Complete')
                                             <li>
                                                 <a id="rdgbacktofinding" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-backward mr-50"></i> Back To Finding
@@ -3559,9 +3541,8 @@ $isRestricted =
                                                     <i class="fa-solid fa-file-medical mr-50"></i> Complete
                                                 </a>
                                             </li>
-                                        @endcan
-
-                                        @can('Radiography Void')
+                                            @endcan
+                                            @can('Radiography Void')
                                             <li class="dropdown-divider"></li>
                                             <li>
                                                 <a id="rdgVoidButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3573,10 +3554,8 @@ $isRestricted =
                                                     <i class="fa-solid fa-rotate-left mr-50 text-muted"></i> Undo Void
                                                 </a>
                                             </li>
-                                        @endcan
-
-                                        @can('Radiography Call(absent on call)')
-
+                                            @endcan
+                                            @can('Radiography Call(absent on call)')
                                             <li>
                                                 <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-chair mr-50"></i> In Chair
@@ -3587,17 +3566,18 @@ $isRestricted =
                                                     <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
                                                 </a>
                                             </li>
-                                        @endcan
-                                    </ul>
+                                            @endcan
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <button type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
                                 </div>
                             </div>
-
-                            <div class="col-6 text-right">
-                                <button type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
-                            </div>
-                        </div>
                         </div>
                     </div>
+
+                </div>
             </div>
         </div>
         <div class="modal modal-slide-in event-sidebar fade" id="laboratoryInfoModal" data-keyboard="false"
@@ -3948,7 +3928,8 @@ $isRestricted =
                                 <div class="collapse show" id="laboratorydoctorenoteCollapseInformation">
                                     <div class="row">
                                         <div class="col-md-8">
-                                            <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light">
+
+                                            <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light mb-1">
                                                 <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
@@ -5833,7 +5814,7 @@ $isRestricted =
                     {{-- <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button> --}}
 
                     <div class="modal-header custom-mod-header mb-1 mr-1">
-                                <div class="row w-100 m-0 d-flex d-md-none mr-2">
+                                <div class="row w-100 m-0 d-flex d-md-none mr-1">
                                     <!-- Left Side: Title & Patient Info -->
                                     <div class="col-4 p-0 text-left">
                                         <h5 class="modal-title form_title treatmenttitle">
@@ -13352,7 +13333,6 @@ function appointmentsList() {
                 }
             },
             data: function(d) {
-                // Safely slice text dates in the Ajax payload loop context
                 const rawDateRange = $('#reportrange').val() || '';
                 let fromDate = '';
                 let toDate = '';
@@ -13369,7 +13349,6 @@ function appointmentsList() {
                 d.dateFromFilter = fromDate;
                 d.dateToFilter   = toDate;
 
-                // Collect matrix filters
                 d.visitingTypeFilter    = $('#listVisitingTypeFilter').val() || [];
                 d.appointmentTypeFilter = $('#listAppointmentTypeFilter').val() || [];
                 d.statusFilter          = $('#listStatusFilter').val() || [];
@@ -13434,15 +13413,34 @@ function appointmentsList() {
         drawCallback: function(settings) {
             var api = this.api();
             var rows = api.rows({ page: 'current' }).nodes();
-            var lastDate = null;
             var visibleColumnsCount = api.columns(':visible').count();
 
+            // Clear out previously rendered custom group headers
             $(rows).prevAll('tr.group').remove();
 
-            api.column(9, { page: 'current' }).data().each(function(date, i) {
-                if (lastDate !== date) {
-                    const count = api.rows({ page: 'current' }).data().filter(row => row.appointment_date === date).length;
+            var lastDate = null;
+            var lastStatus = null;
+
+            // Loop through rows using current page dataset matrix mapping
+            api.rows({ page: 'current' }).data().each(function(row, i) {
+                var date = row.appointment_date;
+                var status = row.status;
+
+                // Check if either the Date context OR Status context shifted
+                if (lastDate !== date || lastStatus !== status) {
+
+                    // Count rows matching BOTH target parameters within the active viewport page slice
+                    const count = api.rows({ page: 'current' }).data().filter(r =>
+                        r.appointment_date === date && r.status === status
+                    ).length;
+
                     const displayDate = moment(date).format('dddd, MMM Do, YYYY');
+
+                    // Use your custom display engine formatting if defined
+                    let displayStatus = status;
+                    if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
+                        displayStatus = setColoredStatus(status, appointment_status[status], 'appt');
+                    }
 
                     const rowElement = $(rows).eq(i);
                     if (rowElement.length) {
@@ -13450,11 +13448,19 @@ function appointmentsList() {
                             <tr class="group">
                                 <td colspan="${visibleColumnsCount}" class="bg-light p-50 p-sm-75 border-top border-bottom-0" style="vertical-align: middle;">
                                     <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center flex-wrap" style="gap: 8px 12px;">
+                                        <!-- Date Badge -->
                                         <span class="badge badge-pill badge-secondary shadow-sm d-inline-flex align-items-center px-75 py-50 py-sm-25"
                                             style="font-size: 0.85rem; min-height: 28px; max-width: 100%; white-space: normal; text-align: left;">
                                             <i class="fa-regular fa-calendar-check mr-50 flex-shrink-0"></i>
                                             <span class="text-wrap break-word">${displayDate}</span>
                                         </span>
+
+                                        <!-- Status Badge -->
+                                        <span class="d-inline-flex align-items-center" style="font-size: 0.85rem;">
+                                            <span class="mr-25 text-muted font-small-3">Status:</span> ${displayStatus}
+                                        </span>
+
+                                        <!-- Record Count Badge -->
                                         <span class="badge badge-pill badge-light-secondary text-muted d-inline-flex align-items-center px-75 py-50 py-sm-25 font-small-3"
                                             style="font-weight: 600; white-space: normal;">
                                             <i class="fa-solid fa-layer-group mr-25 d-sm-none text-secondary flex-shrink-0"></i>
@@ -13466,7 +13472,9 @@ function appointmentsList() {
                         `);
                         rowElement.before(groupRow);
                     }
+
                     lastDate = date;
+                    lastStatus = status;
                 }
             });
 
@@ -14449,7 +14457,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         [25, 50, 100]
                     ],
                     fixedColumns: {
-                        right: 1
+                        right: 2
                     },
                     order: [
                         [1, 'desc']
@@ -14459,7 +14467,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         search: '',
                         searchPlaceholder: "Search Radiography"
                     },
-                    dom: `<'row'<'col-sm-6 col-md-6 col-6'f><'col-sm-6 col-md-6 col-6 mt-1 d-flex justify-content-end'B>>
+                    dom: `<'row'<'col-sm-6 col-md-6 col-6'f><'col-sm-6 col-md-6 col-6 mt-1 mb-1 d-flex justify-content-end'B>>
                         <'row'<'col-sm-12'tr>>
                         <'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>
                     `,
@@ -16363,8 +16371,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                             toogleexamintationtype(record.examination_type);
                             toggleSectionContent(record.x_ray_memo, '#file-list-memo');
                             toggleSectionContent(record.suggestion, '#ai-suggestion-container');
-                            toggleSectionContent(record.radiography_finding,
-                                '#radiogarpy-finding-container');
+                            toggleSectionContent(record.radiography_finding,'#radiogarpy-finding-container');
                             if (record.x_ray_images || record.x_ray_memo || record.radiography_chart) {
                                 $('.infosubmission').show();
                             } else {
@@ -16375,7 +16382,6 @@ $(document).on('select2:select', '.medication-select', function (e) {
                             } else {
                                 $('.infofinding').hide();
                             }
-
                             setminilog(response.actions, '#universal-action-log-canvas');
                             actionRadiographyButtonsVisibility(record.status, record.appointment.status);
                             if (record.dental_chart_data) {
@@ -16390,8 +16396,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                             if (record.x_ray_images) {
                                 displayRadiographyFiles(record.x_ray_images, 'file-list-container');
                             } else {
-                                $('#file-list-container').html(
-                                    '<p class="text-muted">No files found for this request.</p>');
+                                $('#file-list-container').html('<p class="text-muted">No files found for this request.</p>');
                             }
                             //displaySingleFile(filePath, 'file-display-area');
                         }, 200);
@@ -16764,90 +16769,90 @@ $(document).on('select2:select', '.medication-select', function (e) {
                 $(`#${containerId}`).html(htmlContent);
             }
 
-            /**
-             * Unified function to toggle and style content sections
-             * @param {string} content - The HTML/Text content to display
-             * @param {string} containerSelector - The jQuery selector (e.g., '#my-id')
-             */
-            function toggleSectionContent(content, containerSelector) {
+function toggleSectionContent(content, containerSelector) {
+    if (!containerSelector) return;
 
-                if (!containerSelector) return;
+    const $container = $(containerSelector);
+    if ($container.length === 0) return;
 
-                const $container = $(containerSelector);
-                if ($container.length === 0) return;
+    // 1. Content Cleaning
+    const plainText = content ? content.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim() : "";
+    const hasContent = plainText.length > 0 || (content && content.includes('<img'));
 
-                // 1. Better Content Cleaning
-                // Removes HTML tags and whitespace to see if there is actual text inside
-                const plainText = content ? content.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim() : "";
+    // Find the title element (checks inside the container, or as a sibling right above it)
+    let $titleElement = $container.find('.radnotetitle');
+    if ($titleElement.length === 0) {
+        $titleElement = $container.siblings('.radnotetitle');
+    }
 
-                // Check if it's truly empty or just contains an empty paragraph/break
-                const hasContent = plainText.length > 0 || (content && content.includes('<img')); // Keep if contains images
+    if (!hasContent) {
+        // Hide the title if there's no content to show
+        $titleElement.hide().empty();
 
+        $container.html(
+            '<div class="p-1 text-center text-muted small bg-light rounded border-dashed"><i class="fas fa-eye-slash mr-50"></i> No record provided</div>'
+        ).show();
+        return;
+    }
 
+    const configs = {
+        ai: {
+            title: "AI Assistant Finding",
+            icon: "cpu",
+            accent: "border-left-primary border-left-3",
+            bg: "bg-light-primary"
+        },
+        physician: {
+            title: "Physician Finding",
+            icon: "user",
+            accent: "border-left-success border-left-3",
+            bg: "bg-light"
+        },
+        technician: {
+            title: "Technician Memo",
+            icon: "edit-3",
+            accent: "border-left-secondary border-left-3",
+            bg: "bg-light"
+        },
+        default: {
+            title: "Clinical Memo",
+            icon: "file",
+            accent: "border-left-secondary border-left-3",
+            bg: "bg-light"
+        }
+    };
 
-                if (!hasContent) {
-                    // Option A: Show the "No record" placeholder
-                    $container.html(
-                        '<div class="p-1 text-center text-muted small bg-light rounded border-dashed"><i class="fas fa-eye-slash mr-50"></i> No record provided</div>'
-                    ).show();
+    let cfg = configs.default;
+    const selectorStr = String(containerSelector);
 
-                    // Option B: If you prefer to hide the container entirely when empty, use this instead:
-                    // $container.hide().empty();
-                    return;
-                }
+    if (selectorStr.includes('ai-suggestion')) {
+        cfg = configs.ai;
+    } else if (selectorStr.includes('finding-container')) {
+        cfg = configs.physician;
+    } else if (selectorStr.includes('lab_request') || selectorStr.includes('file-list-memo')) {
+        cfg = configs.technician;
+    }
 
-                const configs = {
-                    ai: {
-                        title: "AI Assistant Finding",
-                        icon: "cpu",
-                        accent: "border-left-primary border-left-3",
-                        text: "text-primary",
-                        bg: "bg-light-primary"
-                    },
-                    physician: {
-                        title: "Physician Finding",
-                        icon: "user",
-                        accent: "border-left-success border-left-3",
-                        text: "text-success",
-                        bg: "bg-light"
-                    },
-                    technician: {
-                        title: "Technician Memo",
-                        icon: "edit-3",
-                        accent: "border-left-secondary border-left-3",
-                        text: "text-secondary",
-                        bg: "bg-light"
-                    },
-                    default: {
-                        title: "Clinical Memo",
-                        icon: "file",
-                        accent: "border-left-secondary border-left-3",
-                        text: "text-secondary",
-                        bg: "bg-light"
-                    }
-                };
+    // 2. Inject the icon and title safely into the sibling element
+    if ($titleElement.length > 0) {
+        $titleElement.html(`<i data-feather="${cfg.icon}" class="mr-50"></i> ${cfg.title}`).show();
+    }
 
-                let cfg = configs.default;
-                const selectorStr = String(containerSelector);
+    // 3. Render the content cleanly inside the designated content container
+    const bodyHtml = `
+        <div class="radiography-scroll-wrapper p-50 ${cfg.bg}">
+            <div class="radiography-content-body pl-1 ${cfg.accent}">
+                ${content}
+            </div>
+        </div>`;
 
-                if (selectorStr.includes('ai-suggestion')) cfg = configs.ai;
-                else if (selectorStr.includes('finding-container')) cfg = configs.physician;
-                else if (selectorStr.includes('lab_request') || selectorStr.includes('file-list-memo')) cfg = configs
-                    .technician;
+    $container.html(bodyHtml).show();
 
-                const html = `
-                <div class="radiography-scroll-wrapper p-1 ${cfg.bg} rounded border shadow-sm mb-1">
-                    <h6 class="font-weight-bolder ${cfg.text} mb-50">
-                        <i data-feather="${cfg.icon}"></i> ${cfg.title}:
-                    </h6>
-                    <div class="radiography-content-body pl-1 ${cfg.accent}">
-                        ${content}
-                    </div>
-                </div>`;
-
-                $container.html(html).show();
-                if (typeof feather !== 'undefined') feather.replace();
-            }
+    // 4. Run the icon replacement routine
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+}
 
             function editlaboratoryRecord(labRequestId) {
                 disablelaboratoryType('.labtypeclass');
