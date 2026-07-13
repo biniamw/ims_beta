@@ -2255,10 +2255,6 @@
 
 		}
 
-		function setAccessDeniedItemPrice() {
-
-		}
-
 		function setPriceInformation(mincostbv, mincost, avgcostbv, avgcost, maxcostbv, maxcost, rpm, wspm, retailprice,
 			wholesaleprice) {
 			$('#mincostInfoLblbv').text(numformat(mincostbv));
