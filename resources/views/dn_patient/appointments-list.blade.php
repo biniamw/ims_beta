@@ -5053,105 +5053,88 @@
             </div>
         </div>
 
-            <div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal" data-bs-backdrop="static"
-                    data-bs-keyboard="false" data-backdrop="static"  tabindex="-1" aria-hidden="true">
-                <div class="modal-dialog custom-mod-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width:70%" role="document">
+             <div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal" data-bs-backdrop="static"
+            data-bs-keyboard="false" data-backdrop="static"  tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width:70%">
 
                 <div class="modal-content custom-mod-content p-0">
+                    <div class="modal-header custom-mod-header mb-1">
 
-                    <!-- Modal Header -->
-                    <div class="modal-header custom-mod-header mb-1 mr-1">
-
-                        <!-- Mobile Layout (Visible only on screens smaller than md) -->
-                        <div class="row w-100 m-0 d-flex d-md-none mr-1">
-                            <div class="col-4 p-0 text-left">
-                                <h5 class="modal-title form_title prescrioptionModalLabelsliders">
-                                Add Prescription
-                            </h5>
-                        </div>
-                        <div class="col-8 p-0 text-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
-                        <div class="col-6 p-0 text-left">
-                            <div>
-                                <span class="form_title prescrptionmodaldocumnetnumber"></span>
+                            <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                                <!-- Left Side: Title & Patient Info -->
+                                <div class="col-4 p-0 text-left">
+                                    <h5 class="modal-title form_title prescrioptionModalLabelsliders">
+                                        header
+                                    </h5>
+                                </div>
+                                <div class="col-8 p-0 text-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <div class="col-12 p-0 text-center">
+                                    <div>
+                                        <span class="form_title prescrptionmodaldocumnetnumber"></span>
+                                    </div>
+                                </div>
+                                <!-- Right Side: Status, Appt No, & Queue Info -->
+                                <div class="col-12 p-0 text-center">
+                                    <div class="mt-25">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
                             </div>
+
+                                <div class="row w-100 m-0 d-none d-md-flex mr-1">
+                                        <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
+                                            <h5 class="modal-title form_title prescrioptionModalLabelsliders">
+                                                header
+                                            </h5>
+                                        </div>
+                                        <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
+                                            <span class="case-info-static-text form_title"></span>
+                                        </div>
+                                        <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
+                                            <div>
+                                                <span class="form_title prescrptionmodaldocumnetnumber"></span>
+
+                                            </div>
+                                            <div class="d-lg-none d-md-none d-xl-block">
+                                                <span class="form_title apt-queue-label-target"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
+                                            <div>
+                                                <span class="form_title apt-queue-label-target"></span>
+                                            </div>
+                                        </div>
+                                </div>
+                                <!-- Close Button -->
+                                    <!-- Absolute Positioned Close Trigger Button -->
+                                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                                    aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                                    <span aria-hidden="true" class="text-secondary">&times;</span>
+                                </button>
                         </div>
-                        <div class="col-6 p-0 text-right">
-                            <div>
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Desktop Layout (Visible on md screens and larger) -->
-                    <div class="row w-100 m-0 d-none d-md-flex align-items-center">
-                        <!-- Left Column: Title -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left">
-                            <h5 class="modal-title form_title prescrioptionModalLabelsliders">
-                                Add Prescription
-                            </h5>
-                        </div>
 
-                        <!-- Center Column: Case Info -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
-                            <span class="case-info-static-text form_title"></span>
-                        </div>
+                    <div class="modal-body custom-mod-body flex-grow-1">
+                        <form id="prescription-form">
+                            @csrf
+                            <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid" value="0">
+                            <input type="hidden" name="prescription_id" id="prescription_id" value="">
+                            <section class="basicinformtionforall">
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
+                                </div>
+                            </section>
 
-                        <!-- Right Column: Status & Queue Info -->
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
-                            <div>
-                                <span class="form_title prescrptionmodaldocumnetnumber"></span>
-                            </div>
-                            <div class="d-lg-none d-md-none d-xl-block">
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
-                            <div>
-                                <span class="form_title apt-queue-label-target"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Absolute Positioned Close Trigger Button -->
-                    <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal" aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
-                        <span aria-hidden="true" class="text-secondary">&times;</span>
-                    </button>
-
-                </div>
-
-                <!-- Modal Body (Safely scrolls when items overflow) -->
-                <div class="modal-body custom-mod-body flex-grow-1">
-                    <form id="prescription-form">
-                        @csrf
-                        <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid" value="0">
-                        <input type="hidden" name="prescription_id" id="prescription_id" value="">
-                    <section>
-                        <div class="row">
-                            @include('layout.patientbasicinfo')
-                        </div>
-                    </section>
-
-                    <!-- Hidden input tracking variables -->
-
-                        <!-- Dynamic Medication Creator Form -->
-                            <div class="row main-form" style="display: none;">
-                                <div class="col-12 d-flex flex-column">
-
-                                    <!--
-                                    Only this container will scroll.
-                                    The max-height keeps it compact, and the margin-bottom pushes the button down.
-                                    -->
-                                    <div id="medication-list" class="mb-1" style="max-height: 380px; overflow-y: auto; overflow-x: hidden; padding-right: 8px;">
+                            <div class="row main-form fit-content" style="display: none;">
+                                <div class="col-12">
+                                    <div id="medication-list" class="mb-1 ">
                                         <!-- Dynamic medication rows get appended here -->
                                     </div>
-
-                                    <!--
-                                    This button is completely outside the scrollable container,
-                                    so it stays locked at the bottom.
-                                    -->
                                     <div class="add-button-container">
                                         <button type="button" class="btn btn-success btn-sm mb-1" id="add-medication-row">
                                             <i class="fas fa-plus mr-25"></i> Add Medication
@@ -5160,96 +5143,91 @@
 
                                 </div>
                             </div>
-                        <!-- Read-Only / Detail Table View -->
-                        <div class="row info-form" style="display: none;">
-                            <div class="col-12 table-responsive">
-                                <table id="prescription-items-detail-table" class="display table table-hover table-bordered w-100">
-                                    <thead class="thead-light">
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Medication</th>
-                                            <th>Dosage Form</th>
-                                            <th>Freq(AF)</th>
-                                            <th>Route(RA)</th>
-                                            <th>Duration</th>
-                                            <th>Remarks</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </form>
-                </div>
 
-                <!-- Modal Footer -->
-                <div class="modal-footer">
-                    <div class="col-12">
-                            <div class="row">
-                                <div class="col-6 text-left">
-                                        <div class="footerbuttons">
-                                            <div class="btn-group">
-                                                <button type="button" class="btn btn-outline-info dropdown-toggle waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                    <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i> Actions
-                                                </button>
-                                                <ul class="dropdown-menu dropdown-menu-right">
-                                                    @can('Edit Prescription')
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="editprescription" class="dropdown-item">
-                                                                <i class="fas fa-edit mr-50 text-secondary"></i> Edit
-                                                            </a>
-                                                        </li>
-                                                    @endcan
-                                                    @can('Verify Prescription')
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="submitprescription" class="dropdown-item">
-                                                                <i class="fas fa-check-circle mr-50 text-secondary"></i> Verify
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="backtodrfatprescription" class="dropdown-item">
-                                                                <i class="fa-sharp fa-solid fa-arrow-left mr-50 text-secondary"></i> Back to draft
-                                                            </a>
-                                                        </li>
-                                                    @endcan
-                                                    @can('Print Prescription')
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="printprescription" class="dropdown-item">
-                                                                <i class="fas fa-print mr-50 text-secondary"></i> Print
-                                                            </a>
-                                                        </li>
-                                                    @endcan
-                                                    @can('Void Prescription')
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="voidprescription" class="dropdown-item text-secondary">
-                                                                <i class="fas fa-trash-alt mr-50 text-secondary"></i> Void
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="javascript:void(0)" id="undovoidprescription" class="dropdown-item text-secondary">
-                                                                <i class="fas fa-undo-alt mr-50 text-secondary"></i> Undo Void
-                                                            </a>
-                                                        </li>
-                                                    @endcan
-                                                </ul>
-                                            </div>
-                                        </div>
+                            <div class="row info-form" style="display: none;">
+                                <div class="col-12 table-responsive">
+                                    <table id="prescription-items-detail-table" class="display table table-hover table-bordered w-100">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Medication</th>
+                                                <th>Dosage Form</th>
+                                                <th>Freq(AF)</th>
+                                                <th>Route(RA)</th>
+                                                <th>Duration</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
                                 </div>
-                                <div class="col-6 text-right">
-                                </div>
-                            </div>
+                        </div>
+
+                        </form>
                     </div>
-                    @can('Add Prescription')
-                        <button type="button" id="saveprescription" class="btn btn-info waves-effect mr-25">
-                            <i class="fas fa-save mr-25"></i> Save
-                        </button>
-                    @endcan
-                    <button type="reset" class="btn btn-danger waves-effect" data-dismiss="modal">
-                        <i class="fas fa-times mr-25"></i> Close
-                    </button>
-                </div>
+                        <div class="modal-footer custom-mod-footer d-flex justify-content-between align-items-center">
+                        <!-- Left Aligned: Actions Button Group -->
+                        <div class="btn-group footerbuttons">
+                            <button type="button" class="btn btn-outline-info dropdown-toggle waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i> Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                @can('Edit Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="editprescription" class="dropdown-item">
+                                            <i class="fas fa-edit mr-50 text-secondary"></i> Edit
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Verify Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="submitprescription" class="dropdown-item">
+                                            <i class="fas fa-check-circle mr-50 text-secondary"></i> Verify
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" id="backtodrfatprescription" class="dropdown-item">
+                                            <i class="fa-sharp fa-solid fa-arrow-left mr-50 text-secondary"></i> Back to draft
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Print Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="printprescription" class="dropdown-item">
+                                            <i class="fas fa-print mr-50 text-secondary"></i> Print
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Void Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="voidprescription" class="dropdown-item text-secondary">
+                                            <i class="fas fa-trash-alt mr-50 text-secondary"></i> Void
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" id="undovoidprescription" class="dropdown-item text-secondary">
+                                            <i class="fas fa-undo-alt mr-50 text-secondary"></i> Undo Void
+                                        </a>
+                                    </li>
+                                @endcan
+                            </ul>
+                        </div>
+
+                        <!-- Right Aligned: Action Controls Group -->
+                        <div class="d-flex align-items-center ml-auto">
+                            @can('Add Prescription')
+                                <button type="button" id="saveprescription" class="btn btn-info waves-effect mr-50">
+                                    <i class="fas fa-save mr-25"></i> Save
+                                </button>
+                            @endcan
+                            <button type="reset" class="btn btn-danger waves-effect waves-float waves-light" data-dismiss="modal">
+                                Close
+                            </button>
+                        </div>
+
                     </div>
                 </div>
+            </div>
         </div>
 
         <div class="modal modal-slide-in new-user-modal fade" id="requestvitalmodal">
@@ -15317,41 +15295,38 @@ function handleLatestActionRendering(latestAction, appointment) {
             });
 
             function updateAvailableMedications() {
-                // 1. Collect all currently selected IDs (excluding empty values)
-                let selectedIds = [];
-                $('.medication-select').each(function() {
-                    let val = $(this).val();
-                    if (val) selectedIds.push(val);
-                });
+            // 1. Collect all currently selected IDs using a faster map setup
+            const selectedIds = $('.medication-select')
+                .map(function() { return $(this).val(); })
+                .get()
+                .filter(Boolean); // Cleanly filters out empty/null values
 
-                // 2. Loop through every dropdown
-                $('.medication-select').each(function() {
-                    let $currentSelect = $(this);
-                    let currentVal = $currentSelect.val();
+            // 2. Loop through every dropdown
+            $('.medication-select').each(function() {
+                const $currentSelect = $(this);
+                const currentVal = $currentSelect.val();
+                let changed = false;
 
-                    // Loop through all options in this specific dropdown
-                    $currentSelect.find('option').each(function() {
-                        let optionVal = $(this).val();
+                // Query ONLY non-empty option elements
+                $currentSelect.find('option[value!=""]').each(function() {
+                    const $option = $(this);
+                    const optionVal = $option.val();
+                    const shouldBeDisabled = selectedIds.includes(optionVal) && optionVal !== currentVal;
 
-                        if (!optionVal) return; // Skip the "Select Medication" placeholder
-
-                        // If this option is selected in ANOTHER row, disable it here
-                        if (selectedIds.includes(optionVal) && optionVal !== currentVal) {
-                            $(this).prop('disabled', true);
-                        } else {
-                            $(this).prop('disabled', false);
-                        }
-                    });
-
-                    // 3. Refresh Select2 to show the disabled state visually
-                    if ($currentSelect.data('select2')) {
-                        $currentSelect.select2({
-                            dropdownParent: $('#prescriptionmodal'),
-                            width: '100%'
-                        });
+                    // Only touch the DOM if the state actually changes (saves processing)
+                    if ($option.prop('disabled') !== shouldBeDisabled) {
+                        $option.prop('disabled', shouldBeDisabled);
+                        changed = true;
                     }
                 });
-            }
+
+                // 3. ONLY trigger a lightweight update if something actually changed
+                if (changed && $currentSelect.data('select2')) {
+                    // Triggering 'change.select2' forces a visual sync without rebuilding the widget
+                    $currentSelect.trigger('change.select2');
+                }
+            });
+        }
 
             // Trigger the sync whenever a selection changes
             $(document).on('change', '.medication-select', function() {
@@ -15410,7 +15385,7 @@ function handleLatestActionRendering(latestAction, appointment) {
             </div>
 
             <!-- Dosage Form -->
-            <div class="col-12 col-sm-6 col-md-2 mb-1 mb-md-0">
+            <div class="col-4 col-sm-6 col-md-2 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25">Dosage Form</label>
                 <select name="medications[${rowIdx}][dosage]" class="form-control select2 dosage-form-select" data-placeholder="Select Form">
                     <option value=""></option>
@@ -15444,7 +15419,7 @@ function handleLatestActionRendering(latestAction, appointment) {
             </div>
 
             <!-- Frequency -->
-            <div class="col-12 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
+            <div class="col-4 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Frequency (AF)">Freq(AF)</label>
                 <select name="medications[${rowIdx}][af]" class="form-control select2 frequency-select" data-placeholder="Select Frequency">
                     <option value=""></option>
@@ -15467,7 +15442,7 @@ function handleLatestActionRendering(latestAction, appointment) {
             </div>
 
             <!-- Route -->
-            <div class="col-12 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
+            <div class="col-4 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Route (RA)">Route(RA)</label>
                 <select name="medications[${rowIdx}][ra]" class="form-control select2 route-select" data-placeholder="Select Route">
                     <option value=""></option>
@@ -15490,13 +15465,13 @@ function handleLatestActionRendering(latestAction, appointment) {
             </div>
 
             <!-- Duration -->
-            <div class="col-12 col-sm-6 col-md-2 mb-1 mb-md-0">
+            <div class="col-6 col-sm-6 col-md-2 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25">Duration</label>
                 <textarea name="medications[${rowIdx}][duration]" class="form-control duration-textarea auto-expand-textarea" rows="1" placeholder="e.g., 5 days"></textarea>
             </div>
 
             <!-- Remark -->
-            <div class="col-12 col-sm-6 col-md-2 mb-1 mb-md-0">
+            <div class="col-6 col-sm-6 col-md-2 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25">Remark</label>
                 <textarea name="medications[${rowIdx}][remark]" class="form-control auto-expand-textarea" rows="1" placeholder="Notes..."></textarea>
             </div>
@@ -15508,15 +15483,9 @@ function handleLatestActionRendering(latestAction, appointment) {
 
     // Initialize Select2 with full width
     $(`#row-${rowIdx} .select2`).select2({
-        dropdownParent: $('#prescriptionmodal'),
-        width: '100%'
+        // dropdownParent: $('#prescriptionmodal'),
+        // width: '100%'
     });
-
-    // Auto-scroll inside modal container
-    const medicationList = $('#medication-list');
-    medicationList.animate({
-        scrollTop: medicationList[0].scrollHeight
-    }, 200);
 
     rowIdx++;
     reorderRows();
