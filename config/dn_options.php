@@ -239,7 +239,7 @@ return [
         7 => 'In-chair for treatement',
         8 => 'Out chair',
         9 => 'Appointment seated',
-        10 => 'Out of date',
+        10 => 'Out of schedule',
         11 => 'Waiting for treatement',
         12 => 'In complete',
         13 => 'Case closed',
