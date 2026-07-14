@@ -1653,9 +1653,6 @@
 							Image not uploaded. You can upload an image for reference if needed.
 						</div>
 					</div>
-					<button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
-					<button id="closebutton-doc" type="button" class="btn btn-danger form_btn"
-						data-dismiss="modal">Close</button>
 				</div>
 			</div>
 		</section>`);
