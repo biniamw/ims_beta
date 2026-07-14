@@ -444,10 +444,10 @@
 
 
 
-    <div class="p-1 text-center w-100 d-flex justify-content-center">
+    <div class="p-1 text-center w-100 d-flex flex-column align-items-center">
         <canvas id="signatureCanvas" width="900" height="300" class="border" style="border-color: rgba(191, 191, 191, 0.361); max-width:700px; width:100%; height:300px;"></canvas>
 
-        <div class="controls d-flex flex-wrap justify-content-center align-items-center gap-1">
+        <div class="controls d-flex flex-wrap justify-content-center align-items-center gap-1 mt-2 w-100">
             <div class="row" style="display:none;">
                 <label for="colorPicker" class="col-auto col-form-label"><strong>Pen Color:</strong></label>
                 <div class="col-auto">
@@ -460,7 +460,7 @@
                 </div>
             </div>
 
-            <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-sm mt-1">🧹 Clear</button>
+            <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-sm">🧹 Clear</button>
         </div>
     </div>
 </div>

@@ -4,6 +4,26 @@
 @section('styles')
  <style>
 
+    /* Store Kiosk modals slide-in from right, matching services.blade.php's
+       #range_info treatment. */
+    #store_kiosk_info_modal.fade .modal-dialog.modal-slide-up,
+    #deviceModal.fade .modal-dialog.modal-slide-up,
+    #tokenRevealModal.fade .modal-dialog.modal-slide-up,
+    #pinModal.fade .modal-dialog.modal-slide-up {
+      transform: translate3d(36px, 0, 0) !important;
+      opacity: 0;
+      transition: transform 0.28s ease-out, opacity 0.28s ease-out !important;
+      will-change: transform, opacity;
+    }
+
+    #store_kiosk_info_modal.show .modal-dialog.modal-slide-up,
+    #deviceModal.show .modal-dialog.modal-slide-up,
+    #tokenRevealModal.show .modal-dialog.modal-slide-up,
+    #pinModal.show .modal-dialog.modal-slide-up {
+      transform: translate3d(0, 0, 0) !important;
+      opacity: 1;
+    }
+
     #range_form.right-slide .modal-dialog {
       transform: translateX(100%);
       transition: transform 0.3s ease-out;
@@ -111,6 +131,7 @@
 
     @media (max-width: 450px) {
       #responsive-datatable .card-body > .nav.nav-tabs.nav-fill.justify-content-center + .nav.nav-tabs.nav-fill.justify-content-center,
+      #responsive-datatable .inner-spa-tabs,
       #spa_salon > .nav.nav-tabs.nav-fill.justify-content-center {
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
@@ -121,17 +142,20 @@
       }
 
       #responsive-datatable .card-body > .nav.nav-tabs.nav-fill.justify-content-center + .nav.nav-tabs.nav-fill.justify-content-center::-webkit-scrollbar,
+      #responsive-datatable .inner-spa-tabs::-webkit-scrollbar,
       #spa_salon > .nav.nav-tabs.nav-fill.justify-content-center::-webkit-scrollbar {
         display: none;
       }
 
       #responsive-datatable .card-body > .nav.nav-tabs.nav-fill.justify-content-center + .nav.nav-tabs.nav-fill.justify-content-center .nav-item,
+      #responsive-datatable .inner-spa-tabs .nav-item,
       #spa_salon > .nav.nav-tabs.nav-fill.justify-content-center .nav-item {
         flex: 0 0 auto !important;
         min-width: max-content !important;
       }
 
       #responsive-datatable .card-body > .nav.nav-tabs.nav-fill.justify-content-center + .nav.nav-tabs.nav-fill.justify-content-center .nav-link,
+      #responsive-datatable .inner-spa-tabs .nav-link,
       #spa_salon > .nav.nav-tabs.nav-fill.justify-content-center .nav-link {
         white-space: nowrap !important;
         padding-left: 0.85rem !important;
@@ -229,7 +253,9 @@
 
     /* Match clients selected-row highlight color */
     #concentTable.dataTable tbody tr.selected > *,
-    #range_table_main.dataTable tbody tr.selected > * {
+    #range_table_main.dataTable tbody tr.selected > *,
+    #devicesTable.dataTable tbody tr.selected > *,
+    #officersTable.dataTable tbody tr.selected > * {
       box-shadow: inset 0 0 0 9999px #E2E1E1 !important;
       color: inherit !important;
     }
@@ -1036,8 +1062,10 @@
       #add_consent_modal .modal-dialog,
       #range_info .modal-dialog,
       #commission_month_info .modal-dialog,
+      #spa_room_info .modal-dialog,
       #therapist_role_info .modal-dialog,
       #therapist_role_form .modal-dialog,
+      #spa_room_form .modal-dialog,
       #range_form .modal-dialog,
       #commission_month_form .modal-dialog {
         position: fixed !important;
@@ -1055,8 +1083,10 @@
       #add_consent_modal .modal-content,
       #range_info .modal-content,
       #commission_month_info .modal-content,
+      #spa_room_info .modal-content,
       #therapist_role_info .modal-content,
       #therapist_role_form .modal-content,
+      #spa_room_form .modal-content,
       #range_form .modal-content,
       #commission_month_form .modal-content {
         width: 100% !important;
@@ -1069,8 +1099,10 @@
       }
 
       #range_form .modal-content,
+      #spa_room_info .modal-content,
       #therapist_role_info .modal-content,
       #therapist_role_form .modal-content,
+      #spa_room_form .modal-content,
       #commission_month_form .modal-content {
         overflow: hidden !important;
       }
@@ -1080,8 +1112,10 @@
       #add_consent_modal .modal-body,
       #range_info .modal-body,
       #commission_month_info .modal-body,
+      #spa_room_info .modal-body,
       #therapist_role_info .modal-body,
       #therapist_role_form .modal-body,
+      #spa_room_form .modal-body,
       #range_form .modal-body,
       #commission_month_form .modal-body {
         flex: 1 1 auto !important;
@@ -1158,6 +1192,7 @@
 
       #range_form #range_register,
       #therapist_role_form #therapist_role_register,
+      #spa_room_form #spa_room_register,
       #commission_month_form #commission_month_register {
         display: flex;
         flex-direction: column;
@@ -1167,6 +1202,7 @@
 
       #range_form #range_register > .modal-body,
       #therapist_role_form #therapist_role_register > .modal-body,
+      #spa_room_form #spa_room_register > .modal-body,
       #commission_month_form #commission_month_register > .modal-body {
         flex: 1 1 auto !important;
         min-height: 0 !important;
@@ -1180,6 +1216,7 @@
 
       #range_form #range_register > .modal-footer,
       #therapist_role_form #therapist_role_register > .modal-footer,
+      #spa_room_form #spa_room_register > .modal-footer,
       #therapist_role_info .modal-footer,
       #commission_month_form #commission_month_register > .modal-footer {
         position: fixed !important;
@@ -1396,6 +1433,36 @@
       right: 0.9rem;
       bottom: 0;
       border-bottom: 1px solid #ebe9f1;
+    }
+
+    #spa_room_form .modal-content {
+      max-height: calc(100vh - 3rem);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #spa_room_form #spa_room_register {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    #spa_room_form #spa_room_register > .modal-body {
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    #spa_room_form #spa_room_register > .modal-footer {
+      flex-shrink: 0;
+    }
+
+    span.highlight {
+      background: #fff3cd;
+      color: #3b2f00;
+      border-radius: 2px;
+      padding: 0 2px;
+      font-weight: 600;
     }
 
     @media (max-width: 991.98px) {
@@ -2336,6 +2403,297 @@
         </div>
       </div>
     </div>
+
+    <div class="modal fade text-left" id="spa_room_form" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="spa_room_title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title" id="spa_room_title">Add Room</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <form id="spa_room_register">
+            <div class="modal-body">
+              <h6 class="font-weight-bold mb-1">Basic Information</h6>
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_name">Room Name <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="spa_room_name" placeholder="Room 1, VIP Room, Thai Massage Room">
+                  <small class="text-danger" id="spa_room_name-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_code">Room Code</label>
+                  <input type="text" class="form-control" id="spa_room_code" placeholder="Auto-generated if empty">
+                  <small class="text-danger" id="spa_room_code-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_type">Room Type</label>
+                  <select class="form-control" id="spa_room_type">
+                    <option value="Treatment Room">Treatment Room</option>
+                    <option value="Massage Room">Massage Room</option>
+                    <option value="Facial Room">Facial Room</option>
+                    <option value="Hydrotherapy Room">Hydrotherapy Room</option>
+                    <option value="Steam Room">Steam Room</option>
+                    <option value="Sauna">Sauna</option>
+                    <option value="VIP Room">VIP Room</option>
+                    <option value="Couples Room">Couples Room</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <small class="text-danger" id="spa_room_type-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_category_scope">Category</label>
+                  <select class="form-control" id="spa_room_category_scope">
+                    <option value="Spa">Spa</option>
+                    <option value="Salon">Salon</option>
+                    <option value="Both">Both</option>
+                  </select>
+                  <small class="text-danger" id="spa_room_category_scope-error"></small>
+                </div>
+              </div>
+
+              <h6 class="font-weight-bold mb-1 mt-1">Capacity</h6>
+              <div class="row">
+                <div class="col-md-4 form-group">
+                  <label for="spa_room_quantity">Room Quantity</label>
+                  <input type="number" class="form-control" id="spa_room_quantity" min="1" value="1">
+                  <small class="text-danger" id="spa_room_quantity-error"></small>
+                </div>
+                <div class="col-md-4 form-group">
+                  <label for="spa_room_capacity">Capacity</label>
+                  <input type="number" class="form-control" id="spa_room_capacity" min="1" value="1">
+                  <small class="text-danger" id="spa_room_capacity-error"></small>
+                </div>
+                <div class="col-md-4 form-group">
+                  <label for="spa_room_maximum_occupancy">Maximum Occupancy</label>
+                  <input type="number" class="form-control" id="spa_room_maximum_occupancy" min="1" value="1">
+                  <small class="text-danger" id="spa_room_maximum_occupancy-error"></small>
+                </div>
+              </div>
+
+              <h6 class="font-weight-bold mb-1 mt-1">Assignment</h6>
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_allowed_services">Allowed Services</label>
+                  <select class="form-control" id="spa_room_allowed_services" multiple>
+                    @foreach(($spa_room_services ?? []) as $service)
+                      <option value="{{ $service->id }}">{{ $service->ServiceName }}</option>
+                    @endforeach
+                  </select>
+                  <small class="text-danger" id="spa_room_allowed_services-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_allowed_categories">Allowed Categories</label>
+                  <select class="form-control" id="spa_room_allowed_categories" multiple>
+                    @foreach(($spa_categories ?? []) as $category)
+                      <option value="{{ $category->id }}">{{ $category->Name ?? $category->name }}</option>
+                    @endforeach
+                  </select>
+                  <small class="text-danger" id="spa_room_allowed_categories-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_category">Default Category</label>
+                  <select class="form-control" id="spa_room_category">
+                    <option value="">Select category</option>
+                    @foreach(($spa_categories ?? []) as $category)
+                      <option value="{{ $category->id }}">{{ $category->Name ?? $category->name }}</option>
+                    @endforeach
+                  </select>
+                  <small class="text-danger" id="spa_room_category-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_default_therapists">Default Therapist(s)</label>
+                  <select class="form-control" id="spa_room_default_therapists" multiple>
+                    @foreach(($spa_room_therapists ?? []) as $therapist)
+                      <option value="{{ $therapist->id }}">{{ $therapist->name }}</option>
+                    @endforeach
+                  </select>
+                  <small class="text-danger" id="spa_room_default_therapists-error"></small>
+                </div>
+              </div>
+
+              <h6 class="font-weight-bold mb-1 mt-1">Equipment</h6>
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_bed_count">Bed Count</label>
+                  <input type="number" class="form-control" id="spa_room_bed_count" min="0" value="1">
+                  <small class="text-danger" id="spa_room_bed_count-error"></small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="spa_room_status">Status</label>
+                  <select class="form-control" id="spa_room_status">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Under Maintenance">Under Maintenance</option>
+                    <option value="Reserved">Reserved</option>
+                  </select>
+                  <small class="text-danger" id="spa_room_status-error"></small>
+                </div>
+                <div class="col-md-12 form-group d-flex flex-wrap">
+                  <div class="custom-control custom-checkbox mr-2 mb-1">
+                    <input type="checkbox" class="custom-control-input" id="spa_room_has_shower">
+                    <label class="custom-control-label" for="spa_room_has_shower">Has Shower</label>
+                  </div>
+                  <div class="custom-control custom-checkbox mr-2 mb-1">
+                    <input type="checkbox" class="custom-control-input" id="spa_room_has_steam">
+                    <label class="custom-control-label" for="spa_room_has_steam">Has Steam</label>
+                  </div>
+                  <div class="custom-control custom-checkbox mr-2 mb-1">
+                    <input type="checkbox" class="custom-control-input" id="spa_room_has_jacuzzi">
+                    <label class="custom-control-label" for="spa_room_has_jacuzzi">Has Jacuzzi</label>
+                  </div>
+                  <div class="custom-control custom-checkbox mr-2 mb-1">
+                    <input type="checkbox" class="custom-control-input" id="spa_room_has_music">
+                    <label class="custom-control-label" for="spa_room_has_music">Has Music</label>
+                  </div>
+                  <div class="custom-control custom-checkbox mr-2 mb-1">
+                    <input type="checkbox" class="custom-control-input" id="spa_room_has_dim_lighting">
+                    <label class="custom-control-label" for="spa_room_has_dim_lighting">Has Dim Lighting</label>
+                  </div>
+                </div>
+                <div class="col-md-12 form-group">
+                  <label for="spa_room_description">Description</label>
+                  <textarea class="form-control" id="spa_room_description" rows="3" placeholder="Enter description"></textarea>
+                  <small class="text-danger" id="spa_room_description-error"></small>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <input type="hidden" id="spa_room_id" value="">
+              <button id="save_spa_room_btn" type="button" class="btn btn-info">Save</button>
+              <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="spa_room_info" data-keyboard="false" data-backdrop="static" tabindex="-1" aria-labelledby="spa_room_infoLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-slide-up">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title font-weight-bold mb-0" id="spa_room_infoLabel">Room Information</h4>
+            <div class="d-flex align-items-center">
+              <div class="pt-html-label">
+                <h4 id="spa_room_info_status" class="text-secondary font-weight-bold mb-0">N/A</h4>
+              </div>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <div class="row mt-0 spa-info-modal-grid">
+              <div class="col-md-12">
+                <div class="card spa-info-summary-card mb-0">
+                  <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                       data-toggle="collapse"
+                       data-target="#DetailsCollapse_spa_room"
+                       aria-expanded="true"
+                       aria-controls="DetailsCollapse_spa_room">
+                    <span>Basic Information</span>
+                    <span class="text-uppercase font-weight-bold tab-text">
+                      Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                    </span>
+                  </div>
+                  <div id="DetailsCollapse_spa_room" class="collapse show">
+                    <div class="card-body">
+                      <div class="row mb-0">
+                        <div class="col-md-4">
+                          <strong>Room Name:</strong>
+                          <span id="spa_room_info_name" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4">
+                          <strong>Room Code:</strong>
+                          <span id="spa_room_info_code" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4">
+                          <strong>Room Type:</strong>
+                          <span id="spa_room_info_type" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Category:</strong>
+                          <span id="spa_room_info_category" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Quantity:</strong>
+                          <span id="spa_room_info_quantity" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Capacity:</strong>
+                          <span id="spa_room_info_capacity" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Max Occupancy:</strong>
+                          <span id="spa_room_info_maximum_occupancy" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Bed Count:</strong>
+                          <span id="spa_room_info_bed_count" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4 mt-1">
+                          <strong>Status:</strong>
+                          <span id="spa_room_info_status_body" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-12 mt-1">
+                          <strong>Allowed Services:</strong>
+                          <span id="spa_room_info_allowed_services" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-12 mt-1">
+                          <strong>Allowed Categories:</strong>
+                          <span id="spa_room_info_allowed_categories" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-12 mt-1">
+                          <strong>Default Therapists:</strong>
+                          <span id="spa_room_info_default_therapists" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-12 mt-1">
+                          <strong>Equipment:</strong>
+                          <span id="spa_room_info_equipment" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-12 mt-1">
+                          <strong>Description:</strong>
+                          <span id="spa_room_info_description" class="text-secondary"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer d-flex justify-content-between align-items-center">
+            <div class="btn-group dropup mr-1">
+              <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a href="javascript:void(0)" class="dropdown-item" onclick="viewActionSpaRoomInformatoin()">
+                    <i class="fa-solid fa-eye"></i> View User Log
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                @can('SpaSetting-Edit')
+                  <li>
+                    <a href="javascript:void(0)" class="dropdown-item" id="editSpaRoomInfoBtn">
+                      <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                  </li>
+                @endcan
+              </ul>
+            </div>
+
+            <input type="hidden" id="spa_room_info_id" value="">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">
+              <i class="fas fa-times me-1"></i> Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="modal fade text-left" id="therapist_role_form" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="therapist_role_title" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
@@ -2458,6 +2816,128 @@
         </div>
       </div>
     </div>
+    <div class="modal fade text-left" id="floor_form" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="floor_title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title" id="floor_title">Add Floor</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <form id="floor_register">
+            <div class="modal-body">
+              <div class="form-group">
+                <label for="floor_name">Floor Name</label>
+                <input type="text" class="form-control" id="floor_name" placeholder="Enter floor name">
+                <small class="text-danger" id="floor_name-error"></small>
+              </div>
+              <div class="form-group">
+                <label for="floor_sort_order">Order</label>
+                <input type="number" min="0" class="form-control" id="floor_sort_order" placeholder="Sort order">
+                <small class="text-danger" id="floor_sort_order-error"></small>
+              </div>
+              <div class="form-group mb-0">
+                <label for="floor_status">Status</label>
+                <select class="form-control" id="floor_status">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <input type="hidden" id="floor_id" value="">
+              @canany(['SpaSetting-Add', 'SpaSetting-Edit'])
+                <button id="save_floor_btn" type="button" class="btn btn-info">Save</button>
+              @endcanany
+              <button type="button" class="btn btn-danger" data-dismiss="modal">
+                <i class="fas fa-times"></i> Close
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="floor_info" data-keyboard="false" data-backdrop="static" tabindex="-1" aria-labelledby="floor_infoLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-slide-up">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title font-weight-bold mb-0" id="floor_infoLabel">Floor Information</h4>
+            <div class="d-flex align-items-center">
+              <div class="pt-html-label">
+                <h4 id="floor_info_status" class="text-secondary font-weight-bold mb-0">N/A</h4>
+              </div>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <div class="row mt-0 spa-info-modal-grid">
+              <div class="col-md-12">
+                <div class="card spa-info-summary-card mb-0">
+                  <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                       data-toggle="collapse"
+                       data-target="#DetailsCollapse_floor"
+                       aria-expanded="true"
+                       aria-controls="DetailsCollapse_floor">
+                    <span>Basic Information</span>
+                    <span id="floorAccordionToggle" class="text-uppercase font-weight-bold tab-text">
+                      Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                    </span>
+                  </div>
+                  <div id="DetailsCollapse_floor" class="collapse show">
+                    <div class="card-body">
+                      <div class="row mb-0">
+                        <div class="col-md-4">
+                          <strong>Floor Name:</strong>
+                          <span id="floor_info_name" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4">
+                          <strong>Order:</strong>
+                          <span id="floor_info_order" class="text-secondary"></span>
+                        </div>
+                        <div class="col-md-4">
+                          <strong>Status:</strong>
+                          <span id="floor_info_status_body" class="text-secondary"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer d-flex justify-content-between align-items-center">
+            <div class="btn-group dropup mr-1">
+              <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a href="javascript:void(0)" class="dropdown-item" onclick="viewActionFloorInformatoin()">
+                    <i class="fa-solid fa-eye"></i> View User Log
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                @can('SpaSetting-Edit')
+                  <li>
+                    <a href="javascript:void(0)" class="dropdown-item" id="editFloorInfoBtn">
+                      <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                  </li>
+                @endcan
+              </ul>
+            </div>
+
+            <input type="hidden" id="floor_info_id" value="">
+            <button type="button" class="btn btn-danger" data-dismiss="modal">
+              <i class="fas fa-times me-1"></i> Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <section id="responsive-datatable" >
 
       <div class="app-content content">
@@ -2468,7 +2948,7 @@
                   <div class="col-12">
                       <div class="card">
                           <div class="card-header border-bottom">
-                                    <h3 class="card-title">Settings</h3>
+                                    <h3 class="card-title">Wellness Settings</h3>
                                                                           
                           </div>
                           <div class="card-datatable">
@@ -2575,6 +3055,64 @@
                                                             </a>
                                                         </li>
 
+                                                        <li class="nav-item formnavitm note">
+                                                            <a class="nav-link"
+                                                                id="booking_time_tab"
+                                                                data-toggle="tab"
+                                                                href="#booking_time"
+                                                                role="tab"
+                                                                aria-selected="false">
+
+                                                                <i class="fas fa-clock mr-50"></i>
+                                                                Booking
+
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="nav-item formnavitm note">
+                                                            <a class="nav-link"
+                                                                id="room_management_tab"
+                                                                data-toggle="tab"
+                                                                href="#room_management"
+                                                                role="tab"
+                                                                aria-selected="false">
+
+                                                                <i class="fas fa-door-open mr-50"></i>
+                                                                Room Management
+
+                                                            </a>
+                                                        </li>
+
+                                                        <li class="nav-item formnavitm note">
+                                                            <a class="nav-link"
+                                                                id="floor_tab"
+                                                                data-toggle="tab"
+                                                                href="#floor"
+                                                                role="tab"
+                                                                aria-selected="false">
+
+                                                                <i class="fas fa-building mr-50"></i>
+                                                                Floors
+
+                                                            </a>
+                                                        </li>
+
+                                                        {{-- @can('StoreKiosk-View') --}}
+                                                        <li class="nav-item formnavitm note">
+                                                            <a class="nav-link"
+                                                                id="store_kiosk_tab"
+                                                                data-toggle="tab"
+                                                                href="#store_kiosk"
+                                                                role="tab"
+                                                                aria-selected="false">
+
+                                                                <i class="fas fa-tablet-alt mr-50"></i>
+                                                                 Kiosk
+
+                                                            </a>
+                                                        </li>
+                                                        {{-- @endcan --}}
+
                                                     </ul>
 
                                                     <div class="tab-content mt-2">
@@ -2670,6 +3208,34 @@
 
                                                   </div>
 
+                                                  <!-- ================= FLOOR TAB ================= -->
+                                                  <div class="tab-pane fade" id="floor" role="tabpanel">
+
+                                                      <div class="row">
+                                                          <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 pb-1 section-path">
+                                                              <div class="breadcrumb-path">
+                                                                  <div class="crumb active"><a>Floors</a></div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+
+                                                      <div class="card-datatable table-responsive p-1">
+                                                          <table class="display mobile-dt table table-bordered table-hover dt-preload-hidden" id="floor_table_main">
+                                                              <thead>
+                                                                  <tr>
+                                                                      <th>#</th>
+                                                                      <th>Floor Name</th>
+                                                                      <th>Order</th>
+                                                                      <th>Status</th>
+                                                                      <th>Action</th>
+                                                                  </tr>
+                                                              </thead>
+                                                              <tbody></tbody>
+                                                          </table>
+                                                      </div>
+
+                                                  </div>
+
                                                   <!-- ================= COMMISSION MONTH TAB ================= -->
                                                   <div class="tab-pane fade" id="commission_month" role="tabpanel">
 
@@ -2715,6 +3281,499 @@
 
                                                   </div>
 
+                                                  <!-- ================= BOOKING TIME TAB ================= -->
+                                                  <div class="tab-pane fade" id="booking_time" role="tabpanel">
+
+                                                      <div class="row">
+                                                          <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 pb-1 section-path">
+                                                              <div class="breadcrumb-path">
+                                                                  <div class="crumb active"><a>Booking</a></div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+
+                                                      <div class="card-datatable table-responsive p-1">
+                                                          <div class="border rounded p-1">
+                                                              <div class="row align-items-end">
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_start"><span id="booking_time_start_label">Start Time</span></label>
+                                                                      <input type="time" class="form-control" id="booking_time_start">
+                                                                      <small class="text-danger" id="booking_time_start-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_end"><span id="booking_time_end_label">End Time</span></label>
+                                                                      <input type="time" class="form-control" id="booking_time_end">
+                                                                      <small class="text-danger" id="booking_time_end-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_segment">Segment</label>
+                                                                      <select class="form-control" id="booking_time_segment">
+                                                                          <option value="5">5 minutes</option>
+                                                                          <option value="10">10 minutes</option>
+                                                                          <option value="15">15 minutes</option>
+                                                                          <option value="20">20 minutes</option>
+                                                                          <option value="30" selected>30 minutes</option>
+                                                                          <option value="45">45 minutes</option>
+                                                                          <option value="60">60 minutes</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_time_segment-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_use_ethiopian_calendar">Date Calendar</label>
+                                                                      <select class="form-control" id="booking_use_ethiopian_calendar">
+                                                                          <option value="1">Ethiopian Calendar</option>
+                                                                          <option value="0">Gregorian Calendar</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_use_ethiopian_calendar-error"></small>
+                                                                  </div>                                                                  
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_status">Status</label>
+                                                                      <select class="form-control" id="booking_time_status">
+                                                                          <option value="Active">Active</option>
+                                                                          <option value="Inactive">Inactive</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_time_status-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_auto_cancel_daily_minutes">Auto-Cancel (Daily, minutes)</label>
+                                                                      <input type="number" min="0" step="5" class="form-control" id="booking_time_auto_cancel_daily_minutes" placeholder="0 = disabled">
+                                                                      <small class="text-danger" id="booking_time_auto_cancel_daily_minutes-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_auto_cancel_past_days">Auto-Cancel Past Days</label>
+                                                                      <select class="form-control" id="booking_time_auto_cancel_past_days">
+                                                                          <option value="0" selected>Disabled</option>
+                                                                          <option value="1">Enabled</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_time_auto_cancel_past_days-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_full_time_enabled">Full Time Option</label>
+                                                                      <select class="form-control" id="booking_time_full_time_enabled">
+                                                                          <option value="1" selected>Enabled</option>
+                                                                          <option value="0">Disabled</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_time_full_time_enabled-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_time_format">Time Format</label>
+                                                                      <select class="form-control" id="booking_time_format">
+                                                                          <option value="12h" selected>12-hour</option>
+                                                                          <option value="24h">24-hour</option>
+                                                                          <option value="ethiopian">Ethiopian Time</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_time_format-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_show_ethiopian_time">Show Ethiopian Time</label>
+                                                                      <select class="form-control" id="booking_show_ethiopian_time">
+                                                                          <option value="0" selected>No (single format)</option>
+                                                                          <option value="1">Yes (combined with Ethiopian)</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_show_ethiopian_time-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_show_time_period_label">Show ጠዋት / ከሰዓት Labels</label>
+                                                                      <select class="form-control" id="booking_show_time_period_label">
+                                                                          <option value="1" selected>Yes</option>
+                                                                          <option value="0">No</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_show_time_period_label-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_category_drag_enabled">Category Drag</label>
+                                                                      <select class="form-control" id="booking_category_drag_enabled">
+                                                                          <option value="1" selected>Enabled</option>
+                                                                          <option value="0">Disabled</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_category_drag_enabled-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_prevent_past_times_enabled">Prevent Past Times</label>
+                                                                      <select class="form-control" id="booking_prevent_past_times_enabled">
+                                                                          <option value="1" selected>Enabled</option>
+                                                                          <option value="0">Disabled</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_prevent_past_times_enabled-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_confirmation_method_required">Confirmation Method</label>
+                                                                      <select class="form-control" id="booking_confirmation_method_required">
+                                                                          <option value="1" selected>Required</option>
+                                                                          <option value="0">Not Required</option>
+                                                                      </select>
+                                                                      <small class="text-danger" id="booking_confirmation_method_required-error"></small>
+                                                                  </div>
+
+                                                                  <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 mb-0 d-flex align-items-center justify-content-between flex-wrap">
+                                                                      <div class="text-muted small" id="booking_time_preview"></div>
+                                                                      @canany(['SpaSetting-Add', 'SpaSetting-Edit'])
+                                                                        <button type="button" class="btn btn-info" id="save_booking_time_btn">
+                                                                            Save
+                                                                        </button>
+                                                                      @endcanany
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+
+                                                          <div class="border rounded p-1 mt-1">
+                                                              <h6 class="font-weight-bold mb-1">Ticket Settings</h6>
+                                                              <p class="text-muted small mb-2">Prefix used when a therapist is assigned to a service, e.g. <strong>SP-0001</strong> for Spa, <strong>SL-0001</strong> for Salon. Each type keeps its own daily sequence.</p>
+                                                              <div class="row align-items-end">
+                                                                  <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="ticket_spa_prefix">Spa Ticket Prefix</label>
+                                                                      <input type="text" maxlength="10" class="form-control text-uppercase" id="ticket_spa_prefix" placeholder="SP">
+                                                                      <small class="text-danger" id="ticket_spa_prefix-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="ticket_salon_prefix">Salon Ticket Prefix</label>
+                                                                      <input type="text" maxlength="10" class="form-control text-uppercase" id="ticket_salon_prefix" placeholder="SL">
+                                                                      <small class="text-danger" id="ticket_salon_prefix-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="ticket_digit_length">Ticket Digits</label>
+                                                                      <input type="number" min="1" max="8" class="form-control" id="ticket_digit_length" placeholder="4">
+                                                                      <small class="text-danger" id="ticket_digit_length-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-1 d-flex align-items-center justify-content-between flex-wrap">
+                                                                      <div class="text-muted small" id="ticket_setting_preview"></div>
+                                                                      @canany(['SpaSetting-Add', 'SpaSetting-Edit'])
+                                                                        <button type="button" class="btn btn-info" id="save_ticket_setting_btn">
+                                                                            Save
+                                                                        </button>
+                                                                      @endcanany
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+
+                                                  </div>
+
+                                                  <!-- ================= ROOM MANAGEMENT TAB ================= -->
+                                                  <div class="tab-pane fade" id="room_management" role="tabpanel">
+
+                                                      <div class="row">
+                                                          <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 pb-1 section-path">
+                                                              <div class="breadcrumb-path">
+                                                                  <div class="crumb active"><a>Room Management</a></div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+
+                                                      <div class="card-datatable table-responsive p-1">
+                                                          <table class="display mobile-dt table table-bordered table-hover dt-preload-hidden" id="spa_room_table_main">
+                                                              <thead>
+                                                                  <tr>
+                                                                      <th>#</th>
+                                                                      <th>Room Name</th>
+                                                                      <th>Room Code</th>
+                                                                      <th>Room Type</th>
+                                                                      <th>Category</th>
+                                                                      <th>Quantity</th>
+                                                                      <th>Capacity</th>
+                                                                      <th>Description</th>
+                                                                      <th>Status</th>
+                                                                      <th>Action</th>
+                                                                  </tr>
+                                                              </thead>
+                                                              <tbody></tbody>
+                                                          </table>
+                                                      </div>
+
+                                                  </div>
+
+                                                  {{-- @can('StoreKiosk-View') --}}
+                                                  <!-- ================= STORE KIOSK TAB ================= -->
+                                                  <div class="tab-pane fade" id="store_kiosk" role="tabpanel">
+
+                                                      <div class="row">
+                                                          <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 pb-1 section-path">
+                                                              <div class="breadcrumb-path">
+                                                                  <div class="crumb active"><a>Kiosk</a></div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+
+                                                      @can('StoreKiosk-Edit')
+                                                      <div class="card mb-1">
+                                                        <div class="card-header">
+                                                          <span>Approval Method</span>
+                                                        </div>
+                                                        <div class="card-body">
+                                                          <p class="text-muted small mb-1">How a store officer confirms a material issue on the kiosk. Changing this takes effect on the next approval — no need to restart any tablet.</p>
+                                                          <div class="d-flex align-items-center flex-wrap" style="gap: 1.5rem;">
+                                                            <div class="custom-control custom-radio">
+                                                              <input type="radio" id="kiosk_approval_pin" name="kiosk_approval_method" value="pin" class="custom-control-input">
+                                                              <label class="custom-control-label" for="kiosk_approval_pin">PIN — officer identifies themselves by typing a 4-6 digit PIN</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio">
+                                                              <input type="radio" id="kiosk_approval_signature" name="kiosk_approval_method" value="signature" class="custom-control-input">
+                                                              <label class="custom-control-label" for="kiosk_approval_signature">Signature — officer signs with a finger/stylus instead of entering a PIN</label>
+                                                            </div>
+                                                            <div class="custom-control custom-radio">
+                                                              <input type="radio" id="kiosk_approval_both" name="kiosk_approval_method" value="both" class="custom-control-input">
+                                                              <label class="custom-control-label" for="kiosk_approval_both">Both — officer picks PIN or Signature on the kiosk each time</label>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+                                                      @endcan
+
+                                                      <div class="card-datatable table-responsive p-1">
+                                                        <table class="display mobile-dt table table-bordered table-hover dt-preload-hidden" id="devicesTable" style="width:100%">
+                                                          <thead>
+                                                            <tr>
+                                                              <th>ID</th>
+                                                              <th>Name</th>
+                                                              <th>Location</th>
+                                                              <th>Purpose</th>
+                                                              <th>Status</th>
+                                                              <th>Last Seen</th>
+                                                              <th>Action</th>
+                                                            </tr>
+                                                          </thead>
+                                                          <tbody></tbody>
+                                                        </table>
+                                                      </div>
+
+                                                      <!-- Store Kiosk Information Modal -->
+                                                      <div class="modal fade" id="store_kiosk_info_modal" tabindex="-1" role="dialog" aria-labelledby="store_kiosk_info_title" aria-hidden="true" data-backdrop="static">
+                                                        <div class="modal-dialog modal-xl modal-slide-up" role="document">
+                                                          <div class="modal-content">
+                                                            <div class="modal-header d-flex align-items-center justify-content-between">
+                                                              <h4 class="modal-title font-weight-bold mb-0" id="store_kiosk_info_title">Store Kiosk Information</h4>
+                                                              <div class="d-flex align-items-center">
+                                                                <span id="store_kiosk_info_status" class="font-weight-bold mb-0 mr-1"></span>
+                                                                <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
+                                                                  <span aria-hidden="true">&times;</span>
+                                                                </button>
+                                                              </div>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                              <div class="row mt-0">
+                                                                <div class="col-md-12">
+                                                                  <div class="card mb-1">
+                                                                    <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                                                                         data-toggle="collapse"
+                                                                         data-target="#StoreKioskInfoDetailsCollapse"
+                                                                         aria-expanded="true"
+                                                                         aria-controls="StoreKioskInfoDetailsCollapse">
+                                                                      <span>Basic Information</span>
+                                                                      <span id="storeKioskInfoAccordionToggle" class="text-uppercase font-weight-bold tab-text">
+                                                                        Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                                                                      </span>
+                                                                    </div>
+                                                                    <div id="StoreKioskInfoDetailsCollapse" class="collapse show">
+                                                                      <div class="card-body">
+                                                                        <div class="row mb-0">
+                                                                          <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12"><strong>Name:</strong> <span id="store_kiosk_info_name" class="text-secondary"></span></div>
+                                                                          <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12"><strong>Location:</strong> <span id="store_kiosk_info_location" class="text-secondary"></span></div>
+                                                                          <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12"><strong>Purpose:</strong> <span id="store_kiosk_info_purpose" class="text-secondary"></span></div>
+                                                                          <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12"><strong>Last Seen:</strong> <span id="store_kiosk_info_last_seen" class="text-secondary"></span></div>
+                                                                          <div class="col-xl-3 col-lg-3 col-md-6 col-sm-12 col-12"><strong>Created:</strong> <span id="store_kiosk_info_created" class="text-secondary"></span></div>
+                                                                        </div>
+                                                                        <div class="row mb-0 mt-1">
+                                                                          <div class="col-12 d-flex align-items-start flex-wrap" style="gap: .75rem;">
+                                                                            <div style="min-width:260px; flex:1 1 260px;">
+                                                                              <strong>Kiosk URL:</strong>
+                                                                              <div class="input-group input-group-sm mt-50" style="max-width:520px;">
+                                                                                <input type="text" class="form-control" id="store_kiosk_info_url" readonly>
+                                                                                <div class="input-group-append">
+                                                                                  <button class="btn btn-outline-info" type="button" id="store_kiosk_info_copy_url_btn"> <i class="fa-regular fa-copy"></i></button>
+                                                                                </div>
+                                                                              </div>
+                                                                              <small class="text-muted d-block mt-50" id="store_kiosk_info_url_caption">Base address only — a working link needs a live token appended (use Regenerate Token below if the original was lost).</small>
+                                                                            </div>
+                                                                            <div id="store_kiosk_info_qr" style="padding:.4rem; background:#fff; border-radius:.35rem; flex:0 0 auto;"></div>
+                                                                          </div>
+                                                                        </div>
+                                                                      </div>
+                                                                    </div>
+                                                                  </div>
+                                                                </div>
+                                                              </div>
+                                                              <div class="row mt-0">
+                                                                <div class="col-md-12">
+                                                                  <div class="card mb-0">
+                                                                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap" style="gap:.5rem;">
+                                                                      <span class="font-weight-bold">Store Officers</span>
+                                                                      <span class="text-muted small">A Store PIN is what an officer enters on the kiosk to approve a request. Setting a PIN adds them as an officer; clearing it removes access.</span>
+                                                                    </div>
+                                                                    <div class="card-body">
+                                                                      <div class="table-responsive w-100">
+                                                                        <table id="officersTable" class="display table table-sm table-striped table-hover table-bordered mb-0" style="width:100%">
+                                                                          <thead>
+                                                                            <tr>
+                                                                              <th>#</th>
+                                                                              <th>Name</th>
+                                                                              <th>PIN Status</th>
+                                                                              <th>Action</th>
+                                                                            </tr>
+                                                                          </thead>
+                                                                          <tbody></tbody>
+                                                                        </table>
+                                                                      </div>
+                                                                    </div>
+                                                                  </div>
+                                                                </div>
+                                                              </div>
+                                                            </div>
+                                                            <div class="modal-footer d-flex justify-content-between align-items-center">
+                                                              @can('StoreKiosk-Edit')
+                                                              <div id="storeKioskInfoActionsDropdownGroup" class="btn-group dropup mr-1">
+                                                                <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                  <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
+                                                                </button>
+                                                                <ul class="dropdown-menu">
+                                                                  <li>
+                                                                    <a href="javascript:void(0)" class="dropdown-item" id="store_kiosk_view_log_action">
+                                                                      <i class="fa-solid fa-history"></i> View User Log
+                                                                    </a>
+                                                                  </li>
+                                                                  <li><div class="dropdown-divider"></div></li>
+                                                                  <li>
+                                                                    <a href="javascript:void(0)" class="dropdown-item" id="store_kiosk_edit_info_action">
+                                                                      <i class="fa-solid fa-pen"></i> Edit 
+                                                                    </a>
+                                                                  </li>
+                                                                  <li><div class="dropdown-divider"></div></li>
+                                                                  <li>
+                                                                    <a href="javascript:void(0)" class="dropdown-item text-danger" id="store_kiosk_revoke_token_action">
+                                                                      <i class="fa-solid fa-ban"></i> Revoke Token
+                                                                    </a>
+                                                                  </li>
+                                                                  <li>
+                                                                    <a href="javascript:void(0)" class="dropdown-item" id="store_kiosk_regenerate_token_action">
+                                                                      <i class="fa-solid fa-arrows-rotate"></i> Regenerate Token
+                                                                    </a>
+                                                                  </li>
+                                                                  <li>
+                                                                    <a href="javascript:void(0)" class="dropdown-item" id="store_kiosk_toggle_active_action">
+                                                                      <i class="fa-solid fa-power-off"></i> <span id="store_kiosk_toggle_active_label">Inactive</span>
+                                                                    </a>
+                                                                  </li>
+                                                                </ul>
+                                                              </div>
+                                                              @endcan
+                                                              <button type="button" class="btn btn-danger" data-dismiss="modal">
+                                                                <i class="fas fa-times mr-50"></i> Close
+                                                              </button>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+
+                                                      <!-- Add Device Modal -->
+                                                      <div class="modal fade" id="deviceModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                                        <div class="modal-dialog modal-slide-up" role="document">
+                                                          <div class="modal-content">
+                                                            <form id="deviceForm">
+                                                              <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                                              <input type="hidden" id="device_edit_id" value="">
+                                                              <div class="modal-header">
+                                                                <h5 class="modal-title" id="deviceModalTitle">Add Kiosk Device</h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                              </div>
+                                                              <div class="modal-body">
+                                                                <div class="form-group">
+                                                                  <label for="device_name">Device Name</label>
+                                                                  <input type="text" class="form-control" id="device_name" name="name" placeholder="e.g. Store Tablet 1" required>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                  <label for="device_location">Location (optional)</label>
+                                                                  <input type="text" class="form-control" id="device_location" name="location_label" placeholder="e.g. Spa Store Room">
+                                                                </div>
+                                                                <div class="form-group mb-0">
+                                                                  <label for="device_purpose">Purpose</label>
+                                                                  <select class="form-control" id="device_purpose" name="purpose" required>
+                                                                    <option value="material_issue">Material Issue (Store Kiosk)</option>
+                                                                    <option value="manager_monitoring">Manager Monitoring</option>
+                                                                    <option value="spa_monitoring">Spa Monitoring</option>
+                                                                    <option value="salon_monitoring">Salon Monitoring</option>
+                                                                  </select>
+                                                                </div>
+                                                              </div>
+                                                              <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                <button type="submit" class="btn btn-primary" id="deviceFormSubmitBtn">Save</button>
+                                                              </div>
+                                                            </form>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+
+                                                      <!-- One-time Token Reveal Modal -->
+                                                      <div class="modal fade" id="tokenRevealModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+                                                        <div class="modal-dialog modal-slide-up" role="document">
+                                                          <div class="modal-content">
+                                                            <div class="modal-header">
+                                                              <h5 class="modal-title">Device Token</h5>
+                                                              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                              <p class="text-danger font-weight-bold">This token is shown once and cannot be retrieved again.</p>
+                                                              <div class="text-center mb-2">
+                                                                <div id="revealed_token_qr" style="display:inline-block; padding:.6rem; background:#fff; border-radius:.5rem;"></div>
+                                                                <div class="small text-muted mt-1">Scan directly on the tablet — no need to type or copy anything</div>
+                                                              </div>
+                                                              <p class="small text-muted mb-1">Or use the bookmark URL below — tap the icon to copy rather than retyping it, a single dropped character will make the kiosk reject the token:</p>
+                                                              <div class="d-flex align-items-center mb-2">
+                                                                <a href="#" target="_blank" rel="noopener" id="revealed_token_url_link" class="text-truncate mr-1" style="max-width: 90%;"></a>
+                                                                <button type="button" class="btn btn-icon btn-flat-info" id="copy_url_btn" title="Copy link">
+                                                                  <i class="fa-regular fa-copy"></i>
+                                                                </button>
+                                                              </div>
+                                                              <details class="small text-muted">
+                                                                <summary>Raw token (advanced)</summary>
+                                                                <div class="input-group mt-1">
+                                                                  <input type="text" class="form-control" id="revealed_token" readonly>
+                                                                  <div class="input-group-append">
+                                                                    <button class="btn btn-outline-secondary" type="button" id="copy_token_btn">Copy</button>
+                                                                  </div>
+                                                                </div>
+                                                              </details>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                              <button type="button" class="btn btn-info" data-dismiss="modal">Done</button>
+                                                            </div>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+
+                                                      <!-- Set Officer PIN Modal -->
+                                                      <div class="modal fade" id="pinModal" tabindex="-1" role="dialog" aria-hidden="true">
+                                                        <div class="modal-dialog modal-slide-up" role="document">
+                                                          <div class="modal-content">
+                                                            <form id="pinForm">
+                                                              <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                                              <input type="hidden" id="pin_employee_id">
+                                                              <div class="modal-header">
+                                                                <h5 class="modal-title">Set Store PIN — <span id="pin_employee_name"></span></h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                              </div>
+                                                              <div class="modal-body">
+                                                                <div class="form-group">
+                                                                  <label for="pin_value">New PIN (4-6 digits)</label>
+                                                                  <input type="password" inputmode="numeric" pattern="[0-9]*" class="form-control" id="pin_value" name="pin" minlength="4" maxlength="6" required>
+                                                                </div>
+                                                                <div class="form-group">
+                                                                  <label for="pin_value_confirmation">Confirm PIN</label>
+                                                                  <input type="password" inputmode="numeric" pattern="[0-9]*" class="form-control" id="pin_value_confirmation" name="pin_confirmation" minlength="4" maxlength="6" required>
+                                                                </div>
+                                                              </div>
+                                                              <div class="modal-footer">
+                                                                <button type="submit" class="btn btn-info">Save PIN</button>
+
+                                                                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                                                              </div>
+                                                            </form>
+                                                          </div>
+                                                        </div>
+                                                      </div>
+
+                                                  </div>
+                                                  {{-- @endcan --}}
+
                                                     </div>
                                                   </div>
 
@@ -2754,7 +3813,7 @@
                     </button>
                 </div>
                 <div class="modal-body">
-                    <p>
+                    <p id="confirmationModalMessage">
                         Are you sure you want to proceed?
                     </p>
                     <div class="form-group" id="reason_box" style="display: none;">
@@ -2777,6 +3836,536 @@
 @endcan
 @endsection
 @section('scripts')
+
+  <script src="{{ asset('customjs/qrcode.js') }}"></script>
+
+  <script>
+    (function () {
+      const deviceTableUrl = @json(route('store-devices.data'));
+      const deviceStoreUrl = @json(route('store-devices.store'));
+      const deviceBaseUrl = '{{ url("store-devices") }}';
+      const officersTableUrl = @json(route('store-devices.officers.data'));
+      const csrfToken = $('meta[name="csrf-token"]').attr('content');
+
+      let devicesTable, officersTable, initialized = false;
+      let activeStoreKioskDeviceId = null;
+
+      function loadKioskApprovalSetting() {
+        $.get(deviceBaseUrl + '/settings').done(function (res) {
+          $('input[name="kiosk_approval_method"][value="' + res.approval_method + '"]').prop('checked', true);
+        });
+      }
+
+      $(document).on('change', 'input[name="kiosk_approval_method"]', function () {
+        var method = $(this).val();
+
+        var methodLabels = { pin: 'PIN', signature: 'Signature', both: 'Both (officer\'s choice)' };
+
+        $.post(deviceBaseUrl + '/settings', { _token: csrfToken, approval_method: method })
+          .done(function () {
+            if (typeof toastr !== 'undefined') {
+              toastr.success('Approval method set to ' + (methodLabels[method] || method) + '.');
+            }
+          })
+          .fail(function (xhr) {
+            alert(xhr.responseJSON?.message || 'Unable to update kiosk settings.');
+            loadKioskApprovalSetting();
+          });
+      });
+
+      function initStoreKioskTab() {
+        if (initialized) {
+          devicesTable.columns.adjust();
+          return;
+        }
+        initialized = true;
+
+        loadKioskApprovalSetting();
+
+        devicesTable = $('#devicesTable').DataTable({
+          processing: true,
+          serverSide: true,
+          ajax: deviceTableUrl,
+          order: [[0, 'desc']],
+          pagingType: 'simple',
+          language: {
+            search: '',
+            searchPlaceholder: 'Search devices'
+          },
+          dom:
+            "<'row align-items-center'<'col-6'<'search-wrapper'f>><'col-6 d-flex justify-content-end'<'devices-toolbar'>>>" +
+            "<'row'<'col-12'tr>>" +
+            "<'row align-items-center'<'col-4 col-md-4'l><'col-4 col-md-4 text-center'i><'col-4 col-md-4 d-flex justify-content-end'p>>",
+          columns: [
+            { data: 'id', name: 'id' },
+            { data: 'name', name: 'name' },
+            { data: 'location_label', name: 'location_label', defaultContent: '—' },
+            { data: 'purpose', name: 'purpose', orderable: false, searchable: false },
+            { data: 'statuses_id', name: 'statuses_id', orderable: false, searchable: false },
+            { data: 'last_seen_at', name: 'last_seen_at', orderable: false, searchable: false },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+          ],
+          initComplete: function () {
+            @can('StoreKiosk-Add')
+            $('.devices-toolbar').html(`
+              <button type="button" class="btn btn-gradient-info btn-sm header-prop" id="add_store_device_btn">
+                <i class="fas fa-plus"></i><span class="header-text">&nbsp; Add</span>
+              </button>
+            `);
+
+            $('#add_store_device_btn').off('click').on('click', function () {
+              openAddDeviceModal();
+              $('#deviceModal').modal('show');
+            });
+            @endcan
+
+            $('#devicesTable').removeClass('dt-preload-hidden');
+          }
+        });
+
+        $('#devicesTable tbody')
+          .off('click.storeDeviceRowFocus')
+          .on('click.storeDeviceRowFocus', 'tr', function (e) {
+            if ($(e.target).closest('a, button, .dropdown-menu').length) return;
+            highlightDataTableRow('#devicesTable', this);
+          });
+
+        initializeSearchHighlighting(devicesTable);
+      }
+
+      function initOfficersTable() {
+        if (officersTable) {
+          return;
+        }
+
+        officersTable = $('#officersTable').DataTable({
+          processing: true,
+          serverSide: true,
+          ajax: officersTableUrl,
+          order: [[1, 'asc']],
+          pagingType: 'simple',
+          language: {
+            search: '',
+            searchPlaceholder: 'Search...'
+          },
+          dom:
+            "<'row'<'col-sm-12 col-md-6'f>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row align-items-center'<'col-4 col-md-4'l><'col-4 col-md-4 text-center'i><'col-4 col-md-4 d-flex justify-content-end'p>>",
+          columns: [
+            {
+              data: null,
+              orderable: false,
+              searchable: false,
+              render: function (data, type, row, meta) {
+                return meta.row + meta.settings._iDisplayStart + 1;
+              }
+            },
+            { data: 'name', name: 'name' },
+            { data: 'has_pin', name: 'has_pin', orderable: false, searchable: false },
+            { data: 'action', name: 'action', orderable: false, searchable: false }
+          ]
+        });
+
+        $('#officersTable tbody')
+          .off('click.storeOfficerRowFocus')
+          .on('click.storeOfficerRowFocus', 'tr', function (e) {
+            if ($(e.target).closest('a, button, .dropdown-menu').length) return;
+            highlightDataTableRow('#officersTable', this);
+          });
+
+        initializeSearchHighlighting(officersTable);
+      }
+
+      function openStoreKioskInfoModal(id) {
+        $.get(deviceBaseUrl + '/' + id).done(function (device) {
+          activeStoreKioskDeviceId = device.id;
+
+          // $('#store_kiosk_info_title').text('Store Kiosk Information — ' + device.name);
+          $('#store_kiosk_info_name').text(device.name);
+          $('#store_kiosk_info_location').text(device.location_label || 'N/A');
+          $('#store_kiosk_info_purpose').text(device.purpose_label || device.purpose || 'N/A');
+          $('#store_kiosk_info_status').html(device.is_active
+            ? '<span class="badge badge-success">' + device.status_name + '</span>'
+            : '<span class="badge badge-secondary">' + device.status_name + '</span>');
+          $('#store_kiosk_info_last_seen').text(device.last_seen_at);
+          $('#store_kiosk_info_created').text(device.created_at || 'N/A');
+          const deviceKioskBaseUrl = window.location.origin + device.kiosk_path;
+          $('#store_kiosk_info_url').val(deviceKioskBaseUrl);
+          renderStoreKioskInfoQr(deviceKioskBaseUrl);
+          $('#store_kiosk_info_url_caption').text('Base address only — a working link needs a live token appended (use Regenerate Token below if the original was lost).');
+          $('#store_kiosk_toggle_active_label').text(device.is_active ? 'Set as Inactive' : 'Reactivate');
+
+          $('#store_kiosk_info_modal').modal('show');
+
+          // Re-reveal the device's current token (app-encrypted, not the
+          // hash used for auth) so the URL/QR above becomes a real,
+          // scannable link — without touching the tablet's existing token.
+          $.get(deviceBaseUrl + '/' + id + '/reveal-token').done(function (res) {
+            if (res.token && activeStoreKioskDeviceId === device.id) {
+              const fullUrl = deviceKioskBaseUrl + '?token=' + res.token;
+              $('#store_kiosk_info_url').val(fullUrl);
+              renderStoreKioskInfoQr(fullUrl);
+              $('#store_kiosk_info_url_caption').text('Live link — scan or copy to pair/re-pair this tablet.');
+            }
+          });
+        }).fail(function (xhr) {
+          alert(xhr.responseJSON?.message || 'Unable to load kiosk info.');
+        });
+      }
+
+      $(function () {
+        $('#store_kiosk_tab').on('shown.bs.tab', initStoreKioskTab);
+        if ($('#store_kiosk_tab').hasClass('active')) {
+          initStoreKioskTab();
+        }
+
+        $('#store_kiosk_info_modal').on('shown.bs.modal', function () {
+          initOfficersTable();
+          if (officersTable) {
+            officersTable.ajax.reload(null, false);
+            officersTable.columns.adjust();
+          }
+        });
+
+        $(document).on('click', '.store-device-info-btn', function () {
+          openStoreKioskInfoModal($(this).data('id'));
+        });
+
+        $('#deviceForm').on('submit', function (e) {
+          e.preventDefault();
+
+          const editId = $('#device_edit_id').val();
+
+          if (editId) {
+            $.ajax({
+              url: deviceBaseUrl + '/' + editId,
+              type: 'PUT',
+              data: $(this).serialize()
+            }).done(function (res) {
+              $('#deviceModal').modal('hide');
+              devicesTable.ajax.reload(null, false);
+              if (activeStoreKioskDeviceId) {
+                openStoreKioskInfoModal(activeStoreKioskDeviceId);
+              }
+            }).fail(function (xhr) {
+              alert(xhr.responseJSON?.message || 'Unable to update kiosk information.');
+            });
+            return;
+          }
+
+          $.post(deviceStoreUrl, $(this).serialize())
+            .done(function (res) {
+              $('#deviceModal').modal('hide');
+              devicesTable.ajax.reload();
+              showRevealedToken(res.token, res.kiosk_path);
+            })
+            .fail(function (xhr) {
+              alert(xhr.responseJSON?.message || 'Unable to create device.');
+            });
+        });
+
+        function showStoreKioskConfirm(title, message, onConfirm) {
+          $('#confirmationModalLabel').text(title);
+          $('#confirmationModalMessage').text(message);
+          $('#reason_box').hide();
+          $('#confirmationModal').modal('show');
+
+          $('#confirmButton').off('click').on('click', function () {
+            $('#confirmationModal').modal('hide');
+            onConfirm();
+          });
+        }
+
+        $('#store_kiosk_revoke_token_action').on('click', function () {
+          if (!activeStoreKioskDeviceId) {
+            return;
+          }
+          showStoreKioskConfirm(
+            'Revoke Token',
+            'Revoke this device\'s token? The tablet will stop working immediately until a new token is generated.',
+            function () {
+              $.post(deviceBaseUrl + '/' + activeStoreKioskDeviceId + '/revoke-token', { _token: csrfToken })
+                .done(function (res) {
+                  alert(res.message);
+                  devicesTable.ajax.reload(null, false);
+                })
+                .fail(function (xhr) {
+                  alert(xhr.responseJSON?.message || 'Unable to revoke token.');
+                });
+            }
+          );
+        });
+
+        $('#store_kiosk_regenerate_token_action').on('click', function () {
+          if (!activeStoreKioskDeviceId) {
+            return;
+          }
+          showStoreKioskConfirm(
+            'Regenerate Token',
+            'Regenerate this device\'s token? The old token will stop working immediately.',
+            function () {
+              $.post(deviceBaseUrl + '/' + activeStoreKioskDeviceId + '/regenerate-token', { _token: csrfToken })
+                .done(function (res) {
+                  devicesTable.ajax.reload(null, false);
+                  $('#store_kiosk_info_modal').modal('hide');
+                  showRevealedToken(res.token, res.kiosk_path);
+                })
+                .fail(function (xhr) {
+                  alert(xhr.responseJSON?.message || 'Unable to regenerate token.');
+                });
+            }
+          );
+        });
+
+        $('#store_kiosk_toggle_active_action').on('click', function () {
+          if (!activeStoreKioskDeviceId) {
+            return;
+          }
+
+          const aboutToDeactivate = $('#store_kiosk_toggle_active_label').text().trim() === 'Set as Inactive';
+          const title = aboutToDeactivate ? 'Set as Inactive' : 'Reactivate Device';
+          const message = aboutToDeactivate
+            ? 'Set this device as inactive? The tablet will stop working until it is reactivated.'
+            : 'Reactivate this device? The tablet will be able to authenticate again using its current token.';
+
+          showStoreKioskConfirm(title, message, function () {
+            $.post(deviceBaseUrl + '/' + activeStoreKioskDeviceId + '/toggle-active', { _token: csrfToken })
+              .done(function (res) {
+                devicesTable.ajax.reload(null, false);
+                $('#store_kiosk_info_status').html(res.is_active
+                  ? '<span class="badge badge-success">' + res.status_name + '</span>'
+                  : '<span class="badge badge-secondary">' + res.status_name + '</span>');
+                $('#store_kiosk_toggle_active_label').text(res.is_active ? 'Set as Inactive' : 'Reactivate');
+              })
+              .fail(function (xhr) {
+                alert(xhr.responseJSON?.message || 'Unable to update device.');
+              });
+          });
+        });
+
+        $('#officersTable').on('click', '.store-officer-set-pin', function () {
+          const id = $(this).data('id');
+          const name = $(this).data('name');
+          $('#pin_employee_id').val(id);
+          $('#pin_employee_name').text(name);
+          $('#pinForm')[0].reset();
+          $('#store_kiosk_info_modal').modal('hide');
+          $('#pinModal').modal('show');
+        });
+
+        $('#officersTable').on('click', '.store-officer-clear-pin', function () {
+          const id = $(this).data('id');
+          if (!confirm('Clear this officer\'s Store PIN?')) {
+            return;
+          }
+          $.ajax({
+            url: deviceBaseUrl + '/officers/' + id + '/pin',
+            type: 'DELETE',
+            data: { _token: csrfToken },
+            success: function () {
+              officersTable.ajax.reload(null, false);
+            },
+            error: function (xhr) {
+              alert(xhr.responseJSON?.message || 'Unable to clear PIN.');
+            }
+          });
+        });
+
+        $('#pinForm').on('submit', function (e) {
+          e.preventDefault();
+
+          const id = $('#pin_employee_id').val();
+
+          $.post(deviceBaseUrl + '/officers/' + id + '/pin', $(this).serialize())
+            .done(function () {
+              $('#pinModal').modal('hide');
+              if (activeStoreKioskDeviceId) {
+                $('#store_kiosk_info_modal').modal('show');
+              }
+              if (officersTable) {
+                officersTable.ajax.reload(null, false);
+              }
+            })
+            .fail(function (xhr) {
+              alert(xhr.responseJSON?.message || 'Unable to save PIN.');
+            });
+        });
+
+        function copyInputValue(inputEl) {
+          inputEl.select();
+          inputEl.setSelectionRange(0, 99999);
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(inputEl.value).catch(function () {
+              document.execCommand('copy');
+            });
+          } else {
+            document.execCommand('copy');
+          }
+        }
+
+        function copyText(text) {
+          function fallbackCopy() {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          }
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        }
+
+        function flashCopied(buttonEl) {
+          if (!buttonEl) return;
+          const original = buttonEl.innerHTML;
+          buttonEl.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+          setTimeout(function () {
+            buttonEl.innerHTML = original;
+          }, 1200);
+        }
+
+        $(document).on('click', '#copy_token_btn', function () {
+          copyInputValue(document.getElementById('revealed_token'));
+        });
+
+        $(document).on('click', '#copy_url_btn', function () {
+          copyText($('#revealed_token_url_link').attr('href'));
+          flashCopied(this);
+        });
+
+        $(document).on('click', '#store_kiosk_info_copy_url_btn', function () {
+          copyInputValue(document.getElementById('store_kiosk_info_url'));
+          flashCopied(this);
+        });
+
+        let revealedTokenQr = null;
+
+        function renderTokenQr(url) {
+          if (typeof QRCode === 'undefined') {
+            return;
+          }
+
+          if (!revealedTokenQr) {
+            revealedTokenQr = new QRCode(document.getElementById('revealed_token_qr'), {
+              text: url,
+              width: 176,
+              height: 176,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            revealedTokenQr.makeCode(url);
+          }
+        }
+
+        // Same idea for the Store Kiosk Information modal's "Kiosk URL"
+        // row — note this only ever encodes the base URL (no token, since
+        // only the token's hash is ever stored), so it won't scan into a
+        // working session on its own; it mirrors exactly what the adjacent
+        // copy button copies.
+        let storeKioskInfoQr = null;
+
+        window.renderStoreKioskInfoQr = function (url) {
+          if (typeof QRCode === 'undefined') {
+            return;
+          }
+
+          if (!storeKioskInfoQr) {
+            storeKioskInfoQr = new QRCode(document.getElementById('store_kiosk_info_qr'), {
+              text: url,
+              width: 96,
+              height: 96,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            storeKioskInfoQr.makeCode(url);
+          }
+        };
+
+        window.showRevealedToken = function (token, kioskPath) {
+          const url = window.location.origin + (kioskPath || '/store-kiosk') + '?token=' + token;
+          $('#revealed_token').val(token);
+          $('#revealed_token_url_link').attr('href', url).text(url);
+          renderTokenQr(url);
+          $('#tokenRevealModal').modal('show');
+        };
+
+        window.openAddDeviceModal = function () {
+          $('#deviceForm')[0].reset();
+          $('#device_edit_id').val('');
+          $('#deviceModalTitle').text('Add Kiosk Device');
+          $('#deviceFormSubmitBtn').text('Save');
+        };
+
+        function openEditDeviceModal(device) {
+          $('#deviceForm')[0].reset();
+          $('#device_edit_id').val(device.id);
+          $('#device_name').val(device.name);
+          $('#device_location').val(device.location_label || '');
+          $('#device_purpose').val(device.purpose || 'material_issue');
+          $('#deviceModalTitle').text('Edit Kiosk Device');
+          $('#deviceFormSubmitBtn').text('Update');
+          $('#deviceModal').modal('show');
+        }
+
+        $('#store_kiosk_edit_info_action').on('click', function () {
+          if (!activeStoreKioskDeviceId) {
+            return;
+          }
+
+          $.get(deviceBaseUrl + '/' + activeStoreKioskDeviceId).done(function (device) {
+            $('#store_kiosk_info_modal').modal('hide');
+            openEditDeviceModal(device);
+          }).fail(function (xhr) {
+            alert(xhr.responseJSON?.message || 'Unable to load kiosk info.');
+          });
+        });
+
+        $('#store_kiosk_view_log_action').on('click', function () {
+          if (!activeStoreKioskDeviceId) {
+            return;
+          }
+
+          $.get(deviceBaseUrl + '/' + activeStoreKioskDeviceId + '/actions').done(function (res) {
+            const actions = res.actions || [];
+            $('#action-log-title').html('<i class="fa-solid fa-history mr-2"></i> Store Kiosk User Log Information');
+            $('#action-log-universal-modal').modal('show');
+
+            if (!actions.length) {
+              $('#universal-action-log-canvas').html(
+                '<div class="text-center p-3 text-muted">No activity data found.</div>'
+              );
+              return;
+            }
+
+            setminilog(actions, '#universal-action-log-canvas');
+          }).fail(function (xhr) {
+            alert(xhr.responseJSON?.message || 'Unable to load user log.');
+          });
+        });
+
+        $('#StoreKioskInfoDetailsCollapse')
+          .on('show.bs.collapse', function () {
+            $('#storeKioskInfoAccordionToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
+          })
+          .on('hide.bs.collapse', function () {
+            $('#storeKioskInfoAccordionToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
+          });
+      });
+    })();
+  </script>
 
   <script type="text/javascript">
   const modalRange = document.getElementById('range_form');
@@ -2802,7 +4391,13 @@
       var j = 0;
       var i = 0;
       var m = 0;
-      let therapistRoleSettings = @json(($therapist_roles ?? collect())->values());
+let therapistRoleSettings = @json(($therapist_roles ?? collect())->values());
+let floorSettings = @json(($floors ?? collect())->values());
+let spaRoomSettings = [];
+let spaRoomServiceOptions = @json(($spa_room_services ?? collect())->values());
+let spaRoomCategoryOptions = @json(($spa_categories ?? collect())->values());
+let spaRoomTherapistOptions = @json(($spa_room_therapists ?? collect())->values());
+      let bookingTimeSetting = @json($booking_time_setting ?? null);
 
       function initAddConsentModalSelect2() {
         const $modal = $('#add_consent_modal');
@@ -3163,6 +4758,45 @@ function highlightDataTableRow(tableSelector, rowNode) {
     $row.addClass('selected');
 }
 
+function initializeSearchHighlighting(table) {
+    if (!$.fn.highlight) {
+        $.fn.highlight = function(searchText) {
+            const escapedSearch = String(searchText || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            if (!escapedSearch) return this;
+            const regex = new RegExp(escapedSearch, 'gi');
+
+            return this.each(function() {
+                const element = $(this);
+                const text = element.text();
+                element.html(text.replace(regex, function(match) {
+                    return `<span class="highlight">${match}</span>`;
+                }));
+            });
+        };
+
+        $.fn.unhighlight = function() {
+            return this.find('span.highlight').each(function() {
+                $(this).replaceWith($(this).text());
+            }).end();
+        };
+    }
+
+    const highlightMatches = function() {
+        const searchTerm = table.search();
+        table.$('td, th').unhighlight();
+
+        if (String(searchTerm || '').trim() !== '') {
+            table.$('td').highlight(searchTerm);
+        }
+    };
+
+    table
+        .off('search.dt.searchHighlight draw.dt.searchHighlight page.dt.searchHighlight')
+        .on('search.dt.searchHighlight draw.dt.searchHighlight page.dt.searchHighlight', highlightMatches);
+
+    highlightMatches();
+}
+
 let commissionMonthServerSettings = {
   option_visible: true,
   use_custom: false
@@ -3271,6 +4905,8 @@ let reopenCommissionMonthInfoOnClose = false;
 let reopenCommissionMonthInfoRecordId = null;
 let reopenTherapistRoleInfoOnClose = false;
 let reopenTherapistRoleInfoRecordId = null;
+let reopenFloorInfoOnClose = false;
+let reopenFloorInfoRecordId = null;
 
 function isCommissionMonthOptionVisible() {
   return !!commissionMonthServerSettings.option_visible;
@@ -4105,10 +5741,14 @@ function initCommissionMonthTable() {
     }
   });
 
-  // Custom-month rows do not expand a child table when clicked.
-  $('#commission_month_table_main tbody').off('click.commissionMonthRow');
+  initializeSearchHighlighting(table);
 
   $('#commission_month_table_main tbody')
+    .off('click.commissionMonthRowFocus')
+    .on('click.commissionMonthRowFocus', 'tr', function(e) {
+      if ($(e.target).closest('a, button, .dropdown-menu').length) return;
+      highlightDataTableRow('#commission_month_table_main', this);
+    })
     .off('click.commissionMonthInfo')
     .on('click.commissionMonthInfo', '.info_commission_month', function(e) {
       e.preventDefault();
@@ -4304,6 +5944,184 @@ function initTherapistRoleTable() {
   return table;
 }
 
+function getFloorSettings() {
+  return Array.isArray(floorSettings) ? floorSettings : [];
+}
+
+function loadFloorSettings(callback) {
+  $.ajax({
+    url: '/spa-settings/floors',
+    type: 'GET',
+    success: function(response) {
+      floorSettings = response.floors || [];
+      if (typeof callback === 'function') callback();
+    },
+    error: function() {
+      toastr.error('Failed to load floor settings', 'Error');
+    }
+  });
+}
+
+function openFloorModal(record) {
+  $('#floor_id').val(record ? record.id : '');
+  $('#floor_name').val(record ? (record.name || '') : '');
+  $('#floor_sort_order').val(record ? (record.sort_order ?? '') : '');
+  $('#floor_status').val(record ? (record.status || 'Active') : 'Active');
+  $('#floor_name-error').text('');
+  $('#floor_sort_order-error').text('');
+  $('#floor_title').text(record ? 'Edit Floor' : 'Add Floor');
+  $('#save_floor_btn').text(record ? 'Update' : 'Save');
+  $('#floor_form').modal('show');
+}
+
+function openFloorInfoModal(record) {
+  if (!record) return;
+
+  blockUI(cardSection, 'Opening floor information Please Wait...');
+
+  try {
+    window.floorInfoActions = record.logs || [];
+    $('#floor_info_id').val(record.id || '');
+    $('#floor_info_name').text(record.name || 'N/A');
+    $('#floor_info_order').text((record.sort_order ?? 0));
+    const statusText = record.status || 'Active';
+    const $status = $('#floor_info_status');
+    $('#floor_info_status_body').text(statusText);
+    $status
+      .removeClass('text-success text-danger text-warning text-secondary text-primary text-info text-muted')
+      .text(statusText);
+
+    const normalizedStatus = statusText.toString().trim().toLowerCase();
+    if (normalizedStatus === 'active') {
+      $status.addClass('text-success');
+    } else if (normalizedStatus === 'inactive') {
+      $status.addClass('text-danger');
+    } else if (normalizedStatus === 'pending') {
+      $status.addClass('text-warning');
+    } else {
+      $status.addClass('text-secondary');
+    }
+    $('#floor_info').modal('show');
+  } finally {
+    setTimeout(function() {
+      unblockUI(cardSection);
+    }, 120);
+  }
+}
+
+function initFloorTable() {
+  const table = $('#floor_table_main').DataTable({
+    destroy: true,
+    processing: false,
+    serverSide: false,
+    data: getFloorSettings(),
+    order: [[2, 'asc'], [1, 'asc']],
+    pagingType: 'simple',
+    lengthChange: true,
+    pageLength: 10,
+    lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+    dom:
+      "<'row align-items-center'<'col-6'<'search-wrapper'f>><'col-6 d-flex justify-content-end'<'floor-toolbar'>>>" +
+      "<'row'<'col-12'tr>>" +
+      "<'row align-items-center'<'col-4 col-md-4'l><'col-4 col-md-4 text-center'i><'col-4 col-md-4 d-flex justify-content-end'p>>",
+    language: {
+      search: '',
+      searchPlaceholder: 'Search Floor',
+      emptyTable: 'No Floor found',
+      info: 'Showing _START_ to _END_ of _TOTAL_ entries',
+      infoEmpty: 'Showing 0 to 0 of 0 entries',
+      paginate: {
+        next: 'Next',
+        previous: 'Previous'
+      }
+    },
+    columns: [
+      {
+        data: null,
+        orderable: false,
+        searchable: false,
+        render: function(data, type, row, meta) {
+          return meta.row + meta.settings._iDisplayStart + 1;
+        }
+      },
+      { data: 'name' },
+      {
+        data: 'sort_order',
+        className: 'text-center',
+        render: function(data) {
+          return data ?? 0;
+        }
+      },
+      {
+        data: 'status',
+        className: 'text-center',
+        render: function(data) {
+          const statusText = data || 'Active';
+          return `<span class="${getStatusBadgeClass(statusText)}">${statusText}</span>`;
+        }
+      },
+      {
+        data: null,
+        orderable: false,
+        searchable: false,
+        className: 'text-center',
+        width: '100px',
+        render: function(data, type, row) {
+          return `
+            <a href="javascript:void(0)" class="info_floor" data-id="${row.id}" title="View Floor">
+              <i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+            </a>
+          `;
+        }
+      }
+    ],
+    initComplete: function() {
+      @can('SpaSetting-Add')
+      $('.floor-toolbar').html(`
+        <button type="button" class="btn btn-gradient-info btn-sm header-prop" id="add_floor_btn">
+          <i class="fas fa-plus"></i><span class="header-text">&nbsp; Add</span>
+        </button>
+      `);
+      @else
+      $('.floor-toolbar').empty();
+      @endcan
+
+      $('#add_floor_btn').off('click').on('click', function() {
+        openFloorModal(null);
+      });
+
+      requestAnimationFrame(function() {
+        $('#floor_table_main').removeClass('dt-preload-hidden');
+      });
+    },
+    drawCallback: function() {
+      this.api().columns().every(function() {
+        const header = $(this.header()).text().trim();
+        $(this.nodes()).each(function() {
+          $(this).attr('data-title', header);
+        });
+      });
+    }
+  });
+
+  $('#floor_table_main tbody')
+    .off('click.floorInfo')
+    .on('click.floorInfo', '.info_floor', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = $(this).data('id').toString();
+      const record = getFloorSettings().find(function(item) {
+        return item.id.toString() === id;
+      });
+      highlightDataTableRow('#floor_table_main', $(this).closest('tr'));
+      if (record) {
+        openFloorInfoModal(record);
+      }
+    });
+
+  return table;
+}
+
 initCommissionMonthVisibilitySetting();
 let commissionMonthTable = initCommissionMonthTable();
 loadCommissionMonthSettings(function() {
@@ -4312,6 +6130,13 @@ loadCommissionMonthSettings(function() {
 let therapistRoleTable = initTherapistRoleTable();
 loadTherapistRoleSettings(function() {
   refreshTherapistRoleTable();
+});
+let floorTable = initFloorTable();
+loadFloorSettings(function() {
+  refreshFloorTable();
+});
+loadSpaRooms(function() {
+  initSpaRoomTable();
 });
 
 function refreshCommissionMonthTable() {
@@ -4325,6 +6150,308 @@ function refreshTherapistRoleTable() {
   therapistRoleTable.clear().rows.add(data).draw(false);
   therapistRoleTable.columns.adjust();
 }
+
+function refreshFloorTable() {
+  const data = getFloorSettings();
+  floorTable.clear().rows.add(data).draw(false);
+  floorTable.columns.adjust();
+}
+
+function normalizeBookingTimeValue(value) {
+  return (value || '').toString().slice(0, 5);
+}
+
+// The Start/End Time fields store Gregorian time internally, but when the
+// "Ethiopian Time" format is selected they are entered/displayed as the
+// Ethiopian-equivalent time (same 6-hour shift used everywhere else, just
+// expressed across the full 24-hour range instead of collapsed to 1-12) so
+// admins can type the value they actually mean, e.g. Ethiopian "2:00" for a
+// business day that opens at Gregorian 8:00 AM.
+function gregorianToEthiopianRawTime(hhmm) {
+  const value = normalizeBookingTimeValue(hhmm);
+  if (!value) return '';
+  const [h, m] = value.split(':').map(Number);
+  const ethHour = ((h - 6) + 24) % 24;
+  return String(ethHour).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+function ethiopianRawToGregorianTime(hhmm) {
+  const value = normalizeBookingTimeValue(hhmm);
+  if (!value) return '';
+  const [h, m] = value.split(':').map(Number);
+  const gregHour = (h + 6) % 24;
+  return String(gregHour).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+function bookingCalendarSettingToSelectValue(value) {
+  const normalized = (value ?? true).toString().toLowerCase();
+  return ['0', 'false', 'gregorian', 'gregorian calendar'].includes(normalized) ? '0' : '1';
+}
+
+function clearBookingTimeErrors() {
+  $('#booking_time_start-error').text('');
+  $('#booking_time_end-error').text('');
+  $('#booking_time_segment-error').text('');
+  $('#booking_time_status-error').text('');
+  $('#booking_use_ethiopian_calendar-error').text('');
+  $('#booking_time_auto_cancel_daily_minutes-error').text('');
+  $('#booking_time_auto_cancel_past_days-error').text('');
+  $('#booking_time_full_time_enabled-error').text('');
+  $('#booking_time_format-error').text('');
+  $('#booking_show_ethiopian_time-error').text('');
+  $('#booking_show_time_period_label-error').text('');
+  $('#booking_category_drag_enabled-error').text('');
+  $('#booking_prevent_past_times_enabled-error').text('');
+  $('#booking_confirmation_method_required-error').text('');
+}
+
+function updateBookingTimePreview() {
+  const start = $('#booking_time_start').val();
+  const end = $('#booking_time_end').val();
+  const segment = $('#booking_time_segment').val();
+  const calendarName = $('#booking_use_ethiopian_calendar').val() === '0' ? 'Gregorian' : 'Ethiopian';
+
+  if (!start || !end || !segment) {
+    $('#booking_time_preview').text('');
+    return;
+  }
+
+  $('#booking_time_preview').text(`Booking calendar: ${start} to ${end}, ${segment}-minute segments, ${calendarName} date picker`);
+}
+
+// "Show Ethiopian Time" appends Ethiopian time alongside the primary
+// format — meaningless once "Ethiopian Time" is itself the primary format.
+function toggleBookingEthiopianAddonAvailability() {
+  const isEthiopianPrimary = $('#booking_time_format').val() === 'ethiopian';
+
+  $('#booking_show_ethiopian_time')
+    .prop('disabled', isEthiopianPrimary)
+    .closest('.col-xl-2')
+    .css('opacity', isEthiopianPrimary ? 0.5 : 1);
+
+  $('#booking_time_start_label').text(isEthiopianPrimary ? 'Start Time (Ethiopian)' : 'Start Time');
+  $('#booking_time_end_label').text(isEthiopianPrimary ? 'End Time (Ethiopian)' : 'End Time');
+}
+
+function updateTicketSettingPreview() {
+  const spaPrefix = ($('#ticket_spa_prefix').val() || 'SP').toUpperCase();
+  const salonPrefix = ($('#ticket_salon_prefix').val() || 'SL').toUpperCase();
+  const digitLength = parseInt($('#ticket_digit_length').val(), 10) || 4;
+  const sample = '1'.padStart(digitLength, '0');
+  $('#ticket_setting_preview').text(`Example: Spa ticket ${spaPrefix}-${sample}, Salon ticket ${salonPrefix}-${sample}`);
+}
+
+function setTicketSetting(setting) {
+  setting = setting || { spa_prefix: 'SP', salon_prefix: 'SL', digit_length: 4 };
+  $('#ticket_spa_prefix').val(setting.spa_prefix || 'SP');
+  $('#ticket_salon_prefix').val(setting.salon_prefix || 'SL');
+  $('#ticket_digit_length').val(setting.digit_length || 4);
+  updateTicketSettingPreview();
+}
+
+function loadTicketSetting() {
+  $.ajax({
+    url: '/spa-settings/ticket-settings',
+    type: 'GET',
+    success: function(response) {
+      setTicketSetting(response.setting);
+    },
+    error: function(xhr) {
+      toastr.error(xhr.responseJSON?.message || 'Failed to load ticket setting', 'Error');
+    }
+  });
+}
+
+function saveTicketSetting() {
+  $('#ticket_spa_prefix-error, #ticket_salon_prefix-error, #ticket_digit_length-error').text('');
+
+  $('#save_ticket_setting_btn').prop('disabled', true).text('Saving...');
+
+  $.ajax({
+    url: '/spa-settings/ticket-settings',
+    type: 'POST',
+    data: {
+      _token: $('meta[name="csrf-token"]').attr('content') || $('input[name="_token"]').val(),
+      spa_prefix: $('#ticket_spa_prefix').val(),
+      salon_prefix: $('#ticket_salon_prefix').val(),
+      digit_length: $('#ticket_digit_length').val()
+    },
+    success: function(response) {
+      setTicketSetting(response.setting);
+      toastr.success(response.message || 'Ticket setting updated', 'Success');
+    },
+    error: function(xhr) {
+      const errors = xhr.responseJSON?.errors || {};
+      if (errors.spa_prefix) $('#ticket_spa_prefix-error').text(errors.spa_prefix[0]);
+      if (errors.salon_prefix) $('#ticket_salon_prefix-error').text(errors.salon_prefix[0]);
+      if (errors.digit_length) $('#ticket_digit_length-error').text(errors.digit_length[0]);
+      toastr.error(xhr.responseJSON?.message || 'Failed to save ticket setting', 'Error');
+    },
+    complete: function() {
+      $('#save_ticket_setting_btn').prop('disabled', false).text('Save');
+    }
+  });
+}
+
+$('#ticket_spa_prefix, #ticket_salon_prefix, #ticket_digit_length').on('input', updateTicketSettingPreview);
+$('#save_ticket_setting_btn').on('click', saveTicketSetting);
+
+function setBookingTimeSetting(setting) {
+  bookingTimeSetting = setting || {
+    start_time: '08:00:00',
+    end_time: '20:00:00',
+    segment_minutes: 30,
+    use_ethiopian_calendar: true,
+    auto_cancel_daily_minutes: null,
+    auto_cancel_past_days_enabled: false,
+    full_time_enabled: true,
+    time_format: '12h',
+    show_ethiopian_time: false,
+    show_time_period_label: true,
+    category_drag_enabled: true,
+    prevent_past_times_enabled: true,
+    confirmation_method_required: true,
+    status: 'Active'
+  };
+
+  const segmentValue = String(parseInt(bookingTimeSetting.segment_minutes, 10) || 30);
+
+  const isEthiopianTimeFormat = bookingTimeSetting.time_format === 'ethiopian';
+  $('#booking_time_start').val(
+    isEthiopianTimeFormat
+      ? gregorianToEthiopianRawTime(bookingTimeSetting.start_time)
+      : normalizeBookingTimeValue(bookingTimeSetting.start_time)
+  );
+  $('#booking_time_end').val(
+    isEthiopianTimeFormat
+      ? gregorianToEthiopianRawTime(bookingTimeSetting.end_time)
+      : normalizeBookingTimeValue(bookingTimeSetting.end_time)
+  );
+  $('#booking_time_segment')
+    .find('option')
+    .prop('selected', false)
+    .filter('[value="' + segmentValue + '"]')
+    .prop('selected', true);
+  $('#booking_time_segment').val(segmentValue).trigger('change.select2');
+  $('#booking_use_ethiopian_calendar')
+    .val(bookingCalendarSettingToSelectValue(bookingTimeSetting.use_ethiopian_calendar))
+    .trigger('change.select2')
+    .trigger('change');
+  $('#booking_time_status').val(bookingTimeSetting.status || 'Active');
+  $('#booking_time_auto_cancel_daily_minutes').val(bookingTimeSetting.auto_cancel_daily_minutes ?? '');
+  $('#booking_time_auto_cancel_past_days')
+    .val(bookingTimeSetting.auto_cancel_past_days_enabled ? '1' : '0')
+    .trigger('change.select2');
+  $('#booking_time_full_time_enabled')
+    .val((bookingTimeSetting.full_time_enabled ?? true) ? '1' : '0')
+    .trigger('change.select2');
+  $('#booking_time_format')
+    .val(['24h', 'ethiopian'].includes(bookingTimeSetting.time_format) ? bookingTimeSetting.time_format : '12h')
+    .trigger('change.select2');
+  $('#booking_show_ethiopian_time')
+    .val((bookingTimeSetting.show_ethiopian_time ?? false) ? '1' : '0')
+    .trigger('change.select2');
+  toggleBookingEthiopianAddonAvailability();
+  $('#booking_show_time_period_label')
+    .val((bookingTimeSetting.show_time_period_label ?? true) ? '1' : '0')
+    .trigger('change.select2');
+  $('#booking_category_drag_enabled')
+    .val((bookingTimeSetting.category_drag_enabled ?? true) ? '1' : '0')
+    .trigger('change.select2');
+  $('#booking_prevent_past_times_enabled')
+    .val((bookingTimeSetting.prevent_past_times_enabled ?? true) ? '1' : '0')
+    .trigger('change.select2');
+  $('#booking_confirmation_method_required')
+    .val((bookingTimeSetting.confirmation_method_required ?? true) ? '1' : '0')
+    .trigger('change.select2');
+  updateBookingTimePreview();
+}
+
+function loadBookingTimeSetting() {
+  $.ajax({
+    url: '/spa-settings/booking-time',
+    type: 'GET',
+    success: function(response) {
+      setBookingTimeSetting(response.setting);
+    },
+    error: function(xhr) {
+      toastr.error(xhr.responseJSON?.message || 'Failed to load booking time setting', 'Error');
+    }
+  });
+}
+
+function saveBookingTimeSetting() {
+  clearBookingTimeErrors();
+
+  $('#save_booking_time_btn').prop('disabled', true).text('Saving...');
+
+  $.ajax({
+    url: '/spa-settings/booking-time',
+    type: 'POST',
+    data: {
+      _token: $('meta[name="csrf-token"]').attr('content') || $('input[name="_token"]').val(),
+      start_time: $('#booking_time_format').val() === 'ethiopian'
+        ? ethiopianRawToGregorianTime($('#booking_time_start').val())
+        : $('#booking_time_start').val(),
+      end_time: $('#booking_time_format').val() === 'ethiopian'
+        ? ethiopianRawToGregorianTime($('#booking_time_end').val())
+        : $('#booking_time_end').val(),
+      segment_minutes: $('#booking_time_segment').val(),
+      use_ethiopian_calendar: $('#booking_use_ethiopian_calendar').val(),
+      auto_cancel_daily_minutes: $('#booking_time_auto_cancel_daily_minutes').val(),
+      auto_cancel_past_days_enabled: $('#booking_time_auto_cancel_past_days').val(),
+      full_time_enabled: $('#booking_time_full_time_enabled').val(),
+      time_format: $('#booking_time_format').val(),
+      show_ethiopian_time: $('#booking_show_ethiopian_time').val(),
+      show_time_period_label: $('#booking_show_time_period_label').val(),
+      category_drag_enabled: $('#booking_category_drag_enabled').val(),
+      prevent_past_times_enabled: $('#booking_prevent_past_times_enabled').val(),
+      confirmation_method_required: $('#booking_confirmation_method_required').val(),
+      status: $('#booking_time_status').val()
+    },
+    success: function(response) {
+      setBookingTimeSetting(response.setting);
+      toastr.success(response.message || 'Booking time setting updated', 'Success');
+    },
+    error: function(xhr) {
+      const errors = xhr.responseJSON?.errors || {};
+
+      if (errors.start_time) $('#booking_time_start-error').text(errors.start_time[0]);
+      if (errors.end_time) $('#booking_time_end-error').text(errors.end_time[0]);
+      if (errors.segment_minutes) $('#booking_time_segment-error').text(errors.segment_minutes[0]);
+      if (errors.use_ethiopian_calendar) $('#booking_use_ethiopian_calendar-error').text(errors.use_ethiopian_calendar[0]);
+      if (errors.auto_cancel_daily_minutes) $('#booking_time_auto_cancel_daily_minutes-error').text(errors.auto_cancel_daily_minutes[0]);
+      if (errors.auto_cancel_past_days_enabled) $('#booking_time_auto_cancel_past_days-error').text(errors.auto_cancel_past_days_enabled[0]);
+      if (errors.full_time_enabled) $('#booking_time_full_time_enabled-error').text(errors.full_time_enabled[0]);
+      if (errors.time_format) $('#booking_time_format-error').text(errors.time_format[0]);
+      if (errors.show_ethiopian_time) $('#booking_show_ethiopian_time-error').text(errors.show_ethiopian_time[0]);
+      if (errors.show_time_period_label) $('#booking_show_time_period_label-error').text(errors.show_time_period_label[0]);
+      if (errors.category_drag_enabled) $('#booking_category_drag_enabled-error').text(errors.category_drag_enabled[0]);
+      if (errors.prevent_past_times_enabled) $('#booking_prevent_past_times_enabled-error').text(errors.prevent_past_times_enabled[0]);
+      if (errors.confirmation_method_required) $('#booking_confirmation_method_required-error').text(errors.confirmation_method_required[0]);
+      if (errors.status) $('#booking_time_status-error').text(errors.status[0]);
+
+      toastr.error(xhr.responseJSON?.message || 'Failed to save booking time setting', 'Error');
+    },
+    complete: function() {
+      $('#save_booking_time_btn').prop('disabled', false).text('Save');
+    }
+  });
+}
+
+setBookingTimeSetting(bookingTimeSetting);
+loadBookingTimeSetting();
+loadTicketSetting();
+
+$('#booking_time_start, #booking_time_end, #booking_time_segment, #booking_time_status, #booking_use_ethiopian_calendar, #booking_time_auto_cancel_daily_minutes, #booking_time_auto_cancel_past_days, #booking_time_full_time_enabled, #booking_time_format, #booking_show_ethiopian_time, #booking_show_time_period_label, #booking_category_drag_enabled, #booking_prevent_past_times_enabled, #booking_confirmation_method_required').on('change input', function() {
+  clearBookingTimeErrors();
+  updateBookingTimePreview();
+  toggleBookingEthiopianAddonAvailability();
+});
+
+$('#save_booking_time_btn').on('click', function() {
+  saveBookingTimeSetting();
+});
 
 $('#save_commission_month_btn').off('click').on('click', function() {
   const id = $('#commission_month_id').val();
@@ -4539,6 +6666,379 @@ $('#therapist_role_form').on('hidden.bs.modal', function() {
   }
 });
 
+$('#save_floor_btn').off('click').on('click', function() {
+  const id = $('#floor_id').val();
+  const name = $('#floor_name').val().trim();
+  const sortOrder = $('#floor_sort_order').val().trim();
+  const status = $('#floor_status').val() || 'Active';
+
+  $('#floor_name-error').text('');
+  $('#floor_sort_order-error').text('');
+
+  if (!name) {
+    $('#floor_name-error').text('Floor name is required');
+    return;
+  }
+
+  blockUI(cardSection, id ? 'Updating floor Please Wait...' : 'Saving floor Please Wait...');
+
+  $.ajax({
+    url: '/spa-settings/floors',
+    type: 'POST',
+    data: {
+      _token: $('meta[name="csrf-token"]').attr('content'),
+      id: id || null,
+      name: name,
+      sort_order: sortOrder === '' ? '' : parseInt(sortOrder, 10),
+      status: status
+    },
+    success: function(response) {
+      floorSettings = response.floors || [];
+      refreshFloorTable();
+      $('#floor_form').modal('hide');
+      toastr.success(response.message || 'Floor saved successfully', 'Success');
+    },
+    error: function(xhr) {
+      if (xhr.status === 422) {
+        const errors = xhr.responseJSON?.errors || {};
+        if (errors.name && errors.name[0]) {
+          $('#floor_name-error').text(errors.name[0]);
+        }
+        if (errors.sort_order && errors.sort_order[0]) {
+          $('#floor_sort_order-error').text(errors.sort_order[0]);
+        }
+      } else {
+        toastr.error(xhr.responseJSON?.message || 'Failed to save floor', 'Error');
+      }
+    },
+    complete: function() {
+      unblockUI(cardSection);
+    }
+  });
+});
+
+$('#floor_form').on('hidden.bs.modal', function() {
+  const shouldReopenInfo = reopenFloorInfoOnClose;
+  const recordIdToReopen = reopenFloorInfoRecordId;
+
+  $('#floor_register')[0].reset();
+  $('#floor_id').val('');
+  $('#floor_name-error').text('');
+  $('#floor_sort_order-error').text('');
+
+  reopenFloorInfoOnClose = false;
+  reopenFloorInfoRecordId = null;
+
+  if (shouldReopenInfo && recordIdToReopen) {
+    const record = getFloorSettings().find(function(item) {
+      return item.id.toString() === recordIdToReopen.toString();
+    });
+
+    if (record) {
+      setTimeout(function() {
+        openFloorInfoModal(record);
+      }, 200);
+    }
+  }
+});
+
+function loadSpaRooms(callback) {
+  $.ajax({
+    url: '/spa-settings/rooms',
+    type: 'GET',
+    success: function(response) {
+      spaRoomSettings = response.rooms || [];
+      if (typeof callback === 'function') callback();
+    },
+    error: function(xhr) {
+      toastr.error(xhr.responseJSON?.message || 'Failed to load rooms', 'Error');
+    }
+  });
+}
+
+function parseSpaRoomArray(value) {
+  if (Array.isArray(value)) return value.map(String);
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function getSelectedOptionText(selector) {
+  return ($(selector).find('option:selected').map(function() {
+    return $(this).text();
+  }).get() || []).join(', ') || 'N/A';
+}
+
+function getOptionNamesByIds(options, ids, labelKeys) {
+  const values = parseSpaRoomArray(ids);
+  if (!values.length) return 'N/A';
+
+  return values.map(function(id) {
+    const match = (options || []).find(function(item) {
+      return item.id?.toString() === id.toString();
+    });
+
+    if (!match) return null;
+
+    for (const key of labelKeys) {
+      if (match[key]) return match[key];
+    }
+
+    return null;
+  }).filter(Boolean).join(', ') || 'N/A';
+}
+
+function initSpaRoomSelect2() {
+  ['#spa_room_allowed_services', '#spa_room_allowed_categories', '#spa_room_default_therapists'].forEach(function(selector) {
+    const $el = $(selector);
+    if (!$el.length) return;
+    if ($el.hasClass('select2-hidden-accessible')) {
+      $el.select2('destroy');
+    }
+    $el.select2({
+      width: '100%',
+      dropdownParent: $('#spa_room_form')
+    });
+  });
+}
+
+function openSpaRoomModal(record) {
+  $('#spa_room_id').val(record ? record.id : '');
+  $('#spa_room_name').val(record ? (record.name || '') : '');
+  $('#spa_room_code').val(record ? (record.room_code || '') : '');
+  $('#spa_room_type').val(record ? (record.room_type || 'Treatment Room') : 'Treatment Room');
+  $('#spa_room_category_scope').val(record ? (record.category_scope || 'Spa') : 'Spa');
+  $('#spa_room_category').val(record ? (record.categories_id || '') : '');
+  $('#spa_room_quantity').val(record ? (record.quantity || 1) : 1);
+  $('#spa_room_capacity').val(record ? (record.capacity || 1) : 1);
+  $('#spa_room_maximum_occupancy').val(record ? (record.maximum_occupancy || 1) : 1);
+  $('#spa_room_allowed_services').val(record ? parseSpaRoomArray(record.allowed_services) : []).trigger('change');
+  $('#spa_room_allowed_categories').val(record ? parseSpaRoomArray(record.allowed_categories) : []).trigger('change');
+  $('#spa_room_default_therapists').val(record ? parseSpaRoomArray(record.default_therapists) : []).trigger('change');
+  $('#spa_room_bed_count').val(record ? (record.bed_count ?? 1) : 1);
+  $('#spa_room_has_shower').prop('checked', !!Number(record ? record.has_shower : 0));
+  $('#spa_room_has_steam').prop('checked', !!Number(record ? record.has_steam : 0));
+  $('#spa_room_has_jacuzzi').prop('checked', !!Number(record ? record.has_jacuzzi : 0));
+  $('#spa_room_has_music').prop('checked', !!Number(record ? record.has_music : 0));
+  $('#spa_room_has_dim_lighting').prop('checked', !!Number(record ? record.has_dim_lighting : 0));
+  $('#spa_room_description').val(record ? (record.description || '') : '');
+  $('#spa_room_status').val(record ? (record.status || 'Active') : 'Active');
+  $('#spa_room_register small.text-danger').text('');
+  $('#spa_room_title').text(record ? 'Edit Room' : 'Add Room');
+  $('#save_spa_room_btn').text(record ? 'Update' : 'Save');
+  initSpaRoomSelect2();
+  $('#spa_room_form').modal('show');
+}
+
+function openSpaRoomInfoModal(record) {
+  if (!record) return;
+
+  window.spaRoomInfoActions = record.logs || [];
+  $('#spa_room_info_id').val(record.id || '');
+  $('#spa_room_info_name').text(record.name || 'N/A');
+  $('#spa_room_info_code').text(record.room_code || 'N/A');
+  $('#spa_room_info_type').text(record.room_type || 'N/A');
+  $('#spa_room_info_category').text(record.category_name || 'N/A');
+  $('#spa_room_info_quantity').text(record.quantity || '0');
+  $('#spa_room_info_capacity').text(record.capacity || '1');
+  $('#spa_room_info_maximum_occupancy').text(record.maximum_occupancy || '1');
+  $('#spa_room_info_bed_count').text(record.bed_count ?? '0');
+  $('#spa_room_info_allowed_services').text(getOptionNamesByIds(spaRoomServiceOptions, record.allowed_services, ['ServiceName', 'name']));
+  $('#spa_room_info_allowed_categories').text(getOptionNamesByIds(spaRoomCategoryOptions, record.allowed_categories, ['Name', 'name']));
+  $('#spa_room_info_default_therapists').text(getOptionNamesByIds(spaRoomTherapistOptions, record.default_therapists, ['name', 'Name']));
+  const equipment = [
+    Number(record.has_shower) ? 'Shower' : null,
+    Number(record.has_steam) ? 'Steam' : null,
+    Number(record.has_jacuzzi) ? 'Jacuzzi' : null,
+    Number(record.has_music) ? 'Music' : null,
+    Number(record.has_dim_lighting) ? 'Dim Lighting' : null
+  ].filter(Boolean).join(', ');
+  $('#spa_room_info_equipment').text(equipment || 'N/A');
+  $('#spa_room_info_description').text(record.description || 'N/A');
+  $('#spa_room_info_status_body').text(record.status || 'Active');
+  const roomStatus = record.status || 'Active';
+  const roomStatusColorClass = roomStatus === 'Active'
+    ? 'text-success'
+    : roomStatus === 'Inactive'
+      ? 'text-secondary'
+      : roomStatus === 'Under Maintenance'
+        ? 'text-warning'
+        : roomStatus === 'Reserved'
+          ? 'text-info'
+          : 'text-secondary';
+  $('#spa_room_info_status')
+    .removeClass('status-badge status-active status-inactive status-pending status-draft text-success text-danger text-warning text-secondary text-primary text-info text-muted')
+    .addClass(roomStatusColorClass + ' font-weight-bold')
+    .text(roomStatus);
+  $('#spa_room_info').modal('show');
+}
+
+function initSpaRoomTable() {
+  const table = $('#spa_room_table_main').DataTable({
+    destroy: true,
+    processing: false,
+    serverSide: false,
+    data: spaRoomSettings,
+    order: [[1, 'asc']],
+    pagingType: 'simple',
+    pageLength: 10,
+    dom:
+      "<'row align-items-center'<'col-6'<'search-wrapper'f>><'col-6 d-flex justify-content-end'<'spa-room-toolbar'>>>" +
+      "<'row'<'col-12'tr>>" +
+      "<'row align-items-center'<'col-4 col-md-4'l><'col-4 col-md-4 text-center'i><'col-4 col-md-4 d-flex justify-content-end'p>>",
+    language: {
+      search: '',
+      searchPlaceholder: 'Search rooms',
+      emptyTable: 'No rooms found'
+    },
+    columns: [
+      {
+        data: null,
+        orderable: false,
+        searchable: false,
+        render: function(data, type, row, meta) {
+          return meta.row + meta.settings._iDisplayStart + 1;
+        }
+      },
+      { data: 'name' },
+      { data: 'room_code', render: function(data) { return data || ''; } },
+      { data: 'room_type', render: function(data) { return data || ''; } },
+      { data: 'category_scope', render: function(data) { return data || 'Spa'; } },
+      { data: 'quantity', className: 'text-center' },
+      { data: 'capacity', className: 'text-center' },
+      { data: 'description', render: function(data) { return data || ''; } },
+      {
+        data: 'status',
+        className: 'text-center',
+        render: function(data) {
+          const statusText = data || 'Active';
+          return `<span class="${getStatusBadgeClass(statusText)}">${statusText}</span>`;
+        }
+      },
+      {
+        data: null,
+        orderable: false,
+        searchable: false,
+        className: 'text-center',
+        render: function(data, type, row) {
+          return `
+            <a href="javascript:void(0)" class="info_spa_room" data-id="${row.id}" title="View Room">
+              <i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+            </a>
+          `;
+        }
+      }
+    ],
+    initComplete: function() {
+      $('.spa-room-toolbar').html(`
+        <button type="button" class="btn btn-gradient-info btn-sm header-prop" id="add_spa_room_btn">
+          <i class="fas fa-plus"></i><span class="header-text">&nbsp; Add</span>
+        </button>
+      `);
+
+      $('#add_spa_room_btn').off('click').on('click', function() {
+        openSpaRoomModal(null);
+      });
+
+      $('#spa_room_table_main').removeClass('dt-preload-hidden');
+    }
+  });
+
+  $('#spa_room_table_main tbody')
+    .off('click.spaRoomRowFocus')
+    .on('click.spaRoomRowFocus', 'tr', function(e) {
+      if ($(e.target).closest('a, button, .dropdown-menu').length) return;
+      highlightDataTableRow('#spa_room_table_main', this);
+    })
+    .off('click.spaRoomInfo')
+    .on('click.spaRoomInfo', '.info_spa_room', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = $(this).data('id');
+      const record = spaRoomSettings.find(function(item) {
+        return item.id.toString() === id.toString();
+      });
+      highlightDataTableRow('#spa_room_table_main', $(this).closest('tr'));
+      openSpaRoomInfoModal(record);
+    });
+
+  initializeSearchHighlighting(table);
+}
+
+$('#save_spa_room_btn').off('click').on('click', function() {
+  const payload = {
+    _token: $('meta[name="csrf-token"]').attr('content') || $('input[name="_token"]').val(),
+    id: $('#spa_room_id').val(),
+    name: $('#spa_room_name').val().trim(),
+    room_code: $('#spa_room_code').val().trim(),
+    room_type: $('#spa_room_type').val(),
+    category_scope: $('#spa_room_category_scope').val(),
+    categories_id: $('#spa_room_category').val(),
+    quantity: $('#spa_room_quantity').val(),
+    capacity: $('#spa_room_capacity').val(),
+    maximum_occupancy: $('#spa_room_maximum_occupancy').val(),
+    allowed_services: $('#spa_room_allowed_services').val() || [],
+    allowed_categories: $('#spa_room_allowed_categories').val() || [],
+    default_therapists: $('#spa_room_default_therapists').val() || [],
+    bed_count: $('#spa_room_bed_count').val(),
+    has_shower: $('#spa_room_has_shower').is(':checked') ? 1 : 0,
+    has_steam: $('#spa_room_has_steam').is(':checked') ? 1 : 0,
+    has_jacuzzi: $('#spa_room_has_jacuzzi').is(':checked') ? 1 : 0,
+    has_music: $('#spa_room_has_music').is(':checked') ? 1 : 0,
+    has_dim_lighting: $('#spa_room_has_dim_lighting').is(':checked') ? 1 : 0,
+    description: $('#spa_room_description').val().trim(),
+    status: $('#spa_room_status').val()
+  };
+
+  $('#spa_room_register small.text-danger').text('');
+
+  $.ajax({
+    url: '/spa-settings/rooms',
+    type: 'POST',
+    data: payload,
+    success: function(response) {
+      spaRoomSettings = response.rooms || [];
+      initSpaRoomTable();
+      $('#spa_room_form').modal('hide');
+      toastr.success(response.message || 'Room saved successfully', 'Success');
+    },
+    error: function(xhr) {
+      const errors = xhr.responseJSON?.errors || {};
+      Object.keys(errors).forEach(function(key) {
+        const normalized = key.replace(/\.\d+$/, '');
+        $('#spa_room_' + normalized + '-error').text(errors[key][0]);
+      });
+      toastr.error(xhr.responseJSON?.message || 'Failed to save room', 'Error');
+    }
+  });
+});
+
+$('#spa_room_form').on('hidden.bs.modal', function() {
+  $('#spa_room_register')[0].reset();
+  $('#spa_room_id').val('');
+  $('#spa_room_allowed_services, #spa_room_allowed_categories, #spa_room_default_therapists').val([]).trigger('change');
+  $('#spa_room_register small.text-danger').text('');
+});
+
+$('#editSpaRoomInfoBtn').off('click').on('click', function(e) {
+  e.preventDefault();
+  const id = $('#spa_room_info_id').val();
+  const record = spaRoomSettings.find(function(item) {
+    return item.id.toString() === id.toString();
+  });
+
+  if (!record) return;
+
+  $('#spa_room_info').modal('hide');
+  setTimeout(function() {
+    openSpaRoomModal(record);
+  }, 200);
+});
+
 $('#editTherapistRoleInfoBtn').off('click').on('click', function(e) {
   e.preventDefault();
   const id = $('#therapist_role_info_id').val();
@@ -4553,6 +7053,23 @@ $('#editTherapistRoleInfoBtn').off('click').on('click', function(e) {
   $('#therapist_role_info').modal('hide');
   setTimeout(function() {
     openTherapistRoleModal(record);
+  }, 200);
+});
+
+$('#editFloorInfoBtn').off('click').on('click', function(e) {
+  e.preventDefault();
+  const id = $('#floor_info_id').val();
+  const record = getFloorSettings().find(function(item) {
+    return item.id.toString() === id.toString();
+  });
+
+  if (!record) return;
+
+  reopenFloorInfoOnClose = true;
+  reopenFloorInfoRecordId = record.id;
+  $('#floor_info').modal('hide');
+  setTimeout(function() {
+    openFloorModal(record);
   }, 200);
 });
 
@@ -4615,44 +7132,6 @@ $(document)
             });
             $('#service_type').select2().trigger('change');
 
-
-            function initializeSearchHighlighting(table) {
-              if (!$.fn.highlight) {
-                $.fn.highlight = function(searchText) {
-                  console.log('Highlighting:', searchText); // Debug
-                  return this.each(function() {
-                    const element = $(this);
-                    const text = element.text();
-                    const regex = new RegExp(searchText, 'gi');
-                    element.html(
-                      text.replace(regex, match =>
-                        `<span class="highlight">${match}</span>`
-                      )
-                    );
-                  });
-                };
-
-                $.fn.unhighlight = function() {
-                  return this.find('span.highlight').each(function() {
-                    $(this).replaceWith($(this).text());
-                  }).end();
-                };
-              }
-
-              const highlightMatches = () => {
-                const searchTerm = table.search();
-                console.log('Highlighting matches for:', searchTerm); // Debug
-                table.$('td, th').unhighlight();
-                if (searchTerm.trim() !== '') {
-                  table.$('td').highlight(searchTerm);
-                }
-              };
-
-              table
-                .on('search.dt', highlightMatches)
-                .on('draw.dt', highlightMatches)
-                .on('page.dt', highlightMatches);
-            }
 
             const table = $('#concentTable').DataTable({
               processing: true,
@@ -7802,6 +10281,34 @@ $(document)
       function viewActionTherapistRoleInformatoin() {
           const actions = window.therapistRoleInfoActions || [];
           $("#action-log-title").html('<i class="fa-solid fa-history mr-2"></i> Therapist Role User Log Information');
+          $("#action-log-universal-modal").modal('show');
+
+          if (!actions.length) {
+              $("#universal-action-log-canvas").html(
+                  '<div class="text-center p-3 text-muted">No activity data found.</div>'
+              );
+          } else {
+              setminilog(actions, '#universal-action-log-canvas');
+          }
+      }
+
+      function viewActionFloorInformatoin() {
+          const actions = window.floorInfoActions || [];
+          $("#action-log-title").html('<i class="fa-solid fa-history mr-2"></i> Floor User Log Information');
+          $("#action-log-universal-modal").modal('show');
+
+          if (!actions.length) {
+              $("#universal-action-log-canvas").html(
+                  '<div class="text-center p-3 text-muted">No activity data found.</div>'
+              );
+          } else {
+              setminilog(actions, '#universal-action-log-canvas');
+          }
+      }
+
+      function viewActionSpaRoomInformatoin() {
+          const actions = window.spaRoomInfoActions || [];
+          $("#action-log-title").html('<i class="fa-solid fa-history mr-2"></i> Room User Log Information');
           $("#action-log-universal-modal").modal('show');
 
           if (!actions.length) {

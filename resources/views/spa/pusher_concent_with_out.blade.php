@@ -20,6 +20,45 @@ $customizerHidden = ($customizerHidden ?? '');
 
 
 <style>
+    /* Required indicator styling */
+        .required-indicator {
+            color: #dc3545; /* Bootstrap danger color */
+            margin-left: 3px;
+        }
+
+        /* Textarea containers */
+        .option-description {
+            display: none;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        /* Radio textareas - always visible when selected */
+        input[type="radio"].option-trigger:checked ~ .option-description {
+            display: block;
+        }
+
+        /* Checkbox textareas - only for required */
+        input[type="checkbox"].option-trigger[data-required]:checked ~ .option-description {
+            display: block;
+        }
+
+        /* Make required fields more noticeable */
+        [data-required] + label {
+            font-weight: 500;
+        }
+      /* Required indicator styling */
+    .required-indicator {
+        color: #dc3545; /* Bootstrap danger color */
+        margin-left: 3px;
+    }
+
+
+
+    /* Make required fields more noticeable */
+    [data-required] + label {
+        font-weight: 500;
+    }
    /* Your existing CSS for the loyalty-status-box, with new positioning */
    .loyalty-status-box {
         position: absolute; /* Now absolute relative to .profile-section */
@@ -152,22 +191,8 @@ $customizerHidden = ($customizerHidden ?? '');
 
   }
 
-  .option-description {
-      max-height: 0;
-      overflow: hidden;
-      padding: 0 1rem;
-      margin-top: 0;
-      transition: all 0.3s ease;
-      opacity: 0;
-  }
 
 
-  .option-description.active {
-      max-height: 200px;
-      margin-top: 0.75rem;
-      opacity: 1;
-      padding: 0 1rem 1rem;
-  }
 
 
   .description-hint {
@@ -176,10 +201,6 @@ $customizerHidden = ($customizerHidden ?? '');
       margin-top: 0.25rem;
   }
 
-  .required-indicator {
-      color: #e74c3c;
-      margin-left: 0.25rem;
-  }
 
   .form-option {
       display: flex;
@@ -691,296 +712,314 @@ $customizerHidden = ($customizerHidden ?? '');
 <form id="consent-form">
   <div id="consent-container" class="consent-container">
 
-    <div class="client-header-container" style="display: flex; flex-direction: column; min-width: 300px; background: #fff; border-bottom: 1px solid #dee2e6;">
-      <!-- Top Center Client Service Info -->
-      <div style="text-align: center; padding: 12px; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
-        <span id="client_service" class="fw-semibold text-dark" style="font-size: 1.1em;">Client Service Information</span>
+      <div class="client-header-container mb-2" style="display: flex; flex-direction: column; min-width: 300px; background: #fff; border-bottom: 1px solid #dee2e6;">
+        <!-- Top Center Client Service Info -->
+        <div style="text-align: center; padding: 12px; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+          <span id="client_service" class="fw-semibold text-dark" style="font-size: 1.1em;">Client Service Information</span>
+        </div>
+
+        <!-- Main Content Row -->
+        <div style="display: flex;">
+          <!-- Left Section - Profile Picture and Basic Info -->
+          <div style="width: 350px; padding: 12px; display: flex; gap: 12px; border-right: 1px solid #dee2e6;">
+            <!-- Profile Picture Section -->
+            <div class="profile-section" style="flex-shrink: 0; position: relative;">
+              <img id="clientPicture"
+                  class="img-thumbnail clickable-image_client_form"
+                  src="image/spa_placeholder_photo.png"
+                  alt="Profile Picture"
+                  style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto;">
+
+              <div id="client_loyalty"
+                  class="loyalty-status-box"
+                  style="position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background-color: #f0f0f0; color: #8B4513; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; white-space: nowrap; border: 1px solid #dcdcdc; font-weight: bold;">
+                N/A
+              </div>
+            </div>
+
+            <!-- Basic Client Info Section -->
+            <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+              <div style="font-size: 0.9em; color: #555;">
+                <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Client ID:</strong> <span id="clientId">N/A</span></p>
+                <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Name:</strong> <span id="clientName">N/A</span></p>
+                <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Gender:</strong> <span id="clientGender">N/A</span></p>
+                <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Age:</strong> <span id="clientAge">N/A</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Section - Personal Details -->
+          <div style="flex: 1; padding: 12px; min-width: 250px; border-right: 1px solid #dee2e6; display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 0.9em; color: #555; text-align: center;">
+              <h6 style="margin: 0 0 12px 0; color: #495057; font-size: 0.95em;">Personal Details</h6>
+              <p style="margin: 0 0 8px 0;"><strong>DoB:</strong> <span id="clientDob">N/A</span></p>
+              <p style="margin: 0 0 8px 0;"><strong>Blood Type:</strong> <span id="clientBloodType">N/A</span></p>
+              <p style="margin: 0 0 8px 0;">
+                <i class="fa fa-envelope" style="margin-right: 8px; color: #6c757d;"></i>
+                <strong>Email:</strong> <span id="clientEmail">N/A</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Section - Contact Information -->
+          <div style="flex: 1; padding: 12px; min-width: 250px; border-right: 1px solid #dee2e6; display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 0.9em; color: #555; text-align: center;">
+              <h6 style="margin: 0 0 12px 0; color: #495057; font-size: 0.95em;">Contact Information</h6>
+              <p style="margin: 0 0 8px 0;">
+                <i class="fa fa-map-marker" style="margin-right: 8px; color: #6c757d;"></i>
+                <strong>Full Address:</strong> <span id="clientAddress">Arada Sub-City, Addis Ababa, Ethiopia</span>
+              </p>
+              <p style="margin: 0 0 8px 0;">
+                <i class="fa fa-map" style="margin-right: 8px; color: #6c757d;"></i>
+                <strong>Street Address:</strong> <span id="clientStreetAddress">N/A</span>
+              </p>
+              <p style="margin: 0 0 8px 0;">
+                <i class="fa fa-id-card" style="margin-right: 8px; color: #6c757d;"></i>
+                <strong>Identification:</strong> <span id="clientIdentificationId">N/A</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Emergency Contact Section -->
+          <div style="flex: 0.5; padding: 12px; min-width: 200px; display: flex; flex-direction: column; justify-content: center;">
+            <div style="background-color: #fff8f8; border: 1px solid #ffdddd; padding: 12px; border-radius: 5px; text-align: center;">
+              <h6 style="color: #dc3545; margin: 0 0 12px 0; font-size: 0.95em; display: flex; align-items: center; justify-content: center;">
+                <i class="fa fa-exclamation-triangle" style="margin-right: 8px;"></i>Emergency Contact
+              </h6>
+              <div style="font-size: 0.9em; color: #555;">
+                <p style="margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa fa-user" style="margin-right: 8px; color: #6c757d;"></i>
+                  <span id="emergencyName">N/A</span>
+                </p>
+                <p style="margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa fa-phone" style="margin-right: 8px; color: #6c757d;"></i>
+                  <span id="emergencyPhone">N/A</span>
+                </p>
+                <p style="margin: 0 0 0px 0; display: flex; align-items: center; justify-content: center;">
+                  <i class="fa fa-home" style="margin-right: 8px; color: #6c757d;"></i>
+                  <span id="emergencyAddress">N/A</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Main Content Row -->
-      <div style="display: flex;">
-        <!-- Left Section - Profile Picture and Basic Info -->
-        <div style="width: 350px; padding: 12px; display: flex; gap: 12px; border-right: 1px solid #dee2e6;">
-          <!-- Profile Picture Section -->
-          <div class="profile-section" style="flex-shrink: 0; position: relative;">
-            <img id="clientPicture"
-                 class="img-thumbnail clickable-image_client_form"
-                 src="image/spa_placeholder_photo.png"
-                 alt="Profile Picture"
-                 style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto;">
+            @php $t = 1; @endphp
+            @php $qu = 1; @endphp
+@foreach ($concent as $spa)
+    @php $questions = $spa['questions']; @endphp
+    @php
+        $normalizedServiceType_Multi = strtolower(str_replace(' ', '-', $spa['service_type']));
+    @endphp
+    @if(count($questions) > 1)
+        <section id="consent-multi-{{ $loop->index }}" class="consent-multi-section {{$normalizedServiceType_Multi}}">
+            <!-- ... existing header code ... -->
 
-            <div id="client_loyalty"
-                 class="loyalty-status-box"
-                 style="position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background-color: #f0f0f0; color: #8B4513; padding: 2px 8px; border-radius: 10px; font-size: 0.75em; white-space: nowrap; border: 1px solid #dcdcdc; font-weight: bold;">
-              N/A
-            </div>
-          </div>
+            <div class="consent-questions-grid">
+                @foreach ($questions as $qIndex => $q)
+                    <article class="consent-question-card">
+                        <div class="question-content">
+                            <h3 class="question-text">Q.{{ $qu++ }} {{ $q['question'] }}</h3>
 
-          <!-- Basic Client Info Section -->
-          <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
-            <div style="font-size: 0.9em; color: #555;">
-              <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Client ID:</strong> <span id="clientId">N/A</span></p>
-              <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Name:</strong> <span id="clientName">N/A</span></p>
-              <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Gender:</strong> <span id="clientGender">N/A</span></p>
-              <p style="margin: 0 0 8px 0;"><strong style="display: inline-block; width: 80px;">Age:</strong> <span id="clientAge">N/A</span></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Middle Section - Personal Details -->
-        <div style="flex: 1; padding: 12px; min-width: 250px; border-right: 1px solid #dee2e6; display: flex; flex-direction: column; justify-content: center;">
-          <div style="font-size: 0.9em; color: #555; text-align: center;">
-            <h6 style="margin: 0 0 12px 0; color: #495057; font-size: 0.95em;">Personal Details</h6>
-            <p style="margin: 0 0 8px 0;"><strong>DoB:</strong> <span id="clientDob">N/A</span></p>
-            <p style="margin: 0 0 8px 0;"><strong>Blood Type:</strong> <span id="clientBloodType">N/A</span></p>
-            <p style="margin: 0 0 8px 0;">
-              <i class="fa fa-envelope" style="margin-right: 8px; color: #6c757d;"></i>
-              <strong>Email:</strong> <span id="clientEmail">N/A</span>
-            </p>
-          </div>
-        </div>
-
-        <!-- Right Section - Contact Information -->
-        <div style="flex: 1; padding: 12px; min-width: 250px; border-right: 1px solid #dee2e6; display: flex; flex-direction: column; justify-content: center;">
-          <div style="font-size: 0.9em; color: #555; text-align: center;">
-            <h6 style="margin: 0 0 12px 0; color: #495057; font-size: 0.95em;">Contact Information</h6>
-            <p style="margin: 0 0 8px 0;">
-              <i class="fa fa-map-marker" style="margin-right: 8px; color: #6c757d;"></i>
-              <strong>Full Address:</strong> <span id="clientAddress">Arada Sub-City, Addis Ababa, Ethiopia</span>
-            </p>
-            <p style="margin: 0 0 8px 0;">
-              <i class="fa fa-map" style="margin-right: 8px; color: #6c757d;"></i>
-              <strong>Street Address:</strong> <span id="clientStreetAddress">N/A</span>
-            </p>
-            <p style="margin: 0 0 8px 0;">
-              <i class="fa fa-id-card" style="margin-right: 8px; color: #6c757d;"></i>
-              <strong>Identification:</strong> <span id="clientIdentificationId">N/A</span>
-            </p>
-          </div>
-        </div>
-
-        <!-- Emergency Contact Section -->
-        <div style="flex: 0.5; padding: 12px; min-width: 200px; display: flex; flex-direction: column; justify-content: center;">
-          <div style="background-color: #fff8f8; border: 1px solid #ffdddd; padding: 12px; border-radius: 5px; text-align: center;">
-            <h6 style="color: #dc3545; margin: 0 0 12px 0; font-size: 0.95em; display: flex; align-items: center; justify-content: center;">
-              <i class="fa fa-exclamation-triangle" style="margin-right: 8px;"></i>Emergency Contact
-            </h6>
-            <div style="font-size: 0.9em; color: #555;">
-              <p style="margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center;">
-                <i class="fa fa-user" style="margin-right: 8px; color: #6c757d;"></i>
-                <span id="emergencyName">N/A</span>
-              </p>
-              <p style="margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center;">
-                <i class="fa fa-phone" style="margin-right: 8px; color: #6c757d;"></i>
-                <span id="emergencyPhone">N/A</span>
-              </p>
-              <p style="margin: 0 0 0px 0; display: flex; align-items: center; justify-content: center;">
-                <i class="fa fa-home" style="margin-right: 8px; color: #6c757d;"></i>
-                <span id="emergencyAddress">N/A</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-          {{-- Multi-question sections --}}
-          @php $t = 1; @endphp
-          @php $qu = 1; @endphp
-          @foreach ($concent as $spa)
-          @php $questions = $spa['questions']; @endphp
-          @if(count($questions) > 1)
-            <section id="consent-multi-{{ $loop->index }}" class="consent-multi-section {{ strtolower(str_replace(' ', '-', $spa['service_type'] ?? '')) }}">
-              <header class="consent-header">
-                        <h2 class="consent-title">T.{{ $t++ }}  {{ $spa['title'] }} </h2>({{ $spa['service_type'] ?? 'Service Not Found' }})
-                        <p class="consent-description">{{ $spa['description'] }}</p>
-
-                    </header>
-
-                    <div class="consent-questions-grid">
-                        @foreach ($questions as $qIndex => $q)
-                            <article class="consent-question-card">
-                                <div class="question-content">
-                                    <h3 class="question-text">{{ $q['question'] }}</h3>
-
-                                    @if ($q['type'] === 'checkbox')
-                                        <div class="options-group">
-                                            @foreach ($q['options'] as $i => $option)
-                                                <div class="form-option-container">
-                                                    <div class="form-option">
-                                                        <input type="checkbox" class="form-control"
-                                                            name="details_{{ $spa['title'] }}_{{ $qIndex }}[]"
-                                                            id="checkbox_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}"
-                                                            value="{{ $option['name'] }}">
-                                                        <label for="checkbox_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}">
-                                                            {{ $option['name'] }}
-                                                            @if($option['required'] == 'required')
-                                                            <span class="required-indicator">*</span>
-                                                            @endif
-                                                        </label>
-                                                    </div>
-                                                    @if($option['required'] == 'required')
-                                                        <div class="option-description">
-                                                            <textarea class="form-control text-response"
-                                                                name="details_{{ $spa['title'] }}_{{ $qIndex }}_desc[{{ $option['name'] }}]"
-                                                                placeholder="Please describe your selection of {{ $option['name'] }}..."
-                                                                rows="3"></textarea>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endforeach
+                            @if ($q['type'] === 'checkbox')
+                                <div class="options-group">
+                                    @foreach ($q['options'] as $i => $option)
+                                    <div class="form-option-container">
+                                        <div class="form-option">
+                                            <input type="radio" class="form-control option-trigger"
+                                                name="details[{{ $spa['title'] }}][{{ $qIndex }}]"
+                                                id="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}"
+                                                value="{{ $option['name'] }}"
+                                                @if($option['required'] == 'required')
+                                                    data-target="textarea_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}"
+                                                    data-required="true"
+                                                @endif>
+                                            <label for="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}">
+                                                {{ $option['name'] }}
+                                                @if($option['required'] == 'required')
+                                                <span class="required-indicator">*</span>
+                                                @endif
+                                            </label>
                                         </div>
-
-                                    @elseif ($q['type'] === 'radio')
-                                        <div class="options-group">
-                                            @foreach ($q['options'] as $i => $option)
-                                                <div class="form-option-container">
-                                                    <div class="form-option">
-                                                        <input type="radio" class="form-control"
-                                                            name="details_{{ $spa['title'] }}_{{ $qIndex }}"
-                                                            id="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}"
-                                                            value="{{ $option['name'] }}">
-                                                        <label for="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}">
-                                                            {{ $option['name'] }}
-                                                            @if($option['required'] == 'required')
-                                                            <span class="required-indicator">*</span>
-                                                            @endif
-                                                        </label>
-                                                    </div>
-                                                    @if($option['required'] == 'required')
-                                                        <div class="option-description">
-                                                            <textarea class="form-control text-response"
-                                                                name="details_{{ $spa['title'] }}_{{ $qIndex }}_desc"
-                                                                placeholder="Please describe your selection of {{ $option['name'] }}..."
-                                                                rows="3"></textarea>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @endforeach
-                                        </div>
-
-                                    @else
-                                        <textarea class="form-control text-response"
-                                            name="details_{{ $spa['title'] }}_{{ $qIndex }}"
-                                            placeholder="{{ __('Your response...') }}" rows="3"></textarea>
-                                    @endif
+                                        @if($option['required'] == 'required')
+                                            <div class="option-description" id="textarea_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}" style="display: none;">
+                                                <textarea class="form-control text-response"
+                                                    name="details[{{ $spa['title'] }}][{{ $qIndex }}_desc][{{ $option['name'] }}]"
+                                                    placeholder="Please describe your selection of {{ $option['name'] }}..."
+                                                    rows="3"></textarea>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    @endforeach
                                 </div>
-                            </article>
-                        @endforeach
-                    </div>
-            </section>
-          @endif
-        @endforeach
+                            @elseif ($q['type'] === 'radio')
+                                <div class="options-group">
+                                    @foreach ($q['options'] as $i => $option)
+                                    <div class="form-option-container">
+                                        <div class="form-option">
+                                            <input type="radio" class="form-control option-trigger"
+                                                name="details[{{ $spa['title'] }}][{{ $qIndex }}]"
+                                                id="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}"
+                                                value="{{ $option['name'] }}"
+                                                data-target="textarea_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}">
+                                            <label for="radio_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}">
+                                                {{ $option['name'] }}
+                                            </label>
+                                        </div>
+                                        {{-- Always include textarea for radios --}}
+                                        <div class="option-description" id="textarea_{{ $spa['title'] }}_{{ $qIndex }}_{{ $i }}" style="display: none;">
+                                            <textarea class="form-control text-response"
+                                                name="details[{{ $spa['title'] }}][{{ $qIndex }}_desc][{{ $option['name'] }}]"
+                                                placeholder="Description for {{ $option['name'] }}..."
+                                                rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+@endforeach
 
-        {{-- Single-question sections --}}
-        <div id="single-question-container" class="consent-questions-grid">
-          @foreach ($concent as $spa)
-              @php $questions = $spa['questions']; @endphp
-              @if(count($questions) === 1)
-                  @php $q = $questions[0]; @endphp
-                  <article id="consent-single-{{ $loop->index }}" class="consent-single-section">
-                      <header class="consent-header">
-                          <h2 class="consent-title">{{ $spa['title'] }}</h2>
-                          <p class="consent-description">{{ $spa['description'] }}</p>
-                      </header>
+{{-- Single-question sections --}}
+<div id="single-question-container" class="consent-questions-grid">
+    @foreach ($concent as $spa)
+        @php $questions = $spa['questions']; @endphp
+        @php
+           $normalizedServiceType_single = strtolower(str_replace(' ', '-', $spa['service_type']));
+        @endphp
+        @if(count($questions) === 1)
+            @php $q = $questions[0]; @endphp
+            <article id="consent-single-{{ $loop->index }}" class="consent-single-section {{$normalizedServiceType_single}}">
+                <h2 class="consent-title">
+                    T.{{ $t++ }} {{ $spa['title'] }}
+                    <small class="text-muted d-block">{{ $spa['service_type'] }}</small>
+                </h2>
 
-                      <div class="question-content">
-                          <h3 class="question-text">{{ $q['question'] }}</h3>
+                <div class="question-content">
+                    <h3 class="question-text">Q.{{ $qu++ }} {{ $q['question'] }}</h3>
 
-                          @if ($q['type'] === 'checkbox')
-                              <div class="options-group">
-                                  @foreach ($q['options'] as $i => $option)
-                                      <div class="form-option-container">
-                                          <div class="form-option">
-                                              <input type="checkbox" class="form-control"
-                                                  name="details_{{ $spa['title'] }}_0[]"
-                                                  id="checkbox_{{ $spa['title'] }}_0_{{ $i }}"
-                                                  value="{{ $option['name'] }}">
-                                              <label for="checkbox_{{ $spa['title'] }}_0_{{ $i }}">
-                                                  {{ $option['name'] }}
-                                                  @if($option['required'] == 'required')
-                                                  <span class="required-indicator">*</span>
-                                                  @endif
-                                              </label>
-                                          </div>
-                                          @if($option['required'] == 'required')
-                                              <div class="option-description">
-                                                  <textarea class="form-control text-response"
-                                                      name="details_{{ $spa['title'] }}_0_desc[{{ $option['name'] }}]"
-                                                      placeholder="Please describe your selection of {{ $option['name'] }}..."
-                                                      rows="3"></textarea>
-                                              </div>
-                                          @endif
-                                      </div>
-                                  @endforeach
-                              </div>
+                    @if ($q['type'] === 'checkbox')
+                        <div class="options-group">
+                            @foreach ($q['options'] as $i => $option)
+                            <div class="form-option-container">
+                                <div class="form-option">
+                                    <input type="radio" class="form-control option-trigger"
+                                        name="details[{{ $spa['title'] }}][0]"
+                                        id="radio_{{ $spa['title'] }}_0_{{ $i }}"
+                                        value="{{ $option['name'] }}"
+                                        @if($option['required'] == 'required')
+                                            data-target="textarea_{{ $spa['title'] }}_0_{{ $i }}"
+                                            data-required="true"
+                                        @endif>
+                                    <label for="radio_{{ $spa['title'] }}_0_{{ $i }}">
+                                        {{ $option['name'] }}
+                                        @if($option['required'] == 'required')
+                                        <span class="required-indicator">*</span>
+                                        @endif
+                                    </label>
+                                </div>
+                                @if($option['required'] == 'required')
+                                    <div class="option-description" id="textarea_{{ $spa['title'] }}_0_{{ $i }}" style="display: none;">
+                                        <textarea class="form-control text-response"
+                                            name="details[{{ $spa['title'] }}][0_desc][{{ $option['name'] }}]"
+                                            placeholder="Please describe your selection of {{ $option['name'] }}..."
+                                            rows="3"></textarea>
+                                    </div>
+                                @endif
+                            </div>
+                            @endforeach
+                        </div>
+                    @elseif ($q['type'] === 'radio')
+                        <div class="options-group">
+                            @foreach ($q['options'] as $i => $option)
+                            <div class="form-option-container">
+                                <div class="form-option">
+                                    <input type="radio" class="form-control option-trigger"
+                                        name="details[{{ $spa['title'] }}][0]"
+                                        id="radio_{{ $spa['title'] }}_0_{{ $i }}"
+                                        value="{{ $option['name'] }}"
+                                        data-target="textarea_{{ $spa['title'] }}_0_{{ $i }}">
+                                    <label for="radio_{{ $spa['title'] }}_0_{{ $i }}">
+                                        {{ $option['name'] }}
+                                    </label>
+                                </div>
+                                {{-- Always include textarea for radios --}}
+                                <div class="option-description" id="textarea_{{ $spa['title'] }}_0_{{ $i }}" style="display: none;">
+                                    <textarea class="form-control text-response"
+                                        name="details[{{ $spa['title'] }}][0_desc][{{ $option['name'] }}]"
+                                        placeholder="Description for {{ $option['name'] }}..."
+                                        rows="3"></textarea>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </article>
+        @endif
+    @endforeach
+</div>
+            <div class="container my-5">
+              <div class="p-4 rounded-4 shadow-lg bg-white border border-light">
 
-                          @elseif ($q['type'] === 'radio')
-                              <div class="options-group">
-                                  @foreach ($q['options'] as $i => $option)
-                                      <div class="form-option-container">
-                                          <div class="form-option">
-                                              <input type="radio" class="form-control"
-                                                  name="details_{{ $spa['title'] }}_0"
-                                                  id="radio_{{ $spa['title'] }}_0_{{ $i }}"
-                                                  value="{{ $option['name'] }}">
-                                              <label for="radio_{{ $spa['title'] }}_0_{{ $i }}">
-                                                  {{ $option['name'] }}
-                                                  @if($option['required'] == 'required')
-                                                  <span class="required-indicator">*</span>
-                                                  @endif
-                                              </label>
-                                          </div>
-                                          @if($option['required'] == 'required')
-                                              <div class="option-description">
-                                                  <textarea class="form-control text-response"
-                                                      name="details_{{ $spa['title'] }}_0_desc"
-                                                      placeholder="Please describe your selection of {{ $option['name'] }}..."
-                                                      rows="3"></textarea>
-                                              </div>
-                                          @endif
-                                      </div>
-                                  @endforeach
-                              </div>
+                <!-- Section Title -->
+                <h5 class="fw-bold text-primary mb-3">Terms & Conditions</h5>
+                <p class="text-muted small mb-4">
+                  Please review our terms and conditions before receiving any services.
+                </p>
 
-                          @else
-                              <textarea class="form-control text-response"
-                                  name="details_{{ $spa['title'] }}_0"
-                                  placeholder="{{ __('Your response...') }}" rows="3"></textarea>
-                          @endif
-                      </div>
-                  </article>
-              @endif
-          @endforeach
-      </div>
-      <div class="container my-4">
-        <div class="border rounded-4 shadow-sm p-4 bg-white">
-          <div class="text-muted small mb-3">
-            Please review the following terms and conditions before receiving any services.
-          </div>
+                <!-- Terms List -->
+                <div class="p-3 bg-light rounded-3 border" style="max-height: 250px; overflow-y: auto;">
+                  <ol class="small text-secondary mb-0 ps-3">
+                    @foreach ($terms as $t)
+                      <li class="mb-2">
+                        {{ $t->name }}
+                      </li>
+                    @endforeach
+                  </ol>
+                </div>
 
-          <div class="bg-light p-3 rounded-3 border" style="max-height: 220px; overflow-y: auto;">
-            <ol class="small text-dark mb-0">
-              <li>You acknowledge that spa treatments are for relaxation and wellness only.</li>
-              <li>Medical conditions, allergies, or sensitivities have been disclosed prior to the session.</li>
-              <li>Clients are expected to arrive on time. Delays may reduce treatment duration.</li>
-              <li>Inappropriate behavior will not be tolerated and may lead to session termination.</li>
-              <li>All services are strictly confidential and handled with professionalism.</li>
-              <li>You release the spa and staff from liability for adverse reactions or injuries.</li>
-            </ol>
-          </div>
+                <!-- Consent Checkbox -->
+                <div class="form-check mt-4">
+                  <input class="form-check-input border-primary" type="checkbox" id="spaConsentCheck" name="spaConsentCheck">
+                  <label class="form-check-label small text-dark" for="spaConsentCheck">
+                    I have read and agree to the spa's terms and conditions.
+                  </label>
+                </div>
 
-          <div class="form-check mt-3">
-            <input class="form-check-input" type="checkbox" id="spaConsentCheck" name="spaConsentCheck">
-            <label class="form-check-label text-dark small" for="spaConsentCheck">
-              I have read and agree to the spa's terms and conditions.
-            </label>
-          </div>
-        </div>
-      </div>
+                <!-- Representative Option -->
+                <div class="form-check mt-3">
+                  <input class="form-check-input border-primary" type="checkbox" id="representativeCheck" name="representativeCheck">
+                  <label class="form-check-label small text-dark" for="representativeCheck">
+                    I am signing on behalf of someone else (representative)
+                  </label>
+                </div>
 
-    </div>
+                <!-- Representative Name Field (Hidden by Default) -->
+                <div id="representativeNameField" class="mt-3 d-none">
+                  <label class="form-label small fw-bold" for="representativeName">
+                    If you are a representative, please enter your full name:
+                  </label>
+                  <input type="text" class="form-control form-control-sm" id="representativeName" name="representativeName" placeholder="Full name of representative">
+                </div>
+
+              </div>
+            </div>
+
+              <script>
+                document.getElementById('representativeCheck').addEventListener('change', function() {
+                  document.getElementById('representativeNameField').classList.toggle('d-none', !this.checked);
+                });
+              </script>
+
+
+  </div>
 
 
 
@@ -1000,7 +1039,7 @@ $customizerHidden = ($customizerHidden ?? '');
               <option value="#28a745">Green</option>
             </select>
           </div>
-          <button id="clearBtn" class="btn btn-outline-secondary btn-sm mr-2">🧹 Clear</button>
+          <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-sm mr-2">🧹 Clear</button>
         </div>
       </div>
     </div>
@@ -1008,6 +1047,9 @@ $customizerHidden = ($customizerHidden ?? '');
     <input type="hidden" name="client_mode" id="client_mode" value="">
     <input type="hidden" name="signature_data" id="signature_data" />
 
+    <input type="hidden" name="service_id_service" id="service_id_service" value="">
+    <input type="hidden" name="category_id_catagory" id="category_id_catagory" />
+    <input type="hidden" name="concet_id_client" id="concet_id_client" />
     <input type="hidden" name="device_info" id="device_info" value="">
     <input type="hidden" name="clientservice" id="clientservice" value="">
     <div class="col-12 submit-button-container mt-2" id="div_submit">
@@ -1017,104 +1059,7 @@ $customizerHidden = ($customizerHidden ?? '');
 </form>
 
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Function to toggle description box
-        function toggleDescription(input) {
-            const container = input.closest('.form-option-container');
-            if (!container) return;
 
-            const description = container.querySelector('.option-description');
-            if (!description) return;
-
-            if (input.checked) {
-                description.classList.add('active');
-
-                // For radio buttons, hide other descriptions in the same group
-                if (input.type === 'radio') {
-                    const groupName = input.name;
-                    document.querySelectorAll(`input[type="radio"][name="${groupName}"]`).forEach(radio => {
-                        if (radio !== input) {
-                            const otherContainer = radio.closest('.form-option-container');
-                            const otherDesc = otherContainer?.querySelector('.option-description');
-                            if (otherDesc) {
-                                otherDesc.classList.remove('active');
-                            }
-                        }
-                    });
-                }
-            } else {
-                description.classList.remove('active');
-            }
-        }
-
-        // Initialize all description boxes based on current selections
-        function initDescriptionBoxes() {
-            document.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(input => {
-                toggleDescription(input);
-            });
-        }
-
-        // Set up event listeners for all option containers
-        document.querySelectorAll('.form-option-container').forEach(container => {
-            const input = container.querySelector('input[type="checkbox"], input[type="radio"]');
-            const label = container.querySelector('label');
-
-            if (input && label) {
-                // Click on label or option container
-                container.addEventListener('click', function(e) {
-                    // Don't process clicks on the textarea itself
-                    if (e.target.tagName === 'TEXTAREA') return;
-
-                    // For checkboxes, toggle the checked state
-                    if (input.type === 'checkbox') {
-                        input.checked = !input.checked;
-                    }
-
-                    // Trigger change event
-                    const event = new Event('change');
-                    input.dispatchEvent(event);
-                });
-
-                // Handle input changes
-                input.addEventListener('change', function() {
-                    toggleDescription(this);
-                });
-            }
-        });
-
-        // Initialize on page load
-        initDescriptionBoxes();
-
-        // Form validation for required fields
-        document.querySelector('form').addEventListener('submit', function(e) {
-            let isValid = true;
-
-            document.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked').forEach(input => {
-                const container = input.closest('.form-option-container');
-                if (!container) return;
-
-                const description = container.querySelector('.option-description');
-                if (!description) return;
-
-                const textarea = description.querySelector('textarea[required]');
-                if (textarea && !textarea.value.trim()) {
-                    isValid = false;
-                    textarea.classList.add('error');
-                    setTimeout(() => {
-                        textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }, 100);
-                }
-            });
-
-            if (!isValid) {
-                e.preventDefault();
-                alert('Please fill out all required description fields.');
-            }
-        });
-    });
-
-  </script>
 
 
 @endsection
@@ -1158,28 +1103,7 @@ $customizerHidden = ($customizerHidden ?? '');
     }
   }
 
-  // Handle screen tap/click
-  // function handleScreenTap() {
 
-  //    $('#content-container').hide();
-  //  if(tablet_register === 0)
-  //  {
-  //   toastr.error('This device is not registered');
-
-  //  }
-
-  //  if(tablet_register === 1)
-  //  {
-  //   if (clientCount === 1) {
-  //     showClientForm(availableClients[0]);
-  //   } else if (clientCount > 1) {
-  //     showClientSelection();
-  //   } else {
-  //     toastr.warning('No clients available yet');
-  //   }
-  //  }
-
-  // }
 
   function handleScreenTap() {
       $('#content-container').hide();
@@ -1263,7 +1187,8 @@ $customizerHidden = ($customizerHidden ?? '');
       } else if (tablet_register === 1) {
 
           if (clientCount === 1) {
-              showClientForm(availableClients[0]);
+              // showClientForm(availableClients[0]);
+              showClientSelection();
           } else if (clientCount > 1) {
 
               showClientSelection();
@@ -1338,24 +1263,25 @@ $customizerHidden = ($customizerHidden ?? '');
   }
 
   document.querySelectorAll('input[name="capture_mode"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        document.querySelectorAll('.mode-option').forEach(label => {
-          label.classList.remove('selected');
-        });
-        radio.closest('.mode-option').classList.add('selected');
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.mode-option').forEach(label => {
+        label.classList.remove('selected');
       });
+      radio.closest('.mode-option').classList.add('selected');
     });
-  $.ajaxSetup({
-      headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      }
   });
+  $.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+  });
+
   // Show SweetAlert2 for multiple clients
   function showClientSelection() {
-    const options = availableClients.map(client =>
-      `<option value="${client.id}">${client.full_name} (${client.service_type})</option>`
-    ).join('');
-    console.log(options);
+    // const options = availableClients.map(client =>
+    //   `<option value="${client.id}"  data-service="${client.service_type}"  data-service-id="${client.services_id}"    data-category-id="${client.categories_id}"  data-concet-id="${client.concet_id}">${client.full_name} (${client.service_type})</option>`
+    // ).join('');
+    // console.log(options);
 
     Swal.fire({
         title: '<strong style="font-size: 1.6rem; color: #333; font-family: \'Arial\', sans-serif;">Select Consent</strong>',
@@ -1391,6 +1317,10 @@ $customizerHidden = ($customizerHidden ?? '');
           </div>
 
           <div id="modeSelector" style="background-color: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #dee2e6; margin-bottom: 15px;">
+              <!-- Description -->
+          <p style="text-align: center; font-weight: 500; margin-bottom: 10px;">
+            Please select your preferred capture mode:
+          </p>
             <div style="display: flex; justify-content: center; gap: 40px;">
               <label class="mode-option">
                 <input type="radio" name="capture_mode" value="self"> Self
@@ -1415,7 +1345,8 @@ $customizerHidden = ($customizerHidden ?? '');
           ">
             <option value="" disabled selected style="text-align: center;">- Select Service Type -</option>
             ${availableClients.map(client =>
-              `<option value="${client.id}" data-service="${client.service_type}" style="text-align: center;">(${client.service_type}) ${client.full_name}</option>`
+              `<option value="${client.id}" data-service="${client.service_type}"   data-service-id="${client.services_id}"   data-category-id="${client.categories_id}" data-concet-id="${client.concet_id}" " style="text-align: center;">(${client.service_type}) ${client.full_name}
+                </option>`
             ).join('')}
           </select>
         `,
@@ -1444,7 +1375,7 @@ $customizerHidden = ($customizerHidden ?? '');
           $select.select2({
             dropdownParent: $('.swal2-container'),
             width: '100%',
-            placeholder: "Select a service...",
+            placeholder: "Select Type...",
             dropdownCss: { 'text-align': 'center' },
             templateResult: function (data) {
               if (!data.id) return $('<span style="display: block; text-align: center;">').text(data.text);
@@ -1476,6 +1407,15 @@ $customizerHidden = ($customizerHidden ?? '');
           // Find selected client from JS object
           const selectedOption = $('#clientSelect').find(':selected');
           const serviceType = selectedOption.data('service');
+          const service_id = selectedOption.data('service-id');
+          const category_id = selectedOption.data('category-id');
+          const concet_id = selectedOption.data('concet-id');
+
+          $('#service_id_service').val(service_id);
+          $('#category_id_catagory').val(category_id);
+          $('#concet_id_client').val(concet_id);
+
+
           const client = availableClients.find(c => c.id == selectedClientId);
 
           // Call your function here
@@ -1503,7 +1443,7 @@ $customizerHidden = ($customizerHidden ?? '');
   // Show form for selected client
   function showClientForm(serviceType, client , mode) {
 
-
+    console.log(serviceType,client,mode);
     clearInterval(imageInterval);
 
     $('#screen-saver').hide();
@@ -1518,23 +1458,34 @@ $customizerHidden = ($customizerHidden ?? '');
     $('#client_mode').val(mode);
 
     // Normalize service type (match Blade logic)
-    const normalizedServiceType = serviceType.toLowerCase().replace(/\s+/g, '-');
+    // const normalizedServiceType = serviceType
+    //   .toLowerCase()
+    //   .replace(/\s+/g, '-')      // spaces → dashes
+    //   .replace(/[^a-z0-9-_]/g, ''); // remove all chars except a–z, 0–9, - and _
+
 
     // Hide all
     $('.consent-multi-section').hide();
     $('.consent-container').show();
     $('#signature_div').show();
     $('#div_submit').show();
+    // alert(normalizedServiceType)
     // Show only matching service type
-    if(normalizedServiceType == "general")
-    {
-      $('.consent-multi-section').show();
-    }
-    else
-    {
-      $(`.consent-multi-section.${normalizedServiceType}`).show();
+    const normalizedServiceType = serviceType
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-"); // only keep letters/numbers, replace others with '-'
 
-    }
+      if (normalizedServiceType === "general") {
+          $(".consent-multi-section").show();
+      } else {
+       // Show only the matching sections
+        // Hide all first
+       $(".consent-multi-section, .consent-single-section").hide();
+       $(`.${normalizedServiceType}`).show();
+       $(`.${normalizedServiceType}`).show();
+      }
+
     // $('#content-container').show();
 
 
@@ -1900,10 +1851,10 @@ $customizerHidden = ($customizerHidden ?? '');
   });
 
   document.getElementById('consent-form').addEventListener('submit', function (e) {
-  const canvas = document.getElementById('signatureCanvas');
-  const dataUrl = canvas.toDataURL(); // Base64 image (PNG)
-  document.getElementById('signature_data').value = dataUrl;
-});
+    const canvas = document.getElementById('signatureCanvas');
+    const dataUrl = canvas.toDataURL(); // Base64 image (PNG)
+    document.getElementById('signature_data').value = dataUrl;
+  });
 
 
   document.addEventListener('DOMContentLoaded', function() {
@@ -2001,6 +1952,7 @@ $customizerHidden = ($customizerHidden ?? '');
             }
         });
     });
+
     $('#consent-form').on('submit', function(e) {
       e.preventDefault();
 
@@ -2106,5 +2058,101 @@ $customizerHidden = ($customizerHidden ?? '');
           }
       });
   });
+  document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('change', function(e) {
+        const input = e.target.closest('.option-trigger');
+        if (!input) return;
+
+        // Handle Radio Buttons
+        if (input.type === 'radio') {
+            const targetId = input.dataset.target;
+            if (!targetId) return;
+
+            // Hide all textareas in this radio group
+            document.querySelectorAll(`input[name="${input.name}"]`).forEach(radio => {
+                const otherId = radio.dataset.target;
+                if (otherId) document.getElementById(otherId).style.display = 'none';
+            });
+
+            // Show current radio's textarea
+            document.getElementById(targetId).style.display = 'block';
+        }
+
+        // Handle Checkboxes (only required ones)
+        else if (input.type === 'checkbox' && input.hasAttribute('data-required')) {
+            const targetId = input.dataset.target;
+            if (!targetId) return;
+
+            const textareaContainer = document.getElementById(targetId);
+            if (!textareaContainer) return;
+
+            textareaContainer.style.display = input.checked ? 'block' : 'none';
+            textareaContainer.querySelector('textarea').toggleAttribute('required', input.checked);
+        }
+    });
+
+    // Initialize pre-selected options
+    document.querySelectorAll('input[type="radio"].option-trigger:checked').forEach(radio => {
+        const targetId = radio.dataset.target;
+        if (targetId) document.getElementById(targetId).style.display = 'block';
+    });
+
+    document.querySelectorAll('input[type="checkbox"].option-trigger[data-required]:checked').forEach(checkbox => {
+        const targetId = checkbox.dataset.target;
+        if (targetId) {
+            document.getElementById(targetId).style.display = 'block';
+            document.getElementById(targetId).querySelector('textarea').setAttribute('required', 'true');
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('change', function(e) {
+        const input = e.target.closest('.option-trigger');
+        if (!input) return;
+
+        // Handle Radio Buttons
+        if (input.type === 'radio') {
+            const targetId = input.dataset.target;
+            if (!targetId) return;
+
+            // Hide all textareas in this radio group
+            document.querySelectorAll(`input[name="${input.name}"]`).forEach(radio => {
+                const otherId = radio.dataset.target;
+                if (otherId) document.getElementById(otherId).style.display = 'none';
+            });
+
+            // Show current radio's textarea
+            document.getElementById(targetId).style.display = 'block';
+        }
+
+        // Handle Checkboxes (only required ones)
+        else if (input.type === 'checkbox' && input.hasAttribute('data-required')) {
+            const targetId = input.dataset.target;
+            if (!targetId) return;
+
+            const textareaContainer = document.getElementById(targetId);
+            if (!textareaContainer) return;
+
+            textareaContainer.style.display = input.checked ? 'block' : 'none';
+            textareaContainer.querySelector('textarea').toggleAttribute('required', input.checked);
+        }
+    });
+
+    // Initialize pre-selected options
+    document.querySelectorAll('input[type="radio"].option-trigger:checked').forEach(radio => {
+        const targetId = radio.dataset.target;
+        if (targetId) document.getElementById(targetId).style.display = 'block';
+    });
+
+    document.querySelectorAll('input[type="checkbox"].option-trigger[data-required]:checked').forEach(checkbox => {
+        const targetId = checkbox.dataset.target;
+        if (targetId) {
+            document.getElementById(targetId).style.display = 'block';
+            document.getElementById(targetId).querySelector('textarea').setAttribute('required', 'true');
+        }
+    });
+});
+
 </script>
 @endsection
