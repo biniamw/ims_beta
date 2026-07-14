@@ -1102,6 +1102,7 @@
         </div>
     </div>
     <!--End Registation Modal -->
+    
     <!--Start Customer delete modal -->
     <div class="modal fade text-left" id="examplemodal-cusdelete" data-keyboard="false" data-backdrop="static"
         tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -1135,6 +1136,7 @@
         </div>
     </div>
     <!-- End Customer delete Modal -->
+
     <!--Start MRC Registration Modal -->
     <div class="modal fade text-left" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
