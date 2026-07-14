@@ -2949,7 +2949,7 @@
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-2 col-xl-2">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Room
                                                                     no</label>
@@ -2966,37 +2966,36 @@
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
-                                                            <div class="p-1 rounded form-group errorclear">
+                                                            <div class="col-6 col-sm-6 col-md-4 col-lg-2 col-xl-2 p-1">
                                                                 <label class="font-weight-bolder mb-1 d-block">Priority
-                                                                    <span class="text-danger">*</span></label>
-                                                                <select id="lab_priority"
+                                                                    <span class="text-danger">*</span>
+                                                                </label>
+                                                                    <select id="lab_priority"
                                                                     name="assign_radiologist_priority"
                                                                     class="form-control custom-select select2">
                                                                     @foreach (config('dn_options.radio_graphy_priority') as $key => $value)
                                                                         @php
                                                                             // Logic: If key is 1 (Priority) but user lacks permission, it's restricted
-$isRestricted =
-    $key == 1 &&
-    !auth()
-        ->user()
-        ->can('Priority Appointment');
-                                                                        @endphp
-                                                                        <option value="{{ $key }}"
-                                                                            {{ $loop->first ? 'selected' : '' }}
-                                                                            {{ $isRestricted ? 'disabled' : '' }}
-                                                                            data-priority="{{ $key }}">
-                                                                            {{ $value }}
-                                                                            {{ $isRestricted ? '(Restricted)' : '' }}
-                                                                        </option>
-                                                                    @endforeach
-                                                                </select>
-                                                                <span class="text-danger font-small-3">
-                                                                    <strong id="lab_priority-error"
-                                                                        class="rmerror"></strong>
-                                                                </span>
+                                                                        $isRestricted =
+                                                                        $key == 1 &&
+                                                                        !auth()
+                                                                            ->user()
+                                                                            ->can('Priority Appointment');
+                                                                    @endphp
+                                                                    <option value="{{ $key }}"
+                                                                        {{ $loop->first ? 'selected' : '' }}
+                                                                        {{ $isRestricted ? 'disabled' : '' }}
+                                                                        data-priority="{{ $key }}">
+                                                                        {{ $value }}
+                                                                        {{ $isRestricted ? '(Restricted)' : '' }}
+                                                                    </option>
+                                                                @endforeach
+                                                            </select>
+                                                            <span class="text-danger font-small-3">
+                                                                <strong id="lab_priority-error"
+                                                                    class="rmerror"></strong>
+                                                            </span>
                                                             </div>
-                                                        </div>
                                                         <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Result
@@ -3759,7 +3758,7 @@ $isRestricted =
                                     </div>
                                 </div>
                                 <div class="collapse show" id="laboratorySubmissionCollapseInformation">
-                                    <div class="row">
+                                    <div class="row fit-content">
                                         <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 mb-1 border-right">
                                             <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
                                             </small>
@@ -15748,6 +15747,8 @@ $(document).on('select2:select', '.medication-select', function (e) {
                 $('#basicCollapseInformation').collapse('hide');
                 let container = $('#viewDynamicContainer');
                 let $targetContainer = $('#dynamicContainer');
+
+
                 $.ajax({
                     url: `/api/lab-requests/${labRequestId}/details`,
                     method: 'GET',
@@ -16062,20 +16063,24 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
             function processLabSection(content, chart, memoSelector, chartSelector, wrapperSelector) {
                 const $wrapper = $(wrapperSelector);
+
                 if (content || chart) {
                     // Handle Memo/Note
                     if (content) {
                         toggleSectionContent(content, memoSelector);
                     }
+
                     // Handle Chart
                     if (chart) {
                         populateChartGrid(chart, chartSelector);
                     }
+
                     $wrapper.show();
                 } else {
                     $wrapper.hide();
                 }
             }
+
 
             function renderProcedureDisplayNames(type, savedData, containerUniqueId) {
                 // Note: Ideally, move these maps outside the function to avoid re-initializing on every loop
