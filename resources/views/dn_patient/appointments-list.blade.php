@@ -7904,6 +7904,7 @@
 
             function addLaboratoryRequest() {
                 enablelaboratoryType('.labtypeclass');
+
                 let appointmentid = $('#aptID').val() || 0;
                 radiographytoothSelections[RADIOGRAPHY_NOTES_EDITOR_ID] = new Set();
                 if (radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID] && radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID]
@@ -7911,6 +7912,7 @@
                     radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID].setData('');
                 }
                 $('.rmerror').html('');
+                $('.apt-status-label-target,.apt-no-label-target').html('');
                 $('.basicinfo').collapse('hide');
                 $.ajax({
                     type: "GET",
@@ -14217,9 +14219,6 @@ function handleLatestActionRendering(latestAction, appointment) {
                         [25, 50, 100],
                         [25, 50, 100]
                     ],
-                    fixedColumns: {
-                        right: 2
-                    },
                     order: [
                         [1, 'desc']
                     ],
@@ -21620,15 +21619,9 @@ function toggleSectionContent(content, containerSelector) {
         scrollY: '45vh',
         scrollX: true,
         scrollCollapse: true,
-
-        fixedColumns: {
-            right: 1
-        },
-
         order: [
             [7, 'desc']
         ],
-
         ajax: {
             url: `{{ route('appointment.getDetails', ':id') }}`.replace(':id', appointmentId),
             type: 'GET',
