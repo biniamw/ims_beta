@@ -2057,10 +2057,10 @@
                     }
                     else if(data.valerror){
                         var item_name = "";
-                        $.each(data.valerror, function(key, value) {
+                        $.each(data.getitemlist, function(key, value) {
                             item_name += `${++key}) ${value.approved_item}</br>`;
                         });
-                        toastrMessage('error',"There is no available quantity for the following items</br>"+item_name,"Error");
+                        toastrMessage("error",`There is no available quantity for the following items</br>${item_name}`,"Error");
                     }
                     else if (data.success) {
                         toastrMessage('success',"Successful","Success");

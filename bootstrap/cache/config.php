@@ -4,13 +4,13 @@
     'name' => 'Laravel',
     'env' => 'local',
     'debug' => true,
-    'url' => 'http://localhost',
+    'url' => 'http://ims1.test',
     'asset_url' => NULL,
     'timezone' => 'Africa/Addis_Ababa',
     'locale' => 'en',
     'fallback_locale' => 'en',
     'faker_locale' => 'en_US',
-    'key' => 'base64:T2AtRTjZOGrxS8Ar65r8EQAh3/U4J9RMsV3AlXEMQxI=',
+    'key' => 'base64:MCJo4RMtbkKHWhmHchyxj3Dq5IZRQR+8InXmvdHUTRk=',
     'cipher' => 'AES-256-CBC',
     'providers' => 
     array (
@@ -149,7 +149,7 @@
   ),
   'barcode' => 
   array (
-    'store_path' => 'C:\\laragon\\www\\ims_beta_v_01\\public\\/',
+    'store_path' => 'C:\\xampp\\htdocs\\ims\\public\\/',
   ),
   'broadcasting' => 
   array (
@@ -159,9 +159,9 @@
       'pusher' => 
       array (
         'driver' => 'pusher',
-        'key' => 'a93a447b170a2510c513',
-        'secret' => 'd616c04bc6bf0730653e',
-        'app_id' => '2021192',
+        'key' => '152205',
+        'secret' => '152205',
+        'app_id' => '152205',
         'options' => 
         array (
           'cluster' => 'mt1',
@@ -190,7 +190,7 @@
   ),
   'cache' => 
   array (
-    'default' => 'file',
+    'default' => 'redis',
     'stores' => 
     array (
       'apc' => 
@@ -212,7 +212,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\framework/cache/data',
+        'path' => 'C:\\xampp\\htdocs\\ims\\storage\\framework/cache/data',
       ),
       'memcached' => 
       array (
@@ -295,7 +295,7 @@
       array (
         'driver' => 'sqlite',
         'url' => NULL,
-        'database' => 'erpeth',
+        'database' => 'ims_beta',
         'prefix' => '',
         'foreign_key_constraints' => true,
       ),
@@ -305,7 +305,7 @@
         'url' => NULL,
         'host' => '127.0.0.1',
         'port' => '3306',
-        'database' => 'erpeth',
+        'database' => 'ims_beta',
         'username' => 'root',
         'password' => '',
         'unix_socket' => '',
@@ -325,7 +325,7 @@
         'url' => NULL,
         'host' => '127.0.0.1',
         'port' => '3306',
-        'database' => 'erpeth',
+        'database' => 'ims_beta',
         'username' => 'root',
         'password' => '',
         'charset' => 'utf8',
@@ -340,7 +340,7 @@
         'url' => NULL,
         'host' => '127.0.0.1',
         'port' => '3306',
-        'database' => 'erpeth',
+        'database' => 'ims_beta',
         'username' => 'root',
         'password' => '',
         'charset' => 'utf8',
@@ -351,7 +351,7 @@
     'migrations' => 'migrations',
     'redis' => 
     array (
-      'client' => 'phpredis',
+      'client' => 'predis',
       'options' => 
       array (
         'cluster' => 'redis',
@@ -1183,10 +1183,10 @@
     'orientation' => 'portrait',
     'defines' => 
     array (
-      'font_dir' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\fonts/',
-      'font_cache' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\fonts/',
-      'temp_dir' => 'C:\\Users\\jason\\AppData\\Local\\Temp',
-      'chroot' => 'C:\\laragon\\www\\ims_beta_v_01',
+      'font_dir' => 'C:\\xampp\\htdocs\\ims\\storage\\fonts/',
+      'font_cache' => 'C:\\xampp\\htdocs\\ims\\storage\\fonts/',
+      'temp_dir' => 'C:\\Users\\USER\\AppData\\Local\\Temp',
+      'chroot' => 'C:\\xampp\\htdocs\\ims',
       'enable_font_subsetting' => false,
       'pdf_backend' => 'CPDF',
       'default_media_type' => 'screen',
@@ -1300,7 +1300,7 @@
     ),
     'temporary_files' => 
     array (
-      'local_path' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\framework/laravel-excel',
+      'local_path' => 'C:\\xampp\\htdocs\\ims\\storage\\framework/laravel-excel',
       'remote_disk' => NULL,
       'remote_prefix' => NULL,
       'force_resync_remote' => NULL,
@@ -1314,13 +1314,13 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\app',
+        'root' => 'C:\\xampp\\htdocs\\ims\\storage\\app',
       ),
       'public' => 
       array (
         'driver' => 'local',
-        'root' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\app/public',
-        'url' => 'http://localhost/storage',
+        'root' => 'C:\\xampp\\htdocs\\ims\\storage\\app/public',
+        'url' => 'http://ims1.test/storage',
         'visibility' => 'public',
       ),
       's3' => 
@@ -1336,7 +1336,7 @@
     ),
     'links' => 
     array (
-      'C:\\laragon\\www\\ims_beta_v_01\\public\\storage' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\app/public',
+      'C:\\xampp\\htdocs\\ims\\public\\storage' => 'C:\\xampp\\htdocs\\ims\\storage\\app/public',
     ),
   ),
   'flare' => 
@@ -1476,7 +1476,7 @@
     'enabled' => true,
     'route_domain' => NULL,
     'route_path' => 'log-viewer',
-    'back_to_system_url' => 'http://localhost',
+    'back_to_system_url' => 'http://ims1.test',
     'back_to_system_label' => NULL,
     'timezone' => NULL,
     'middleware' => 
@@ -1540,13 +1540,13 @@
       'single' => 
       array (
         'driver' => 'single',
-        'path' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\logs/laravel.log',
+        'path' => 'C:\\xampp\\htdocs\\ims\\storage\\logs/laravel.log',
         'level' => 'debug',
       ),
       'daily' => 
       array (
         'driver' => 'daily',
-        'path' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\logs/laravel.log',
+        'path' => 'C:\\xampp\\htdocs\\ims\\storage\\logs/laravel.log',
         'level' => 'debug',
         'days' => 14,
       ),
@@ -1597,7 +1597,7 @@
       ),
       'emergency' => 
       array (
-        'path' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\logs/laravel.log',
+        'path' => 'C:\\xampp\\htdocs\\ims\\storage\\logs/laravel.log',
       ),
     ),
   ),
@@ -1609,11 +1609,11 @@
       'smtp' => 
       array (
         'transport' => 'smtp',
-        'host' => 'mailpit',
-        'port' => '1025',
-        'encryption' => NULL,
-        'username' => NULL,
-        'password' => NULL,
+        'host' => 'mail.systemtest.et',
+        'port' => '465',
+        'encryption' => 'ssl',
+        'username' => 'wbiniam1993@systemtest.et',
+        'password' => 'H73+n_f35nEU',
         'timeout' => NULL,
         'auth_mode' => NULL,
       ),
@@ -1646,15 +1646,15 @@
     ),
     'from' => 
     array (
-      'address' => 'hello@example.com',
-      'name' => 'Laravel',
+      'address' => 'wbiniam1993@systemtest.et',
+      'name' => 'IMS Test',
     ),
     'markdown' => 
     array (
       'theme' => 'default',
       'paths' => 
       array (
-        0 => 'C:\\laragon\\www\\ims_beta_v_01\\resources\\views/vendor/mail',
+        0 => 'C:\\xampp\\htdocs\\ims\\resources\\views/vendor/mail',
       ),
     ),
   ),
@@ -1666,9 +1666,9 @@
       'default' => 
       array (
         'host' => 'erpeth.com',
-        'port' => 1883,
+        'port' => '1883',
         'protocol' => '3.1',
-        'client_id' => NULL,
+        'client_id' => 'br0123658xdsg46364536',
         'use_clean_session' => true,
         'enable_logging' => true,
         'log_channel' => NULL,
@@ -1763,7 +1763,7 @@
   ),
   'queue' => 
   array (
-    'default' => 'sync',
+    'default' => 'database',
     'connections' => 
     array (
       'sync' => 
@@ -1829,7 +1829,7 @@
       2 => '127.0.0.1',
       3 => '127.0.0.1:8000',
       4 => '::1',
-      5 => 'localhost',
+      5 => 'ims1.test',
     ),
     'guard' => 
     array (
@@ -1871,7 +1871,7 @@
     'lifetime' => '120',
     'expire_on_close' => false,
     'encrypt' => false,
-    'files' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\framework/sessions',
+    'files' => 'C:\\xampp\\htdocs\\ims\\storage\\framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'store' => NULL,
@@ -1931,9 +1931,9 @@
   array (
     'paths' => 
     array (
-      0 => 'C:\\laragon\\www\\ims_beta_v_01\\resources\\views',
+      0 => 'C:\\xampp\\htdocs\\ims\\resources\\views',
     ),
-    'compiled' => 'C:\\laragon\\www\\ims_beta_v_01\\storage\\framework\\views',
+    'compiled' => 'C:\\xampp\\htdocs\\ims\\storage\\framework\\views',
   ),
   'websockets' => 
   array (
@@ -1945,10 +1945,10 @@
     array (
       0 => 
       array (
-        'id' => '2021192',
+        'id' => '152205',
         'name' => 'Laravel',
-        'key' => 'a93a447b170a2510c513',
-        'secret' => 'd616c04bc6bf0730653e',
+        'key' => '152205',
+        'secret' => '152205',
         'path' => NULL,
         'capacity' => NULL,
         'enable_client_messages' => false,

@@ -2419,14 +2419,11 @@
 							maxreturn = maxc >= 0 ? maxc : 0;
 							maxreturn = maxreturn >= row.wholeSellerMinAmount ? maxreturn : 0;
 						}
-						anchor =
-							'<div class="text-center"><a class="showItem" href="javascript:void(0)"  data-id="' +
-							data + '" data-category="' + row.Category + '" data-uom="' + row.UOM +
-							'" data-max="' + maxreturn + '" data-pending="' + pendingquantity +
-							'" data-balance="' + balance + '" data-minstock="' + minimumstock +
-							'" data-minamount="' + minamount + '" data-maxicost="' + maxcost +
-							'" data-averagecost="' + averagcostcost +
-							'" title="view items"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>';
+						anchor = `<div class="text-center">
+								<a class="showItem" onclick="showitemInformation(${data},${maxcost},${averagcostcost})" href="javascript:void(0)" title="view items">
+									<i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+								</a>
+							</div>`;
 						return anchor;
 					}
 				}
@@ -2873,7 +2870,7 @@
 		}
 	}
 
-	function showitemInformation(itemid, uom, category, maxicost, averagecost) {
+	function showitemInformation(itemid, maxicost, averagecost) {
 		createItemInfoFn(itemid, maxicost, averagecost);
 		itemInfoTabMgtFn();
 		$('#docInfoModal').modal('show');
