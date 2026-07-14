@@ -3584,194 +3584,70 @@ $isRestricted =
             data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="#laboratoryInfoModal"
             aria-hidden="true" style="overflow-y:scroll;">
             <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width: 70%;">
-                <div class="modal-content custom-mod-content p-1">
-                    <div class="modal-header custom-mod-header d-flex align-items-center justify-content-between py-1">
-                        <h5 class="modal-title font-weight-bolder" id="laboratoryInfoModalLabel">Laboratory Information
-                        </h5>
-
-                        <div class="flex-grow-1 text-center px-1">
-                            <div class="case-info-static-text font-weight-bolder text-truncate">
+                <div class="modal-content custom-mod-content p-0">
+                    <div class="modal-header custom-mod-header">
+                        <!-- 1. MOBILE & SMALL DEVICE ROW (Visible on small screens, hidden on md and up) -->
+                        <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                            <!-- Left Side: Title & Patient Info -->
+                            <div class="col-4 p-0 text-left">
+                                <h5 class="modal-title form_title">
+                                    Laboratory Information
+                                </h5>
                             </div>
-                        </div>
-
-                        <div class="d-flex align-items-center">
-                            <div class="d-flex flex-column align-items-end mr-1">
-                                <div class="mb-25">
-                                    <span id="lab_status_label" class="small"></span>
+                            <div class="col-8 p-0 text-right">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <div class="col-12 p-0 text-center">
+                                <div>
+                                    <span class="form_title lab_status_label"></span>
                                 </div>
-                                <span class="font-weight-bold text-dark small apt_queue_no_label-top">
-                                </span>
                             </div>
-
-                            <button type="button" class="close ml-50" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <!-- Right Side: Status, Appt No, & Queue Info -->
+                            <div class="col-12 p-0 text-center">
+                                <div class="mt-25">
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
                         </div>
+                        <!-- 2. DESKTOP ROW (Hidden on small screens, visible on md and up) -->
+                        <div class="row w-100 m-0 d-none d-md-flex mr-1">
+                            <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-left">
+                                <h5 class="modal-title form_title">
+                                    Laboratory Information
+                                </h5>
+                            </div>
+                            <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-right">
+                                <span class="case-info-static-text form_title"></span>
+                            </div>
+                            <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0 text-md-left text-xl-right text-lg-right ">
+                                <div>
+                                    <span class="form_title lab_status_label"></span>
+                                </div>
+                                <div class="d-md-none d-xl-block d-lg-block">
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4 col-xl-4 p-0 d-xl-none d-lg-none text-md-right">
+                                <div>
+                                    <span class="form_title apt-queue-label-target"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Close Button -->
+                        <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                            aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                            <span aria-hidden="true" class="text-secondary">&times;</span>
+                        </button>
+
                     </div>
-                    <div class="modal-body custom-mod-body flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
+                    <div class="modal-body custom-mod-body fit-content flex-grow-1 pb-sm-0 pb-3 scroll scrdiv">
                         <section>
                             <div class="row">
-                                <div class="col-12 mb-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                        data-toggle="collapse" data-target="#basicCollapseInformation"
-                                        aria-expanded="true">
-                                        <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                            <i data-feather='info'></i> Basic information
-                                        </h5>
-                                        <div class="d-flex align-items-center">
-                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                                Collapse
-                                            </small>
-                                            <div class="collapse-icon">
-                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="collapse show" id="basicCollapseInformation">
-                                        <div class="row">
-                                            <div class="col-md-6 col-lg-4 mb-1">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1">
-                                                        <h4 class="card-title font-small-3 mb-0"><i
-                                                                class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                        <hr class="my-50">
-                                                        <div id="patient_info_content" class="font-small-3">
-                                                            <div class="row">
-                                                                <table class="table infotbl table-sm table-borderless"
-                                                                    style="width:100%;font-size:12px;">
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Patient
-                                                                                    ID</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_patient_id_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">DRN</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_drn_no_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Name</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_patient_name_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Phone No</small>
-                                                                            </td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_phone_no_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Gender</small>
-                                                                            </td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_gender_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Age</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_age_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">DOB</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_dob_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Blood
-                                                                                    Type</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_blood_type_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-lg-4 mb-1">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1">
-                                                        <h6 class="card-title mb-0 font-small-3"><i
-                                                                class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                            Information</h6>
-                                                        <hr class="my-50">
-                                                        <div id="appointment_info_content" class="font-small-3"
-                                                            style="max-height: 180px; overflow-y: auto;">
-                                                            <table class="infotbl table table-sm table-borderless"
-                                                                style="width:100%;font-size:12px;">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                No.</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_no_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appoitment
-                                                                                Mode</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_visiting_type_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                Type</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_type_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                Date</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_date_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Examining
-                                                                                physician</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-lg-4 mb-1 font-small-3">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1" style="height: 18px;">
-                                                        <h6 class="card-title mb-0"><i
-                                                                class="fas fa-history mr-50"></i>Action</h6>
-                                                        <hr class="my-50">
-                                                        <div class="scroll scrdiv">
-                                                            <ul class="timeline" id="lbrt_minilog"
-                                                                style="height: 220px;">
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
+                                @include('layout.patientbasicinfo')
                             </div>
-
                         </section>
                         <div class="row">
                             <div class="col-12 mb-1 border-warning shadow-sm rounded-lg">
@@ -3794,15 +3670,15 @@ $isRestricted =
                                     <div class="row m-1">
                                         <div class="col-12 mb-1 bg-light">
                                             <div class="card-body py-1 border-bottom">
-                                                <div class="row align-items-center">
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
+                                                <div class="row fit-content">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block font-small-1">Type</small>
                                                             <span id="lab_type_label"
                                                                 class="badge badge-pill badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block font-small-1"> <i
                                                                     data-feather="user" class="text-secondary mr-50"
@@ -3811,14 +3687,14 @@ $isRestricted =
                                                                 class="badge badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <small class="text-muted d-block font-small-1"> <i
                                                                 data-feather="user" class="text-secondary mr-50"
                                                                 style="width: 14px;"></i>Lab Techician</small>
                                                         <span id="lab_technician_label"
                                                             class="font-weight-bolder text-dark"></span>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-1 col-xl-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block  font-small-1">Room
                                                                 No.</small>
@@ -3826,7 +3702,7 @@ $isRestricted =
                                                                 class="badge badge-pill badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <div>
                                                             <small
                                                                 class="text-muted d-block font-small-1">Priority</small>
@@ -3834,7 +3710,7 @@ $isRestricted =
                                                                 class="badge badge-light-primary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <small class="text-muted d-block font-small-1">Result Require
                                                             Date</small>
                                                         <div class="d-flex align-items-center">
@@ -3844,7 +3720,7 @@ $isRestricted =
                                                                 class="font-weight-bolder text-dark"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block  font-small-1">Result Deliver
                                                                 Date</small>
@@ -3859,7 +3735,7 @@ $isRestricted =
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-12 mb-1 bg-light">
+                                        <div class="col-12 mb-1 bg-light fit-content">
                                             <div id="viewDynamicContainer">
                                             </div>
                                         </div>
@@ -3884,12 +3760,14 @@ $isRestricted =
                                 </div>
                                 <div class="collapse show" id="laboratorySubmissionCollapseInformation">
                                     <div class="row">
-                                        <div class="col-md-8">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 mb-1 border-right">
+                                            <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
+                                            </small>
                                             <div id="lab-file-list-memo" class="border rounded p-1 bg-light">
                                                 <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
                                             <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
                                                 data-target=".labsubmission-grid" style="cursor: pointer;">
                                                 <span class="font-small-3 font-weight-bold">
@@ -3900,7 +3778,7 @@ $isRestricted =
                                                 <div class="lab-infosubmission-chart-grid"></div>
                                             </div>
                                         </div>
-                                        <div class="col-md-12 mb-2">
+                                        <div class="col-12 mb-2">
                                             <div id="lab-file-list-container">
                                                 <p class="text-muted">Loading files...</p>
                                             </div>
@@ -3951,114 +3829,148 @@ $isRestricted =
                         </div>
                     </div>
                     <div class="modal-footer custom-mod-footer">
-                        <div class="col-xl-12 col-lg-12">
-                            <input type="hidden" name="labID" id="labID">
-                            <input type="hidden" name="labAptID" id="labAptID">
-                            <div class="row">
-                                <div class="col-xl-8 col-lg-12">
-                                    <button type="button" id="labEditButton"
-                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                        <i class="fa-sharp fa-solid fa-pen"></i> Edit
-                                    </button>
+                        <div class="col-12">
+                                    <input type="hidden" name="labID" id="labID">
+                                    <input type="hidden" name="labAptID" id="labAptID">
+                                <div class="row">
+                                    <!-- Left Column: Actions Dropup Menu -->
+                                    <div class="col-6 text-left">
+                                        <div class="btn-group dropup">
+                                            <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item view-user-log-btn" href="javascript:void(0)" title="View user log">
+                                                        <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
+                                                    </a>
+                                                </li>
 
-                                    @can('Laboratory Assign Physician')
-                                        <button type="button" id="labassignphysician"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-solid fa-user"></i> Assign Physician
-                                        </button>
-                                    @endcan
-                                    <button type="button" id="externalLabVerifybutton"
-                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                        <i class="fa-sharp fa-solid fa-check"></i> Verify
-                                    </button>
+                                                <li>
+                                                    <a href="javascript:void(0)" id="labEditButton" class="dropdown-item mr-50 vtActionButtons">
+                                                        <i class="fas fa-pen mr-25"></i> Edit
+                                                    </a>
+                                                </li>
 
+                                                @can('Laboratory Assign Physician')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labassignphysician" class="dropdown-item mr-50 vtActionButtons">
+                                                            <i class="fa-solid fa-user mr-25"></i> Assign Physician
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="vitalBackToDraftButton" class="dropdown-item mr-50 vtActionButtons" style="display: none">
+                                                            <i class="fas fa-arrow-left mr-25"></i> Back to draft
+                                                        </a>
+                                                    </li>
+                                                @endcan
 
-                                    @can('Laboratory Request')
-                                        <button type="button" id="labbacktodraft"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-solid fa-arrow-left"></i> Back to draft
-                                        </button>
-                                        <button type="button" id="labVerifyButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-sharp fa-solid fa-check"></i> Request
-                                        </button>
-                                        <button type="button" id="labbacktorequest"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-solid fa-arrow-left"></i> Back to request
-                                        </button>
-                                        <button type="button" id="labacktorequest"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-sharp fa-solid fa-arrow-left"></i> Back
-                                        </button>
-                                    @endcan
-                                    @can('Laboratory Submit')
-                                        <button type="button" id="labSubmitButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            Submit
-                                        </button>
-                                        <button type="button" id="labbacktosubmit"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-solid fa-arrow-left"></i> Back to submit
-                                        </button>
-                                    @endcan
-                                    @can('Laboratory Schedule')
-                                        <button type="button" id="labSubmisionDateButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fas fa-calendar-check mr-50"></i>
-                                            <span>Schedule</span>
-                                        </button>
-                                    @endcan
-                                    @can('Laboratory Call(absent on call)')
-                                        <button type="button" id="laboncallButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-sharp fa-solid fa-phone"></i> call
-                                        </button>
+                                                <li>
+                                                    <a href="javascript:void(0)" id="externalLabVerifybutton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                        <i class="fa-sharp fa-solid fa-check mr-25"></i> Verify
+                                                    </a>
+                                                </li>
 
-                                        <button type="button" id="lababsentoncallButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-solid fa-phone"></i> Absent on call
-                                        </button>
-                                    @endcan
-                                    @can('Laboratory Inchair')
-                                        <button type="button" id="labinchairButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-sharp fa-solid fa-chair"></i> In Chair
-                                        </button>
-                                    @endcan
+                                                @can('Laboratory Request')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labbacktodraft" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to draft
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-check mr-25"></i> Request
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labbacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to request
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-arrow-left mr-25"></i> Back
+                                                        </a>
+                                                    </li>
+                                                @endcan
 
-                                    @can('Laboratory Complete')
-                                        <button type="button" id="labcompleteButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                            <i class="fa-sharp fa-solid fa-circle-check"></i> Complete
-                                        </button>
-                                    @endcan
+                                                @can('Laboratory Submit')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labSubmitButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            Submit
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labbacktosubmit" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to submit
+                                                        </a>
+                                                    </li>
+                                                @endcan
 
-                                    <button type="button" id="externalLabPrintButton"
-                                        class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons">
-                                        <i class="fa-solid fa-print"></i> Print
-                                    </button>
-                                    @can('Laboratory Void')
-                                        <button type="button" id="labVoidButton"
-                                            class="btn btn-danger btn-sm waves-effect waves-float waves-light vtActionButtons"
-                                            style="display: none">
-                                            <i class="fa-sharp fa-solid fa-trash"></i> Void
-                                        </button>
-                                        <button type="button" id="labUndoVoidButton"
-                                            class="btn btn-info btn-sm waves-effect waves-float waves-light vtActionButtons"
-                                            style="display: none">
-                                            <i class="fa-sharp fa-solid fa-undo"></i> Undo Void
-                                        </button>
-                                    @endcan
+                                                @can('Laboratory Schedule')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labSubmisionDateButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fas fa-calendar-check mr-25"></i> Schedule
+                                                        </a>
+                                                    </li>
+                                                @endcan
 
-                                </div>
-                                <div class="col-xl-1 col-lg-12">
-                                </div>
-                                <div class="col-xl-3 col-lg-12" style="text-align:right;">
-                                    <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal"><i
-                                            class="fa-regular fa-xmark"></i> Close</button>
+                                                @can('Laboratory Call(absent on call)')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="laboncallButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-phone mr-25"></i> call
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="lababsentoncallButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-phone mr-25"></i> Absent on call
+                                                        </a>
+                                                    </li>
+                                                @endcan
+
+                                                @can('Laboratory Inchair')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labinchairButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-chair mr-25"></i> In Chair
+                                                        </a>
+                                                    </li>
+                                                @endcan
+
+                                                @can('Laboratory Complete')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labcompleteButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-circle-check mr-25"></i> Complete
+                                                        </a>
+                                                    </li>
+                                                @endcan
+
+                                                <li>
+                                                    <a href="javascript:void(0)" id="externalLabPrintButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                        <i class="fa-solid fa-print mr-25"></i> Print
+                                                    </a>
+                                                </li>
+
+                                                @can('Laboratory Void')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labVoidButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons" style="display: none">
+                                                            <i class="fa-sharp fa-solid fa-trash mr-25"></i> Void
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labUndoVoidButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons" style="display: none">
+                                                            <i class="fa-sharp fa-solid fa-undo mr-25"></i> Undo Void
+                                                        </a>
+                                                    </li>
+                                                @endcan
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <!-- Right Column: Close Button -->
+                                    <div class="col-6 text-right">
+                                        <button type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -13421,61 +13333,65 @@ function appointmentsList() {
             var lastDate = null;
             var lastStatus = null;
 
-            // Loop through rows using current page dataset matrix mapping
             api.rows({ page: 'current' }).data().each(function(row, i) {
                 var date = row.appointment_date;
                 var status = row.status;
+                var rowElement = $(rows).eq(i);
 
-                // Check if either the Date context OR Status context shifted
-                if (lastDate !== date || lastStatus !== status) {
+                if (!rowElement.length) return;
 
-                    // Count rows matching BOTH target parameters within the active viewport page slice
+                // LEVEL 1: Primary Date Group Header
+                if (lastDate !== date) {
+                    const displayDate = moment(date).format('dddd, MMM Do, YYYY');
+
+                    const dateGroupRow = $(`
+                        <tr class="group date-group-row">
+                            <td colspan="${visibleColumnsCount}" class="bg-light border-top font-weight-bolder px-1 py-75" style="vertical-align: middle;">
+                                <div class="d-flex align-items-center text-primary" style="font-size: 0.95rem; gap: 6px;">
+                                    <i class="fa-regular fa-calendar-check text-primary"></i>
+                                    <span>${displayDate}</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `);
+                    rowElement.before(dateGroupRow);
+
+                    // Reset status tracking when the date changes to force a status sub-header
+                    lastStatus = null;
+                }
+
+                // LEVEL 2: Secondary Status Sub-Header
+                if (lastStatus !== status) {
+                    // Count rows matching BOTH Date & Status on the current viewport page
                     const count = api.rows({ page: 'current' }).data().filter(r =>
                         r.appointment_date === date && r.status === status
                     ).length;
 
-                    const displayDate = moment(date).format('dddd, MMM Do, YYYY');
-
-                    // Use your custom display engine formatting if defined
                     let displayStatus = status;
                     if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
                         displayStatus = setColoredStatus(status, appointment_status[status], 'appt');
                     }
 
-                    const rowElement = $(rows).eq(i);
-                    if (rowElement.length) {
-                        const groupRow = $(`
-                            <tr class="group">
-                                <td colspan="${visibleColumnsCount}" class="bg-light p-50 p-sm-75 border-top border-bottom-0" style="vertical-align: middle;">
-                                    <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center flex-wrap" style="gap: 8px 12px;">
-                                        <!-- Date Badge -->
-                                        <span class="badge badge-pill badge-secondary shadow-sm d-inline-flex align-items-center px-75 py-50 py-sm-25"
-                                            style="font-size: 0.85rem; min-height: 28px; max-width: 100%; white-space: normal; text-align: left;">
-                                            <i class="fa-regular fa-calendar-check mr-50 flex-shrink-0"></i>
-                                            <span class="text-wrap break-word">${displayDate}</span>
-                                        </span>
-
-                                        <!-- Status Badge -->
-                                        <span class="d-inline-flex align-items-center" style="font-size: 0.85rem;">
-                                            <span class="mr-25 text-muted font-small-3">Status:</span> ${displayStatus}
-                                        </span>
-
-                                        <!-- Record Count Badge -->
-                                        <span class="badge badge-pill badge-light-secondary text-muted d-inline-flex align-items-center px-75 py-50 py-sm-25 font-small-3"
-                                            style="font-weight: 600; white-space: normal;">
-                                            <i class="fa-solid fa-layer-group mr-25 d-sm-none text-secondary flex-shrink-0"></i>
-                                            <span>${count} ${count > 1 ? 'Appointments' : 'Appointment'}</span>
-                                        </span>
+                    const statusGroupRow = $(`
+                        <tr class="group status-group-row">
+                            <td colspan="${visibleColumnsCount}" class="bg-white pl-2 pr-1 py-50 border-bottom-0" style="vertical-align: middle;">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 8px;">
+                                    <div class="d-flex align-items-center" style="font-size: 0.85rem;">
+                                        <span class="text-muted mr-50 font-small-3">Status:</span>
+                                        ${displayStatus}
                                     </div>
-                                </td>
-                            </tr>
-                        `);
-                        rowElement.before(groupRow);
-                    }
-
-                    lastDate = date;
-                    lastStatus = status;
+                                    <span class="badge badge-pill badge-light-secondary text-muted px-75 font-small-3" style="font-weight: 600;">
+                                        <span>${count} ${count > 1 ? 'Appointments' : 'Appointment'}</span>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    `);
+                    rowElement.before(statusGroupRow);
                 }
+
+                lastDate = date;
+                lastStatus = status;
             });
 
             if (typeof feather !== 'undefined' && typeof feather.replace === 'function') {
@@ -15832,10 +15748,6 @@ $(document).on('select2:select', '.medication-select', function (e) {
                 $('#basicCollapseInformation').collapse('hide');
                 let container = $('#viewDynamicContainer');
                 let $targetContainer = $('#dynamicContainer');
-                let cardSection = $targetContainer.closest('.card').length ?
-                    $targetContainer.closest('.card') :
-                    ($targetContainer.length ? $targetContainer : $('body'));
-
                 $.ajax({
                     url: `/api/lab-requests/${labRequestId}/details`,
                     method: 'GET',
@@ -15852,8 +15764,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                     complete: function() {
                         if (typeof unblockUI === 'function') {
                             unblockUI(cardSection);
-                            unblockUI($('#dynamicContainer'));
-                            unblockUI($('body'));
+                            unblockUI(cardSection);
                         }
                     },
                     error: function(xhr) {
@@ -15875,14 +15786,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                             container.empty();
                             $('#laboratoryInfoModal').modal('show');
                             $('#view-doc-number').html(`<b>${record?.labno || 'N/A'}</b>`);
-
-                            $('#lab_status_label').html(`
-                    <div class="d-flex align-items-center">
-                        <span class="fw-bold text-dark fs-6 mr-50"><strong>${record?.labno || 'N/A'}</strong></span>
-                        <span><strong>${setColoredStatus(record?.status, laboratory_status[record?.status], 'lab')}</strong></span>
-                    </div>
-                `);
-
+                            $('.lab_status_label').html(`<strong>${record?.labno || 'N/A'}</strong><strong>${setColoredStatus(record?.status, laboratory_status[record?.status], 'lab')}</strong>`);
                             if (typeof actionlaboratoryButtonsVisibility === 'function') {
                                 actionlaboratoryButtonsVisibility(record?.status, record?.appointment?.status,
                                     isExternal);
@@ -15904,24 +15808,24 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
                                 // Base Master Frame Skeleton Template
                                 let layoutHtml = `
-                    <div class="row animate__animated animate__fadeIn">
-                        <div class="col-12">
-                            <div class="card border shadow-none mb-0">
-                                <div class="card-body p-1">
-                                    <div class="row">
-                                        <div id="leftMasterColumn" class="col-md-4 col-12 border-right-md"></div>
-                                        <div id="rightMasterColumn" class="col-md-8 col-12">
-                                            <div id="chemSectionContainer" class="row"></div>
-                                            <hr id="chemDivider" class="my-1" style="display:none;">
-                                            <div id="subGroupsGridRow" class="row"></div>
+                                <div class="row animate__animated animate__fadeIn">
+                                    <div class="col-12">
+                                        <div class="card border shadow-none mb-0">
+                                            <div class="card-body p-1">
+                                                <div class="row">
+                                                    <div id="leftMasterColumn" class="col-md-4 col-12 border-right-md"></div>
+                                                    <div id="rightMasterColumn" class="col-md-8 col-12">
+                                                        <div id="chemSectionContainer" class="row"></div>
+                                                        <hr id="chemDivider" class="my-1" style="display:none;">
+                                                        <div id="subGroupsGridRow" class="row"></div>
+                                                    </div>
+                                                </div>
+                                                <hr id="memoDivider" class="my-1" style="display:none;">
+                                                <div id="bottomMemosRow" class="row mt-1" style="display:none;"></div>
+                                            </div>
                                         </div>
                                     </div>
-                                    <hr id="memoDivider" class="my-1" style="display:none;">
-                                    <div id="bottomMemosRow" class="row mt-1" style="display:none;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
+                                </div>`;
 
                                 const $layout = $(layoutHtml);
                                 const $leftCol = $layout.find('#leftMasterColumn');
@@ -15941,13 +15845,13 @@ $(document).on('select2:select', '.medication-select', function (e) {
                                     let isChemistry = category.slug === 'chemistry';
 
                                     let groupHtml = `
-                        <div class="lab-group-wrapper mb-1">
-                            <div class="border-bottom pb-25 mb-50">
-                                <h6 class="font-weight-bolder ${theme} m-0 text-uppercase" style="font-size:0.85rem;">
-                                    <i class="${icon} mr-50"></i> ${category.name}
-                                </h6>
-                            </div>
-                            <div class="pl-50 group-items-container ${isChemistry ? 'row' : ''}">`;
+                                    <div class="lab-group-wrapper mb-1">
+                                        <div class="border-bottom pb-25 mb-50">
+                                            <h6 class="font-weight-bolder ${theme} m-0 text-uppercase" style="font-size:0.85rem;">
+                                                <i class="${icon} mr-50"></i> ${category.name}
+                                            </h6>
+                                        </div>
+                                        <div class="pl-50 group-items-container ${isChemistry ? 'row' : ''}">`;
 
                                     if (isChemistry) {
                                         chemHasItems = true;
@@ -16158,24 +16062,20 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
             function processLabSection(content, chart, memoSelector, chartSelector, wrapperSelector) {
                 const $wrapper = $(wrapperSelector);
-
                 if (content || chart) {
                     // Handle Memo/Note
                     if (content) {
                         toggleSectionContent(content, memoSelector);
                     }
-
                     // Handle Chart
                     if (chart) {
                         populateChartGrid(chart, chartSelector);
                     }
-
                     $wrapper.show();
                 } else {
                     $wrapper.hide();
                 }
             }
-
 
             function renderProcedureDisplayNames(type, savedData, containerUniqueId) {
                 // Note: Ideally, move these maps outside the function to avoid re-initializing on every loop
