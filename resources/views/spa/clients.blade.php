@@ -1,4 +1,4 @@
-@extends('layout.app1')
+﻿@extends('layout.app1')
 @section('title')
 @endsection
 @section('styles')
@@ -6041,7 +6041,7 @@ body.modal-scroll-lock {
                   <div id="recreation_div" class="client-recreation-wrap">
                     <!-- Add your horizontal content here -->
                   </div>
-                  {{-- @can('Biometrics-View') --}}
+                  @can('Biometrics-View')
                   <div class="card biometric-card client-biometrics-card biometrics-shell">
 
                     <div class="card-body">
@@ -6158,7 +6158,7 @@ body.modal-scroll-lock {
                       </div>
                     </div>
                   </div>
-                  {{-- @endcan --}}
+                  @endcan
 
                 </div>
               </div>
@@ -6806,9 +6806,7 @@ body.modal-scroll-lock {
               </div>
               <div class="modal-footer">
                   <input type="hidden" name="client_id" id="client_id" value="">
-                  @canany(['Client-Add', 'Client-Edit'])
-                    <button type="submit" class="btn btn-info" id="submit_client"><!-- <i class="fas fa-plus"></i> --> Save</button>
-                  @endcanany
+                  <button type="submit" class="btn btn-info" id="submit_client"><!-- <i class="fas fa-plus"></i> --> Save</button>
                   <button id="closebutton_service" data-dismiss="modal" type="button" class="btn btn-danger"> <i class="fa-regular fa-xmark"></i> Close</button>
               </div>
           </div>

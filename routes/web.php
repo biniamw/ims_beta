@@ -10,6 +10,8 @@ use App\Http\Controllers\spa\clientController;
 use App\Http\Controllers\services\service_controller;
 use App\Http\Controllers\range\range;
 use App\Http\Controllers\Booking\booking;
+use App\Http\Controllers\Store\StoreDeviceController;
+use App\Http\Controllers\Store\StoreKioskController;
 use Andegna\DateTimeFactory;
 use App\Http\Controllers\commision\CommissionController;
 use App\Http\Controllers\HomeController;
@@ -46,6 +48,22 @@ Route::get('/', function () {
 
 Auth::routes();
 
+// Store Material Issue kiosk — a standalone, unauthenticated-but-token-gated
+// tablet surface (no Laravel session/user); the `kiosk.token` middleware (a
+// long random per-device token) is the real auth boundary for this group.
+// The page shell itself is deliberately NOT behind `kiosk.token`: a plain
+// browser refresh/reload can't send the X-Kiosk-Token header, and the token
+// is supplied via a ?token= query param on first load instead.
+Route::get('/store-kiosk', [StoreKioskController::class, 'show'])->name('store-kiosk.show');
+
+Route::middleware('kiosk.token')->prefix('store-kiosk')->group(function () {
+    Route::get('/pending', [StoreKioskController::class, 'pending'])->name('store-kiosk.pending');
+    Route::get('/officers', [StoreKioskController::class, 'officers'])->name('store-kiosk.officers');
+    Route::post('/approve', [StoreKioskController::class, 'approve'])->name('store-kiosk.approve');
+    Route::post('/reject', [StoreKioskController::class, 'reject'])->name('store-kiosk.reject');
+    Route::post('/my-transactions', [StoreKioskController::class, 'myTransactions'])->name('store-kiosk.my-transactions');
+});
+
 Route::get('/ims', 'HomeController@index');
 Route::get('memberlist','AfmembersController@memberlist');
 Route::get('showqrcode','AfmembersController@showqrcode');
@@ -73,6 +91,14 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/spa_settings', [clientController::class, 'spa_settings']);
     Route::get('/spa-settings/therapist-roles', [clientController::class, 'getSpaTherapistRoleSettings']);
     Route::post('/spa-settings/therapist-roles', [clientController::class, 'saveSpaTherapistRoleSetting']);
+    Route::get('/spa-settings/rooms', [clientController::class, 'getSpaRooms']);
+    Route::post('/spa-settings/rooms', [clientController::class, 'saveSpaRoom']);
+    Route::get('/spa-settings/floors', [clientController::class, 'getFloorSettings']);
+    Route::post('/spa-settings/floors', [clientController::class, 'saveFloor']);
+    Route::get('/spa-settings/booking-time', [clientController::class, 'getBookingTimeSettingJson']);
+    Route::post('/spa-settings/booking-time', [clientController::class, 'saveBookingTimeSetting']);
+    Route::get('/spa-settings/ticket-settings', [clientController::class, 'getTicketSettingJson']);
+    Route::post('/spa-settings/ticket-settings', [clientController::class, 'saveTicketSetting']);
     Route::post('/consent/{consent}/status', [ClientController::class, 'updateConsentStatus'])->name(
       'consent.update.status'
     );
@@ -83,6 +109,22 @@ Route::group(['middleware' => ['auth']], function() {
     // Route::get('/consent-data', [clientController::class, 'getConsentData']);
     // One route handles both with and without params
     Route::get('/consent-data/{category?}/{service?}', [clientController::class, 'getConsentData']);
+    // store material issue — device token admin + officer PIN management
+    // (surfaced as a "Store Kiosk" tab inside /spa_settings, not its own page)
+    Route::get('/store-devices/data', [StoreDeviceController::class, 'data'])->name('store-devices.data');
+    Route::get('/store-devices/settings', [StoreDeviceController::class, 'getSettings'])->name('store-devices.settings.get');
+    Route::post('/store-devices/settings', [StoreDeviceController::class, 'updateSettings'])->name('store-devices.settings.update');
+    Route::post('/store-devices', [StoreDeviceController::class, 'store'])->name('store-devices.store');
+    Route::get('/store-devices/{id}', [StoreDeviceController::class, 'show'])->name('store-devices.show');
+    Route::put('/store-devices/{id}', [StoreDeviceController::class, 'update'])->name('store-devices.update');
+    Route::post('/store-devices/{id}/toggle-active', [StoreDeviceController::class, 'toggleActive'])->name('store-devices.toggle-active');
+    Route::post('/store-devices/{id}/regenerate-token', [StoreDeviceController::class, 'regenerateToken'])->name('store-devices.regenerate-token');
+    Route::post('/store-devices/{id}/revoke-token', [StoreDeviceController::class, 'revokeToken'])->name('store-devices.revoke-token');
+    Route::get('/store-devices/{id}/reveal-token', [StoreDeviceController::class, 'revealToken'])->name('store-devices.reveal-token');
+    Route::get('/store-devices/{id}/actions', [StoreDeviceController::class, 'actions'])->name('store-devices.actions');
+    Route::get('/store-devices/officers/data', [StoreDeviceController::class, 'officersData'])->name('store-devices.officers.data');
+    Route::post('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'setOfficerPin'])->name('store-devices.officers.set-pin');
+    Route::delete('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'clearOfficerPin'])->name('store-devices.officers.clear-pin');
     // service
     Route::get('/services', [service_controller::class, 'index']);
     Route::get('/service_status', [service_controller::class, 'service_status']);
@@ -224,6 +266,15 @@ Route::group(['middleware' => ['auth']], function() {
     Route::post('/booking/service/{bookingService}/slot', [booking::class, 'updateServiceSlot']);
     Route::get('/booking/assignment-attendance', [booking::class, 'assignmentAttendance']);
     Route::get('/booking/assignment-customers', [booking::class, 'assignmentCustomers']);
+    Route::get('/booking/assignment-attendance-datatable', [booking::class, 'assignmentAttendanceDataTable']);
+    Route::get('/booking/assignment-customers-datatable', [booking::class, 'assignmentCustomersDataTable']);
+    Route::get('/booking/assignment-available-therapists', [booking::class, 'assignmentAvailableTherapists']);
+    Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
+    Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
+    Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
+    Route::post('/booking/assignment-undo-assign-therapist', [booking::class, 'undoAssignTherapistFromBookingService']);
+    Route::post('/booking/assignment-undo-finish-service', [booking::class, 'undoFinishBookingService']);
+    Route::get('/booking/assignment-material-issue-status', [booking::class, 'assignmentMaterialIssueStatus']);
     Route::get('/booking/{booking}/actions', [booking::class, 'actions']);
     Route::get('/booking/{booking}/details', [booking::class, 'details']);
     Route::get('/booking/services-by-category/{categoryId}', [booking::class, 'services_by_category']);  

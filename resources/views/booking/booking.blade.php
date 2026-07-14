@@ -774,6 +774,20 @@
     white-space: nowrap;
 }
 
+.category-tab-dot{
+    display:none;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#28c76f;
+    margin-right:.3rem;
+    vertical-align:middle;
+}
+
+.category-tab-dot.active{
+    display:inline-block;
+}
+
 .booking-main-category-tabs{
     display:flex;
     justify-content:center;
@@ -1111,25 +1125,44 @@
 
 .booking-calendar-shell{
     --therapist-label-width:82px;
-    --therapist-column-width:145px;
+    --therapist-column-width:220px;
     --therapist-count:1;
     border:1px solid #ddd;
     border-radius:4px;
     overflow-x:auto;
-    overflow-y:hidden;
+    overflow-y:auto;
+    max-height:75vh;
     background:#fff;
 }
 
-.booking-calendar-shell #booking_calendar{
-    border:0;
+.booking-grid-empty{
+    border:1px solid #ddd;
+    border-radius:4px;
+    background:#fff;
+    padding:3rem 1rem;
+    text-align:center;
+    color:#999;
+    font-size:.95rem;
 }
 
 .booking-main-therapists{
-    border-collapse:collapse;
+    /* border-collapse:separate (not collapse) — position:sticky on table
+       cells is unreliable across browsers with collapsed borders, which is
+       why the sticky "Therapists" corner cell wasn't actually staying put
+       on horizontal scroll. border-spacing:0 keeps the visual result the
+       same as collapsed borders would have looked. */
+    border-collapse:separate;
+    border-spacing:0;
     table-layout:fixed;
     background:#fff;
-    min-width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width))));
-    width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width))));
+    /* No max(100%, ...) floor here on purpose — with table-layout:fixed, a
+       table width larger than the sum of its own columns gets that extra
+       space distributed across them, stretching every column wider the
+       fewer therapists are active. Columns must stay a constant width
+       regardless of count; the table itself just ends up narrower than the
+       container when there are only a couple of active therapists. */
+    min-width:calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width)));
+    width:calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width)));
 }
 
 .booking-main-therapists th{
@@ -1142,6 +1175,9 @@
     white-space:nowrap;
     font-size:.82rem;
     color:#3b4253;
+    position:sticky;
+    top:0;
+    z-index:2;
 }
 
 .booking-main-therapists-label{
@@ -1150,6 +1186,9 @@
     line-height:1.1;
     text-align:center;
     width:var(--therapist-label-width);
+    position:sticky;
+    left:0;
+    z-index:4;
 }
 
 .booking-main-therapist-chip{
@@ -1159,55 +1198,76 @@
     text-align:center;
 }
 
-.booking-calendar-shell .fc{
-    min-width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width))));
-    width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width)))) !important;
+/* Whole-column highlight when the search box matches this therapist's own
+   name (not a booking inside their column — the column header itself). */
+.booking-main-therapist-chip.search-match{
+    background:#fff176 !important;
 }
 
-.booking-calendar-shell .fc-scrollgrid,
-.booking-calendar-shell .fc-timegrid-body,
-.booking-calendar-shell .fc-timegrid-body table,
-.booking-calendar-shell .fc-timegrid-slots table,
-.booking-calendar-shell .fc-timegrid-cols table{
-    min-width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width)))) !important;
-    width:max(100%, calc(var(--therapist-label-width) + (var(--therapist-count) * var(--therapist-column-width)))) !important;
+.booking-therapist-slot.search-match{
+    box-shadow:inset 0 0 0 2px #fbc02d;
 }
 
-.booking-calendar-shell .fc-timegrid-axis,
-.booking-calendar-shell .fc-timegrid-slot-label{
-    width:var(--therapist-label-width) !important;
-    min-width:var(--therapist-label-width) !important;
-    max-width:var(--therapist-label-width) !important;
-}
-
-.booking-calendar-shell .fc-timeGridDay-view .fc-col-header{
+.booking-therapist-slot{
     display:none;
+    width:var(--therapist-column-width);
+    vertical-align:top;
+    border-right:1px solid #e4e7ec;
+    min-height:45px;
+    background-color:var(--slot-bg) !important;
+    border-left:1px solid var(--slot-border) !important;
 }
 
-.booking-calendar-shell .fc-timegrid{
-    position:relative;
+.booking-therapist-slot.active{
+    display:table-cell;
 }
 
-.booking-calendar-shell .fc-timegrid::before{
-    content:"";
-    position:absolute;
-    top:0;
-    right:0;
-    bottom:0;
-    left:var(--therapist-label-width);
-    pointer-events:none;
-    z-index:4;
-    background-image:repeating-linear-gradient(
-        to right,
-        transparent 0,
-        transparent calc(var(--therapist-column-width) - 1px),
-        rgba(120, 126, 142, .24) calc(var(--therapist-column-width) - 1px),
-        rgba(120, 126, 142, .24) var(--therapist-column-width)
-    );
+/* A visible therapist column can still contain cards belonging to a
+   different category than the active tab (multi-skilled therapist) — hide
+   just those cards, independent of the date-based show/hide inline style. */
+.booking-therapist-slot .category-mismatch{
+    display:none !important;
+}
+
+#spa_therapist_grid tbody td.booking-therapist-slot,
+#salon_therapist_grid tbody td.booking-therapist-slot{
+    padding:4px !important;
+}
+
+#spa_therapist_grid .time-cell,
+#salon_therapist_grid .time-cell{
+    position:sticky;
+    left:0;
+    z-index:3;
+    width:var(--therapist-label-width);
+    min-width:var(--therapist-label-width);
+    max-width:var(--therapist-label-width);
+    background:#fff;
+    border-right:1px solid #cfd3da;
+    text-align:center;
+    font-size:.74rem;
+    white-space:nowrap;
 }
 
 .booking-main-therapist-chip.active{
     display:table-cell;
+}
+
+/* Freezes the first currently-visible therapist column in place next to
+   the Time column, the same way the Time column itself freezes — applied
+   by JS to whichever column is first among the .active ones, since that
+   changes with the selected category tab. */
+.booking-main-therapist-chip.freeze-col,
+.booking-therapist-slot.freeze-col{
+    position:sticky;
+    left:var(--therapist-label-width);
+    z-index:3;
+    background:#fff;
+}
+
+.booking-main-therapist-chip.freeze-col{
+    background:#f8f9fb;
+    z-index:4;
 }
 
 .booking-main-therapist-chip .avatar-dot{
@@ -1416,6 +1476,31 @@
 }
 
 #frontdesk_below_indicator:hover {
+    background: rgba(99,89,210,0.97);
+}
+
+/* Therapist tab off-screen (horizontal) booking indicator — same look as
+   the Frontdesk below-fold indicator, bottom-right instead of bottom-center
+   so it doesn't overlap and reads as "more this way" for a side-scroll. */
+#therapist_side_indicator {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: rgba(115, 103, 240, 0.92);
+    color: #fff;
+    padding: .45rem 1.1rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: .85rem;
+    cursor: pointer;
+    z-index: 1050;
+    box-shadow: 0 4px 14px rgba(115,103,240,.35);
+    transition: opacity .25s, transform .25s;
+    white-space: nowrap;
+    user-select: none;
+}
+
+#therapist_side_indicator:hover {
     background: rgba(99,89,210,0.97);
 }
 
@@ -1919,7 +2004,9 @@
 }
 
 .frontdesk-table .booking-card span.booking-text-highlight,
-.frontdesk-table .booking-group-card span.booking-text-highlight {
+.frontdesk-table .booking-group-card span.booking-text-highlight,
+.booking-main-therapists .booking-card span.booking-text-highlight,
+.booking-main-therapists .booking-group-card span.booking-text-highlight {
     background-color: #fff176;
     padding: 0 1px;
     border-radius: 2px;
@@ -3934,6 +4021,7 @@ $useEthiopianBookingCalendar = !(
                                                                 <th>Punch In</th>
                                                                 <th>Punch Out</th>
                                                                 <th>Status</th>
+                                                                <th class="text-center">Services</th>
                                                                 <th class="text-center">Action</th>
                                                             </tr>
                                                         </thead>
@@ -3951,6 +4039,7 @@ $useEthiopianBookingCalendar = !(
                                                                 <th>Punch In</th>
                                                                 <th>Punch Out</th>
                                                                 <th>Status</th>
+                                                                <th class="text-center">Services</th>
                                                                 <th class="text-center">Action</th>
                                                             </tr>
                                                         </thead>
@@ -4049,12 +4138,18 @@ $useEthiopianBookingCalendar = !(
                     <div class="tab-pane fade show active" id="grid" role="tabpanel">
                             <ul class="nav nav-tabs booking-main-category-tabs" role="tablist">
                                 @foreach(($catagories_spa ?? []) as $index => $category)
+                                    @php
+                                        $categoryServiceNames = ($servicesSpa ?? collect())->where('categories_id', $category->id)->pluck('ServiceName')->implode(', ');
+                                    @endphp
                                     <li class="nav-item">
                                         <a class="nav-link booking-main-category-tab {{ $index === 0 ? 'active' : '' }}"
                                            href="#"
                                            data-booking-type="spa"
-                                           data-category-id="{{ $category->id }}">
+                                           data-category-id="{{ $category->id }}"
+                                           title="{{ $categoryServiceNames ?: 'No services in this category' }}">
+                                            <span class="category-tab-dot"></span>
                                             {{ $category->Name ?? $category->name }}
+                                            <span class="badge badge-pill badge-light-secondary ml-25">{{ ($serviceCountByCategorySpa ?? collect())[$category->id] ?? 0 }}</span>
                                         </a>
                                     </li>
                                 @endforeach
@@ -4063,12 +4158,18 @@ $useEthiopianBookingCalendar = !(
                             <div class="booking-toolbar d-flex align-items-center justify-content-start flex-wrap mb-1 mt-1">
 
                                 <div>
-                                    <input type="date"
+                                    <input type="text"
+                                          id="therapist_booking_date_eth_visible"
+                                          class="form-control flex-shrink-0 frontdesk-booking-date-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
+                                          placeholder="DD/MM/YYYY"
+                                          readonly
+                                          style="cursor:pointer;background:#fff;">
+                                    <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
                                           id="booking_date_picker"
-                                          class="form-control booking-date-picker flex-shrink-0">
+                                          class="form-control booking-date-picker {{ $useEthiopianBookingCalendar ? '' : 'flex-shrink-0' }}">
                                 </div>
 
-                                <div class="booking-nav-title d-flex align-items-center flex-shrink-0 ml-0" hidden>
+                                <div class="booking-nav-title d-flex align-items-center flex-shrink-0 ml-50">
                                     <button type="button" class="btn btn-flat-secondary btn-icon p-0 booking-nav-btn" id="booking_prev">
                                         <i class="fa-solid fa-chevron-left"></i>
                                     </button>
@@ -4080,27 +4181,77 @@ $useEthiopianBookingCalendar = !(
                                     <button type="button" class="btn btn-primary btn-sm ml-25" id="booking_today">
                                         Today
                                     </button>
-
-                                    <h4 class="mb-0 ml-50 text-nowrap" id="booking_calendar_title"></h4>
                                 </div>
 
-                                <div class="btn-group booking-view-buttons ml-auto d-flex">
-                                    <button type="button" class="btn btn-primary" data-view="timeGridDay">Day</button>
-                                    <button type="button" class="btn btn-primary" data-view="listMonth">List</button>
-                                    {{-- <button type="button" class="btn btn-primary" data-view="timeGridWeek">Week</button>
-                                    <button type="button" class="btn btn-primary active" data-view="dayGridMonth">Month</button> --}}
-                                    
+                                <div class="booking-inline-filters flex-fill d-flex align-items-center justify-content-start">
+                                    <div class="booking-filter-item">
+                                        <input type="text"
+                                               id="therapist_spa_search"
+                                               class="form-control"
+                                               placeholder="Search booking...">
+                                    </div>
+                                    <div class="booking-filter-item">
+                                        <select id="therapist_spa_status_filter"
+                                                class="selectpicker w-100 show-tick"
+                                                data-style="btn btn-outline-secondary waves-effect"
+                                                multiple
+                                                data-live-search="true"
+                                                data-actions-box="true"
+                                                data-none-selected-text="Status"
+                                                data-selected-text-format="count > 0"
+                                                data-count-selected-text="Status ({0})">
+                                            <option value="booked">Booked</option>
+                                            <option value="confirmed">Confirmed</option>
+                                            <option value="checked-in">Checked-In</option>
+                                            <option value="waiting-therapist">Waiting Therapist</option>
+                                            <option value="in-service">In Service</option>
+                                            <option value="service-completed">Service Completed</option>
+                                            <option value="ready-payment">Ready Payment</option>
+                                            <option value="invoice-generated">Invoice Generated</option>
+                                            <option value="partially-paid">Partially Paid</option>
+                                            <option value="paid">Paid</option>
+                                            <option value="closed">Closed</option>
+                                            <option value="cancelled">Cancelled</option>
+                                            <option value="no-show">No-Show</option>
+                                        </select>
+                                    </div>
+                                    <div class="booking-filter-item">
+                                        <select id="therapist_spa_mode_filter"
+                                                class="selectpicker w-100 show-tick"
+                                                data-style="btn btn-outline-secondary waves-effect"
+                                                multiple
+                                                data-live-search="true"
+                                                data-actions-box="true"
+                                                data-none-selected-text="Mode"
+                                                data-selected-text-format="count > 0"
+                                                data-count-selected-text="Mode ({0})">
+                                            <option value="walkin">Walk-in</option>
+                                            <option value="phone">Phone</option>
+                                        </select>
+                                    </div>
+                                    <div class="booking-filter-item d-flex align-items-center">
+                                        <span class="booking-time-input-wrap">
+                                            <span class="booking-time-placeholder">From</span>
+                                            <input type="time" id="therapist_spa_time_from" class="form-control" title="Time from&#10;Double-click to clear">
+                                        </span>
+                                        <span class="booking-time-sep">–</span>
+                                        <span class="booking-time-input-wrap">
+                                            <span class="booking-time-placeholder">To</span>
+                                            <input type="time" id="therapist_spa_time_to" class="form-control" title="Time to&#10;Double-click to clear">
+                                        </span>
+                                    </div>
                                 </div>
 
                             </div>
 
                             <div class="card-datatable px-0">
+                                <div class="booking-grid-empty" style="display:none;">No therapists found for this category.</div>
                                 <div class="booking-calendar-shell">
-                                    <table class="booking-main-therapists" data-booking-type="spa">
+                                    <table class="booking-main-therapists" id="spa_therapist_grid" data-booking-type="spa">
                                         <thead>
                                         <tr>
                                         <th class="booking-main-therapists-label">Therapists</th>
-                                        @foreach(($employees ?? []) as $employee)
+                                        @foreach(($employeesGridOrder ?? $employees ?? []) as $employee)
                                             <th class="booking-main-therapist-chip"
                                                 data-category-ids="{{ $employee->category_ids ?? '' }}">
                                                 <span class="avatar-dot">{{ strtoupper(substr($employee->fullname ?? 'T', 0, 1)) }}</span>
@@ -4109,8 +4260,152 @@ $useEthiopianBookingCalendar = !(
                                         @endforeach
                                         </tr>
                                         </thead>
+                                        <tbody>
+                                        @foreach ($timeline as $slot)
+                                        <tr class="{{ $slot['half'] ? 'half-hour-row' : 'full-hour-row' }}">
+                                            <td class="time-cell">{{ $slot['time'] }}</td>
+
+                                            @foreach (($employeesGridOrder ?? $employees ?? []) as $employeeIndex => $employee)
+                                                @php
+                                                    $employeeStyle = $styles[$employeeIndex % count($styles)];
+                                                    $events = $therapistBookingGrid->get($slot['key'] . '_' . $employee->id, collect());
+                                                @endphp
+                                                <td class="booking-therapist-slot"
+                                                    data-category-ids="{{ $employee->category_ids ?? '' }}"
+                                                    data-time-key="{{ $slot['key'] }}"
+                                                    data-display-time="{{ $slot['time'] }}"
+                                                    style="
+                                                        --slot-bg: {{ $employeeStyle['bg'] }};
+                                                        --slot-border: {{ $employeeStyle['border'] }};
+                                                    ">
+                                                    @foreach ($events->groupBy('booking_date') as $bookingDate => $datedEvents)
+                                                        @php
+                                                            $uniqueBookingCount = $datedEvents->pluck('booking_id')->filter()->unique()->count();
+                                                        @endphp
+                                                        @if ($uniqueBookingCount > 1)
+                                                            @php
+                                                                $collapseId = 'therapist_group_' . md5('spa_' . $bookingDate . '_' . $slot['key'] . '_' . $employee->id);
+                                                                $firstGroupEvent = $datedEvents->first();
+                                                            @endphp
+
+                                                            <div class="booking-group-wrap" data-booking-date="{{ $bookingDate }}">
+                                                                <div class="booking-card booking-group-card"
+                                                                    data-booking-date="{{ $bookingDate }}"
+                                                                    data-target="#{{ $collapseId }}">
+                                                                    data-categories-id="{{ $firstGroupEvent['categories_id'] ?? '' }}"
+                                                                    <div class="booking-group-summary-row">
+                                                                        <div class="min-w-0">
+                                                                            <div class="booking-group-header-line">
+                                                                                <span class="booking-group-code">{{ $firstGroupEvent['booking_code'] ?? 'Booking' }}</span>
+                                                                                <span class="booking-group-status {{ $bookingStatusClass($firstGroupEvent['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($firstGroupEvent['status_name'] ?? 'Booked') }}</span>
+                                                                            </div>
+                                                                            <span class="booking-group-client-name">{{ $firstGroupEvent['client_name'] ?? 'Client' }}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="booking-group-footer" data-group-target="#{{ $collapseId }}">
+                                                                    <span class="booking-group-more-wrap">
+                                                                        <span class="booking-group-booked-count">{{ max($uniqueBookingCount - 1, 0) }}</span>
+                                                                        <button type="button"
+                                                                                class="booking-group-more"
+                                                                                data-toggle="collapse"
+                                                                                data-target="#{{ $collapseId }}"
+                                                                                aria-expanded="false"
+                                                                                aria-controls="{{ $collapseId }}">More</button>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="collapse mt-50" id="{{ $collapseId }}">
+                                                                @foreach ($datedEvents->unique('booking_id') as $event)
+                                                                    <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                        data-booking-service-id="{{ $event['id'] ?? '' }}"
+                                                                        data-booking-date="{{ $event['booking_date'] }}"
+                                                                        data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
+                                                                        data-booking-id="{{ $event['booking_id'] ?? '' }}"
+                                                                        data-booking-code="{{ $event['booking_code'] ?? '' }}"
+                                                                        data-status-id="{{ $event['status_id'] ?? '' }}"
+                                                                        data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                        data-client-name="{{ $event['client_name'] ?? '' }}"
+                                                                        data-client-phone="{{ $event['client_phone'] ?? '' }}"
+                                                                        data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
+                                                                        data-service-name="{{ $event['service_name'] ?? '' }}"
+                                                                        data-category-name="{{ $event['category_name'] ?? '' }}"
+                                                                        data-categories-id="{{ $event['categories_id'] ?? '' }}"
+                                                                        data-therapist-name="{{ $event['therapist_name'] ?? '' }}"
+                                                                        data-display-time="{{ $event['display_time'] ?? '' }}"
+                                                                        data-selection-mode="{{ $event['selection_mode'] ?? '' }}"
+                                                                        data-booking-type="{{ $event['booking_type'] ?? '' }}"
+                                                                        data-booking-mode="{{ $event['booking_mode'] ?? '' }}"
+                                                                        data-direct-booking="{{ !empty($event['direct_booking']) ? 1 : 0 }}"
+                                                                        data-created-time="{{ $event['created_time'] ?? '' }}"
+                                                                        data-remark="{{ $event['remark'] ?? '' }}">
+
+                                                                        <div class="booking-card-header-line">
+                                                                            <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
+                                                                            <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                        </div>
+                                                                        <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
+                                                                        <div class="booking-card-meta">
+                                                                            <span class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span>
+                                                                        </div>
+                                                                        <span class="booking-card-count-mode">
+                                                                            <span class="booking-card-mode-right">{{ $bookingModeDisplaySpa($event['booking_mode'] ?? '', $event['direct_booking'] ?? false) }}</span>
+                                                                        </span>
+                                                                    </div>
+                                                                @endforeach
+                                                            </div>
+
+                                                        @else
+
+                                                            @foreach ($datedEvents->unique('booking_id') as $event)
+                                                                <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
+                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                    data-booking-service-id="{{ $event['id'] ?? '' }}"
+                                                                    data-booking-date="{{ $event['booking_date'] }}"
+                                                                    data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
+                                                                    data-booking-id="{{ $event['booking_id'] ?? '' }}"
+                                                                    data-booking-code="{{ $event['booking_code'] ?? '' }}"
+                                                                    data-status-id="{{ $event['status_id'] ?? '' }}"
+                                                                    data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                    data-client-name="{{ $event['client_name'] ?? '' }}"
+                                                                    data-client-phone="{{ $event['client_phone'] ?? '' }}"
+                                                                    data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
+                                                                    data-service-name="{{ $event['service_name'] ?? '' }}"
+                                                                    data-category-name="{{ $event['category_name'] ?? '' }}"
+                                                                    data-categories-id="{{ $event['categories_id'] ?? '' }}"
+                                                                    data-therapist-name="{{ $event['therapist_name'] ?? '' }}"
+                                                                    data-display-time="{{ $event['display_time'] ?? '' }}"
+                                                                    data-selection-mode="{{ $event['selection_mode'] ?? '' }}"
+                                                                    data-booking-type="{{ $event['booking_type'] ?? '' }}"
+                                                                    data-booking-mode="{{ $event['booking_mode'] ?? '' }}"
+                                                                    data-direct-booking="{{ !empty($event['direct_booking']) ? 1 : 0 }}"
+                                                                    data-created-time="{{ $event['created_time'] ?? '' }}"
+                                                                    data-remark="{{ $event['remark'] ?? '' }}">
+
+                                                                    <div class="booking-card-header-line">
+                                                                        <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
+                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                    </div>
+                                                                    <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
+                                                                    <div class="booking-card-meta">
+                                                                        <span class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span>
+                                                                    </div>
+                                                                    <span class="booking-card-count-mode">
+                                                                        <span class="booking-card-mode-right">{{ $bookingModeDisplaySpa($event['booking_mode'] ?? '', $event['direct_booking'] ?? false) }}</span>
+                                                                    </span>
+                                                                </div>
+                                                                </div>
+                                                            @endforeach
+
+                                                        @endif
+                                                    @endforeach
+                                                </td>
+                                            @endforeach
+                                        </tr>
+                                        @endforeach
+                                        </tbody>
                                     </table>
-                                    <div id="booking_calendar"></div>
                                 </div>
                             </div>
                     </div>
@@ -4119,24 +4414,92 @@ $useEthiopianBookingCalendar = !(
                     <div class="tab-pane fade" id="list" role="tabpanel">
                         <ul class="nav nav-tabs booking-main-category-tabs" role="tablist">
                             @foreach(($catagories_salon ?? []) as $index => $category)
+                                @php
+                                    $categoryServiceNames = ($servicesSalon ?? collect())->where('categories_id', $category->id)->pluck('ServiceName')->implode(', ');
+                                @endphp
                                 <li class="nav-item">
                                     <a class="nav-link booking-main-category-tab {{ $index === 0 ? 'active' : '' }}"
                                        href="#"
                                        data-booking-type="salon"
-                                       data-category-id="{{ $category->id }}">
+                                       data-category-id="{{ $category->id }}"
+                                       title="{{ $categoryServiceNames ?: 'No services in this category' }}">
+                                        <span class="category-tab-dot"></span>
                                         {{ $category->Name ?? $category->name }}
+                                        <span class="badge badge-pill badge-light-secondary ml-25">{{ ($serviceCountByCategorySalon ?? collect())[$category->id] ?? 0 }}</span>
                                     </a>
                                 </li>
                             @endforeach
                         </ul>
 
+                        <div class="booking-toolbar d-flex align-items-center justify-content-start flex-wrap mb-1 mt-1">
+                            <div class="booking-inline-filters flex-fill d-flex align-items-center justify-content-start">
+                                <div class="booking-filter-item">
+                                    <input type="text"
+                                           id="therapist_salon_search"
+                                           class="form-control"
+                                           placeholder="Search booking...">
+                                </div>
+                                <div class="booking-filter-item">
+                                    <select id="therapist_salon_status_filter"
+                                            class="selectpicker w-100 show-tick"
+                                            data-style="btn btn-outline-secondary waves-effect"
+                                            multiple
+                                            data-live-search="true"
+                                            data-actions-box="true"
+                                            data-none-selected-text="Status"
+                                            data-selected-text-format="count > 0"
+                                            data-count-selected-text="Status ({0})">
+                                        <option value="booked">Booked</option>
+                                        <option value="confirmed">Confirmed</option>
+                                        <option value="checked-in">Checked-In</option>
+                                        <option value="waiting-therapist">Waiting Therapist</option>
+                                        <option value="in-service">In Service</option>
+                                        <option value="service-completed">Service Completed</option>
+                                        <option value="ready-payment">Ready Payment</option>
+                                        <option value="invoice-generated">Invoice Generated</option>
+                                        <option value="partially-paid">Partially Paid</option>
+                                        <option value="paid">Paid</option>
+                                        <option value="closed">Closed</option>
+                                        <option value="cancelled">Cancelled</option>
+                                        <option value="no-show">No-Show</option>
+                                    </select>
+                                </div>
+                                <div class="booking-filter-item">
+                                    <select id="therapist_salon_mode_filter"
+                                            class="selectpicker w-100 show-tick"
+                                            data-style="btn btn-outline-secondary waves-effect"
+                                            multiple
+                                            data-live-search="true"
+                                            data-actions-box="true"
+                                            data-none-selected-text="Mode"
+                                            data-selected-text-format="count > 0"
+                                            data-count-selected-text="Mode ({0})">
+                                        <option value="walkin">Walk-in</option>
+                                        <option value="phone">Phone</option>
+                                    </select>
+                                </div>
+                                <div class="booking-filter-item d-flex align-items-center">
+                                    <span class="booking-time-input-wrap">
+                                        <span class="booking-time-placeholder">From</span>
+                                        <input type="time" id="therapist_salon_time_from" class="form-control" title="Time from&#10;Double-click to clear">
+                                    </span>
+                                    <span class="booking-time-sep">–</span>
+                                    <span class="booking-time-input-wrap">
+                                        <span class="booking-time-placeholder">To</span>
+                                        <input type="time" id="therapist_salon_time_to" class="form-control" title="Time to&#10;Double-click to clear">
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="card-datatable px-0">
+                            <div class="booking-grid-empty" style="display:none;">No therapists found for this category.</div>
                             <div class="booking-calendar-shell">
-                                <table class="booking-main-therapists" data-booking-type="salon">
+                                <table class="booking-main-therapists" id="salon_therapist_grid" data-booking-type="salon">
                                     <thead>
                                     <tr>
                                     <th class="booking-main-therapists-label">Therapists</th>
-                                    @foreach(($employees ?? []) as $employee)
+                                    @foreach(($employeesGridOrder ?? $employees ?? []) as $employee)
                                         <th class="booking-main-therapist-chip"
                                             data-category-ids="{{ $employee->category_ids ?? '' }}">
                                             <span class="avatar-dot">{{ strtoupper(substr($employee->fullname ?? 'T', 0, 1)) }}</span>
@@ -4145,13 +4508,163 @@ $useEthiopianBookingCalendar = !(
                                     @endforeach
                                     </tr>
                                     </thead>
+                                    <tbody>
+                                    @foreach ($timeline as $slot)
+                                    <tr class="{{ $slot['half'] ? 'half-hour-row' : 'full-hour-row' }}">
+                                        <td class="time-cell">{{ $slot['time'] }}</td>
+
+                                        @foreach (($employeesGridOrder ?? $employees ?? []) as $employeeIndex => $employee)
+                                            @php
+                                                $employeeStyle = $styles[$employeeIndex % count($styles)];
+                                                $events = $therapistBookingGrid->get($slot['key'] . '_' . $employee->id, collect());
+                                            @endphp
+                                            <td class="booking-therapist-slot"
+                                                data-category-ids="{{ $employee->category_ids ?? '' }}"
+                                                data-time-key="{{ $slot['key'] }}"
+                                                data-display-time="{{ $slot['time'] }}"
+                                                style="
+                                                    --slot-bg: {{ $employeeStyle['bg'] }};
+                                                    --slot-border: {{ $employeeStyle['border'] }};
+                                                ">
+                                                @foreach ($events->groupBy('booking_date') as $bookingDate => $datedEvents)
+                                                    @php
+                                                        $uniqueBookingCount = $datedEvents->pluck('booking_id')->filter()->unique()->count();
+                                                    @endphp
+                                                    @if ($uniqueBookingCount > 1)
+                                                        @php
+                                                            $collapseId = 'therapist_group_' . md5('salon_' . $bookingDate . '_' . $slot['key'] . '_' . $employee->id);
+                                                            $firstGroupEvent = $datedEvents->first();
+                                                        @endphp
+
+                                                        <div class="booking-group-wrap" data-booking-date="{{ $bookingDate }}">
+                                                            <div class="booking-card booking-group-card"
+                                                                data-booking-date="{{ $bookingDate }}"
+                                                                data-target="#{{ $collapseId }}">
+                                                                data-categories-id="{{ $firstGroupEvent['categories_id'] ?? '' }}"
+                                                                <div class="booking-group-summary-row">
+                                                                    <div class="min-w-0">
+                                                                        <div class="booking-group-header-line">
+                                                                            <span class="booking-group-code">{{ $firstGroupEvent['booking_code'] ?? 'Booking' }}</span>
+                                                                            <span class="booking-group-status {{ $bookingStatusClass($firstGroupEvent['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($firstGroupEvent['status_name'] ?? 'Booked') }}</span>
+                                                                        </div>
+                                                                        <span class="booking-group-client-name">{{ $firstGroupEvent['client_name'] ?? 'Client' }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="booking-group-footer" data-group-target="#{{ $collapseId }}">
+                                                                <span class="booking-group-more-wrap">
+                                                                    <span class="booking-group-booked-count">{{ max($uniqueBookingCount - 1, 0) }}</span>
+                                                                    <button type="button"
+                                                                            class="booking-group-more"
+                                                                            data-toggle="collapse"
+                                                                            data-target="#{{ $collapseId }}"
+                                                                            aria-expanded="false"
+                                                                            aria-controls="{{ $collapseId }}">More</button>
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="collapse mt-50" id="{{ $collapseId }}">
+                                                            @foreach ($datedEvents->unique('booking_id') as $event)
+                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                    data-booking-service-id="{{ $event['id'] ?? '' }}"
+                                                                    data-booking-date="{{ $event['booking_date'] }}"
+                                                                    data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
+                                                                    data-booking-id="{{ $event['booking_id'] ?? '' }}"
+                                                                    data-booking-code="{{ $event['booking_code'] ?? '' }}"
+                                                                    data-status-id="{{ $event['status_id'] ?? '' }}"
+                                                                    data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                    data-client-name="{{ $event['client_name'] ?? '' }}"
+                                                                    data-client-phone="{{ $event['client_phone'] ?? '' }}"
+                                                                    data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
+                                                                    data-service-name="{{ $event['service_name'] ?? '' }}"
+                                                                    data-category-name="{{ $event['category_name'] ?? '' }}"
+                                                                    data-categories-id="{{ $event['categories_id'] ?? '' }}"
+                                                                    data-therapist-name="{{ $event['therapist_name'] ?? '' }}"
+                                                                    data-display-time="{{ $event['display_time'] ?? '' }}"
+                                                                    data-selection-mode="{{ $event['selection_mode'] ?? '' }}"
+                                                                    data-booking-type="{{ $event['booking_type'] ?? '' }}"
+                                                                    data-booking-mode="{{ $event['booking_mode'] ?? '' }}"
+                                                                    data-direct-booking="{{ !empty($event['direct_booking']) ? 1 : 0 }}"
+                                                                    data-created-time="{{ $event['created_time'] ?? '' }}"
+                                                                    data-remark="{{ $event['remark'] ?? '' }}">
+
+                                                                    <div class="booking-card-header-line">
+                                                                        <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
+                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                    </div>
+                                                                    <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
+                                                                    <div class="booking-card-meta">
+                                                                        <span class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span>
+                                                                    </div>
+                                                                    <span class="booking-card-count-mode">
+                                                                        <span class="booking-card-mode-right">{{ $bookingModeDisplay($event['booking_mode'] ?? '', $event['direct_booking'] ?? false) }}</span>
+                                                                    </span>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+
+                                                    @else
+
+                                                        @foreach ($datedEvents->unique('booking_id') as $event)
+                                                            <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
+                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                data-booking-service-id="{{ $event['id'] ?? '' }}"
+                                                                data-booking-date="{{ $event['booking_date'] }}"
+                                                                data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
+                                                                data-booking-id="{{ $event['booking_id'] ?? '' }}"
+                                                                data-booking-code="{{ $event['booking_code'] ?? '' }}"
+                                                                data-status-id="{{ $event['status_id'] ?? '' }}"
+                                                                data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                data-client-name="{{ $event['client_name'] ?? '' }}"
+                                                                data-client-phone="{{ $event['client_phone'] ?? '' }}"
+                                                                data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
+                                                                data-service-name="{{ $event['service_name'] ?? '' }}"
+                                                                data-category-name="{{ $event['category_name'] ?? '' }}"
+                                                                data-categories-id="{{ $event['categories_id'] ?? '' }}"
+                                                                data-therapist-name="{{ $event['therapist_name'] ?? '' }}"
+                                                                data-display-time="{{ $event['display_time'] ?? '' }}"
+                                                                data-selection-mode="{{ $event['selection_mode'] ?? '' }}"
+                                                                data-booking-type="{{ $event['booking_type'] ?? '' }}"
+                                                                data-booking-mode="{{ $event['booking_mode'] ?? '' }}"
+                                                                data-direct-booking="{{ !empty($event['direct_booking']) ? 1 : 0 }}"
+                                                                data-created-time="{{ $event['created_time'] ?? '' }}"
+                                                                data-remark="{{ $event['remark'] ?? '' }}">
+
+                                                                <div class="booking-card-header-line">
+                                                                    <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
+                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                </div>
+                                                                <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
+                                                                <div class="booking-card-meta">
+                                                                    <span class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span>
+                                                                </div>
+                                                                <span class="booking-card-count-mode">
+                                                                    <span class="booking-card-mode-right">{{ $bookingModeDisplay($event['booking_mode'] ?? '', $event['direct_booking'] ?? false) }}</span>
+                                                                </span>
+                                                            </div>
+                                                            </div>
+                                                        @endforeach
+
+                                                    @endif
+                                                @endforeach
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                    @endforeach
+                                    </tbody>
                                 </table>
-                                <div class="p-2 text-muted text-center">Salon calendar</div>
                             </div>
                         </div>
                     </div>
 
                         </div>
+                    </div>
+
+                    {{-- Off-screen (horizontal) booking scroll indicator for the Therapist tab's grid --}}
+                    <div id="therapist_side_indicator" style="display:none">
+                        <i class="fa-solid fa-chevron-right mr-50"></i>
+                        <span id="therapist_side_count">0</span> booking<span id="therapist_side_plural">s</span> to the right
                     </div>
 
                 </div>
@@ -4426,6 +4939,7 @@ $useEthiopianBookingCalendar = !(
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Start Time:</strong> <span id="assignment_booking_info_start_time" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Finish Time:</strong> <span id="assignment_booking_info_finish_time" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Remark:</strong> <span id="assignment_booking_info_remark" class="text-secondary"></span></div>
+                                        <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12" id="assignment_booking_info_material_issue_row" style="display:none;"><strong>Material Issue:</strong> <span id="assignment_booking_info_material_issue" class="text-secondary"></span></div>
                                     </div>
                                 </div>
                             </div>
@@ -4564,13 +5078,13 @@ $useEthiopianBookingCalendar = !(
                         </li>
                         <li><div class="dropdown-divider"></div></li>
                         <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_reschedule_action">
-                                <i class="fa-solid fa-calendar-day"></i> Reschedule
+                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_assign_therapist_action">
+                                <i class="fa-solid fa-user-plus"></i> Assign Therapist
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_assign_therapist_action">
-                                <i class="fa-solid fa-user-plus"></i> Assign Therapist
+                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_material_issue_action">
+                                <i class="fa-solid fa-box-open"></i> Issue
                             </a>
                         </li>
                         <li>
@@ -4598,6 +5112,47 @@ $useEthiopianBookingCalendar = !(
     </div>
 </div>
 
+<!-- Material Issue Status Modal — read-only. Approving/declining the
+     auto-created stock request is exclusively a kiosk (PIN/signature)
+     action; this just lets front-desk/admin staff see where it stands. -->
+<div class="modal modal-slide-in fade" id="assignment_material_issue_modal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="assignment_material_issue_modal_title" aria-hidden="true">
+    <div class="modal-dialog sidebar-lg action_slide_modal" style="width: 30%;">
+        <div class="modal-content p-0">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
+            <div class="modal-header mb-1">
+                <h5 class="modal-title slide_form_title" id="assignment_material_issue_modal_title">Material Issue Status</h5>
+            </div>
+            <div class="modal-body">
+                <div id="assignment_material_issue_none" class="text-muted" style="display:none;">
+                    No materials required for this service — it has no active recipe, or no items on file.
+                </div>
+                <div id="assignment_material_issue_content" style="display:none;">
+                    <div class="mb-1">
+                        <strong>Status:</strong> <span id="assignment_material_issue_status_badge"></span>
+                    </div>
+                    <div class="mb-1"><strong>Requested:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
+                    <div id="assignment_material_issue_issued_block" style="display:none;">
+                        <div class="mb-1"><strong>Approved By:</strong> <span id="assignment_material_issue_approved_by" class="text-secondary"></span></div>
+                        <div class="mb-1"><strong>Approved At:</strong> <span id="assignment_material_issue_approved_at" class="text-secondary"></span></div>
+                    </div>
+                    <div id="assignment_material_issue_rejected_block" style="display:none;">
+                        <div class="mb-1"><strong>Reason:</strong> <span id="assignment_material_issue_rejected_reason" class="text-secondary"></span></div>
+                        <div class="mb-1"><strong>Rejected At:</strong> <span id="assignment_material_issue_rejected_at" class="text-secondary"></span></div>
+                    </div>
+                    <hr>
+                    <strong>Items:</strong>
+                    <table class="table table-sm table-bordered mt-50">
+                        <thead>
+                            <tr><th>Item</th><th>Qty</th></tr>
+                        </thead>
+                        <tbody id="assignment_material_issue_items_body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Assign Therapist Modal — slides in and sticks to the right, same
      treatment as the View User Log modal (universal-component.blade.php's
      #action-log-universal-modal: .modal-slide-in + sidebar-lg). -->
@@ -4618,14 +5173,11 @@ $useEthiopianBookingCalendar = !(
                     <label for="assignment_therapist_floor" class="mb-50">Floor <span class="text-danger">*</span></label>
                     <select id="assignment_therapist_floor" class="form-control">
                         <option value="">Select floor</option>
-                        <option value="Ground Floor">Ground Floor</option>
-                        <option value="1st Floor">1st Floor</option>
-                        <option value="2nd Floor">2nd Floor</option>
                     </select>
                     <small id="assignment_therapist_floor-error" class="text-danger"></small>
                 </div>
                 <div class="form-group mb-0">
-                    <label for="assignment_therapist_remark" class="mb-50">Remarks <span class="text-danger">*</span></label>
+                    <label for="assignment_therapist_remark" class="mb-50">Remarks</label>
                     <textarea id="assignment_therapist_remark" class="form-control" rows="3" placeholder="Enter placement remarks"></textarea>
                     <small id="assignment_therapist_remark-error" class="text-danger"></small>
                 </div>
@@ -4964,7 +5516,7 @@ $useEthiopianBookingCalendar = !(
                                   <td class="booking-service-cell">
                                       <select name="booking_services[]" class="form-control booking-search-select booking-service-select" data-placeholder="Select Service">
                                           <option value=""></option>
-                                          @foreach(($services ?? []) as $service)
+                                          @foreach(($servicesSpa ?? []) as $service)
                                               <option value="{{ $service->id }}" data-category-id="{{ $service->categories_id }}" data-duration="{{ $service->duration }}">
                                                   {{ $service->ServiceName }}@if(!empty($service->category_name)) - {{ $service->category_name }}@endif
                                               </option>
@@ -5079,7 +5631,7 @@ $useEthiopianBookingCalendar = !(
                                   <td class="booking-service-cell">
                                       <select name="booking_services[]" class="form-control booking-search-select booking-service-select" data-placeholder="Select Service">
                                           <option value=""></option>
-                                          @foreach(($services ?? []) as $service)
+                                          @foreach(($servicesSalon ?? []) as $service)
                                               <option value="{{ $service->id }}" data-category-id="{{ $service->categories_id }}" data-duration="{{ $service->duration }}">
                                                   {{ $service->ServiceName }}@if(!empty($service->category_name)) - {{ $service->category_name }}@endif
                                               </option>
@@ -6159,7 +6711,9 @@ $useEthiopianBookingCalendar = !(
             const $shell = $pane.find('.booking-calendar-shell');
             let activeCount = 0;
 
-            $chips.each(function () {
+            let firstActiveChipIndex = -1;
+
+            $chips.each(function (index) {
                 const $chip = $(this);
                 const isActive = !!categoryId && bookingCategoryListContains($chip.data('category-ids'), categoryId);
 
@@ -6167,15 +6721,85 @@ $useEthiopianBookingCalendar = !(
 
                 if (isActive) {
                     activeCount++;
+                    if (firstActiveChipIndex === -1) {
+                        firstActiveChipIndex = index;
+                    }
                 }
             });
 
+            // Freezes the first currently-visible column next to Time, same
+            // as Time itself freezes — otherwise scrolling right to see
+            // later therapists loses track of who the leftmost one even is.
+            // Index-matched (not id-matched) because chips/slots don't carry
+            // a therapist id attribute — both are built from the same
+            // $employeesGridOrder loop in the same order, so position lines up.
+            $pane.find('.freeze-col').removeClass('freeze-col').css('left', '');
+
+            if (firstActiveChipIndex !== -1) {
+                // Measured, not assumed: table-layout:fixed doesn't guarantee
+                // the Time column actually renders at the CSS var's 82px —
+                // using var(--therapist-label-width) directly here previously
+                // put this column at the same offset as Time itself, so the
+                // two overlapped and rendered on top of each other instead of
+                // sitting side by side.
+                const labelWidth = $pane.find('.booking-main-therapists-label').outerWidth() || 82;
+
+                $chips.eq(firstActiveChipIndex).addClass('freeze-col').css('left', labelWidth + 'px');
+                $pane.find('.booking-main-therapists tbody tr').each(function () {
+                    $(this).find('.booking-therapist-slot').eq(firstActiveChipIndex)
+                        .addClass('freeze-col')
+                        .css('left', labelWidth + 'px');
+                });
+            }
+
+            // Same active/inactive toggle as the chip header row above,
+            // applied to the grid's actual body cells so a column only
+            // shows for the therapists relevant to the selected category.
+            $pane.find('.booking-therapist-slot').each(function () {
+                const $slot = $(this);
+                const isActive = !!categoryId && bookingCategoryListContains($slot.data('category-ids'), categoryId);
+
+                $slot.toggleClass('active', isActive);
+            });
+
+            // A therapist skilled in more than one category (e.g. Massage
+            // and Wax) keeps their column visible under both tabs — correct,
+            // they're qualified for both. But their actual booking only
+            // belongs to ONE category, so without this, whatever they're
+            // currently doing (say, a Massage booking) would still show up
+            // as a card while viewing the unrelated Wax tab. Hide individual
+            // cards whose own category doesn't match, independent of the
+            // date-based show/hide above (a dedicated !important class so
+            // the two filters don't fight over the same inline style).
+            $pane.find('.booking-therapist-slot .booking-card-wrap, .booking-therapist-slot .booking-group-wrap').each(function () {
+                const $wrap = $(this);
+                const $card = $wrap.find('.frontdesk-booking-card, .booking-group-card').first();
+                const cardCategoryId = String($card.data('categories-id') || '');
+                const matches = !categoryId || !cardCategoryId || cardCategoryId === categoryId;
+
+                $wrap.toggleClass('category-mismatch', !matches);
+
+                if ($wrap.hasClass('booking-group-wrap')) {
+                    const target = $card.data('target');
+                    if (target) {
+                        $(target).toggleClass('category-mismatch', !matches);
+                    }
+                }
+            });
+
+            // No therapist is skilled in the selected category — rather than
+            // a grid that renders down to just the sticky label/time column
+            // with nothing next to it (looks broken, not "empty"), hide the
+            // grid entirely and say so.
+            $pane.find('.booking-grid-empty').toggle(activeCount === 0);
+            $shell.toggle(activeCount > 0);
+
             activeCount = Math.max(activeCount, 1);
 
-            const labelWidth = parseFloat($shell.css('--therapist-label-width')) || 82;
-            const shellWidth = $shell.innerWidth() || $pane.innerWidth() || 0;
-            const availableWidth = Math.max(shellWidth - labelWidth, 0);
-            const columnWidth = Math.max(145, Math.floor(availableWidth / activeCount));
+            // Fixed width, same as Frontdesk's category columns — the table
+            // gets wider and scrolls horizontally with more active
+            // therapists rather than shrinking cards to fit.
+            const columnWidth = 220;
 
             $shell
                 .css('--therapist-count', activeCount)
@@ -7299,6 +7923,39 @@ $useEthiopianBookingCalendar = !(
                 $(this).val('').trigger('change');
             });
 
+            // Therapist tab's own filter toolbar — same event-binding pattern
+            // as Frontdesk's above, targeting applyTherapistGridFilters()
+            // instead of applyFrontdeskFilters().
+            let _therapistFilterTimer;
+            $(document).on('input keyup', '#therapist_spa_search, #therapist_salon_search', function () {
+                clearTimeout(_therapistFilterTimer);
+                _therapistFilterTimer = setTimeout(applyTherapistGridFilters, 250);
+            });
+
+            $(document).on('changed.bs.select change', '#therapist_spa_status_filter, #therapist_spa_mode_filter, #therapist_salon_status_filter, #therapist_salon_mode_filter', function () {
+                applyTherapistGridFilters();
+            });
+
+            $(document).on('input change', '#therapist_spa_time_from, #therapist_spa_time_to, #therapist_salon_time_from, #therapist_salon_time_to', function () {
+                $(this).closest('.booking-time-input-wrap').toggleClass('has-value', !!$(this).val());
+                applyTherapistGridFilters();
+            });
+
+            $(document).on('focus', '#therapist_spa_time_from, #therapist_spa_time_to, #therapist_salon_time_from, #therapist_salon_time_to', function () {
+                $(this).closest('.booking-time-input-wrap').addClass('is-focused');
+            });
+
+            $(document).on('blur', '#therapist_spa_time_from, #therapist_spa_time_to, #therapist_salon_time_from, #therapist_salon_time_to', function () {
+                $(this)
+                    .closest('.booking-time-input-wrap')
+                    .removeClass('is-focused')
+                    .toggleClass('has-value', !!$(this).val());
+            });
+
+            $(document).on('dblclick', '#therapist_spa_time_from, #therapist_spa_time_to, #therapist_salon_time_from, #therapist_salon_time_to', function () {
+                $(this).val('').trigger('change');
+            });
+
             if (typeof toastr !== 'undefined') {
                 toastr.options = Object.assign({}, toastr.options || {}, {
                     positionClass: 'toast-top-center'
@@ -7366,58 +8023,54 @@ $useEthiopianBookingCalendar = !(
                 }
             });
 
-            const calendarEl = document.getElementById('booking_calendar');
-
-            bookingCalendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'timeGridDay',
-
-                height: 650,
-
-                headerToolbar: false,
-
-                selectable: true,
-                editable: true,
-                nowIndicator: true,
-                allDaySlot: false,
-                slotMinTime: @json($bookingTimeSetting->start_time ?? '08:00:00'),
-                slotMaxTime: @json($bookingTimeSetting->slot_max_time ?? '20:30:00'),
-                slotDuration: @json($bookingTimeSetting->slot_duration ?? '00:30:00'),
-
-                events: @json($bookingEvents ?? []),
-
-                dateClick: function (info) {
-                    clearBookingForm();
-
-                    bookingSetDateFromGregorian(info.dateStr);
-                    $('#booking_start').val(info.dateStr + 'T09:00');
-                    $('#booking_end').val(info.dateStr + 'T10:00');
-                    syncBookingDateRules();
-
-                    $('#bookingModal').modal('show');
+            // Plain-object stand-in for the FullCalendar instance this used to
+            // be. FullCalendar's own grid rendering (`#booking_calendar`) is
+            // gone — the Therapist tab now uses the same server-rendered
+            // time-slot table Frontdesk uses — but `bookingCalendar` is still
+            // the single shared "current date" state for the whole page
+            // (Frontdesk's date-nav buttons, the Assignment tab's per-date
+            // refresh, etc. all call bookingCalendar.getDate()/.prev()/...).
+            // Keeping the same small interface here means none of those call
+            // sites needed to change.
+            bookingCalendar = {
+                _date: new Date(),
+                _listeners: [],
+                getDate: function () {
+                    return this._date;
                 },
-
-                eventClick: function (info) {
-                    clearBookingForm();
-
-                    $('#booking_id').val(info.event.id);
-                    $('#booking_title').val(info.event.title);
-
-                    if (info.event.start) {
-                        $('#booking_start').val(formatDateTimeLocal(info.event.start));
-                        bookingSetDateFromGregorian(formatDateTimeLocal(info.event.start).slice(0, 10));
+                _setDate: function (date) {
+                    this._date = date;
+                    this._listeners.forEach(function (cb) {
+                        cb();
+                    });
+                },
+                prev: function () {
+                    const d = new Date(this._date);
+                    d.setDate(d.getDate() - 1);
+                    this._setDate(d);
+                },
+                next: function () {
+                    const d = new Date(this._date);
+                    d.setDate(d.getDate() + 1);
+                    this._setDate(d);
+                },
+                today: function () {
+                    this._setDate(new Date());
+                },
+                gotoDate: function (value) {
+                    const d = bookingDateFromString(value);
+                    if (d) {
+                        this._setDate(d);
                     }
-
-                    if (info.event.end) {
-                        $('#booking_end').val(formatDateTimeLocal(info.event.end));
+                },
+                on: function (eventName, cb) {
+                    if (eventName === 'datesSet') {
+                        this._listeners.push(cb);
                     }
-
-                    syncBookingDateRules();
-
-                    $('#bookingModal').modal('show');
-                }
-            });
-
-            bookingCalendar.render();
+                },
+                updateSize: function () {},
+                changeView: function () {}
+            };
 
             function formatBookingDateInput(date) {
                 const pad = n => String(n).padStart(2, '0');
@@ -7569,6 +8222,13 @@ $useEthiopianBookingCalendar = !(
                             render: function (data) {
                                 return assignmentAttendanceStatusBadge(data);
                             }
+                        },
+                        {
+                            data: 'service_count',
+                            name: 'service_count',
+                            orderable: false,
+                            searchable: false,
+                            className: 'text-center'
                         },
                         {
                             data: 'action',
@@ -7754,13 +8414,13 @@ $useEthiopianBookingCalendar = !(
             // A dedicated copy of the Frontdesk modal above for the Customer
             // Assignment table's info icon, keyed by its own state (there is
             // no Frontdesk card element behind it) and with a trimmed
-            // Actions dropdown (View User Log, Reschedule, Assign
-            // Therapist — no Confirm/Edit/Check In/Cancel/Undo).
+            // Actions dropdown (View User Log, Assign Therapist — no
+            // Confirm/Edit/Check In/Cancel/Undo/Reschedule; Reschedule stays
+            // Frontdesk-only).
             let activeAssignmentBookingId = null;
             let activeAssignmentBookingStatusId = null;
             let activeAssignmentServiceId = null;
             let activeAssignmentTypeLabel = '';
-            let activeAssignmentHasDirectBooking = false;
             let activeAssignmentServiceHasTherapist = false;
             let activeAssignmentServiceFinished = false;
 
@@ -7783,16 +8443,17 @@ $useEthiopianBookingCalendar = !(
             }
 
             function syncAssignmentBookingInfoActions() {
-                const statusId = Number(activeAssignmentBookingStatusId);
-                const isConfirmedOrCheckedIn = [16, 17].includes(statusId);
-                const canReschedule = isConfirmedOrCheckedIn && !activeAssignmentHasDirectBooking;
-
-                $('#assignment_booking_reschedule_action').toggle(canReschedule);
                 // Assign Therapist only while this service has no therapist
                 // yet; once assigned it's replaced by Finish, which itself
                 // drops away once the service has been marked complete.
                 $('#assignment_booking_assign_therapist_action').toggle(
                     !!activeAssignmentServiceId && !activeAssignmentServiceHasTherapist
+                );
+                // Issue is purely a read-only status view — stays available
+                // once a therapist is assigned, even after the service is
+                // finished (the material issue's own lifecycle is separate).
+                $('#assignment_booking_material_issue_action').toggle(
+                    !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist
                 );
                 $('#assignment_booking_finish_service_action').toggle(
                     !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist && !activeAssignmentServiceFinished
@@ -7902,6 +8563,44 @@ $useEthiopianBookingCalendar = !(
                 return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
             }
 
+            // Basic Information shows the Material Issue line for both
+            // Pending (still awaiting kiosk approval) and Issued (already
+            // handed over), with the item list under the status so staff
+            // can see what's involved at a glance — Rejected stays out of
+            // this compact summary, still available via Actions > Issue.
+            function loadAssignmentBookingInfoMaterialIssueRow(serviceId) {
+                const $row = $('#assignment_booking_info_material_issue_row');
+                $row.hide();
+
+                if (!serviceId) {
+                    return;
+                }
+
+                $.get("{{ url('/booking/assignment-material-issue-status') }}", {
+                    booking_service_id: serviceId
+                }).done(function (res) {
+                    if (!res.exists || (res.status !== 'issued' && res.status !== 'pending')) {
+                        return;
+                    }
+
+                    let statusLine = renderMaterialIssueStatusBadge(res.status);
+
+                    if (res.status === 'issued') {
+                        const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
+                        statusLine += ' ' + bookingInfoEscape((res.approved_by || 'Not identified') + via);
+                    }
+
+                    const itemsText = (res.items || []).map(function (item) {
+                        return item.name + ' x' + item.qty + (item.unit ? ' ' + item.unit : '');
+                    }).join(', ');
+
+                    $('#assignment_booking_info_material_issue').html(
+                        statusLine + (itemsText ? '<br><span class="text-secondary small">' + bookingInfoEscape(itemsText) + '</span>' : '')
+                    );
+                    $row.show();
+                });
+            }
+
             function openAssignmentBookingInfoModal(bookingId, typeLabel, serviceId) {
                 if (!bookingId) {
                     return;
@@ -7920,7 +8619,6 @@ $useEthiopianBookingCalendar = !(
                         const booking = response.booking || {};
                         const items = response.items || [];
                         activeAssignmentBookingStatusId = booking.status_id;
-                        activeAssignmentHasDirectBooking = items.some(function (item) { return !!item.direct_booking; });
 
                         const activeServiceItem = items.find(function (item) {
                             return String(item.id) === String(activeAssignmentServiceId);
@@ -7954,6 +8652,7 @@ $useEthiopianBookingCalendar = !(
 
                         renderAssignmentBookingInfoDetails(items, booking, bookingInfoTabType);
                         syncAssignmentBookingInfoActions();
+                        loadAssignmentBookingInfoMaterialIssueRow(activeAssignmentServiceId);
 
                         $('#AssignmentDetailsCollapse_booking_info').collapse('show');
                         $('#assignmentBookingInfoAccordionToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
@@ -7966,49 +8665,6 @@ $useEthiopianBookingCalendar = !(
                     }
                 });
             }
-
-            $('#assignment_booking_reschedule_action').on('click', function (e) {
-                e.preventDefault();
-
-                if (!activeAssignmentBookingId || ![16, 17].includes(Number(activeAssignmentBookingStatusId))) {
-                    return;
-                }
-
-                const $action = $(this);
-                $action.addClass('disabled').attr('aria-disabled', 'true');
-
-                $.ajax({
-                    url: "{{ url('/booking') }}/" + encodeURIComponent(activeAssignmentBookingId) + "/details",
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function (response) {
-                        fillBookingEditModal(response);
-
-                        $('#bookingModal').data('rescheduleDateTouched', false).data('rescheduleTimeTouched', false);
-                        $('#bookingModalTitleText').text('Reschedule Booking');
-                        $('#saveBookingBtnText').text('Reschedule');
-                        $('#bookingModal').data('rescheduleMode', true);
-                        syncRescheduleSaveButtonState();
-                        $('#assignment_booking_info_modal').modal('hide');
-                        $('#bookingModal').modal('show');
-                        $('#bookingModal').one('shown.bs.modal', function () {
-                            syncRescheduleSaveButtonState();
-                            const $dateField = $('#booking_date_eth_visible').is(':visible')
-                                ? $('#booking_date_eth_visible')
-                                : $('#booking_date');
-                            $dateField.focus();
-                        });
-                    },
-                    error: function (xhr) {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(xhr.responseJSON?.message || 'Failed to load booking for reschedule.');
-                        }
-                    },
-                    complete: function () {
-                        $action.removeClass('disabled').removeAttr('aria-disabled');
-                    }
-                });
-            });
 
             $('#assignment_booking_view_log_action').on('click', function (e) {
                 e.preventDefault();
@@ -8063,6 +8719,30 @@ $useEthiopianBookingCalendar = !(
                 );
             });
 
+            // Floor options come from Spa Settings > Floors (not hardcoded)
+            // so front desk/managers can add, rename, or retire floors
+            // without a code change. Fetched fresh each time the Assign
+            // Therapist modal opens, same as the therapist list above.
+            function loadAssignmentFloorOptions() {
+                const $select = $('#assignment_therapist_floor');
+
+                $.get("{{ url('/spa-settings/floors') }}")
+                    .done(function (response) {
+                        const floors = (response.floors || []).filter(function (f) {
+                            return (f.status || 'Active') === 'Active';
+                        });
+
+                        const options = floors.map(function (f) {
+                            return `<option value="${bookingInfoEscape(f.name)}">${bookingInfoEscape(f.name)}</option>`;
+                        }).join('');
+
+                        $select.html('<option value="">Select floor</option>' + options);
+                    })
+                    .fail(function () {
+                        $select.html('<option value="">Select floor</option>');
+                    });
+            }
+
             // ---- Therapist assignment (per service row) ----
             // Lists only punched-in therapists matching the booking's
             // category, earliest punch-in first (and preselected), so the
@@ -8097,6 +8777,7 @@ $useEthiopianBookingCalendar = !(
                         $('#assignment_therapist_remark-error').text('');
                         $('#assignment_therapist_floor').val('').removeClass('is-invalid');
                         $('#assignment_therapist_floor-error').text('');
+                        loadAssignmentFloorOptions();
                         $('#assignment_therapist_modal')
                             .data('service-id', serviceId)
                             .data('type-label', typeLabel)
@@ -8117,6 +8798,65 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 openAssignTherapistPicker(activeAssignmentServiceId, activeAssignmentTypeLabel);
+            });
+
+            function renderMaterialIssueStatusBadge(status) {
+                const map = {
+                    pending: '<span class="badge badge-warning">Pending</span>',
+                    issued: '<span class="badge badge-success">Issued</span>',
+                    rejected: '<span class="badge badge-danger">Rejected</span>'
+                };
+
+                return map[status] || '<span class="badge badge-secondary">' + status + '</span>';
+            }
+
+            $('#assignment_booking_material_issue_action').on('click', function (e) {
+                e.preventDefault();
+
+                if ($(this).hasClass('disabled') || !activeAssignmentServiceId) {
+                    return;
+                }
+
+                $.get("{{ url('/booking/assignment-material-issue-status') }}", {
+                    booking_service_id: activeAssignmentServiceId
+                }).done(function (res) {
+                    $('#assignment_material_issue_none').toggle(!res.exists);
+                    $('#assignment_material_issue_content').toggle(!!res.exists);
+
+                    if (res.exists) {
+                        $('#assignment_material_issue_status_badge').html(renderMaterialIssueStatusBadge(res.status));
+                        $('#assignment_material_issue_requested_at').text(res.requested_at || 'N/A');
+
+                        const isIssued = res.status === 'issued';
+                        const isRejected = res.status === 'rejected';
+
+                        $('#assignment_material_issue_issued_block').toggle(isIssued);
+                        $('#assignment_material_issue_rejected_block').toggle(isRejected);
+
+                        if (isIssued) {
+                            const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
+                            $('#assignment_material_issue_approved_by').text((res.approved_by || 'Not identified') + via);
+                            $('#assignment_material_issue_approved_at').text(res.approved_at || 'N/A');
+                        }
+
+                        if (isRejected) {
+                            const reasonLabels = { out_of_stock: 'Out of Stock', wrong_item: 'Wrong Item', other: 'Other' };
+                            $('#assignment_material_issue_rejected_reason').text(reasonLabels[res.rejected_reason] || res.rejected_reason || 'N/A');
+                            $('#assignment_material_issue_rejected_at').text(res.rejected_at || 'N/A');
+                        }
+
+                        const itemRows = (res.items || []).map(function (item) {
+                            return '<tr><td>' + $('<div>').text(item.name).html() + '</td><td>' + $('<div>').text(item.qty + (item.unit ? ' ' + item.unit : '')).html() + '</td></tr>';
+                        }).join('');
+                        $('#assignment_material_issue_items_body').html(itemRows);
+                    }
+
+                    $('#assignment_material_issue_modal').modal('show');
+                }).fail(function (xhr) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error(xhr.responseJSON?.message || 'Failed to load material issue status.');
+                    }
+                });
             });
 
             $('#assignment_booking_finish_service_action').on('click', function (e) {
@@ -8141,7 +8881,9 @@ $useEthiopianBookingCalendar = !(
                         assignmentCustomersTable.ajax.reload(null, false);
                     }
                     refreshAssignmentAttendanceForDate(currentAssignmentDate);
-                    $('#assignment_booking_info_modal').modal('hide');
+                    // Refresh in place instead of closing, so the updated status/
+                    // actions are visible immediately.
+                    openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
                 }).fail(function (xhr) {
                     if (typeof toastr !== 'undefined') {
                         toastr.error(xhr.responseJSON?.message || 'Failed to finish service.');
@@ -8184,7 +8926,7 @@ $useEthiopianBookingCalendar = !(
                                 assignmentCustomersTable.ajax.reload(null, false);
                             }
                             refreshAssignmentAttendanceForDate(currentAssignmentDate);
-                            $('#assignment_booking_info_modal').modal('hide');
+                            openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
                         }).fail(function (xhr) {
                             if (typeof toastr !== 'undefined') {
                                 toastr.error(xhr.responseJSON?.message || 'Failed to undo assignment.');
@@ -8229,7 +8971,7 @@ $useEthiopianBookingCalendar = !(
                                 assignmentCustomersTable.ajax.reload(null, false);
                             }
                             refreshAssignmentAttendanceForDate(currentAssignmentDate);
-                            $('#assignment_booking_info_modal').modal('hide');
+                            openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
                         }).fail(function (xhr) {
                             if (typeof toastr !== 'undefined') {
                                 toastr.error(xhr.responseJSON?.message || 'Failed to undo finish.');
@@ -8265,17 +9007,8 @@ $useEthiopianBookingCalendar = !(
                     $('#assignment_therapist_floor').removeClass('is-invalid');
                 }
 
-                if (!remark) {
-                    $('#assignment_therapist_remark-error').text('Placement remark is required.');
-                    $('#assignment_therapist_remark').addClass('is-invalid');
-                    hasError = true;
-                } else {
-                    $('#assignment_therapist_remark-error').text('');
-                    $('#assignment_therapist_remark').removeClass('is-invalid');
-                }
-
                 if (hasError) {
-                    (!floor ? $('#assignment_therapist_floor') : $('#assignment_therapist_remark')).focus();
+                    $('#assignment_therapist_floor').focus();
                     return;
                 }
 
@@ -8300,7 +9033,10 @@ $useEthiopianBookingCalendar = !(
                     // status immediately.
                     refreshAssignmentAttendanceForDate(currentAssignmentDate);
                     $('#assignment_therapist_modal').modal('hide');
-                    $('#assignment_booking_info_modal').modal('hide');
+                    // Refresh the Assignment Information modal in place instead of
+                    // closing it, so the newly-assigned therapist/status show
+                    // immediately.
+                    openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
                 }).fail(function (xhr) {
                     if (typeof toastr !== 'undefined') {
                         toastr.error(xhr.responseJSON?.message || 'Failed to assign therapist.');
@@ -8431,9 +9167,16 @@ $useEthiopianBookingCalendar = !(
                 });
 
                 applyFrontdeskFilters();
+                applyTherapistGridFilters();
                 refreshAssignmentAttendanceForDate(currentDate);
                 refreshAssignmentCustomersForDate(currentDate);
                 setTimeout(updateFrontdeskBelowIndicator, 100);
+                setTimeout(function () {
+                    $('#grid, #list').each(function () {
+                        updateCategoryTabIndicators($(this));
+                    });
+                    updateTherapistSideIndicator();
+                }, 100);
             }
 
             function updateFrontdeskBelowIndicator() {
@@ -8465,6 +9208,95 @@ $useEthiopianBookingCalendar = !(
             }
 
             $(window).on('scroll.frontdeskBelow', updateFrontdeskBelowIndicator);
+
+            // Lights up a small dot on each category tab that currently has
+            // at least one assigned booking card matching the selected date,
+            // so staff can see which categories have active work without
+            // clicking through each tab. Every card in the therapist grid is
+            // by construction already therapist-assigned ($therapistBookingGrid
+            // only groups items with a therapists_id) — so "has a matching
+            // card" already means "has an assignment", nothing extra to check.
+            //
+            // Deliberately checks data-booking-date directly rather than
+            // jQuery's :visible — a card's wrapping .booking-therapist-slot
+            // cell is display:none for every category except whichever tab
+            // is currently active (that's the column-filter mechanism), so
+            // :visible would only ever be true for the one tab last clicked.
+            function updateCategoryTabIndicators($pane) {
+                if (!bookingCalendar) return;
+                const currentDate = formatBookingDateInput(bookingCalendar.getDate());
+
+                $pane.find('.booking-main-category-tab').each(function () {
+                    const $tab = $(this);
+                    const categoryId = String($tab.data('category-id') || '');
+                    let hasAssigned = false;
+
+                    if (categoryId) {
+                        $pane.find('.booking-card-wrap, .booking-group-wrap').each(function () {
+                            if ($(this).data('booking-date') !== currentDate) {
+                                return;
+                            }
+                            const $card = $(this).find('.frontdesk-booking-card, .booking-group-card').first();
+                            if (String($card.data('categories-id') || '') === categoryId) {
+                                hasAssigned = true;
+                                return false;
+                            }
+                        });
+                    }
+
+                    $tab.find('.category-tab-dot').toggleClass('active', hasAssigned);
+                });
+            }
+
+            // Therapist tab equivalent of the above — off-screen bookings
+            // are found by scrolling .booking-calendar-shell horizontally
+            // (per-therapist columns) rather than the whole page vertically.
+            function updateTherapistSideIndicator() {
+                const $indicator = $('#therapist_side_indicator');
+
+                if (!$('#reception').hasClass('active') && !$('#reception').hasClass('show')) {
+                    $indicator.hide();
+                    return;
+                }
+
+                const isSpaPane = $('#grid').hasClass('active') || $('#grid').hasClass('show');
+                const $shell = (isSpaPane ? $('#grid') : $('#list')).find('.booking-calendar-shell').first();
+
+                if (!$shell.length) {
+                    $indicator.hide();
+                    return;
+                }
+
+                const visibleRight = $shell[0].getBoundingClientRect().right;
+                let sideCount = 0;
+                let $firstSide = null;
+
+                $shell.find('.booking-card-wrap:visible, .booking-group-wrap:visible').each(function () {
+                    const left = this.getBoundingClientRect().left;
+                    if (left > visibleRight - 20) {
+                        sideCount++;
+                        if (!$firstSide) $firstSide = $(this);
+                    }
+                });
+
+                if (sideCount > 0) {
+                    $('#therapist_side_count').text(sideCount);
+                    $('#therapist_side_plural').text(sideCount === 1 ? '' : 's');
+                    $indicator.data('first-side', $firstSide).show();
+                } else {
+                    $indicator.hide();
+                }
+            }
+
+            $(document).on('scroll.therapistSide', '.booking-calendar-shell', updateTherapistSideIndicator);
+
+            $(document).on('click', '#therapist_side_indicator', function () {
+                const $target = $(this).data('first-side');
+                if ($target && $target.length) {
+                    $target[0].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    setTimeout(updateTherapistSideIndicator, 350);
+                }
+            });
 
             // Show the full text in a tooltip when a booking card field is truncated
             // with an ellipsis. The title is set on hover only when the element is
@@ -8525,7 +9357,8 @@ $useEthiopianBookingCalendar = !(
                         $card.data('client-name'),
                         $card.data('booking-code'),
                         $card.data('client-phone'),
-                        $card.data('service-name')
+                        $card.data('service-name'),
+                        $card.data('therapist-name')
                     ].map(function (v) { return (v || '').toLowerCase(); });
 
                     if (!fields.some(function (f) { return f.indexOf(searchVal) !== -1; })) {
@@ -8643,7 +9476,129 @@ $useEthiopianBookingCalendar = !(
                     });
 
                     applyBookingHighlight('#' + $table.attr('id'), searchVal);
+
+                    // Beyond filtering/highlighting cards, also match the
+                    // search text against the therapist's own name and
+                    // highlight their whole column — with many columns
+                    // often scrolled out of view, finding a specific
+                    // therapist by name is the point, not just their cards.
+                    const $chips = $table.find('.booking-main-therapist-chip');
+                    let $firstMatchedChip = null;
+
+                    $chips.each(function (index) {
+                        const $chip = $(this);
+                        const chipName = $chip.text().trim().toLowerCase();
+                        const isMatch = !!searchVal && chipName.indexOf(searchVal) !== -1;
+
+                        $chip.toggleClass('search-match', isMatch);
+                        // $table IS .booking-main-therapists already — find()
+                        // needs a plain descendant selector, not the table's
+                        // own class again (that never matches a descendant).
+                        $table.find('tbody tr').each(function () {
+                            $(this).find('.booking-therapist-slot').eq(index).toggleClass('search-match', isMatch);
+                        });
+
+                        if (isMatch && !$firstMatchedChip) {
+                            $firstMatchedChip = $chip;
+                        }
+                    });
+
+                    // Bring the matched column into view — restores to
+                    // wherever it already was once the search box is cleared
+                    // (isMatch is only ever true with a non-empty searchVal,
+                    // so an empty box just leaves every column un-highlighted
+                    // without forcing any scroll of its own).
+                    if ($firstMatchedChip) {
+                        $firstMatchedChip[0].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                    }
                 });
+            }
+
+            // Same filtering as applyFrontdeskFilters(), scoped to the
+            // Therapist tab's grid tables instead — category isn't part of
+            // this filter set since the category tabs already do that job
+            // (a dropdown that duplicated it would just be redundant).
+            function applyTherapistGridFilters() {
+                if (!bookingCalendar) return;
+                const currentDate = formatBookingDateInput(bookingCalendar.getDate());
+
+                $('#spa_therapist_grid, #salon_therapist_grid').each(function () {
+                    const $table = $(this);
+                    const isSpa = $table.attr('id') === 'spa_therapist_grid';
+
+                    const searchVal = ((isSpa ? $('#therapist_spa_search') : $('#therapist_salon_search')).val() || '').trim().toLowerCase();
+                    const statuses  = (isSpa ? $('#therapist_spa_status_filter') : $('#therapist_salon_status_filter')).val() || [];
+                    const modes     = (isSpa ? $('#therapist_spa_mode_filter')   : $('#therapist_salon_mode_filter')).val() || [];
+                    const timeFrom  = parseInputTimeToMins((isSpa ? $('#therapist_spa_time_from') : $('#therapist_salon_time_from')).val() || '');
+                    const timeTo    = parseInputTimeToMins((isSpa ? $('#therapist_spa_time_to')   : $('#therapist_salon_time_to')).val() || '');
+                    const categories = [];
+
+                    const hasFilters = searchVal || statuses.length || modes.length || timeFrom !== null || timeTo !== null;
+
+                    $table.find('.booking-card-wrap').each(function () {
+                        const $wrap = $(this);
+                        if ($wrap.data('booking-date') !== currentDate) {
+                            $wrap.hide();
+                            return;
+                        }
+                        if (!hasFilters) {
+                            $wrap.show();
+                            return;
+                        }
+                        const $card = $wrap.find('.frontdesk-booking-card').first();
+                        $wrap.toggle($card.length ? cardMatchesFilter($card, searchVal, statuses, modes, categories, timeFrom, timeTo) : true);
+                    });
+
+                    $table.find('.booking-group-wrap').each(function () {
+                        const $groupWrap = $(this);
+                        const collapseTarget = $groupWrap.find('.booking-group-card').data('target');
+                        const $collapseEl = collapseTarget ? $(collapseTarget) : $();
+                        if ($groupWrap.data('booking-date') !== currentDate) {
+                            $groupWrap.hide();
+                            if ($collapseEl.length && searchVal) {
+                                $collapseEl.removeData('booking-search-expanded').collapse('hide');
+                            }
+                            return;
+                        }
+                        if (!hasFilters) {
+                            $groupWrap.show();
+                            if ($collapseEl.length) {
+                                $collapseEl
+                                    .removeData('booking-search-expanded')
+                                    .find('.frontdesk-booking-card')
+                                    .show();
+
+                                if ($collapseEl.hasClass('show')) {
+                                    $collapseEl.collapse('hide');
+                                } else {
+                                    syncBookingGroupFooter($collapseEl[0], false);
+                                }
+                            }
+                            return;
+                        }
+                        let anyMatch = false;
+                        $collapseEl.find('.frontdesk-booking-card').each(function () {
+                            const matches = cardMatchesFilter($(this), searchVal, statuses, modes, categories, timeFrom, timeTo);
+                            $(this).toggle(matches);
+                            if (matches) {
+                                anyMatch = true;
+                            }
+                        });
+                        $groupWrap.toggle(anyMatch);
+
+                        if ($collapseEl.length) {
+                            if (searchVal && anyMatch) {
+                                $collapseEl.data('booking-search-expanded', true).collapse('show');
+                            } else if (!$collapseEl.data('booking-card-clicked')) {
+                                $collapseEl.removeData('booking-search-expanded').collapse('hide');
+                            }
+                        }
+                    });
+
+                    applyBookingHighlight('#' + $table.attr('id'), searchVal);
+                });
+
+                setTimeout(updateTherapistSideIndicator, 50);
             }
 
             let draggedFrontdeskColumn = null;
@@ -10228,7 +11183,7 @@ $useEthiopianBookingCalendar = !(
                 $('#booking_calendar_title').text(
                     useEthiopianBookingCalendar
                         ? formatBookingDisplayDate(bookingCalendar.getDate())
-                        : bookingCalendar.view.title
+                        : bookingCalendar.getDate().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
                 );
 
                 syncBookingNavigationControls();
@@ -10305,14 +11260,6 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 bookingCalendar.gotoDate(selectedDate);
-                updateBookingTitle();
-            });
-
-            $('.booking-view-buttons .btn').on('click', function () {
-                $('.booking-view-buttons .btn').removeClass('active');
-                $(this).addClass('active');
-
-                bookingCalendar.changeView($(this).data('view'));
                 updateBookingTitle();
             });
 
@@ -10846,7 +11793,7 @@ $useEthiopianBookingCalendar = !(
                             return;
                         }
 
-                        ['#spa_frontdesk', '#salon_frontdesk'].forEach(function (selector) {
+                        ['#spa_frontdesk', '#salon_frontdesk', '#spa_therapist_grid', '#salon_therapist_grid'].forEach(function (selector) {
                             const fresh = doc.querySelector(selector);
 
                             if (fresh && $(selector).length) {
@@ -10860,6 +11807,16 @@ $useEthiopianBookingCalendar = !(
 
                         // Re-applies the date filter, nav controls and below-fold indicator.
                         updateBookingTitle();
+
+                        // The therapist grid's column visibility (which
+                        // therapist columns show for the active category tab)
+                        // is JS-applied, not part of the server-rendered HTML
+                        // just swapped in — re-apply it to the fresh cells.
+                        $('#grid, #list').each(function () {
+                            updateMainBookingTherapists($(this));
+                            updateCategoryTabIndicators($(this));
+                        });
+                        setTimeout(updateTherapistSideIndicator, 50);
 
                         if (state.type) {
                             $('#frontdesk-tab').tab('show');
@@ -10957,16 +11914,6 @@ $useEthiopianBookingCalendar = !(
                         if (typeof toastr !== 'undefined') {
                             toastr.success(response.message || 'Booking saved successfully');
                         }
-
-                        (response.events || []).forEach(function (event) {
-                            const existingEvent = bookingCalendar.getEventById(String(event.id));
-
-                            if (existingEvent) {
-                                existingEvent.remove();
-                            }
-
-                            bookingCalendar.addEvent(event);
-                        });
 
                         clearBookingForm();
                         const frontdeskState = {
@@ -11092,6 +12039,8 @@ $useEthiopianBookingCalendar = !(
                 $tab.addClass('active');
                 updateMainBookingTherapists($pane);
                 refreshMainCalendarAlignment($pane);
+                updateCategoryTabIndicators($pane);
+                setTimeout(updateTherapistSideIndicator, 50);
             });
 
             $(document).on('click', '.booking-modal-tabs .nav-item', function (e) {
@@ -11285,6 +12234,7 @@ $useEthiopianBookingCalendar = !(
 
                 updateMainBookingTherapists($pane);
                 refreshMainCalendarAlignment($pane);
+                updateCategoryTabIndicators($pane);
             });
             syncBookingDateRules();
             $('#spa_table_ tbody.booking-service-body tr, #salone_table_ tbody.booking-service-body tr').each(function () {
@@ -11394,7 +12344,10 @@ $useEthiopianBookingCalendar = !(
 
                     updateMainBookingTherapists($pane);
                     refreshMainCalendarAlignment($pane);
+                    updateCategoryTabIndicators($pane);
                 });
+
+                setTimeout(updateTherapistSideIndicator, 50);
             });
 
             $('a[data-toggle="tab"][href="#frontdesk-spa"], a[data-toggle="tab"][href="#frontdesk-salon"]').on('shown.bs.tab', function () {
@@ -11403,6 +12356,19 @@ $useEthiopianBookingCalendar = !(
                 $('a[data-toggle="tab"][href="#frontdesk-spa"], a[data-toggle="tab"][href="#frontdesk-salon"]').removeClass('active');
                 $('a[data-toggle="tab"][href="' + target + '"]').addClass('active');
                 syncBookingNavigationControls();
+            });
+
+            // Both #frontdesk_below_indicator and #therapist_side_indicator
+            // are position:fixed elements outside any .tab-pane, so Bootstrap
+            // switching tabs doesn't hide them on its own — each only
+            // re-checks "am I still on the right tab" when something
+            // triggers it (scroll, date-nav, category click, ...), none of
+            // which fire when you switch AWAY from their tab. Without this,
+            // whichever indicator was last shown just stays floating on
+            // screen regardless of which top-level tab you move to next.
+            $('#frontdesk-tab, #assignment-tab, #reception-tab').on('shown.bs.tab', function () {
+                updateFrontdeskBelowIndicator();
+                updateTherapistSideIndicator();
             });
 
         });
@@ -11586,6 +12552,7 @@ $useEthiopianBookingCalendar = !(
         let originalClientOptions = '';
 
 $(document).ready(function () {
+   
     originalClientOptions = $('.booking-client-select:first').html();
 });
 function updateClientDropdowns() {
