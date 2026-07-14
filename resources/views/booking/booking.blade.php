@@ -13,7 +13,8 @@
    second line (instead of overflowing past the card edge) whenever the
    card is too narrow to fit both on one line — e.g. the Therapist Timing
    column. */
-#assignment .assignment-toolbar {
+#assignment .assignment-toolbar,
+#therapist_timing_modal .assignment-toolbar {
     flex-wrap: wrap;
     align-items: center;
     row-gap: .35rem;
@@ -22,13 +23,15 @@
     box-sizing: border-box;
 }
 
-#assignment .assignment-toolbar .assignment-search-input {
+#assignment .assignment-toolbar .assignment-search-input,
+#therapist_timing_modal .assignment-toolbar .assignment-search-input {
     flex: 1 1 120px;
     min-width: 120px;
     max-width: 260px;
 }
 
-#assignment .assignment-toolbar .assignment-inline-nav {
+#assignment .assignment-toolbar .assignment-inline-nav,
+#therapist_timing_modal .assignment-toolbar .assignment-inline-nav {
     flex: 0 1 auto;
     min-width: 0;
     max-width: 100%;
@@ -67,30 +70,37 @@
     overflow: hidden;
 }
 
-#assignment .table-responsive {
+#assignment .table-responsive,
+#therapist_timing_modal .table-responsive {
     overflow-x: auto;
 }
 
 /* Header casing + row stripe/hover/select — matches services.blade.php's
    #service_table_main treatment. */
 #assignment table thead th,
-#assignment table thead th * {
+#assignment table thead th *,
+#therapist_timing_modal table thead th,
+#therapist_timing_modal table thead th * {
     text-transform: capitalize !important;
 }
 
-#assignment .assignment-attendance-table tbody tr {
+#assignment .assignment-attendance-table tbody tr,
+#therapist_timing_modal .assignment-attendance-table tbody tr {
     cursor: pointer;
 }
 
 #assignment .assignment-attendance-table tbody tr.active-row,
-#assignment .assignment-attendance-table tbody tr.active-row td {
+#assignment .assignment-attendance-table tbody tr.active-row td,
+#therapist_timing_modal .assignment-attendance-table tbody tr.active-row,
+#therapist_timing_modal .assignment-attendance-table tbody tr.active-row td {
     background-color: #e1e1e2 !important;
 }
 
 /* RowGroup header rows (Therapist Timing, grouped by employee_skill_sets
    category) — the vendor rowGroup.bootstrap4.min.css isn't linked, so this
    is a themed equivalent scoped to this table. */
-#assignment .assignment-attendance-table tr.dtrg-group td {
+#assignment .assignment-attendance-table tr.dtrg-group td,
+#therapist_timing_modal .assignment-attendance-table tr.dtrg-group td {
     background-color: #f3f2f7;
     font-weight: 600;
     padding-top: .4rem;
@@ -98,7 +108,8 @@
     text-align: center;
 }
 
-#assignment .assignment-timing-subtabs .nav-link {
+#assignment .assignment-timing-subtabs .nav-link,
+#therapist_timing_modal .assignment-timing-subtabs .nav-link {
     padding: .4rem .9rem;
     font-size: .85rem;
 }
@@ -333,7 +344,8 @@
 
 #booking_info_modal td span.highlight,
 #assignment_booking_info_modal td span.highlight,
-#assignment td span.highlight {
+#assignment td span.highlight,
+#therapist_timing_modal td span.highlight {
     background-color: #fff176;
     padding: 0 1px;
     border-radius: 2px;
@@ -641,38 +653,46 @@
     width: 100% !important;
 }
 
-#assignment .dataTables_wrapper .row {
+#assignment .dataTables_wrapper .row,
+#therapist_timing_modal .dataTables_wrapper .row {
     align-items: center;
     margin-left: 0;
     margin-right: 0;
 }
 
-#assignment .dataTables_filter {
+#assignment .dataTables_filter,
+#therapist_timing_modal .dataTables_filter {
     text-align: left;
 }
 
-#assignment .dataTables_filter label {
+#assignment .dataTables_filter label,
+#therapist_timing_modal .dataTables_filter label {
     margin-bottom: .15rem;
     width: 100%;
 }
 
-#assignment .dataTables_filter input {
+#assignment .dataTables_filter input,
+#therapist_timing_modal .dataTables_filter input {
     max-width: 220px;
     margin-left: 0;
 }
 
-#assignment .dataTables_paginate {
+#assignment .dataTables_paginate,
+#therapist_timing_modal .dataTables_paginate {
     padding-top: .5rem;
     display: flex;
     justify-content: flex-end;
 }
 
 #assignment .dataTables_info,
-#assignment .dataTables_length {
+#assignment .dataTables_length,
+#therapist_timing_modal .dataTables_info,
+#therapist_timing_modal .dataTables_length {
     padding-top: .5rem;
 }
 
-#assignment .assignment-toolbar {
+#assignment .assignment-toolbar,
+#therapist_timing_modal .assignment-toolbar {
     margin-bottom: .25rem !important;
 }
 
@@ -918,6 +938,11 @@
     border-left: 4px solid #FF9F43; /* Orange */
 }
 
+/* Therapist/floor/room assigned, service not started yet */
+.booking-card.assigned {
+    border-left: 4px solid #17A2B8; /* Cyan */
+}
+
 /* Service in progress */
 .booking-card.in-service {
     border-left: 4px solid #2196F3; /* Blue — distinct from Checked In's purple */
@@ -1095,6 +1120,7 @@
 #booking_info_status.checked-in{ color:#6F42C1 !important; }
 #booking_info_status.confirmed{ color:#FFC107 !important; }
 #booking_info_status.waiting-therapist{ color:#FFC107 !important; }
+#booking_info_status.assigned{ color:#17A2B8 !important; }
 #booking_info_status.in-service{ color:#2196F3 !important; }
 #booking_info_status.service-completed{ color:#20C997 !important; }
 #booking_info_status.ready-payment{ color:#FD7E14 !important; }
@@ -1113,6 +1139,7 @@
 #assignment_booking_info_status.checked-in{ color:#6F42C1 !important; }
 #assignment_booking_info_status.confirmed{ color:#FFC107 !important; }
 #assignment_booking_info_status.waiting-therapist{ color:#FFC107 !important; }
+#assignment_booking_info_status.assigned{ color:#17A2B8 !important; }
 #assignment_booking_info_status.in-service{ color:#2196F3 !important; }
 #assignment_booking_info_status.service-completed{ color:#20C997 !important; }
 #assignment_booking_info_status.ready-payment{ color:#FD7E14 !important; }
@@ -1375,6 +1402,8 @@
 .booking-card-status.confirmed, .booking-group-status.confirmed { color: #FFC107; }
 .booking-card-status.waiting-therapist,
 .booking-group-status.waiting-therapist{ color:#FFC107; }
+.booking-card-status.assigned,
+.booking-group-status.assigned{ color:#17A2B8; }
 .booking-card-status.in-service,
 .booking-group-status.in-service{ color:#2196F3; }
 .booking-card-status.service-completed,
@@ -3031,6 +3060,7 @@ $bookingStatusClass = function ($statusName) {
         'checked-in' => 'checked-in',
         'waiting-for-therapist' => 'waiting-therapist',
         'waiting-therapist' => 'waiting-therapist',
+        'assigned' => 'assigned',
         'in-service' => 'in-service',
         'service-completed' => 'service-completed',
         'ready-for-payment' => 'ready-payment',
@@ -3977,84 +4007,13 @@ $useEthiopianBookingCalendar = !(
                             </div>
                          </div> --}}
                          <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-md-12">
                                 <div class="card">
-                                    <div class="card-header assignment-timing-header mb-0">
-                                        <span class="tab-text assignment-timing-title">Therapist Timing</span>
-                                    </div>
-                                    <div class="card-body">
-                                        <ul class="nav nav-tabs assignment-timing-subtabs mb-1" id="assignment_timing_subtabs" role="tablist">
-                                            <li class="nav-item">
-                                                <a class="nav-link active" id="assignment-timing-spa-tab" data-toggle="tab" href="#assignment_timing_spa" role="tab" aria-controls="assignment_timing_spa" aria-selected="true">Spa</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" id="assignment-timing-salon-tab" data-toggle="tab" href="#assignment_timing_salon" role="tab" aria-controls="assignment_timing_salon" aria-selected="false">Salon</a>
-                                            </li>
-                                        </ul>
-                                        <div class="assignment-toolbar d-flex align-items-center justify-content-between mb-1">
-                                            <input type="text" id="assignment_attendance_search"
-                                                class="form-control assignment-search-input" placeholder="Search...">
-                                            <div class="assignment-inline-nav" id="assignment_timing_nav">
-                                                <input type="text"
-                                                    id="assignment_timing_date_eth_visible"
-                                                    class="form-control frontdesk-booking-date-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
-                                                    placeholder="DD/MM/YYYY" readonly style="cursor:pointer;background:#fff;">
-                                                <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
-                                                    class="form-control booking-date-picker frontdesk-booking-date-picker">
-                                                <button type="button" class="btn btn-flat-secondary btn-icon p-0 booking-nav-btn frontdesk-booking-prev">
-                                                    <i class="fa-solid fa-chevron-left"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-flat-secondary btn-icon p-0 booking-nav-btn frontdesk-booking-next">
-                                                    <i class="fa-solid fa-chevron-right"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-primary btn-sm frontdesk-booking-today">Today</button>
-                                            </div>
-                                        </div>
-                                        <div class="tab-content">
-                                            <div class="tab-pane fade show active" id="assignment_timing_spa" role="tabpanel" aria-labelledby="assignment-timing-spa-tab">
-                                                <div class="table-responsive">
-                                                    <table id="assignmentAttendanceSpaTable" class="table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Therapist</th>
-                                                                <th>Punch In</th>
-                                                                <th>Punch Out</th>
-                                                                <th>Status</th>
-                                                                <th class="text-center">Services</th>
-                                                                <th class="text-center">Action</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody></tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                            <div class="tab-pane fade" id="assignment_timing_salon" role="tabpanel" aria-labelledby="assignment-timing-salon-tab">
-                                                <div class="table-responsive">
-                                                    <table id="assignmentAttendanceSalonTable" class="table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>#</th>
-                                                                <th>Therapist</th>
-                                                                <th>Punch In</th>
-                                                                <th>Punch Out</th>
-                                                                <th>Status</th>
-                                                                <th class="text-center">Services</th>
-                                                                <th class="text-center">Action</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody></tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="card">
-                                    <div class="card-header booking-info-details-header">
-                                        <span class="tab-text assignment-timing-title">Customer Assignment</span>
+                                    <div class="card-header booking-info-details-header d-flex align-items-center justify-content-between">
+                                        <span class="tab-text assignment-timing-title">Client Assignment</span>
+                                        <button type="button" class="btn btn-sm btn-outline-info" id="therapist_timing_open_btn">
+                                            <i class="fas fa-user-nurse mr-50"></i> Therapist Timing
+                                        </button>
                                     </div>
                                     <div class="card-body">
                                         <div class="assignment-toolbar d-flex align-items-center justify-content-between mb-1">
@@ -4081,12 +4040,18 @@ $useEthiopianBookingCalendar = !(
                                                 <thead>
                                                     <tr>
                                                         <th>#</th>
-                                                        <th>Customer</th>
+                                                        <th>Booking #</th>
+                                                        <th>Client</th>
                                                         <th>Type</th>
+                                                        <th>Booking Mode</th>
                                                         <th>Service</th>
-                                                        <th>Service Time</th>
-                                                        <th>Ticket No</th>
+                                                        <th>Booked Time</th>
+                                                        <th>Check-in Time</th>
+                                                        <th>Floor</th>
+                                                        <th>Room</th>
                                                         <th>Therapist</th>
+                                                        <th>Start Time</th>
+                                                        <th>Finish Time</th>
                                                         <th>Status</th>
                                                         <th class="text-center">Action</th>
                                                     </tr>
@@ -4949,116 +4914,47 @@ $useEthiopianBookingCalendar = !(
                 <div class="row mt-0">
                     <div class="col-md-12">
                         <div class="card booking-info-summary-card mb-0">
-                            <div class="card-header booking-info-details-header">
-                                <ul class="nav nav-tabs booking-info-type-tabs mb-0" role="tablist">
-                                    <li class="nav-item">
-                                        <a class="nav-link active header-tab"
-                                           id="assignment-booking-info-spa-tab"
-                                           data-toggle="tab"
-                                           href="#assignment-booking-info-spa-pane"
-                                           role="tab"
-                                           aria-controls="assignment-booking-info-spa-pane"
-                                           aria-selected="true">
-                                            <i class="fas fa-spa"></i>
-                                            <span class="tab-text">Spa</span> <span class="booking-info-tab-count">(0)</span>
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link header-tab"
-                                           id="assignment-booking-info-salon-tab"
-                                           data-toggle="tab"
-                                           href="#assignment-booking-info-salon-pane"
-                                           role="tab"
-                                           aria-controls="assignment-booking-info-salon-pane"
-                                           aria-selected="false">
-                                            <i class="fas fa-cut"></i>
-                                            <span class="tab-text">Salon</span> <span class="booking-info-tab-count">(0)</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                                <div class="booking-info-tab-controls">
-                                    <div id="assignment-booking-info-spa-panel" class="booking-info-ctrl-panel">
-                                        <span class="booking-info-ctrl-item"><strong>Booking:</strong> <span id="assignment_booking_info_spa_mode" class="text-secondary">—</span></span>
-                                        <span class="booking-info-ctrl-item"><strong>Direct Check-in:</strong> <input type="checkbox" id="assignment_booking_info_spa_direct" class="booking-info-direct-check align-middle ml-1" disabled></span>
-                                        <span class="booking-info-ctrl-item"><strong>Number of Clients:</strong> <span id="assignment_booking_info_spa_count" class="text-secondary">—</span></span>
-                                    </div>
-                                    <div id="assignment-booking-info-salon-panel" class="booking-info-ctrl-panel d-none">
-                                        <span class="booking-info-ctrl-item"><strong>Booking:</strong> <span id="assignment_booking_info_salon_mode" class="text-secondary">—</span></span>
-                                        <span class="booking-info-ctrl-item"><strong>Direct Check-in:</strong> <input type="checkbox" id="assignment_booking_info_salon_direct" class="booking-info-direct-check align-middle ml-1" disabled></span>
-                                        <span class="booking-info-ctrl-item"><strong>Number of Clients:</strong> <span id="assignment_booking_info_salon_count" class="text-secondary">—</span></span>
-                                    </div>
-                                </div>
+                            <div class="card-header booking-info-details-header d-flex align-items-center justify-content-between">
+                                <span>Client Assignment <span id="assignment-booking-info-details-count" class="booking-info-tab-count">(0)</span></span>
                             </div>
                             <div class="card-body ">
-                                <div class="tab-content p-0">
-                                    <div class="tab-pane fade show active" id="assignment-booking-info-spa-pane" role="tabpanel" aria-labelledby="assignment-booking-info-spa-tab">
-                                        <div class="table-responsive w-100">
-                                            <table id="assignmentBookingInfoSpaDetailsTable" class="display table table-striped table-hover table-bordered booking-info-details-table mb-0" style="width: 100%">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Client Id</th>
-                                                        <th>Client Name</th>
-                                                        <th>Phone</th>
-                                                        <th>Category</th>
-                                                        <th>Service</th>
-                                                        <th>Selection mode</th>
-                                                        <th>Therapist</th>
-                                                        <th>Booking Time</th>
-                                                        <th>Action info</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="assignment_booking_info_spa_details_body">
-                                                    <tr>
-                                                        <td class="text-center text-muted p-1">No spa details found.</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="assignment-booking-info-salon-pane" role="tabpanel" aria-labelledby="assignment-booking-info-salon-tab">
-                                        <div class="table-responsive w-100">
-                                            <table id="assignmentBookingInfoSalonDetailsTable" class="display table table-striped table-hover table-bordered booking-info-details-table mb-0" style="width: 100%">
-                                                <thead>
-                                                    <tr>
-                                                        <th>#</th>
-                                                        <th>Client Id</th>
-                                                        <th>Client Name</th>
-                                                        <th>Phone</th>
-                                                        <th>Category</th>
-                                                        <th>Service</th>
-                                                        <th>Selection mode</th>
-                                                        <th>Therapist</th>
-                                                        <th>Booking Time</th>
-                                                        <th>Action info</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody id="assignment_booking_info_salon_details_body">
-                                                    <tr>
-                                                        <td class="text-center text-muted p-1">No salon details found.</td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
+                                <div class="table-responsive w-100">
+                                    <table id="assignmentBookingInfoDetailsTable" class="display table table-striped table-hover table-bordered booking-info-details-table mb-0" style="width: 100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Client</th>
+                                                <th>Type</th>
+                                                <th>Booking Mode</th>
+                                                <th>Service</th>
+                                                <th>Therapist</th>
+                                                <th>Booked Time</th>
+                                                <th>Check-in Time</th>
+                                                <th>Floor</th>
+                                                <th>Room</th>
+                                                <th>Start Time</th>
+                                                <th>Finish Time</th>
+                                                <th>Action info</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="assignment_booking_info_details_body">
+                                            <tr>
+                                                <td class="text-center text-muted p-1">No client assignment details found.</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -5079,7 +4975,12 @@ $useEthiopianBookingCalendar = !(
                         <li><div class="dropdown-divider"></div></li>
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_assign_therapist_action">
-                                <i class="fa-solid fa-user-plus"></i> Assign Therapist
+                                <i class="fa-solid fa-user-plus"></i> Assign
+                            </a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_start_service_action">
+                                <i class="fa-solid fa-play"></i> Start Service
                             </a>
                         </li>
                         <li>
@@ -5153,33 +5054,143 @@ $useEthiopianBookingCalendar = !(
     </div>
 </div>
 
-<!-- Assign Therapist Modal — slides in and sticks to the right, same
-     treatment as the View User Log modal (universal-component.blade.php's
-     #action-log-universal-modal: .modal-slide-in + sidebar-lg). -->
-<div class="modal modal-slide-in fade" id="assignment_therapist_modal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="assignment_therapist_modal_title" aria-hidden="true">
-    <div class="modal-dialog sidebar-lg action_slide_modal" style="width: 30%;">
-        <div class="modal-content p-0">
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
-            <div class="modal-header mb-1">
-                <h5 class="modal-title slide_form_title" id="assignment_therapist_modal_title">Assign Therapist</h5>
+<!-- Therapist Timing Modal — a normal centered Bootstrap modal (not the
+     universal .modal-slide-in drawer other modals on this page use), moved
+     out of the inline Assignment tab layout so Client Assignment gets the
+     full width and Therapist Timing is a click away instead of always
+     taking space. modal-xl to comfortably fit its 7-column table. -->
+<div class="modal fade" id="therapist_timing_modal" tabindex="-1" role="dialog" aria-labelledby="therapist_timing_modal_title" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header booking-info-modal-header">
+                <h4 class="modal-title font-weight-bold mb-0" id="therapist_timing_modal_title">Therapist Timing</h4>
+                <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-            <div class="modal-body flex-grow-1 pb-sm-0 pb-3" style="overflow-y:auto;height:100vh;">
-                <p class="text-muted small mb-1">Earliest punched-in therapist is preselected.</p>
-                <div id="assignment_therapist_options"></div>
-
-                <hr>
-                <h6 class="font-weight-bold mb-1">Placement Information</h6>
-                <div class="form-group">
-                    <label for="assignment_therapist_floor" class="mb-50">Floor <span class="text-danger">*</span></label>
-                    <select id="assignment_therapist_floor" class="form-control">
-                        <option value="">Select floor</option>
-                    </select>
-                    <small id="assignment_therapist_floor-error" class="text-danger"></small>
+            <div class="modal-body">
+                <ul class="nav nav-tabs assignment-timing-subtabs mb-1" id="assignment_timing_subtabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="assignment-timing-spa-tab" data-toggle="tab" href="#assignment_timing_spa" role="tab" aria-controls="assignment_timing_spa" aria-selected="true">Spa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="assignment-timing-salon-tab" data-toggle="tab" href="#assignment_timing_salon" role="tab" aria-controls="assignment_timing_salon" aria-selected="false">Salon</a>
+                    </li>
+                </ul>
+                <div class="assignment-toolbar d-flex align-items-center justify-content-between mb-1">
+                    <input type="text" id="assignment_attendance_search"
+                        class="form-control assignment-search-input" placeholder="Search...">
+                    <div class="assignment-inline-nav" id="assignment_timing_nav">
+                        <input type="text"
+                            id="assignment_timing_date_eth_visible"
+                            class="form-control frontdesk-booking-date-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
+                            placeholder="DD/MM/YYYY" readonly style="cursor:pointer;background:#fff;">
+                        <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
+                            class="form-control booking-date-picker frontdesk-booking-date-picker">
+                        <button type="button" class="btn btn-flat-secondary btn-icon p-0 booking-nav-btn frontdesk-booking-prev">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-flat-secondary btn-icon p-0 booking-nav-btn frontdesk-booking-next">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm frontdesk-booking-today">Today</button>
+                    </div>
                 </div>
-                <div class="form-group mb-0">
-                    <label for="assignment_therapist_remark" class="mb-50">Remarks</label>
-                    <textarea id="assignment_therapist_remark" class="form-control" rows="3" placeholder="Enter placement remarks"></textarea>
-                    <small id="assignment_therapist_remark-error" class="text-danger"></small>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="assignment_timing_spa" role="tabpanel" aria-labelledby="assignment-timing-spa-tab">
+                        <div class="table-responsive">
+                            <table id="assignmentAttendanceSpaTable" class="table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Therapist</th>
+                                        <th>Punch In</th>
+                                        <th>Punch Out</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Services</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="assignment_timing_salon" role="tabpanel" aria-labelledby="assignment-timing-salon-tab">
+                        <div class="table-responsive">
+                            <table id="assignmentAttendanceSalonTable" class="table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Therapist</th>
+                                        <th>Punch In</th>
+                                        <th>Punch Out</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Services</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assignment Modal — same modal-xl + .booking-info-summary-card layout
+     as the Assignment Information / Therapist Timing / Employee Information
+     modals, with the Therapist/Floor/Room picker form as plain selects. -->
+<div class="modal fade" id="assignment_therapist_modal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="assignment_therapist_modal_title" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header booking-info-modal-header">
+                <h4 class="modal-title font-weight-bold mb-0" id="assignment_therapist_modal_title">Assignment</h4>
+                <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row mt-0">
+                    <div class="col-md-12">
+                        <div class="card booking-info-summary-card mb-0">
+                            <div class="card-header booking-info-details-header">
+                                <span>Therapist &amp; Placement</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="assignment_therapist_select" class="mb-50">Therapist <span class="text-danger">*</span></label>
+                                    <select id="assignment_therapist_select" class="form-control">
+                                        <option value="">Select therapist</option>
+                                    </select>
+                                    <small id="assignment_therapist_select-error" class="text-danger"></small>
+                                    <small class="form-text text-muted">Earliest punched-in therapist is preselected.</small>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label for="assignment_therapist_floor" class="mb-50">Floor <span class="text-danger">*</span></label>
+                                        <select id="assignment_therapist_floor" class="form-control">
+                                            <option value="">Select floor</option>
+                                        </select>
+                                        <small id="assignment_therapist_floor-error" class="text-danger"></small>
+                                    </div>
+                                    <div class="col-md-6 form-group" id="assignment_therapist_room_group">
+                                        <label for="assignment_therapist_room" class="mb-50">Room <span class="text-danger">*</span></label>
+                                        <select id="assignment_therapist_room" class="form-control">
+                                            <option value="">Select room</option>
+                                        </select>
+                                        <small id="assignment_therapist_room-error" class="text-danger"></small>
+                                    </div>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label for="assignment_therapist_remark" class="mb-50">Remarks</label>
+                                    <textarea id="assignment_therapist_remark" class="form-control" rows="3" placeholder="Enter placement remarks"></textarea>
+                                    <small id="assignment_therapist_remark-error" class="text-danger"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer d-flex justify-content-between align-items-center">
@@ -7819,6 +7830,17 @@ $useEthiopianBookingCalendar = !(
         }
 
         $(document).ready(function () {
+            // Covers the page's own JS setup (event binding, widget init)
+            // below — cardSection itself isn't declared yet at this point
+            // in the file (const, not hoisted), so #page-block is selected
+            // directly here instead of through that variable.
+            blockUI($('#page-block'), 'Loading Please Wait...');
+            // Safety net: if a JS error anywhere in this (large) ready()
+            // callback stops it short of the unblockUI() at the very end,
+            // this guarantees the page still unblocks itself instead of
+            // staying frozen.
+            setTimeout(function () { unblockUI($('#page-block')); }, 8000);
+
             // The theme's global Waves ripple-effect script (app.js) auto-attaches
             // waves-effect/waves-float/waves-light to every plain .btn on the page
             // on load, including this one — that ripple/overlay is what washes the
@@ -8072,6 +8094,32 @@ $useEthiopianBookingCalendar = !(
                 changeView: function () {}
             };
 
+            // Same jQuery BlockUI pattern used on spa_settings/services/clients —
+            // blocks the whole page shell (#page-block, from layout.app1) while
+            // an Assignment/Frontdesk/Therapist action is in flight.
+            const cardSection = $('#page-block');
+
+            function blockUI(element, message) {
+                element.block({
+                    message: `<div class="d-flex justify-content-center align-items-center">
+                <p class="mr-50 mb-50">${message}</p>
+                <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
+            </div>`,
+                    css: {
+                        backgroundColor: 'transparent',
+                        color: '#fff',
+                        border: '0'
+                    },
+                    overlayCSS: {
+                        opacity: 0.5
+                    },
+                });
+            }
+
+            function unblockUI(element) {
+                element.unblock();
+            }
+
             function formatBookingDateInput(date) {
                 const pad = n => String(n).padStart(2, '0');
 
@@ -8259,15 +8307,28 @@ $useEthiopianBookingCalendar = !(
                 }
             });
 
-            function refreshAssignmentAttendanceForDate(date) {
+            function refreshAssignmentAttendanceForDate(date, onDone) {
                 currentAssignmentDate = date || formatBookingDateInput(bookingCalendar.getDate());
 
                 initAssignmentAttendanceTables();
 
-                [assignmentAttendanceSpaTable, assignmentAttendanceSalonTable].forEach(function (table) {
-                    if (table) {
-                        table.ajax.reload(null, false);
+                const tables = [assignmentAttendanceSpaTable, assignmentAttendanceSalonTable].filter(Boolean);
+                let pending = tables.length;
+
+                if (!pending) {
+                    if (typeof onDone === 'function') {
+                        onDone();
                     }
+                    return;
+                }
+
+                tables.forEach(function (table) {
+                    table.ajax.reload(function () {
+                        pending--;
+                        if (pending <= 0 && typeof onDone === 'function') {
+                            onDone();
+                        }
+                    }, false);
                 });
             }
 
@@ -8325,12 +8386,18 @@ $useEthiopianBookingCalendar = !(
                     },
                     columns: [
                         { data: 'row_number', name: 'row_number', orderable: false, searchable: false },
+                        { data: 'booking_code_only', name: 'booking_code_only' },
                         { data: 'booking_code_display', name: 'booking_code_display' },
                         { data: 'type_label', name: 'type_label' },
+                        { data: 'direct_booking', name: 'direct_booking' },
                         { data: 'service_name', name: 'service_name' },
                         { data: 'service_time', name: 'service_time' },
-                        { data: 'ticket_no', name: 'ticket_no' },
+                        { data: 'checked_in_at', name: 'checked_in_at' },
+                        { data: 'floor', name: 'floor' },
+                        { data: 'room_name', name: 'room_name' },
                         { data: 'therapist_name', name: 'therapist_name' },
+                        { data: 'service_start_time', name: 'service_start_time' },
+                        { data: 'service_finish_time', name: 'service_finish_time' },
                         {
                             data: 'status_name',
                             name: 'status_name',
@@ -8352,13 +8419,19 @@ $useEthiopianBookingCalendar = !(
                 return assignmentCustomersTable;
             }
 
-            function refreshAssignmentCustomersForDate(date) {
+            function refreshAssignmentCustomersForDate(date, onDone) {
                 currentAssignmentDate = date || formatBookingDateInput(bookingCalendar.getDate());
 
                 const table = initAssignmentCustomerTable();
 
                 if (table) {
-                    table.ajax.reload(null, false);
+                    table.ajax.reload(function () {
+                        if (typeof onDone === 'function') {
+                            onDone();
+                        }
+                    }, false);
+                } else if (typeof onDone === 'function') {
+                    onDone();
                 }
             }
 
@@ -8414,7 +8487,7 @@ $useEthiopianBookingCalendar = !(
             // A dedicated copy of the Frontdesk modal above for the Customer
             // Assignment table's info icon, keyed by its own state (there is
             // no Frontdesk card element behind it) and with a trimmed
-            // Actions dropdown (View User Log, Assign Therapist — no
+            // Actions dropdown (View User Log, Assign, Start Service — no
             // Confirm/Edit/Check In/Cancel/Undo/Reschedule; Reschedule stays
             // Frontdesk-only).
             let activeAssignmentBookingId = null;
@@ -8422,32 +8495,20 @@ $useEthiopianBookingCalendar = !(
             let activeAssignmentServiceId = null;
             let activeAssignmentTypeLabel = '';
             let activeAssignmentServiceHasTherapist = false;
+            let activeAssignmentServiceStarted = false;
             let activeAssignmentServiceFinished = false;
 
-            function showAssignmentBookingInfoTypeTab(bookingType) {
-                const isSalon = String(bookingType || '').toLowerCase() === 'salon';
-                const tabSelector = isSalon ? '#assignment-booking-info-salon-tab' : '#assignment-booking-info-spa-tab';
-                const paneSelector = isSalon ? '#assignment-booking-info-salon-pane' : '#assignment-booking-info-spa-pane';
-
-                $('#assignment-booking-info-spa-tab, #assignment-booking-info-salon-tab')
-                    .removeClass('active')
-                    .attr('aria-selected', 'false');
-                $(tabSelector).addClass('active').attr('aria-selected', 'true');
-
-                $('#assignment-booking-info-spa-pane, #assignment-booking-info-salon-pane')
-                    .removeClass('show active');
-                $(paneSelector).addClass('show active');
-
-                $('#assignment-booking-info-spa-panel').toggleClass('d-none', isSalon);
-                $('#assignment-booking-info-salon-panel').toggleClass('d-none', !isSalon);
-            }
-
             function syncAssignmentBookingInfoActions() {
-                // Assign Therapist only while this service has no therapist
-                // yet; once assigned it's replaced by Finish, which itself
-                // drops away once the service has been marked complete.
+                // Assign only while this service has no therapist yet —
+                // once assigned it's replaced by Start Service, which then
+                // gives way to Finish once the service has actually begun.
                 $('#assignment_booking_assign_therapist_action').toggle(
                     !!activeAssignmentServiceId && !activeAssignmentServiceHasTherapist
+                );
+                // Start Service: therapist/floor/room are set but the
+                // service clock hasn't started yet.
+                $('#assignment_booking_start_service_action').toggle(
+                    !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist && !activeAssignmentServiceStarted && !activeAssignmentServiceFinished
                 );
                 // Issue is purely a read-only status view — stays available
                 // once a therapist is assigned, even after the service is
@@ -8456,7 +8517,7 @@ $useEthiopianBookingCalendar = !(
                     !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist
                 );
                 $('#assignment_booking_finish_service_action').toggle(
-                    !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist && !activeAssignmentServiceFinished
+                    !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist && activeAssignmentServiceStarted && !activeAssignmentServiceFinished
                 );
                 $('#assignment_booking_undo_assign_action').toggle(
                     !!activeAssignmentServiceId && activeAssignmentServiceHasTherapist && !activeAssignmentServiceFinished
@@ -8466,78 +8527,83 @@ $useEthiopianBookingCalendar = !(
                 );
             }
 
-            function renderAssignmentBookingInfoDetails(items, booking, activeModalBookingType) {
-                ['#assignmentBookingInfoSpaDetailsTable', '#assignmentBookingInfoSalonDetailsTable'].forEach(function (tableSelector) {
-                    if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableSelector)) {
-                        $(tableSelector).DataTable().destroy();
+            // Renders one row per booking_service item — Client, Type,
+            // Booking Mode, Floor, Room, etc. — the same fields shown on the
+            // Client Assignment table, so this modal reads as "this
+            // booking's rows from that table" instead of a separate
+            // Spa/Salon breakdown.
+            function renderAssignmentBookingInfoRows(items, bodySelector, emptyText) {
+                const $body = $(bodySelector);
+                $body.empty();
+
+                if (!items || !items.length) {
+                    $body.html(
+                        `<tr>
+                            <td class="text-center text-muted p-1" colspan="13">${emptyText}</td>
+                        </tr>`
+                    );
+                    return;
+                }
+
+                let parentRowNumber = 0;
+
+                items.forEach(function (item) {
+                    const rowNumber = item.is_child ? '<i class="fa fa-turn-down-right text-info"></i>' : (++parentRowNumber);
+                    const isWithoutService = !!item.without_service;
+                    const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
+                    const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
+                    const serviceText = isWithoutService
+                        ? '<span class="text-warning font-weight-bold">Without service</span>'
+                        : (item.service_name ? bookingInfoEscape(item.service_name) : '<span class="text-muted">N/A</span>');
+                    const therapistText = isWithoutService
+                        ? '<span class="text-muted">—</span>'
+                        : bookingInfoEscape(item.therapist_name || 'N/A');
+                    const actionInfo = [];
+
+                    if (item.is_marked_for_booking) {
+                        actionInfo.push('<span class="badge badge-info">Booked by</span>');
                     }
+
+                    if (item.without_service) {
+                        actionInfo.push('<span class="badge badge-warning">Without service</span>');
+                    }
+
+                    const row = `
+                        <tr class="${item.is_child ? 'booking-child-service-row' : ''}">
+                            <td class="font-weight-bold text-center">${rowNumber}</td>
+                            <td>${bookingInfoClientText(item)}</td>
+                            <td>${typeLabel}</td>
+                            <td>${bookingModeText}</td>
+                            <td>${serviceText}</td>
+                            <td>${therapistText}</td>
+                            <td>${bookingInfoEscape(item.display_time || 'N/A')}</td>
+                            <td>${bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'))}</td>
+                            <td>${bookingInfoEscape(item.floor || 'N/A')}</td>
+                            <td>${bookingInfoEscape(item.room_name || 'N/A')}</td>
+                            <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'))}</td>
+                            <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))}</td>
+                            <td class="text-nowrap">${actionInfo.length ? actionInfo.join(' ') : '<span class="text-muted">—</span>'}</td>
+                        </tr>
+                    `;
+
+                    $body.append(row);
                 });
+            }
+
+            function renderAssignmentBookingInfoDetails(items, booking) {
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentBookingInfoDetailsTable')) {
+                    $('#assignmentBookingInfoDetailsTable').DataTable().destroy();
+                }
 
                 const details = items || [];
-                booking = booking || {};
-                const spaItems = details.filter(function (item) {
-                    return (item.booking_type || '').toString().toLowerCase() !== 'salon';
-                });
-                const salonItems = details.filter(function (item) {
-                    return (item.booking_type || '').toString().toLowerCase() === 'salon';
-                });
 
-                const spaParents = spaItems.filter(function (i) { return !i.is_child; });
-                const salonParents = salonItems.filter(function (i) { return !i.is_child; });
-                const spaMode = spaParents.length ? bookingInfoTitle(spaParents[0].booking_mode) : '—';
-                const salonMode = salonParents.length ? bookingInfoTitle(salonParents[0].booking_mode) : '—';
+                renderAssignmentBookingInfoRows(details, '#assignment_booking_info_details_body', 'No client assignment details found.');
+                $('#assignment-booking-info-details-count').text('(' + details.length + ')');
 
-                const plannedSpaCount = booking.planned_client_count_spa;
-                const plannedSalonCount = booking.planned_client_count_salon;
-                const spaCount = (plannedSpaCount !== null && plannedSpaCount !== undefined)
-                    ? plannedSpaCount
-                    : (spaParents.length || 0);
-                const salonCount = (plannedSalonCount !== null && plannedSalonCount !== undefined)
-                    ? plannedSalonCount
-                    : (salonParents.length || 0);
-
-                $('#assignment_booking_info_spa_mode').text(spaMode);
-                $('#assignment_booking_info_spa_count').text(spaCount || '0');
-                $('#assignment_booking_info_salon_mode').text(salonMode);
-                $('#assignment_booking_info_salon_count').text(salonCount || '0');
-
-                const spaHasDirect = spaParents.some(function (i) { return !!i.direct_booking; });
-                const salonHasDirect = salonParents.some(function (i) { return !!i.direct_booking; });
-
-                if (spaHasDirect) {
-                    $('#assignment_booking_info_spa_direct').prop('checked', true);
-                    $('#assignment_booking_info_spa_direct').closest('.booking-info-ctrl-item').show();
-                    $('#assignment_booking_info_spa_mode').closest('.booking-info-ctrl-item').hide();
-                } else {
-                    $('#assignment_booking_info_spa_mode').closest('.booking-info-ctrl-item').show();
-                    $('#assignment_booking_info_spa_direct').closest('.booking-info-ctrl-item').hide();
-                }
-                if (salonHasDirect) {
-                    $('#assignment_booking_info_salon_direct').prop('checked', true);
-                    $('#assignment_booking_info_salon_direct').closest('.booking-info-ctrl-item').show();
-                    $('#assignment_booking_info_salon_mode').closest('.booking-info-ctrl-item').hide();
-                } else {
-                    $('#assignment_booking_info_salon_mode').closest('.booking-info-ctrl-item').show();
-                    $('#assignment_booking_info_salon_direct').closest('.booking-info-ctrl-item').hide();
-                }
-
-                renderBookingInfoDetailsRows(spaItems, '#assignment_booking_info_spa_details_body', 'No spa details found.');
-                renderBookingInfoDetailsRows(salonItems, '#assignment_booking_info_salon_details_body', 'No salon details found.');
-                $('#assignment-booking-info-spa-tab .booking-info-tab-count').text('(' + spaItems.length + ')');
-                $('#assignment-booking-info-salon-tab .booking-info-tab-count').text('(' + salonItems.length + ')');
-
-                showAssignmentBookingInfoTypeTab(activeModalBookingType === 'salon' ? 'salon' : 'spa');
-
-                initBookingInfoDetailsTable('#assignmentBookingInfoSpaDetailsTable');
-                initBookingInfoDetailsTable('#assignmentBookingInfoSalonDetailsTable');
+                initBookingInfoDetailsTable('#assignmentBookingInfoDetailsTable');
                 setTimeout(function () {
-                    showAssignmentBookingInfoTypeTab(activeModalBookingType === 'salon' ? 'salon' : 'spa');
-                    if ($.fn.DataTable) {
-                        ['#assignmentBookingInfoSpaDetailsTable', '#assignmentBookingInfoSalonDetailsTable'].forEach(function (tableSelector) {
-                            if ($.fn.DataTable.isDataTable(tableSelector)) {
-                                $(tableSelector).DataTable().columns.adjust();
-                            }
-                        });
+                    if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentBookingInfoDetailsTable')) {
+                        $('#assignmentBookingInfoDetailsTable').DataTable().columns.adjust();
                     }
                 }, 0);
             }
@@ -8624,6 +8690,7 @@ $useEthiopianBookingCalendar = !(
                             return String(item.id) === String(activeAssignmentServiceId);
                         });
                         activeAssignmentServiceHasTherapist = !!(activeServiceItem && activeServiceItem.therapists_id);
+                        activeAssignmentServiceStarted = !!(activeServiceItem && activeServiceItem.service_start_time);
                         activeAssignmentServiceFinished = !!(activeServiceItem && activeServiceItem.service_finish_time);
 
                         $('#assignment_booking_info_title').text('Assignment Information ');
@@ -8647,10 +8714,7 @@ $useEthiopianBookingCalendar = !(
                             activeServiceItem ? formatAssignmentDateTime(activeServiceItem.service_finish_time, 'time') : 'N/A'
                         );
 
-                        const bookingInfoTabType = String(typeLabel || '').toLowerCase() === 'salon' ? 'salon' : 'spa';
-                        $('#assignment_booking_info_modal').data('active-booking-type', bookingInfoTabType);
-
-                        renderAssignmentBookingInfoDetails(items, booking, bookingInfoTabType);
+                        renderAssignmentBookingInfoDetails(items, booking);
                         syncAssignmentBookingInfoActions();
                         loadAssignmentBookingInfoMaterialIssueRow(activeAssignmentServiceId);
 
@@ -8743,6 +8807,37 @@ $useEthiopianBookingCalendar = !(
                     });
             }
 
+            // Rooms are scoped to the booking service's own category (unlike
+            // floors, which apply everywhere) — some categories (Salon ones
+            // like Barbershop, Nail) have no rooms configured yet, so the
+            // field is hidden rather than demanding a pick that doesn't exist.
+            function loadAssignmentRoomOptions(serviceId) {
+                const $select = $('#assignment_therapist_room');
+                const $group = $('#assignment_therapist_room_group');
+
+                $.get("{{ url('/booking/assignment-available-rooms') }}", { booking_service_id: serviceId })
+                    .done(function (response) {
+                        const rooms = response.rooms || [];
+
+                        if (!rooms.length) {
+                            $group.hide();
+                            $select.html('<option value="">Select room</option>');
+                            return;
+                        }
+
+                        const options = rooms.map(function (r) {
+                            return `<option value="${r.id}">${bookingInfoEscape(r.label)}</option>`;
+                        }).join('');
+
+                        $group.show();
+                        $select.html('<option value="">Select room</option>' + options);
+                    })
+                    .fail(function () {
+                        $group.hide();
+                        $select.html('<option value="">Select room</option>');
+                    });
+            }
+
             // ---- Therapist assignment (per service row) ----
             // Lists only punched-in therapists matching the booking's
             // category, earliest punch-in first (and preselected), so the
@@ -8753,6 +8848,8 @@ $useEthiopianBookingCalendar = !(
                 if (!serviceId) {
                     return;
                 }
+
+                blockUI(cardSection, 'Loading available therapists Please Wait...');
 
                 $.get("{{ url('/booking/assignment-available-therapists') }}", { booking_service_id: serviceId })
                     .done(function (response) {
@@ -8765,19 +8862,20 @@ $useEthiopianBookingCalendar = !(
                             return;
                         }
 
-                        const rows = therapists.map(function (t, index) {
-                            return `<div class="custom-control custom-radio mb-1">` +
-                                `<input type="radio" id="assignment_therapist_option_${t.id}" name="assignment_therapist_radio" class="custom-control-input" value="${t.id}" ${index === 0 ? 'checked' : ''}>` +
-                                `<label class="custom-control-label" for="assignment_therapist_option_${t.id}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}</label>` +
-                                `</div>`;
+                        const options = therapists.map(function (t) {
+                            return `<option value="${t.id}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}</option>`;
                         }).join('');
 
-                        $('#assignment_therapist_options').html(rows);
+                        $('#assignment_therapist_select').html(options).removeClass('is-invalid');
+                        $('#assignment_therapist_select-error').text('');
                         $('#assignment_therapist_remark').val('').removeClass('is-invalid');
                         $('#assignment_therapist_remark-error').text('');
                         $('#assignment_therapist_floor').val('').removeClass('is-invalid');
                         $('#assignment_therapist_floor-error').text('');
                         loadAssignmentFloorOptions();
+                        $('#assignment_therapist_room').val('').removeClass('is-invalid');
+                        $('#assignment_therapist_room-error').text('');
+                        loadAssignmentRoomOptions(serviceId);
                         $('#assignment_therapist_modal')
                             .data('service-id', serviceId)
                             .data('type-label', typeLabel)
@@ -8787,6 +8885,9 @@ $useEthiopianBookingCalendar = !(
                         if (typeof toastr !== 'undefined') {
                             toastr.error(xhr.responseJSON?.message || 'Failed to load available therapists.');
                         }
+                    })
+                    .always(function () {
+                        unblockUI(cardSection);
                     });
             }
 
@@ -8798,6 +8899,40 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 openAssignTherapistPicker(activeAssignmentServiceId, activeAssignmentTypeLabel);
+            });
+
+            $('#assignment_booking_start_service_action').on('click', function (e) {
+                e.preventDefault();
+
+                if ($(this).hasClass('disabled') || !activeAssignmentServiceId) {
+                    return;
+                }
+
+                const $action = $(this);
+                $action.addClass('disabled').attr('aria-disabled', 'true');
+                blockUI(cardSection, 'Starting service Please Wait...');
+
+                $.post("{{ url('/booking/assignment-start-service') }}", {
+                    _token: $('input[name="_token"]').first().val(),
+                    booking_service_id: activeAssignmentServiceId
+                }).done(function (res) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Service started.');
+                    }
+
+                    if (assignmentCustomersTable) {
+                        assignmentCustomersTable.ajax.reload(null, false);
+                    }
+                    refreshAssignmentAttendanceForDate(currentAssignmentDate);
+                    openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
+                }).fail(function (xhr) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error(xhr.responseJSON?.message || 'Failed to start service.');
+                    }
+                }).always(function () {
+                    $action.removeClass('disabled').removeAttr('aria-disabled');
+                    unblockUI(cardSection);
+                });
             });
 
             function renderMaterialIssueStatusBadge(status) {
@@ -8868,6 +9003,7 @@ $useEthiopianBookingCalendar = !(
 
                 const $action = $(this);
                 $action.addClass('disabled').attr('aria-disabled', 'true');
+                blockUI(cardSection, 'Finishing service Please Wait...');
 
                 $.post("{{ url('/booking/assignment-finish-service') }}", {
                     _token: $('input[name="_token"]').first().val(),
@@ -8890,6 +9026,7 @@ $useEthiopianBookingCalendar = !(
                     }
                 }).always(function () {
                     $action.removeClass('disabled').removeAttr('aria-disabled');
+                    unblockUI(cardSection);
                 });
             });
 
@@ -8912,6 +9049,7 @@ $useEthiopianBookingCalendar = !(
                     actionSelector: '#assignment_booking_undo_assign_action',
                     onConfirm: function ($action, confirmationMethod, reason) {
                         $action.addClass('disabled').attr('aria-disabled', 'true');
+                        blockUI(cardSection, 'Undoing assignment Please Wait...');
 
                         $.post("{{ url('/booking/assignment-undo-assign-therapist') }}", {
                             _token: $('input[name="_token"]').first().val(),
@@ -8933,6 +9071,7 @@ $useEthiopianBookingCalendar = !(
                             }
                         }).always(function () {
                             $action.removeClass('disabled').removeAttr('aria-disabled');
+                            unblockUI(cardSection);
                         });
                     }
                 });
@@ -8957,6 +9096,7 @@ $useEthiopianBookingCalendar = !(
                     actionSelector: '#assignment_booking_undo_finish_action',
                     onConfirm: function ($action, confirmationMethod, reason) {
                         $action.addClass('disabled').attr('aria-disabled', 'true');
+                        blockUI(cardSection, 'Undoing finish Please Wait...');
 
                         $.post("{{ url('/booking/assignment-undo-finish-service') }}", {
                             _token: $('input[name="_token"]').first().val(),
@@ -8978,6 +9118,7 @@ $useEthiopianBookingCalendar = !(
                             }
                         }).always(function () {
                             $action.removeClass('disabled').removeAttr('aria-disabled');
+                            unblockUI(cardSection);
                         });
                     }
                 });
@@ -8985,18 +9126,22 @@ $useEthiopianBookingCalendar = !(
 
             $('#assignment_therapist_confirm_btn').on('click', function () {
                 const serviceId = $('#assignment_therapist_modal').data('service-id');
-                const therapistId = $('input[name="assignment_therapist_radio"]:checked').val();
+                const therapistId = $('#assignment_therapist_select').val();
                 const remark = ($('#assignment_therapist_remark').val() || '').trim();
                 const floor = $('#assignment_therapist_floor').val() || '';
-
-                if (!therapistId) {
-                    if (typeof toastr !== 'undefined') {
-                        toastr.warning('Select a therapist first.');
-                    }
-                    return;
-                }
+                const roomRequired = $('#assignment_therapist_room_group').is(':visible');
+                const roomId = $('#assignment_therapist_room').val() || '';
 
                 let hasError = false;
+
+                if (!therapistId) {
+                    $('#assignment_therapist_select-error').text('Select a therapist.');
+                    $('#assignment_therapist_select').addClass('is-invalid');
+                    hasError = true;
+                } else {
+                    $('#assignment_therapist_select-error').text('');
+                    $('#assignment_therapist_select').removeClass('is-invalid');
+                }
 
                 if (!floor) {
                     $('#assignment_therapist_floor-error').text('Floor is required.');
@@ -9007,6 +9152,15 @@ $useEthiopianBookingCalendar = !(
                     $('#assignment_therapist_floor').removeClass('is-invalid');
                 }
 
+                if (roomRequired && !roomId) {
+                    $('#assignment_therapist_room-error').text('Room is required.');
+                    $('#assignment_therapist_room').addClass('is-invalid');
+                    hasError = true;
+                } else {
+                    $('#assignment_therapist_room-error').text('');
+                    $('#assignment_therapist_room').removeClass('is-invalid');
+                }
+
                 if (hasError) {
                     $('#assignment_therapist_floor').focus();
                     return;
@@ -9014,13 +9168,15 @@ $useEthiopianBookingCalendar = !(
 
                 const $action = $(this);
                 $action.addClass('disabled').attr('aria-disabled', 'true');
+                blockUI(cardSection, 'Assigning therapist Please Wait...');
 
                 $.post("{{ url('/booking/assignment-assign-therapist') }}", {
                     _token: $('input[name="_token"]').first().val(),
                     booking_service_id: serviceId,
                     therapist_id: therapistId,
                     remark: remark,
-                    floor: floor
+                    floor: floor,
+                    spa_rooms_id: roomId
                 }).done(function (res) {
                     if (typeof toastr !== 'undefined') {
                         toastr.success(res.message || 'Therapist assigned.');
@@ -9043,6 +9199,7 @@ $useEthiopianBookingCalendar = !(
                     }
                 }).always(function () {
                     $action.removeClass('disabled').removeAttr('aria-disabled');
+                    unblockUI(cardSection);
                 });
             });
 
@@ -9921,6 +10078,7 @@ $useEthiopianBookingCalendar = !(
                 'confirmed',
                 'checked-in',
                 'waiting-therapist',
+                'assigned',
                 'in-service',
                 'service-completed',
                 'ready-payment',
@@ -9944,7 +10102,8 @@ $useEthiopianBookingCalendar = !(
                 24: 'Paid',
                 25: 'Closed',
                 26: 'Cancelled',
-                27: 'No Show'
+                27: 'No Show',
+                28: 'Assigned'
             };
 
             const bookingStatusClassMap = {
@@ -9953,6 +10112,7 @@ $useEthiopianBookingCalendar = !(
                 'checked-in': 'checked-in',
                 'waiting-for-therapist': 'waiting-therapist',
                 'waiting-therapist': 'waiting-therapist',
+                'assigned': 'assigned',
                 'in-service': 'in-service',
                 'service-completed': 'service-completed',
                 'ready-for-payment': 'ready-payment',
@@ -10526,39 +10686,14 @@ $useEthiopianBookingCalendar = !(
             });
 
             $('#assignment_booking_info_modal').on('shown.bs.modal', function () {
-                const modalType = String($(this).data('active-booking-type') || '').toLowerCase();
-                if (modalType === 'spa' || modalType === 'salon') {
-                    showAssignmentBookingInfoTypeTab(modalType);
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentBookingInfoDetailsTable')) {
+                    $('#assignmentBookingInfoDetailsTable').DataTable().columns.adjust();
                 }
-
-                ['#assignmentBookingInfoSpaDetailsTable', '#assignmentBookingInfoSalonDetailsTable'].forEach(function (tableSelector) {
-                    if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableSelector)) {
-                        $(tableSelector).DataTable().columns.adjust();
-                    }
-                });
             });
 
             $('#employee_info_modal').on('shown.bs.modal', function () {
                 if ($.fn.DataTable && $.fn.DataTable.isDataTable('#employeeInfoTasksTable')) {
                     $('#employeeInfoTasksTable').DataTable().columns.adjust();
-                }
-            });
-
-            $('a[data-toggle="tab"][href="#assignment-booking-info-spa-pane"], a[data-toggle="tab"][href="#assignment-booking-info-salon-pane"]').on('shown.bs.tab', function () {
-                const target = $(this).attr('href');
-                if (target === '#assignment-booking-info-spa-pane') {
-                    $('#assignment-booking-info-spa-panel').removeClass('d-none');
-                    $('#assignment-booking-info-salon-panel').addClass('d-none');
-                } else {
-                    $('#assignment-booking-info-salon-panel').removeClass('d-none');
-                    $('#assignment-booking-info-spa-panel').addClass('d-none');
-                }
-                const tableSelector = target === '#assignment-booking-info-salon-pane'
-                    ? '#assignmentBookingInfoSalonDetailsTable'
-                    : '#assignmentBookingInfoSpaDetailsTable';
-
-                if ($.fn.DataTable && $.fn.DataTable.isDataTable(tableSelector)) {
-                    $(tableSelector).DataTable().columns.adjust();
                 }
             });
 
@@ -11270,10 +11405,64 @@ $useEthiopianBookingCalendar = !(
             });
 
             $(document).on('shown.bs.tab click', '#assignment-tab, a[href="#assignment"]', function () {
-                initAssignmentAttendanceTables();
+                blockUI(cardSection, 'Loading Assignment Please Wait...');
+                let assignmentTabSettled = false;
+                // DataTables only invokes ajax.reload()'s callback on a
+                // successful draw — if the request itself fails (session
+                // timeout, network blip, server error), that callback never
+                // fires. Without this fallback the page would stay blocked
+                // forever instead of just showing an empty/errored table.
+                const assignmentTabTimeout = setTimeout(function () {
+                    assignmentTabSettled = true;
+                    unblockUI(cardSection);
+                }, 8000);
+                const assignmentTabDone = function () {
+                    if (!assignmentTabSettled) {
+                        assignmentTabSettled = true;
+                        clearTimeout(assignmentTabTimeout);
+                        unblockUI(cardSection);
+                    }
+                };
+
+                // Therapist Timing lives in its own slide-in modal now (opened
+                // on demand via #therapist_timing_open_btn) — only Client
+                // Assignment loads with the tab itself.
                 initAssignmentCustomerTable();
-                refreshAssignmentAttendanceForDate(formatBookingDateInput(bookingCalendar.getDate()));
-                refreshAssignmentCustomersForDate(formatBookingDateInput(bookingCalendar.getDate()));
+                refreshAssignmentCustomersForDate(formatBookingDateInput(bookingCalendar.getDate()), assignmentTabDone);
+
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentCustomersTable')) {
+                    $('#assignmentCustomersTable').DataTable().columns.adjust();
+                }
+            });
+
+            // Therapist Timing slide-in — its DataTables are only created
+            // once the modal has actually finished sliding into view
+            // (shown.bs.modal), not on the button click itself, so they
+            // never have to compute column widths inside a hidden container.
+            $('#therapist_timing_open_btn').on('click', function () {
+                blockUI(cardSection, 'Loading Therapist Timing Please Wait...');
+                $('#therapist_timing_modal').modal('show');
+            });
+
+            $('#therapist_timing_modal').on('shown.bs.modal', function () {
+                let therapistTimingSettled = false;
+                // Same reasoning as the Assignment tab's fallback: a failed
+                // request never calls the reload callback, so this stops the
+                // page staying blocked forever if that happens here too.
+                const therapistTimingTimeout = setTimeout(function () {
+                    therapistTimingSettled = true;
+                    unblockUI(cardSection);
+                }, 8000);
+                const therapistTimingDone = function () {
+                    if (!therapistTimingSettled) {
+                        therapistTimingSettled = true;
+                        clearTimeout(therapistTimingTimeout);
+                        unblockUI(cardSection);
+                    }
+                };
+
+                initAssignmentAttendanceTables();
+                refreshAssignmentAttendanceForDate(formatBookingDateInput(bookingCalendar.getDate()), therapistTimingDone);
 
                 if ($.fn.DataTable) {
                     if ($.fn.DataTable.isDataTable('#assignmentAttendanceSpaTable')) {
@@ -11281,9 +11470,6 @@ $useEthiopianBookingCalendar = !(
                     }
                     if ($.fn.DataTable.isDataTable('#assignmentAttendanceSalonTable')) {
                         $('#assignmentAttendanceSalonTable').DataTable().columns.adjust();
-                    }
-                    if ($.fn.DataTable.isDataTable('#assignmentCustomersTable')) {
-                        $('#assignmentCustomersTable').DataTable().columns.adjust();
                     }
                 }
             });
@@ -11779,6 +11965,8 @@ $useEthiopianBookingCalendar = !(
             function refreshFrontdeskGridLive(state, onDone) {
                 state = state || {};
 
+                blockUI(cardSection, 'Refreshing Frontdesk Please Wait...');
+
                 $.ajax({
                     url: window.location.href.split('#')[0],
                     type: 'GET',
@@ -11845,8 +12033,11 @@ $useEthiopianBookingCalendar = !(
                         if (typeof onDone === 'function') {
                             onDone();
                         }
+
+                        unblockUI(cardSection);
                     },
                     error: function () {
+                        unblockUI(cardSection);
                         // Fall back to a full reload if the live refresh fails.
                         window.location.reload();
                     }
@@ -12371,6 +12562,7 @@ $useEthiopianBookingCalendar = !(
                 updateTherapistSideIndicator();
             });
 
+            unblockUI(cardSection);
         });
 
 
