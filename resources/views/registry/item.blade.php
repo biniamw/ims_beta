@@ -3644,9 +3644,9 @@
 			//         break;
 			// }
 
-			somedivhideandshow(value.Type);
-			checkminstockpermission(value.itemGroup);
-			editransaction(transaction);
+			// somedivhideandshow(value.Type);
+			// checkminstockpermission(value.itemGroup);
+			// editransaction(transaction);
 		});
 
 		$.each(response.compatible_data, function(index, value) {
