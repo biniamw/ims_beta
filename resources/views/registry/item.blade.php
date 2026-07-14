@@ -1257,7 +1257,7 @@
 			<div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
 				<div class="row m-1">
 					<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-						<form action="{{ route('dropzone.upload') }}" class="dropzone dropzone-area" id="dropzoneForm">
+						<form action="{{ route('dropzone.upload',['company' => 'moplaco']) }}" class="dropzone dropzone-area" id="dropzoneForm">
 							<div class="dz-message">Drop files here or click to upload.</div>
 							<input type="hidden" name="regitemsid" id="regitemsid">
 						</form>
@@ -1497,7 +1497,7 @@
 				let token = $('meta[name="csrf-token"]').attr('content');
 				$.ajax({
 					type: 'GET',
-					url: "{{ route('dropzone.delete') }}",
+					url: "{{ route('dropzone.delete',['company' => 'moplaco']) }}",
 					data: {
 						name: params
 					},
