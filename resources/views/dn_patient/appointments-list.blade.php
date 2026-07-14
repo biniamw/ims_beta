@@ -6440,7 +6440,7 @@
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
                     'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete'
+                    'In-chair for laboratory', 'In complete','Out of schedule'
                 ];
 
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -6502,7 +6502,7 @@
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
                     'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete'
+                    'In-chair for laboratory', 'In complete','Out of schedule'
                 ];
                 if (!ALLOWED_STATUSES.includes(status)) {
                     toastrMessage('warning',
@@ -7725,7 +7725,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -7752,7 +7752,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -7786,7 +7786,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete',
+                    'In complete','Out of schedule',
                     'In-chair for triage'
                 ];
                 // Check if the current status exists in our allowed list
@@ -9696,7 +9696,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -9714,7 +9714,7 @@
                 const TRIAGE_IN_CHAIR_STATUS = @json(config('dn_constants.triage_in_chair_appointment_status'));
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-                    'In-chair for triage', 'In complete'
+                    'In-chair for triage', 'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -9735,7 +9735,7 @@
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
                     'In-chair for triage',
-                    'In complete',
+                    'In complete','Out of schedule',
                     'In-chair for treatement',
                 ];
                 // Check if the current status exists in our allowed list
@@ -21959,9 +21959,9 @@ function toggleSectionContent(content, containerSelector) {
 
                 // 3. Logic: Decide which status to use for the Map lookup
                 let lookupStatus = status;
-                if ((status === statusIncomplete || status === statusExpired) && tempstatus) {
-                    lookupStatus = tempstatus;
-                }
+                // if ((status === statusIncomplete || status === statusExpired) && tempstatus) {
+                //     lookupStatus = tempstatus;
+                // }
 
                 // 4. Apply Visibility & Permission Filter
                 if (apptDate <= today) {
@@ -22620,7 +22620,7 @@ function initializePatientSection(appointment) {
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
 
                 // 3. HARD BLOCK: If status matches restricted categories, do not work
-                const restrictedStatuses = ["In complete", "Out of date"];
+                const restrictedStatuses = ["In complete", "Out of date","Out of schedule"];
 
                 if (restrictedStatuses.some(status => status.toLowerCase() === currentStatus.toLowerCase())) {
                     toastrMessage(
