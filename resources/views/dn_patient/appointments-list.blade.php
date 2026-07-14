@@ -2859,7 +2859,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <section class="laboratorysection" style="display: none;">
+                            <section class="laboratorysection fit-content" style="display: none;">
                                 <div class="card mb-3">
                                     <div class="card-body">
                                         <div class="row">
@@ -2884,7 +2884,7 @@
                                                     id="laboaratoryrequestCollapse">
                                                     <div class="row bg-light">
                                                         <div
-                                                            class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2 labtypeclass">
+                                                            class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 labtypeclass">
                                                             <div class="p-1 rounded">
                                                                 <label class="font-weight-bolder mb-1 d-block">Request
                                                                     Type <span class="text-danger">*</span></label>
@@ -2910,7 +2910,7 @@
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Physician
                                                                     <span class="text-danger">*</span></label>
@@ -2929,7 +2929,7 @@
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Lab
                                                                     Technician <span class="text-danger">*</span></label>
@@ -2949,7 +2949,7 @@
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-2 col-xl-2">
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Room
                                                                     no</label>
@@ -2966,7 +2966,7 @@
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                            <div class="col-6 col-sm-6 col-md-4 col-lg-2 col-xl-2 p-1">
+                                                            <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 p-1">
                                                                 <label class="font-weight-bolder mb-1 d-block">Priority
                                                                     <span class="text-danger">*</span>
                                                                 </label>
@@ -2996,7 +2996,7 @@
                                                                     class="rmerror"></strong>
                                                             </span>
                                                             </div>
-                                                        <div class="col-12 col-sm-6 col-md-4 col-lg-2 col-xl-2">
+                                                        <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3">
                                                             <div class="p-1 rounded form-group errorclear">
                                                                 <label class="font-weight-bolder mb-1 d-block">Result
                                                                     Require Date <span
@@ -3012,8 +3012,8 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div id="dynamicContainer" class="row labbasicrow p-1">
-                                                    </div>
+                                                        <div id="dynamicContainer" class="row labbasicrow p-1">
+                                                        </div>
                                                     <div class="card mb-2 labcategorycard">
                                                         <div class="card-body">
                                                             <div class="row align-items-end" id="internalLabWrapper">
@@ -3670,14 +3670,14 @@
                                         <div class="col-12 mb-1 bg-light">
                                             <div class="card-body py-1 border-bottom">
                                                 <div class="row fit-content">
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block font-small-1">Type</small>
                                                             <span id="lab_type_label"
                                                                 class="badge badge-pill badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block font-small-1"> <i
                                                                     data-feather="user" class="text-secondary mr-50"
@@ -3686,14 +3686,14 @@
                                                                 class="badge badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <small class="text-muted d-block font-small-1"> <i
                                                                 data-feather="user" class="text-secondary mr-50"
                                                                 style="width: 14px;"></i>Lab Techician</small>
                                                         <span id="lab_technician_label"
                                                             class="font-weight-bolder text-dark"></span>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block  font-small-1">Room
                                                                 No.</small>
@@ -3701,7 +3701,7 @@
                                                                 class="badge badge-pill badge-light-secondary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <div>
                                                             <small
                                                                 class="text-muted d-block font-small-1">Priority</small>
@@ -3709,7 +3709,7 @@
                                                                 class="badge badge-light-primary"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <small class="text-muted d-block font-small-1">Result Require
                                                             Date</small>
                                                         <div class="d-flex align-items-center">
@@ -3719,7 +3719,7 @@
                                                                 class="font-weight-bolder text-dark"></span>
                                                         </div>
                                                     </div>
-                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-3 mb-1 border-right">
+                                                    <div class="col-6 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 border-right">
                                                         <div>
                                                             <small class="text-muted d-block  font-small-1">Result Deliver
                                                                 Date</small>
@@ -3803,14 +3803,15 @@
                                     </div>
                                 </div>
                                 <div class="collapse show" id="laboratorydoctorenoteCollapseInformation">
-                                    <div class="row">
-                                        <div class="col-md-8">
-
+                                    <div class="row fit-content">
+                                        <div class="col-12 col-md-6 col-lg-8 col-xl-9">
+                                                <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
+                                                </small>
                                             <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light mb-1">
                                                 <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-12 col-md-6 col-lg-4 col-xl-3">
                                             <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
                                                 data-target=".labsubmission-grid" style="cursor: pointer;">
                                                 <span class="font-small-3 font-weight-bold">
@@ -4996,31 +4997,6 @@
     <!--/ end action log modal-->
 
         <!-- Bootstrap Confirmation Modal -->
-        <div class="modal fade" id="dentalChartModal" tabindex="-1" aria-labelledby="dentalChartLabel"
-            aria-hidden="true">
-            <div class="modal-dialog custom-mod-dialog modal-lg modal-dialog modal-dialog-centered">
-                <div class="modal-content custom-mod-content">
-                    <div class="modal-header custom-mod-header">
-                        <h5 class="modal-title"><i class="fas fa-tooth"></i> Dental Chart</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body custom-mod-body text-center">
-                        <div id="dental-chart" class="d-flex flex-wrap justify-content-center gap-1">
-                            <!-- Teeth buttons -->
-                            <script>
-                                // Dynamically generate 1–32 teeth
-                                document.write([...Array(32).keys()].map(i =>
-                                    `<button class="btn btn-outline-secondary tooth-btn" data-tooth="${i + 1}">${i + 1}</button>`
-                                ).join(''));
-                            </script>
-                        </div>
-                    </div>
-                    <div class="modal-footer custom-mod-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="modal fade" id="labSubmissionModal" tabindex="-1" data-backdrop="static" role="dialog"
             aria-hidden="true">
             <div class="modal-dialog custom-mod-dialog modal-md modal-dialog modal-dialog-centered" role="document">
@@ -5077,251 +5053,100 @@
             </div>
         </div>
 
-        <div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal">
-            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable" style="width: 70%;">
-                <form class="add-new-user modal-content custom-mod-content pt-0" id="prescription-form">
-                    @csrf
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
-                    <div class="modal-header custom-mod-header mb-1 d-flex align-items-center justify-content-between">
-                        <h5 class="modal-title" id="prescrioptionModalLabelsliders">Add prescription</h5>
-                        <div class="flex-grow-1 text-center px-1">
-                            <div class="case-info-static-text font-weight-bolder text-truncate">
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center ml-auto">
-                            <div class="d-flex flex-column align-items-end mr-1">
-                                <div>
-                                    <span id="prescrptionmodaldocumnetnumber"></span>
+             <div class="modal modal-slide-in new-user-modal fade" id="prescriptionmodal" data-bs-backdrop="static"
+            data-bs-keyboard="false" data-backdrop="static"  tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width:70%">
+
+                <div class="modal-content custom-mod-content p-0">
+                    <div class="modal-header custom-mod-header mb-1">
+
+                            <div class="row w-100 m-0 d-flex d-md-none mr-1">
+                                <!-- Left Side: Title & Patient Info -->
+                                <div class="col-4 p-0 text-left">
+                                    <h5 class="modal-title form_title prescrioptionModalLabelsliders">
+                                        header
+                                    </h5>
                                 </div>
-                                <small class="text-muted">
-                                    <span id="pres_queue_no"
-                                        class="font-weight-bold text-dark apt_queue_no_label-top"></span>
-                                </small>
+                                <div class="col-8 p-0 text-right">
+                                    <span class="case-info-static-text form_title"></span>
+                                </div>
+                                <div class="col-12 p-0 text-center">
+                                    <div>
+                                        <span class="form_title prescrptionmodaldocumnetnumber"></span>
+                                    </div>
+                                </div>
+                                <!-- Right Side: Status, Appt No, & Queue Info -->
+                                <div class="col-12 p-0 text-center">
+                                    <div class="mt-25">
+                                        <span class="form_title apt-queue-label-target"></span>
+                                    </div>
+                                </div>
                             </div>
+
+                                <div class="row w-100 m-0 d-none d-md-flex mr-1">
+                                        <!-- Left Column: Title (Takes 5 slots out of 12) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
+                                            <h5 class="modal-title form_title prescrioptionModalLabelsliders">
+                                                header
+                                            </h5>
+                                        </div>
+                                        <!-- Center Column: Case Info (Takes 3 slots out of 12 for medium screens) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-right text-xl-center text-lg-right">
+                                            <span class="case-info-static-text form_title"></span>
+                                        </div>
+                                        <!-- Right Column: Status & Queue Info (Takes 4 slots out of 12) -->
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
+                                            <div>
+                                                <span class="form_title prescrptionmodaldocumnetnumber"></span>
+
+                                            </div>
+                                            <div class="d-lg-none d-md-none d-xl-block">
+                                                <span class="form_title apt-queue-label-target"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
+                                            <div>
+                                                <span class="form_title apt-queue-label-target"></span>
+                                            </div>
+                                        </div>
+                                </div>
+                                <!-- Close Button -->
+                                    <!-- Absolute Positioned Close Trigger Button -->
+                                <button type="button" class="close m-0 p-25 position-absolute" data-dismiss="modal"
+                                    aria-label="Close" style="right: 15px; top: 12px; z-index: 5;">
+                                    <span aria-hidden="true" class="text-secondary">&times;</span>
+                                </button>
                         </div>
-                    </div>
+
+
                     <div class="modal-body custom-mod-body flex-grow-1">
-                        <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid"
-                            value="0">
-                        <input type="hidden" name="prescription_id" id="prescription_id" value="">
-                        <section class="prescriptionbasicinformtionforall">
-                            <div class="row">
-                                <div class="col-12 mb-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1 mt-2 cursor-pointer border-bottom pb-50"
-                                        data-toggle="collapse" data-target="#prescriptionaddBasicCollapseInformation"
-                                        aria-expanded="true">
-                                        <h5 class="mb-0 font-weight-bolder appointmentinfoheader">
-                                            <i data-feather='info'></i> Basic information
-                                        </h5>
-                                        <div class="d-flex align-items-center">
-                                            <small class="text-uppercase font-weight-bold mr-50 toggle-text-label">
-                                                Collapse
-                                            </small>
-                                            <div class="collapse-icon">
-                                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="collapse show" id="prescriptionaddBasicCollapseInformation">
-                                        <div class="row">
-                                            <div class="col-md-6 col-lg-4 mb-1">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1">
-                                                        <h4 class="card-title font-small-3 mb-0"><i
-                                                                class="fas fa-user mr-50"></i>Patient Information</h4>
-                                                        <hr class="my-50">
-                                                        <div id="patient_info_content" class="font-small-3">
-                                                            <div class="row">
-                                                                <table class="table infotbl table-sm table-borderless"
-                                                                    style="width:100%;font-size:12px;">
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Patient
-                                                                                    ID</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_patient_id_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">DRN</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_drn_no_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Name</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_patient_name_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Phone No</small>
-                                                                            </td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_phone_no_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Gender</small>
-                                                                            </td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_gender_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Age</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_age_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">DOB</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_dob_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><small class="text-dark">Blood
-                                                                                    Type</small></td>
-                                                                            <td><small
-                                                                                    class="font-weight-bold apt_blood_type_label"></small>
-                                                                            </td>
-                                                                        </tr>
-                                                                    </tbody>
-                                                                </table>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-lg-4 mb-1">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1">
-                                                        <h6 class="card-title mb-0 font-small-3"><i
-                                                                class="fas fa-calendar-alt mr-50"></i>Appointment
-                                                            Information</h6>
-                                                        <hr class="my-50">
-                                                        <div id="appointment_info_content" class="font-small-3"
-                                                            style="max-height: 180px; overflow-y: auto;">
-                                                            <table class="infotbl table table-sm table-borderless"
-                                                                style="width:100%;font-size:12px;">
-                                                                <tbody>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                No.</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_no_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appoitment
-                                                                                Mode</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_visiting_type_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                Type</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_type_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Appointment
-                                                                                Date</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_appointment_date_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><small class="text-dark">Examining
-                                                                                physician</small></td>
-                                                                        <td class="text-left"><small
-                                                                                class="font-weight-bold apt_assigned_doctor_label"></small>
-                                                                        </td>
-                                                                    </tr>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-12 col-md-6 col-lg-4 mb-1 font-small-3 main-form">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body p-1" style="height: 18px;">
-                                                        <h6 class="card-title mb-0"><i
-                                                                class="fas fa-clock mr-50"></i>Case Informationbbb</h6>
-                                                        <hr class="my-50">
-                                                        <div id="queue_info_content" class="font-small-3">
-                                                            <div class="d-flex align-items-center justify-content-start py-1 border-bottom"
-                                                                style="font-size: 12px; gap: 20px;">
-                                                                <div class="d-flex align-items-center">
-                                                                    <span class="text-dark mr-1">Case No:</span>
-                                                                    <span
-                                                                        class="font-weight-bold apt_case_id_label"></span>
-                                                                </div>
-                                                                <div class="d-flex align-items-center">
-                                                                    <span class="text-dark mr-1">Case Type:</span>
-                                                                    <span
-                                                                        class="font-weight-bold apt_case_type_label"></span>
-                                                                </div>
-                                                            </div>
-                                                            <div class="card" style="display: none"
-                                                                id="chiefComplaintBox">
-                                                                <div class="card-header"
-                                                                    style="background-color: hsl(47,83%,91%); border: 1px solid hsl(47,65%,84%); height: 0.5rem;">
-                                                                    <h6 class="card-title"
-                                                                        style="font-size: 12px; font-weight: bold;">
-                                                                        Primary Reason For Visit:
-                                                                    </h6>
-                                                                </div>
-                                                                <div class="card-body scroll scrdiv"
-                                                                    id="customerInfoCardDiv"
-                                                                    style="overflow-y: scroll; height: 140px; background-color: hsl(47,87%,94%); border: 1px solid hsl(47,65%,84%); width: auto;">
-                                                                    <small>
-                                                                        <span class="apt-text-label fw-bold"
-                                                                            id="apt_chief_complaint_label"></span>
-                                                                    </small>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-lg-4 mb-1 info-form">
-                                                <div class="card h-100 shadow-none border">
-                                                    <div class="card-body">
-                                                        <h6 class="card-title mb-0"><i
-                                                                class="fas fa-history mr-50"></i>Action</h6>
-                                                        <hr class="my-50">
-                                                        <div class="scroll scrdiv">
-                                                            <ul id="prescription_minilog" class="timeline font-small-2"
-                                                                style="height: 180px;">
-                                                                <!-- Timeline items will be appended here dynamically -->
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                        <form id="prescription-form">
+                            @csrf
+                            <input type="hidden" name="prescrioptionapptointid" id="prescrioptionapptointid" value="0">
+                            <input type="hidden" name="prescription_id" id="prescription_id" value="">
+                            <section class="basicinformtionforall">
+                                <div class="row">
+                                    @include('layout.patientbasicinfo')
                                 </div>
-                            </div>
-                            <div class="row main-form" id="" style="display: none;">
+                            </section>
+
+                            <div class="row main-form fit-content" style="display: none;">
                                 <div class="col-12">
-                                    <div id="medication-list">
+                                    <div id="medication-list" class="mb-1 ">
+                                        <!-- Dynamic medication rows get appended here -->
                                     </div>
-                                    <button type="button" class="btn btn-success btn-sm mb-1"
-                                        id="add-medication-row">
-                                        <i class="fas fa-plus mr-25"></i> Add Medication
-                                    </button>
+                                    <div class="add-button-container">
+                                        <button type="button" class="btn btn-success btn-sm mb-1" id="add-medication-row">
+                                            <i class="fas fa-plus mr-25"></i> Add Medication
+                                        </button>
+                                    </div>
+
                                 </div>
                             </div>
+
                             <div class="row info-form" style="display: none;">
-                                <div class="table-responsive">
-                                    <table id="prescription-items-detail-table"
-                                        class="display table-hover table-bordered w-100">
+                                <div class="col-12 table-responsive">
+                                    <table id="prescription-items-detail-table" class="display table table-hover table-bordered w-100">
                                         <thead class="thead-light">
                                             <tr>
                                                 <th>#</th>
@@ -5336,52 +5161,72 @@
                                         <tbody></tbody>
                                     </table>
                                 </div>
-                            </div>
-                        </section>
-                    </div>
-                    <div class="modal-footer custom-mod-footer d-flex justify-content-between">
-                        <div class="footer-actions">
-                            @can('Edit Prescription')
-                                <button type="button" id="editprescription" class="btn btn-sm btn-info">
-                                    <i class="fas fa-edit mr-25"></i> Edit
-                                </button>
-                            @endcan
-                            @can('Verify Prescription')
-                                <button type="button" id="submitprescription" class="btn btn-sm btn-info waves-effect">
-                                    <i class="fas fa-check-circle mr-25"></i> Verify
-                                </button>
-                                <button type="button" id="backtodrfatprescription"
-                                    class="btn btn-sm btn-info waves-effect">
-                                    <i class="fa-sharp fa-solid fa-arrow-left mr-25"></i> Back to draft
-                                </button>
-                            @endcan
-
-                            @can('Print Prescription')
-                                <button type="button" id="printprescription" class="btn btn-sm btn-info waves-effect">
-                                    <i class="fas fa-print mr-25"></i> Print
-                                </button>
-                            @endcan
-                            @can('Void Prescription')
-                                <button type="button" id="voidprescription" class="btn btn-sm btn-danger waves-effect">
-                                    <i class="fas fa-trash-alt mr-25"></i> Void
-                                </button>
-                                <button type="button" id="undovoidprescription" class="btn btn-sm btn-info waves-effect">
-                                    <i class="fas fa-undo-alt mr-25"></i> Undo Void
-                                </button>
-                            @endcan
                         </div>
-                        <div>
+
+                        </form>
+                    </div>
+                        <div class="modal-footer custom-mod-footer d-flex justify-content-between align-items-center">
+                        <!-- Left Aligned: Actions Button Group -->
+                        <div class="btn-group footerbuttons">
+                            <button type="button" class="btn btn-outline-info dropdown-toggle waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i> Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-right">
+                                @can('Edit Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="editprescription" class="dropdown-item">
+                                            <i class="fas fa-edit mr-50 text-secondary"></i> Edit
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Verify Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="submitprescription" class="dropdown-item">
+                                            <i class="fas fa-check-circle mr-50 text-secondary"></i> Verify
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" id="backtodrfatprescription" class="dropdown-item">
+                                            <i class="fa-sharp fa-solid fa-arrow-left mr-50 text-secondary"></i> Back to draft
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Print Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="printprescription" class="dropdown-item">
+                                            <i class="fas fa-print mr-50 text-secondary"></i> Print
+                                        </a>
+                                    </li>
+                                @endcan
+                                @can('Void Prescription')
+                                    <li>
+                                        <a href="javascript:void(0)" id="voidprescription" class="dropdown-item text-secondary">
+                                            <i class="fas fa-trash-alt mr-50 text-secondary"></i> Void
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:void(0)" id="undovoidprescription" class="dropdown-item text-secondary">
+                                            <i class="fas fa-undo-alt mr-50 text-secondary"></i> Undo Void
+                                        </a>
+                                    </li>
+                                @endcan
+                            </ul>
+                        </div>
+
+                        <!-- Right Aligned: Action Controls Group -->
+                        <div class="d-flex align-items-center ml-auto">
                             @can('Add Prescription')
-                                <button type="button" id="saveprescription" class="btn btn-sm btn-info waves-effect">
+                                <button type="button" id="saveprescription" class="btn btn-info waves-effect mr-50">
                                     <i class="fas fa-save mr-25"></i> Save
                                 </button>
                             @endcan
-                            <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                                <i class="fas fa-times mr-25"></i> Close
+                            <button type="reset" class="btn btn-danger waves-effect waves-float waves-light" data-dismiss="modal">
+                                Close
                             </button>
                         </div>
+
                     </div>
-                </form>
+                </div>
             </div>
         </div>
 
@@ -6595,7 +6440,7 @@
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
                     'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete'
+                    'In-chair for laboratory', 'In complete','Out of schedule'
                 ];
 
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -6657,7 +6502,7 @@
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
                     'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete'
+                    'In-chair for laboratory', 'In complete','Out of schedule'
                 ];
                 if (!ALLOWED_STATUSES.includes(status)) {
                     toastrMessage('warning',
@@ -7880,7 +7725,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -7907,7 +7752,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -7941,7 +7786,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete',
+                    'In complete','Out of schedule',
                     'In-chair for triage'
                 ];
                 // Check if the current status exists in our allowed list
@@ -8160,6 +8005,7 @@
 
             function addPrescription() {
                 let appointmentid = $('#aptID').val() || 0;
+                $('.basicinfo').collapse('hide');
                 $.ajax({
                     type: "GET",
                     url: `{{ url('getagreedtreatemnt') }}/${appointmentid}`,
@@ -8174,22 +8020,22 @@
                             $('#prescription_id').val(''); // Set to 0 for new record
                             $('#prescrioptionapptointid').val(appointmentid);
                             $('#medication-list').empty();
-                            $('#prescrptionmodaldocumnetnumber').empty();
+                            $('.prescrptionmodaldocumnetnumber').empty();
                             rowIdx = 0;
                             // 2. Button Visibility Logic for "Add" Mode
                             // Show input/action buttons
                             $('#saveprescription, #add-medication-row').show();
                             // Hide all workflow/status management buttons in one go
-                            $('#editprescription, #submitprescription, #backtodrfatprescription,#printprescription, #voidprescription, #undovoidprescription')
-                                .hide();
+                            //$('#editprescription, #submitprescription, #backtodrfatprescription,#printprescription, #voidprescription, #undovoidprescription').hide();
+                            $('.footerbuttons').hide();
                             // Important: If you updated #saveprescription's text to "Update" previously,
                             // reset it to "Save" here for the new entry.
                             $('#saveprescription').html('<i class="fas fa-save mr-25"></i> Save').addClass(
                                 'btn-info').fadeIn();
                             if (typeof feather !== 'undefined') feather.replace(); // Show "Add More" row button
                             // 3. Set Header Text
-                            $('#prescrioptionModalLabelsliders').text('Add New Prescription');
-                            $('#prescriptionmodal').find('.custom-mod-content').removeClass('border-warning');
+                            $('.prescrioptionModalLabelsliders').text('Add New Prescription');
+
                             $('#prescriptionaddBasicCollapseInformation').collapse('hide');
                             if (typeof feather !== 'undefined') {
                                 feather.replace();
@@ -9850,7 +9696,7 @@
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete'
+                    'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -9868,7 +9714,7 @@
                 const TRIAGE_IN_CHAIR_STATUS = @json(config('dn_constants.triage_in_chair_appointment_status'));
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-                    'In-chair for triage', 'In complete'
+                    'In-chair for triage', 'In complete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -9889,7 +9735,7 @@
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
                     'In-chair for triage',
-                    'In complete',
+                    'In complete','Out of schedule',
                     'In-chair for treatement',
                 ];
                 // Check if the current status exists in our allowed list
@@ -14514,7 +14360,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         search: '',
                         searchPlaceholder: "Search Lab Requests"
                     },
-                    dom: `<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-4 col-md-4 col-6'><'col-sm-4 col-md-3 col-6 mt-1 d-flex justify-content-end'B>>
+                    dom: `<'row'<'col-6'f><'col-6 mt-1 d-flex justify-content-end'B>>
                         <'row'<'col-sm-12'tr>>
                         <'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>
                     `,
@@ -14652,7 +14498,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         search: '',
                         searchPlaceholder: "Search Lab Requests"
                     },
-                    dom: `<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-4 col-md-4 col-6'><'col-sm-4 col-md-3 col-6 mt-1 d-flex justify-content-end'B>>
+                    dom: `<'row'<'col-6'f><'col-6 mt-1 d-flex justify-content-end'B>>
                         <'row'<'col-sm-12'tr>>
                         <'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>
                     `,
@@ -14818,7 +14664,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         $('#saveprescription, #add-medication-row-container').fadeIn();
                         $('.remove-row').fadeIn();
                         // Visual feedback
-                        $('#prescrioptionModalLabelsliders').html(
+                        $('.prescrioptionModalLabelsliders').html(
                             '<i class="fa-sharp fa-regular fa-pen-to-square me-1"></i> Edit Prescription'
                         );
                         $modal.find('.custom-mod-content').addClass('border-warning');
@@ -15226,12 +15072,13 @@ function handleLatestActionRendering(latestAction, appointment) {
             $(document).on('click', '.edit-prescription-single', function() {
                 const id = $(this).data('id');
                 const appointmentId = $(this).data('appointment');
+                $('.basicinfo').collapse('hide');
                 // 1. Reset Modal State
                 $('#medication-list').empty();
                 $('#prescription_id').val(id);
                 $('#prescrioptionapptointid').val(appointmentId);
                 $('#add-medication-row').hide(); // Hide "Add More" for single edit
-                $('#prescrioptionModalLabelsliders').text('Prescription Details');
+                $('.prescrioptionModalLabelsliders').text('Prescription Details');
                 // Disable save button initially (View Mode)
                 $('#saveprescription').attr('disabled', true).addClass('d-none');
                 $('#edit-mode-toggle').removeClass('d-none'); // Show a "Click to Edit" button
@@ -15263,43 +15110,50 @@ function handleLatestActionRendering(latestAction, appointment) {
                 let id = $(this).data('id');
                 let status = $(this).data('status');
                 let appitmentid = $(this).data('appointment');
-                $('#prescriptionaddBasicCollapseInformation').collapse('show');
                 showPrescriptionInformation(id, status, appitmentid);
             });
 
-            /**
-             * Displays Prescription Details in the Sidebar Modal
-             * @param {number} id - The Prescription ID
-             * @param {number} status - Current status code
-             * @param {number} appointmentId - The Appointment ID
-             */
             function showPrescriptionInformation(id, status, appointmentId) {
-                // 1. Constants (Fetch these from your global config object)
-                $('#prescriptionaddBasicCollapseInformation').collapse('hide');
+                // 1. Constants (Fetched from your Laravel config)
+                $('.basicinfo').collapse('hide');
                 const DRAFT = {{ config('dn_constants.draft_prescription_status') }};
                 const VERIFIED = {{ config('dn_constants.verified_prescription_status') }};
                 const VOID = {{ config('dn_constants.void_prescription_status') }};
+
                 // 2. Set ID and Reset UI State
                 $('#prescription_id').val(id);
                 $('#prescrioptionapptointid').val(appointmentId);
-                $('.main-form').hide(); //Hide the dynamic input form
-                $('.info-form').fadeIn(); //Show the static info/DataTable container
-                // Reset Modal Header and Border
-                $('#prescrioptionModalLabelsliders').html(
-                    '<i class="fa-sharp fa-solid fa-file-medical me-1"></i> Prescription Information');
-                $('#prescriptionmodal').find('.custom-mod-content').removeClass('border-warning');
-                // 3. Handle Button Visibility based on Status
-                // We hide all first to start with a clean slate
-                $('#saveprescription, #backtodrfatprescription,#printprescription, #submitprescription, #editprescription, #undovoidprescription, #voidprescription')
-                    .hide();
 
+                // Toggle view states
+
+                $('#saveprescription').hide(); // Hide raw Save button since we are in "View" mode
+
+                // Reset Modal Title
+                $('.prescrioptionModalLabelsliders').html(
+                    '<i class="fa-sharp fa-solid fa-file-medical me-1"></i> Prescription Information'
+                );
+
+                // 3. Reset Dropdown Slate and Handle Button Visibility
+                // Hide ALL individual actions first so we don't carry over states from previously opened modals
+                $('#editprescription, #submitprescription, #backtodrfatprescription, #printprescription, #voidprescription, #undovoidprescription').hide();
+
+                // Show the parent actions dropdown
+                $('.footerbuttons').show();
+
+                // Show only the actions authorized for the current status
                 if (status == DRAFT) {
-                    $('#submitprescription, #editprescription,#voidprescription').show();
+                    $('#submitprescription, #editprescription, #voidprescription').show();
                 } else if (status == VERIFIED) {
-                    $('#backtodrfatprescription,#voidprescription,#printprescription').show();
+                    $('#backtodrfatprescription, #voidprescription, #printprescription').show();
                 } else if (status == VOID) {
-                    $('#undovoidprescription').fadeIn();
+                    $('#undovoidprescription').show();
+                } else {
+                    // If there's an unrecognized status, hide the actions dropdown entirely
+                    $('.footerbuttons').hide();
                 }
+
+                $('.main-form').hide();
+                $('.info-form').show();
 
                 // 4. Load Data and Show Modal
                 initializePrescriptionItemsTable(id);
@@ -15324,7 +15178,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                         search: '',
                         searchPlaceholder: "Search prescrption"
                     },
-                    dom: `<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-4 col-md-4 col-6'><'col-sm-4 col-md-3 col-6 mt-1 d-flex justify-content-end'>>
+                    dom: `<'row'<'col-6'f><'col-6 mt-1 d-flex justify-content-end B'>>
                         <'row'<'col-sm-12'tr>>
                         <'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>
                     `,
@@ -15393,18 +15247,14 @@ function handleLatestActionRendering(latestAction, appointment) {
             /**
              * Helper to render the Header UI
              */
-            function renderPrescriptionHeader(record) {
-                const statusHtml = setColoredStatus(record.status, prescription_status[record.status], 'prescription');
-                const headerContent = `
-        <div class="d-flex align-items-center">
-            <strong class="fw-bold text-dark fs-6 prescriptiondocno mr-50">${record.docno}</strong>
-            <span class="fw-bold">
-                <strong>${statusHtml}</strong>
-                </span>
-        </div>
-    `;
-                $('#prescrptionmodaldocumnetnumber').html(headerContent);
-            }
+        function renderPrescriptionHeader(record) {
+            const statusHtml = setColoredStatus(record.status, prescription_status[record.status], 'prescription');
+
+            // Concatenate only the raw data variables
+            const headerContent = `${record.docno} ${statusHtml}`;
+
+            $('.prescrptionmodaldocumnetnumber').html(headerContent);
+        }
 
             function reorderRows() {
                 $('.medication-row').each(function(index) {
@@ -15445,41 +15295,38 @@ function handleLatestActionRendering(latestAction, appointment) {
             });
 
             function updateAvailableMedications() {
-                // 1. Collect all currently selected IDs (excluding empty values)
-                let selectedIds = [];
-                $('.medication-select').each(function() {
-                    let val = $(this).val();
-                    if (val) selectedIds.push(val);
-                });
+            // 1. Collect all currently selected IDs using a faster map setup
+            const selectedIds = $('.medication-select')
+                .map(function() { return $(this).val(); })
+                .get()
+                .filter(Boolean); // Cleanly filters out empty/null values
 
-                // 2. Loop through every dropdown
-                $('.medication-select').each(function() {
-                    let $currentSelect = $(this);
-                    let currentVal = $currentSelect.val();
+            // 2. Loop through every dropdown
+            $('.medication-select').each(function() {
+                const $currentSelect = $(this);
+                const currentVal = $currentSelect.val();
+                let changed = false;
 
-                    // Loop through all options in this specific dropdown
-                    $currentSelect.find('option').each(function() {
-                        let optionVal = $(this).val();
+                // Query ONLY non-empty option elements
+                $currentSelect.find('option[value!=""]').each(function() {
+                    const $option = $(this);
+                    const optionVal = $option.val();
+                    const shouldBeDisabled = selectedIds.includes(optionVal) && optionVal !== currentVal;
 
-                        if (!optionVal) return; // Skip the "Select Medication" placeholder
-
-                        // If this option is selected in ANOTHER row, disable it here
-                        if (selectedIds.includes(optionVal) && optionVal !== currentVal) {
-                            $(this).prop('disabled', true);
-                        } else {
-                            $(this).prop('disabled', false);
-                        }
-                    });
-
-                    // 3. Refresh Select2 to show the disabled state visually
-                    if ($currentSelect.data('select2')) {
-                        $currentSelect.select2({
-                            dropdownParent: $('#prescriptionmodal'),
-                            width: '100%'
-                        });
+                    // Only touch the DOM if the state actually changes (saves processing)
+                    if ($option.prop('disabled') !== shouldBeDisabled) {
+                        $option.prop('disabled', shouldBeDisabled);
+                        changed = true;
                     }
                 });
-            }
+
+                // 3. ONLY trigger a lightweight update if something actually changed
+                if (changed && $currentSelect.data('select2')) {
+                    // Triggering 'change.select2' forces a visual sync without rebuilding the widget
+                    $currentSelect.trigger('change.select2');
+                }
+            });
+        }
 
             // Trigger the sync whenever a selection changes
             $(document).on('change', '.medication-select', function() {
@@ -15487,49 +15334,59 @@ function handleLatestActionRendering(latestAction, appointment) {
             });
 
             function createMedicationRow() {
-            // --- Validation Start ---
-            const lastSelect = $('#medication-list .medication-select').last();
-            if (lastSelect.length > 0 && !lastSelect.val()) {
-                toastrMessage('warning', 'Please select a medication for the current row before adding a new one.', 'Validation');
-                lastSelect.select2('open');
-                return false;
-            }
-            // --- Validation End ---
+    // --- Validation Start ---
+    const lastSelect = $('#medication-list .medication-select').last();
+    if (lastSelect.length > 0 && !lastSelect.val()) {
+        toastrMessage('warning', 'Please select a medication for the current row before adding a new one.', 'Validation');
+        lastSelect.select2('open');
+        return false;
+    }
+    // --- Validation End ---
 
-            // Build the options HTML using optgroups and embedding data attributes
-            let medicationOptions = '<option value="">Select Medication</option>';
-            $.each(prescriptionItems, function(categoryName, items) {
-                medicationOptions += `<optgroup label="${categoryName}">`;
-                items.forEach(item => {
-                    medicationOptions += `<option value="${item.id}"
-                        data-dosage="${item.dosage_form || ''}"
-                        data-frequency="${item.frequency || ''}"
-                        data-route="${item.route || ''}"
-                        data-duration="${item.duration || ''}">
-                        ${item.Code}, ${item.Name}
-                    </option>`;
-                });
-                medicationOptions += `</optgroup>`;
-            });
+    // Build the options HTML using optgroups
+    let medicationOptions = '<option value="">Select Medication</option>';
+    $.each(prescriptionItems, function(categoryName, items) {
+        medicationOptions += `<optgroup label="${categoryName}">`;
+        items.forEach(item => {
+            medicationOptions += `<option value="${item.id}"
+                data-dosage="${item.dosage_form || ''}"
+                data-frequency="${item.frequency || ''}"
+                data-route="${item.route || ''}"
+                data-duration="${item.duration || ''}">
+                ${item.Code}, ${item.Name}
+            </option>`;
+        });
+        medicationOptions += `</optgroup>`;
+    });
 
+    // Fully Responsive Layout using Bootstrap Grid Tiers
     const rowHtml = `
-    <div class="medication-row border p-1 mb-1 position-relative" id="row-${rowIdx}">
-        <button type="button" class="btn btn-light btn-sm remove-row" style="position:absolute; top:5px; right:5px; z-index:10;">
-            <i class="fas fa-times" style="color: #f03000;"></i>
+    <div class="medication-row border rounded p-1 mb-1 position-relative bg-white shadow-sm" id="row-${rowIdx}">
+        <!-- Corner Remove Button -->
+        <button type="button" class="btn btn-flat-danger btn-icon btn-sm remove-row position-absolute"
+                style="top: 10px; right: 10px; z-index: 10; border-radius: 50%; padding: 4px 8px;"
+                title="Remove Medication">
+            <i class="fas fa-times"></i>
         </button>
-        <div class="row align-items-center">
-            <div class="col-md-1 col-12 text-center">
-                <label class="d-none d-md-block">#
-                <span class="badge badge-pill badge-light-secondary row-counter">0</span></label>
+
+        <div class="row mr-md-2 align-items-end">
+            <!-- Row Counter (Hidden on extra small screens, badges on medium+) -->
+            <div class="col-12 col-md-auto mb-1 mb-md-0 text-md-center d-flex align-items-center">
+                <span class="badge badge-pill badge-light-secondary row-counter p-50 px-1">0</span>
+                <span class="d-md-none ml-50 font-weight-bold text-muted">Medication Line</span>
             </div>
-            <div class="col-md-3 col-12 mb-1">
-                <label>Medication</label>
+
+            <!-- Medication Select -->
+            <div class="col-12 col-sm-6 col-md-3 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25">Medication</label>
                 <select name="medications[${rowIdx}][item_id]" class="form-control select2 medication-select">
                     ${medicationOptions}
                 </select>
             </div>
-            <div class="col-md-2 col-12 mb-1">
-                <label>Dosage Form</label>
+
+            <!-- Dosage Form -->
+            <div class="col-4 col-sm-6 col-md-2 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25">Dosage Form</label>
                 <select name="medications[${rowIdx}][dosage]" class="form-control select2 dosage-form-select" data-placeholder="Select Form">
                     <option value=""></option>
                     <option value="Tab">Tab</option>
@@ -15560,8 +15417,10 @@ function handleLatestActionRendering(latestAction, appointment) {
                     <option value="Injection">Injection</option>
                 </select>
             </div>
-            <div class="col-md-1 col-12 mb-1">
-                <label>Frequency(AF)</label>
+
+            <!-- Frequency -->
+            <div class="col-4 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Frequency (AF)">Freq(AF)</label>
                 <select name="medications[${rowIdx}][af]" class="form-control select2 frequency-select" data-placeholder="Select Frequency">
                     <option value=""></option>
                     <option value="OD">OD </option>
@@ -15581,8 +15440,10 @@ function handleLatestActionRendering(latestAction, appointment) {
                     <option value="QHS">QHS </option>
                 </select>
             </div>
-            <div class="col-md-1 col-12 mb-1">
-                <label>Route(RA)</label>
+
+            <!-- Route -->
+            <div class="col-4 col-sm-6 col-md-2 col-lg-1 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Route (RA)">Route(RA)</label>
                 <select name="medications[${rowIdx}][ra]" class="form-control select2 route-select" data-placeholder="Select Route">
                     <option value=""></option>
                     <option value="PO">PO </option>
@@ -15602,29 +15463,34 @@ function handleLatestActionRendering(latestAction, appointment) {
                     <option value="Topical oral rins">Topical oral rins</option>
                 </select>
             </div>
-            <div class="col-md-2 col-12 mb-1">
-                <label>Duration</label>
-                <textarea name="medications[${rowIdx}][duration]" class="form-control duration-textarea" rows="1"></textarea>
+
+            <!-- Duration -->
+            <div class="col-6 col-sm-6 col-md-2 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25">Duration</label>
+                <textarea name="medications[${rowIdx}][duration]" class="form-control duration-textarea auto-expand-textarea" rows="1" placeholder="e.g., 5 days"></textarea>
             </div>
-            <div class="col-md-2 col-12 mb-1">
-                <label>Remark</label>
-                <textarea name="medications[${rowIdx}][remark]" class="form-control" rows="1"></textarea>
+
+            <!-- Remark -->
+            <div class="col-6 col-sm-6 col-md-2 mb-1 mb-md-0">
+                <label class="font-small-2 text-uppercase text-muted mb-25">Remark</label>
+                <textarea name="medications[${rowIdx}][remark]" class="form-control auto-expand-textarea" rows="1" placeholder="Notes..."></textarea>
             </div>
         </div>
     </div>`;
 
+    // Append new layout block
     $('#medication-list').append(rowHtml);
 
+    // Initialize Select2 with full width
     $(`#row-${rowIdx} .select2`).select2({
-        dropdownParent: $('#prescriptionmodal'),
-        width: '100%'
+        // dropdownParent: $('#prescriptionmodal'),
+        // width: '100%'
     });
 
     rowIdx++;
     reorderRows();
     updateAvailableMedications();
 }
-
 // Global Event Listener for Autofill Selection Change
 $(document).on('select2:select', '.medication-select', function (e) {
     const selectedOption = $(this).find(':selected');
@@ -15990,30 +15856,30 @@ $(document).on('select2:select', '.medication-select', function (e) {
                                     const collapseId = `view_collapse_${type}`;
 
                                     viewHtml += `
-                            <div class="col-12 mb-2 dynamic-card">
-                                <div class="card shadow-sm border-secondary mb-0">
-                                    <div class="card-header ${data.color} d-flex justify-content-between align-items-center p-1 cursor-pointer" data-toggle="collapse" data-target="#${collapseId}">
-                                        <h5 class="mb-0 font-weight-bolder text-dark"><i class="fas fa-tooth mr-50"></i> ${data.title}</h5>
-                                    </div>
-                                    <div id="${collapseId}" class="collapse show">
-                                        <div class="card-body p-1 border-top">
-                                            <div class="row">
-                                                <div class="col-md-3 border-right">
-                                                    <div class="mt-1">${renderProcedureDisplayNames(type, detail.selected_items, index)}</div>
+                                        <div class="col-12 mb-2 dynamic-card">
+                                            <div class="card shadow-sm border-secondary mb-0">
+                                                <div class="card-header ${data.color} d-flex justify-content-between align-items-center p-1 cursor-pointer" data-toggle="collapse" data-target="#${collapseId}">
+                                                    <h5 class="mb-0 font-weight-bolder text-dark"><i class="fas fa-tooth mr-50"></i> ${data.title}</h5>
                                                 </div>
-                                                <div class="col-md-5 border-right">
-                                                    <div id="${memoContainerId}" class="mt-1 lab_request_memo_view"></div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="fixed-grid-container" style="min-height: 160px;">
-                                                        <div class="chart-container ${data.chartClass} mt-1"></div>
+                                                <div id="${collapseId}" class="collapse show">
+                                                    <div class="card-body p-1 border-top">
+                                                        <div class="row">
+                                                            <div class="col-md-3 border-right">
+                                                                <div class="mt-1">${renderProcedureDisplayNames(type, detail.selected_items, index)}</div>
+                                                            </div>
+                                                            <div class="col-md-5 border-right">
+                                                                <div id="${memoContainerId}" class="mt-1 lab_request_memo_view"></div>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <div class="fixed-grid-container" style="min-height: 160px;">
+                                                                    <div class="chart-container ${data.chartClass} mt-1"></div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`;
+                                        </div>`;
                                 });
 
                                 container.html(viewHtml);
@@ -16040,8 +15906,23 @@ $(document).on('select2:select', '.medication-select', function (e) {
                                         }, 50);
                                     }
                                 });
+                                toggleSectionContent(record.submission_memo, '#lab-file-list-memo');
+                                toggleSectionContent(record.doctor_note, '#doctor-lab-file-list-memo');
+                                    setTimeout(() => {
+                                    // 1. Verify rendering functions exist
+                                    if (typeof renderDentalChartHTML === 'function' && typeof populateChartGrid === 'function') {
+                                        // 2. Render the physical SVG/HTML grids into the empty divs first
+                                        $('.lab-infosubmission-chart-grid,.doctore-lab-infosubmission-chart-grid').html(renderDentalChartHTML());
+                                        // 3. Populate the selections on top of the newly rendered grids
+                                        if (record.doctor_chart) {
+                                            populateChartGrid(record.doctor_chart, '.doctore-lab-infosubmission-chart-grid');
+                                        }
+                                        if (record.submission_chart) {
+                                            populateChartGrid(record.submission_chart, '.lab-infosubmission-chart-grid');
+                                        }
+                                    }
+                                }, 200);
                             }
-
                             // Global files/logs attachment parsing
                             if (record?.images && typeof displayRadiographyFiles === 'function') {
                                 displayRadiographyFiles(record.images, 'lab-file-list-container');
@@ -16732,7 +16613,7 @@ function toggleSectionContent(content, containerSelector) {
 
     if (selectorStr.includes('ai-suggestion')) {
         cfg = configs.ai;
-    } else if (selectorStr.includes('finding-container')) {
+    } else if (selectorStr.includes('finding-container') || selectorStr.includes('doctor-lab')) {
         cfg = configs.physician;
     } else if (selectorStr.includes('lab_request') || selectorStr.includes('file-list-memo')) {
         cfg = configs.technician;
@@ -22078,9 +21959,9 @@ function toggleSectionContent(content, containerSelector) {
 
                 // 3. Logic: Decide which status to use for the Map lookup
                 let lookupStatus = status;
-                if ((status === statusIncomplete || status === statusExpired) && tempstatus) {
-                    lookupStatus = tempstatus;
-                }
+                // if ((status === statusIncomplete || status === statusExpired) && tempstatus) {
+                //     lookupStatus = tempstatus;
+                // }
 
                 // 4. Apply Visibility & Permission Filter
                 if (apptDate <= today) {
@@ -22739,7 +22620,7 @@ function initializePatientSection(appointment) {
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
 
                 // 3. HARD BLOCK: If status matches restricted categories, do not work
-                const restrictedStatuses = ["In complete", "Out of date"];
+                const restrictedStatuses = ["In complete", "Out of date","Out of schedule"];
 
                 if (restrictedStatuses.some(status => status.toLowerCase() === currentStatus.toLowerCase())) {
                     toastrMessage(
