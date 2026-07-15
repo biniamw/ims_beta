@@ -270,6 +270,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/assignment-customers-datatable', [booking::class, 'assignmentCustomersDataTable']);
     Route::get('/booking/assignment-available-therapists', [booking::class, 'assignmentAvailableTherapists']);
     Route::get('/booking/assignment-available-rooms', [booking::class, 'assignmentAvailableRooms']);
+    Route::get('/booking/assignment-therapist-filter-options', [booking::class, 'assignmentTherapistFilterOptions']);
     Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
     Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
     Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
