@@ -2386,7 +2386,7 @@
                                 </div>
                             </div>
 
-                                <div class="row w-100 m-0 d-none d-md-flex align-items-center">
+                                <div class="row w-100 m-0 d-none d-md-flex mr-1">
                                         <!-- Left Column: Title (Takes 5 slots out of 12) -->
                                         <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
                                             <h5 class="modal-title form_title exampleModalLabelsliders">
@@ -7827,6 +7827,7 @@
                 }
                 $('.rmerror').html('');
                 $('.basicinfo').collapse('hide');
+                $('#modals-slide-in').find('.apt-status-label-target, .apt-no-label-target,.rdg_appointment_status_label').html('');
                 $.ajax({
                     type: "GET",
                     url: `{{ url('getagreedtreatemnt') }}/${appointmentid}`, // Assuming this is correct
@@ -7904,7 +7905,6 @@
 
             function addLaboratoryRequest() {
                 enablelaboratoryType('.labtypeclass');
-
                 let appointmentid = $('#aptID').val() || 0;
                 radiographytoothSelections[RADIOGRAPHY_NOTES_EDITOR_ID] = new Set();
                 if (radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID] && radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID]
@@ -7912,7 +7912,7 @@
                     radiographyeditors[RADIOGRAPHY_NOTES_EDITOR_ID].setData('');
                 }
                 $('.rmerror').html('');
-                $('.apt-status-label-target,.apt-no-label-target').html('');
+                $('#modals-slide-in').find('.apt-status-label-target, .apt-no-label-target').html('');
                 $('.basicinfo').collapse('hide');
                 $.ajax({
                     type: "GET",
@@ -7955,7 +7955,7 @@
                                 // Reset all other targets first
                                 $('input[name="laboratory_type"]').prop('checked', false);
                                 // Check internal and trigger the toggle structure safely (isEditMode = false)
-                                $defaultRadio.prop('checked', true);
+                                $defaultRadio.prop('checked', true).trigger('change');
 
                             }
                             $("#lab_result_date").flatpickr({
@@ -13191,12 +13191,22 @@ function appointmentsList() {
                 if (lastDate !== date) {
                     const displayDate = moment(date).format('dddd, MMM Do, YYYY');
 
+                    // Calculate total appointments for this specific date on the current page
+                    const dateCount = api.rows({ page: 'current' }).data().filter(r =>
+                        r.appointment_date === date
+                    ).length;
+
                     const dateGroupRow = $(`
                         <tr class="group date-group-row">
                             <td colspan="${visibleColumnsCount}" class="bg-light border-top font-weight-bolder px-1 py-75" style="vertical-align: middle;">
-                                <div class="d-flex align-items-center text-primary" style="font-size: 0.95rem; gap: 6px;">
-                                    <i class="fa-regular fa-calendar-check text-primary"></i>
-                                    <span>${displayDate}</span>
+                                <div class="d-flex align-items-center justify-content-between text-primary" style="font-size: 0.95rem; gap: 6px;">
+                                    <div class="d-flex align-items-center" style="gap: 6px;">
+                                        <i class="fa-regular fa-calendar-check text-primary"></i>
+                                        <span>${displayDate}</span>
+                                    </div>
+                                    <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
+                                        <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
+                                    </span>
                                 </div>
                             </td>
                         </tr>
@@ -13226,10 +13236,8 @@ function appointmentsList() {
                                     <div class="d-flex align-items-center" style="font-size: 0.85rem;">
                                         <span class="text-muted mr-50 font-small-3">Status:</span>
                                         ${displayStatus}
+                                        <span class="text-dark ml-25 font-small-3 font-weight-bold">(${count})</span>
                                     </div>
-                                    <span class="badge badge-pill badge-light-secondary text-muted px-75 font-small-3" style="font-weight: 600;">
-                                        <span>${count} ${count > 1 ? 'Appointments' : 'Appointment'}</span>
-                                    </span>
                                 </div>
                             </td>
                         </tr>
@@ -14596,6 +14604,7 @@ function handleLatestActionRendering(latestAction, appointment) {
                 const $medList = $('#medication-list');
                 const $infoForm = $('.info-form'); // This is the container for your static DataTable
                 const $mainForm = $('.main-form');
+                $('.footerbuttons').hide();
                 $('#submitprescription').hide();
                 // 1. UI Transition
                 $infoForm.hide();
@@ -21463,7 +21472,6 @@ function toggleSectionContent(content, containerSelector) {
                     $('#queueCallButton').show();
                 }
             }
-
             const triagePermissions = {
                 // Mapping labels/classes to Blade permissions
                 canRequestVital: @can('Request Vital')
@@ -25162,7 +25170,7 @@ function initializePatientSection(appointment) {
             function showTreatmentConfirmation($select, newValue) {
                 Swal.fire({
                     title: 'Confirm Queue',
-                    text: 'Do you allow entry into treatment without prior triage visiting?',
+                    text: 'Do you want to check in to Treatment without going through triage?',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: 'Yes',
