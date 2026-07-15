@@ -1523,6 +1523,35 @@ class booking extends Controller
     $date = $this->attendanceDateFromRequest($request);
     $query = $this->assignmentCustomersQuery($date);
 
+    // Each filter is a multi-select (Frontdesk-style "Select All/Deselect
+    // All" dropdown) — an empty array means no constraint, same as before.
+    $typeFilter = array_values(array_intersect((array) $request->input('type_filter', []), ['spa', 'salon']));
+    if (!empty($typeFilter)) {
+      $query->whereIn('booking_services.booking_type', $typeFilter);
+    }
+
+    $statusFilter = array_filter((array) $request->input('status_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($statusFilter)) {
+      $query->whereIn('bookings.statuses_id', array_map('intval', $statusFilter));
+    }
+
+    $bookingModeFilter = array_values(array_intersect((array) $request->input('booking_mode_filter', []), ['direct', 'booking']));
+    if (!empty($bookingModeFilter) && count($bookingModeFilter) === 1 && Schema::hasColumn('booking_services', 'direct_booking')) {
+      // Both picked = no filter (same as neither picked); only a single
+      // pick actually narrows anything.
+      $query->where('booking_services.direct_booking', $bookingModeFilter[0] === 'direct' ? 1 : 0);
+    }
+
+    $floorFilter = array_filter((array) $request->input('floor_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($floorFilter)) {
+      $query->whereIn('booking_services.floor', $floorFilter);
+    }
+
+    $therapistFilter = array_filter((array) $request->input('therapist_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($therapistFilter)) {
+      $query->whereIn('booking_services.therapists_id', array_map('intval', $therapistFilter));
+    }
+
     return DataTables::of($query)
       ->filter(function ($query) {
         $search = trim((string) request()->input('search.value', ''));
@@ -1726,6 +1755,28 @@ class booking extends Controller
         ];
       })->values(),
     ]);
+  }
+
+  /**
+   * Therapist options for the Client Assignment table's Therapist filter —
+   * scoped to the visible date (not the full staff roster) so the dropdown
+   * only lists therapists actually assigned to something that day.
+   */
+  public function assignmentTherapistFilterOptions(Request $request)
+  {
+    $date = $this->attendanceDateFromRequest($request);
+
+    $therapists = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->join('employees', 'booking_services.therapists_id', '=', 'employees.id')
+      ->whereIn('bookings.statuses_id', [17, 28, 19, 20])
+      ->whereDate('bookings.booking_date', $date)
+      ->select('employees.id', 'employees.name')
+      ->distinct()
+      ->orderBy('employees.name')
+      ->get();
+
+    return response()->json(['therapists' => $therapists]);
   }
 
   /**

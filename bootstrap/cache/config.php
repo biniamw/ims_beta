@@ -1467,7 +1467,7 @@
         'tax_type' => 'percentage',
       ),
     ),
-    'due_date' => 'Oct 14th ,2026',
+    'due_date' => 'Oct 15th ,2026',
     'with_pagination' => true,
     'duplicate_header' => false,
   ),
