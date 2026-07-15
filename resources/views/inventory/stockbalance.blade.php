@@ -1262,18 +1262,45 @@
             var is_serial_num_req = $(".is_serial_req").text().trim();
             var item_name = $("#batch_item_name").text().trim();
             $('#docBatchSerialInfoItem > thead').hide();
+
+            var columnDefs = [];
             
             if(is_batch_req == "No"){
-                column_index.push(3);
-                visibility_flag = false;
+                columnDefs.push({
+                    "targets": 4,
+                    "visible": false
+                });
+            } else {
+                columnDefs.push({
+                    "targets": 4,
+                    "visible": true
+                });
             }
-            if(is_exp_date_req == "No"){
-                column_index.push(7,8);
-                visibility_flag = false;
-            }
+            
+            // Serial Number column (index 5)
             if(is_serial_num_req == "No"){
-                column_index.push(4);
-                visibility_flag = false;
+                columnDefs.push({
+                    "targets": 5,
+                    "visible": false
+                });
+            } else {
+                columnDefs.push({
+                    "targets": 5,
+                    "visible": true
+                });
+            }
+            
+            // Expiry Date (index 8) and Remaining Day (index 9)
+            if(is_exp_date_req == "No"){
+                columnDefs.push({
+                    "targets": [8, 9],
+                    "visible": false
+                });
+            } else {
+                columnDefs.push({
+                    "targets": [8, 9],
+                    "visible": true
+                });
             }
             
             var batch_table = $('#docBatchSerialInfoItem').DataTable({
@@ -1336,6 +1363,7 @@
                         data: 'serial_numbers',
                         name: 'serial_numbers',
                         width:'21%',
+                        visible:false
                     },
                     {
                         data: 'available_qty',
@@ -1360,10 +1388,7 @@
                         render: $.fn.dataTable.render.number(',', '.',0, '')
                     }, 
                 ],
-                "columnDefs": [{
-                    "targets": column_index,
-                    "visible": visibility_flag,
-                }],
+                "columnDefs":columnDefs,
                 rowGroup: {
                     startRender: function (rows,group){
                         var color = 'style="color:black;font-weight:bold;background:#f2f3f4;"';
@@ -1376,12 +1401,12 @@
                                 <th style="width: 10%">Station</th>
                                 <th style="width: 10%"><i class="fas fa-info-circle" title="Country, manufacturer, brand"></i> Brand</th>
                                 <th style="width: 10%">Generic/ Model</th>
-                                <th style="width: 12%" title="Batch Number">Batch No.</th>
-                                <th style="width: 21%" title="Serial Number">Serial No.</th>
+                                <th style="width: 12%;display:${is_batch_req == 'No' ? 'none': ''}" title="Batch Number">Batch No.</th>
+                                <th style="width: 21%;display:${is_serial_num_req == 'No' ? 'none': ''}" title="Serial Number">Serial No.</th>
                                 <th style="width: 8%" title="Available Quantity">Available Qty.</th>
-                                <th style="width: 10%">Manufacturing Date</th>
-                                <th style="width: 8%">Expiry Date</th>
-                                <th style="width: 8%">Remaining Day</th>
+                                <th style="width: 10%;">Manufacturing Date</th>
+                                <th style="width: 8%;display:${is_exp_date_req == 'No' ? 'none': ''}">Expiry Date</th>
+                                <th style="width: 8%;display:${is_exp_date_req == 'No' ? 'none': ''}">Remaining Day</th>
                             </tr>`;
 
                         return $(header_group)
@@ -1402,7 +1427,7 @@
                             }, 0); 
 
                         var color = 'style="color:black;font-weight:bold;background:#f2f3f4;"';
-                        var total_merged_row = `<tr><td colspan="6" style="text-align:right" class="report-total-footer">Total of ${group}</td><td class="report-total-footer" style="text-align:left">${numformat(parseFloat(available_qty).toFixed(0))}</td><td class="report-total-footer" colspan="3"></td></tr>`;
+                        var total_merged_row = `<tr><td colspan="5" style="text-align:right" class="report-total-footer">Total of ${group}</td><td class="report-total-footer" style="text-align:left">${numformat(parseFloat(available_qty).toFixed(0))}</td><td class="report-total-footer" colspan="3"></td></tr>`;
                         return $(total_merged_row);     
                     },  
                     dataSrc: 'station_name'
