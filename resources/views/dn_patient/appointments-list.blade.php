@@ -9321,6 +9321,7 @@
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_laboratory_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.incompleted_appointment_status') }} }`]: 'text-danger',
+                [`appt_${ {{ config('dn_constants.consult_checked_in_appointment_status') }} }`]: 'text-warning',
 
                 // --- LABORATORY (lab_) ---
                 [`lab_${ {{ config('dn_constants.requested_laboratory_status') }} }`]: 'text-warning',
@@ -9348,9 +9349,9 @@
                 [`vital_${ {{ config('dn_constants.void_vital_sign_status') }} }`]: 'text-danger',
                 [`vital_${ {{ config('dn_constants.expired_vital_sign_status') }} }`]: 'text-danger',
 
-                [`prescirption_${ {{ config('dn_constants.draft_prescription_status') }} }`]: 'text-secondary',
-                [`prescirption_${ {{ config('dn_constants.verified_prescription_status') }} }`]: 'text-success',
-                [`prescirption_${ {{ config('dn_constants.void_prescription_status') }} }`]: 'text-danger',
+                [`prescription_${ {{ config('dn_constants.draft_prescription_status') }} }`]: 'text-secondary',
+                [`prescription_${ {{ config('dn_constants.verified_prescription_status') }} }`]: 'text-success',
+                [`prescription_${ {{ config('dn_constants.void_prescription_status') }} }`]: 'text-danger',
 
                 [`treatment_${ {{ config('dn_constants.draft_treatment_status') }} }`]: 'text-secondary',
                 [`treatment_${ {{ config('dn_constants.submitted_treatment_status') }} }`]: 'text-success',
@@ -11982,11 +11983,11 @@ function loadAppointmentsCardView(selectedId = null) {
                                                     <tr>
                                                         <td class="p-0" style="vertical-align: middle;">
                                                             <a href="javascript:void(0);"
-                                                            class="appointmentInfoButton font-weight-bolder text-primary font-small-3"
+                                                            class="appointmentInfoButton font-weight-bolder text-info font-small-3"
                                                             data-id="${item.id}"
                                                             title="Click to view details"
                                                             style="display: inline-block; text-decoration: underline;">
-                                                                <i class="fa-solid fa-hashtag mr-25"></i>${highlightedApptNo || '—'}
+                                                                <i class="fa-solid fa-hashtag"></i>${highlightedApptNo || '—'}
                                                             </a>
                                                             <div class="mb-1 d-flex align-items-center">
                                                             ${statusLabelHTML}
@@ -12011,7 +12012,7 @@ function loadAppointmentsCardView(selectedId = null) {
                                         <div class="card-body p-1 d-flex flex-column justify-content-between">
                                             <div>
                                                 <div class="mb-50">
-                                                    <h6 class="font-weight-bolder text-dark mb-25 text-truncate" title="${item.patient_name}">
+                                                    <h6 class="font-weight-bolder text-dark mb-25" title="${item.patient_name}">
                                                         ${highlightedPatientName}
                                                     </h6>
                                                     <span class="text-muted font-small-2 d-block">
@@ -12188,7 +12189,6 @@ $(document).on('click', '.ecommerce-card', function (e) {
 
             function showqueuesequence(datatables) {
                 $('#queueModal').modal('show');
-
                 if (!$.fn.DataTable.isDataTable(datatables)) {
                     $('#modalQueueTable').DataTable({
                         processing: true,
@@ -14063,12 +14063,11 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
         columnDefs: [
             {
                 targets: 6,
-                render: (data, type) => {
-                    if (type === 'display') {
-                        const statusLabel = (typeof prescription_status !== 'undefined') ? prescription_status[data] : data;
-                        return `<b>${setColoredStatus(data, statusLabel, 'prescription')}</b>`;
+                render: (data) => {
+                    if (typeof setColoredStatus === 'function' && typeof prescription_status !== 'undefined') {
+                        return `<b>${setColoredStatus(data, prescription_status[data], 'prescription')}</b>`;
                     }
-                    return data;
+                    return `<b>${data}</b>`;
                 }
             },
             {
@@ -16614,162 +16613,6 @@ function toggleSectionContent(content, containerSelector) {
                 return html;
             }
 
-            function oldeditlaboratoryRecord(recordId) {
-                const url = "{{ route('singlelaboratory', ['id' => ':id']) }}".replace(':id', recordId);
-                $.ajax({
-                    type: "GET",
-                    url: url,
-                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                    complete: () => unblockUI(cardSection),
-                    success: function(response) {
-                        const record = response.data;
-                        $('#lab_result_date').val(record.result_date);
-                        $('#modals-slide-in').modal('show');
-                        $('#assigmentflag').val('labatoryrequest');
-                        $('#laboratory_id').val(recordId); // Clear previous ID if any
-                        $('.nextapptointmet, #radiographyrow,.transferapptointmet, #memoBoxslider').hide();
-                        $('.exampleModalLabelsliders').html('Edit Laboratory');
-                        $('.laboratorysection').show();
-                        $('#modaldocumnetnumber').html(
-                            `<b>${record.labno}-${setColoredStatus(record.status, laboratory_status[record.status],'lab')}</b>`
-                        );
-                        const dentalChart = renderDentalChartHTML();
-                        $('.fixed-grid, .removable-grid, .implant-grid, .lab_memo_laboratory-chart-grid').html(
-                            dentalChart);
-                        displaylaboratoryimages(record.images);
-                        initializeRadiographyCKEditor();
-                        attachRadiographyChartEvents('.fixed-grid', LABORATOERY_FIXED_EDITOR_ID, record
-                            .fixed_rosthodontics_chart || '');
-                        attachRadiographyChartEvents('.removable-grid', LABORATOERY_REMOVAL_EDITOR_ID, record
-                            .removable_prostodontics_chart || '');
-                        attachRadiographyChartEvents('.implant-grid', LABORATOERY_INPLANT_EDITOR_ID, record
-                            .implant_supported_prosthodontics_chart || '');
-                        attachRadiographyChartEvents('.lab_memo_laboratory-chart-grid', LABORATOERY_MEMO_EDITOR_ID,
-                            record.submission_chart || '');
-                        setRadiographyEditorContentWithRetry(LABORATOERY_FIXED_EDITOR_ID, record.fixed_memo || '',
-                            false); // Always editable unless you want otherwise
-                        setRadiographyEditorContentWithRetry(LABORATOERY_REMOVAL_EDITOR_ID, record.removal_memo ||
-                            '', false);
-                        setRadiographyEditorContentWithRetry(LABORATOERY_INPLANT_EDITOR_ID, record.implant_memo ||
-                            '', false);
-                        setRadiographyEditorContentWithRetry(LABORATOERY_MEMO_EDITOR_ID, record.submission_memo ||
-                            '', false);
-                        if (record.fixed_rosthodontics_chart) {
-                            populateChartGrid(record.fixed_rosthodontics_chart, '.fixed-grid');
-                        }
-                        if (record.removable_prostodontics_chart) {
-                            populateChartGrid(record.removable_prostodontics_chart, '.removable-grid');
-                        }
-                        if (record.implant_supported_prosthodontics_chart) {
-                            populateChartGrid(record.implant_supported_prosthodontics_chart, '.implant-grid');
-                        }
-                        if (record.submission_chart) {
-                            populateChartGrid(record.submission_chart, '.lab_memo_laboratory-chart-grid');
-                        }
-                        $('input[name="fixed_rosthodontics[]"], input[name="removable_prostodontics[]"], input[name="implant_supported_prosthodontics[]"]')
-                            .prop('checked', false);
-                        if (record.fixed_rosthodontics) {
-                            try {
-                                const fixedTypes = JSON.parse(record.fixed_rosthodontics);
-                                if (Array.isArray(fixedTypes)) {
-                                    fixedTypes.forEach(typeId => {
-                                        $(`input[name="fixed_rosthodontics[]"][value="${typeId}"]`).prop(
-                                            'checked', true);
-                                    });
-                                }
-                            } catch (e) {
-                                // Fallback for single values
-                                $(`input[name="fixed_rosthodontics[]"][value="${record.fixed_rosthodontics}"]`)
-                                    .prop('checked', true);
-                            }
-                        }
-                        if (record.removable_prostodontics) {
-                            try {
-                                const removableTypes = JSON.parse(record.removable_prostodontics);
-                                if (Array.isArray(removableTypes)) {
-                                    removableTypes.forEach(typeId => {
-                                        $(`input[name="removable_prostodontics[]"][value="${typeId}"]`)
-                                            .prop('checked', true);
-                                    });
-                                }
-                            } catch (e) {
-                                // Fallback for single values
-                                $(`input[name="removable_prostodontics[]"][value="${record.removable_prostodontics}"]`)
-                                    .prop('checked', true);
-                            }
-                        }
-                        if (record.implant_supported_prosthodontics) {
-                            try {
-                                const implantTypes = JSON.parse(record.implant_supported_prosthodontics);
-                                if (Array.isArray(implantTypes)) {
-                                    implantTypes.forEach(typeId => {
-                                        $(`input[name="implant_supported_prosthodontics[]"][value="${typeId}"]`)
-                                            .prop('checked', true);
-                                    });
-                                }
-                            } catch (e) {
-                                // Fallback for single values
-                                $(`input[name="implant_supported_prosthodontics[]"][value="${record.implant_supported_prosthodontics}"]`)
-                                    .prop('checked', true);
-                            }
-                            updateMasterState('.implant-checkbox', '#all_implant');
-                        }
-                        // Constants for better readability
-                        const inChairStatus = {{ config('dn_constants.in_chair_laboratory_status') }};
-                        const onAppointedStatus = {{ config('dn_constants.on_appointed_laboratory_status') }};
-                        // This single line replaces your entire if/else block
-                        // It shows the row if status matches either constant, otherwise it hides it
-                        $('.labsubsimminrow').toggle(record.status == inChairStatus || record.status ==
-                            onAppointedStatus);
-                        const isSubmittable = (record.status == inChairStatus || record.status ==
-                            onAppointedStatus);
-                        const btnHtml = isSubmittable ? '<i class="fas fa-upload me-50"></i> Submit' :
-                            '<i class="fas fa-edit me-50"></i> Update';
-                        const btnClass = isSubmittable ? 'btn-info' : 'btn-info';
-                        $('#assignOrNextAppoitment').html(btnHtml).removeClass('btn-success btn-info').addClass(
-                            btnClass);
-                        // Mapping the data property to the corresponding row class
-                        // 1. Identify if status is correct (Excludes Draft by omission)
-                        if (isSubmittable) {
-                            const sections = [{
-                                    data: record.fixed_rosthodontics,
-                                    selector: '.fixedProsthodontics'
-                                },
-                                {
-                                    data: record.removable_prostodontics,
-                                    selector: '.removalProsthodontics'
-                                },
-                                {
-                                    data: record.implant_supported_prosthodontics,
-                                    selector: '.implantProsthodontics'
-                                }
-                            ];
-                            sections.forEach(section => {
-                                let val = section.data;
-                                // 1. Parse stringified JSON if necessary
-                                if (typeof val === 'string') {
-                                    try {
-                                        val = JSON.parse(val);
-                                    } catch (e) {
-                                        val = [];
-                                    }
-                                }
-                                // 2. Hide if null or empty array, otherwise show
-                                if (!val || (Array.isArray(val) && val.length === 0)) {
-                                    $(section.selector).hide();
-                                } else {
-                                    $(section.selector).show();
-                                }
-                            });
-                            disableRadioRow();
-                        } else {
-                            // show everything if not in a submittable status
-                            $('.fixedProsthodontics, .removalProsthodontics, .implantProsthodontics').show();
-                            enableRadioRow();
-                        }
-                    }
-                });
-            }
             // Example of how to call it when you click a record
             function editRadiographyRecord(recordId) {
                 resetRadiographyUploads();
@@ -16789,6 +16632,8 @@ function toggleSectionContent(content, containerSelector) {
                         //console.log('Radiography record data:', response);
                         const record = response.data;
                         const details = response.details;
+                         const currentApptStatus= record?.appointment?.status || 0;
+
                         let doctorId = 0;
                         let fullTemplate = ''; // Placeholder for the accumulated HTML
                         if (record && record.doctor && record.doctor.id) {
@@ -16966,6 +16811,11 @@ function toggleSectionContent(content, containerSelector) {
                             const findingsContent = record.radiography_finding || teethInfo;
                             const REQUESTED = "{{ config('dn_constants.requested_radiography_status') }}";
                             const SUBMITTED = "{{ config('dn_constants.submitted_radiography_status') }}";
+                            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                            const isApptInactive = (currentApptStatus == expireAppt || currentApptStatus == incompleteAppt);
+
                             // Logic for RADIOGRAPHY_NOTES
                             // Read-only if status is REQUESTED OR SUBMITTED
                             const notesReadOnly = (record.status == REQUESTED || record.status ==
@@ -16998,8 +16848,8 @@ function toggleSectionContent(content, containerSelector) {
                             // AI Findings is ALWAYS Read-Only
                             setRadiographyEditorContentWithRetry(AI_FINDINGS_EDITOR_ID, record.suggestion,
                                 true);
-                            if (record.status == {{ config('dn_constants.draft_radiography_status') }}) {
-                                $('.xrayclass').hide();
+                            if (record.status == {{ config('dn_constants.draft_radiography_status') }} ) {
+                                $('.xrayclass').show();
                                 $('.findingclass').hide();
                                 $('.radcategorycard').show();
                                 $('#assignOrNextAppoitment').html('Update');

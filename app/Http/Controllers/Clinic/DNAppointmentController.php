@@ -196,7 +196,8 @@ public function searchAjax(Request $request)
         ], 200, ['Content-Type' => 'application/json']);
     }
 
-    public function gridAppointments(Request $request)
+
+public function gridAppointments(Request $request)
 {
     $searchValue   = $request->search ?? '';
     $fromDate      = $request->from_date ?? date('Y-m-d');
@@ -210,29 +211,47 @@ public function searchAjax(Request $request)
     $hasfrontviewaccess = (bool) $user->front_view_access;
     $currentAssignments = $user->assignedTasks()->pluck('employe_id')->toArray();
 
+    // Cache configurations outside the loop to improve performance
     $caseTypes = config('dn_options.case_type', []);
     $priorityOptions = config('dn_options.radio_graphy_priority', []);
     $queueForOptions = config('dn_options.queue_for', []);
     $appointmentModes = config('dn_options.appointment_mode', []);
     $appointmentTypes = config('dn_options.appointment_type', []);
 
+    // Queue Constants
+    $qTriage = (int)config('dn_constants.queue_for_triage');
+    $qTreatment = (int)config('dn_constants.queue_for_treatment');
+    $qConsultation = (int)config('dn_constants.queue_for_consultation');
+    $qRadiography = (int)config('dn_constants.queue_for_radiography');
+    $qLaboratory = (int)config('dn_constants.queue_for_laboratory');
+
     try {
         $query = DN_Appointment::with([
             'patient' => function($q) {
                 $q->select('id', 'first_name', 'middle_name', 'last_name', 'phone_no1', 'phone_no2');
             },
-            'doctor' => function($q) { $q->select('id', 'name'); },
-            'nurse'  => function($q) { $q->select('id', 'name'); },
-            'queues' => function($q) { $q->select('id', 'appointment_id', 'queue_for', 'queue_no'); },
-            'cases'  => function($q) { $q->select('cases.id', 'cases.dn_appointment_id', 'case_no'); }
+            'doctor' => function($q) {
+                $q->select('id', 'name');
+            },
+            'nurse'  => function($q) {
+                $q->select('id', 'name');
+            },
+            'queues' => function($q) {
+                $q->select('id', 'appointment_id', 'queue_for', 'queue_no');
+            },
+            'cases'  => function($q) {
+                $q->select('cases.id', 'cases.dn_appointment_id', 'case_no');
+            }
         ])
         ->select(
             'id', 'appointment_no', 'case_type', 'appointment_mode', 'appointment_type',
             'appointment_date', 'status', 'is_priority', 'patient_id', 'assigned_doctor',
             'assigned_nurse', 'forConsultancy', 'pateintname', 'pateintphoneno', 'checking_type', 'created_at'
         )
-        ->whereBetween('appointment_date', [$fromDate, $toDate]);
+        ->whereBetween('appointment_date', [$fromDate, $toDate])
+        ->orderBy('id', 'desc'); // Database-level fallback sorting (Newest first)
 
+        // Apply filters
         if (!empty($statusFilters) && is_array($statusFilters)) {
             $query->whereIn('status', $statusFilters);
         }
@@ -248,32 +267,37 @@ public function searchAjax(Request $request)
             });
         }
 
-        // Apply access rules when user does not have front-view privileges
+        // Apply role-based visibility restrictions
         if (!$hasfrontviewaccess) {
             $query->where(function($q) use ($currentAssignments) {
                 $q->whereIn('assigned_doctor', $currentAssignments)
-                  ->orWhereIn('assigned_nurse', $currentAssignments)
-                  ->orWhere(function($subQuery) {
-                      $subQuery->where('patient_id', 1)
-                               ->orWhereIn('forConsultancy', [0, 1]);
-                  });
+                ->orWhereIn('assigned_nurse', $currentAssignments)
+                ->orWhere(function($subQuery) {
+                    $subQuery->where('patient_id', 1)
+                            ->orWhereIn('forConsultancy', [0, 1]);
+                });
             });
         }
 
+        // Apply search keyword filter
         if (!empty($searchValue)) {
             $query->where(function ($q) use ($searchValue) {
                 $q->where('appointment_no', 'like', '%' . $searchValue . '%')
-                  ->orWhere('pateintname', 'like', '%' . $searchValue . '%')
-                  ->orWhereHas('patient', function ($p) use ($searchValue) {
-                      $p->where('first_name', 'like', '%' . $searchValue . '%')
+                ->orWhere('pateintname', 'like', '%' . $searchValue . '%')
+                ->orWhereHas('patient', function ($p) use ($searchValue) {
+                    $p->where('first_name', 'like', '%' . $searchValue . '%')
                         ->orWhere('middle_name', 'like', '%' . $searchValue . '%')
                         ->orWhere('last_name', 'like', '%' . $searchValue . '%');
-                  });
+                });
             });
         }
 
-        // Added database sorting by id DESC
-        $appointments = $query->orderBy('id', 'desc')->get()->map(function ($item) use ($caseTypes, $priorityOptions, $queueForOptions, $appointmentModes, $appointmentTypes) {
+        // Load and map records
+        $appointments = $query->get()->map(function ($item) use (
+            $caseTypes, $priorityOptions, $queueForOptions, $appointmentModes, $appointmentTypes,
+            $qTriage, $qTreatment, $qConsultation, $qRadiography, $qLaboratory
+        ) {
+            // Case logic mapping
             $case = $item->cases->first();
             $item->case_no = $case ? $case->case_no : 'N/A';
             $item->case_type_text = $caseTypes[$item->case_type] ?? 'N/A';
@@ -281,16 +305,17 @@ public function searchAjax(Request $request)
             $item->appointment_mode_text = $appointmentModes[$item->appointment_mode] ?? $item->appointment_mode ?? 'N/A';
             $item->appointment_type_text = $appointmentTypes[$item->appointment_type] ?? $item->appointment_type ?? 'N/A';
 
+            // Queue detail resolution
             $qRecord = $item->queues->first();
             if ($qRecord) {
                 $queueFor = (int)$qRecord->queue_for;
                 $item->physician_name = match ($queueFor) {
-                    (int)config('dn_constants.queue_for_triage')       => $item->nurse->name ?? 'Nurse N/A',
-                    (int)config('dn_constants.queue_for_treatment')    => $item->doctor->name ?? 'Doctor N/A',
-                    (int)config('dn_constants.queue_for_consultation') => $item->doctor->name ?? 'Doctor N/A',
-                    (int)config('dn_constants.queue_for_radiography')  => 'Radiography Room',
-                    (int)config('dn_constants.queue_for_laboratory')   => 'Laboratory Room',
-                    default                                            => 'Pending Assignment',
+                    $qTriage       => $item->nurse->name ?? 'Nurse N/A',
+                    $qTreatment,
+                    $qConsultation => $item->doctor->name ?? 'Doctor N/A',
+                    $qRadiography  => 'Radiography Room',
+                    $qLaboratory   => 'Laboratory Room',
+                    default        => 'Pending Assignment',
                 };
                 $item->queue_no = $qRecord->queue_no;
                 $item->queue_for_text = $queueForOptions[$qRecord->queue_for] ?? 'N/A';
@@ -302,13 +327,13 @@ public function searchAjax(Request $request)
 
             $item->priority_text = $priorityOptions[$item->is_priority] ?? 'Medium';
 
+            // Resolve names and phone numbers
             $rawForConsultancy = $item->getRawOriginal('forConsultancy') ?? $item->forConsultancy;
             $rawPatientName    = $item->getRawOriginal('pateintname') ?? $item->pateintname;
             $rawPatientPhone   = $item->getRawOriginal('pateintphoneno') ?? $item->pateintphoneno;
 
             if ((int)$rawForConsultancy === 1) {
                 $resolvedName = !empty(trim($rawPatientName)) ? $rawPatientName : 'Walk-in Patient';
-
                 $phoneNo = $rawPatientPhone;
                 if ($phoneNo && str_starts_with($phoneNo, '+251')) {
                     $phoneNo = substr($phoneNo, 1);
@@ -317,7 +342,6 @@ public function searchAjax(Request $request)
             } else {
                 $p = $item->patient;
                 $resolvedName = $p ? trim("{$p->first_name} {$p->middle_name} {$p->last_name}") : 'Walk-in Patient';
-
                 if ($p) {
                     $phones = array_filter([trim($p->phone_no1), trim($p->phone_no2)]);
                     $resolvedPhone = !empty($phones) ? implode(' / ', $phones) : '—';
@@ -328,33 +352,24 @@ public function searchAjax(Request $request)
 
             $item->patientName = $resolvedName;
             $item->patient_name = $resolvedName;
-
             $item->phones = $resolvedPhone;
             $item->patient_phone = $resolvedPhone;
 
             return $item;
         });
 
-        // Updated sorting comparison to respect id DESC fallback
-        $sorted = $appointments->sort(function($a, $b) {
-            if ($a->queue_no === $b->queue_no) {
-                return $b->id <=> $a->id; // ID DESC fallback when queue numbers match
-            }
-            if ($a->queue_no === null) return 1;
-            if ($b->queue_no === null) return -1;
-            return strnatcmp($a->queue_no, $b->queue_no);
-        })->values()->toArray();
-
+        // Directly return mapped appointments array
         return response()->json([
             "success" => true,
-            "data" => $sorted
+            "data" => $appointments->values()->toArray()
         ]);
 
     } catch (\Throwable $th) {
         Log::error('Grid Execution Fault: ' . $th->getMessage(), ['trace' => $th->getTraceAsString()]);
-        return response()->json(["success" => false, "error" => $th->getMessage()], 500);
+        return response()->json(["success" => false, "error" => 'An internal server error occurred.'], 500);
     }
 }
+
 
 public function listAppointments(Request $request)
 {
@@ -495,41 +510,73 @@ public function saveAppointment(AppointmentSaveRequest $request)
             'doctor_room_no' => $request->doctor_room_no,
             'status' => config('dn_constants.scheduled_appointment_status'),
         ];
+
         // Handle patient data based on checkbox
         if ($request->forConsultancy) {
-            // For consultancy - use patient name and phone
+            // 1. Search for existing patient by phone number
+            $patient = DN_Patient::where('phone_no1', $request->pateintphone)->first();
+
+            if (!$patient) {
+                // 2. If patient doesn't exist, parse the full name string into parts
+                $nameParts = explode(' ', trim($request->pateintname));
+                $firstName = $nameParts[0] ?? 'Unknown';
+                $middleName = $nameParts[1] ?? '';
+                $lastName = isset($nameParts[2]) ? implode(' ', array_slice($nameParts, 2)) : '';
+
+                // 3. Generate a new custom formatted system ID for the patient
+                $patientCount = \App\Models\Clinic\DN_Patient::count();
+                $nextPatientNum = \App\Models\Clinic\DN_Patient::formatID($patientCount + 1);
+                $formattedPatientId = config('dn_constants.dn_patient_id_prefix', 'PT') . $nextPatientNum;
+
+                // 4. Create the new patient record
+                $patient = DN_Patient::create([
+                    'patient_id'   => $formattedPatientId,
+                    'first_name'   => $firstName,
+                    'middle_name'  => $middleName,
+                    'last_name'    => $lastName,
+                    'phone_no1'    => $request->pateintphone,
+                    'gender'       => $request->gender,
+                    'reg_date'     => now()->toDateString(),
+                    'status'       => 1, // Active by default
+                ]);
+            }
+
+            // 5. Use the actual matched or newly created patient ID for this appointment
             $pairs['pateintname'] = $request->pateintname;
             $pairs['pateintphoneno'] = $request->pateintphone;
-            $pairs['forConsultancy'] = 1; // Flag as consultancy appointment
+            $pairs['forConsultancy'] = 1;
             $pairs['gender'] = $request->gender;
-            $pairs['patient_id'] = 1;
+            $pairs['patient_id'] = $patient->id; // Primary key ID of the record
         } else {
-            // For regular appointments - use patient_id
+            // For regular appointments - use existing patient_id
             $pairs['patient_id'] = $request->patient_id;
             $pairs['pateintname'] = null;
             $pairs['pateintphoneno'] = null;
             $pairs['forConsultancy'] = 0;
             $pairs['gender'] = 0;
         }
+
         // Auto-set appointment type and visiting type if consultancy
         if ($request->forConsultancy) {
             $pairs['appointment_type'] = $request->appointment_type;
             $pairs['visiting_type'] = $request->visiting_type;
         }
-        // Generate record ID
+
         // Generate record ID for new appointments
         if (empty($request->appointmentID)) {
             $count = DN_Appointment::count();
-                $next = $count + 1;
-                $nextNum = DN_Appointment::formatID($next);
-                $recordID = config('dn_constants.dn_appointment_id_prefix')
-                    . $nextNum
-                    . '/'
-                    . config('dn_constants.curr_fiscal_year_code');
+            $next = $count + 1;
+            $nextNum = DN_Appointment::formatID($next);
+            $recordID = config('dn_constants.dn_appointment_id_prefix')
+                . $nextNum
+                . '/'
+                . config('dn_constants.curr_fiscal_year_code');
             $pairs['appointment_no'] = $recordID;
             $pairs['case_type'] = config('dn_constants.new_case_type');
         }
+
         $record = DN_Appointment::updateOrCreate(['id' => $request->appointmentID], $pairs);
+
         // Log actions
         $action = $request->appointmentID ? "Edited" : "Created";
         $userid = Auth()->user()->id;
@@ -543,12 +590,15 @@ public function saveAppointment(AppointmentSaveRequest $request)
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now()
         ]);
+
         $this->broadcastUpdate($record, $action, 'appointment');
+
         // Response content
         $result['success'] = true;
         $result['data'] = $record;
         $result['status'] = "Appointment saved successfully";
         return response()->json($result);
+
     } catch (\Throwable $th) {
         return response()->json(["error" => $th->getMessage()]);
     }
@@ -1381,8 +1431,8 @@ public function absentOnCallAppointment(Request $request, $id)
 }
 
 /**
- * Handle transfer assignment logic
- */
+    * Handle transfer assignment logic
+    */
 private function handleTransferAssignment(Request $request, DN_Appointment $appt) {
     // Update appointment with doctor assignment
     $this->updateAppointmentWithDoctor($appt, $request);
@@ -1481,8 +1531,8 @@ private function handleSendToTreatment(Request $request, DN_Appointment $appt)
     }
 }
 /**
- * Handle follow-up appointment creation
- */
+    * Handle follow-up appointment creation
+    */
 private function handleFollowUpAppointment(Request $request, DN_Appointment $originalAppt)
 {
     // 1. Create new follow-up appointment
@@ -1555,8 +1605,8 @@ private function handleFollowUpAppointment(Request $request, DN_Appointment $ori
 }
 
 /**
- * Update appointment with doctor assignment details
- */
+    * Update appointment with doctor assignment details
+    */
 private function updateAppointmentWithDoctor(DN_Appointment $appt, Request $request)
 {
     if ($request->assign_assigned_doctor) {
@@ -2081,22 +2131,22 @@ private function createNewQueueForDoctor(Request $request, $appointmentId)
     return $newQueue;
 }
 /**
- * Log transfer-related actions
- */
+    * Log transfer-related actions
+    */
 private function logTransferActions(Request $request, $appointmentId,  $memo)
 {
     $queueFor = $request->assign_queue_for;
     $queueForWord = config('dn_options.queue_for.' . $queueFor);
     $actionText = "Assign Physician, for " . $queueForWord;
     // Log queue action
-   // $this->logAction($queueId, "queue", $actionText, 'assign', '');
+// $this->logAction($queueId, "queue", $actionText, 'assign', '');
     // Log appointment action
     $this->logAction($appointmentId, "appointment", "Assign Physician For Treatment", 'assign', $memo);
 }
 
 /**
- * Create follow-up appointment
- */
+    * Create follow-up appointment
+    */
 private function createFollowUpAppointment(Request $request, DN_Appointment $originalAppt): DN_Appointment
 {
     // 1. Generate new Appointment ID
@@ -2154,8 +2204,8 @@ private function createFollowUpAppointment(Request $request, DN_Appointment $ori
 }
 
 /**
- * Helper to keep code clean - handles new case creation
- */
+    * Helper to keep code clean - handles new case creation
+    */
 private function createNewCaseForAppointment($appt, $request)
 {
     $dentalCase = new DentalCase();
@@ -2364,7 +2414,7 @@ public function caseCloseAppointment(Request $request, $apptID)
         config('dn_constants.in_chair_appointment_status'),
         config('dn_constants.waiting_appointment_status'),
         config('dn_constants.checked_in_appointment_status'),
-         // From your original code
+        // From your original code
     ];
 
     // Process first set: Expired
@@ -2383,8 +2433,8 @@ public function caseCloseAppointment(Request $request, $apptID)
 }
 
 /**
- * Helper to update status and log actions
- */
+    * Helper to update status and log actions
+    */
 private function updateAppointmentStatus($records, $newStatus, $actionLabel, $userId, $formattedTime)
 {
     foreach ($records as $rec) {
