@@ -181,7 +181,7 @@ public function storeOrUpdate(Request $request)
         // 3. Status-Specific Data Logic
         if ($isUpdate) {
                 $appointment = $radiographyRequest->appointment;
-            if ($currentStatus == $inchairStatus) {
+            if ($currentStatus == $inchairStatus || $currentStatus == $requestedStatus) {
                 $data['status'] = $submittedStatus;
                 $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
                 $data['radiography_chart'] = $request->input('radiography_chart');
@@ -226,7 +226,13 @@ public function storeOrUpdate(Request $request)
 
                 // 3. Perform Updates within a single logical block
                 // Update Appointment Status
-                $appointment->update(['status' => $waitingStatus]);
+                $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status')
+                ];
+                if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)){
+                    $appointment->update(['status' => $waitingStatus]);
+                }
 
                 // Revert the DN_Queue record
                 DN_Queue::where('appointment_id', $appointment->id)
@@ -476,7 +482,12 @@ public function getradiogrpahy($id)
             ], 404);
         }
         $appointment = $radiography->appointment;
-        if($appointment) {
+        $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status')
+                ];
+
+        if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
             $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
             $this->logAction($appointment->id, "appointment", "Radiogrpahy completed", "complete", '');
         }
@@ -586,9 +597,17 @@ public function requestRadiography(Request $request, $id)
                 'status' => config('dn_constants.requested_radiography_status')
             ]);
 
-            $appointment->update([
-                'status' => config('dn_constants.waiting_for_radiography_status')
-            ]);
+            $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status')
+                ];
+
+                if (!in_array($appointment->status, $inactiveStatuses, true)) {
+                    $appointment->update([
+                        'status' => config('dn_constants.waiting_for_radiography_status')
+                    ]);
+                }
+
 
             // 7. Action Logging
             $this->logAction($appointment->id, "appointment", "Radiography Requested", "Requested", "Queue #$newQueueNo - $reason");
@@ -708,12 +727,19 @@ public function requestRadiography(Request $request, $id)
             $radiography->update([
                 'status' => config('dn_constants.draft_radiography_status')
             ]);
-            if ($appointment) {
-                $appointment->update([
-                    'status' => config('dn_constants.in_chair_appointment_status')
-                ]);
-                $this->logAction($appointment->id, "appointment", "Back To Draft Radiography", "Back", $reason);
-            }
+
+        $inactiveStatuses = [
+            config('dn_constants.expired_appointment_status'),
+            config('dn_constants.incompleted_appointment_status')
+        ];
+
+        if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
+            $appointment->update([
+                'status' => config('dn_constants.in_chair_appointment_status')
+            ]);
+
+            $this->logAction($appointment->id, "appointment", "Back To Draft Radiography", "Back", $reason);
+        }
             $this->logAction($id, "radiography_request", "Back To Draft Radiography", "Back", $reason);
             $this->broadcastUpdate($radiography, 'back to draft', 'radiography_request');
         });
@@ -850,11 +876,17 @@ public function VoidRadio(Request $request, $id) {
                 'tempstatus' => $radiography->status,
                 'status'     => config('dn_constants.void_radiography_status')
             ]);
-            if ($appointment) {
+
+            $inactiveStatuses = [
+                config('dn_constants.expired_appointment_status'),
+                config('dn_constants.incompleted_appointment_status')
+            ];
+
+            if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
                 $appointment->update([
                     'status' => config('dn_constants.in_chair_appointment_status')
                 ]);
-                // Fixed typo: "radiography"
+
                 $this->logAction($appointment->id, "appointment", "Void radiography", "Void", $reason);
             }
 

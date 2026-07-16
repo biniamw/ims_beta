@@ -196,7 +196,7 @@ public function searchAjax(Request $request)
         ], 200, ['Content-Type' => 'application/json']);
     }
 
-public function gridAppointments(Request $request)
+    public function gridAppointments(Request $request)
 {
     $searchValue   = $request->search ?? '';
     $fromDate      = $request->from_date ?? date('Y-m-d');
@@ -221,11 +221,16 @@ public function gridAppointments(Request $request)
             'patient' => function($q) {
                 $q->select('id', 'first_name', 'middle_name', 'last_name', 'phone_no1', 'phone_no2');
             },
-            'doctor' => function($q) { $q->select('id', 'Name'); },
-            'nurse'  => function($q) { $q->select('id', 'Name'); },
+            'doctor' => function($q) { $q->select('id', 'name'); },
+            'nurse'  => function($q) { $q->select('id', 'name'); },
             'queues' => function($q) { $q->select('id', 'appointment_id', 'queue_for', 'queue_no'); },
             'cases'  => function($q) { $q->select('cases.id', 'cases.dn_appointment_id', 'case_no'); }
         ])
+        ->select(
+            'id', 'appointment_no', 'case_type', 'appointment_mode', 'appointment_type',
+            'appointment_date', 'status', 'is_priority', 'patient_id', 'assigned_doctor',
+            'assigned_nurse', 'forConsultancy', 'pateintname', 'pateintphoneno', 'checking_type', 'created_at'
+        )
         ->whereBetween('appointment_date', [$fromDate, $toDate]);
 
         if (!empty($statusFilters) && is_array($statusFilters)) {
@@ -243,12 +248,13 @@ public function gridAppointments(Request $request)
             });
         }
 
+        // Apply access rules when user does not have front-view privileges
         if (!$hasfrontviewaccess) {
             $query->where(function($q) use ($currentAssignments) {
                 $q->whereIn('assigned_doctor', $currentAssignments)
                   ->orWhereIn('assigned_nurse', $currentAssignments)
                   ->orWhere(function($subQuery) {
-                      $subQuery->whereNull('patient_id')
+                      $subQuery->where('patient_id', 1)
                                ->orWhereIn('forConsultancy', [0, 1]);
                   });
             });
@@ -257,6 +263,7 @@ public function gridAppointments(Request $request)
         if (!empty($searchValue)) {
             $query->where(function ($q) use ($searchValue) {
                 $q->where('appointment_no', 'like', '%' . $searchValue . '%')
+                  ->orWhere('pateintname', 'like', '%' . $searchValue . '%')
                   ->orWhereHas('patient', function ($p) use ($searchValue) {
                       $p->where('first_name', 'like', '%' . $searchValue . '%')
                         ->orWhere('middle_name', 'like', '%' . $searchValue . '%')
@@ -265,7 +272,8 @@ public function gridAppointments(Request $request)
             });
         }
 
-        $appointments = $query->get()->map(function ($item) use ($caseTypes, $priorityOptions, $queueForOptions, $appointmentModes, $appointmentTypes) {
+        // Added database sorting by id DESC
+        $appointments = $query->orderBy('id', 'desc')->get()->map(function ($item) use ($caseTypes, $priorityOptions, $queueForOptions, $appointmentModes, $appointmentTypes) {
             $case = $item->cases->first();
             $item->case_no = $case ? $case->case_no : 'N/A';
             $item->case_type_text = $caseTypes[$item->case_type] ?? 'N/A';
@@ -277,11 +285,12 @@ public function gridAppointments(Request $request)
             if ($qRecord) {
                 $queueFor = (int)$qRecord->queue_for;
                 $item->physician_name = match ($queueFor) {
-                    (int)config('dn_constants.queue_for_triage')      => $item->nurse->Name ?? 'Nurse N/A',
-                    (int)config('dn_constants.queue_for_treatment')   => $item->doctor->Name ?? 'Doctor N/A',
-                    (int)config('dn_constants.queue_for_radiography') => 'Radiography Room',
-                    (int)config('dn_constants.queue_for_laboratory')  => 'Laboratory Room',
-                    default                                           => 'Pending Assignment',
+                    (int)config('dn_constants.queue_for_triage')       => $item->nurse->name ?? 'Nurse N/A',
+                    (int)config('dn_constants.queue_for_treatment')    => $item->doctor->name ?? 'Doctor N/A',
+                    (int)config('dn_constants.queue_for_consultation') => $item->doctor->name ?? 'Doctor N/A',
+                    (int)config('dn_constants.queue_for_radiography')  => 'Radiography Room',
+                    (int)config('dn_constants.queue_for_laboratory')   => 'Laboratory Room',
+                    default                                            => 'Pending Assignment',
                 };
                 $item->queue_no = $qRecord->queue_no;
                 $item->queue_for_text = $queueForOptions[$qRecord->queue_for] ?? 'N/A';
@@ -293,22 +302,44 @@ public function gridAppointments(Request $request)
 
             $item->priority_text = $priorityOptions[$item->is_priority] ?? 'Medium';
 
-            $p = $item->patient;
-            $item->patient_name = $p ? trim("{$p->first_name} {$p->middle_name} {$p->last_name}") : 'Walk-in Patient';
+            $rawForConsultancy = $item->getRawOriginal('forConsultancy') ?? $item->forConsultancy;
+            $rawPatientName    = $item->getRawOriginal('pateintname') ?? $item->pateintname;
+            $rawPatientPhone   = $item->getRawOriginal('pateintphoneno') ?? $item->pateintphoneno;
 
-            // Concatenate logic
-            if ($p) {
-                $phones = array_filter([trim($p->phone_no1), trim($p->phone_no2)]);
-                $item->patient_phone = !empty($phones) ? implode(' / ', $phones) : '—';
+            if ((int)$rawForConsultancy === 1) {
+                $resolvedName = !empty(trim($rawPatientName)) ? $rawPatientName : 'Walk-in Patient';
+
+                $phoneNo = $rawPatientPhone;
+                if ($phoneNo && str_starts_with($phoneNo, '+251')) {
+                    $phoneNo = substr($phoneNo, 1);
+                }
+                $resolvedPhone = $phoneNo ?: '—';
             } else {
-                $item->patient_phone = '—';
+                $p = $item->patient;
+                $resolvedName = $p ? trim("{$p->first_name} {$p->middle_name} {$p->last_name}") : 'Walk-in Patient';
+
+                if ($p) {
+                    $phones = array_filter([trim($p->phone_no1), trim($p->phone_no2)]);
+                    $resolvedPhone = !empty($phones) ? implode(' / ', $phones) : '—';
+                } else {
+                    $resolvedPhone = '—';
+                }
             }
+
+            $item->patientName = $resolvedName;
+            $item->patient_name = $resolvedName;
+
+            $item->phones = $resolvedPhone;
+            $item->patient_phone = $resolvedPhone;
 
             return $item;
         });
 
+        // Updated sorting comparison to respect id DESC fallback
         $sorted = $appointments->sort(function($a, $b) {
-            if ($a->queue_no === $b->queue_no) return 0;
+            if ($a->queue_no === $b->queue_no) {
+                return $b->id <=> $a->id; // ID DESC fallback when queue numbers match
+            }
             if ($a->queue_no === null) return 1;
             if ($b->queue_no === null) return -1;
             return strnatcmp($a->queue_no, $b->queue_no);
@@ -324,7 +355,6 @@ public function gridAppointments(Request $request)
         return response()->json(["success" => false, "error" => $th->getMessage()], 500);
     }
 }
-
 
 public function listAppointments(Request $request)
 {
@@ -359,7 +389,12 @@ public function listAppointments(Request $request)
             'queues' => function($q) { $q->select('id', 'appointment_id', 'queue_for', 'queue_no'); },
             'cases'  => function($q) { $q->select('cases.id', 'cases.dn_appointment_id', 'case_no'); }
         ])
-        ->select('id', 'appointment_no', 'case_type', 'appointment_mode', 'appointment_type', 'appointment_date', 'status', 'is_priority', 'patient_id', 'assigned_doctor', 'assigned_nurse', 'forConsultancy', 'checking_type', 'created_at')
+        // Added 'pateintname' and 'pateintphoneno' to the main select statement
+        ->select(
+            'id', 'appointment_no', 'case_type', 'appointment_mode', 'appointment_type',
+            'appointment_date', 'status', 'is_priority', 'patient_id', 'assigned_doctor',
+            'assigned_nurse', 'forConsultancy', 'pateintname', 'pateintphoneno', 'checking_type', 'created_at'
+        )
         ->whereDate('appointment_date', '>=', $dateFromFilter)
         ->whereDate('appointment_date', '<=', $dateToFilter);
 
@@ -388,14 +423,13 @@ public function listAppointments(Request $request)
                     (int)config('dn_constants.queue_for_treatment')   => $item->doctor->name ?? 'Doctor N/A',
                     (int)config('dn_constants.queue_for_radiography') => 'Radiography Room',
                     (int)config('dn_constants.queue_for_laboratory')  => 'Laboratory Room',
+                    (int)config('dn_constants.queue_for_consultation')  => $item->doctor->name ?? 'Doctor N/A',
                     default                                           => 'Pending assignment',
                 };
 
-                // Get the separate values
                 $queueNoText = $qRecord->queue_no;
                 $queueForText = $queueForOptions[$qRecord->queue_for] ?? 'N/A';
 
-                // Concatenated fields
                 $item->queue_no = $queueNoText;
                 $item->queueForText = $queueForText;
                 $item->queue_combined = "{$queueForText} - {$queueNoText}";
@@ -412,19 +446,33 @@ public function listAppointments(Request $request)
             $item->priority_text         = $priority[$item->is_priority] ?? 'N/A';
             $item->appointment_type_text = $appointmentTypes[$item->appointment_type] ?? 'N/A';
 
-            $p = $item->patient;
-            if ($p) {
-                $item->patientName = trim("{$p->first_name} {$p->middle_name} {$p->last_name}");
-                $phoneArr = array_filter([$p->phone_no1, $p->phone_no2]);
-                $item->phones = !empty($phoneArr) ? implode(' ', $phoneArr) : 'N/A';
+            // DYNAMIC PATIENT MAPPING
+            if ($item->forConsultancy) {
+                // If it's consultancy, pull directly from the appointment record
+                $item->patientName = $item->pateintname ?: 'N/A';
+
+                // Keep consistency with how you process/clean up phones
+                $phoneNo = $item->pateintphoneno;
+                if ($phoneNo && str_starts_with($phoneNo, '+251')) {
+                    $phoneNo = substr($phoneNo, 1); // Clean '+' to match input type="number" on frontend
+                }
+                $item->phones = $phoneNo ?: 'N/A';
             } else {
-                $item->patientName = 'N/A';
-                $item->phones = 'N/A';
+                // If regular appointment, fallback to related patient record
+                $p = $item->patient;
+                if ($p) {
+                    $item->patientName = trim("{$p->first_name} {$p->middle_name} {$p->last_name}") ?: 'N/A';
+                    $phoneArr = array_filter([$p->phone_no1, $p->phone_no2]);
+                    $item->phones = !empty($phoneArr) ? implode(' ', $phoneArr) : 'N/A';
+                } else {
+                    $item->patientName = 'N/A';
+                    $item->phones = 'N/A';
+                }
             }
+
             return $item;
         })->toArray();
 
-        // Feed live database collection straight into DataTables engine
         return datatables()->of($appointmentsData)->addIndexColumn()->toJson();
 
     } catch (\Throwable $th) {
@@ -454,7 +502,7 @@ public function saveAppointment(AppointmentSaveRequest $request)
             $pairs['pateintphoneno'] = $request->pateintphone;
             $pairs['forConsultancy'] = 1; // Flag as consultancy appointment
             $pairs['gender'] = $request->gender;
-            $pairs['patient_id'] = null;
+            $pairs['patient_id'] = 1;
         } else {
             // For regular appointments - use patient_id
             $pairs['patient_id'] = $request->patient_id;
