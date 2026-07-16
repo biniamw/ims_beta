@@ -1471,8 +1471,8 @@ Route::delete('/deleteReqData/{id}','StoreRequisition@deleteRequisitionData');
 Route::get('/showReqData/{id}','StoreRequisition@showReqDataCon');
 Route::delete('/showReqDetail/{id}','StoreRequisition@showReqDetailData');
 Route::delete('/requisitiondatafy/{fy}','StoreRequisition@requisitiondatafy');
-Route::post('syncDynamicTable','StoreRequisition@syncDynamicTable');//newly added
-Route::post('undorequistion','StoreRequisition@undorequistion');//newly added
+Route::post('syncDynamicTable','StoreRequisition@syncDynamicTable');
+Route::post('undorequistion','StoreRequisition@undorequistion');
 
 Route::post('/calcReqBalance','StoreRequisition@calcReqBalance');
 Route::post('/storeComm','StoreRequisition@storeComm');
@@ -1573,15 +1573,15 @@ Route::post('addSerialnumbersAdj','AdjustmentController@addSerialnumberConAdj');
 Route::get('/showSerialNmAdj/{cmn}/{nid}','AdjustmentController@showSerialNumbersAdj');
 Route::delete('/serialdeleteAdj/{id}', 'AdjustmentController@deleteSerialNumAdj');
 Route::delete('/adjustmentdatafy/{fy}','AdjustmentController@adjustmentdatafy');
-Route::post('syncDynamicTablead','AdjustmentController@syncDynamicTable');//newly added
-Route::get('/showRecDataAdj/{nm}','AdjustmentController@showRecDataCon');//newly added
-Route::post('/checkStatusAdj','AdjustmentController@updateChecked');//newly added
-Route::post('/confirmStatusAdj','AdjustmentController@updateConfimed');//newly added
-Route::post('/pendingStatusAdj','AdjustmentController@updatePending');//newly added
-Route::post('/voidAdjustment','AdjustmentController@adjustmentVoid');//newly added
-Route::post('/voidAdj','AdjustmentController@adjustmentPenVoid');//newly added
-Route::post('/undoAdjVoid','AdjustmentController@undoAdjustmentVoid');//newly added
-Route::post('/undoPenVoid','AdjustmentController@undoRecVoid');//newly added
+Route::post('syncDynamicTablead','AdjustmentController@syncDynamicTable');
+Route::get('/showRecDataAdj/{nm}','AdjustmentController@showRecDataCon');
+Route::post('/checkStatusAdj','AdjustmentController@updateChecked');
+Route::post('/confirmStatusAdj','AdjustmentController@updateConfimed');
+Route::post('/pendingStatusAdj','AdjustmentController@updatePending');
+Route::post('/voidAdjustment','AdjustmentController@adjustmentVoid');
+Route::post('/voidAdj','AdjustmentController@adjustmentPenVoid');
+Route::post('/undoAdjVoid','AdjustmentController@undoAdjustmentVoid');
+Route::post('/undoPenVoid','AdjustmentController@undoRecVoid');
 
 Route::post('storeadj','AdjustmentController@storeadj');
 Route::delete('/commadjlist/{fy}','AdjustmentController@commadjlist');
@@ -1707,17 +1707,17 @@ Route::post('/confirmpullout','DeadStockController@confirmPullOut');
 
 Route::delete('/getItemsByDsStore','DeadStockController@getItemsByDsStore');
 Route::delete('/getItemsByStore/{sid}','DeadStockController@getItemsByStore');
-Route::post('syncDynamicTableds','DeadStockController@syncDynamicTable');//newly added
-Route::post('syncDynamicTabledspo','DeadStockController@syncDynamicTablepo');//newly added
+Route::post('syncDynamicTableds','DeadStockController@syncDynamicTable');
+Route::post('syncDynamicTabledspo','DeadStockController@syncDynamicTablepo');
 
 Route::get('/dspo/{id}','DsReportController@index');
 Route::get('/dshi/{id}','DsReportController@indexhi');
 
 Route::get('/dsgenpo','DsPoHiReportController@dspoReport');
-Route::delete('/dspogenreport/{from}/{to}/{store}/{paymenttype}/{group}/{potype}','DsPoHiReportController@DSPOReportCon');//newly added
+Route::delete('/dspogenreport/{from}/{to}/{store}/{paymenttype}/{group}/{potype}','DsPoHiReportController@DSPOReportCon');
 
 Route::get('/dsgenhi','DsPoHiReportController@dshiReport');
-Route::delete('/dshigenreport/{from}/{to}/{store}/{paymenttype}/{hitype}','DsPoHiReportController@DSHIReportCon');//newly added
+Route::delete('/dshigenreport/{from}/{to}/{store}/{paymenttype}/{hitype}','DsPoHiReportController@DSHIReportCon');
 //----------------End of route added by red-------------------------
 
 //---------------Start DS StockIN-----------------------------
@@ -1785,7 +1785,7 @@ Route::delete('/showEndingDataFy/{fy}','EndingController@showEndingDataFy');
 //-------------Ds Begining route starts-------------
 Route::get('/dsbegining','DsBeginingController@index');
 Route::delete('/dsbeginingDataApp','DsBeginingController@showBeginingData');
-Route::get('/getdsbgnumber','DsBeginingController@getBgNumber');//newly added
+Route::get('/getdsbgnumber','DsBeginingController@getBgNumber');
 Route::post('dssavebg','DsBeginingController@store');
 Route::get('/dsbeginingedit/{id}','DsBeginingController@editBegining');
 Route::post('/dsstartCount','DsBeginingController@startCountingCon');
