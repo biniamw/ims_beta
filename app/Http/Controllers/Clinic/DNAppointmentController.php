@@ -2313,7 +2313,10 @@ public function caseCloseAppointment(Request $request, $apptID)
         config('dn_constants.in_chair_for_laboratory_status'),
         config('dn_constants.appointed_laboratory_status'),
         config('dn_constants.treatment_appointment_status'),
-        config('dn_constants.in_chair_appointment_status'), // From your original code
+        config('dn_constants.in_chair_appointment_status'),
+        config('dn_constants.waiting_appointment_status'),
+        config('dn_constants.checked_in_appointment_status'),
+         // From your original code
     ];
 
     // Process first set: Expired

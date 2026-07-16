@@ -2,7 +2,6 @@
 $(function () {
     cardSection = $('#page-block');
     customPageSection = $('#page-block');
-    
 });
 
 $(window).on('load', function() {
@@ -43,7 +42,7 @@ function toastrMessage($type,$message,$info){
 
 function blockPage(element,message) {
     element.block({
-        message: 
+        message:
         `<div class="d-flex justify-content-center align-items-center">
             <p class="mr-50 mb-50">${message}</p>
             <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
@@ -86,7 +85,7 @@ const yearSelectPlugin = (pluginConfig) => {
                 let startYear = instance.currentYear;
                 if (startYear < config.yearStart) startYear = config.yearStart;
                 if (startYear > config.yearEnd) startYear = config.yearEnd;
-                
+
                 // If the date was out of bounds, force Flatpickr to jump into range
                 if (startYear !== instance.currentYear) {
                     instance.changeYear(startYear);

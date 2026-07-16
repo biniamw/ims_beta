@@ -321,10 +321,10 @@
 
                                 <div class="row mx-0 mt-1 mb-1 p-1 border rounded" style="border-color: #ebe9f1 !important;">
                                     <div class="col-12 d-flex flex-wrap align-items-center justify-content-start p-0" style="gap: 12px;">
-                                        <div style="flex: 1; min-width: 180px; max-width: 240px;">
+                                        <div style="flex: 1; min-width: 180px; max-width: 220px;">
                                             <input type="text" id="searchFilter" class="form-control form-control-sm" placeholder="Search here..." style="border-color: #d8d6de; height: 38px;">
                                         </div>
-                                        <div style="flex: 1; min-width: 220px; max-width: 260px;">
+                                        <div style="flex: 1; min-width: 180px; max-width: 220px;">
                                             <input type="text" id="dateRangeFilter" value="{{ date('Y-m-d') }}" class="form-control form-control-sm flatpickr-range bg-white" placeholder="YYYY-MM-DD to YYYY-MM-DD" style="border-color: #d8d6de; height: 38px;">
                                         </div>
                                         <div style="flex: 1; min-width: 180px; max-width: 220px;">
@@ -743,10 +743,9 @@
                                                     </div>
                                                     <div class="col-xl-6 col-lg-6 col-md-12 col-12">
                                                         <div class="card card-outline-secondary shadow-none border h-100 mb-0">
-                                                            <div class="card-body">
-                                                                <div class="table-responsive ">
-                                                                <table
-                                                                    class="display table-bordered table-striped table-hover w-100 m-0"
+                                                            <div class="card-body fit-content">
+                                                                <div class="table-responsive">
+                                                                <table class="display table-bordered table-striped table-hover w-100 m-0"
                                                                     id="vitMedTable" style="font-size: 0.85rem;">
                                                                     <thead class="bg-light text-dark text-nowrap">
                                                                         <tr>
@@ -1194,31 +1193,34 @@
                                         @can('View Prescription')
                                             <div class="tab-pane fade {{ $activeTab == 'prescription' ? 'show active' : '' }}"
                                                 id="prescription" role="tabpanel" aria-labelledby="prescription-tab">
-                                                <div
-                                                    class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
+
+                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
                                                     <div class="breadcrumb-path">
                                                         <div class="crumb active"><a>Prescription</a></div>
                                                     </div>
                                                 </div>
-                                                <table id="prescription-requests-table"
-                                                    class="display table-bordered table-striped rdg-requests-table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Prescription#</th>
-                                                            <th>Case#</th>
-                                                            <th>Appointment#</th>
-                                                            <th>Physician</th>
-                                                            <th>Prescription Date</th>
-                                                            <th>Status</th>
-                                                            <th>Actions</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {{-- DataTables will populate this tbody --}}
-                                                    </tbody>
-                                                </table>
-                                            </div>
+
+                                                <div class="table-responsive">
+                                                    <table id="prescription-requests-table" class="display table-bordered table-striped table-hover w-100" style="width: 100% !important;">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>#</th>
+                                                                <th>Prescription#</th>
+                                                                <th>Case#</th>
+                                                                <th>Appointment#</th>
+                                                                <th>Physician</th>
+                                                                <th>Date</th>
+                                                                <th>Status</th>
+                                                                <th>Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {{-- DataTables will populate this tbody --}}
+                                                        </tbody>
+                                                    </table>
+                                                </div> <!-- CLOSED: table-responsive -->
+
+                                            </div> <!-- CLOSED: tab-pane -->
                                         @endcan
                                         <!-- Prescription Tab -->
                                         <!-- Lab Request Tab -->
@@ -2062,8 +2064,8 @@
             aria-hidden="true">
             <div class="modal-dialog custom-mod-dialog modal-dialog custom-mod-dialog-scrollable modal-dialog-scrollable sidebar-xl" style="width:70%">
                 <div class="modal-content custom-mod-content p-0">
-                        <div class="modal-header custom-mod-header mb-1 mr-1">
-                                <div class="row w-100 m-0 d-flex d-md-none mr-2">
+                        <div class="modal-header custom-mod-header mb-1">
+                                <div class="row w-100 m-0 d-flex d-md-none mr-1">
                                     <!-- Left Side: Title & Patient Info -->
                                     <div class="col-4 p-0 text-left">
                                         <h5 class="modal-title form_title vitalSignFormModalTitle">
@@ -2086,7 +2088,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row w-100 m-0 d-none d-md-flex align-items-center">
+                                <div class="row w-100 m-0 d-none d-md-flex mr-1">
                                         <!-- Left Column: Title (Takes 5 slots out of 12) -->
                                         <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-left text-lg-left">
                                             <h5 class="modal-title form_title vitalSignFormModalTitle">
@@ -4579,14 +4581,14 @@
                                     <div class="col-8 p-0 text-right">
                                         <span class="case-info-static-text form_title"></span>
                                     </div>
-                                    <div class="col-6 p-0 text-left">
+                                    <div class="col-12 p-0 text-center">
                                         <div>
                                             <span class="form_title vts_appointment_no_label"></span>
                                             <span class="form_title vts_appointment_status_label"></span>
                                         </div>
                                     </div>
                                     <!-- Right Side: Status, Appt No, & Queue Info -->
-                                    <div class="col-6 p-0 text-right">
+                                    <div class="col-12 p-0 text-center">
                                         <div class="">
                                             <span class="form_title apt-queue-label-target"></span>
                                         </div>
@@ -5132,6 +5134,10 @@
 
                             <div class="row main-form fit-content" style="display: none;">
                                 <div class="col-12">
+                                    <div class="form-label-group">
+                                        <textarea class="form-control" name="dx" id="label-textarea" rows="3" placeholder="Enter Diagnosis"></textarea>
+                                        <label for="label-textarea">DX</label>
+                                    </div>
                                     <div id="medication-list" class="mb-1 ">
                                         <!-- Dynamic medication rows get appended here -->
                                     </div>
@@ -5145,6 +5151,7 @@
                             </div>
 
                             <div class="row info-form" style="display: none;">
+                                <div class="dxinformation"></div>
                                 <div class="col-12 table-responsive">
                                     <table id="prescription-items-detail-table" class="display table table-hover table-bordered w-100">
                                         <thead class="thead-light">
@@ -9313,6 +9320,7 @@
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_radiography_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_laboratory_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }} }`]: 'text-danger',
+                [`appt_${ {{ config('dn_constants.incompleted_appointment_status') }} }`]: 'text-danger',
 
                 // --- LABORATORY (lab_) ---
                 [`lab_${ {{ config('dn_constants.requested_laboratory_status') }} }`]: 'text-warning',
@@ -9708,6 +9716,7 @@
                     return;
                 }
                 $('#vitalSignFormModal').modal('show');
+                $('#vitalSignFormModal').find('.vts_appointment_no_label,.vts_appointment_status_label').html('');
                 $('.vital-row-container').show();
                 $('.consultrow').hide();
             });
@@ -10799,9 +10808,11 @@
                     return;
                 }
                 const status = $('.apt-status-label-target').first().text().trim();
+                console.log('status=',status);
                 const ALLOWED_STATUSES = [
-
                     'In-chair for treatement',
+                    'Out of schedule',
+                    'In complete'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -13212,7 +13223,6 @@ function appointmentsList() {
                         </tr>
                     `);
                     rowElement.before(dateGroupRow);
-
                     // Reset status tracking when the date changes to force a status sub-header
                     lastStatus = null;
                 }
@@ -14220,8 +14230,11 @@ function handleLatestActionRendering(latestAction, appointment) {
                     processing: true,
                     serverSide: true,
                     destroy: true,
-                    responsive: true,
-                    searchHighlight: true,
+                    autoWidth: false,
+                    responsive: false,
+                    scrollY: '45vh',
+                    scrollX: true,
+                    scrollCollapse: true,
                     // Standard sort by Doc No or Date instead of Case grouping
                     lengthMenu: [
                         [25, 50, 100],
@@ -14242,13 +14255,12 @@ function handleLatestActionRendering(latestAction, appointment) {
                     buttons: [
                         @can('Radiography Add')
                             {
-                                text: 'Add Radiography',
+                                text: `<i class="fa-solid fa-plus mr-50"></i> Add Radiography`,
                                 className: 'btn btn-gradient-info btn-sm addradiograpyhbutton',
                                 init: function(api, node, config) {
                                     $(node).removeClass('btn-secondary');
                                 },
                                 action: function(e, dt, node, config) {
-                                    // Your click logic here
                                     $('#radiographyModal').modal('show');
                                 }
                             }
@@ -14349,10 +14361,14 @@ function handleLatestActionRendering(latestAction, appointment) {
             function initializeLaboratoryRequestsTable(appointmentId) {
 
                 $('#laboratory-requests-table').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    destroy: true,
-                    responsive: true,
+                processing: true,
+                serverSide: true,
+                destroy: true,
+                autoWidth: false,
+                responsive: false,
+                scrollY: '45vh',
+                scrollX: true,
+                scrollCollapse: true,
                     // Standard sort by Lab No
                     order: [
                         [1, 'desc']
@@ -14374,13 +14390,13 @@ function handleLatestActionRendering(latestAction, appointment) {
                     buttons: [
                         @can('Laboratory Add')
                             {
-                                text: 'Add Laboratory',
+                                text: `<i class="fa-solid fa-plus mr-50"></i> Add Laboratory`,
                                 className: 'btn btn-gradient-info btn-sm addlabbutton',
-                                action: function(e, dt, node, config) {
-                                    $('.laboratorysection').show();
-                                },
                                 init: function(api, node, config) {
                                     $(node).removeClass('btn-secondary');
+                                },
+                                action: function(e, dt, node, config) {
+                                    $('.laboratorysection').show();
                                 }
                             }
                         @endcan
@@ -14485,119 +14501,128 @@ function handleLatestActionRendering(latestAction, appointment) {
             }
 
             function initializeprescriptionRequestsTable(appointmentId) {
-                // 1. Get the token from the meta tag
-                $('#prescription-requests-table').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    destroy: true,
-                    responsive: true,
-                    // Standard sort by Lab No
-                    order: [
-                        [1, 'desc']
-                    ],
-                    searchHighlight: true,
-                    lengthMenu: [
-                        [25, 50, 100],
-                        [25, 50, 100]
-                    ],
-                    pagingType: "simple",
-                    language: {
-                        search: '',
-                        searchPlaceholder: "Search Lab Requests"
-                    },
-                    dom: `<'row'<'col-6'f><'col-6 mt-1 d-flex justify-content-end'B>>
-                        <'row'<'col-sm-12'tr>>
-                        <'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>
-                    `,
-                    buttons: [
-                        @can('Add Prescription')
-                            {
-                                text: 'Add Prescription',
-                                className: 'btn btn-gradient-info btn-sm addprescriptionbutton',
-                                action: function(e, dt, node, config) {
-                                    $('.laboratorysection').show();
-                                },
-                                init: function(api, node, config) {
-                                    $(node).removeClass('btn-secondary');
-                                }
-                            }
-                        @endcan
-                    ],
-                    ajax: {
-                        url: "{{ route('prescription.getByAppointment', ['appointmentId' => ':id']) }}".replace(':id',
-                            appointmentId),
-                        type: 'GET',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${apiToken}`,
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        beforeSend: () => blockUI(cardSection, 'Loading...'),
-                        complete: () => {
-                            unblockUI(cardSection);
-                            prescriptionsetFocus('#prescription-requests-table');
-                        },
-                        error: function(xhr) {
-                            if (xhr.status === 401) {
-                                console.error("Radiography Request Unauthorized: Session/Token Expired.");
-                            }
-                        }
-                    },
-                    columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'doc_no',
-                            name: 'doc_no'
-                        },
-                        {
-                            data: 'case_no',
-                            name: 'case_no'
-                        },
-                        {
-                            data: 'appointment_no',
-                            name: 'appointment_no'
-                        },
-                        {
-                            data: 'doctor_name',
-                            name: 'doctor_name'
-                        },
-                        {
-                            data: 'created_at',
-                            name: 'created_at'
-                        },
-                        {
-                            data: 'status',
-                            name: 'status'
-                        },
-                        {
-                            data: 'id',
-                            name: 'id',
-                            orderable: false,
-                            searchable: false
-                        }
-                    ],
-                    columnDefs: [{
-                            targets: 6,
-                            render: (data, type) => (type === 'display') ?
-                                `<b>${setColoredStatus(data, prescription_status[data],'prescirption')}</b>` : data
-                        },
-                        {
-                            targets: 7,
-                            render: (data, type, row) => `
-                        <a class="showprescriptions" href="javascript:void(0)" data-id="${data}" data-status="${row.status}" data-appointment="${row.appointment_id}" title="View Record Info">
-                            <i class="fa-sharp fa-regular fa-circle-info fa-xl text-info"></i>
-                        </a>`
-                        }
-                    ],
-                    drawCallback: function() {
-                        if ($.fn.tooltip) $('[data-bs-toggle="tooltip"]').tooltip();
-                    }
-                });
+        // Define the button HTML inside a local variable using Blade
+        let addPrescriptionBtn = '';
+        @can('Add Prescription')
+            addPrescriptionBtn = `
+                <button type="button" class="btn btn-gradient-info form-btn btn-sm addprescriptionbutton">
+                    <i class="fa-solid fa-plus mr-50"></i>
+                    <span class="header-text">Add Prescription</span>
+                </button>
+            `;
+        @endcan
+
+    $('#prescription-requests-table').DataTable({
+        processing: true,
+        serverSide: true,
+        destroy: true,
+        autoWidth: false,
+        responsive: false,
+        scrollY: '45vh',
+        scrollX: true,
+        scrollCollapse: true,
+        order: [
+            [1, 'desc']
+        ],
+        searchHighlight: true,
+        lengthMenu: [
+            [25, 50, 100],
+            [25, 50, 100]
+        ],
+        pagingType: "simple",
+        language: {
+            search: '',
+            searchPlaceholder: "Search prescriptions"
+        },
+        dom: `<"row mb-1 align-items-center"
+            <"col-6 col-lg-4 col-sm-6 col-md-4 col-lg-3 col-xl-2 mb-1 mb-sm-0"f>
+            <"col-6 col-lg-8 col-sm-6 col-md-8 col-lg-9 col-xl-10 d-flex justify-content-center justify-content-sm-end" <"dt-custom-button">>
+        >
+        <"row"
+            <"col-12"tr>
+        >
+        <"row mt-75 align-items-center gap-1"
+            <"col-4 d-flex justify-content-center justify-content-sm-start mb-50 mb-sm-0"l>
+            <"col-4 d-flex justify-content-center mb-50 mb-sm-0"i>
+            <"col-4 d-flex justify-content-center justify-content-sm-end"p>
+        >`,
+        ajax: {
+            url: "{{ route('prescription.getByAppointment', ['appointmentId' => ':id']) }}".replace(':id', appointmentId),
+            type: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${apiToken}`,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            beforeSend: () => {
+                if (typeof blockUI === 'function' && typeof cardSection !== 'undefined') {
+                    blockUI(cardSection, 'Loading...');
+                }
+            },
+            complete: () => {
+                if (typeof unblockUI === 'function' && typeof cardSection !== 'undefined') {
+                    unblockUI(cardSection);
+                }
+                if (typeof prescriptionsetFocus === 'function') {
+                    prescriptionsetFocus('#prescription-requests-table');
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 401) {
+                    console.error("Prescription Request Unauthorized: Session/Token Expired.");
+                }
             }
+        },
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+            { data: 'doc_no', name: 'doc_no' },
+            { data: 'case_no', name: 'case_no' },
+            { data: 'appointment_no', name: 'appointment_no' },
+            { data: 'doctor_name', name: 'doctor_name' },
+            { data: 'created_at', name: 'created_at' },
+            { data: 'status', name: 'status' },
+            { data: 'id', name: 'id', orderable: false, searchable: false }
+        ],
+        columnDefs: [
+            {
+                targets: 6,
+                render: (data, type) => {
+                    if (type === 'display') {
+                        const statusLabel = (typeof prescription_status !== 'undefined') ? prescription_status[data] : data;
+                        return `<b>${setColoredStatus(data, statusLabel, 'prescription')}</b>`;
+                    }
+                    return data;
+                }
+            },
+            {
+                targets: 7,
+                render: (data, type, row) => `
+                    <a class="showprescriptions" href="javascript:void(0)" data-id="${data}" data-status="${row.status}" data-appointment="${row.appointment_id || ''}" title="View Record Info">
+                        <i class="fa-sharp fa-regular fa-circle-info fa-xl text-info"></i>
+                    </a>`
+            }
+        ],
+        drawCallback: function() {
+            if ($.fn.tooltip) {
+                $('[data-bs-toggle="tooltip"]').tooltip();
+            }
+        },
+        initComplete: function() {
+            // Assign the local variable button to our custom DOM placeholder
+            $('.dt-custom-button').html(addPrescriptionBtn);
+        }
+    });
+}
+
+// Targets any Bootstrap tab toggle when it is shown
+$('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]').on('shown.bs.tab', function() {
+    $.fn.dataTable.tables({
+        visible: true,
+        api: true
+    }).columns.adjust();
+});
+
+
             $(document).on('click', '#editprescription', function() {
                 const id = $('#prescription_id').val();
                 const $modal = $('#prescriptionmodal');
@@ -14639,11 +14664,11 @@ function handleLatestActionRendering(latestAction, appointment) {
                         $medList.empty(); // Remove spinner
                         // The DataTable server-side response usually wraps data in a 'data' property
                         const items = response.data || response;
+                        $('#label-textarea').val(response.prescription.dx || '');
                         if (items.length > 0) {
                             items.forEach((item) => {
                                 // Create the row
-                                createMedicationRow
-                            (); // Fill the newly created row (rowIdx - 1 because createMedicationRow increments it)
+                                createMedicationRow(); // Fill the newly created row (rowIdx - 1 because createMedicationRow increments it)
                                 let currentRowIdx = rowIdx - 1;
                                 let $row = $(`#row-${currentRowIdx}`);
                                 // Populate fields
@@ -15252,16 +15277,17 @@ function handleLatestActionRendering(latestAction, appointment) {
                 });
             }
 
-            /**
-             * Helper to render the Header UI
-             */
-        function renderPrescriptionHeader(record) {
+           function renderPrescriptionHeader(record) {
             const statusHtml = setColoredStatus(record.status, prescription_status[record.status], 'prescription');
-
             // Concatenate only the raw data variables
             const headerContent = `${record.docno} ${statusHtml}`;
-
             $('.prescrptionmodaldocumnetnumber').html(headerContent);
+
+            // Render the diagnosis title and content on separate lines
+            const dxHtml = record.dx
+                ? `<div class="font-weight-bold text-center mb-25">Diagnosis</div><div>${record.dx}</div>`
+                : '';
+            $('.dxinformation').html(dxHtml);
         }
 
             function reorderRows() {
@@ -15520,80 +15546,87 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
 });
 
-            $(document).on('click', '#saveprescription', function(e) {
-                e.preventDefault();
-                // 1. Duplicate Validation
-                let medications = [];
-                let hasDuplicate = false;
-                $('.medication-select').each(function() {
-                    let val = $(this).val();
-                    if (val) {
-                        if (medications.includes(val)) {
-                            hasDuplicate = true;
-                            return false;
-                        }
-                        medications.push(val);
-                    }
-                });
-                if (hasDuplicate) {
-                    toastrMessage('error', 'Please remove duplicate medications.', 'Validation Error');
-                    return false;
+    $(document).on('click', '#saveprescription', function(e) {
+        e.preventDefault();
+
+        // 1. Validation (Presence & Duplicates)
+        let medications = [];
+        let hasDuplicate = false;
+        let totalSelected = 0;
+
+        $('.medication-select').each(function() {
+            let val = $(this).val();
+            if (val) {
+                totalSelected++;
+                if (medications.includes(val)) {
+                    hasDuplicate = true;
+                    return false; // Break out of .each loop
                 }
-                // 2. Setup Data & UI State
-                const $btn = $(this);
-                const originalHtml = $btn.html(); // Store original icon and text
-                const appointmentId = $('#prescrioptionapptointid').val();
-                const url = `/api/prescription-requests/sync/${appointmentId}`;
-                // 3. AJAX Submission
-                $.ajax({
-                    type: "POST",
-                    url: url,
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${apiToken}`, // Re-using your globally defined apiToken
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    data: $('#prescription-form').serialize(),
-                    beforeSend: function() {
-                        // Disable button and show "Saving" state
-                        $btn.prop('disabled', true).html(
-                            '<i class="fas fa-spinner fa-spin mr-25"></i> Saving...');
-                    },
-                    success: function(response) {
-                        toastrMessage('success', response.message || 'Prescriptions saved successfully',
-                            'Success');
-                        showAppointmentInfo(appointmentId,
-                        false); // Refresh appointment info to reflect changes
-                        if ($.fn.DataTable.isDataTable('#prescription-requests-table')) {
-                            $('#prescription-requests-table').DataTable().ajax.reload(null, false);
-                        }
-                        if (response.action == "Edited") {
-                            showPrescriptionInformation(response.prescription_id, response
-                                .prescription_status, response.appointment_id);
-                        } else {
-                            $('#prescriptionmodal').modal('hide');
-                        }
-                    },
-                    error: function(xhr) {
-                        // Intercept session or token expiration gracefully
-                        if (xhr.status === 401) {
-                            toastrMessage('error', 'Session/Token Expired. Redirecting to login...',
-                                'Session');
-                            window.location.href = '/login';
-                            return;
-                        }
-                        toastrMessage('error', xhr.responseJSON?.message || 'Server Error', 'Error');
-                        // Re-enable on error so the user can try again
-                        $btn.prop('disabled', false).html(originalHtml);
-                    },
-                    complete: function() {
-                        // Safety fallback: ensure button is restored if modal stays open
-                        if ($('#prescriptionmodal').is(':visible')) {
-                            $btn.prop('disabled', false).html(originalHtml);
-                        }
-                    }
-                });
-            });
+                medications.push(val);
+            }
+        });
+
+        // Check if at least one medication was selected
+        if (totalSelected === 0) {
+            toastrMessage('error', 'At least one medication is required.', 'Validation Error');
+            return false;
+        }
+
+        // Check for duplicate selections
+        if (hasDuplicate) {
+            toastrMessage('error', 'Please remove duplicate medications.', 'Validation Error');
+            return false;
+        }
+
+        // 2. Setup Data & UI State
+        const $btn = $(this);
+        const originalHtml = $btn.html(); // Store original icon and text
+        const appointmentId = $('#prescrioptionapptointid').val();
+        const url = `/api/prescription-requests/sync/${appointmentId}`;
+
+        // 3. AJAX Submission
+        $.ajax({
+            type: "POST",
+            url: url,
+            headers: {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${apiToken}`,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            data: $('#prescription-form').serialize(),
+            beforeSend: function() {
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-25"></i> Saving...');
+            },
+            success: function(response) {
+                toastrMessage('success', response.message || 'Prescriptions saved successfully', 'Success');
+                showAppointmentInfo(appointmentId, false);
+
+                if ($.fn.DataTable.isDataTable('#prescription-requests-table')) {
+                    $('#prescription-requests-table').DataTable().ajax.reload(null, false);
+                }
+
+                if (response.action == "Edited") {
+                    showPrescriptionInformation(response.prescription_id, response.prescription_status, response.appointment_id);
+                } else {
+                    $('#prescriptionmodal').modal('hide');
+                }
+            },
+            error: function(xhr) {
+                if (xhr.status === 401) {
+                    toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+                    window.location.href = '/login';
+                    return;
+                }
+                toastrMessage('error', xhr.responseJSON?.message || 'Server Error', 'Error');
+                $btn.prop('disabled', false).html(originalHtml);
+            },
+            complete: function() {
+                if ($('#prescriptionmodal').is(':visible')) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                }
+            }
+        });
+    });
 
             $(document).on('click', '.labInfoButton', function() {
                 const recordId = $(this).data('id');
@@ -21506,10 +21539,7 @@ function toggleSectionContent(content, containerSelector) {
 
     const canRequestTriage = {{ auth()->user()->canAny(['Request Vital', 'Request Medical Questionnaire']) ? 'true' : 'false' }};
     const canAddTriage     = {{ auth()->user()->canAny(['Add-Vital-Sign', 'Add-Medical-Questionary']) ? 'true' : 'false' }};
-
-    let buttonContentHtml = '';
-
-    // 1. Define Request Actions with permission keys
+  // 1. Define Request Actions with permission keys
     const requestActions = [
         {
             label: 'Request Vital',
@@ -21556,8 +21586,8 @@ function toggleSectionContent(content, containerSelector) {
             .filter(btn => btn.permission !== false)
             .map(btn => `
                 <a class="dropdown-item ${btn.class} ${btn.disabled ? 'disabled' : ''}"
-                   data-id="${appointmentId}"
-                   ${btn.disabled ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>
+                data-id="${appointmentId}"
+                ${btn.disabled ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>
                     <i data-feather="${btn.icon}" class="mr-50"></i> ${btn.label}
                 </a>
             `).join('');
@@ -21567,42 +21597,35 @@ function toggleSectionContent(content, containerSelector) {
     const requestDropdownHtml = generateDropdownItems(requestActions);
     const addDropdownHtml = generateDropdownItems(addActions);
 
-    // 5. Build separate column components inside a responsive parent row
-    if (canRequestTriage || canAddTriage) {
-        buttonContentHtml += `<div class="row w-100 mx-0 justify-content-start justify-content-md-end match-height">`;
-
-        if (canRequestTriage) {
-            buttonContentHtml += `
-            <div class="col-6 col-lg-6 col-sm-6 px-25 mb-50 mb-sm-0">
+    const buttonContentHtml = (canRequestTriage || canAddTriage) ? `
+        <div class="row w-100 mx-0 justify-content-start justify-content-md-end match-height">
+            ${canRequestTriage ? `
+            <div class="${canAddTriage ? 'col-6 col-sm-6' : 'col-12 col-sm-12'} col-lg-6 px-12">
                 <div class="btn-group w-100">
-                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fa-solid fa-paper-plane mr-50"></i>
-                        <span class="header-text">${requestDropdownHtml ? '' : '&nbsp;'}Request Triage</span>
+                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa-solid fa-paper-plane mr-10"></i>
+                        <span class="header-text">Request Triage</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         ${requestDropdownHtml}
                     </div>
                 </div>
-            </div>`;
-        }
+            </div>` : ''}
 
-        if (canAddTriage) {
-            buttonContentHtml += `
-            <div class="col-6 col-lg-6 col-sm-6 px-25">
+            ${canAddTriage ? `
+            <div class="${canRequestTriage ? 'col-6 col-sm-6' : 'col-12 col-sm-12'} col-lg-6 px-12">
                 <div class="btn-group w-100">
-                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fa-solid fa-plus mr-50"></i>
+                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa-solid fa-plus mr-10"></i>
                         <span class="header-text">Add Triage</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
                         ${addDropdownHtml}
                     </div>
                 </div>
-            </div>`;
-        }
-
-        buttonContentHtml += `</div>`;
-    }
+            </div>` : ''}
+        </div>
+    ` : '';
 
     // 6. Build buttons configuration array
     var dtButtonsConfig = [];
@@ -21627,6 +21650,7 @@ function toggleSectionContent(content, containerSelector) {
         scrollY: '45vh',
         scrollX: true,
         scrollCollapse: true,
+        searchHighlight: true,
         order: [
             [7, 'desc']
         ],
@@ -21688,8 +21712,8 @@ function toggleSectionContent(content, containerSelector) {
             searchPlaceholder: "Search triage"
         },
         dom: `<"row mb-1 align-items-center"
-            <"col-6 col-lg-4 col-sm-6 col-md-4 mb-1 mb-sm-0"f>
-            <"col-6 col-lg-8 col-sm-6 col-md-8 d-flex justify-content-center justify-content-sm-end"B>
+            <"col-5 col-lg-4 col-sm-6 col-md-4 mb-1 mb-sm-0"f>
+            <"col-7 col-lg-8 col-sm-6 col-md-8 d-flex justify-content-center justify-content-sm-end"B>
         >
         <"row"
             <"col-12"tr>
@@ -21708,12 +21732,7 @@ function toggleSectionContent(content, containerSelector) {
     });
 }
 
-            $('#vit_med-tab').on('shown.bs.tab', function() {
-                $.fn.dataTable.tables({
-                    visible: true,
-                    api: true
-                }).columns.adjust();
-            });
+
 
             function requestTriage(appointmentId) {
 
@@ -21950,12 +21969,13 @@ function toggleSectionContent(content, containerSelector) {
                     [{{ config('dn_constants.completed_appointment_status') }}]: '#checkoutTreatmentButton',
                     [{{ config('dn_constants.closed_appointment_status') }}]: '#queueUndoCaseCloseButton',
                     [{{ config('dn_constants.cancelled_appointment_status') }}]: '#appointmentUndoVoidButton',
-                    [{{ config('dn_constants.expired_appointment_status') }}]: '#appointmentVoidButton, #appointmentUndoExpiredButton',
                     [{{ config('dn_constants.submited_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
                     [{{ config('dn_constants.absent_on_call_for_radiography_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
                     [{{ config('dn_constants.absent_on_call_for_laboratory_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
                     [{{ config('dn_constants.absent_on_call_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
                     [{{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+                    [{{ config('dn_constants.incompleted_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton',
+                    [{{ config('dn_constants.expired_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton',
                 };
 
                 // 3. Logic: Decide which status to use for the Map lookup
