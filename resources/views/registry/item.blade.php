@@ -2514,8 +2514,7 @@
 
 			$('#barcodeinfocode').text(value.Code);
 			var itemdescription = value.Description;
-			var img =
-				`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
+			var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:100%;height:15rem;"/>`;
 			$("#barcodeinfoimages").html(img);
 
 			if (value.imageName == null) {
