@@ -1503,13 +1503,11 @@
 					},
 					success: function(resp) {
 						if (resp.success) {
-							toastrMessage('success', "Successful", "Success");
+							toastrMessage('success',"Successful","Success");
 							var id = $('#regitemsid').val();
-							// $('#imagePanel').hide();
 							load_images(id);
 						} else {
-							swal.fire("Whoops!", 'Something went wrong please contact support team.',
-								"error");
+							swal.fire("Whoops!",'Something went wrong please contact support team.',"error");
 						}
 					},
 					error: function(resp) {
@@ -2541,8 +2539,7 @@
 			priceTypeMgtFn(value.price_type);
 
 			if (product_class == "Goods" || product_class == "Commodity") {
-				upload_image_link = `
-					<li><hr class="dropdown-divider"></li>
+				upload_image_link = `<li><hr class="dropdown-divider"></li>
 					<li>
 						<a class="dropdown-item" id="imageuploadbutton" onclick="openImageUploadFn(${recordId})" title="Open image upload form">
 						<span><i class="fa-regular fa-cloud-arrow-up"></i> Image Upload</span>
