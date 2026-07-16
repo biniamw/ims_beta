@@ -1503,13 +1503,11 @@
 					},
 					success: function(resp) {
 						if (resp.success) {
-							toastrMessage('success', "Successful", "Success");
+							toastrMessage('success',"Successful","Success");
 							var id = $('#regitemsid').val();
-							// $('#imagePanel').hide();
 							load_images(id);
 						} else {
-							swal.fire("Whoops!", 'Something went wrong please contact support team.',
-								"error");
+							swal.fire("Whoops!",'Something went wrong please contact support team.',"error");
 						}
 					},
 					error: function(resp) {
@@ -2514,8 +2512,7 @@
 
 			$('#barcodeinfocode').text(value.Code);
 			var itemdescription = value.Description;
-			var img =
-				`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
+			var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:100%;height:15rem;"/>`;
 			$("#barcodeinfoimages").html(img);
 
 			if (value.imageName == null) {
@@ -2542,8 +2539,7 @@
 			priceTypeMgtFn(value.price_type);
 
 			if (product_class == "Goods" || product_class == "Commodity") {
-				upload_image_link = `
-					<li><hr class="dropdown-divider"></li>
+				upload_image_link = `<li><hr class="dropdown-divider"></li>
 					<li>
 						<a class="dropdown-item" id="imageuploadbutton" onclick="openImageUploadFn(${recordId})" title="Open image upload form">
 						<span><i class="fa-regular fa-cloud-arrow-up"></i> Image Upload</span>
