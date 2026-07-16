@@ -63,7 +63,6 @@ public function syncByAppointment(Request $request, $appointmentId)
     return DB::transaction(function () use ($request, $appointmentId) {
 
         // 1. Determine if we are updating or creating
-        // We look for the ID provided in the request
         $prescriptionId = $request->prescription_id;
         $prescription = Prescription::find($prescriptionId);
 
@@ -80,15 +79,17 @@ public function syncByAppointment(Request $request, $appointmentId)
             $docNo = $prescription->docno;
         }
 
-        // 3. Create or Update using the ID
+        // 3. Create or Update using the ID (Including the new dx column)
         $prescription = Prescription::updateOrCreate(
             ['id' => $prescriptionId], // Search by Primary Key
             [
-                'dn_appointment_id' => $appointmentId, // Ensure it's linked to the correct appointment
+                'dn_appointment_id' => $appointmentId,
                 'docno'             => $docNo,
-                'status'            => 1,
+                'dx'                => $request->dx, // Stores the diagnosis text layout
+                'status'            => config('dn_constants.draft_prescription_status'),
             ]
         );
+
         // 4. Sync Children (Delete then Re-create)
         $prescription->items()->delete();
         if ($request->has('medications')) {
@@ -103,32 +104,32 @@ public function syncByAppointment(Request $request, $appointmentId)
                         'af'         => $data['af'] ?? null,
                         'ra'         => $data['ra'] ?? null,
                         'remarks'    => $data['remark'] ?? null,
-                        'duration'    => $data['duration'] ?? null,
+                        'duration'   => $data['duration'] ?? null,
                     ]);
                 }
             }
         }
-    // Determine the action type and status message
+
+        // Determine the action type and status message
         $isUpdate = !empty($prescriptionId);
         $actionType = $isUpdate ? 'Edited' : 'Created';
         $statusMessage = $isUpdate ? 'Edited' : 'Created';
 
         // Execute the log
-
-        $this->logAction($prescription->id,'Prescription',$actionType,$actionType, $statusMessage);
+        $this->logAction($prescription->id, 'Prescription', $actionType, $actionType, $statusMessage);
         $prescription->load('appointment');
         $this->broadcastUpdate($prescription, $actionType, 'prescription');
 
-            return response()->json([
-                'status'  => 'success',
-                'message' => 'Prescription saved successfully.',
-                'prescription' => $prescription, // Return the ID for frontend use
-                'doc_no'  => $prescription->docno,
-                'prescription_id' => $prescription->id, // Return this so the frontend knows the new ID
-                'prescription_status' => $prescription->status, // Return the status for frontend use (e.g., to show "Draft" badge)
-                'appointment_id' => $prescription->dn_appointment_id, // Return appointment ID for any needed frontend logic
-                'action' => $actionType, // Return the action type for frontend use (e.g., to show "Created" or "Edited" toast)
-            ]);
+        return response()->json([
+            'status'              => 'success',
+            'message'             => 'Prescription saved successfully.',
+            'prescription'        => $prescription,
+            'doc_no'              => $prescription->docno,
+            'prescription_id'     => $prescription->id,
+            'prescription_status' => $prescription->status,
+            'appointment_id'      => $prescription->dn_appointment_id,
+            'action'              => $actionType,
+        ]);
     });
 }
 

@@ -244,7 +244,7 @@ return [
         12 => 'In complete',
         13 => 'Case closed',
         14 => 'On treatment',
-        15 => 'Check out',
+        15 => 'Checked out',
         16 => 'Check-in for triage',
         17 => 'On call for triage',
         18 => 'In-chair for triage',

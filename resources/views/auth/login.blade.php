@@ -7,30 +7,30 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=0,minimal-ui">
     <title>IMS</title>
-    <link rel="apple-touch-icon" href="../../../app-assets/images/ico/apple-icons-120.png">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/vendors/css/fonts.css">
+    <link rel="apple-touch-icon" href="{{ asset('app-assets/images/ico/apple-icons-120.png') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/fonts.css') }}">
 
     <!-- BEGIN: Vendor CSS-->
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/vendors/css/vendors.min.css">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/vendors.min.css') }}">
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/bootstrap.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/bootstrap-extended.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/colors.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/components.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/themes/dark-layout.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/themes/bordered-layout.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/themes/semi-dark-layout.css">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap-extended.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/colors.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/components.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/themes/dark-layout.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/themes/bordered-layout.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/themes/semi-dark-layout.css') }}">
 
     <!-- BEGIN: Page CSS-->
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/core/menu/menu-types/vertical-menu.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/plugins/forms/form-validation.css">
-    <link rel="stylesheet" type="text/css" href="../../../app-assets/css/pages/page-auth.css">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-menu.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/forms/form-validation.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/page-auth.css') }}">
     <!-- END: Page CSS-->
-
     <!-- BEGIN: Custom CSS-->
-    <link rel="stylesheet" type="text/css" href="../../../assets/css/style.css">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
+<!-- END: Custom CSS-->
     <!-- END: Custom CSS-->
 
 </head>
@@ -58,12 +58,17 @@
 
                                 <h4 class="card-title mb-1">Welcome</h4>
                                 <p class="card-text mb-2">Please sign-in to your account </p>
-                                
-                                
+
+                                @if(request()->get('expired'))
+                                    <div class="alert alert-warning border-left-warning d-flex align-items-center" role="alert">
+                                        <i class="fa-regular fa-circle-exclamation mr-50"></i>
+                                        <span>Your session has expired due to inactivity. Please log in again.</span>
+                                    </div>
+                                @endif
                                 <span class="text-danger" role="alert">
                                                 <strong>{{Session::get('deactiveMessage')}}</strong>
                                             </span>
-                                            
+
                                 <form class="auth-login-form mt-2" action="{{ route('login') }}" method="POST">
                                     <div class="form-group">
                                         <label for="login-email" class="form-label">Username</label>
@@ -92,12 +97,12 @@
                                             </span>
                                         @enderror
                                     </div>
-                                   
+
                                     <button class="btn btn-primary btn-block" tabindex="4">Sign in</button>
                                 </form>
 
-                    
-                                
+
+
                             </div>
                         </div>
                         <!-- /Login v1 -->
@@ -109,22 +114,22 @@
     </div>
     <!-- END: Content-->
 
+<!-- BEGIN: Vendor JS-->
+<script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
+<!-- BEGIN Vendor JS-->
 
-    <!-- BEGIN: Vendor JS-->
-    <script src="../../../app-assets/vendors/js/vendors.min.js"></script>
-    <!-- BEGIN Vendor JS-->
+<!-- BEGIN: Page Vendor JS-->
+<script src="{{ asset('app-assets/vendors/js/forms/validation/jquery.validate.min.js') }}"></script>
+<!-- END: Page Vendor JS-->
 
-    <!-- BEGIN: Page Vendor JS-->
-    <script src="../../../app-assets/vendors/js/forms/validation/jquery.validate.min.js"></script>
-    <!-- END: Page Vendor JS-->
+<!-- BEGIN: Theme JS-->
+<script src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
+<script src="{{ asset('app-assets/js/core/app.js') }}"></script>
+<!-- END: Theme JS-->
 
-    <!-- BEGIN: Theme JS-->
-    <script src="../../../app-assets/js/core/app-menu.js"></script>
-    <script src="../../../app-assets/js/core/app.js"></script>
-    <!-- END: Theme JS-->
-
-    <!-- BEGIN: Page JS-->
-    <script src="../../../app-assets/js/scripts/pages/page-auth-login.js"></script>
+<!-- BEGIN: Page JS-->
+<script src="{{ asset('app-assets/js/scripts/pages/page-auth-login.js') }}"></script>
+<!-- END: Page JS-->
     <!-- END: Page JS-->
 
     <script>
@@ -146,6 +151,7 @@
         {
            $("#password-error").html('');
         }
+
     </script>
 </body>
 <!-- END: Body-->

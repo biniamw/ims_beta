@@ -146,7 +146,7 @@
                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user"><a
                             class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
                         <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                          document.getElementById('logout-form').submit();">
+                                        document.getElementById('logout-form').submit();">
                             <i class="mr-50" data-feather="power"></i> {{ __('Logout') }}
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
@@ -1494,6 +1494,30 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.5.1/dropzone.js"></script>
     <script src="https://unpkg.com/js-image-zoom@0.7.0/js-image-zoom.js" type="application/javascript"></script>
     <script type="text/javascript" src="{{ asset('customjs/extended-script.js') }}"></script>
+
+    <script>
+    (function() {
+        // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
+        const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
+
+        // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
+        const redirectTimeoutSec = sessionLifetime;
+
+        // 3. Start the countdown timer
+        let logoutTimer = setTimeout(function() {
+            // Log out the user by redirecting them to your login or explicit logout route
+            window.location.href = "{{ route('login') }}?expired=1";
+        }, redirectTimeoutSec);
+
+        // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
+        $(document).ajaxComplete(function() {
+            clearTimeout(logoutTimer);
+            logoutTimer = setTimeout(function() {
+                window.location.href = "{{ route('login') }}?expired=1";
+            }, redirectTimeoutSec);
+        });
+    })();
+</script>
 
     @yield('scripts')
 </body>
