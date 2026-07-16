@@ -264,6 +264,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::post('/booking', [booking::class, 'store']);
     Route::post('/booking/{booking}/status', [booking::class, 'updateStatus']);
     Route::post('/booking/service/{bookingService}/slot', [booking::class, 'updateServiceSlot']);
+    Route::get('/booking/status-summary', [booking::class, 'bookingStatusSummary']);
     Route::get('/booking/assignment-attendance', [booking::class, 'assignmentAttendance']);
     Route::get('/booking/assignment-customers', [booking::class, 'assignmentCustomers']);
     Route::get('/booking/assignment-attendance-datatable', [booking::class, 'assignmentAttendanceDataTable']);
