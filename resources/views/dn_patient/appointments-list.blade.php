@@ -3806,14 +3806,14 @@
                                 </div>
                                 <div class="collapse show" id="laboratorydoctorenoteCollapseInformation">
                                     <div class="row fit-content">
-                                        <div class="col-12 col-md-6 col-lg-8 col-xl-9">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-7 col-xl-8 border-right">
                                                 <small class="text-muted d-block mb-50 font-small-2 radnotetitle">
                                                 </small>
                                             <div id="doctor-lab-file-list-memo" class="border rounded p-1 bg-light mb-1">
                                                 <p class="text-muted">Loading memo...</p>
                                             </div>
                                         </div>
-                                        <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+                                        <div class="col-12 col-sm-6 col-md-6 col-lg-5 col-xl-4 border-right">
                                             <div class="toggle-chart bg-light rounded p-50 d-flex justify-content-between align-items-center mb-1"
                                                 data-target=".labsubmission-grid" style="cursor: pointer;">
                                                 <span class="font-small-3 font-weight-bold">
@@ -9647,10 +9647,9 @@
             $('body').on('click', '.appointmentAddButton', function() {
                 setvaluestoemptyAPT();
                 $('#appointmentFormModal').modal('show');
-                $('#forConsultancyCheck').prop('checked', false);
+                $("#forConsultancyCheck").prop("checked", false).css("pointer-events", "auto").off(".readonly");
                 togglePatientFields();
                 clearSelect2Patient();
-
             });
 
             /**
@@ -10430,8 +10429,9 @@
                 }
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-
                     'In-chair for treatement',
+                    'In complete',
+                    'Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -10808,7 +10808,6 @@
                     return;
                 }
                 const status = $('.apt-status-label-target').first().text().trim();
-                console.log('status=',status);
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
                     'Out of schedule',
@@ -11970,7 +11969,7 @@ function loadAppointmentsCardView(selectedId = null) {
                     statusLabelHTML = `<span class="badge badge-pill badge-light-primary">${item.status}</span>`;
                 }
 
-                const highlightedPatientName = highlightSearchMatch(item.patient_name, searchTerm);
+                const highlightedPatientName = highlightSearchMatch(item.patientName, searchTerm);
                 const highlightedCaseNo = highlightSearchMatch(item.case_no, searchTerm);
                 const highlightedApptNo = highlightSearchMatch(item.appointment_no, searchTerm);
 
@@ -12181,543 +12180,6 @@ $(document).on('click', '.ecommerce-card', function (e) {
 
                 loadAppointmentsCardView();
             });
-
-
-
-
-            function appointmentsGrid() {
-                let sortType = '';
-                let sortDirection = '';
-                let searchTimeout;
-                const gridAppointments = $('#gridAppointments').DataTable({
-                    responsive: true,
-                    processing: true,
-                    serverSide: true,
-                    fixedHeader: true,
-                    searchHighlight: true,
-                    destroy: true,
-                    lengthMenu: [
-                        [50, 100],
-                        [50, 100]
-                    ],
-                    "pagingType": "simple",
-                    language: {
-                        search: '',
-                        searchPlaceholder: "Search appointments...",
-                        emptyTable: "No appointments found",
-                        zeroRecords: "No matching appointments found"
-                    },
-                    dom: `<"row mt-75 align-items-center"<"col-lg-12 col-xl-12 custom_filters">>t<"row"<"col-sm-12 col-md-4"l><"col-sm-12 col-md-4 d-flex justify-content-center"i><"col-sm-12 col-md-4 d-flex justify-content-end"p>>`,
-                    ajax: {
-                        url: "{{ url('grid-appointments') }}",
-                        type: 'GET',
-                        beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                        complete: () => {
-                            unblockUI(cardSection);
-                        },
-                        data: function(d) {
-                            // pass sort parameters to server
-                            d.sortType = sortType;
-                            d.sortDirection = sortDirection;
-                            // Pass filter parameters to server
-                            d.dateFilter = $('#gridDateFilter').val();
-                            d.statusFilter = $('#gridStatusFilter').val();
-                            // Pass search parameter to server
-                            d.searchTerm = $('#gridSearchInput').val(); // Use custom search input
-                        }
-                    },
-                    columns: [{
-                            data: 'Name',
-                            name: 'Name',
-                            searchable: false,
-                            render: function(data, type, row, meta) {
-                                let imgplc = "{{ asset('app-assets/images/avatars/default-avatars.jfif') }}";
-                                if (row["Gender"] == "Male") {
-                                    imgplc = "{{ asset('app-assets/images/avatars/male-avators.jfif') }}";
-                                } else if (row["Gender"] == "Female") {
-                                    imgplc = "{{ asset('app-assets/images/avatars/femaleavators.jfif') }}";
-                                }
-                                let id = row['id'];
-                                let empImg = row["Picture"] ? row["Picture"] : imgplc;
-                                let empId = row['EmployeeId'] ? row['EmployeeId'] : '';
-                                let empName = row['Name'];
-                                let date = $('#gridDateFilter').val();
-                                return '<div class="text-center">' +
-                                    '<a href="#" class="physicInfo">' +
-                                    '<img src="' + empImg +
-                                    '" width="50px" height="50px" class="rounded-circle text-left client-image clickable-image"' +
-                                    'style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; cursor: pointer;" data-type="image" data-image="' +
-                                    empImg + '">' +
-                                    '</a>' +
-                                    '</div>' +
-                                    '<div class="text-center">' +
-                                    empId + '<br>' +
-                                    empName +
-                                    '<br><button type="button" class="btn btn-link text-primary btn-sm dailyServedAppointments" data-id="' +
-                                    id + '" data-date="' + date + '">Daily Served</button>' +
-                                    '</div>';
-                            }
-                        },
-                        {
-                            data: 'appointment',
-                            name: 'appointment',
-                            searchable: true,
-                        },
-                        {
-                            data: 'EmployeeId',
-                            name: 'EmployeeId',
-                            visible: false,
-                            searchable: false,
-                        },
-                    ],
-                    drawCallback: function(settings) {
-                        setTimeout(function() {
-                            const searchTerm = $('#gridSearchInput').val();
-                            if (searchTerm) {
-                                // Process each row to hide/show based on search matches
-                                $('tr').each(function() {
-                                    const $row = $(this);
-                                    let hasVisibleAppointments = false;
-                                    // Check each appointment card in this row
-                                    $row.find('.appointment-card').each(function() {
-                                        const $card = $(this);
-                                        const cardText = $card.text().toLowerCase();
-                                        if (cardText.includes(searchTerm.toLowerCase())) {
-                                            $card.show();
-                                            hasVisibleAppointments = true;
-                                        } else {
-                                            $card.hide();
-                                        }
-                                    });
-                                    // Show/hide the entire row based on whether it has visible appointments
-                                    if (hasVisibleAppointments) {
-                                        $row.show();
-                                    } else {
-                                        $row.hide();
-                                    }
-                                });
-                            } else {
-                                // Show all when no search term
-                                $('tr').show();
-                                $('.appointment-card').show();
-                            }
-                            // Expand all sections by default
-                            $('.moreOrLessButton').each(function() {
-                                const id = $(this).data('id');
-                                if (!expandedSections.includes(id)) {
-                                    expandedSections.push(id);
-                                }
-                                // Force show all hidden sections
-                                $(`.more${id}`).show().removeClass('d-none');
-                                $(this).text('- less');
-                            });
-                            // Highlight search terms in the appointments
-                            highlightAppointmentSearchResults();
-                            // Save to localStorage
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(expandedSections));
-                        }, 100);
-                    },
-                    columnDefs: [{
-                        targets: 1,
-                        searchable: true,
-                        render: function(data, type, row, meta) {
-                            // Initialize counters
-                            var scheds = 0;
-                            var checkins = 0;
-                            var compl = 0;
-                            var expd = 0;
-                            // Start building appointment view
-                            var apptView =
-                                `<div class="row" id="gridrow"><div class="col"><div class="row">`;
-                            var maxApptCount = 4;
-                            // Get all appointments safely
-                            var apptRows = [];
-                            if (row['nurse_appointments'] && Array.isArray(row['nurse_appointments'])) {
-                                apptRows = apptRows.concat(row['nurse_appointments']);
-                            }
-                            if (row['doctor_appointments'] && Array.isArray(row['doctor_appointments'])) {
-                                apptRows = apptRows.concat(row['doctor_appointments']);
-                            }
-                            const searchTerm = $('#gridSearchInput').val();
-                            let visibleAppointments = 0;
-                            // Process each appointment
-                            apptRows.forEach(function(item, index) {
-                                if (!item) return;
-                                // Get appointment details with fallbacks
-                                let apptNo = item['appointment_no'] || 'N/A';
-                                let apptStatus =
-                                    `<b>${setColoredStatus(item['status'], appointment_status[item['status']],'appt')}</b>`;
-                                // Determine appointment type based on consultancy status
-                                let apptType = '';
-                                if (item.patient_id == null) {
-                                    let typeValue = appointment_type[item['appointment_type']] ||
-                                        'N/A';
-                                    apptType =
-                                        `<b>${setColoredStatus(item['appointment_type'], typeValue,'appt')}</b>`;
-                                } else {
-                                    let typeValue = visiting_type[item['visiting_type']] || 'N/A';
-                                    apptType =
-                                        `<b>${setColoredStatus(item['appointment_type'], typeValue,'appt')}</b>`;
-                                }
-                                // Handle patient information
-                                let fullName = '';
-                                let phone = '';
-                                if (item.patient_id && item.patient) {
-                                    // Regular patient
-                                    let f_name = item.patient.first_name || '';
-                                    let m_name = item.patient.middle_name || '';
-                                    let l_name = item.patient.last_name || '';
-                                    fullName = [f_name, m_name, l_name].filter(Boolean).join(' ');
-                                    phone = item.patient.phone_no1 || item.patient.phone_no2 || '';
-                                } else {
-                                    // Consultancy patient
-                                    fullName = item.pateintname || item.patient_name ||
-                                        'Consultancy Patient';
-                                    phone = item.pateintphoneno || item.patient_phone || '';
-                                    fullName = `${fullName}`;
-                                }
-                                // Handle queue information
-                                let qNo = 'N/A';
-                                let queueFor = 'N/A';
-                                if (item['queue'] && item['status'] !=
-                                    {{ config('dn_constants.rescheduled_appointment_status') }}) {
-                                    qNo = item['queue']['queue_no'] || 'N/A';
-                                    let qFor = item['queue']['queue_for'];
-                                    if (qFor) {
-                                        queueFor = queue_for[qFor] || 'N/A';
-                                    }
-                                }
-                                // Check if this appointment matches search term
-                                const matchesSearch = !searchTerm ||
-                                    (apptNo && apptNo.toLowerCase().includes(searchTerm
-                                        .toLowerCase())) ||
-                                    (fullName && fullName.toLowerCase().includes(searchTerm
-                                        .toLowerCase())) ||
-                                    (phone && phone.includes(searchTerm)) ||
-                                    (qNo && qNo.toString().includes(searchTerm));
-                                // Highlight search terms if present
-                                if (searchTerm && type === 'display') {
-                                    fullName = highlightSearchTerm(fullName, searchTerm);
-                                    phone = highlightSearchTerm(phone, searchTerm);
-                                    apptNo = highlightSearchTerm(apptNo, searchTerm);
-                                }
-                                // Determine column class
-                                let columnClass =
-                                    'col-md-3 col-lg-3 col-xl-3 col-xxl-2 appointment-card';
-                                if (index > maxApptCount - 1) {
-                                    columnClass += ` more${row['id']}`;
-                                }
-                                // Only build card if it matches search or no search term
-                                if (!searchTerm || matchesSearch) {
-                                    visibleAppointments++;
-                                    apptView += `
-                            <div class="${columnClass}">
-                                <a href="javascript:void(0)" data-id="${item['id']}" class="appointmentInfoButton" title="View info">
-                                    <div class="card text-dark border-primary">
-                                        <div class="card-body" style="font-size: 10px; padding: 0.5rem;">
-                                            ${apptNo}&nbsp;&nbsp;|&nbsp;&nbsp;
-                                            <u>${apptStatus}</u>
-                                            <br/>
-                                            ${fullName}<br/>
-                                            ${phone}&nbsp;&nbsp;|&nbsp;&nbsp;
-                                            Q# <b style="font-weight: bold;">${qNo}</b>
-                                            <br>Queue for: <b style="font-weight: bold;">${queueFor}</b>
-                                            &nbsp;&nbsp;|&nbsp;&nbsp;${apptType}
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>`;
-                                }
-                                // Update status counters (always count for summary)
-                                if (item.status ==
-                                    {{ config('dn_constants.scheduled_appointment_status') }} ||
-                                    item.status ==
-                                    {{ config('dn_constants.rescheduled_appointment_status') }}) {
-                                    scheds++;
-                                } else if (item.status ==
-                                    {{ config('dn_constants.checked_in_appointment_status') }}) {
-                                    checkins++;
-                                } else if (item.status ==
-                                    {{ config('dn_constants.completed_appointment_status') }}) {
-                                    compl++;
-                                } else if (item.status ==
-                                    {{ config('dn_constants.expired_appointment_status') }}) {
-                                    expd++;
-                                }
-                            });
-                            // Close appointment cards section
-                            apptView += `</div></div>`;
-                            // Add more/less button if needed - only if there are visible appointments
-                            var moreOrLessBtnPlace =
-                                `<div class="col-1 text-right" style="padding-left: 0px;">`;
-                            if (visibleAppointments > maxApptCount) {
-                                moreOrLessBtnPlace += `
-                        <button type="button" id="more${row['id']}" class="btn btn-link btn-sm moreOrLessButton text-bold" data-id="${row['id']}">
-                            - less
-                        </button>`;
-                            }
-                            moreOrLessBtnPlace += `</div>`;
-                            apptView += moreOrLessBtnPlace + `</div>`;
-                            // Build summary section - only show if there are appointments
-                            if (visibleAppointments > 0 || !searchTerm) {
-                                let summ = `
-                        <small>
-                            <b>${scheds}</b> re/Scheduled,
-                            <b>${checkins}</b> Checked-in,
-                            <b>${compl}</b> Completed,
-                            <b>${expd}</b> Expired
-                        </small>`;
-                                let summView = `
-                        <div class="row justify-content-center">
-                            <div class="col-6">${summ}</div>
-                        </div>`;
-                                return apptView + summView;
-                            } else {
-                                // Return empty if no appointments match search
-                                return '<div class="text-center text-muted">No matching appointments found</div>';
-                            }
-                        }
-                    }],
-                    initComplete: function() {
-                        // custom_filters - All filters including custom search
-                        $(".custom_filters").append(`
-                            <div class="d-flex flex-wrap align-items-center gap-2 w-100 mb-1">
-                            <!-- Date Filter -->
-                            <label class="mb-0">
-                                <input type="text" name="gridDateFilter" id="gridDateFilter" class="form-control flatpickr-basic flatpickr-input active" value="{{ date('Y-m-d') }}" readonly style="width: 150px;">
-                            </label>
-                            <!-- Status Filter -->
-                                <label class="mb-0">
-                                    <select class="custom-select select2" data-placeholder="Select status" name="gridStatusFilter" id="gridStatusFilter" style="min-width: 180px;">
-                                        <option value=""></option>
-                                        <option value="0">All</option>
-                                        ${Object.entries(appointment_status).map(([index, item]) =>
-                                            `<option value="${index}">${item}</option>`
-                                        ).join('')}
-                                    </select>
-                                </label>
-                            <!-- Custom Search Input -->
-                            <label class="mb-0 ml-1">
-                                <div class="input-group" style="min-width: 300px;">
-                                    <input type="text" class="form-control" id="gridSearchInput" placeholder="Search appointments...">
-                                    <div class="input-group-append">
-                                        <button class="btn btn-outline-secondary" type="button" id="gridSearchClear" title="Clear search">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                    `);
-                        // Initialize Flatpickr
-                        $('#gridDateFilter').flatpickr({
-                            dateFormat: "Y-m-d",
-                            defaultDate: "{{ date('Y-m-d') }}",
-                            onChange: function(selectedDates, dateStr, instance) {
-                                gridAppointments.ajax.reload();
-                            }
-                        });
-                        // Initialize Select2
-                        $('#gridStatusFilter').select2({
-                            placeholder: "Select Status",
-                            allowClear: true,
-                            width: '180px'
-                        }).on('change', function() {
-                            gridAppointments.ajax.reload();
-                        });
-                        // Initialize custom search functionality
-                        initializeCustomSearch();
-                        // Hide the original buttons container since we moved them to custom_filters
-                        $('.dt-buttons').hide();
-                    }
-                });
-                // Custom search functionality
-                function initializeCustomSearch() {
-                    let searchTimeout;
-                    // Real-time search on keyup with better debouncing
-                    $('#gridSearchInput').on('input', function(e) {
-                        clearTimeout(searchTimeout);
-                        const searchValue = $(this).val().trim();
-                        // If input is empty, search immediately
-                        if (searchValue === '') {
-                            gridAppointments.ajax.reload();
-                            return;
-                        }
-                        // For other inputs, use debounce
-                        searchTimeout = setTimeout(function() {
-                            gridAppointments.ajax.reload();
-                        }, 250);
-                    });
-                    // Also search on Enter key for immediate results
-                    $('#gridSearchInput').on('keypress', function(e) {
-                        if (e.which === 13) { // Enter key
-                            clearTimeout(searchTimeout);
-                            gridAppointments.ajax.reload();
-                        }
-                    });
-                    // Clear search and refresh immediately
-                    $('#gridSearchClear').click(function() {
-                        $('#gridSearchInput').val('');
-                        gridAppointments.ajax.reload();
-                        $('#gridSearchInput').focus(); // Focus back to input after clear
-                    });
-                    // Search on paste event
-                    $('#gridSearchInput').on('paste', function() {
-                        setTimeout(() => {
-                            clearTimeout(searchTimeout);
-                            gridAppointments.ajax.reload();
-                        }, 100);
-                    });
-                }
-                // Highlight search term in text
-                function highlightSearchTerm(text, searchTerm) {
-                    if (!searchTerm || !text) return text;
-                    const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    const regex = new RegExp(`(${escapedSearchTerm})`, 'gi');
-                    return text.toString().replace(regex, '<mark class="bg-warning text-dark">$1</mark>');
-                }
-                // Highlight search results in appointments after table draw
-                function highlightAppointmentSearchResults() {
-                    const searchTerm = $('#gridSearchInput').val();
-                    if (!searchTerm) return;
-                    // Highlight in appointment cards
-                    $('.card-body').each(function() {
-                        const $cardBody = $(this);
-                        const originalText = $cardBody.text();
-                        const highlightedText = highlightSearchTerm(originalText, searchTerm);
-                        if (highlightedText !== originalText) {
-                            $cardBody.html($cardBody.html().replace(
-                                new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
-                                '<mark class="bg-warning text-dark">$&</mark>'
-                            ));
-                        }
-                    });
-                }
-                // Enhanced merging function
-                function mergePhysicianRowsWithLastColumn(table) {
-                    const physicianColIndex = 0; // Physician column index
-                    const lastColIndex = table.columns().count() - 1; // Last column index
-                    const groups = {};
-                    // First, completely reset the table to its original state
-                    $(table.rows().nodes()).each(function() {
-                        $(this).find('td')
-                            .show()
-                            .removeAttr('rowspan')
-                            .removeAttr('style')
-                            .css('display', '');
-                    });
-                    // Group rows by physician using a unique identifier
-                    $(table.rows({
-                        search: 'applied'
-                    }).nodes()).each(function(index) {
-                        const rowData = table.row(this).data();
-                        const physicianId = rowData.EmployeeId; // Using EmployeeId as unique identifier
-                        const cells = $(this).find('td');
-                        if (!groups[physicianId]) {
-                            groups[physicianId] = {
-                                rows: [cells],
-                                physicianHtml: cells.eq(physicianColIndex).html()
-                            };
-                        } else {
-                            groups[physicianId].rows.push(cells);
-                        }
-                    });
-                    // Process each physician group
-                    Object.values(groups).forEach(group => {
-                        if (group.rows.length > 1) {
-                            // Collect data from the appointment column (index 1)
-                            const appointmentData = group.rows.map(cells =>
-                                cells.eq(1).html().trim()
-                            );
-                            // Build combined HTML for last column
-                            const combinedHtml = `<div class="combined-appointments">
-                    ${appointmentData.join('')}
-                </div>`;
-                            // Update first row's last column
-                            group.rows[0].eq(lastColIndex).html(combinedHtml);
-                            // Only hide the physician cell in subsequent rows
-                            group.rows.slice(1).forEach(cells => {
-                                cells.eq(physicianColIndex).hide(); // Hide only physician cell
-                                // Show all other cells
-                                cells.not(`:eq(${physicianColIndex})`).show();
-                            });
-                            // Set rowspan for physician cell only
-                            group.rows[0].eq(physicianColIndex)
-                                .attr('rowspan', group.rows.length)
-                                .css({
-                                    'vertical-align': 'top',
-                                    'background-color': '#f8f9fa'
-                                });
-                        } else {
-                            // For single-row physicians, clear the combined data cell
-                            group.rows[0].eq(lastColIndex).html('');
-                        }
-                    });
-                }
-                // Function to clear previous merges
-                function clearPreviousMerges(table) {
-                    $(table.rows().nodes()).each(function() {
-                        $(this).find('td')
-                            .show()
-                            .removeAttr('rowspan')
-                            .removeAttr('style')
-                            .removeData();
-                    });
-                }
-                // Enhanced merge function for AJAX compatibility
-                function mergePhysicianRows(table) {
-                    const physicianColIndex = 0; // Adjust to your physician column index
-                    let lastPhysician = null;
-                    let startRow = null;
-                    let rowCount = 0;
-                    $(table.rows({
-                        search: 'applied'
-                    }).nodes()).each(function(index) {
-                        const currentCell = $(this).find('td').eq(physicianColIndex);
-                        const currentPhysician = currentCell.html().trim();
-                        if (currentPhysician === lastPhysician) {
-                            // Hide the physician cell and increase rowspan
-                            currentCell.hide();
-                            rowCount++;
-                            $(startRow).attr('rowspan', rowCount);
-                        } else {
-                            // New physician group
-                            lastPhysician = currentPhysician;
-                            startRow = currentCell;
-                            rowCount = 1;
-                            // Reset any previous rowspan
-                            currentCell.show().removeAttr('rowspan');
-                        }
-                    });
-                }
-                // Toggle function
-                function toggleDirection(field) {
-                    if (sortType === field) {
-                        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
-                    } else {
-                        sortType = field;
-                        sortDirection = 'asc';
-                    }
-                }
-                $('#sort-status').click(function() {
-                    toggleDirection('status');
-                    gridAppointments.ajax.reload();
-                });
-                $('#sort-queue').click(function() {
-                    toggleDirection('queue');
-                    gridAppointments.ajax.reload();
-                });
-                $('#sortAppointmentsByStatus').click(function() {
-                    if ($(this).html().includes("↑ Status")) {
-                        $(this).html("&darr; Status");
-                        appointmentSortDirectionStatus = 'desc';
-                    } else {
-                        $(this).html("↑ Status");
-                        appointmentSortDirectionStatus = 'asc';
-                    }
-                    gridAppointments.ajax.reload(); // reload with the new sorting
-                });
-            }
             // --
             $('#openQueueModal,#openQueueModalMobile').on('click', function(e) {
                 e.preventDefault();
@@ -13889,7 +13351,7 @@ const generateSelectElement = (id, title, options) => `
  * * @param {Object|null} latestAction - The latest action log payload data.
  * @param {Object|null} appointment  - The contextual active appointment wrapper state.
  */
-function handleLatestActionRendering(latestAction, appointment) {
+function handleLatestActionRendering(latestAction, appointment, responsePayload = null) {
     const doctorsTarget = $('#queueDoctorsContainer');
     doctorsTarget.empty();
 
@@ -13917,8 +13379,8 @@ function handleLatestActionRendering(latestAction, appointment) {
         return;
     }
 
-    // 1. Fallback layout if no valid action payload exists for other statuses
-    if (!latestAction) {
+    // 1. Fallback layout if no valid action payload and no triage response payload exists
+    if (!latestAction && (!responsePayload || !responsePayload.nrsMemo)) {
         doctorsTarget.html(`
             <div class="p-75 bg-light rounded border border-light text-center">
                 <span class="text-muted font-small-2">Not assigned a physician.</span>
@@ -13928,35 +13390,50 @@ function handleLatestActionRendering(latestAction, appointment) {
     }
 
     // 2. Extract context values with explicit fallbacks
-    const actionStatus = latestAction.status || '—';
-    const actionText = latestAction.action || '—';
-    const actionTime = latestAction.created_at || '';
-    let actionRemarks = latestAction.remarks || '';
+    const actionStatus = latestAction ? (latestAction.status || '—') : '—';
+    const actionText = latestAction ? (latestAction.action || '—') : '—';
+    const actionTime = latestAction ? (latestAction.created_at || '') : '';
+
+    // Resolve actionRemarks using nrsMemo as a fallback when dealing with triage state payloads
+    let actionRemarks = (latestAction && latestAction.remarks)
+        ? latestAction.remarks
+        : (responsePayload && responsePayload.nrsMemo ? responsePayload.nrsMemo : '');
+
     // Extract physician details safely
     const assignedDoctorName = (appointment && appointment.doctor) ? appointment.doctor.Name : '—';
-    const assignedNurseName = (appointment && appointment.nurse) ? appointment.nurse.Name : '—';
+    const assignedNurseName = (appointment && appointment.nurse)
+        ? appointment.nurse.Name
+        : (responsePayload && responsePayload.nurseName ? responsePayload.nurseName : '—');
+
     // 3. Status configurations and default assignments
     const remarkStatuses = ['assign', 'Transferred', 'CheckIn', 'Send'];
     const statusBadgeClass = 'badge-light-info';
     let primaryDetailsHtml = '';
     let memoContainerHtml = '';
+
     // Isolate remarks strings processing paths cleanly
     let transferLine = '';
     let memoContent = '—';
+
     if (actionRemarks) {
         actionRemarks = actionRemarks.replace(/<b><u>(?:Doctor\s+)?Assignment\s*\(.*?\):<\/u><\/b>/gi, '<b><u>From:</u></b>');
-        actionRemarks = actionRemarks.replace(/^<br>/i, '').replace(/<br>\s*<b><u>Memo:<\/u><\/b>/i, '||MEMO_SPLIT||');
+        // Handle alternative bolding structure that might appear in nrsMemo
+        actionRemarks = actionRemarks.replace(/<b>Assigned:<\/b>\s*.*?<br>/i, '');
+        actionRemarks = actionRemarks.replace(/^<br>/i, '').replace(/<br>\s*<b><u>Memo:<\/u><\/b>/i, '||MEMO_SPLIT||').replace(/<br>\s*<b>Memo:<\/b>/i, '||MEMO_SPLIT||');
+
         const parts = actionRemarks.split('||MEMO_SPLIT||');
         transferLine = parts[0] ? parts[0].replace(/<br>/gi, ' ').trim() : '';
         memoContent = parts[1] ? parts[1].replace(/<\/?p>/gi, '').trim() : '—';
     }
+
     const standardMemoHtml = `
         <div class="action-remarks-content font-small-2 text-secondary mb-0" style="line-height: 1.45;">
             <span class="font-weight-bold text-muted">Memo:</span> ${memoContent}
         </div>`;
+
     // 4. Determine structural layout strategies based on active Integer comparisons
     if (appointmentStatus === triageStatusConfig) {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> Check-in Triage</div>`;
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> Check-in for triage</div>`;
         memoContainerHtml = standardMemoHtml;
     } else if (appointmentStatus === treatmentStatusConfig) {
         primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25 text-primary"></i> Checkin for treatment: ${assignedDoctorName}</div>`;
@@ -16268,123 +15745,157 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
             };
 
-            function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal) {
-                // 1. Reset: Hide all buttons and reset the Edit button style/text
-                $('.vtActionButtons').hide();
-                const editBtn = $('#labEditButton');
+function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal) {
+    // 1. Reset: Hide all buttons and reset the Edit button style/text
+    $('.vtActionButtons').hide();
+    const editBtn = $('#labEditButton');
 
-                // Default appearance for Edit button
-                editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
+    // Default appearance for Edit button
+    editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
 
-                // 2. Define Status Constants (Matching your dn_constants)
-                const statusDraft = "{{ config('dn_constants.draft_laboratory_status') }}";
-                const statusRequested = "{{ config('dn_constants.requested_laboratory_status') }}";
-                const statusOnCall = "{{ config('dn_constants.on_call_laboratory_status') }}";
-                const statusAbsent = "{{ config('dn_constants.absent_on_call_laboratorty_status') }}";
-                const statusInChair = "{{ config('dn_constants.in_chair_laboratory_status') }}";
-                const statusAppointed = "{{ config('dn_constants.on_appointed_laboratory_status') }}";
-                const statusSubmitted = "{{ config('dn_constants.submitted_laboratory_status') }}";
-                const statusVoid = "{{ config('dn_constants.void_laboratory_status') }}";
-                const statusCompleted = "{{ config('dn_constants.completed_laboratory_status') }}";
-                const statusFindingAdded = "{{ config('dn_constants.finding_added_laboratory_status') }}";
-                const verifiedStatus = "{{ config('dn_constants.verified_laboratory_status') }}";
+    // Parse incoming statuses to Integers safely (default to NaN/0 if invalid)
+    const currentStatus = parseInt(status, 10);
+    const currentApptStatus = parseInt(appointmentStatus, 10);
 
-                // Appointment specific
-                const inChairAppt = "{{ config('dn_constants.in_chair_appointment_status') }}";
-                const laboratorSubmitted = "{{ config('dn_constants.submitted_laboratory_status') }}";
+    // 2. Define Status Constants (All strictly cast to Integers)
+    const statusDraft = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
+    const statusRequested = parseInt("{{ config('dn_constants.requested_laboratory_status') }}", 10);
+    const statusOnCall = parseInt("{{ config('dn_constants.on_call_laboratory_status') }}", 10);
+    const statusAbsent = parseInt("{{ config('dn_constants.absent_on_call_laboratorty_status') }}", 10);
+    const statusInChair = parseInt("{{ config('dn_constants.in_chair_laboratory_status') }}", 10);
+    const statusAppointed = parseInt("{{ config('dn_constants.on_appointed_laboratory_status') }}", 10);
+    const statusSubmitted = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
+    const statusVoid = parseInt("{{ config('dn_constants.void_laboratory_status') }}", 10);
+    const statusCompleted = parseInt("{{ config('dn_constants.completed_laboratory_status') }}", 10);
+    const statusFindingAdded = parseInt("{{ config('dn_constants.finding_added_laboratory_status') }}", 10);
+    const verifiedStatus = parseInt("{{ config('dn_constants.verified_laboratory_status') }}", 10);
 
-                // Convert isexternal to clean boolean variants safely (handles string or int flags)
-                const isLabExternal = (isexternal === true || String(isexternal) === '1' || String(isexternal).toLowerCase() ===
-                    'external');
+    // Appointment specific
+    const inChairAppt = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
+    const laboratorSubmitted = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
 
-                // 3. Map statuses to the button IDs
-                const statusMap = {
-                    [statusDraft]: ['#labVerifyButton', '#labEditButton', '#labVoidButton'],
-                    [statusRequested]: ['#laboncallButton', '#labbacktodraft', '#labbacktoButton', '#labVoidButton'],
-                    [statusOnCall]: ['#labinchairButton', '#lababsentoncallButton', '#labbacktodraft', '#labVoidButton'],
-                    [statusAbsent]: ['#laboncallButton', '#labVoidButton', '#labbacktodraft'],
-                    [statusInChair]: ['#labEditButton', '#labVoidButton', '#labbacktorequest', '#labSubmisionDateButton'],
-                    [statusAppointed]: ['#labEditButton', '#labVoidButton', '#labbacktoButton', '#labSubmisionDateButton',
-                        '#labbacktorequest'
-                    ],
-                    [statusSubmitted]: ['#labbacktorequest', '#labassignphysician', '#labVoidButton'],
-                    [statusVoid]: ['#labUndoVoidButton'],
-                    [statusCompleted]: ['#labbacktosubmit', '#labVoidButton'],
-                    [statusFindingAdded]: ['#labcompleteButton', '#labbacktosubmit', '#labVoidButton', '#labEditButton'],
-                    [verifiedStatus]: ['#externalLabPrintButton', '#labbacktodraft', '#labVoidButton']
-                };
+    const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+    const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-                // 4. Initial candidate list
-                let buttonsToShow = statusMap[status] ? [...statusMap[status]] : [];
+    // Convert isexternal to clean boolean variants safely
+    const isLabExternal = (isexternal === true || String(isexternal) === '1' || String(isexternal).toLowerCase() === 'external');
 
-                // --- UPDATED LOGIC: PURGE INTERNAL ROOM BUTTONS FOR EXTERNAL ORDERS ---
-                if (isLabExternal) {
-                    // Collect every button variant tied directly to internal triage/room transitions
-                    const internalOnlyButtons = [
-                        '#labVerifyButton',
-                        '#laboncallButton',
-                        '#labinchairButton',
-                        '#lababsentoncallButton',
-                        '#labbacktoButton'
-                    ];
+    // 3. Map statuses to the button IDs
+    const statusMap = {
+        [statusDraft]: ['#labVerifyButton', '#labEditButton', '#labVoidButton'],
+        [statusRequested]: ['#laboncallButton', '#labbacktodraft', '#labbacktoButton', '#labVoidButton'],
+        [statusOnCall]: ['#labinchairButton', '#lababsentoncallButton', '#labbacktodraft', '#labVoidButton'],
+        [statusAbsent]: ['#laboncallButton', '#labVoidButton', '#labbacktodraft'],
+        [statusInChair]: ['#labEditButton', '#labVoidButton', '#labbacktorequest', '#labSubmisionDateButton'],
+        [statusAppointed]: ['#labEditButton', '#labVoidButton', '#labbacktoButton', '#labSubmisionDateButton', '#labbacktorequest'],
+        [statusSubmitted]: ['#labbacktorequest', '#labassignphysician', '#labVoidButton'],
+        [statusVoid]: ['#labUndoVoidButton'],
+        [statusCompleted]: ['#labbacktosubmit', '#labVoidButton'],
+        [statusFindingAdded]: ['#labcompleteButton', '#labbacktosubmit', '#labVoidButton', '#labEditButton'],
+        [verifiedStatus]: ['#externalLabPrintButton', '#labbacktodraft', '#labVoidButton']
+    };
 
-                    // Strip them out of the display array instantly
-                    buttonsToShow = buttonsToShow.filter(id => !internalOnlyButtons.includes(id));
+    // 4. Initial candidate list
+    let buttonsToShow = statusMap[currentStatus] ? [...statusMap[currentStatus]] : [];
 
-                    // Inject the clean external verification action safely if it's currently a Draft
-                    if (status == statusDraft && !buttonsToShow.includes('#externalLabVerifybutton')) {
-                        buttonsToShow.push('#externalLabVerifybutton');
-                    }
+    // --- UPDATED LOGIC: PURGE INTERNAL ROOM BUTTONS FOR EXTERNAL ORDERS ---
+    if (isLabExternal) {
+        // Collect every button variant tied directly to internal triage/room transitions
+        const internalOnlyButtons = [
+            '#labVerifyButton',
+            '#laboncallButton',
+            '#labinchairButton',
+            '#lababsentoncallButton',
+            '#labbacktoButton'
+        ];
 
-                    if (status == verifiedStatus && !buttonsToShow.includes('#externalLabPrintButton')) {
-                        buttonsToShow.push('#externalLabPrintButton');
-                    }
+        // Strip them out of the display array instantly
+        buttonsToShow = buttonsToShow.filter(id => !internalOnlyButtons.includes(id));
 
+        // Inject the clean external verification action safely if it's currently a Draft
+        if (currentStatus === statusDraft && !buttonsToShow.includes('#externalLabVerifybutton')) {
+            buttonsToShow.push('#externalLabVerifybutton');
+        }
+
+        if (currentStatus === verifiedStatus && !buttonsToShow.includes('#externalLabPrintButton')) {
+            buttonsToShow.push('#externalLabPrintButton');
+        }
+    }
+
+    const isApptInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+    if (isApptInactive) {
+                if (currentStatus === statusRequested) {
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#laboncallButton');
+                } else if (currentStatus === statusSubmitted) {
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#labassignphysician');
                 }
-
-                // Special logic for Radiography Submitted + In Chair Appointment
-                if (status == laboratorSubmitted && appointmentStatus == inChairAppt) {
-                    if (!buttonsToShow.includes('#labEditButton')) {
-                        buttonsToShow.push('#labEditButton');
-                    }
-                }
-
-                // 5. Apply Permission Filter & Dynamic Text Updates
-                const filteredButtons = buttonsToShow.filter(buttonId => {
-                    // Verification handling configurations
-                    if (buttonId === '#externalLabVerifybutton') {
-                        return labPermissions.canVerify; // Uses standard verify permission rule
-                    }
-
-                    // Logic for the Chameleon "Edit" Button
-                    if (buttonId === '#labEditButton') {
-                        // DRAFT -> Laboratory Edit
-                        if (status == statusDraft) {
-                            return labPermissions.canEdit;
-                        }
-                        // IN CHAIR -> Laboratory Submit
-                        if (status == statusInChair) {
-                            editBtn.html('<i class="fas fa-upload"></i> Submit');
-                            return labPermissions.canSubmit;
-                        }
-                        // SUBMITTED/FINDING ADDED -> Laboratory Add Doctor Note
-                        if (status == laboratorSubmitted || status == statusAppointed) {
-                            editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
-                            return labPermissions.canAddNote;
-                        } else if (status == statusFindingAdded) {
-                            editBtn.html('<i class="fas fa-sticky-note"></i> Edit Doctor Note');
-                            return labPermissions.canAddNote;
-                        }
-                    }
-                    // Default: Show button if no specific permission logic is required
-                    return true;
-                });
-
-                // 6. Execution: Show final allowed buttons
-                if (filteredButtons.length > 0) {
-                    $(filteredButtons.join(', ')).show();
+                else if (currentStatus === statusDraft) {
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#labVerifyButton');
                 }
             }
+
+            // Special logic for Radiography Submitted + In Chair Appointment
+    if (currentStatus === laboratorSubmitted && currentApptStatus === inChairAppt || isApptInactive ) {
+        if (!buttonsToShow.includes('#labEditButton')) {
+            buttonsToShow.push('#labEditButton');
+        }
+    }
+
+    // 5. Apply Permission Filter & Dynamic Text Updates
+    const filteredButtons = buttonsToShow.filter(buttonId => {
+        // Verification handling configurations
+        if (buttonId === '#externalLabVerifybutton') {
+            return labPermissions.canVerify; // Uses standard verify permission rule
+        }
+
+        // Logic for the Chameleon "Edit" Button
+        if (buttonId === '#labEditButton') {
+
+            if (isApptInactive) {
+                switch (currentStatus) {
+                case statusRequested:
+                    editBtn.html('<i class="fas fa-upload"></i> Submit');
+                    return labPermissions.canSubmit;
+                case statusSubmitted:
+                    editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
+                return labPermissions.canAddNote;
+                case statusFindingAdded:
+                    editBtn.html('<i class="fas fa-sticky-note"></i> Edit Doctor Note');
+                    return labPermissions.canAddNote;
+                default:
+                    // Fallback safety: default to "Submit" for inactive appointments
+                    editBtn.html('<i class="fas fa-upload"></i> Submit');
+                    return rdgPermissions.canSubmit;
+            }
+            } else{
+                if (currentStatus === statusDraft) {
+                        return labPermissions.canEdit;
+                    }
+                    // IN CHAIR -> Laboratory Submit
+                    if (currentStatus === statusInChair) {
+                        editBtn.html('<i class="fas fa-upload"></i> Submit');
+                        return labPermissions.canSubmit;
+                    }
+                    // SUBMITTED/FINDING ADDED -> Laboratory Add Doctor Note
+                    if (currentStatus === laboratorSubmitted || currentStatus === statusAppointed) {
+                        editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
+                        return labPermissions.canAddNote;
+                    } else if (currentStatus === statusFindingAdded) {
+                        editBtn.html('<i class="fas fa-sticky-note"></i> Edit Doctor Note');
+                        return labPermissions.canAddNote;
+                    }
+            }
+            // DRAFT -> Laboratory Edit
+        }
+        // Default: Show button if no specific permission logic is required
+        return true;
+    });
+
+    // 6. Execution: Show final allowed buttons
+    if (filteredButtons.length > 0) {
+        $(filteredButtons.join(', ')).show();
+    }
+}
             const rdgPermissions = {
                 canEdit: @can('Radiography Edit')
                     true
@@ -16402,83 +15913,125 @@ $(document).on('select2:select', '.medication-select', function (e) {
                     false
                 @endcan ,
             };
-
             function actionRadiographyButtonsVisibility(status, appointmentStatus) {
-                // 1. Reset: Hide all buttons and reset the Edit button appearance
-                $('.vtActionButtons').hide();
-                const editBtn = $('#rdgEditButton');
+            // 1. Force inputs to Integers to guarantee type-safe strict comparisons (===)
+            const currentStatus = parseInt(status, 10);
+            const currentApptStatus = parseInt(appointmentStatus, 10);
 
-                // Default appearance
-                editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
+            // 2. Status & Appointment Constants (Pre-evaluated Blade configs, cast to Int)
+            const statusDraft = parseInt("{{ config('dn_constants.draft_radiography_status') }}", 10);
+            const statusRequested = parseInt("{{ config('dn_constants.requested_radiography_status') }}", 10);
+            const statusOnCall = parseInt("{{ config('dn_constants.on_call_radiography_status') }}", 10);
+            const statusAbsentOnCall = parseInt("{{ config('dn_constants.absent_on_call_radiography_status') }}", 10);
+            const statusOnCallFinding = parseInt("{{ config('dn_constants.on_call_finding_radiography_status') }}", 10);
+            const statusInChair = parseInt("{{ config('dn_constants.in_chair_radiography_status') }}", 10);
+            const statusInChairFinding = parseInt("{{ config('dn_constants.in_chair_finding_radiography_status') }}", 10);
+            const statusSubmitted = parseInt("{{ config('dn_constants.submitted_radiography_status') }}", 10);
+            const statusFindingAdded = parseInt("{{ config('dn_constants.finding_added_radiography_status') }}", 10);
+            const statusCompleted = parseInt("{{ config('dn_constants.completed_radiography_status') }}", 10);
+            const statusVoid = parseInt("{{ config('dn_constants.void_radiography_status') }}", 10);
 
-                // 2. Status Constants
-                const statusDraft = "{{ config('dn_constants.draft_radiography_status') }}";
-                const statusInChair = "{{ config('dn_constants.in_chair_radiography_status') }}";
-                const statusInChairFinding = "{{ config('dn_constants.in_chair_finding_radiography_status') }}";
-                const statusSubmitted = "{{ config('dn_constants.submitted_radiography_status') }}";
-                const statusFindingAdded = "{{ config('dn_constants.finding_added_radiography_status') }}";
-                const inChairAppt = "{{ config('dn_constants.in_chair_appointment_status') }}";
+            const inChairAppt = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
+            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-                // 3. Status Map
-                const statusMap = {
-                    [statusDraft]: ['#rdgVerifyButton', '#rdgEditButton', '#rdgVoidButton'],
-                    "{{ config('dn_constants.requested_radiography_status') }}": ['#rdgoncallButton', '#rdgVoidButton',
-                        '#rdgbacktoButton'
-                    ],
-                    "{{ config('dn_constants.on_call_radiography_status') }}": ['#rdginchairButton', '#rdgVoidButton',
-                        '#rdgabsentoncallButton', '#rdgbacktoButton'
-                    ],
-                    "{{ config('dn_constants.absent_on_call_radiography_status') }}": ['#rdgoncallButton',
-                        '#rdgVoidButton', '#rdgbacktoButton'
-                    ],
-                    "{{ config('dn_constants.on_call_finding_radiography_status') }}": ['#rdginchairButton',
-                        '#rdgVoidButton', '#rdgbacktosubmit'
-                    ],
-                    [statusInChair]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktorequest'],
-                    [statusInChairFinding]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktoButton',
-                        '#rdgabsentoncallButton'
-                    ],
-                    [statusSubmitted]: ['#rdgVoidButton', '#rdgbacktorequest', '#rdgassignphysician'],
-                    [statusFindingAdded]: ['#rdgfinishButton', '#rdgbacktorequest', '#rdgEditButton', '#rdgVoidButton'],
-                    "{{ config('dn_constants.completed_radiography_status') }}": ['#rdgVoidButton', '#rdgbacktosubmit'],
-                    "{{ config('dn_constants.void_radiography_status') }}": ['#rdgUndoVoidButton'],
-                };
-                // 4. Initial candidate list
-                let buttonsToShow = statusMap[status] ? [...statusMap[status]] : [];
-                // Logic for Submitted Status + In Chair Appointment
-                if (status == statusSubmitted && appointmentStatus == inChairAppt) {
-                    if (!buttonsToShow.includes('#rdgEditButton')) buttonsToShow.push('#rdgEditButton');
+            // 3. Reset: Hide all action buttons and reset Edit button's default state
+            $('.vtActionButtons').hide();
+            const editBtn = $('#rdgEditButton');
+            editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
+
+            // 4. Clean Mapping configuration using numeric keys
+            const statusMap = {
+                [statusDraft]: ['#rdgVerifyButton', '#rdgEditButton', '#rdgVoidButton'],
+                [statusRequested]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
+                [statusOnCall]: ['#rdginchairButton', '#rdgVoidButton', '#rdgabsentoncallButton', '#rdgbacktoButton'],
+                [statusAbsentOnCall]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
+                [statusOnCallFinding]: ['#rdginchairButton', '#rdgVoidButton', '#rdgbacktosubmit'],
+                [statusInChair]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktorequest'],
+                [statusInChairFinding]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktoButton', '#rdgabsentoncallButton'],
+                [statusSubmitted]: ['#rdgVoidButton', '#rdgbacktorequest', '#rdgassignphysician'],
+                [statusFindingAdded]: ['#rdgfinishButton', '#rdgbacktorequest', '#rdgEditButton', '#rdgVoidButton'],
+                [statusCompleted]: ['#rdgVoidButton', '#rdgbacktosubmit'],
+                [statusVoid]: ['#rdgUndoVoidButton']
+            };
+
+            // 5. Retrieve allowed candidate buttons
+            let buttonsToShow = statusMap[currentStatus] ? [...statusMap[currentStatus]] : [];
+
+            // Evaluate states
+            const isApptInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+            const hasInChairSubmitted = (currentStatus === statusSubmitted && currentApptStatus === inChairAppt);
+            const isRequestedActive = (currentStatus === statusRequested && !isApptInactive);
+
+            // Filter out the On-Call and Assign Physician buttons for inactive appointments
+            if (isApptInactive) {
+                if (currentStatus === statusRequested) {
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgoncallButton');
+                } else if (currentStatus === statusSubmitted) {
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgassignphysician');
                 }
-                // 5. Apply Permission Filter & Dynamic Text
-                const filteredButtons = buttonsToShow.filter(buttonId => {
-                    if (buttonId === '#rdgEditButton') {
-                        // Case 1: Draft -> Radiography Edit
-                        if (status == statusDraft) {
+                else if(currentStatus == statusDraft){
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
+                }
+            }
+
+            // Force Edit button visibility for inactive appointments, submitted-in-chair states, or active requested states
+            if ((hasInChairSubmitted || isApptInactive || isRequestedActive) && !buttonsToShow.includes('#rdgEditButton')) {
+                buttonsToShow.push('#rdgEditButton');
+            }
+
+            // 6. Apply Permission Filter & Dynamically alter Edit/Submit/Finding labels
+            const filteredButtons = buttonsToShow.filter(buttonId => {
+                if (buttonId === '#rdgEditButton') {
+                    if (isApptInactive) {
+                        // When the appointment is INACTIVE, the button changes based on status:
+                        switch (currentStatus) {
+                            case statusRequested:
+                            case statusInChair:
+                                editBtn.html('<i class="fas fa-upload"></i> Submit');
+                                return rdgPermissions.canSubmit;
+
+                            case statusSubmitted:
+                            case statusInChairFinding:
+                                editBtn.html('<i class="fas fa-microscope"></i> Add Finding');
+                                return rdgPermissions.canAddFinding;
+
+                            case statusFindingAdded:
+                                editBtn.html('<i class="fas fa-microscope"></i> Edit Finding');
+                                return rdgPermissions.canAddFinding;
+
+                            default:
+                                // Fallback safety: default to "Submit" for inactive appointments
+                                editBtn.html('<i class="fas fa-upload"></i> Submit');
+                                return rdgPermissions.canSubmit;
+                        }
+                    } else {
+                        // When the appointment is ACTIVE:
+                        if (currentStatus === statusDraft || isRequestedActive) {
                             return rdgPermissions.canEdit;
                         }
-                        // Case 2: In Chair -> Radiography Submit
-                        if (status == statusInChair) {
+                        if (currentStatus === statusInChair) {
                             editBtn.html('<i class="fas fa-upload"></i> Submit');
                             return rdgPermissions.canSubmit;
                         }
-                        // Case 3: In Chair Finding -> Radiography Add Finding
-                        if (status == statusInChairFinding || status == statusSubmitted) {
+                        if (currentStatus === statusInChairFinding || currentStatus === statusSubmitted) {
                             editBtn.html('<i class="fas fa-microscope"></i> Add Finding');
                             return rdgPermissions.canAddFinding;
-                        } else if (status == statusFindingAdded) {
-
+                        }
+                        if (currentStatus === statusFindingAdded) {
                             editBtn.html('<i class="fas fa-microscope"></i> Edit Finding');
                             return rdgPermissions.canAddFinding;
                         }
-
                     }
-                    return true;
-                });
-                // 6. Show allowed buttons
-                if (filteredButtons.length > 0) {
-                    $(filteredButtons.join(', ')).show();
                 }
+                return true;
+            });
+
+            // 7. Bulk update visibility using a combined selector
+            if (filteredButtons.length > 0) {
+                $(filteredButtons.join(', ')).show();
             }
+        }
             /**
              * Unified visibility handler for Lab and Radiography actions
              */
@@ -16711,7 +16264,7 @@ function toggleSectionContent(content, containerSelector) {
                         const isExternal = (typeStr === '1' || typeStr === 'external');
 
                         let doctorId = record?.doctor?.id || 0;
-
+                        const currentApptStatus= record?.appointment?.status || 0;
                         // --- 1. UI RESET & GLOBAL MODAL HEADERS SETUP ---
                         $('#modals-slide-in').modal('show');
                         $('.nextapptointmet, #radiographyrow, .transferapptointmet, #memoBoxslider').hide();
@@ -16778,13 +16331,20 @@ function toggleSectionContent(content, containerSelector) {
                             renderInternalLabEditForm(record, details);
                         }
                         // --- 4. CONDITIONAL STATUS WORKFLOW BUTTON LABELS ---
-                        const inChairStatus = {{ config('dn_constants.in_chair_laboratory_status') }};
-                        const onAppointedStatus = {{ config('dn_constants.on_appointed_laboratory_status') }};
-                        const submitedStatus = {{ config('dn_constants.submitted_laboratory_status') }};
-                        const doctornoteStatus = {{ config('dn_constants.finding_added_laboratory_status') }};
+                        const draftStatus = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
+                        const inChairStatus = parseInt("{{ config('dn_constants.in_chair_laboratory_status') }}", 10);
+                        const requestedStatus = parseInt("{{ config('dn_constants.requested_laboratory_status') }}", 10);
+                        const onAppointedStatus = parseInt("{{ config('dn_constants.on_appointed_laboratory_status') }}", 10);
+                        const submitedStatus = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
+                        const doctornoteStatus = parseInt("{{ config('dn_constants.finding_added_laboratory_status') }}", 10);
+
+                        const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                        const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                        const isApptInactive = (currentApptStatus == expireAppt || currentApptStatus == incompleteAppt);
 
                         const isSubmittable = (record.status == inChairStatus || record.status ==
-                            onAppointedStatus || record.status == submitedStatus);
+                            onAppointedStatus || record.status == submitedStatus || isApptInactive);
                         $('.labsubsimminrow').toggle(isSubmittable);
                         let btnText = 'Update';
                         let btnIcon = 'fa-edit';
@@ -16801,7 +16361,7 @@ function toggleSectionContent(content, containerSelector) {
                             $('.docctornotesubmissionrow').show();
                             $('.labcategorycard').hide();
                             disableRadioRow();
-                        } else if (record.status == inChairStatus) {
+                        } else if (record.status == inChairStatus || record.status == requestedStatus) {
                             btnText = 'Submit';
                             btnIcon = 'fa-upload';
                             $('.docctornotesubmissionrow').hide();
@@ -22098,7 +21658,6 @@ function toggleSectionContent(content, containerSelector) {
                 // Handle patient section (regular or consultancy)
                 initializeEditPatientSection(appointment);
                 populateEditFormFields(appointment);
-                setSelect2Patient(appointment);
             }
 
             function initializeEditPatientSection(appointment) {
@@ -22121,10 +21680,25 @@ function toggleSectionContent(content, containerSelector) {
                 if (appointment.forConsultancy || appointment.patient_id === null) {
                     // Consultancy appointment
                     $("#forConsultancyCheck").prop("checked", true);
+                    if (appointment.forConsultancy) {
+                        $("#forConsultancyCheck").css("pointer-events", "none");
+                        $("#forConsultancyCheck").on("click.readonly keydown.readonly", function(e) {
+                            e.preventDefault();
+                        });
+                    } else {
+                        $("#forConsultancyCheck").css("pointer-events", "auto");
+                        $("#forConsultancyCheck").off(".readonly");
+                    }
                     togglePatientFields();
                     // Set consultancy patient data
                     $('#pateintname').val(appointment.pateintname || '');
-                    $('#pateintphone').val(appointment.pateintphoneno || '');
+                    // Strip '+' from '+251' to support input type="number"
+                    let phoneNo = String(appointment.pateintphoneno || '');
+                    if (phoneNo.startsWith('+251')) {
+                        phoneNo = phoneNo.substring(1);
+                    }
+                    $('#pateintphone').val(phoneNo);
+
                     // Set gender for consultancy patient
                     if (appointment.gender) {
                         $(`#gender${appointment.gender}`).prop('checked', true);
@@ -22132,9 +21706,15 @@ function toggleSectionContent(content, containerSelector) {
                 } else {
                     // Regular appointment
                     $("#forConsultancyCheck").prop("checked", false);
+                    $("#forConsultancyCheck")
+                    .prop("checked", false)
+                    .css("pointer-events", "auto")
+                    .off(".readonly");
                     togglePatientFields();
+                    setSelect2Patient(appointment);
                     //previewPatientInfo(appointment.patient_id);
                 }
+
             }
 
             function populateEditFormFields(appointment) {
@@ -22288,9 +21868,7 @@ function toggleSectionContent(content, containerSelector) {
             function populateCheckinForm(appointment) {
                 // Set appointment header info
                 $('#apt_appointment_no').html(`<b>${appointment.appointment_no}</b>`);
-                $('#apt_appointment_status').html(
-                    `<b>${setColoredStatus(appointment.status, appointment_status[appointment.status],'appt')}</b>`
-                );
+                $('#apt_appointment_status').html(`<b>${setColoredStatus(appointment.status, appointment_status[appointment.status],'appt')}</b>`);
                 // Set appointment ID
                 $('#appointmentID').val(appointment.id);
                 // Handle patient selection (regular or consultancy)
@@ -22299,91 +21877,80 @@ function toggleSectionContent(content, containerSelector) {
                 initializeCaseTypeSection(appointment);
                 // Populate form fields
                 populateFormFields(appointment);
-                setSelect2Patient(appointment);
             }
 
-            /**
- * Initializes form parameters and options based on appointment metadata types.
- * @param {Object} appointment - The active appointment structure payload.
- */
-function initializePatientSection(appointment) {
-    if (!appointment) return;
+            function initializePatientSection(appointment) {
+                if (!appointment) return;
+                const $queueSelect = $('#queue_for');
 
-    const $queueSelect = $('#queue_for');
+                // Fetch dynamic category constraints directly from backend configurations
+                const consultationApptType = "{{ config('dn_constants.consultation_appointment_type') }}";
+                const nonEmergencyCheckType = "{{ config('dn_constants.non_emergency_checking_type') }}";
 
-    // Fetch dynamic category constraints directly from backend configurations
-    const consultationApptType = "{{ config('dn_constants.consultation_appointment_type') }}";
-    const nonEmergencyCheckType = "{{ config('dn_constants.non_emergency_checking_type') }}";
+                // Dynamic IDs for your queue definitions
+                const triageQueueId = "{{ config('dn_constants.triage_queue_id', '1') }}";
+                const treatmentQueueId = "{{ config('dn_constants.treatment_queue_id', '2') }}";
+                const consultationQueueId = "{{ config('dn_constants.consultation_queue_id', '3') }}";
 
-    // Dynamic IDs for your queue definitions
-    const triageQueueId = "{{ config('dn_constants.triage_queue_id', '1') }}";
-    const treatmentQueueId = "{{ config('dn_constants.treatment_queue_id', '2') }}";
-    const consultationQueueId = "{{ config('dn_constants.consultation_queue_id', '3') }}";
+                // Helper flag to determine if we should enforce the consultancy patient layout
+                const isConsultationMode = String(appointment.appointment_type) === String(consultationApptType);
+                const isConsultancyPatient = appointment.forConsultancy || appointment.patient_id === null;
 
-    // Convert comparison types to strings to avoid type-mismatch false positives
-    if (String(appointment.appointment_type) === String(consultationApptType)) {
-        // ==========================================
-        // --- CONSULTATION MODE ---
-        // ==========================================
-        $queueSelect.find('option').each(function() {
-            const val = $(this).val();
-            // Allow only empty placeholder or the configured Consultation Queue ID
-            if (val === String(consultationQueueId) || val === "") {
-                $(this).prop('disabled', false);
-            } else {
-                $(this).prop('disabled', true);
+                if (isConsultationMode) {
+                    // ==========================================
+                    // --- CONSULTATION MODE ---
+                    // ==========================================
+                        $queueSelect.find('option').each(function() {
+                            const val = $(this).val();
+                            if (val === String(consultationQueueId) || val === "") {
+                                $(this).prop('disabled', false);
+                            } else {
+                                $(this).prop('disabled', true);
+                            }
+                        });
+                        $queueSelect.val(String(consultationQueueId)).trigger('change').select2();
+                        updateSelect2('#checking_type', nonEmergencyCheckType, true);
+                        $("#forConsultancyCheck").prop("checked", true);
+                        // Make checkbox read-only (prevent clicks but keep it active for the form payload)
+                        $("#forConsultancyCheck").css("pointer-events", "none").on("click.readonly keydown.readonly", function(e) {
+                                e.preventDefault();
+                            });
+                        togglePatientFields();
+                        // Bind patient name fallback values
+                        const patientName = appointment.patient_name || appointment.pateintname || '';
+                        $('#pateintname').val(patientName);
+                        // Bind phone number and safely strip '+' prefix from '+251' to protect type="number" inputs
+                        let patientPhone = String(appointment.patient_phone || appointment.pateintphoneno || '');
+                        if (patientPhone.startsWith('+251')) {
+                            patientPhone = patientPhone.substring(1);
+                        }
+                        $('#pateintphone').val(patientPhone);
+                        // Check the matching gender radio button
+                        if (appointment.gender) {
+                            $(`#gender${appointment.gender}`).prop('checked', true);
+                        }
+                } else {
+                    // ==========================================
+                    // --- REGULAR MODE ---
+                    // ==========================================
+                    $queueSelect.find('option').each(function() {
+                        const val = $(this).val();
+                        if (val === String(triageQueueId) || val === String(treatmentQueueId) || val === "") {
+                            $(this).prop('disabled', false);
+                        } else {
+                            $(this).prop('disabled', true);
+                        }
+                    });
+                    $queueSelect.val(String(triageQueueId)).trigger('change').select2();
+                    updateSelect2('#checking_type', nonEmergencyCheckType, false);
+                    // Normal Registered Patient Layout
+                    $("#forConsultancyCheck").prop("checked", false).css("pointer-events", "auto").off(".readonly");
+                    togglePatientFields();
+                    setSelect2Patient(appointment);
+                    // previewPatientInfo(appointment.patient_id);
+                }
             }
-        });
 
-        // Assign consultation value, trigger state changes, and redraw dropdown components
-        $queueSelect.val(String(consultationQueueId)).trigger('change').select2();
-        updateSelect2('#checking_type', nonEmergencyCheckType, true);
-
-    } else {
-        // ==========================================
-        // --- REGULAR MODE ---
-        // ==========================================
-        $queueSelect.find('option').each(function() {
-            const val = $(this).val();
-            // Allow Triage, Treatment, or Empty Placeholder options
-            if (val === String(triageQueueId) || val === String(treatmentQueueId) || val === "") {
-                $(this).prop('disabled', false);
-            } else {
-                $(this).prop('disabled', true);
-            }
-        });
-
-        // Set default selection to Triage and update tracking components
-        $queueSelect.val(String(triageQueueId)).trigger('change').select2();
-        updateSelect2('#checking_type', nonEmergencyCheckType, false);
-
-        // Process conditional structural fields mapping
-        if (appointment.forConsultancy) {
-            $("#forConsultancyCheck").prop("checked", true);
-            togglePatientFields();
-
-            // Handle property lookups with explicit variable fallbacks
-            const patientName = appointment.patient_name || appointment.pateintname || '';
-            const patientPhone = appointment.patient_phone || appointment.pateintphoneno || '';
-
-            $('#pateintname').val(patientName);
-            $('#pateintphone').val(patientPhone);
-
-            if (appointment.gender) {
-                $(`#gender${appointment.gender}`).prop('checked', true);
-            }
-        } else {
-            $("#forConsultancyCheck").prop("checked", false);
-            togglePatientFields();
-            // previewPatientInfo(appointment.patient_id);
-        }
-    }
-}
-
-            /**
-             * Sets the selected patient in the Select2 dropdown dynamically.
-             * @param {Object} appointment - The appointment object containing patient details.
-             */
             function setSelect2Patient(appointment) {
                 if (appointment && appointment.patient) {
                     const patientData = appointment.patient;
@@ -22537,12 +22104,7 @@ function initializePatientSection(appointment) {
                 $nurseError.empty();
                 $doctorError.empty();
                 // 2. Validation Logic
-                if (status === 3) {
-                    if (!assignnurse && !assigndoctor) {
-                        $nurseError.html('Please assign either a nurse or doctor');
-                        return false;
-                    }
-                } else if (status === 2) {
+                if (status == 2 || status == 3) {
                     if (!assigndoctor) {
                         $doctorError.html('Please assign a doctor');
                         return false;
