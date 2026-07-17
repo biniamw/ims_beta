@@ -983,7 +983,7 @@
                                                             <legend class="mb-0">
                                                                 <div class="row">
                                                                     <div class="col-xl-6 col-lg-6 col-md-5 col-sm-6 col-4">
-                                                                        Credit Sales Configuration
+                                                                        Credit Sales Configuration 
                                                                     </div>
                                                                     <div class="col-xl-6 col-lg-6 col-md-7 col-sm-6 col-8" style="text-align: right">
                                                                         <a class="form_lbl" style="text-decoration:underline;color:blue;" onclick="showcreditlog('edit')">View Credit Score</a>
