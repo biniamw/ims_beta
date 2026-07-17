@@ -84,7 +84,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/absent-on-call-laboratory/{id}', [LabRequestController::class, 'absentOncallLaboratory'])->name('absentoncalllaboratory');
     Route::get('/appointment/details/{id}', [DNAppointmentController::class, 'getVitalSigns'])->name('appointment.getDetails');
     Route::get('/inchair-laboratory/{id}', [LabRequestController::class, 'inChairLaboratory'])->name('inchairlaboratory');
-    Route::get('/complete-laboratory/{id}', [LabRequestController::class, 'complaterLaboratory'])->name('completelaboratory');
+    Route::get('/complete-laboratory/{id}', [LabRequestController::class, 'completeLaboratory'])->name('completelaboratory');
 
     Route::get('/void-laboratory/{id}', [LabRequestController::class, 'VoidLaboratory'])->name('voidlaboratory');
     Route::get('/undovoid-laboratory/{id}', [LabRequestController::class, 'undoVoidLaboratory'])->name('undovoidlaboratory');

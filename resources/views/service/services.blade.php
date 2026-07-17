@@ -1871,7 +1871,8 @@
                                   </label>
                                   <select class="form-select select2" id="service_type" name="service_type">
                                       <option selected disabled value="">Select One</option>
-                                      <option value="Salon & Spa">Salon & Spa</option>
+                                      <option value="salon">Salon </option>
+                                      <option value="spa">Spa</option>
                                       <option value="gym">Gym</option>
                                       <option value="clinic">Clinic</option>
                                   </select>
@@ -2494,7 +2495,7 @@
 
 
               </fieldset>
-            </section>  
+            </section>
           @endcan
 
         </div>
@@ -2660,7 +2661,7 @@
                               </div>
                             </div>
                           </div>
-                        @can('View-Service-Componet') 
+                        @can('View-Service-Componet')
 
                           <div class="col-xl-4 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
                             <div class="card shadow-none m-0 service-edit-card">
@@ -2722,7 +2723,7 @@
                               </div>
                             </div>
                           </div>
-                        @endcan  
+                        @endcan
 
                           <!-- PROFIT SECTION -->
                           <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mb-0 p-0 service-edit-formula-col">
@@ -5133,7 +5134,7 @@ $('#frm_add_service_information').on('submit', function(e) {
                             window.serviceInfoActions = response.actions || [];
                             setminilog(window.serviceInfoActions, '#service_minilog');
                             setServiceCommissionStatusCounts(response.commission_status_counts || {});
-                            $('#service_ref_m_info').text(response.active_resource.ref_number || 'N/A').prop('readonly', true);
+                            $('#service_ref_m_info').text(response?.active_resource?.ref_number ?? 'N/A').prop('readonly', true);
                             $('#service_terapist_total_m_info').text(response.therapist_count || 'N/A').prop('readonly', true);
                             $('#service_ingredent_total_m_info').text(response.ingredient_count || 'N/A').prop('readonly', true);
                             $('#ingredient_cost_info').text(response.ingredient_price || 'N/A').prop('readonly', true);
@@ -5499,7 +5500,7 @@ $('#frm_add_service_information').on('submit', function(e) {
                   window.serviceInfoActions = response.actions || [];
                   setminilog(window.serviceInfoActions, '#service_minilog');
                   setServiceCommissionStatusCounts(response.commission_status_counts || {});
-                  $('#service_ref_m_info').text(response.active_resource.ref_number || 'N/A').prop('readonly', true);
+                  $('#service_ref_m_info').text(response?.active_resource?.ref_number ?? 'N/A').prop('readonly', true);
                   $('#service_terapist_total_m_info').text(response.therapist_count || 'N/A').prop('readonly', true);
                   $('#service_ingredent_total_m_info').text(response.ingredient_count || 'N/A').prop('readonly', true);
                   $('#ingredient_cost_info').text(response.ingredient_price || 'N/A').prop('readonly', true);
@@ -9415,8 +9416,8 @@ function initializeTherapistTotals() {
                           break;
                       case 'Created':
                       case 'Added':
-                          icons = 'secondary timeline-point';
-                          addedclass = 'text-success';
+                          icons = 'primary timeline-point';
+                          addedclass = 'text-primary';
                           break;
                       case 'Updated':
                       case 'Edited':
@@ -9624,7 +9625,7 @@ function initializeTherapistTotals() {
                             $('#service_profit_edit').text(response.profit || 'N/A').prop('readonly', true);
                             setServiceCommissionStatusCounts(response.commission_status_counts || {});
 
-                            $('#service_ref_m_info_edit').text(response.active_resource.ref_number || 'N/A').prop('readonly', true);
+                            $('#service_ref_m_info_edit').text(response?.active_resource?.ref_number ?? 'N/A').prop('readonly', true);
                             $('#service_terapist_total_m_info_edit').text(response.terapists_count || 'N/A').prop('readonly', true);
                             $('#service_ingredent_total_m_info_edit').text(response.ingredeints_count || 'N/A').prop('readonly', true);
                             $('#ingredient_cost_info_edit').text(response.ingredient_price || 'N/A').prop('readonly', true);

@@ -220,7 +220,7 @@ return [
         1 => 'Non-Emergency',
         2 => 'Emergency',
     ],
-   'visiting_type' => [
+    'visiting_type' => [
         1 => 'Walk-in',
         3 => 'Emergency',
     ],
@@ -239,12 +239,12 @@ return [
         7 => 'In-chair for treatement',
         8 => 'Out chair',
         9 => 'Appointment seated',
-        10 => 'Out of date',
+        10 => 'Out of schedule',
         11 => 'Waiting for treatement',
         12 => 'In complete',
         13 => 'Case closed',
         14 => 'On treatment',
-        15 => 'Check out',
+        15 => 'Checked out',
         16 => 'Check-in for triage',
         17 => 'On call for triage',
         18 => 'In-chair for triage',
@@ -404,7 +404,7 @@ return [
         'queue_status' => [
             1 => 'Check-in for triage',
             2 => 'On call for triage',
-            3 => 'In-chair for triage',
+            3 => 'Check-in for consulatation',
             4 => 'In-chair',
             5 => 'Out-chair',
             6 => 'Absent on call',
@@ -419,6 +419,7 @@ return [
             26 => 'On Call for consultation',
             27 => 'Triage Requested',
             13 => 'In-chair for treatment',
+            14 => 'In-chair for triage'
         ],
 
         'sequence_status' => [

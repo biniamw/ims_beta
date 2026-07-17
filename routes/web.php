@@ -10,6 +10,8 @@ use App\Http\Controllers\spa\clientController;
 use App\Http\Controllers\services\service_controller;
 use App\Http\Controllers\range\range;
 use App\Http\Controllers\Booking\booking;
+use App\Http\Controllers\Store\StoreDeviceController;
+use App\Http\Controllers\Store\StoreKioskController;
 use Andegna\DateTimeFactory;
 use App\Http\Controllers\commision\CommissionController;
 use App\Http\Controllers\HomeController;
@@ -46,6 +48,22 @@ Route::get('/', function () {
 
 Auth::routes();
 
+// Store Material Issue kiosk — a standalone, unauthenticated-but-token-gated
+// tablet surface (no Laravel session/user); the `kiosk.token` middleware (a
+// long random per-device token) is the real auth boundary for this group.
+// The page shell itself is deliberately NOT behind `kiosk.token`: a plain
+// browser refresh/reload can't send the X-Kiosk-Token header, and the token
+// is supplied via a ?token= query param on first load instead.
+Route::get('/store-kiosk', [StoreKioskController::class, 'show'])->name('store-kiosk.show');
+
+Route::middleware('kiosk.token')->prefix('store-kiosk')->group(function () {
+    Route::get('/pending', [StoreKioskController::class, 'pending'])->name('store-kiosk.pending');
+    Route::get('/officers', [StoreKioskController::class, 'officers'])->name('store-kiosk.officers');
+    Route::post('/approve', [StoreKioskController::class, 'approve'])->name('store-kiosk.approve');
+    Route::post('/reject', [StoreKioskController::class, 'reject'])->name('store-kiosk.reject');
+    Route::post('/my-transactions', [StoreKioskController::class, 'myTransactions'])->name('store-kiosk.my-transactions');
+});
+
 Route::get('/ims', 'HomeController@index');
 Route::get('memberlist','AfmembersController@memberlist');
 Route::get('showqrcode','AfmembersController@showqrcode');
@@ -63,7 +81,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/spa_clients', [clientController::class, 'index'])->name('client');
     Route::get('/get-subcities/{id}', [clientController::class, 'get_subcities']);
     Route::get('/get-face-id/{id}', [clientController::class, 'getFaceId']);
-    Route::get('/get-fingerprint/{id}', [clientController::class, 'getFingerprint']);    
+    Route::get('/get-fingerprint/{id}', [clientController::class, 'getFingerprint']);
     Route::post('/client_register', [clientController::class, 'create']);
     Route::get('/get_client_status', [clientController::class, 'get_client_status']);
     Route::get('/spa_show_clients', [clientController::class, 'show']);
@@ -73,6 +91,14 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/spa_settings', [clientController::class, 'spa_settings']);
     Route::get('/spa-settings/therapist-roles', [clientController::class, 'getSpaTherapistRoleSettings']);
     Route::post('/spa-settings/therapist-roles', [clientController::class, 'saveSpaTherapistRoleSetting']);
+    Route::get('/spa-settings/rooms', [clientController::class, 'getSpaRooms']);
+    Route::post('/spa-settings/rooms', [clientController::class, 'saveSpaRoom']);
+    Route::get('/spa-settings/floors', [clientController::class, 'getFloorSettings']);
+    Route::post('/spa-settings/floors', [clientController::class, 'saveFloor']);
+    Route::get('/spa-settings/booking-time', [clientController::class, 'getBookingTimeSettingJson']);
+    Route::post('/spa-settings/booking-time', [clientController::class, 'saveBookingTimeSetting']);
+    Route::get('/spa-settings/ticket-settings', [clientController::class, 'getTicketSettingJson']);
+    Route::post('/spa-settings/ticket-settings', [clientController::class, 'saveTicketSetting']);
     Route::post('/consent/{consent}/status', [ClientController::class, 'updateConsentStatus'])->name(
       'consent.update.status'
     );
@@ -83,6 +109,22 @@ Route::group(['middleware' => ['auth']], function() {
     // Route::get('/consent-data', [clientController::class, 'getConsentData']);
     // One route handles both with and without params
     Route::get('/consent-data/{category?}/{service?}', [clientController::class, 'getConsentData']);
+    // store material issue — device token admin + officer PIN management
+    // (surfaced as a "Store Kiosk" tab inside /spa_settings, not its own page)
+    Route::get('/store-devices/data', [StoreDeviceController::class, 'data'])->name('store-devices.data');
+    Route::get('/store-devices/settings', [StoreDeviceController::class, 'getSettings'])->name('store-devices.settings.get');
+    Route::post('/store-devices/settings', [StoreDeviceController::class, 'updateSettings'])->name('store-devices.settings.update');
+    Route::post('/store-devices', [StoreDeviceController::class, 'store'])->name('store-devices.store');
+    Route::get('/store-devices/{id}', [StoreDeviceController::class, 'show'])->name('store-devices.show');
+    Route::put('/store-devices/{id}', [StoreDeviceController::class, 'update'])->name('store-devices.update');
+    Route::post('/store-devices/{id}/toggle-active', [StoreDeviceController::class, 'toggleActive'])->name('store-devices.toggle-active');
+    Route::post('/store-devices/{id}/regenerate-token', [StoreDeviceController::class, 'regenerateToken'])->name('store-devices.regenerate-token');
+    Route::post('/store-devices/{id}/revoke-token', [StoreDeviceController::class, 'revokeToken'])->name('store-devices.revoke-token');
+    Route::get('/store-devices/{id}/reveal-token', [StoreDeviceController::class, 'revealToken'])->name('store-devices.reveal-token');
+    Route::get('/store-devices/{id}/actions', [StoreDeviceController::class, 'actions'])->name('store-devices.actions');
+    Route::get('/store-devices/officers/data', [StoreDeviceController::class, 'officersData'])->name('store-devices.officers.data');
+    Route::post('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'setOfficerPin'])->name('store-devices.officers.set-pin');
+    Route::delete('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'clearOfficerPin'])->name('store-devices.officers.clear-pin');
     // service
     Route::get('/services', [service_controller::class, 'index']);
     Route::get('/service_status', [service_controller::class, 'service_status']);
@@ -102,7 +144,7 @@ Route::group(['middleware' => ['auth']], function() {
     ]);
     Route::get('/service-details/{id}', [service_controller::class, 'getServiceDetails']);
 
- 
+
     // spa_commission
     Route::get('/spa_commission', [CommissionController::class, 'index']);
     Route::get('/spa_employee_list', [CommissionController::class, 'spa_employee_list']);
@@ -135,7 +177,7 @@ Route::group(['middleware' => ['auth']], function() {
     // Route::get('/months', function () {
     //   $year = now()->year; // or any active year
     //   $months = [];
-    
+
     //   for ($m = 1; $m <= 12; $m++) {
     //     $date = \Carbon\Carbon::create($year, $m, 1);
     //     $months[] = [
@@ -143,27 +185,27 @@ Route::group(['middleware' => ['auth']], function() {
     //       'month_name' => $date->format('F Y'), // label
     //     ];
     //   }
-    
+
     //   return response()->json($months);
     Route::get('/months', function (\Illuminate\Http\Request $request) {
       $ethToday = DateTimeFactory::now();
-    
+
       // Get the actual current year and month for comparison
       $currentYear = $ethToday->getYear();
       $currentMonth = $ethToday->getMonth();
-    
+
       $year = (int) ($request->query('year') ?? $currentYear);
-    
+
       // Validate year
       if ($year < 1900 || $year > 2100) {
         $year = $currentYear;
       }
-    
+
       $months = [];
-    
+
       for ($m = 1; $m <= 13; $m++) {
         $ethDate = DateTimeFactory::of($year, $m, 1);
-    
+
         $months[] = [
           'month_number' => $m,
           'month_name' => $ethDate->format('F') . ' ' . $year,
@@ -171,7 +213,7 @@ Route::group(['middleware' => ['auth']], function() {
           'is_current' => $year === $currentYear && $m === $currentMonth,
         ];
       }
-    
+
       return response()->json([
         'requested_year' => $year,
         'current_ethiopian_month' => $currentMonth,
@@ -196,7 +238,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/client_concent/{id}', [clientController::class, 'client_concent']);
     Route::get('/client_concent_form_info/{id}/{mode}/{catagory}/{service}', [  clientController::class,'client_concent_form_info']);
     Route::post('/register_device', [clientController::class, 'register_device']);
-    
+
         // For single question operations
     Route::post('/questions', [clientController::class, 'store_questions']);
     Route::put('/questions/{id}', [clientController::class, 'update_question'])->where('id', '[0-9]+');
@@ -207,8 +249,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::post('/trigger-consent', [clientController::class, 'triggerConsent']);
     Route::get('/parent-action', [clientController::class, 'parent_action']);
     Route::get('/get-consent-data', [ClientController::class, 'showConsentForm']);
-    
-    
+
+
     // Range
     Route::post('/save_range', [range::class, 'saveRange']);
     Route::get('/range_list', [range::class, 'range_list']);
@@ -222,11 +264,24 @@ Route::group(['middleware' => ['auth']], function() {
     Route::post('/booking', [booking::class, 'store']);
     Route::post('/booking/{booking}/status', [booking::class, 'updateStatus']);
     Route::post('/booking/service/{bookingService}/slot', [booking::class, 'updateServiceSlot']);
+    Route::get('/booking/status-summary', [booking::class, 'bookingStatusSummary']);
     Route::get('/booking/assignment-attendance', [booking::class, 'assignmentAttendance']);
     Route::get('/booking/assignment-customers', [booking::class, 'assignmentCustomers']);
+    Route::get('/booking/assignment-attendance-datatable', [booking::class, 'assignmentAttendanceDataTable']);
+    Route::get('/booking/assignment-customers-datatable', [booking::class, 'assignmentCustomersDataTable']);
+    Route::get('/booking/assignment-available-therapists', [booking::class, 'assignmentAvailableTherapists']);
+    Route::get('/booking/assignment-available-rooms', [booking::class, 'assignmentAvailableRooms']);
+    Route::get('/booking/assignment-therapist-filter-options', [booking::class, 'assignmentTherapistFilterOptions']);
+    Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
+    Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
+    Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
+    Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
+    Route::post('/booking/assignment-undo-assign-therapist', [booking::class, 'undoAssignTherapistFromBookingService']);
+    Route::post('/booking/assignment-undo-finish-service', [booking::class, 'undoFinishBookingService']);
+    Route::get('/booking/assignment-material-issue-status', [booking::class, 'assignmentMaterialIssueStatus']);
     Route::get('/booking/{booking}/actions', [booking::class, 'actions']);
     Route::get('/booking/{booking}/details', [booking::class, 'details']);
-    Route::get('/booking/services-by-category/{categoryId}', [booking::class, 'services_by_category']);  
+    Route::get('/booking/services-by-category/{categoryId}', [booking::class, 'services_by_category']);
 
     // patients' module routes
     Route::get('/patients', 'Clinic\DNPatientController@patients')->name('patients');
@@ -237,7 +292,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/patient/card/{id}', 'DNPatientCardController@patientCard')->name('patients.card');
 
     Route::get('/get-subcities/{id}', 'Clinic\DNPatientController@getSubcities')->name('get.subcities');
-    
+
     Route::post('/save-patient-card/{id}', 'DNPatientCardController@savePatientCard')->name('patient-cards.save');
     Route::get('/patient-card/{id}', 'DNPatientCardController@getPatientCard')->name('patient-cards.get');
     Route::delete('/void-patient-card/{id}', 'DNPatientCardController@voidPatientCard')->name('patient-card.void');
@@ -348,8 +403,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/back-triage/{id}', 'Clinic\DNAppointmentController@BackToTriage')->name('appointments.back-triage');
     Route::get('/getreatements/{appointmentId}', [TreatmentController::class, 'getTreatments']);
     Route::get('/getagreedtreatemnt/{appointmentId}', [TreatmentController::class, 'getAgreedTreatments']);
-    
-    
+
+
     // ---
     Route::get('/medical-questions', [DNMedicalQuestionController::class, 'index'])->name('patient-med-quests');
     // Medical questions
@@ -604,7 +659,7 @@ Route::get('checksync','salesController@checksync');
     Route::post('ajax-upload', [PurchaseContractController::class, 'uploadPDFViaAjax'])->name('ajax.upload.pdf');
     Route::get('downloadcontract/{headerid}','PurchaseContractController@downloadcontract');
 // end porder route
-//start payment request 
+//start payment request
     Route::get('paymentrequest','PaymentrequestController@index');
     Route::get('paymentrequestlist','PaymentrequestController@paymentrequestlist');
     Route::get('papoinfo/{id}/{suplier}','PaymentrequestController@papoinfo');
@@ -634,9 +689,9 @@ Route::get('checksync','salesController@checksync');
     Route::get('getgoodpurchaseorder/{poid}','PaymentrequestController@getgoodpurchaseorder');
     Route::get('getpaymentrequestgoods/{poid}','PaymentrequestController@getpaymentrequestgoods');
     Route::get('directwithitemsgood/{id}','PaymentrequestController@directwithitemsgood');
-// end of payment request 
+// end of payment request
 
-//srart payment invoice 
+//srart payment invoice
     Route::get('purchaseinvoice','PaymentInvoiceController@index');
     Route::get('pipoinfo/{id}/{type}','PaymentInvoiceController@pipoinfo');
     Route::get('getcustomermrc/{id}','PaymentInvoiceController@getcustomermrc');
@@ -658,7 +713,7 @@ Route::get('checksync','salesController@checksync');
     Route::post('invoicegetcommodtyperpo','PaymentInvoiceController@invoicegetcommodtyperpo');
     Route::post('invoicereportdispaly','PaymentInvoiceController@invoicereportdispaly');
     Route::post('getinvoicereference','PaymentInvoiceController@getinvoicereference');
-//end of payment invoice 
+//end of payment invoice
 //start sales order route
     Route::get('salesorder','SalesOrderController@index');
     Route::get('purchaslist','purchaseRecieveController@purchaslist');
@@ -675,7 +730,7 @@ Route::get('checksync','salesController@checksync');
     Route::get('salesgoodsuom/{item}/{store}','SalesOrderController@salesgoodsuom');
     Route::get('manageasset','SalesOrderController@manageasset');
 // end sales order route
-    
+
     //start sales order route
         Route::get('creditnote','CreditnoteController@index');
         Route::get('creditnotelist','CreditnoteController@creditnotelist');
@@ -692,7 +747,7 @@ Route::get('checksync','salesController@checksync');
         Route::post('getstorebalancedynamic','CreditnoteController@getstorebalancedynamic');
         Route::get('creditnotesalesgoodsuom/{item}/{store}','CreditnoteController@creditnotesalesgoodsuom');
         Route::get('creditnoteattachment/{id}','CreditnoteController@creditnoteattachment');
-        
+
 //end of credit note
 
 
@@ -949,7 +1004,7 @@ Route::post('deletebank','BankController@deleteBank');
 Route::post('/conNumVal','BankController@getContactNumber');
 //--------------Ends Banks-----------------
 
-//----------------------------Start Branch-------------------------- 
+//----------------------------Start Branch--------------------------
 Route::get('/branch','BranchController@index');
 Route::delete('/branchlist','BranchController@branchlistcon');
 Route::post('saveBranch','BranchController@store');
@@ -957,13 +1012,13 @@ Route::get('/showbranch/{id}','BranchController@showbranchCon');
 Route::post('deletebranch','BranchController@deleteBranch');
 //----------------------------End Branch----------------------------
 
-//----------------------------Start Department-------------------------- 
+//----------------------------Start Department--------------------------
 Route::get('/department','DepartmentController@index');
 Route::delete('/departmentlist','DepartmentController@departmentlistcon');
 Route::post('saveDepartment','DepartmentController@store');
 Route::post('/getlastdepartment','DepartmentController@getlastdepartment');
 
-//----------------------------Start Department-------------------------- 
+//----------------------------Start Department--------------------------
 Route::get('/department','DepartmentController@index');
 Route::delete('/departmentlist','DepartmentController@departmentlistcon');
 Route::post('saveDepartment','DepartmentController@store');
@@ -973,7 +1028,7 @@ Route::post('deletedep','DepartmentController@deletedepartment');
 Route::get('/showdepartmenthier','DepartmentController@showDepartmentHier');
 //----------------------------End Department----------------------------
 
-//----------------------------Start Salary-------------------------- 
+//----------------------------Start Salary--------------------------
 Route::get('/salary','SalaryController@index');
 Route::delete('/salarylist','SalaryController@salarylistcon');
 Route::post('saveSalary','SalaryController@store');
@@ -984,7 +1039,7 @@ Route::post('/showSalaryDetails/{id}','SalaryController@showSalaryDetails');
 Route::post('/getTaxRange','SalaryController@getTaxRange');
 //----------------------------End Salary--------------------------
 
-//----------------------------Start Position-------------------------- 
+//----------------------------Start Position--------------------------
 Route::get('/position','PositionController@index');
 Route::delete('/positionlist','PositionController@positionlistcon');
 Route::post('savePosition','PositionController@store');
@@ -992,7 +1047,7 @@ Route::get('/showposition/{id}','PositionController@showpositioncon');
 Route::post('deleteposition','PositionController@deleteposition');
 //----------------------------End Position--------------------------
 
-//----------------------------Start Shift-------------------------- 
+//----------------------------Start Shift--------------------------
 Route::get('/shift','ShiftController@index');
 Route::delete('/shiftlist','ShiftController@shiftlistcon');
 Route::post('saveShift','ShiftController@store');
@@ -1002,7 +1057,7 @@ Route::get('/timetablealllists','ShiftController@timetablealllistscon');
 Route::delete('/shiftdetlist/{id}','ShiftController@shiftdetlist');
 Route::post('deleteshift','ShiftController@deleteshift');
 Route::post('/showShiftData','ShiftController@showShiftData');
-//----------------------------End Shift---------------------------- 
+//----------------------------End Shift----------------------------
 
 //---------------------Start Employee------------------------------
 Route::get('/employee','EmployeeController@index');
@@ -1057,15 +1112,15 @@ Route::post('/countEmployeeStatus','EmployeeController@countEmployeeStatus');
 Route::post('/countEmpLeaveAndSalary','EmployeeController@countEmpLeaveAndSalary');
 //---------------------------End Employee--------------------------
 
-//----------------------------Start Time Table-------------------------- 
+//----------------------------Start Time Table--------------------------
 Route::get('/timetable','TimetableController@index');
 Route::delete('/timetablelist','TimetableController@timetablelistcon');
 Route::post('saveTimetable','TimetableController@store');
 Route::get('/showtimetable/{id}','TimetableController@showtimetablecon');
 Route::post('deletetimetable','TimetableController@deletetimetablecon');
-//----------------------------End Time Table---------------------------- 
+//----------------------------End Time Table----------------------------
 
-//----------------------------Start Leave Management--------------- 
+//----------------------------Start Leave Management---------------
 Route::get('/leavemgt','LeaveManagementController@index');
 Route::delete('/leavelist','LeaveManagementController@leavelistcont');
 Route::post('saveLeaveReq','LeaveManagementController@store');
@@ -1086,9 +1141,9 @@ Route::get('/downloadLeaveDoc/{id}/{file}','LeaveManagementController@downloadLe
 Route::post('/showLeaveType','LeaveManagementController@showLeaveType');
 Route::post('leaveReqForwardAction','LeaveManagementController@leaveReqForwardAction');
 Route::post('leaveReqBackwardAction','LeaveManagementController@leaveReqBackwardAction');
-//----------------------------End Leave Management----------------- 
+//----------------------------End Leave Management-----------------
 
-//----------------------------Start Shift Schedule----------------- 
+//----------------------------Start Shift Schedule-----------------
 Route::get('/shiftsch','ShiftScheduleController@index');
 Route::delete('/empshiftlist','ShiftScheduleController@employeeshiftlist');
 Route::get('/deplist','ShiftScheduleController@departmentlist');
@@ -1101,17 +1156,17 @@ Route::post('/getScheduleDetail','ShiftScheduleController@getScheduleDetail');
 Route::post('/showTimetableData','ShiftScheduleController@showTimetableData');
 Route::post('/voidSchedule','ShiftScheduleController@voidSchedule');
 Route::post('/undoVoidSchedule','ShiftScheduleController@undoVoidSchedule');
-//----------------------------End Shift Schedule----------------- 
+//----------------------------End Shift Schedule-----------------
 
-//----------------------------Start Holiday-------------------------- 
+//----------------------------Start Holiday--------------------------
 Route::get('/holiday','HolidayController@index');
 Route::delete('/holidaylist','HolidayController@holidaylistcon');
 Route::post('saveHoliday','HolidayController@store');
 Route::get('/showholiday/{id}','HolidayController@showholidaycon');
 Route::post('deleteholiday','HolidayController@deleteholidaycon');
-//----------------------------End Holiday---------------------------- 
+//----------------------------End Holiday----------------------------
 
-//----------------------------Start Leave Type-------------------------- 
+//----------------------------Start Leave Type--------------------------
 Route::get('/leavetype','LeaveTypeController@index');
 Route::delete('/leavetypelist','LeaveTypeController@leavetypelistcon');
 Route::post('saveLeaveType','LeaveTypeController@store');
@@ -1119,7 +1174,7 @@ Route::get('/showleavetype/{id}','LeaveTypeController@showleavetypecon');
 Route::post('deleteleavetype','LeaveTypeController@deleteleavetypecon');
 //----------------------------End Leave Type----------------------------
 
-//----------------------------Start Salary Type-------------------------- 
+//----------------------------Start Salary Type--------------------------
 Route::get('/salarytype','SalaryTypeController@index');
 Route::delete('/salarytypelist','SalaryTypeController@salarytypelistcon');
 Route::post('saveSalaryType','SalaryTypeController@store');
@@ -1127,7 +1182,7 @@ Route::get('/showsalarytype/{id}','SalaryTypeController@showsalarytypecon');
 Route::post('deletesalarytype','SalaryTypeController@deletesalarytypecon');
 //----------------------------End Salary Type----------------------------
 
-//----------------------------Start Attendance-------------------------- 
+//----------------------------Start Attendance--------------------------
 Route::get('/attendance','AttendanceController@index');
 Route::delete('/attendancelists/{mn}','AttendanceController@attendancelists');
 Route::post('saveAttendance','AttendanceController@store');
@@ -1142,17 +1197,17 @@ Route::post('/getOffShift','AttendanceController@getOffShift');
 Route::post('/offShiftConfirmation','AttendanceController@offShiftConfirmation');
 Route::post('/checkLogRecords','AttendanceController@checkLogRecords');
 Route::post('/getActivityDetail','AttendanceController@getActivityDetail');
-//----------------------------End Attendance-------------------------- 
+//----------------------------End Attendance--------------------------
 
-//----------------------------Start Overtime-------------------------- 
+//----------------------------Start Overtime--------------------------
 Route::get('/overtime','OvertimeController@index');
 Route::delete('/overtimelist','OvertimeController@overtimeList');
 Route::post('saveOvertime','OvertimeController@store');
 Route::get('/showOvertime/{id}','OvertimeController@showOvertimeCon');
 Route::post('deleteotlevel','OvertimeController@deleteotlevelcon');
-//----------------------------End Overtime---------------------------- 
+//----------------------------End Overtime----------------------------
 
-//----------------------------Start Payroll-------------------------- 
+//----------------------------Start Payroll--------------------------
 Route::get('/payroll','PayrollController@index');
 Route::delete('/payrollList','PayrollController@payrollList');
 Route::get('/payrolldep','PayrollController@departmentlist');
@@ -1175,9 +1230,9 @@ Route::post('/getEmployeeSalaryListInfo','PayrollController@getEmployeeSalaryLis
 Route::post('payrollForwardAction','PayrollController@payrollForwardAction');
 Route::post('payrollBackwardAction','PayrollController@payrollBackwardAction');
 Route::post('/getOtDetailData','PayrollController@getOtDetailData');
-//----------------------------End Payroll---------------------------- 
+//----------------------------End Payroll----------------------------
 
-//----------------------------Start Payroll Addition-------------------------- 
+//----------------------------Start Payroll Addition--------------------------
 Route::get('/payrolladd','PayrollAdditionController@index');
 Route::delete('/payrolladdlist','PayrollAdditionController@payrolladdlist');
 Route::get('/payrolladdep','PayrollAdditionController@paydepartmentlist');
@@ -1191,7 +1246,7 @@ Route::post('approvePayrollAddDed','PayrollAdditionController@approvePayrollAddD
 Route::post('voidPayrollAddDed','PayrollAdditionController@voidPayrollAddDed');
 Route::post('undovoidPayrollAddDed','PayrollAdditionController@undovoidPayrollAddDed');
 Route::post('rejectPayrollAddDed','PayrollAdditionController@rejectPayrollAddDed');
-//----------------------------End Payroll Addition---------------------------- 
+//----------------------------End Payroll Addition----------------------------
 
 //----------------------------Production Starts-----------------------------
 //----------------------------BOM Starts-----------------------------
@@ -1417,8 +1472,8 @@ Route::delete('/deleteReqData/{id}','StoreRequisition@deleteRequisitionData');
 Route::get('/showReqData/{id}','StoreRequisition@showReqDataCon');
 Route::delete('/showReqDetail/{id}','StoreRequisition@showReqDetailData');
 Route::delete('/requisitiondatafy/{fy}','StoreRequisition@requisitiondatafy');
-Route::post('syncDynamicTable','StoreRequisition@syncDynamicTable');//newly added
-Route::post('undorequistion','StoreRequisition@undorequistion');//newly added
+Route::post('syncDynamicTable','StoreRequisition@syncDynamicTable');
+Route::post('undorequistion','StoreRequisition@undorequistion');
 
 Route::post('/calcReqBalance','StoreRequisition@calcReqBalance');
 Route::post('/storeComm','StoreRequisition@storeComm');
@@ -1519,15 +1574,15 @@ Route::post('addSerialnumbersAdj','AdjustmentController@addSerialnumberConAdj');
 Route::get('/showSerialNmAdj/{cmn}/{nid}','AdjustmentController@showSerialNumbersAdj');
 Route::delete('/serialdeleteAdj/{id}', 'AdjustmentController@deleteSerialNumAdj');
 Route::delete('/adjustmentdatafy/{fy}','AdjustmentController@adjustmentdatafy');
-Route::post('syncDynamicTablead','AdjustmentController@syncDynamicTable');//newly added
-Route::get('/showRecDataAdj/{nm}','AdjustmentController@showRecDataCon');//newly added
-Route::post('/checkStatusAdj','AdjustmentController@updateChecked');//newly added
-Route::post('/confirmStatusAdj','AdjustmentController@updateConfimed');//newly added
-Route::post('/pendingStatusAdj','AdjustmentController@updatePending');//newly added
-Route::post('/voidAdjustment','AdjustmentController@adjustmentVoid');//newly added
-Route::post('/voidAdj','AdjustmentController@adjustmentPenVoid');//newly added
-Route::post('/undoAdjVoid','AdjustmentController@undoAdjustmentVoid');//newly added
-Route::post('/undoPenVoid','AdjustmentController@undoRecVoid');//newly added
+Route::post('syncDynamicTablead','AdjustmentController@syncDynamicTable');
+Route::get('/showRecDataAdj/{nm}','AdjustmentController@showRecDataCon');
+Route::post('/checkStatusAdj','AdjustmentController@updateChecked');
+Route::post('/confirmStatusAdj','AdjustmentController@updateConfimed');
+Route::post('/pendingStatusAdj','AdjustmentController@updatePending');
+Route::post('/voidAdjustment','AdjustmentController@adjustmentVoid');
+Route::post('/voidAdj','AdjustmentController@adjustmentPenVoid');
+Route::post('/undoAdjVoid','AdjustmentController@undoAdjustmentVoid');
+Route::post('/undoPenVoid','AdjustmentController@undoRecVoid');
 
 Route::post('storeadj','AdjustmentController@storeadj');
 Route::delete('/commadjlist/{fy}','AdjustmentController@commadjlist');
@@ -1653,17 +1708,17 @@ Route::post('/confirmpullout','DeadStockController@confirmPullOut');
 
 Route::delete('/getItemsByDsStore','DeadStockController@getItemsByDsStore');
 Route::delete('/getItemsByStore/{sid}','DeadStockController@getItemsByStore');
-Route::post('syncDynamicTableds','DeadStockController@syncDynamicTable');//newly added
-Route::post('syncDynamicTabledspo','DeadStockController@syncDynamicTablepo');//newly added
+Route::post('syncDynamicTableds','DeadStockController@syncDynamicTable');
+Route::post('syncDynamicTabledspo','DeadStockController@syncDynamicTablepo');
 
 Route::get('/dspo/{id}','DsReportController@index');
 Route::get('/dshi/{id}','DsReportController@indexhi');
 
 Route::get('/dsgenpo','DsPoHiReportController@dspoReport');
-Route::delete('/dspogenreport/{from}/{to}/{store}/{paymenttype}/{group}/{potype}','DsPoHiReportController@DSPOReportCon');//newly added
+Route::delete('/dspogenreport/{from}/{to}/{store}/{paymenttype}/{group}/{potype}','DsPoHiReportController@DSPOReportCon');
 
 Route::get('/dsgenhi','DsPoHiReportController@dshiReport');
-Route::delete('/dshigenreport/{from}/{to}/{store}/{paymenttype}/{hitype}','DsPoHiReportController@DSHIReportCon');//newly added
+Route::delete('/dshigenreport/{from}/{to}/{store}/{paymenttype}/{hitype}','DsPoHiReportController@DSHIReportCon');
 //----------------End of route added by red-------------------------
 
 //---------------Start DS StockIN-----------------------------
@@ -1731,7 +1786,7 @@ Route::delete('/showEndingDataFy/{fy}','EndingController@showEndingDataFy');
 //-------------Ds Begining route starts-------------
 Route::get('/dsbegining','DsBeginingController@index');
 Route::delete('/dsbeginingDataApp','DsBeginingController@showBeginingData');
-Route::get('/getdsbgnumber','DsBeginingController@getBgNumber');//newly added
+Route::get('/getdsbgnumber','DsBeginingController@getBgNumber');
 Route::post('dssavebg','DsBeginingController@store');
 Route::get('/dsbeginingedit/{id}','DsBeginingController@editBegining');
 Route::post('/dsstartCount','DsBeginingController@startCountingCon');
@@ -1833,7 +1888,7 @@ Route::delete('/closinglist/{fy}','ClosingController@closinglistCon');
 Route::delete('/showMrcList/{nm}','ClosingController@showMrcListCon');
 Route::get('/showallpr/{mrc}/{pid}','ClosingController@showAllPrices');
 Route::post('/getposdata','ClosingController@getposdatacon');
-Route::post('/getrevenues','ClosingController@getrevenuescon'); 
+Route::post('/getrevenues','ClosingController@getrevenuescon');
 Route::delete('/showfiscash/{posid}/{stdate}/{endate}','ClosingController@showfiscash');
 Route::delete('/showfiscredit/{posid}/{stdate}/{endate}','ClosingController@showfiscredit');
 Route::delete('/showcashmanual/{posid}/{stdate}/{endate}','ClosingController@showcashmanual');

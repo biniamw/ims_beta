@@ -11,26 +11,17 @@
 					<div class="card-header border-bottom fit-content mb-0 pb-0">
 						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 							<div class="row">
-								<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6"
-									style="text-align: left !important;align-items: center;padding: 10px 5px;">
+								<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: left !important;align-items: center;padding: 10px 5px;">
 									<h3 class="card-title form_title">Products</h3>
 								</div>
-								<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6"
-									style="text-align: right !important;align-items: center;padding: 10px 5px;">
-									<button type="button"
-										class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm"
-										onclick="refreshMainDatatbleFn()"><i class="fas fa-sync-alt"></i></button>
+								<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: right !important;align-items: center;padding: 10px 5px;">
+									<button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="refreshMainDatatbleFn()"><i class="fas fa-sync-alt"></i></button>
 									<div class="btn-group">
 										@can('Item-Add')
-										<button type="button" class="btn btn-gradient-info btn-sm header-prop addbutton"
-											id="addbutton"><i class="fas fa-plus"></i><span class="header-text">&nbsp
-												Add</span></button>
+										<button type="button" class="btn btn-gradient-info btn-sm header-prop addbutton" id="addbutton"><i class="fas fa-plus"></i><span class="header-text">&nbsp Add</span></button>
 										@endcan
-										@if (auth()->user()->can('Multiple-Price-Update-Local') ||
-										auth()->user()->can('Multpile-Price-Update-Import'))
-										<button type="button"
-											class="btn btn-info btn-sm dropdown-toggle dropdown-toggle-split waves-effect waves-float waves-light header-prop"
-											data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+										@if (auth()->user()->can('Multiple-Price-Update-Local') || auth()->user()->can('Multpile-Price-Update-Import'))
+										<button type="button" class="btn btn-info btn-sm dropdown-toggle dropdown-toggle-split waves-effect waves-float waves-light header-prop" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 											<span class="sr-only">Toggle Dropdown</span>
 										</button>
 										<div class="dropdown-menu dropdown-menu-right">
@@ -38,7 +29,6 @@
 										</div>
 										@endif
 									</div>
-
 								</div>
 							</div>
 						</div>
@@ -59,8 +49,7 @@
 										<th style="width:10%;">Group</th>
 										<th style="width:14%;">Category</th>
 										<th style="width:8%;" title="Unit of Measurement">UOM</th>
-										<th style="width:10%;">Default Price <i class="fas fa-info-circle"
-												style="color: #82868b;" title="Default Price after tax"></i></th>
+										<th style="width:10%;">Default Price <i class="fas fa-info-circle" style="color: #82868b;" title="Default Price after tax"></i></th>
 										<th style="width:8%;">Status</th>
 										<th style="width:4%;">Action</th>
 										<th style="display: none;"></th>
@@ -70,66 +59,29 @@
 							</table>
 						</div>
 						<div style="display: none;">
-							<input type="hidden" class="form-control" name="wholesalefeaturetable"
-								id="wholesalefeaturetable" value="{{ $setings->wholesalefeature }}" readonly />
-							<input type="hidden" class="form-control" name="costtype" id="costtype"
-								value="{{ $setings->costType }}" readonly />
-							<input type="hidden" class="form-control" name="ItemCodeType" id="ItemCodeType"
-								value="{{ $setings->ItemCodeType }}" readonly />
-							<input type="hidden" class="form-control" name="transactionEdit" id="transactionEdit"
-								value="{{ auth()->user()->can('Transaction-Edit') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="localcost" id="localcost"
-								value="{{ auth()->user()->can('Local-item-cost-view') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="importcost" id="importcost"
-								value="{{ auth()->user()->can('Import-item-cost-view') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="localitemeditpermission"
-								id="localitemeditpermission"
-								value="{{ auth()->user()->can('Local-item-edit') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="importitemeditpermission"
-								id="importitemeditpermission"
-								value="{{ auth()->user()->can('Import-item-edit') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="importitemstoreminquantity"
-								id="importitemstoreminquantity"
-								value="{{ auth()->user()->can('Import-Item-Store-Min-Quantity') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="localitemstoreminquantity"
-								id="localitemstoreminquantity"
-								value="{{ auth()->user()->can('Local-Item-Store-Min-Quantity') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="localitempriceupdate"
-								id="localitempriceupdate"
-								value="{{ auth()->user()->can('Local-Item-Selling-Price-update') ? 1 : 0 }}" readonly />
-							<input type="hidden" class="form-control" name="importitempriceupdate"
-								id="importitempriceupdate"
-								value="{{ auth()->user()->can('Import-Item-Selling-Price-update') ? 1 : 0 }}"
-								readonly />
+							<input type="hidden" class="form-control" name="wholesalefeaturetable" id="wholesalefeaturetable" value="{{ $setings->wholesalefeature }}" readonly />
+							<input type="hidden" class="form-control" name="costtype" id="costtype" value="{{ $setings->costType }}" readonly />
+							<input type="hidden" class="form-control" name="ItemCodeType" id="ItemCodeType" value="{{ $setings->ItemCodeType }}" readonly />
+							<input type="hidden" class="form-control" name="transactionEdit" id="transactionEdit" value="{{ auth()->user()->can('Transaction-Edit') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="localcost" id="localcost" value="{{ auth()->user()->can('Local-item-cost-view') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="importcost" id="importcost" value="{{ auth()->user()->can('Import-item-cost-view') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="localitemeditpermission" id="localitemeditpermission" value="{{ auth()->user()->can('Local-item-edit') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="importitemeditpermission" id="importitemeditpermission" value="{{ auth()->user()->can('Import-item-edit') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="importitemstoreminquantity" id="importitemstoreminquantity" value="{{ auth()->user()->can('Import-Item-Store-Min-Quantity') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="localitemstoreminquantity" id="localitemstoreminquantity" value="{{ auth()->user()->can('Local-Item-Store-Min-Quantity') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="localitempriceupdate" id="localitempriceupdate" value="{{ auth()->user()->can('Local-Item-Selling-Price-update') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="importitempriceupdate" id="importitempriceupdate" value="{{ auth()->user()->can('Import-Item-Selling-Price-update') ? 1 : 0 }}" readonly />
 							<input type="hidden" class="form-control" name="itmcodetype" id="itmcodetype" />
-							<input type="hidden" class="form-control" name="currentdateval" id="currentdateval"
-								value="{{ $curdate }}" readonly />
-
-							<input type="hidden" class="form-control" name="inventory_manage_permission"
-								id="inventory_manage_permission"
-								value="{{ auth()->user()->can('Inventory-Tab-Manage') ? 1 : 0 }}" readonly />
-
-							<input type="hidden" class="form-control" name="purchase_manage_permission"
-								id="purchase_manage_permission"
-								value="{{ auth()->user()->can('Purchase-Tab-Manage') ? 1 : 0 }}" readonly />
-
-							<input type="hidden" class="form-control" name="sales_manage_permission"
-								id="sales_manage_permission"
-								value="{{ auth()->user()->can('Sales-Tab-Manage') ? 1 : 0 }}" readonly />
-
-							<select class="selectpicker form-control dropdownclass" id="item_group" name="item_group"
-								title="Select group here..." data-style="btn btn-outline-secondary waves-effect"
-								data-live-search="true" data-actions-box="true" multiple
-								data-selected-text-format="count" data-count-selected-text="Group ({0})">
+							<input type="hidden" class="form-control" name="currentdateval" id="currentdateval" value="{{ $curdate }}" readonly />
+							<input type="hidden" class="form-control" name="inventory_manage_permission" id="inventory_manage_permission" value="{{ auth()->user()->can('Inventory-Tab-Manage') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="purchase_manage_permission" id="purchase_manage_permission" value="{{ auth()->user()->can('Purchase-Tab-Manage') ? 1 : 0 }}" readonly />
+							<input type="hidden" class="form-control" name="sales_manage_permission" id="sales_manage_permission" value="{{ auth()->user()->can('Sales-Tab-Manage') ? 1 : 0 }}" readonly />
+							<select class="selectpicker form-control dropdownclass" id="item_group" name="item_group" title="Select group here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Group ({0})">
 								<option selected value="Local">Local</option>
 								<option selected value="Imported">Imported</option>
 								<option selected value="Local, Imported">Both</option>
 							</select>
-							<select class="selectpicker form-control dropdownclass" id="category_filter"
-								name="category_filter[]" title="Select category here..."
-								data-style="btn btn-outline-secondary waves-effect" data-live-search="true"
-								data-actions-box="true" multiple data-selected-text-format="count"
-								data-count-selected-text="Category ({0})">
+							<select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
 								@foreach ($category as $defcat_filter)
 								<option selected value="{{ $defcat_filter->id }}">{{ $defcat_filter->Name }}</option>
 								@endforeach
@@ -143,8 +95,7 @@
 </div>
 @endcan
 
-<div class="modal fade text-left fit-content" id="docInfoModal" tabindex="-1"
-	aria-labelledby="exampleModalScrollableTitle" aria-hidden="true" data-backdrop="static" style="display: none;">
+<div class="modal fade text-left fit-content" id="docInfoModal" tabindex="-1" aria-labelledby="exampleModalScrollableTitle" aria-hidden="true" data-backdrop="static" style="display: none;">
 	<div class="modal-dialog modal-xl" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -163,11 +114,10 @@
 							<section id="card-text-alignment">
 								<div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom"
 									data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
-									<h5 class="mb-0 form_title item_header_info"><i class="fas fa-database"></i> General
-										Information</h5>
+									<h5 class="mb-0 form_title item_header_info">
+										<i class="fas fa-database"></i> General Information</h5>
 									<div class="d-flex align-items-center header-tab">
-										<span
-											class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
+										<span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
 										<div class="collapse-icon">
 											<i class="fas text-secondary fa-minus-circle"></i>
 										</div>
@@ -183,32 +133,23 @@
 															<table class="infotbl" style="width:100%;font-size:12px;">
 																<tr>
 																	<td><label class="info_lbl">Class</label></td>
-																	<td><label class="info_lbl" id="product_class_lbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="product_class_lbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
 																	<td><label class="info_lbl">Code</label></td>
-																	<td><label class="info_lbl" id="itemcodeInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="itemcodeInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
 																	<td><label class="info_lbl">Name</label></td>
-																	<td><label class="info_lbl" id="itemInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="itemInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr class="non_service_info">
-																	<td><label class="info_lbl"
-																			title="Barcode Number">Barcode
-																			No.</label></td>
-																	<td><label class="info_lbl" id="skuInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" title="Barcode Number">Barcode No.</label></td>
+																	<td><label class="info_lbl" id="skuInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
-																	<td><label class="info_lbl"
-																			title="Unit of Measurement">UOM</label>
-																	</td>
-																	<td><label class="info_lbl" id="uomInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" title="Unit of Measurement">UOM</label></td>
+																	<td><label class="info_lbl" id="uomInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 															</table>
 														</div>
@@ -216,29 +157,23 @@
 															<table class="infotbl" style="width:100%;font-size:12px;">
 																<tr>
 																	<td><label class="info_lbl">Category</label></td>
-																	<td><label class="info_lbl" id="itemCategoryInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="itemCategoryInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
 																	<td><label class="info_lbl">Tax Type</label></td>
-																	<td><label class="info_lbl" id="taxInfoLbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="taxInfoLbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr class="non_service_info">
-																	<td><label class="info_lbl">Product Type</label>
-																	</td>
-																	<td><label class="info_lbl" id="product_type_lbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl">Product Type</label></td>
+																	<td><label class="info_lbl" id="product_type_lbl" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
 																	<td><label class="info_lbl">Description</label></td>
-																	<td><label class="info_lbl" id="imagedescription"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="imagedescription" style="font-weight:bold;"></label></td>
 																</tr>
 																<tr>
 																	<td><label class="info_lbl">Status</label></td>
-																	<td><label class="info_lbl" id="status_lbl"
-																			style="font-weight:bold;"></label></td>
+																	<td><label class="info_lbl" id="status_lbl" style="font-weight:bold;"></label></td>
 																</tr>
 															</table>
 														</div>
@@ -255,53 +190,41 @@
 						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
 							<ul class="nav nav-tabs nav-fill" role="tablist">
 								<li class="nav-item formnavitm note">
-									<a class="nav-link active item-info-tabs info-tab-title" id="item-info-basic-tab"
-										data-toggle="tab" href="#item-info-basic-view"
-										aria-controls="item-info-basic-tab" role="tab" aria-selected="true"
-										title="Basic"><i class="fas fa-bars"></i><span class="tab-text">Basic</span></a>
+									<a class="nav-link active item-info-tabs info-tab-title" id="item-info-basic-tab" data-toggle="tab" href="#item-info-basic-view" aria-controls="item-info-basic-tab" role="tab" aria-selected="true" title="Basic">
+										<i class="fas fa-bars"></i><span class="tab-text">Basic</span>
+									</a>
 								</li>
 								@can('Inventory-Tab-View')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-info-tabs info-tab-title" id="item-info-inventory-tab"
-										data-toggle="tab" href="#item-info-inventory-view"
-										aria-controls="item-info-inventory-tab" role="tab" aria-selected="true"
-										title="Inventory"><i class="fas fa-boxes"></i><span
-											class="tab-text">Inventory</span></a>
+									<a class="nav-link item-info-tabs info-tab-title" id="item-info-inventory-tab" data-toggle="tab" href="#item-info-inventory-view" aria-controls="item-info-inventory-tab" role="tab" aria-selected="true" title="Inventory">
+										<i class="fas fa-boxes"></i><span class="tab-text">Inventory</span>
+									</a>
 								</li>
 								@endcan
 								@can('Purchase-Tab-View')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-info-tabs info-tab-title" id="item-info-purchase-tab"
-										data-toggle="tab" href="#item-info-purchase-view"
-										aria-controls="item-info-purchase-tab" role="tab" aria-selected="true"
-										title="Purchase"><i class="fas fa-cart-plus"></i><span
-											class="tab-text">Purchase</span></a>
+									<a class="nav-link item-info-tabs info-tab-title" id="item-info-purchase-tab" data-toggle="tab" href="#item-info-purchase-view" aria-controls="item-info-purchase-tab" role="tab" aria-selected="true" title="Purchase">
+										<i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span>
+									</a>
 								</li>
 								@endcan
 								@can('Sales-Tab-View')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-info-tabs info-tab-title" id="item-info-sales-tab"
-										data-toggle="tab" href="#item-info-sales-view"
-										aria-controls="item-info-sales-tab" role="tab" aria-selected="true"
-										title="Sales"><i class="fas fa-cash-register"></i><span
-											class="tab-text">Sales</span></a>
+									<a class="nav-link item-info-tabs info-tab-title" id="item-info-sales-tab" data-toggle="tab" href="#item-info-sales-view" aria-controls="item-info-sales-tab" role="tab" aria-selected="true" title="Sales">
+										<i class="fas fa-cash-register"></i><span class="tab-text">Sales</span>
+									</a>
 								</li>
 								@endcan
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-info-tabs info-tab-title" id="item-info-others-tab"
-										data-toggle="tab" href="#item-info-others-view"
-										aria-controls="item-info-others-tab" role="tab" aria-selected="true"
-										title="Others"><i class="fas fa-circle-check"></i><span
-											class="tab-text">Others</span></a>
+									<a class="nav-link item-info-tabs info-tab-title" id="item-info-others-tab" data-toggle="tab" href="#item-info-others-view" aria-controls="item-info-others-tab" role="tab" aria-selected="true" title="Others">
+										<i class="fas fa-circle-check"></i><span class="tab-text">Others</span>
+									</a>
 								</li>
 							</ul>
-							<div class="tab-content formtabcon item-content-view"
-								style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
-								<div class="tab-pane item-info-views active info-tab-view" id="item-info-basic-view"
-									aria-labelledby="item-info-basic-view" role="tabpanel">
+							<div class="tab-content formtabcon item-content-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
+								<div class="tab-pane item-info-views active info-tab-view" id="item-info-basic-view" aria-labelledby="item-info-basic-view" role="tabpanel">
 									<div class="row m-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Basic</a></div>
 											</div>
@@ -309,50 +232,33 @@
 										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 non_service_info">
 											<table class="infotbl" style="width:100%;font-size:12px;">
 												<tr>
-													<td><label class="info_lbl"
-															title="Unique identifier assigned to this product for tracking and reference.">Part
-															No.</label></td>
-													<td><label class="info_lbl" id="partnumberInfoLbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="Unique identifier assigned to this product for tracking and reference.">Part No.</label></td>
+													<td><label class="info_lbl" id="partnumberInfoLbl" style="font-weight:bold;"></label></td>
 												</tr>
 												<tr>
-													<td><label class="info_lbl"
-															title="The minimum stock level that triggers a replenishment order to avoid stockouts.">Reorder
-															Point</label></td>
-													<td><label class="info_lbl" id="reorderInfoLbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="The minimum stock level that triggers a replenishment order to avoid stockouts.">Reorder Point</label></td>
+													<td><label class="info_lbl" id="reorderInfoLbl" style="font-weight:bold;"></label></td>
 												</tr>
 												<tr>
-													<td><label class="info_lbl"
-															title="Identifies the specific lot or shelf location where this product is stored.">Lot
-															Description</label></td>
-													<td><label class="info_lbl" id="lot_description_lbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="Identifies the specific lot or shelf location where this product is stored.">Lot Description</label></td>
+													<td><label class="info_lbl" id="lot_description_lbl" style="font-weight:bold;"></label></td>
 												</tr>
 												<tr>
-													<td><label class="info_lbl"
-															title="A multiplier used to convert or scale quantities in calculations. (For manufacturing)">Factor</label>
-													</td>
-													<td><label class="info_lbl" id="factorInfoLbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="A multiplier used to convert or scale quantities in calculations. (For manufacturing)">Factor</label></td>
+													<td><label class="info_lbl" id="factorInfoLbl" style="font-weight:bold;"></label></td>
 												</tr>
 												<tr>
-													<td><label class="info_lbl"
-															title="Number of pieces contained in a single carton or box.">Cartoon
-															Size</label></td>
-													<td><label class="info_lbl" id="cartoon_size_lbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="Number of pieces contained in a single carton or box.">Cartoon Size</label></td>
+													<td><label class="info_lbl" id="cartoon_size_lbl" style="font-weight:bold;"></label></td>
 												</tr>
 											</table>
 										</div>
 									</div>
 								</div>
 
-								<div class="tab-pane item-info-views info-tab-view" id="item-info-inventory-view"
-									aria-labelledby="item-info-inventory-view" role="tabpanel">
+								<div class="tab-pane item-info-views info-tab-view" id="item-info-inventory-view" aria-labelledby="item-info-inventory-view" role="tabpanel">
 									<div class="row m-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Inventory</a></div>
 											</div>
@@ -360,46 +266,35 @@
 										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 non_service_info">
 											<table class="infotbl" style="width:100%;font-size:12px;">
 												<tr>
-													<td><label class="info_lbl" title="Is Serial Number Required">Is
-															Serial No. Req.</label></td>
-													<td><label class="info_lbl" id="is_serial_no_req_lbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="Is Serial Number Required">Is Serial No. Req.</label></td>
+													<td><label class="info_lbl" id="is_serial_no_req_lbl" style="font-weight:bold;"></label></td>
 												</tr>
 												<tr>
-													<td><label class="info_lbl"
-															title="Is Batch Number | Expiry Date Required">Is Batch No.
-															| Expiry Date Req.</label></td>
-													<td><label class="info_lbl" id="is_batch_no_req_lbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" title="Is Batch Number | Expiry Date Required">Is Batch No. | Expiry Date Req.</label></td>
+													<td><label class="info_lbl" id="is_batch_no_req_lbl" style="font-weight:bold;"></label></td>
 												</tr>
 											</table>
 										</div>
 									</div>
 								</div>
 
-								<div class="tab-pane item-info-views info-tab-view" id="item-info-purchase-view"
-									aria-labelledby="item-info-purchase-view" role="tabpanel">
+								<div class="tab-pane item-info-views info-tab-view" id="item-info-purchase-view" aria-labelledby="item-info-purchase-view" role="tabpanel">
 									<div class="row m-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Purchase</a></div>
 											</div>
 										</div>
-										<div
-											class="col-xl-2 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 p-1 border non_service_info">
+										<div class="col-xl-2 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 p-1 border non_service_info">
 											<table class="infotbl" style="width:100%;font-size:12px;">
 												<tr>
 													<td><label class="info_lbl">Group</label></td>
-													<td><label class="info_lbl" id="itemgroupInfoLbl"
-															style="font-weight:bold;"></label></td>
+													<td><label class="info_lbl" id="itemgroupInfoLbl" style="font-weight:bold;"></label></td>
 												</tr>
 											</table>
 										</div>
 										<div class="col-xl-10 col-lg-12 col-md-12 col-sm-12 col-12 non_service_info">
-											<table id="info-supplier-datatable"
-												class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
-												style="width: 100%;">
+											<table id="info-supplier-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable" style="width: 100%;">
 												<thead>
 													<tr>
 														<th colspan="7" class="text-center">Supplier Information
@@ -407,9 +302,7 @@
 													</tr>
 													<tr>
 														<th style="width:3%;">#</th>
-														<th style="width:40%;">Supplier <i class="fas fa-info-circle"
-																style="color: #82868b;" title="Code, Name, TIN"></i>
-														</th>
+														<th style="width:40%;">Supplier <i class="fas fa-info-circle" style="color: #82868b;" title="Code, Name, TIN"></i></th>
 														<th style="width:10%;">UOM</th>
 														<th style="width:10%;">Quantity</th>
 														<th style="width:10%;">Price</th>
@@ -423,11 +316,9 @@
 									</div>
 								</div>
 
-								<div class="tab-pane item-info-views info-tab-view" id="item-info-sales-view"
-									aria-labelledby="item-info-sales-view" role="tabpanel">
+								<div class="tab-pane item-info-views info-tab-view" id="item-info-sales-view" aria-labelledby="item-info-sales-view" role="tabpanel">
 									<div class="row mt-1 mr-1 ml-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Sales</a></div>
 											</div>
@@ -438,35 +329,25 @@
 													<div class="row">
 														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-4">Pricing
 														</div>
-														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-8"
-															style="text-align: right">
-															<label class="info_lbl" id="price_type_lbl"
-																style="font-weight:400;"></label>
+														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-8" style="text-align: right">
+															<label class="info_lbl" id="price_type_lbl" style="font-weight:400;"></label>
 														</div>
 													</div>
 												</legend>
 												<div class="row">
-													<div
-														class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 flexible_class_info">
+													<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 flexible_class_info">
 														<fieldset class="fset2">
 															<legend class="mb-0 form_lbl">Minimum Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<table class="infotbl"
-																		style="width:100%;font-size:12px;">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<table class="infotbl" style="width:100%;font-size:12px;">
 																		<tr>
-																			<td><label class="info_lbl">Before
-																					Tax</label></td>
-																			<td><label class="info_lbl" id="min_bt_lbl"
-																					style="font-weight:bold;"></label>
-																			</td>
+																			<td><label class="info_lbl">Before Tax</label></td>
+																			<td><label class="info_lbl" id="min_bt_lbl" style="font-weight:bold;"></label></td>
 																		</tr>
 																		<tr>
-																			<td><label class="info_lbl">After
-																					Tax</label></td>
-																			<td><label class="info_lbl" id="min_at_lbl"
-																					style="font-weight:bold;"></label>
+																			<td><label class="info_lbl">After Tax</label></td>
+																			<td><label class="info_lbl" id="min_at_lbl" style="font-weight:bold;"></label>
 																			</td>
 																		</tr>
 																	</table>
@@ -478,53 +359,34 @@
 														<fieldset class="fset2">
 															<legend class="mb-0 form_lbl">Default Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<table class="infotbl"
-																		style="width:100%;font-size:12px;">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<table class="infotbl" style="width:100%;font-size:12px;">
 																		<tr>
-																			<td><label class="info_lbl">Before
-																					Tax</label></td>
-																			<td><label class="info_lbl"
-																					id="default_bt_lbl"
-																					style="font-weight:bold;"></label>
-																			</td>
+																			<td><label class="info_lbl">Before Tax</label></td>
+																			<td><label class="info_lbl" id="default_bt_lbl" style="font-weight:bold;"></label></td>
 																		</tr>
 																		<tr>
-																			<td><label class="info_lbl">After
-																					Tax</label></td>
-																			<td><label class="info_lbl"
-																					id="default_at_lbl"
-																					style="font-weight:bold;"></label>
-																			</td>
+																			<td><label class="info_lbl">After Tax</label></td>
+																			<td><label class="info_lbl" id="default_at_lbl" style="font-weight:bold;"></label></td>
 																		</tr>
 																	</table>
 																</div>
 															</div>
 														</fieldset>
 													</div>
-													<div
-														class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 flexible_class_info">
+													<div class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 flexible_class_info">
 														<fieldset class="fset2">
 															<legend class="mb-0 form_lbl">Maximum Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<table class="infotbl"
-																		style="width:100%;font-size:12px;">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<table class="infotbl" style="width:100%;font-size:12px;">
 																		<tr>
-																			<td><label class="info_lbl">Before
-																					Tax</label></td>
-																			<td><label class="info_lbl" id="max_bt_lbl"
-																					style="font-weight:bold;"></label>
-																			</td>
+																			<td><label class="info_lbl">Before Tax</label></td>
+																			<td><label class="info_lbl" id="max_bt_lbl" style="font-weight:bold;"></label></td>
 																		</tr>
 																		<tr>
-																			<td><label class="info_lbl">After
-																					Tax</label></td>
-																			<td><label class="info_lbl" id="max_at_lbl"
-																					style="font-weight:bold;"></label>
-																			</td>
+																			<td><label class="info_lbl">After Tax</label></td>
+																			<td><label class="info_lbl" id="max_at_lbl" style="font-weight:bold;"></label></td>
 																		</tr>
 																	</table>
 																</div>
@@ -532,56 +394,32 @@
 														</fieldset>
 													</div>
 													@can('Purchase-Tab-View')
-													<div
-														class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 non_service_info">
-														<table style="width: 100%;font-size:12px;"
-															class="rtable text-center">
+													<div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 non_service_info">
+														<table style="width: 100%;font-size:12px;" class="rtable text-center">
 															<tr>
 																<td colspan="3">
-																	<label class="info_lbl"
-																		style="font-weight: bold;">Product Cost</label>
+																	<label class="info_lbl" style="font-weight: bold;">Product Cost</label>
 																</td>
 															</tr>
 															<tr>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">Cost Type</label>
-																</td>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">Before Tax</label>
-																</td>
-																<td><label class="info_lbl"
-																		style="font-weight: bold;">After Tax</label>
-																</td>
+																<td><label class="info_lbl" style="font-weight: bold;">Cost Type</label></td>
+																<td><label class="info_lbl" style="font-weight: bold;">Before Tax</label></td>
+																<td><label class="info_lbl" style="font-weight: bold;">After Tax</label></td>
 															</tr>
 															<tr>
-																<td title="Minimum Cost"><label class="info_lbl">Min.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl min_cost_bt_lbl"
-																		id="mincostInfoLblbv"></label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl min_cost_at_lbl"
-																		id="mincostInfoLblav"></label></td>
+																<td title="Minimum Cost"><label class="info_lbl">Min. Cost</label></td>
+																<td><label class="info_lbl product_cost_lbl min_cost_bt_lbl" id="mincostInfoLblbv"></label></td>
+																<td><label class="info_lbl product_cost_lbl min_cost_at_lbl" id="mincostInfoLblav"></label></td>
 															</tr>
 															<tr id="averagecosttr">
-																<td title="Average Cost"><label class="info_lbl">Avg.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl avg_cost_bt_lbl"
-																		id="averageInfoLblbv"></label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl avg_cost_at_lbl"
-																		id="averageInfoLblav"></label></td>
+																<td title="Average Cost"><label class="info_lbl">Avg. Cost</label></td>
+																<td><label class="info_lbl product_cost_lbl avg_cost_bt_lbl" id="averageInfoLblbv"></label></td>
+																<td><label class="info_lbl product_cost_lbl avg_cost_at_lbl" id="averageInfoLblav"></label></td>
 															</tr>
 															<tr id="maxcosttr">
-																<td title="Maximum Cost"><label class="info_lbl">Max.
-																		Cost</label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl max_cost_bt_lbl"
-																		id="maxcostInfoLblbv"></label></td>
-																<td><label
-																		class="info_lbl product_cost_lbl max_cost_at_lbl"
-																		id="maxcostInfoLblav"></label></td>
+																<td title="Maximum Cost"><label class="info_lbl">Max. Cost</label></td>
+																<td><label class="info_lbl product_cost_lbl max_cost_bt_lbl" id="maxcostInfoLblbv"></label></td>
+																<td><label class="info_lbl product_cost_lbl max_cost_at_lbl" id="maxcostInfoLblav"></label></td>
 															</tr>
 														</table>
 													</div>
@@ -590,15 +428,11 @@
 											</fieldset>
 										</div>
 										<div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-											<table id="info-compatible-datatable"
-												class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
-												style="width: 100%;">
+											<table id="info-compatible-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable" style="width: 100%;">
 												<thead>
 													<tr>
 														<th style="width:3%;">#</th>
-														<th style="width:97%;">Compatible Products <i
-																class="fas fa-info-circle" style="color: #82868b;"
-																title="Code, Name, Barcode Number"></i></th>
+														<th style="width:97%;">Compatible Products <i class="fas fa-info-circle" style="color: #82868b;" title="Code, Name, Barcode Number"></i></th>
 													</tr>
 												</thead>
 												<tbody class="table table-sm"></tbody>
@@ -607,37 +441,21 @@
 									</div>
 								</div>
 
-								<div class="tab-pane item-info-views info-tab-view" id="item-info-others-view"
-									aria-labelledby="item-info-others-view" role="tabpanel">
+								<div class="tab-pane item-info-views info-tab-view" id="item-info-others-view" aria-labelledby="item-info-others-view" role="tabpanel">
 									<div class="row mt-1 ml-1">
 										<div class="col-xl-1 col-lg-1 col-md-1 col-sm-1 col-1 non_service_info">
 											<!-- Tab navs -->
-											<div class="nav flex-column nav-tabs text-left" id="v-tabs-modules"
-												role="tablist" aria-orientation="vertical">
-												<a class="nav-link mod-vertical-tab active verticalinfo info-tab-title ver-cus-tab"
-													id="info-v-image-tab" data-toggle="tab" href="#info-v-image-view"
-													role="tab" aria-controls="info-general-tab" aria-selected="true"
-													title="Images"><i class="fas fa-images"></i><span
-														class="tab-text">Images</span></a>
-												<a class="nav-link mod-vertical-tab verticalinfo mod info-tab-title ver-cus-tab"
-													id="info-document-tab" data-mod="hr" data-toggle="tab"
-													href="#info-document-view" role="tab" aria-controls="info-hr-tab"
-													aria-selected="false" title="Documents"><i
-														class="fas fa-books"></i><span
-														class="tab-text">Documents</span></a>
+											<div class="nav flex-column nav-tabs text-left" id="v-tabs-modules" role="tablist" aria-orientation="vertical">
+												<a class="nav-link mod-vertical-tab active verticalinfo info-tab-title ver-cus-tab" id="info-v-image-tab" data-toggle="tab" href="#info-v-image-view" role="tab" aria-controls="info-general-tab" aria-selected="true" title="Images"><i class="fas fa-images"></i><span class="tab-text">Images</span></a>
+												<a class="nav-link mod-vertical-tab verticalinfo mod info-tab-title ver-cus-tab" id="info-document-tab" data-mod="hr" data-toggle="tab" href="#info-document-view" role="tab" aria-controls="info-hr-tab" aria-selected="false" title="Documents"><i class="fas fa-books"></i><span class="tab-text">Documents</span></a>
 											</div>
 											<!-- Tab navs -->
 										</div>
-										<div class="col-xl-11 col-lg-11 col-md-11 col-sm-11 col-11 non_service_info"
-											style="margin-right: -5rem;padding-right: -5rem !important;">
-											<div class="tab-content" id="v-tabs-tabContent"
-												style="border: 0.1px solid #d9d7ce;">
-												<div class="tab-pane active verticalviewinfo info-tab-view"
-													id="info-v-image-view" role="tabpanel"
-													aria-labelledby="info-v-image-view">
+										<div class="col-xl-11 col-lg-11 col-md-11 col-sm-11 col-11 non_service_info" style="margin-right: -5rem;padding-right: -5rem !important;">
+											<div class="tab-content" id="v-tabs-tabContent" style="border: 0.1px solid #d9d7ce;">
+												<div class="tab-pane active verticalviewinfo info-tab-view" id="info-v-image-view" role="tabpanel" aria-labelledby="info-v-image-view">
 													<div class="row m-1">
-														<div
-															class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 section-path">
+														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 section-path">
 															<div class="breadcrumb-path">
 																<div class="crumb"><a>Oters</a></div>
 																<div class="crumb active"><a>Images</a></div>
@@ -645,53 +463,41 @@
 														</div>
 														<div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 main mb-1">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 main mb-1">
 																	<div id="carouselExampleFade"></div>
 																	<div id="img-container">
 																		<img id="featured">
 																	</div>
 																</div>
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<div
-																		class="row d-flex flex-nowrap overflow-auto rounded sideImage">
-																	</div>
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<div class="row d-flex flex-nowrap overflow-auto rounded sideImage"></div>
 																</div>
 															</div>
 														</div>
 														<div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12">
-															<div id="barcodeinfo" class="text-center"
-																style="height:20rem;">
+															<div id="barcodeinfo" class="text-center" style="height:20rem;">
 																<b><label id="barcodeinfocode"></label></b>
 																<div class="mb-1" id="barcodeinfoimages"></div>
 																<b><label id="barcodeskuNumber"></label></b>
 																<input type="hidden" name="printid" id="printid" />
-																<button id="printbutton" type="button"
-																	class="btn btn-outline-info btn-sm header-prop">
-																	<i class="fas fa-print"></i>
-																	<span class="header-text">&nbsp
-																		Print</span></button>
+																<button id="printbutton" type="button" class="btn btn-outline-info btn-sm header-prop"><i class="fas fa-print"></i>
+																	<span class="header-text">&nbsp Print</span>
+																</button>
 															</div>
 															<div id="nobarcodediv"></div>
 														</div>
 													</div>
 												</div>
-												<div class="tab-pane verticalviewinfo info-tab-view"
-													id="info-document-view" role="tabpanel"
-													aria-labelledby="info-document-view">
+												<div class="tab-pane verticalviewinfo info-tab-view" id="info-document-view" role="tabpanel" aria-labelledby="info-document-view">
 													<div class="row m-1">
-														<div
-															class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 section-path">
+														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 section-path">
 															<div class="breadcrumb-path">
 																<div class="crumb"><a>Oters</a></div>
 																<div class="crumb active"><a>Documents</a></div>
 															</div>
 														</div>
 														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-															<table id="info-document-datatable"
-																class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable mr-1"
-																style="width: 100%;">
+															<table id="info-document-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable mr-1" style="width: 100%;">
 																<thead>
 																	<tr>
 																		<th style="display: none;"></th>
@@ -721,23 +527,18 @@
 						<div class="row">
 							<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:left">
 								<div class="btn-group dropup">
-									<button type="button"
-										class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn"
-										data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-										<i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp
-											Actions</span>
+									<button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+										<i class="fa-sharp fa-solid fa-caret-up fa-xl"></i>
+										<span class="btn-text">&nbsp Actions</span>
 									</button>
 									<ul class="dropdown-menu" id="item_action_ul"></ul>
 								</div>
 							</div>
 							<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:right">
 								<input type="hidden" class="form-control" name="itemtype" id="itemtype" readonly="true">
-								<input type="hidden" class="form-control" name="wholesalemax" id="wholesalemax"
-									readonly="true">
-								<input type="hidden" class="form-control" name="pendingdata" id="pendingdata"
-									readonly="true">
-								<button id="closebutton" type="button" class="btn btn-danger form_btn"
-									data-dismiss="modal">Close</button>
+								<input type="hidden" class="form-control" name="wholesalemax" id="wholesalemax" readonly="true">
+								<input type="hidden" class="form-control" name="pendingdata" id="pendingdata" readonly="true">
+								<button id="closebutton" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
 							</div>
 						</div>
 					</div>
@@ -748,8 +549,7 @@
 </div>
 
 {{-- // item register modal-body --}}
-<div class="modal fade text-left fit-content" id="addItemForm" data-keyboard="false" data-backdrop="static"
-	tabindex="-1" role="dialog" aria-labelledby="docInfoModal" aria-hidden="true" style="overflow-y: scroll;">
+<div class="modal fade text-left fit-content" id="addItemForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="docInfoModal" aria-hidden="true" style="overflow-y: scroll;">
 	<div class="modal-dialog modal-xl" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -765,37 +565,25 @@
 						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 							<ul class="nav nav-tabs one-note" role="tablist">
 								<li class="nav-item genformnavcon">
-									<a class="nav-link genformnav disabled one-tab-prop" id="General-tab"
-										data-toggle="tab" href="#generalinformationview"
-										aria-controls="generalinformationview" role="tab" aria-selected="false"
-										title="General"><i class="fas fa-database"></i><span
-											class="tab-text">General</span></a>
+									<a class="nav-link genformnav disabled one-tab-prop" id="General-tab" data-toggle="tab" href="#generalinformationview" aria-controls="generalinformationview" role="tab" aria-selected="false" title="General"><i class="fas fa-database"></i><span class="tab-text">General</span></a>
 								</li>
 							</ul>
-							<div class="tab-content genformtabcon general-view"
-								style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
-								<div class="tab-pane active pr-2" id="generalinformationview"
-									aria-labelledby="generalinformationview" role="tabpanel">
+							<div class="tab-content genformtabcon general-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
+								<div class="tab-pane active pr-2" id="generalinformationview" aria-labelledby="generalinformationview" role="tabpanel">
 									<div class="row">
 										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-0 mb-1 pt-1">
 											<div class="demo-inline-spacing pl-1 non_editable_containers">
 												<div class="custom-control custom-radio mt-0">
-													<input type="radio" id="product_class1" name="product_class"
-														class="custom-control-input" value="Goods" />
-													<label class="custom-control-label form_lbl"
-														for="product_class1">Goods</label>
+													<input type="radio" id="product_class1" name="product_class" class="custom-control-input" value="Goods" />
+													<label class="custom-control-label form_lbl" for="product_class1">Goods</label>
 												</div>
 												<div class="custom-control custom-radio mt-0">
-													<input type="radio" id="product_class2" name="product_class"
-														class="custom-control-input" disabled value="Commodity" />
-													<label class="custom-control-label form_lbl"
-														for="product_class2">Commodity</label>
+													<input type="radio" id="product_class2" name="product_class" class="custom-control-input" disabled value="Commodity" />
+													<label class="custom-control-label form_lbl" for="product_class2">Commodity</label>
 												</div>
 												<div class="custom-control custom-radio mt-0">
-													<input type="radio" id="product_class3" name="product_class"
-														class="custom-control-input" disabled value="Service" />
-													<label class="custom-control-label form_lbl"
-														for="product_class3">Service</label>
+													<input type="radio" id="product_class3" name="product_class" class="custom-control-input" disabled value="Service" />
+													<label class="custom-control-label form_lbl" for="product_class3">Service</label>
 												</div>
 											</div>
 											<span class="text-danger">
@@ -806,183 +594,120 @@
 									<div class="row">
 										<div class="col-xl-8 col-lg-9 col-md-12 col-sm-12 col-12">
 											<div class="row pl-1">
-												<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers"
-													id="product_code_div">
+												<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers" id="product_code_div">
 													<div class="row">
-														<div
-															class="col-xl-6 col-lg-8 col-md-9 col-sm-9 col-9 mr-0 pr-0">
-															<label class="form_lbl">Product Code<b
-																	style="color: red; font-size:16px;">*</b></label>
+														<div class="col-xl-6 col-lg-8 col-md-9 col-sm-9 col-9 mr-0 pr-0">
+															<label class="form_lbl">Product Code<b style="color: red; font-size:16px;">*</b></label>
 														</div>
-														<div class="col-xl-6 col-lg-4 col-md-3 col-sm-3 col-3 pr-2"
-															style="text-align:right;">
-															<a class="generate_item_code" href="javascript:void(0)"
-																onclick="generateItemCodeFn()" id="generate_item_code"
-																title="Generate product code">
+														<div class="col-xl-6 col-lg-4 col-md-3 col-sm-3 col-3 pr-2" style="text-align:right;">
+															<a class="generate_item_code" href="javascript:void(0)" onclick="generateItemCodeFn()" id="generate_item_code" title="Generate product code">
 																<i class="fas fa-g fa-lg" style="color:#00cfe8;"></i>
 															</a>
 														</div>
 													</div>
 													<div class="row">
 														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-															<input type="text" name="code" id="code"
-																placeholder="Enter product code here"
-																class="form-control mainforminp"
-																onkeyup="removeCodeValidation()" />
+															<input type="text" name="code" id="code" placeholder="Enter product code here" class="form-control mainforminp" onkeyup="removeCodeValidation()" />
 															<span class="text-danger">
-																<strong id="code-error"
-																	class="errordatalabel general_error"></strong>
+																<strong id="code-error" class="errordatalabel general_error"></strong>
 															</span>
 														</div>
 													</div>
 												</div>
-
-												<div
-													class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers">
-													<label class="form_lbl">Product Name<b
-															style="color: red; font-size:16px;">*</b></label>
-													<input type="text" name="name" id="name"
-														placeholder="Enter product name here"
-														class="form-control mainforminp"
-														onkeyup="removeNameValidation()" />
+												<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers">
+													<label class="form_lbl">Product Name<b style="color: red; font-size:16px;">*</b></label>
+													<input type="text" name="name" id="name" placeholder="Enter product name here" class="form-control mainforminp" onkeyup="removeNameValidation()" />
 													<span class="text-danger">
-														<strong id="name-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="name-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-
-												<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers non_service_div"
-													id="skuNumberDiv">
+												<div class="col-xl-4 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers non_service_div" id="skuNumberDiv">
 													<div class="row">
-														<div
-															class="col-xl-6 col-lg-8 col-md-8 col-sm-8 col-9 mr-0 pr-0">
-															<label class="form_lbl" title="Barcode Number">Barcode
-																No.</label>
+														<div class="col-xl-6 col-lg-8 col-md-8 col-sm-8 col-9 mr-0 pr-0">
+															<label class="form_lbl" title="Barcode Number">Barcode No.</label>
 														</div>
-														<div class="col-xl-6 col-lg-4 col-md-4 col-sm-4 col-3 pr-2"
-															style="text-align:right;">
-															<a class="generateBtn" href="javascript:void(0)"
-																onclick="GenerateBarcode()" id="generateBtn"
-																title="Generate barcode">
+														<div class="col-xl-6 col-lg-4 col-md-4 col-sm-4 col-3 pr-2" style="text-align:right;">
+															<a class="generateBtn" href="javascript:void(0)" onclick="GenerateBarcode()" id="generateBtn" title="Generate barcode">
 																<i class="fas fa-g fa-lg" style="color:#00cfe8"></i>
 															</a>
 														</div>
 													</div>
 													<div class="row">
 														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-															<input type="text" name="skuNumber" id="skuNumber"
-																placeholder="Enter barcode number or click [G] button to generate"
-																class="form-control mainforminp non_service_input"
-																onkeyup="removeSknumbervalidation()" />
+															<input type="text" name="skuNumber" id="skuNumber" placeholder="Enter barcode number or click [G] button to generate" class="form-control mainforminp non_service_input" onkeyup="removeSknumbervalidation()" />
 															<span class="text-danger">
-																<strong id="skuNumber-error"
-																	class="errordatalabel general_error non_service_error"></strong>
+																<strong id="skuNumber-error" class="errordatalabel general_error non_service_error"></strong>
 															</span>
 														</div>
 													</div>
 												</div>
-
-												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers"
-													id="uomDiv">
-													<label class="form_lbl" title="Unit of Measurement">UOM<b
-															style="color: red; font-size:16px;">*</b></label>
-													<select class="select2 form-control" name="Uom" id="Uom"
-														onchange="uomValidation()">
+												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers" id="uomDiv">
+													<label class="form_lbl" title="Unit of Measurement">UOM<b style="color: red; font-size:16px;">*</b></label>
+													<select class="select2 form-control" name="Uom" id="Uom" onchange="uomValidation()">
 														@foreach ($uom as $um)
-														<option value="{{ $um->id }}">{{ $um->Name }}
-														</option>
+														<option value="{{ $um->id }}">{{ $um->Name }}</option>
 														@endforeach
 													</select>
 													<span class="text-danger">
-														<strong id="uom-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="uom-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-
-												<div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers"
-													id="categoryDiv">
-													<label class="form_lbl">Category<b
-															style="color: red; font-size:16px;">*</b></label>
-													<select class="select2 form-control" name="Category" id="Category"
-														onchange="categoryValidation()">
+												<div class="col-xl-3 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_editable_containers" id="categoryDiv">
+													<label class="form_lbl">Category<b style="color: red; font-size:16px;">*</b></label>
+													<select class="select2 form-control" name="Category" id="Category" onchange="categoryValidation()">
 														@foreach ($category as $cat)
-														<option value="{{ $cat->id }}">{{ $cat->Name }}
-														</option>
+														<option value="{{ $cat->id }}">{{ $cat->Name }}</option>
 														@endforeach
 													</select>
 													<span class="text-danger">
-														<strong id="category-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="category-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-
-												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1"
-													id="taxtypeDiv">
-													<label class="form_lbl">Tax Type<b
-															style="color: red; font-size:16px;">*</b></label>
-													<select class="select2 form-control" name="TaxType" id="TaxType"
-														onchange="taxTypeValidation()">
+												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1" id="taxtypeDiv">
+													<label class="form_lbl">Tax Type<b style="color: red; font-size:16px;">*</b></label>
+													<select class="select2 form-control" name="TaxType" id="TaxType" onchange="taxTypeValidation()">
 														@foreach ($taxtypes as $tx)
-														<option value="{{ $tx->Value }}">{{ $tx->Name }}
-														</option>
+														<option value="{{ $tx->Value }}">{{ $tx->Name }}</option>
 														@endforeach
 													</select>
 													<span class="text-danger">
-														<strong id="taxType-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="taxType-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-
 												<div class="col-xl-3 col-lg-8 col-md-8 col-sm-6 col-12 mb-1">
 													<label class="form_lbl">Description</label>
-													<textarea type="text" name="description" id="description"
-														placeholder="Enter description here"
-														class="form-control mainforminp" rows="1"></textarea>
+													<textarea type="text" name="description" id="description" placeholder="Enter description here" class="form-control mainforminp" rows="1"></textarea>
 													<span class="text-danger">
-														<strong id="description-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="description-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1"
-													id="statusDiv">
-													<label class="form_lbl">Status<b
-															style="color: red; font-size:16px;">*</b></label>
-													<select class="select2 form-control" name="status" id="status"
-														onchange="removeStatusValidation()">
+												<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1" id="statusDiv">
+													<label class="form_lbl">Status<b style="color: red; font-size:16px;">*</b></label>
+													<select class="select2 form-control" name="status" id="status" onchange="removeStatusValidation()">
 														<option value="Active">Active</option>
 														<option value="Inactive">Inactive</option>
 													</select>
 													<span class="text-danger">
-														<strong id="activeStatus-error"
-															class="errordatalabel general_error"></strong>
+														<strong id="activeStatus-error" class="errordatalabel general_error"></strong>
 													</span>
 												</div>
-
 											</div>
 										</div>
-
 										<div class="col-xl-4 col-lg-3 col-md-12 col-sm-12 col-12 mb-1 pr-1">
 											<div class="row non_service_div pl-1">
 												<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-													<label class="form_lbl">Product Type<b
-															style="color: red; font-size:16px;">*</b></label>
+													<label class="form_lbl">Product Type<b style="color: red; font-size:16px;">*</b></label>
 												</div>
 												@foreach ($itemtypes as $itemtype_data)
 												<div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
 													<div class="custom-control custom-control-primary custom-checkbox">
-														<input type="checkbox"
-															class="custom-control-input item_type non_service_checkbox"
-															id="item_type{{ $itemtype_data->id }}" name="item_type[]"
-															value="{{ $itemtype_data->id }}" />
-														<label class="custom-control-label"
-															for="item_type{{ $itemtype_data->id }}">{{
-															$itemtype_data->type }}</label>
+														<input type="checkbox" class="custom-control-input item_type non_service_checkbox" id="item_type{{ $itemtype_data->id }}" name="item_type[]" value="{{ $itemtype_data->id }}" />
+														<label class="custom-control-label" for="item_type{{ $itemtype_data->id }}">{{$itemtype_data->type }}</label>
 													</div>
 												</div>
 												@endforeach
 												<span class="text-danger ml-1">
-													<strong id="product_type-error"
-														class="errordatalabel general_error non_service_error"></strong>
+													<strong id="product_type-error"class="errordatalabel general_error non_service_error"></strong>
 												</span>
 											</div>
 										</div>
@@ -995,243 +720,158 @@
 						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 							<ul class="nav nav-tabs nav-fill" role="tablist">
 								<li class="nav-item formnavitm note">
-									<a class="nav-link active item-tabs tab-title active-tab-title" id="item-basic-tab"
-										data-toggle="tab" href="#item-basic-view" aria-controls="item-basic-tab"
-										role="tab" aria-selected="true" title="Basic"><i class="fas fa-bars"></i><span
-											class="tab-text">Basic</span></a>
+									<a class="nav-link active item-tabs tab-title active-tab-title" id="item-basic-tab" data-toggle="tab" href="#item-basic-view" aria-controls="item-basic-tab" role="tab" aria-selected="true" title="Basic"><i class="fas fa-bars"></i><span class="tab-text">Basic</span></a>
 								</li>
 								@can('Inventory-Tab-Manage')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-tabs tab-title" id="item-inventory-tab" data-toggle="tab"
-										href="#item-inventory-view" aria-controls="item-inventory-tab" role="tab"
-										aria-selected="true" title="Inventory"><i class="fas fa-boxes"></i><span
-											class="tab-text">Inventory</span></a>
+									<a class="nav-link item-tabs tab-title" id="item-inventory-tab" data-toggle="tab" href="#item-inventory-view" aria-controls="item-inventory-tab" role="tab" aria-selected="true" title="Inventory"><i class="fas fa-boxes"></i><span class="tab-text">Inventory</span></a>
 								</li>
 								@endcan
 								@can('Purchase-Tab-Manage')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-tabs tab-title" id="item-purchase-tab" data-toggle="tab"
-										href="#item-purchase-view" aria-controls="item-purchase-tab" role="tab"
-										aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span
-											class="tab-text">Purchase</span></a>
+									<a class="nav-link item-tabs tab-title" id="item-purchase-tab" data-toggle="tab" href="#item-purchase-view" aria-controls="item-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
 								</li>
 								@endcan
 								@can('Sales-Tab-Manage')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-tabs tab-title" id="item-sales-tab" data-toggle="tab"
-										href="#item-sales-view" aria-controls="item-sales-tab" role="tab"
-										aria-selected="true" title="Sales"><i class="fas fa-cash-register"></i><span
-											class="tab-text">Sales</span></a>
+									<a class="nav-link item-tabs tab-title" id="item-sales-tab" data-toggle="tab" href="#item-sales-view" aria-controls="item-sales-tab" role="tab" aria-selected="true" title="Sales"><i class="fas fa-cash-register"></i><span class="tab-text">Sales</span></a>
 								</li>
 								@endcan
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-tabs tab-title" id="item-others-tab" data-toggle="tab"
-										href="#item-others-view" aria-controls="item-others-tab" role="tab"
-										aria-selected="true" title="Others"><i class="fas fa-circle-check"></i><span
-											class="tab-text">Others</span></a>
+									<a class="nav-link item-tabs tab-title" id="item-others-tab" data-toggle="tab" href="#item-others-view" aria-controls="item-others-tab" role="tab" aria-selected="true" title="Others"><i class="fas fa-circle-check"></i><span class="tab-text">Others</span></a>
 								</li>
 							</ul>
-							<div class="tab-content formtabcon item-content-view"
-								style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
-								<div class="tab-pane item-views active tab-view active-tab-view" id="item-basic-view"
-									aria-labelledby="item-basic-view" role="tabpanel">
+							<div class="tab-content formtabcon item-content-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
+								<div class="tab-pane item-views active tab-view active-tab-view" id="item-basic-view" aria-labelledby="item-basic-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Basic</a></div>
 											</div>
 										</div>
 										<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="Unique identifier assigned to this product for tracking and reference.">Part
-												No.</label>
-											<input type="text" placeholder="Enter part number here"
-												class="form-control mainforminp non_service_input" name="partNumber"
-												id="partNumber" onkeypress="partNumberValidation()" />
+											<label class="form_lbl" title="Unique identifier assigned to this product for tracking and reference.">Part No.</label>
+											<input type="text" placeholder="Enter part number here" class="form-control mainforminp non_service_input" name="partNumber" id="partNumber" onkeypress="partNumberValidation()" />
 											<span class="text-danger">
-												<strong id="partNumber-error"
-													class="errordatalabel basic_error non_service_error"></strong>
+												<strong id="partNumber-error" class="errordatalabel basic_error non_service_error"></strong>
 											</span>
 										</div>
 										<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="The minimum stock level that triggers a replenishment order to avoid stockouts.">Reorder
-												Point</label>
-											<input type="number" placeholder="Enter reorder point here"
-												class="form-control mainforminp non_service_input" name="lowStock"
-												id="lowStock" onkeyup="lowStockValidation()"
-												onkeypress="return ValidateNum(event);" />
+											<label class="form_lbl" title="The minimum stock level that triggers a replenishment order to avoid stockouts.">Reorder Point</label>
+											<input type="number" placeholder="Enter reorder point here" class="form-control mainforminp non_service_input" name="lowStock" id="lowStock" onkeyup="lowStockValidation()" onkeypress="return ValidateNum(event);" />
 											<span class="text-danger">
-												<strong id="lowStock-error"
-													class="errordatalabel basic_error non_service_error"></strong>
+												<strong id="lowStock-error" class="errordatalabel basic_error non_service_error"></strong>
 											</span>
 										</div>
 										<div class="col-xl-2 col-lg-4 col-md-4 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="Identifies the specific lot or shelf location where this product is stored.">Lot
-												Description</label>
-											<textarea type="text" name="lotDescription" id="lotDescription"
-												placeholder="Enter lot description here"
-												class="form-control mainforminp non_service_input" rows="1"
-												onkeyup="lotDescriptionFn()"></textarea>
+											<label class="form_lbl" title="Identifies the specific lot or shelf location where this product is stored.">Lot Description</label>
+											<textarea type="text" name="lotDescription" id="lotDescription" placeholder="Enter lot description here" class="form-control mainforminp non_service_input" rows="1" onkeyup="lotDescriptionFn()"></textarea>
 											<span class="text-danger">
-												<strong id="lot_description-error"
-													class="errordatalabel basic_error non_service_error"></strong>
+												<strong id="lot_description-error" class="errordatalabel basic_error non_service_error"></strong>
 											</span>
 										</div>
 										<div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="A multiplier used to convert or scale quantities in calculations. (For manufacturing)">Factor</label>
-											<input type="number" placeholder="Enter factor here"
-												class="form-control mainforminp non_service_input" name="factor"
-												id="factor" onkeyup="factorFn()"
-												onkeypress="return ValidateFactorNum(event,this);" />
+											<label class="form_lbl" title="A multiplier used to convert or scale quantities in calculations. (For manufacturing)">Factor</label>
+											<input type="number" placeholder="Enter factor here" class="form-control mainforminp non_service_input" name="factor" id="factor" onkeyup="factorFn()" onkeypress="return ValidateFactorNum(event,this);" />
 											<span class="text-danger">
-												<strong id="factor-error"
-													class="errordatalabel basic_error non_service_error"></strong>
+												<strong id="factor-error" class="errordatalabel basic_error non_service_error"></strong>
 											</span>
 										</div>
 										<div class="col-xl-2 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="Number of pieces contained in a single carton or box.">Cartoon
-												Size</label>
-											<input type="number" placeholder="Enter cartoon size here"
-												class="form-control mainforminp non_service_input" name="cartoonSize"
-												id="cartoonSize" onkeyup="cartoonSizeFn()"
-												onkeypress="return ValidateNum(event);" />
+											<label class="form_lbl" title="Number of pieces contained in a single carton or box.">Cartoon Size</label>
+											<input type="number" placeholder="Enter cartoon size here" class="form-control mainforminp non_service_input" name="cartoonSize" id="cartoonSize" onkeyup="cartoonSizeFn()" onkeypress="return ValidateNum(event);" />
 											<span class="text-danger">
-												<strong id="cartoon_size-error"
-													class="errordatalabel basic_error non_service_error"></strong>
+												<strong id="cartoon_size-error" class="errordatalabel basic_error non_service_error"></strong>
 											</span>
 										</div>
 									</div>
 								</div>
 
-								<div class="tab-pane item-views tab-view" id="item-inventory-view"
-									aria-labelledby="item-inventory-view" role="tabpanel">
+								<div class="tab-pane item-views tab-view" id="item-inventory-view" aria-labelledby="item-inventory-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1 tab-manage-permission" id="inventory-section">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Inventory</a></div>
 											</div>
 										</div>
 										<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl" title="Is Serial Number Requires">Is Serial No.
-												Req.</label>
-											<select class="select2 form-control" name="ReqSerialNumber"
-												id="ReqSerialNumber" onchange="reqSerialNumValidation()">
+											<label class="form_lbl" title="Is Serial Number Requires">Is Serial No. Req.</label>
+											<select class="select2 form-control" name="ReqSerialNumber" id="ReqSerialNumber" onchange="reqSerialNumValidation()">
 												<option value="Not-Require">Not-Require</option>
 												<option value="Required">Requires</option>
 											</select>
 											<span class="text-danger">
-												<strong id="requireSerialNumber-error"
-													class="errordatalabel inventory_error non_service_error"></strong>
+												<strong id="requireSerialNumber-error" class="errordatalabel inventory_error non_service_error"></strong>
 											</span>
 										</div>
 										<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_service_div">
-											<label class="form_lbl"
-												title="Is Batch Number or/and Expiry Date Requires">Is Batch No. |
-												Expiry Date Req.</label>
-											<select class="select2 form-control" name="ReqExpireDate" id="ReqExpireDate"
-												onchange="reqExpDateValidation()">
+											<label class="form_lbl" title="Is Batch Number or/and Expiry Date Requires">Is Batch No. | Expiry Date Req.</label>
+											<select class="select2 form-control" name="ReqExpireDate" id="ReqExpireDate" onchange="reqExpDateValidation()">
 												<option value="Not-Require">Not-Require</option>
 												<option value="Require-ExpireDate">Require-ExpireDate</option>
 												<option value="Require-BatchNumber">Require-BatchNumber</option>
 												<option value="Require-Both">Require-Both</option>
 											</select>
 											<span class="text-danger">
-												<strong id="requireExpireDate-error"
-													class="errordatalabel inventory_error non_service_error"></strong>
+												<strong id="requireExpireDate-error" class="errordatalabel inventory_error non_service_error"></strong>
 											</span>
 										</div>
 									</div>
 								</div>
 
-								<div class="tab-pane item-views tab-view" id="item-purchase-view"
-									aria-labelledby="item-purchase-view" role="tabpanel">
+								<div class="tab-pane item-views tab-view" id="item-purchase-view" aria-labelledby="item-purchase-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1 tab-manage-permission" id="purchase-section">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Purchase</a></div>
 											</div>
 										</div>
-										<div class="col-xl-2 col-lg-2 col-md-4 col-sm-12 col-12 mb-1 pl-2 non_service_div non_editable_containers"
-											style="max-height: 6rem">
+										<div class="col-xl-2 col-lg-2 col-md-4 col-sm-12 col-12 mb-1 pl-2 non_service_div non_editable_containers" style="max-height: 6rem">
 											<div class="row">
 												<label class="form_lbl">Group</label>
 												<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 													<div class="custom-control custom-control-primary custom-checkbox">
-														<input type="checkbox"
-															class="custom-control-input item_group_class non_service_checkbox"
-															id="item_group_local" name="item_group[]" value="Local" />
-														<label class="custom-control-label form_lbl"
-															for="item_group_local">Local</label>
+														<input type="checkbox" class="custom-control-input item_group_class non_service_checkbox" id="item_group_local" name="item_group[]" value="Local" />
+														<label class="custom-control-label form_lbl" for="item_group_local">Local</label>
 													</div>
 												</div>
 												<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 													<div class="custom-control custom-control-primary custom-checkbox">
-														<input type="checkbox"
-															class="custom-control-input item_group_class non_service_checkbox"
-															id="item_group_imported" name="item_group[]"
-															value="Imported" />
-														<label class="custom-control-label form_lbl"
-															for="item_group_imported">Imported</label>
+														<input type="checkbox" class="custom-control-input item_group_class non_service_checkbox" id="item_group_imported" name="item_group[]" value="Imported" />
+														<label class="custom-control-label form_lbl" for="item_group_imported">Imported</label>
 													</div>
 												</div>
 												<span class="text-danger ml-1">
-													<strong id="group-error"
-														class="errordatalabel non_service_error"></strong>
+													<strong id="group-error" class="errordatalabel non_service_error"></strong>
 												</span>
 											</div>
 										</div>
-										<div
-											class="col-xl-10 col-lg-10 col-md-12 col-sm-12 col-12 mb-1 non_service_div">
+										<div class="col-xl-10 col-lg-10 col-md-12 col-sm-12 col-12 mb-1 non_service_div">
 											<fieldset class="fset">
 												<legend class="mb-0">Supplier</legend>
 												<div class="row">
 													<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-														<div class="table-responsive pr-0 pl-0"
-															style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 0rem;padding: 0 1rem;">
-															<table id="dynamicTable"
-																class="mb-0 rtable form_dynamic_table fit-content"
-																style="width:100%;min-width: 900px;">
+														<div class="table-responsive pr-0 pl-0" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 0rem;padding: 0 1rem;">
+															<table id="dynamicTable" class="mb-0 rtable form_dynamic_table fit-content" style="width:100%;min-width: 900px;">
 																<thead>
 																	<tr>
-																		<th class="form_lbl" style="width:3%;">#
-																		</th>
-																		<th class="form_lbl" style="width:25%;"
-																			title="Code, Name, TIN">Supplier<b
-																				style="color:red;">*</b></th>
-																		<th class="form_lbl" style="width:10%;"
-																			title="Unit of Measurement">UOM<b
-																				style="color:red;">*</b></th>
-																		<th class="form_lbl" style="width:12%;">
-																			Quantity<b style="color:red;">*</b></th>
-																		<th class="form_lbl" style="width:12%;">
-																			Price
-																		</th>
-																		<th class="form_lbl" style="width:15%;">
-																			Availability<b style="color:red;">*</b>
-																		</th>
-																		<th class="form_lbl" style="width:20%;">
-																			Remark
-																		</th>
+																		<th class="form_lbl" style="width:3%;">#</th>
+																		<th class="form_lbl" style="width:25%;" title="Code, Name, TIN">Supplier<b style="color:red;">*</b></th>
+																		<th class="form_lbl" style="width:10%;" title="Unit of Measurement">UOM<b style="color:red;">*</b></th>
+																		<th class="form_lbl" style="width:12%;"> Quantity<b style="color:red;">*</b></th>
+																		<th class="form_lbl" style="width:12%;">Price</th>
+																		<th class="form_lbl" style="width:15%;">Availability<b style="color:red;">*</b></th>
+																		<th class="form_lbl" style="width:20%;">Remark</th>
 																		<th class="form_lbl" style="width:3%;"></th>
 																	</tr>
 																</thead>
 																<tbody></tbody>
 																<tfoot>
 																	<tr>
-																		<td colspan="5"
-																			style="text-align: left !important;border: none;">
-																			<button type="button" name="adds" id="adds"
-																				class="btn btn-success btn-sm"><i
-																					class="fa fa-plus"
-																					aria-hidden="true"></i> Add
-																				New</button>
+																		<td colspan="5" style="text-align: left !important;border: none;">
+																			<button type="button" name="adds" id="adds" class="btn btn-success btn-sm">
+																				<i class="fa fa-plus" aria-hidden="true"></i> Add New
+																			</button>
 																		</td>
 																	</tr>
 																</tfoot>
@@ -1260,64 +900,37 @@
 														<div class="col-xl-6 col-lg-6 col-md-5 col-sm-6 col-4">
 															Pricing
 														</div>
-														<div class="col-xl-6 col-lg-6 col-md-7 col-sm-6 col-8 tab-manage-permission sales-section"
-															style="text-align: right">
-															<div class="demo-inline-spacing"
-																style="justify-content:flex-end;font-weight:400;">
-																<div class="custom-control custom-radio mt-0">
-																	<input type="radio" id="price_type1"
-																		name="price_type" class="custom-control-input"
-																		value="Flexible" />
-																	<label class="custom-control-label form_lbl"
-																		for="price_type1">Flexible</label>
+														<div class="col-xl-6 col-lg-6 col-md-7 col-sm-6 col-8 tab-manage-permission sales-section" style="text-align: right">
+															<div class="demo-inline-spacing" style="justify-content:flex-end;font-weight:400;">
+																<div class="custom-control custom-radio mt-0"> 
+																	<input type="radio" id="price_type1" name="price_type" class="custom-control-input" value="Flexible" />
+																	<label class="custom-control-label form_lbl" for="price_type1">Flexible</label>
 																</div>
 																<div class="custom-control custom-radio mt-0 mr-0">
-																	<input type="radio" id="price_type2"
-																		name="price_type" class="custom-control-input"
-																		value="Fixed" />
-																	<label class="custom-control-label form_lbl"
-																		for="price_type2">Fixed</label>
+																	<input type="radio" id="price_type2" name="price_type" class="custom-control-input" value="Fixed" />
+																	<label class="custom-control-label form_lbl" for="price_type2">Fixed</label>
 																</div>
 															</div>
 														</div>
 													</div>
 												</legend>
 												<div class="row">
-													<div
-														class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 flexible_attribute">
+													<div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 flexible_attribute">
 														<fieldset class="fset2 tab-manage-permission sales-section">
 															<legend class="mb-0 form_lbl">Minimum Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-																	<label class="form_lbl">Before Tax<b
-																			style="color: red; font-size:16px;">*</b></label>
-																	<input type="number" name="MinSellingPriceBeforeTax"
-																		id="MinSellingPriceBeforeTax" step="any"
-																		placeholder="Enter min price (before tax) here"
-																		class="form-control mainforminp flexible_input"
-																		onkeyup="minSellingPriceBeforeTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="minVerifyPriceBeforeTaxFn()" />
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+																	<label class="form_lbl">Before Tax<b style="color: red; font-size:16px;">*</b></label>
+																	<input type="number" name="MinSellingPriceBeforeTax" id="MinSellingPriceBeforeTax" step="any" placeholder="Enter min price (before tax) here" class="form-control mainforminp flexible_input" onkeyup="minSellingPriceBeforeTaxFn()" onkeypress="return ValidateNum(event);" onblur="minVerifyPriceBeforeTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="min_selling_price_bt_error"
-																			class="errordatalabel sales_error flexible_error minimum_price_error"></strong>
+																		<strong id="min_selling_price_bt_error" class="errordatalabel sales_error flexible_error minimum_price_error"></strong>
 																	</span>
 																</div>
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-																	<label class="form_lbl">After Tax<b
-																			style="color: red; font-size:16px;">*</b></label>
-																	<input type="number" name="MinSellingPriceAfterTax"
-																		id="MinSellingPriceAfterTax" step="any"
-																		placeholder="Enter min price (after tax) here"
-																		class="form-control mainforminp flexible_input"
-																		onkeyup="minSellingPriceAfterTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="minVerifyPriceAfterTaxFn()" />
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																	<label class="form_lbl">After Tax<b style="color: red; font-size:16px;">*</b></label>
+																	<input type="number" name="MinSellingPriceAfterTax" id="MinSellingPriceAfterTax" step="any" placeholder="Enter min price (after tax) here" class="form-control mainforminp flexible_input" onkeyup="minSellingPriceAfterTaxFn()" onkeypress="return ValidateNum(event);" onblur="minVerifyPriceAfterTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="min_selling_price_at_error"
-																			class="errordatalabel sales_error flexible_error minimum_price_error"></strong>
+																		<strong id="min_selling_price_at_error" class="errordatalabel sales_error flexible_error minimum_price_error"></strong>
 																	</span>
 																</div>
 															</div>
@@ -1327,34 +940,18 @@
 														<fieldset class="fset2 tab-manage-permission sales-section">
 															<legend class="mb-0 form_lbl">Default Price</legend>
 															<div class="row">
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
 																	<label class="form_lbl">Before Tax</label>
-																	<input type="number" name="SellingPriceBeforeTax"
-																		id="SellingPriceBeforeTax" step="any"
-																		placeholder="Enter default price (before tax) here"
-																		class="form-control mainforminp"
-																		onkeyup="sellingPriceBeforeTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="defaultVerifyPriceBeforeTaxFn()" />
+																	<input type="number" name="SellingPriceBeforeTax" id="SellingPriceBeforeTax" step="any" placeholder="Enter default price (before tax) here" class="form-control mainforminp" onkeyup="sellingPriceBeforeTaxFn()" onkeypress="return ValidateNum(event);" onblur="defaultVerifyPriceBeforeTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="selling_price_bt_error"
-																			class="errordatalabel sales_error default_price_error"></strong>
+																		<strong id="selling_price_bt_error" class="errordatalabel sales_error default_price_error"></strong>
 																	</span>
 																</div>
-																<div
-																	class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 																	<label class="form_lbl">After Tax</label>
-																	<input type="number" name="SellingPriceAfterTax"
-																		id="SellingPriceAfterTax" step="any"
-																		placeholder="Enter default price (after tax) here"
-																		class="form-control mainforminp"
-																		onkeyup="sellingPriceAfterTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="defaultVerifyPriceAfterTaxFn()" />
+																	<input type="number" name="SellingPriceAfterTax" id="SellingPriceAfterTax" step="any" placeholder="Enter default price (after tax) here" class="form-control mainforminp" onkeyup="sellingPriceAfterTaxFn()" onkeypress="return ValidateNum(event);" onblur="defaultVerifyPriceAfterTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="selling_price_at_error"
-																			class="errordatalabel sales_error default_price_error"></strong>
+																		<strong id="selling_price_at_error" class="errordatalabel sales_error default_price_error"></strong>
 																	</span>
 																</div>
 															</div>
@@ -1373,13 +970,9 @@
 																</div>
 																<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 																	<label class="form_lbl">After Tax<b style="color: red; font-size:16px;">*</b></label>
-																	<input type="number" name="MaxSellingPriceAfterTax" id="MaxSellingPriceAfterTax" step="any" placeholder="Enter max price (after tax) here" class="form-control mainforminp flexible_input"
-																		onkeyup="maxSellingPriceAfterTaxFn()"
-																		onkeypress="return ValidateNum(event);"
-																		onblur="maxVerifyPriceAfterTaxFn()" />
+																	<input type="number" name="MaxSellingPriceAfterTax" id="MaxSellingPriceAfterTax" step="any" placeholder="Enter max price (after tax) here" class="form-control mainforminp flexible_input" onkeyup="maxSellingPriceAfterTaxFn()" onkeypress="return ValidateNum(event);" onblur="maxVerifyPriceAfterTaxFn()" />
 																	<span class="text-danger">
-																		<strong id="max_selling_price_at_error"
-																			class="errordatalabel sales_error flexible_error maximum_price_error"></strong>
+																		<strong id="max_selling_price_at_error" class="errordatalabel sales_error flexible_error maximum_price_error"></strong>
 																	</span>
 																</div>
 															</div>
@@ -1390,53 +983,27 @@
 													<div class="col-xl-3 col-lg-8 col-md-12 col-sm-12 col-12 mb-1 non_service_div" style="text-align: right;">
 														<table style="width: 100%;font-size:12px;" class="rtable text-center">
 															<tr>
-																<td colspan="3">
-																	<label class="info_lbl" style="font-weight: bold;">Product Cost</label>
-																</td>
+																<td colspan="3"><label class="info_lbl" style="font-weight: bold;">Product Cost</label></td>
 															</tr>
 															<tr>
-																<td>
-																	<label class="info_lbl" style="font-weight: bold;">Cost Type</label>
-																</td>
-																<td>
-																	<label class="info_lbl" style="font-weight: bold;">Before Tax</label>
-																</td>
-																<td>
-																	<label class="info_lbl" style="font-weight: bold;">After Tax</label>
-																</td>
+																<td><label class="info_lbl" style="font-weight: bold;">Cost Type</label></td>
+																<td><label class="info_lbl" style="font-weight: bold;">Before Tax</label></td>
+																<td><label class="info_lbl" style="font-weight: bold;">After Tax</label></td>
 															</tr>
 															<tr>
-																<td title="Minimum Cost">
-																	<label class="info_lbl">Min. Cost</label>
-																</td>
-																<td>
-																	<label class="info_lbl min_cost_bt_lbl costing_data_lbl" id="mincostbvlbl"></label>
-																</td>
-																<td>
-																	<label class="info_lbl min_cost_at_lbl costing_data_lbl" id="mincostlbl"></label>
-																</td>
+																<td title="Minimum Cost"><label class="info_lbl">Min. Cost</label></td>
+																<td><label class="info_lbl min_cost_bt_lbl costing_data_lbl" id="mincostbvlbl"></label></td>
+																<td><label class="info_lbl min_cost_at_lbl costing_data_lbl" id="mincostlbl"></label></td>
 															</tr>
 															<tr id="averagecostabletr">
-																<td title="Average Cost">
-																	<label class="info_lbl">Avg. Cost</label>
-																</td>
-																<td>
-																	<label class="info_lbl avg_cost_bt_lbl costing_data_lbl" id="averagecostbvlbl"></label>
-																</td>
-																<td>
-																	<label class="info_lbl avg_cost_at_lbl costing_data_lbl" id="averagecostlbl"></label>
-																</td>
+																<td title="Average Cost"><label class="info_lbl">Avg. Cost</label></td>
+																<td><label class="info_lbl avg_cost_bt_lbl costing_data_lbl" id="averagecostbvlbl"></label></td>
+																<td><label class="info_lbl avg_cost_at_lbl costing_data_lbl" id="averagecostlbl"></label></td>
 															</tr>
 															<tr id="maxcostabletr">
-																<td title="Maximum Cost">
-																	<label class="info_lbl">Max. Cost</label>
-																</td>
-																<td>
-																	<label class="info_lbl max_cost_bt_lbl costing_data_lbl" id="maxcostbvlbl"></label>
-																</td>
-																<td>
-																	<label class="info_lbl max_cost_at_lbl costing_data_lbl" id="maxcostlbl"></label>
-																</td>
+																<td title="Maximum Cost"><label class="info_lbl">Max. Cost</label></td>
+																<td><label class="info_lbl max_cost_bt_lbl costing_data_lbl" id="maxcostbvlbl"></label></td>
+																<td><label class="info_lbl max_cost_at_lbl costing_data_lbl" id="maxcostlbl"></label></td>
 															</tr>
 														</table>
 													</div>
@@ -1543,8 +1110,7 @@
 </div>
 {{-- end of item Register --}}
 
-<div class="modal fade text-left" id="batchupdateformodal" data-keyboard="false" data-backdrop="static" tabindex="-1"
-	role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y: scroll;">
+<div class="modal fade text-left" id="batchupdateformodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y: scroll;">
 	<div class="modal-dialog modal-xl" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -1691,7 +1257,7 @@
 			<div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
 				<div class="row m-1">
 					<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
-						<form action="{{ route('dropzone.upload') }}" class="dropzone dropzone-area" id="dropzoneForm">
+						<form action="{{ route('dropzone.upload',['company' => 'moplaco']) }}" class="dropzone dropzone-area" id="dropzoneForm">
 							<div class="dz-message">Drop files here or click to upload.</div>
 							<input type="hidden" name="regitemsid" id="regitemsid">
 						</form>
@@ -1749,8 +1315,7 @@
 										<th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
 											<button type="button" name="docmnt_btn" id="docmnt_btn" class="btn btn-sm btn-light" style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i class="fa fa-plus fa-lg" aria-hidden="true" style="font-size: :14%;"></i></button>
 										</th>
-										<th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;">
-										</th>
+										<th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;"></th>
 									</tr>
 								</tfoot>
 							</table>
@@ -1779,8 +1344,10 @@
 </div>
 <!--/ end manage document modal-->
 @include('layout.universal-component')
+
 @endsection
 @section('scripts')
+
 <script type="text/javascript">
 	var gblIndex = 0;
 	var itemtable = '';
@@ -1930,19 +1497,17 @@
 				let token = $('meta[name="csrf-token"]').attr('content');
 				$.ajax({
 					type: 'GET',
-					url: "{{ route('dropzone.delete') }}",
+					url: "{{ route('dropzone.delete',['company' => 'moplaco']) }}",
 					data: {
 						name: params
 					},
 					success: function(resp) {
 						if (resp.success) {
-							toastrMessage('success', "Successful", "Success");
+							toastrMessage('success',"Successful","Success");
 							var id = $('#regitemsid').val();
-							// $('#imagePanel').hide();
 							load_images(id);
 						} else {
-							swal.fire("Whoops!", 'Something went wrong please contact support team.',
-								"error");
+							swal.fire("Whoops!",'Something went wrong please contact support team.',"error");
 						}
 					},
 					error: function(resp) {
@@ -2086,9 +1651,6 @@
 							Image not uploaded. You can upload an image for reference if needed.
 						</div>
 					</div>
-					<button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
-					<button id="closebutton-doc" type="button" class="btn btn-danger form_btn"
-						data-dismiss="modal">Close</button>
 				</div>
 			</div>
 		</section>`);
@@ -2419,14 +1981,11 @@
 							maxreturn = maxc >= 0 ? maxc : 0;
 							maxreturn = maxreturn >= row.wholeSellerMinAmount ? maxreturn : 0;
 						}
-						anchor =
-							'<div class="text-center"><a class="showItem" href="javascript:void(0)"  data-id="' +
-							data + '" data-category="' + row.Category + '" data-uom="' + row.UOM +
-							'" data-max="' + maxreturn + '" data-pending="' + pendingquantity +
-							'" data-balance="' + balance + '" data-minstock="' + minimumstock +
-							'" data-minamount="' + minamount + '" data-maxicost="' + maxcost +
-							'" data-averagecost="' + averagcostcost +
-							'" title="view items"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>';
+						anchor = `<div class="text-center">
+								<a class="showItem" onclick="showitemInformation(${data},${maxcost},${averagcostcost})" href="javascript:void(0)" title="view items">
+									<i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+								</a>
+							</div>`;
 						return anchor;
 					}
 				}
@@ -2873,7 +2432,7 @@
 		}
 	}
 
-	function showitemInformation(itemid, uom, category, maxicost, averagecost) {
+	function showitemInformation(itemid, maxicost, averagecost) {
 		createItemInfoFn(itemid, maxicost, averagecost);
 		itemInfoTabMgtFn();
 		$('#docInfoModal').modal('show');
@@ -2953,8 +2512,7 @@
 
 			$('#barcodeinfocode').text(value.Code);
 			var itemdescription = value.Description;
-			var img =
-				`<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:90%;height:15rem;"/>`;
+			var img = `<img class="card-img-top" src="${value.imageName}" alt="barcode not found" style="width:100%;height:15rem;"/>`;
 			$("#barcodeinfoimages").html(img);
 
 			if (value.imageName == null) {
@@ -2981,8 +2539,7 @@
 			priceTypeMgtFn(value.price_type);
 
 			if (product_class == "Goods" || product_class == "Commodity") {
-				upload_image_link = `
-					<li><hr class="dropdown-divider"></li>
+				upload_image_link = `<li><hr class="dropdown-divider"></li>
 					<li>
 						<a class="dropdown-item" id="imageuploadbutton" onclick="openImageUploadFn(${recordId})" title="Open image upload form">
 						<span><i class="fa-regular fa-cloud-arrow-up"></i> Image Upload</span>
@@ -3444,7 +3001,8 @@
 			//         </div>
 			//     </div>
 			// </section>`);
-			} else if (value.imageName != null) {
+			} 
+			else if (value.imageName != null) {
 				$('#barcodeDiv').show();
 				$('#barcodeimagesupdate').show();
 				$('#nobarcodediv').html("");
@@ -3455,201 +3013,6 @@
 
 			$('#ItemCodeMode').val(value.item_code_mode);
 			$('#codeHidden').val(value.old_item_code);
-
-			// switch (costtype) {
-			//     case '1': // average cost vlaues
-			//         if(value.averageCost>0){
-			//             $('#pmretail').prop('readonly', false);
-			//             $('#pmwholesale').prop('readonly', false);
-			//         } else{
-			//             $('#pmretail').prop('readonly', true);
-			//             $('#pmwholesale').prop('readonly', true);
-			//         }
-			//         break;
-			//     case '0': // maximum cost value
-			//         if(value.MaxCost>0){
-			//             $('#pmretail').prop('readonly', false);
-			//             $('#pmwholesale').prop('readonly', false);
-			//         } else{
-			//             $('#pmretail').prop('readonly', true);
-			//             $('#pmwholesale').prop('readonly', true);
-			//         }
-			//         break;
-			//     default:
-			//         break;
-			// }
-
-			// switch(value.RetailerPrice){
-			//     case 0:
-			//         $('#retailPrice').val('');
-			//         $('#retailPricehidden').val('');
-			//         $('#notifiablereailerpriceid').val('');
-			//         $('#retailPricebv').val('');
-
-			//     break;
-			//     default:
-			//         var retailPricebeforeVat = (parseFloat(value.RetailerPrice) / 1.15).toFixed(2);
-			//         $('#retailPrice').val(value.RetailerPrice);
-			//         $('#retailPricehidden').val(value.RetailerPrice);
-			//         $('#notifiablereailerpriceid').val(value.RetailerPrice);
-			//         $('#retailPricebv').val(retailPricebeforeVat);
-			// }
-
-			// switch(value.WholesellerPrice){
-			//     case 0:
-			//         $('#wholeSellerPrice').val('');
-			//         $('#wholeSellerPricehidden').val('');
-			//         $('#wholeSellerPricebv').val('');
-			//         $('#notifiablewholesellerpriceid').val('');
-			//         $("#wholeSellerMinAmount").prop("readonly", true);
-
-			//     break;
-			//     default:
-			//         var wholesalePricebeforeVat = (parseFloat(value.WholesellerPrice) / 1.15).toFixed(2);
-			//         $('#wholeSellerPrice').val(value.WholesellerPrice);
-			//         $('#wholeSellerPricehidden').val(value.WholesellerPrice);
-			//         $('#notifiablewholesellerpriceid').val(value.WholesellerPrice);
-			//         $('#wholeSellerPricebv').val(wholesalePricebeforeVat);
-			//         $("#wholeSellerMinAmount").prop("readonly", false);
-			// }
-
-			// switch(value.MinimumStock){
-			//     case 0:
-			//         $('#minimumstock').val('');
-			//     break;
-			//     default:
-			//         $('#minimumstock').val(value.MinimumStock);
-			// }
-
-			// switch(value.wholeSellerMinAmount){
-			//     case 0:
-			//     $('#wholeSellerMinAmount').val('');
-			//     break;
-			//     default:
-			//     $('#wholeSellerMinAmount').val(value.wholeSellerMinAmount);
-			// }
-
-			// switch (value.itemGroup) {
-			//     case 'Imported':
-			//         switch (importpriceupdate) {
-			//             case '1':
-			//                     $('#retailPricebv').prop('readonly', false);
-			//                     $('#retailPrice').prop('readonly', false);
-			//                     $('#wholeSellerPricebv').prop('readonly', false);
-			//                     $('#wholeSellerPrice').prop('readonly', false);
-			//                     $('#wholeSellerMinAmount').prop('readonly', false);
-			//                     $('#pmwholesale').prop('readonly', false);
-			//                     $('#pmretail').prop('readonly', false);
-			//                 break;
-			//             default:
-			//                     $('#retailPricebv').prop('readonly', true);
-			//                     $('#retailPrice').prop('readonly', true);
-			//                     $('#wholeSellerPricebv').prop('readonly', true);
-			//                     $('#wholeSellerPrice').prop('readonly', true);
-			//                     $('#wholeSellerMinAmount').prop('readonly', true);
-			//                     $('#pmwholesale').prop('readonly', true);
-			//                     $('#pmretail').prop('readonly', true);
-			//                 break;
-			//         }
-			//         if(max!=0){
-			//             if(importcostpermission==1){
-			//             $('#mincostbvlbl').html(mincostbv);  
-			//             $('#averagecostbvlbl').html(avresult); 
-			//             $('#maxcostbvlbl').html(mresult);
-			//             $('#mincostlbl').html(mnc);
-			//             $('#averagecostlbl').html(avc);
-			//             $('#maxcostlbl').html(mxnc);
-			//             costTablesetColor(costtype);
-			//             removeclassfromcost();
-			//         }
-			//         else{
-			//             addclasstocost(value.pmwholesale,value.pmretail);
-			//             removeAverageCostColor();
-			//             removeMaxCostColor();
-			//         }
-			//         }else{
-			//             $('#mincostbvlbl').html(mincostbv);  
-			//             $('#averagecostbvlbl').html(avresult); 
-			//             $('#maxcostbvlbl').html(mresult);
-			//             $('#mincostlbl').html(mnc);
-			//             $('#averagecostlbl').html(avc);
-			//             $('#maxcostlbl').html(mxnc);
-			//             removeAverageCostColor();
-			//             removeMaxCostColor();
-			//         }
-
-			//         break;
-			//     default:
-			//         switch (localpriceupdate) {
-			//             case '1':
-			//                 $('#retailPricebv').prop('readonly', false);
-			//                 $('#retailPrice').prop('readonly', false);
-			//                 $('#wholeSellerPricebv').prop('readonly', false);
-			//                 $('#wholeSellerPrice').prop('readonly', false);
-			//                 $('#wholeSellerMinAmount').prop('readonly', false);
-			//                 $('#pmwholesale').prop('readonly', false);
-			//                 $('#pmretail').prop('readonly', false);
-			//                 break;
-			//             default:
-			//                 $('#retailPricebv').prop('readonly', true);
-			//                 $('#retailPrice').prop('readonly', true);
-			//                 $('#wholeSellerPricebv').prop('readonly', true);
-			//                 $('#wholeSellerPrice').prop('readonly', true);
-			//                 $('#wholeSellerMinAmount').prop('readonly', true);
-			//                 $('#pmwholesale').prop('readonly', true);
-			//                 $('#pmretail').prop('readonly', true);
-			//                 break;
-			//         }
-			//         if(max!=0){
-			//             if(localcostpermission==1){
-			//                 $('#mincostbvlbl').html(mincostbv);  
-			//                 $('#averagecostbvlbl').html(avresult); 
-			//                 $('#maxcostbvlbl').html(mresult);
-			//                 $('#mincostlbl').html(mnc);
-			//                 $('#averagecostlbl').html(avc);
-			//                 $('#maxcostlbl').html(mxnc);
-			//                 removeclassfromcost();
-			//                 costTablesetColor(costtype);
-
-			//                 switch (value.pmretail) {
-			//                     case 0:
-			//                         $('#pmretail').val('');
-			//                         break;
-			//                     default:
-			//                         $('#pmretail').val(value.pmretail);
-			//                         break;
-			//                 }
-			//                 switch (value.pmwholesale) {
-			//                     case 0:
-			//                         $('#pmwholesale').val('');
-			//                         break;
-			//                     default:
-			//                         $('#pmwholesale').val(value.pmwholesale);
-			//                         break;
-			//                 }
-
-			//                 }
-			//             else{
-			//                 addclasstocost(value.pmwholesale,value.pmretail);
-			//                 removeAverageCostColor();
-			//                 removeMaxCostColor();
-			//             }
-			//         }else{
-			//             removeAverageCostColor();
-			//             removeMaxCostColor();
-			//             $('#mincostbvlbl').html(mincostbv);  
-			//             $('#averagecostbvlbl').html(avresult); 
-			//             $('#maxcostbvlbl').html(mresult);
-			//             $('#mincostlbl').html(mnc);
-			//             $('#averagecostlbl').html(avc);
-			//             $('#maxcostlbl').html(mxnc);
-			//         }
-			//         break;
-			// }
-
-			somedivhideandshow(value.Type);
-			checkminstockpermission(value.itemGroup);
-			editransaction(transaction);
 		});
 
 		$.each(response.compatible_data, function(index, value) {

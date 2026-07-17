@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Booking;
 
 use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
+use App\Models\MaterialIssueItem;
+use App\Models\MaterialIssueRequest;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Yajra\DataTables\Facades\DataTables;
 
 class booking extends Controller
 {
@@ -37,6 +41,300 @@ class booking extends Controller
     }
 
     return Carbon::now('Africa/Addis_Ababa')->format('Y-m-d');
+  }
+
+  /**
+   * One row per therapist: whichever booking_services row they're
+   * currently tied to for this date (most recent by service time,
+   * excluding cancelled bookings), used to surface the Category + Selection
+   * Mode (Assignment/Request) on the Therapist Timing table.
+   */
+  private function activeAssignmentRankedSubquery(string $attendanceDate)
+  {
+    $activeAssignment = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->whereNotNull('booking_services.therapists_id')
+      ->whereDate('bookings.booking_date', $attendanceDate)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->select(
+        'booking_services.therapists_id',
+        'booking_services.categories_id',
+        DB::raw("COALESCE(categories.Name, '') as category_name"),
+        'booking_services.selection_mode',
+        DB::raw("COALESCE(memberships.Name, '') as client_name"),
+        DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
+        'booking_services.ticket_no',
+        'booking_services.service_start_time',
+        'booking_services.service_finish_time',
+        'bookings.booking_date',
+        DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as booking_type_label"),
+        DB::raw('ROW_NUMBER() OVER (PARTITION BY booking_services.therapists_id ORDER BY booking_services.service_time DESC, booking_services.id DESC) as rn')
+      );
+
+    return DB::query()->fromSub($activeAssignment, 'ranked_assignment')->where('rn', 1);
+  }
+
+  /**
+   * Per (therapist, category) letter code per service assigned that day,
+   * for the "Services" column on Therapist Timing — one letter per
+   * service, "R" for Request selection mode or "A" for Assignment, grouped
+   * (all R's then all A's, e.g. two Request + three Assignment shows
+   * "RRAAA") rather than in chronological order. Deliberately unfiltered
+   * by recency (unlike activeAssignmentRankedSubquery's rn=1 "most recent
+   * only" cut), since this needs every service assigned that day, not just
+   * the latest one.
+   */
+  private function serviceCountByTherapistCategorySubquery(string $attendanceDate)
+  {
+    return DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->whereNotNull('booking_services.therapists_id')
+      ->whereDate('bookings.booking_date', $attendanceDate)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->groupBy('booking_services.therapists_id', 'booking_services.categories_id')
+      ->select(
+        'booking_services.therapists_id',
+        'booking_services.categories_id',
+        DB::raw("
+          GROUP_CONCAT(
+            CASE WHEN LOWER(booking_services.selection_mode) = 'request' THEN 'R' ELSE 'A' END
+            ORDER BY CASE WHEN LOWER(booking_services.selection_mode) = 'request' THEN 0 ELSE 1 END, booking_services.id
+            SEPARATOR ''
+          ) as service_count
+        ")
+      );
+  }
+
+  private function assignmentEmployeesByTypeBuilder(int $type, string $attendanceDate, string $typeLabel)
+  {
+    $activeAssignmentRanked = $this->activeAssignmentRankedSubquery($attendanceDate);
+
+    return DB::table('employees')
+      ->join('employee_skill_sets', 'employees.id', '=', 'employee_skill_sets.employees_id')
+      ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
+      ->leftJoin('attendance_logs', function ($join) use ($attendanceDate) {
+        $join
+          ->on('attendance_logs.employees_id', '=', 'employees.id')
+          ->where('attendance_logs.Date', '=', $attendanceDate);
+      })
+      ->leftJoinSub($activeAssignmentRanked, 'active_assignment', 'active_assignment.therapists_id', '=', 'employees.id')
+      ->where('employees.Status', 'Active')
+      ->where(function ($query) use ($type) {
+        $query->where('categories.categories_id', $type)->orWhere('employee_skill_sets.type', $type);
+      })
+      ->groupBy('employees.id', 'employees.name', 'employees.EmployeeID')
+      ->select(
+        'employees.id',
+        'employees.name as fullname',
+        'employees.EmployeeID as employee_id',
+        DB::raw("'{$typeLabel}' as booking_type"),
+        DB::raw('MIN(attendance_logs.Time) as attendance_time'),
+        DB::raw('MIN(CASE WHEN attendance_logs.PunchType = 1 THEN attendance_logs.Time END) as punch_in_time'),
+        DB::raw('MAX(CASE WHEN attendance_logs.PunchType = 0 THEN attendance_logs.Time END) as punch_out_time'),
+        DB::raw('MAX(active_assignment.category_name) as category_name'),
+        DB::raw('MAX(active_assignment.selection_mode) as selection_mode')
+      );
+  }
+
+  /**
+   * Therapist Timing (per Spa/Salon sub-tab): one row per (employee, skill
+   * category) pair from employee_skill_sets, ordered so the DataTables
+   * RowGroup extension can cluster employees under the specific category
+   * they're skilled in (an employee skilled in more than one category
+   * within the same group appears once under each), sorted by Punch In
+   * time ascending within each group.
+   */
+  public function assignmentEmployeesBySkillCategoryBuilder(int $type, string $attendanceDate)
+  {
+    $activeAssignmentRanked = $this->activeAssignmentRankedSubquery($attendanceDate);
+    $serviceCounts = $this->serviceCountByTherapistCategorySubquery($attendanceDate);
+
+    return DB::table('employee_skill_sets')
+      ->join('employees', 'employees.id', '=', 'employee_skill_sets.employees_id')
+      ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
+      ->leftJoin('attendance_logs', function ($join) use ($attendanceDate) {
+        $join
+          ->on('attendance_logs.employees_id', '=', 'employees.id')
+          ->where('attendance_logs.Date', '=', $attendanceDate);
+      })
+      // Matched on category as well as therapist — otherwise a therapist
+      // skilled in more than one category (e.g. Massage and Facial) would
+      // have their single most-recent assignment attached to every one of
+      // their category rows, showing "A" status and that assignment's
+      // client/ticket info even under a category they aren't actually
+      // working in today.
+      ->leftJoinSub($activeAssignmentRanked, 'active_assignment', function ($join) {
+        $join->on('active_assignment.therapists_id', '=', 'employees.id')
+          ->on('active_assignment.categories_id', '=', 'employee_skill_sets.categories_id');
+      })
+      ->leftJoinSub($serviceCounts, 'service_counts', function ($join) {
+        $join->on('service_counts.therapists_id', '=', 'employees.id')
+          ->on('service_counts.categories_id', '=', 'employee_skill_sets.categories_id');
+      })
+      ->where('employees.Status', 'Active')
+      ->where(function ($query) use ($type) {
+        $query->where('categories.categories_id', $type)->orWhere('employee_skill_sets.type', $type);
+      })
+      ->groupBy(
+        'employees.id',
+        'employees.name',
+        'employees.EmployeeID',
+        'employee_skill_sets.categories_id',
+        'categories.Name'
+      )
+      ->select(
+        'employees.id',
+        'employees.name as fullname',
+        'employees.EmployeeID as employee_id',
+        DB::raw("COALESCE(categories.Name, 'Uncategorized') as category_group_name"),
+        DB::raw('MIN(attendance_logs.Time) as attendance_time'),
+        DB::raw('MIN(CASE WHEN attendance_logs.PunchType = 1 THEN attendance_logs.Time END) as punch_in_time'),
+        DB::raw('MAX(CASE WHEN attendance_logs.PunchType = 0 THEN attendance_logs.Time END) as punch_out_time'),
+        DB::raw('MAX(active_assignment.category_name) as category_name'),
+        DB::raw('MAX(active_assignment.selection_mode) as selection_mode'),
+        DB::raw('MAX(active_assignment.client_name) as active_client_name'),
+        DB::raw('MAX(active_assignment.service_name) as active_service_name'),
+        DB::raw('MAX(active_assignment.ticket_no) as active_ticket_no'),
+        DB::raw('MAX(active_assignment.service_start_time) as active_service_start_time'),
+        DB::raw('MAX(active_assignment.service_finish_time) as active_service_finish_time'),
+        DB::raw('MAX(active_assignment.booking_date) as active_booking_date'),
+        DB::raw('MAX(active_assignment.booking_type_label) as active_booking_type_label'),
+        DB::raw("COALESCE(MAX(service_counts.service_count), '') as service_count")
+      )
+      // Ordered by the underlying columns/expressions (not the SELECT
+      // aliases) so this survives Yajra's count-only query variant, which
+      // drops the SELECT list but keeps the ORDER BY clause.
+      ->orderByRaw('COALESCE(categories.Name, "Uncategorized") asc')
+      ->orderByRaw('MIN(CASE WHEN attendance_logs.PunchType = 1 THEN attendance_logs.Time END) asc');
+  }
+
+  /**
+   * Auto-creates a Store Material Issue request from the assigned service's
+   * active recipe (ingredients_terapists/ingredients_services), right after
+   * a therapist assignment succeeds. Skips silently — never blocks the
+   * assignment — when there's no service, an active recipe already has a
+   * pending/issued request for this row, or no active recipe exists at all.
+   */
+  private function autoCreateMaterialIssueRequest(int $bookingServiceId, int $bookingsId, ?int $servicesId): void
+  {
+    if (empty($servicesId)) {
+      return;
+    }
+
+    try {
+      if (MaterialIssueRequest::where('booking_service_id', $bookingServiceId)
+        ->whereIn('statuses_id', [MaterialIssueRequest::STATUS_PENDING, MaterialIssueRequest::STATUS_ISSUED])
+        ->exists()) {
+        return;
+      }
+
+      $recipeHeader = DB::table('ingredients_terapists')
+        ->where('services_id', $servicesId)
+        ->where('statuses_id', 9)
+        ->first();
+
+      if (!$recipeHeader) {
+        return;
+      }
+
+      $lines = DB::table('ingredients_services')
+        ->where('ingredients_terapists_id', $recipeHeader->id)
+        ->whereNotNull('regitems_id')
+        ->whereNotNull('qty')
+        ->get();
+
+      if ($lines->isEmpty()) {
+        return;
+      }
+
+      DB::transaction(function () use ($bookingServiceId, $bookingsId, $servicesId, $lines) {
+        // Re-check inside the transaction to defend against a rapid
+        // double-submit of Assign racing the guard above.
+        if (MaterialIssueRequest::where('booking_service_id', $bookingServiceId)
+          ->whereIn('statuses_id', [MaterialIssueRequest::STATUS_PENDING, MaterialIssueRequest::STATUS_ISSUED])
+          ->lockForUpdate()
+          ->exists()) {
+          return;
+        }
+
+        $issueRequest = MaterialIssueRequest::create([
+          'booking_service_id' => $bookingServiceId,
+          'bookings_id' => $bookingsId,
+          'services_id' => $servicesId,
+          'statuses_id' => MaterialIssueRequest::STATUS_PENDING,
+          'created_by_user_id' => Auth::id(),
+        ]);
+
+        foreach ($lines as $line) {
+          MaterialIssueItem::create([
+            'material_issue_request_id' => $issueRequest->id,
+            'regitems_id' => $line->regitems_id,
+            'qty_requested' => $line->qty,
+            'unit_label' => $line->units,
+            'unit_cost_snapshot' => $line->unit_cost,
+          ]);
+        }
+
+        $serviceName = optional(DB::table('services')->where('id', $servicesId)->first())->ServiceName;
+
+        $this->logBookingAction(
+          $bookingsId,
+          'Material Issue Requested',
+          'In Service',
+          "Auto-created material issue request ({$lines->count()} item(s)) for service '{$serviceName}'."
+        );
+      });
+    } catch (\Throwable $e) {
+      // A failure here must never turn an already-successful therapist
+      // assignment into an error response.
+      Log::error('autoCreateMaterialIssueRequest failed', [
+        'booking_service_id' => $bookingServiceId,
+        'error' => $e->getMessage(),
+      ]);
+    }
+  }
+
+  /**
+   * Auto-rejects a still-pending Store Material Issue request when a
+   * therapist assignment is undone. An already-`issued` request is left
+   * untouched — the stock deduction already happened, and reversing it in
+   * software wouldn't un-hand-back physical goods.
+   */
+  private function autoRejectMaterialIssueRequest(int $bookingServiceId, int $bookingsId, string $undoReason): void
+  {
+    try {
+      DB::transaction(function () use ($bookingServiceId, $bookingsId, $undoReason) {
+        $issueRequest = MaterialIssueRequest::where('booking_service_id', $bookingServiceId)
+          ->where('statuses_id', MaterialIssueRequest::STATUS_PENDING)
+          ->lockForUpdate()
+          ->first();
+
+        if (!$issueRequest) {
+          return;
+        }
+
+        $issueRequest->update([
+          'statuses_id' => MaterialIssueRequest::STATUS_REJECTED,
+          'rejected_at' => now(),
+          'reason' => 'Auto-rejected: therapist assignment was undone. ' . $undoReason,
+        ]);
+
+        $this->logBookingAction(
+          $bookingsId,
+          'Material Issue Auto-Rejected',
+          'Checked In',
+          "Material issue request auto-rejected because the therapist assignment was undone. Reason: {$undoReason}"
+        );
+      });
+    } catch (\Throwable $e) {
+      Log::error('autoRejectMaterialIssueRequest failed', [
+        'booking_service_id' => $bookingServiceId,
+        'error' => $e->getMessage(),
+      ]);
+    }
   }
 
   private function assignmentEmployeesByType(int $type, string $attendanceDate)
@@ -198,12 +496,39 @@ class booking extends Controller
   {
     $this->autoCancelStaleBookings();
 
-    $catagories_spa = DB::table('categories')
-      ->where('categories.categories_id', 54)
-      ->get();
-    $catagories_salon = DB::table('categories')
-      ->where('categories.categories_id', 53)
-      ->get();
+    // Categories with an active booking service today are floated to the
+    // front of the Frontdesk grid's columns (and every other place that
+    // reuses these same lists — the Category filter, the booking modal's
+    // Category select, etc.), alphabetical within each group — so the
+    // categories staff actually need to look at aren't buried among idle
+    // ones off to the right.
+    $frontdeskToday = Carbon::now('Africa/Addis_Ababa')->toDateString();
+    $activeCategoryIds = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->whereDate('bookings.booking_date', $frontdeskToday)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->distinct()
+      ->pluck('booking_services.categories_id')
+      ->all();
+
+    $sortCategoriesByActivity = function ($categories) use ($activeCategoryIds) {
+      return $categories
+        ->sortBy(fn ($category) => in_array($category->id, $activeCategoryIds, true) ? 0 : 1)
+        ->values();
+    };
+
+    $catagories_spa = $sortCategoriesByActivity(
+      DB::table('categories')
+        ->where('categories.categories_id', 54)
+        ->orderBy('Name')
+        ->get()
+    );
+    $catagories_salon = $sortCategoriesByActivity(
+      DB::table('categories')
+        ->where('categories.categories_id', 53)
+        ->orderBy('Name')
+        ->get()
+    );
 
     $employees = DB::table('employees')
       ->join('employee_skill_sets', 'employees.id', '=', 'employee_skill_sets.employees_id')
@@ -243,6 +568,26 @@ class booking extends Controller
       )
       ->orderBy('services.ServiceName')
       ->get();
+
+    $servicesBaseQuery = fn () => DB::table('services')
+      ->leftJoin('categories', 'services.categories_id', '=', 'categories.id')
+      ->select(
+        'services.id',
+        'services.ServiceName',
+        'services.duration',
+        'services.categories_id',
+        'categories.name as category_name'
+      )
+      ->orderBy('services.ServiceName');
+
+    // Scoped by service_type (normalized_services_service_type migration) so
+    // the category tab badges/Add Booking modal Service dropdown only ever
+    // offer services matching the row's own Spa/Salon tab.
+    $servicesSpa = $servicesBaseQuery()->where('services.service_type', 'spa')->get();
+    $servicesSalon = $servicesBaseQuery()->where('services.service_type', 'salon')->get();
+    $serviceCountByCategorySpa = $servicesSpa->countBy('categories_id');
+    $serviceCountByCategorySalon = $servicesSalon->countBy('categories_id');
+
     $attendanceDate = $this->attendanceDateFromRequest(request());
     $spa_employess = $this->assignmentEmployeesByType(54, $attendanceDate);
     $salon_employess = $this->assignmentEmployeesByType(53, $attendanceDate);
@@ -254,6 +599,28 @@ class booking extends Controller
       ->groupBy(function ($item) {
         return $item['time_key'] . '_' . $item['categories_id'];
       });
+    // Same source collection as $bookingGrid, regrouped by therapist instead
+    // of category — powers the Therapist tab's grid (one column per
+    // therapist instead of per category).
+    $therapistBookingGrid = $bookingAdd
+      ->filter(fn($item) => !empty($item['time_key']) && !empty($item['therapists_id']))
+      ->groupBy(function ($item) {
+        return $item['time_key'] . '_' . $item['therapists_id'];
+      });
+
+    // A separate, re-ordered copy of $employees for the Therapist tab's grid
+    // columns only — therapists with an assignment today first. $employees
+    // itself stays alphabetical since it also feeds the Request Therapist
+    // <select> in the Add/Edit Booking modal.
+    $todayDateString = Carbon::now('Africa/Addis_Ababa')->toDateString();
+    $therapistIdsAssignedToday = $bookingAdd
+      ->where('booking_date', $todayDateString)
+      ->pluck('therapists_id')
+      ->filter()
+      ->unique();
+    $employeesGridOrder = $employees
+      ->sortByDesc(fn($employee) => $therapistIdsAssignedToday->contains($employee->id) ? 1 : 0)
+      ->values();
 
     $roomAvailabilityByCategory = collect();
     if (Schema::hasTable('spa_rooms')) {
@@ -304,19 +671,31 @@ class booking extends Controller
     $bookingTimeSetting = $this->getBookingTimeSetting();
     $timeline = $this->buildBookingTimeline($bookingTimeSetting, (int) $bookingTimeSetting->segment_minutes);
     $timelineFullTime = $this->buildBookingTimeline($bookingTimeSetting, 60);
+    // Assign modal's Start Time picker needs finer granularity than the
+    // booking form's own segment_minutes slots — every minute, not every
+    // 15/30. buildBookingTimeline() floors stepMinutes at 5 by default for
+    // its other (booking form) callers, so this is the one call site that
+    // overrides that floor down to 1.
+    $timelineMinutes = $this->buildBookingTimeline($bookingTimeSetting, 1, 1);
 
     return view('booking.booking', [
       'host' => $host,
       'catagories_spa' => $catagories_spa,
       'catagories_salon' => $catagories_salon,
       'employees' => $employees,
+      'employeesGridOrder' => $employeesGridOrder,
       'spa_employess' => $spa_employess,
       'salon_employess' => $salon_employess,
       'clients' => $clients,
       'services' => $services,
+      'servicesSpa' => $servicesSpa,
+      'servicesSalon' => $servicesSalon,
+      'serviceCountByCategorySpa' => $serviceCountByCategorySpa,
+      'serviceCountByCategorySalon' => $serviceCountByCategorySalon,
       'bookingEvents' => $bookingEvents,
       'bookingAdd' => $bookingAdd,
       'bookingGrid' => $bookingGrid,
+      'therapistBookingGrid' => $therapistBookingGrid,
       'roomAvailabilityByCategory' => $roomAvailabilityByCategory,
       'therapistAvailabilityByCategory' => $therapistAvailabilityByCategory,
       'confirmedBookingsByCategoryDate' => $confirmedBookingsByCategoryDate,
@@ -324,6 +703,7 @@ class booking extends Controller
       'regions' => $regions,
       'timeline' => $timeline,
       'timelineFullTime' => $timelineFullTime,
+      'timelineMinutes' => $timelineMinutes,
       'bookingTimeSetting' => $bookingTimeSetting,
       'users' => $users,
     ]);
@@ -489,10 +869,10 @@ class booking extends Controller
    * Build a list of selectable time slots stepping by $stepMinutes across the
    * configured booking window, formatted per the admin's time-format setting.
    */
-  private function buildBookingTimeline($setting, int $stepMinutes): array
+  private function buildBookingTimeline($setting, int $stepMinutes, int $minStepMinutes = 5): array
   {
     $timeline = [];
-    $stepMinutes = max(5, $stepMinutes);
+    $stepMinutes = max($minStepMinutes, $stepMinutes);
     $start = Carbon::parse($setting->start_time ?? '08:00:00');
     $end = Carbon::parse($setting->end_time ?? '20:00:00');
     $format = $setting->time_format ?? '12h';
@@ -585,22 +965,16 @@ class booking extends Controller
       );
     }
 
-    $status = DB::table('statuses')
-      ->where('id', $validated['status_id'])
-      ->first();
-
-    if (!$status) {
-      return response()->json(
-        [
-          'message' => 'Status not found.',
-        ],
-        422
-      );
-    }
+    // 16/17/26 are "virtual" status ids driven entirely by booking_status_label
+    // (see the migration docblock for 28/"Assigned") — they have no real row
+    // in `statuses`, so looking one up here would always fail even though
+    // status_id is already constrained to these three values by the
+    // validator above.
+    $virtualStatusNames = [16 => 'Booked', 17 => 'Checked In', 26 => 'Cancelled'];
 
     $isCancel = $targetStatusId === 26;
     $isUndo = $targetStatusId === 16;
-    $statusLabel = $isUndo ? 'Booked' : ($isCancel ? 'Cancelled' : $validated['status_label'] ?? $status->StatusName);
+    $statusLabel = $isUndo ? 'Booked' : ($isCancel ? 'Cancelled' : ($validated['status_label'] ?? $virtualStatusNames[$targetStatusId]));
 
     if ($isCancel && trim($validated['cancel_reason'] ?? '') === '') {
       return response()->json(
@@ -876,7 +1250,7 @@ class booking extends Controller
   }
 
   public function assignmentAttendance(Request $request)
-  {
+  { 
     $attendanceDate = $this->attendanceDateFromRequest($request);
 
     return response()->json([
@@ -991,6 +1365,1159 @@ class booking extends Controller
       'date' => $date,
       'spa' => $rows->where('booking_type', 'spa')->values(),
       'salon' => $rows->where('booking_type', 'salon')->values(),
+    ]);
+  }
+
+  /**
+   * Server-side Yajra DataTable for one Therapist Timing sub-tab (Spa or
+   * Salon, per the "category_group" query param). Rows are one per
+   * (employee, skill category) pair, pre-sorted by category then Punch In
+   * time so the DataTables RowGroup extension can cluster employees under
+   * their employee_skill_sets category.
+   */
+  public function assignmentAttendanceDataTable(Request $request)
+  {
+    $attendanceDate = $this->attendanceDateFromRequest($request);
+    $type = strtolower((string) $request->query('category_group', 'spa')) === 'salon' ? 53 : 54;
+
+    $query = $this->assignmentEmployeesBySkillCategoryBuilder($type, $attendanceDate);
+
+    // Status (Request/Assignment) and Punch Status are both derived/
+    // aggregated columns (MAX()/MIN() behind the "selection_mode",
+    // "punch_in_time", "punch_out_time" aliases), so they're filtered via
+    // HAVING against those aliases rather than a WHERE against a real
+    // column — the same multi-select "Frontdesk-style" filters as the
+    // Client Assignment table, just applied post-aggregation here.
+    $statusFilter = array_values(array_intersect((array) $request->input('status_filter', []), ['request', 'assignment']));
+    if (!empty($statusFilter)) {
+      $placeholders = implode(',', array_fill(0, count($statusFilter), '?'));
+      $query->havingRaw("LOWER(selection_mode) IN ({$placeholders})", $statusFilter);
+    }
+
+    $punchStatusFilter = array_values(array_intersect((array) $request->input('punch_status_filter', []), ['punched_in', 'punched_out', 'absent']));
+    if (!empty($punchStatusFilter)) {
+      $conditions = [];
+
+      if (in_array('punched_in', $punchStatusFilter, true)) {
+        $conditions[] = 'punch_in_time IS NOT NULL AND punch_out_time IS NULL';
+      }
+
+      if (in_array('punched_out', $punchStatusFilter, true)) {
+        $conditions[] = 'punch_in_time IS NOT NULL AND punch_out_time IS NOT NULL';
+      }
+
+      if (in_array('absent', $punchStatusFilter, true)) {
+        $conditions[] = 'punch_in_time IS NULL';
+      }
+
+      $query->havingRaw('(' . implode(' OR ', $conditions) . ')');
+    }
+
+    return DataTables::of($query)
+      ->filter(function ($query) {
+        $search = trim((string) request()->input('search.value', ''));
+
+        if ($search === '') {
+          return;
+        }
+
+        $like = "%{$search}%";
+        $query->where(function ($q) use ($like) {
+          $q->where('employees.name', 'like', $like)
+            ->orWhere('employees.EmployeeID', 'like', $like)
+            ->orWhere('categories.Name', 'like', $like);
+        });
+      })
+      // Employee name on top, Employee ID below it — same two-line
+      // treatment as the Customer Assignment table's Customer column.
+      ->editColumn('fullname', function ($row) {
+        return '<div class="assignment-customer-name">' . e($row->fullname ?: '—') . '</div>'
+          . ($row->employee_id ? '<div class="assignment-customer-code text-muted small">' . e($row->employee_id) . '</div>' : '');
+      })
+      ->editColumn('punch_in_time', fn ($row) => $row->punch_in_time ? Carbon::parse($row->punch_in_time)->format('g:i A') : '-')
+      ->editColumn('punch_out_time', fn ($row) => $row->punch_out_time ? Carbon::parse($row->punch_out_time)->format('g:i A') : '-')
+      ->editColumn('category_name', fn ($row) => $row->category_name ?: 'N/A')
+      ->editColumn('active_client_name', fn ($row) => $row->active_client_name ?: 'N/A')
+      ->editColumn('active_service_name', fn ($row) => $row->active_service_name ?: 'N/A')
+      ->editColumn('active_ticket_no', fn ($row) => $row->active_ticket_no ?: 'N/A')
+      ->editColumn('active_booking_date', fn ($row) => $row->active_booking_date ? Carbon::parse($row->active_booking_date)->format('M d, Y') : 'N/A')
+      ->editColumn('active_service_start_time', fn ($row) => $row->active_service_start_time ? Carbon::parse($row->active_service_start_time)->format('g:i A') : 'N/A')
+      ->editColumn('active_service_finish_time', fn ($row) => $row->active_service_finish_time ? Carbon::parse($row->active_service_finish_time)->format('g:i A') : 'N/A')
+      // Status reflects the therapist's current booking Selection Mode —
+      // the short "R"/"A" codes from the statuses table (ids 30/31), N/A
+      // when they have no active booking for the date.
+      ->addColumn('status', fn ($row) => $this->selectionModeStatusLabel($row->selection_mode ?? null))
+      ->editColumn('service_count', fn ($row) => !empty($row->service_count) ? e($row->service_count) : 'N/A')
+      ->addColumn('action', function ($row) {
+        return '<a href="javascript:void(0)" class="assignment-employee-info-btn"'
+          . ' data-employee-id="' . e($row->id) . '"'
+          . ' title="View Assignment Info">'
+          . '<i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
+      })
+      ->rawColumns(['fullname', 'action'])
+      ->addIndexColumn()
+      ->make(true);
+  }
+
+  /**
+   * Shapes one assignmentEmployeesByType() row for the Assignment tab's
+   * attendance table: formatted Punch In/Out times plus a derived status
+   * (Checked In / Checked Out / Absent) based on which punches exist.
+   */
+  private function formatAssignmentAttendanceRow($employee): array
+  {
+    $punchIn = $employee->punch_in_time ?? null;
+    $punchOut = $employee->punch_out_time ?? null;
+
+    if ($punchIn && $punchOut) {
+      $status = 'Checked Out';
+    } elseif ($punchIn) {
+      $status = 'Checked In';
+    } else {
+      $status = 'Absent';
+    }
+
+    return [
+      'id' => $employee->id,
+      'fullname' => $employee->fullname,
+      'employee_id' => $employee->employee_id,
+      'attendance_time' => $employee->attendance_time,
+      'display_time' => $employee->attendance_time
+        ? Carbon::parse($employee->attendance_time)->format('g:i A')
+        : '-',
+      'punch_in_time' => $punchIn,
+      'punch_out_time' => $punchOut,
+      'punch_in_display' => $punchIn ? Carbon::parse($punchIn)->format('g:i A') : '-',
+      'punch_out_display' => $punchOut ? Carbon::parse($punchOut)->format('g:i A') : '-',
+      'status' => $status,
+    ];
+  }
+
+  /**
+   * Powers the Booking page's top stat-card row (Scheduled/ReScheduled/
+   * Expired/Checked-in/Completed/Incomplete), shared across the Frontdesk,
+   * Assignment and Therapist tabs. Buckets are mutually exclusive and,
+   * deliberately, read-only — nothing here writes to bookings/
+   * booking_services/booking_status_label, so it can't affect what those
+   * fields display elsewhere (the Frontdesk card badges, the Client
+   * Assignment table's Status column, etc.). "ReScheduled" and "Expired"
+   * in particular are detected purely from the existing `actions` audit
+   * log (logged by store()'s reschedule branch and
+   * autoCancelStaleBookings() respectively) rather than by repurposing
+   * booking_status_label, which those other views already render as-is.
+   */
+  public function bookingStatusSummary(Request $request)
+  {
+    $date = $request->query('date') ?: Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'))->toDateString();
+
+    $serviceAgg = DB::table('booking_services')
+      ->where('without_service', 0)
+      ->groupBy('bookings_id')
+      ->select(
+        'bookings_id',
+        DB::raw('COUNT(*) as total_services'),
+        DB::raw('SUM(CASE WHEN service_finish_time IS NOT NULL THEN 1 ELSE 0 END) as finished_services'),
+        DB::raw('SUM(CASE WHEN floor IS NOT NULL OR service_start_time IS NOT NULL THEN 1 ELSE 0 END) as started_services')
+      );
+
+    $rescheduleLog = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('action', 'Rescheduled Booking')
+      ->groupBy('pageid')
+      ->select('pageid', DB::raw('COUNT(*) as reschedule_count'));
+
+    $expiredLog = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('action', 'like', 'Auto-Cancelled%')
+      ->groupBy('pageid')
+      ->select('pageid', DB::raw('COUNT(*) as expired_count'));
+
+    $rows = DB::table('bookings')
+      ->leftJoinSub($serviceAgg, 'svc', 'svc.bookings_id', '=', 'bookings.id')
+      ->leftJoinSub($rescheduleLog, 'resch', 'resch.pageid', '=', 'bookings.id')
+      ->leftJoinSub($expiredLog, 'exp', 'exp.pageid', '=', 'bookings.id')
+      ->whereDate('bookings.booking_date', $date)
+      ->select(
+        'bookings.statuses_id',
+        DB::raw('COALESCE(svc.total_services, 0) as total_services'),
+        DB::raw('COALESCE(svc.finished_services, 0) as finished_services'),
+        DB::raw('COALESCE(svc.started_services, 0) as started_services'),
+        DB::raw('COALESCE(resch.reschedule_count, 0) as reschedule_count'),
+        DB::raw('COALESCE(exp.expired_count, 0) as expired_count')
+      )
+      ->get();
+
+    $counts = [
+      'scheduled' => 0,
+      'rescheduled' => 0,
+      'expired' => 0,
+      'checked_in' => 0,
+      'completed' => 0,
+      'incomplete' => 0,
+    ];
+
+    foreach ($rows as $row) {
+      $statusId = (int) $row->statuses_id;
+      $hasServices = (int) $row->total_services > 0;
+
+      if ($hasServices && (int) $row->finished_services >= (int) $row->total_services) {
+        $counts['completed']++;
+      } elseif ((int) $row->started_services > 0) {
+        $counts['incomplete']++;
+      } elseif ($statusId === 17) {
+        $counts['checked_in']++;
+      } elseif ($statusId === 26 && (int) $row->expired_count > 0) {
+        $counts['expired']++;
+      } elseif ($statusId === 16 && (int) $row->reschedule_count > 0) {
+        $counts['rescheduled']++;
+      } elseif ($statusId === 16) {
+        $counts['scheduled']++;
+      }
+    }
+
+    return response()->json($counts);
+  }
+
+  /**
+   * Query builder version of assignmentCustomersForDate() — the mode/service
+   * name/customer-vs-"Same client" logic is expressed in SQL (CASE/IF
+   * expressions) instead of a post-fetch ->map(), so it can be pushed down
+   * to the DB for the combined Spa+Salon Customer Assignment DataTable.
+   */
+  public function assignmentCustomersQuery(string $date)
+  {
+    // Per-service, not the booking's shared status — a booking with two
+    // services (e.g. Massage then Moroccan Bath for the same client)
+    // starting the first one moves the whole *booking* to In Service, but
+    // the second service hasn't actually started yet. Falling back to the
+    // booking's own status here would show "In Service" for both rows even
+    // though only one is. Each row's own progress fields (floor/start/
+    // finish time) always take priority; only a completely untouched row
+    // falls back to Checked In (the only one of the four visible
+    // statuses — 17/28/19/20 — that never depends on a row-level field).
+    $statusLabelSelect = DB::raw("
+      CASE
+        WHEN booking_services.service_finish_time IS NOT NULL THEN 'Service Completed'
+        WHEN booking_services.service_start_time IS NOT NULL THEN 'In Service'
+        WHEN booking_services.floor IS NOT NULL THEN 'Assigned'
+        ELSE 'Checked In'
+      END as status_name
+    ");
+    $directBookingSelect = Schema::hasColumn('booking_services', 'direct_booking')
+      ? 'booking_services.direct_booking'
+      : DB::raw('0 as direct_booking');
+
+    // Same order the query is ultimately sorted by — reused inside the
+    // window function below so the running "parent row number" lines up
+    // with the row order actually returned (parent rows first, then any of
+    // their child rows directly after, matching the group they belong to).
+    $orderExpr = 'bookings.id, '
+      . 'COALESCE(booking_services.parent_booking_services_id, booking_services.id), '
+      . 'CASE WHEN booking_services.parent_booking_services_id IS NULL THEN 0 ELSE 1 END, '
+      . 'booking_services.id';
+
+    // Earliest moment each booking actually became Checked In — a booking
+    // created directly as Checked In (Direct Check-in) logs it as part of
+    // "Created Booking"; one booked first and checked in later logs a
+    // separate "Checked In Booking" action. Either way this is the first
+    // actions row for that booking with status Checked In.
+    $checkInLog = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('status', 'Checked In')
+      ->groupBy('pageid')
+      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+
+    return DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->leftJoin('employees', 'booking_services.therapists_id', '=', 'employees.id')
+      ->leftJoin('statuses', 'bookings.statuses_id', '=', 'statuses.id')
+      ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoinSub($checkInLog, 'checkin_log', 'checkin_log.pageid', '=', 'bookings.id')
+      // Checked In (pending assignment), Assigned (therapist/floor/room
+      // staged but not started), In Service (started), and Service
+      // Completed (finished) all stay visible on the Assignment tab so the
+      // whole workflow can be tracked from one place.
+      ->whereIn('bookings.statuses_id', [17, 28, 19, 20])
+      ->whereDate('bookings.booking_date', $date)
+      ->select(
+        'booking_services.id',
+        'booking_services.bookings_id',
+        'booking_services.therapists_id',
+        'booking_services.ticket_no',
+        'booking_services.floor',
+        'booking_services.service_start_time',
+        'booking_services.service_finish_time',
+        'checkin_log.checked_in_at',
+        DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
+        $directBookingSelect,
+        DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as type_label"),
+        DB::raw('IF(booking_services.parent_booking_services_id IS NOT NULL, 1, 0) as is_child'),
+        // Child rows (same client, additional service) don't get a row
+        // number at all — only parent rows count towards it, so the
+        // visible numbering never skips/duplicates around a child row.
+        DB::raw("
+          CASE WHEN booking_services.parent_booking_services_id IS NULL
+            THEN SUM(CASE WHEN booking_services.parent_booking_services_id IS NULL THEN 1 ELSE 0 END)
+                 OVER (ORDER BY {$orderExpr})
+            ELSE NULL
+          END as parent_row_number
+        "),
+        // "Client" shows the Client Name + Phone (not the client's member
+        // code) — child rows show "Same client" instead. Booking # is its
+        // own separate column now, sourced from the same booking_code.
+        DB::raw("IF(booking_services.parent_booking_services_id IS NOT NULL, '', COALESCE(bookings.booking_code, '')) as booking_code_display"),
+        DB::raw("IF(booking_services.parent_booking_services_id IS NOT NULL, '', COALESCE(bookings.booking_code, '')) as booking_code_only"),
+        // Unlike the two above, never blanked for a child row — this is
+        // what rows sharing the same booking (a group booking's several
+        // clients, or one client's several services) actually get grouped
+        // by client-side; booking_code_only/_display staying blank for
+        // children is exactly why they can't be reused for that.
+        DB::raw('COALESCE(bookings.booking_code, CONCAT(\'#\', bookings.id)) as booking_code_group'),
+        DB::raw("IF(booking_services.parent_booking_services_id IS NOT NULL, '', COALESCE(memberships.Name, '')) as client_name"),
+        DB::raw("IF(booking_services.parent_booking_services_id IS NOT NULL, '', COALESCE(memberships.Mobile, memberships.Phone, '')) as client_phone"),
+        DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
+        'booking_services.service_time',
+        'booking_services.selection_mode',
+        DB::raw("COALESCE(employees.name, '') as therapist_name"),
+        $statusLabelSelect
+      )
+      ->orderByRaw($orderExpr);
+  }
+
+  /**
+   * Server-side Yajra DataTable combining Spa + Salon confirmed/checked-in
+   * customer assignments (with a "Type" column) into the single Customer
+   * Assignment table on the Assignment tab, replacing the old two-table
+   * Spa/Salon tab split.
+   */
+  public function assignmentCustomersDataTable(Request $request)
+  {
+    $date = $this->attendanceDateFromRequest($request);
+    $query = $this->assignmentCustomersQuery($date);
+
+    // Each filter is a multi-select (Frontdesk-style "Select All/Deselect
+    // All" dropdown) — an empty array means no constraint, same as before.
+    $typeFilter = array_values(array_intersect((array) $request->input('type_filter', []), ['spa', 'salon']));
+    if (!empty($typeFilter)) {
+      $query->whereIn('booking_services.booking_type', $typeFilter);
+    }
+
+    $statusFilter = array_filter((array) $request->input('status_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($statusFilter)) {
+      $query->whereIn('bookings.statuses_id', array_map('intval', $statusFilter));
+    }
+
+    $bookingModeFilter = array_values(array_intersect((array) $request->input('booking_mode_filter', []), ['direct', 'booking']));
+    if (!empty($bookingModeFilter) && count($bookingModeFilter) === 1 && Schema::hasColumn('booking_services', 'direct_booking')) {
+      // Both picked = no filter (same as neither picked); only a single
+      // pick actually narrows anything.
+      $query->where('booking_services.direct_booking', $bookingModeFilter[0] === 'direct' ? 1 : 0);
+    }
+
+    $floorFilter = array_filter((array) $request->input('floor_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($floorFilter)) {
+      $query->whereIn('booking_services.floor', $floorFilter);
+    }
+
+    $therapistFilter = array_filter((array) $request->input('therapist_filter', []), fn ($v) => $v !== null && $v !== '');
+    if (!empty($therapistFilter)) {
+      $query->whereIn('booking_services.therapists_id', array_map('intval', $therapistFilter));
+    }
+
+    return DataTables::of($query)
+      ->filter(function ($query) {
+        $search = trim((string) request()->input('search.value', ''));
+
+        if ($search === '') {
+          return;
+        }
+
+        $like = "%{$search}%";
+        $query->where(function ($q) use ($like) {
+          $q->where('bookings.booking_code', 'like', $like)
+            ->orWhere('memberships.Name', 'like', $like)
+            ->orWhere('services.ServiceName', 'like', $like)
+            ->orWhere('employees.name', 'like', $like)
+            ->orWhere('statuses.StatusName', 'like', $like);
+
+          if (Schema::hasColumn('bookings', 'booking_status_label')) {
+            $q->orWhere('bookings.booking_status_label', 'like', $like);
+          }
+        });
+      })
+      ->addColumn('row_number', fn ($row) => $row->is_child ? '' : (int) $row->parent_row_number)
+      ->editColumn('booking_code_display', function ($row) {
+        if ($row->is_child) {
+          return '<span class="text-muted font-italic">Same client</span>';
+        }
+
+        $name = trim((string) ($row->client_name ?: ''));
+        $phone = trim((string) ($row->client_phone ?? ''));
+
+        if ($name === '' && $phone === '') {
+          return '—';
+        }
+
+        $nameLine = trim($name . ($phone !== '' ? ' · ' . $phone : ''));
+
+        return '<div class="assignment-customer-name">' . e($nameLine ?: '—') . '</div>';
+      })
+      ->editColumn('booking_code_only', function ($row) {
+        if ($row->is_child) {
+          return '<span class="text-muted font-italic">Same client</span>';
+        }
+
+        $code = trim((string) ($row->booking_code_only ?: ''));
+
+        return $code !== '' ? e($code) : 'N/A';
+      })
+      ->editColumn('service_time', fn ($row) => $row->service_time ? Carbon::parse($row->service_time)->format('g:i A') : 'N/A')
+      ->editColumn('direct_booking', fn ($row) => $row->direct_booking ? 'Direct' : 'Booking')
+      ->editColumn('checked_in_at', fn ($row) => $row->checked_in_at ? Carbon::parse($row->checked_in_at)->format('g:i A') : 'N/A')
+      ->editColumn('floor', fn ($row) => $row->floor ?: 'N/A')
+      ->editColumn('room_name', fn ($row) => $row->room_name ?: 'N/A')
+      ->editColumn('selection_mode', fn ($row) => ucfirst(strtolower($row->selection_mode ?: 'assignment')))
+      ->editColumn('service_start_time', fn ($row) => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A')
+      ->editColumn('service_finish_time', fn ($row) => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A')
+      // Ticket card: the code on top, Floor + assigned Start Time
+      // underneath — the same info a coat-check-style ticket stub would
+      // carry, so the number alone doesn't have to be cross-referenced
+      // against other columns to know where/when it applies.
+      ->editColumn('ticket_no', function ($row) {
+        $ticket = trim((string) ($row->ticket_no ?? ''));
+
+        if ($ticket === '') {
+          return 'N/A';
+        }
+
+        $meta = [];
+        if (!empty($row->floor)) {
+          $meta[] = e($row->floor);
+        }
+        if (!empty($row->service_start_time)) {
+          $meta[] = e(Carbon::parse($row->service_start_time)->format('g:i A'));
+        }
+
+        return '<div class="assignment-customer-name">' . e($ticket) . '</div>'
+          . ($meta ? '<div class="assignment-customer-code text-muted small">' . implode(' · ', $meta) . '</div>' : '');
+      })
+      ->editColumn('therapist_name', fn ($row) => $row->therapist_name ?: 'N/A')
+      ->addColumn('action', function ($row) {
+        // Matches clients.blade.php's per-row "View" info icon convention
+        // (fa-regular fa-circle-info fa-xl, theme cyan) instead of a filled
+        // button icon. Carries the specific service row id too — "Assign
+        // Therapist" lives in the Assignment Booking Information modal's
+        // Actions dropdown now, scoped to whichever row opened it.
+        return '<a href="javascript:void(0)" class="assignment-customer-info-btn"'
+          . ' data-booking-id="' . e($row->bookings_id) . '"'
+          . ' data-service-id="' . e($row->id) . '"'
+          . ' data-type-label="' . e($row->type_label) . '"'
+          . ' title="View Booking Info">'
+          . '<i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
+      })
+      ->rawColumns(['booking_code_display', 'booking_code_only', 'ticket_no', 'action'])
+      ->make(true);
+  }
+
+  /**
+   * Punched-in therapists eligible for one booking_services row: skilled in
+   * the service's specific category when possible (falling back to the
+   * booking's Spa/Salon group), present on the booking date (PunchType=1),
+   * ordered earliest punch-in first so the system-preferred therapist is
+   * always the first entry.
+   */
+  public function assignmentAvailableTherapists(Request $request)
+  {
+    $service = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.id', $request->query('booking_service_id'))
+      ->select('booking_services.*', 'bookings.booking_date')
+      ->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    $date = Carbon::parse($service->booking_date)->toDateString();
+    $group = strtolower((string) $service->booking_type) === 'salon' ? 53 : 54;
+
+    $therapists = $this->punchedInTherapists($date, $group, $service->categories_id);
+
+    if ($therapists->isEmpty() && $service->categories_id) {
+      // No punched-in therapist skilled in the exact category — offer the
+      // wider Spa/Salon group instead of an empty list.
+      $therapists = $this->punchedInTherapists($date, $group, null);
+    }
+
+    return response()->json([
+      'date' => $date,
+      'therapists' => $therapists->map(function ($t) {
+        return [
+          'id' => $t->id,
+          'name' => $t->name,
+          'punch_in_display' => $t->punch_in_time ? Carbon::parse($t->punch_in_time)->format('g:i A') : '-',
+        ];
+      })->values(),
+    ]);
+  }
+
+  private function punchedInTherapists(string $date, int $group, ?int $categoryId)
+  {
+    return DB::table('employees')
+      ->join('employee_skill_sets', 'employees.id', '=', 'employee_skill_sets.employees_id')
+      ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
+      ->join('attendance_logs', function ($join) use ($date) {
+        $join
+          ->on('attendance_logs.employees_id', '=', 'employees.id')
+          ->where('attendance_logs.Date', '=', $date)
+          ->where('attendance_logs.PunchType', '=', 1);
+      })
+      ->where('employees.Status', 'Active')
+      // The Spa/Salon group check must always run, even when also narrowing
+      // to one specific category — a booking service's categories_id can be
+      // mistagged relative to its own booking_type (seen live: a "spa" row
+      // using category 60 "Barbershop", which itself belongs to the Salon
+      // group), and skipping this check in that branch previously let a
+      // wrong-group therapist (e.g. Salon) get offered for the mismatched
+      // booking. Narrowing to $categoryId now only ever restricts within
+      // the correct group, never bypasses it.
+      ->where(function ($query) use ($group) {
+        $query->where('categories.categories_id', $group)->orWhere('employee_skill_sets.type', $group);
+      })
+      ->when($categoryId, function ($query) use ($categoryId) {
+        $query->where('employee_skill_sets.categories_id', $categoryId);
+      })
+      ->groupBy('employees.id', 'employees.name')
+      ->select(
+        'employees.id',
+        'employees.name',
+        DB::raw('MIN(attendance_logs.Time) as punch_in_time')
+      )
+      ->orderByRaw('MIN(attendance_logs.Time) asc')
+      ->get();
+  }
+
+  /**
+   * Active spa_rooms scoped to a booking_service's own category — a room
+   * is tied to one specific category (e.g. "Massage service"), same
+   * scoping rule as assignmentAvailableTherapists but on categories_id
+   * alone (rooms aren't skill-tagged like therapists, so there's no
+   * Spa/Salon-group fallback to widen to if the exact category has none).
+   */
+  public function assignmentAvailableRooms(Request $request)
+  {
+    $service = DB::table('booking_services')->where('id', $request->query('booking_service_id'))->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    $rooms = Schema::hasTable('spa_rooms')
+      ? DB::table('spa_rooms')
+        ->where('status', 'Active')
+        ->where('categories_id', $service->categories_id)
+        ->orderBy('name')
+        ->get(['id', 'name', 'room_code'])
+      : collect();
+
+    return response()->json([
+      'rooms' => $rooms->map(function ($r) {
+        return [
+          'id' => $r->id,
+          'label' => trim($r->name . ($r->room_code ? ' (' . $r->room_code . ')' : '')),
+        ];
+      })->values(),
+    ]);
+  }
+
+  /**
+   * Therapist options for the Client Assignment table's Therapist filter —
+   * scoped to the visible date (not the full staff roster) so the dropdown
+   * only lists therapists actually assigned to something that day.
+   */
+  public function assignmentTherapistFilterOptions(Request $request)
+  {
+    $date = $this->attendanceDateFromRequest($request);
+
+    $therapists = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->join('employees', 'booking_services.therapists_id', '=', 'employees.id')
+      ->whereIn('bookings.statuses_id', [17, 28, 19, 20])
+      ->whereDate('bookings.booking_date', $date)
+      ->select('employees.id', 'employees.name')
+      ->distinct()
+      ->orderBy('employees.name')
+      ->get();
+
+    return response()->json(['therapists' => $therapists]);
+  }
+
+  /**
+   * Every task (booking_services row) assigned to one therapist for a
+   * given date — used by the Employee Information modal on the Therapist
+   * Timing table. Strictly scoped to that therapist's own rows; other
+   * therapists' bookings never appear here.
+   */
+  public function assignmentEmployeeTasks(Request $request)
+  {
+    $employeeId = $request->query('employee_id');
+    $date = $this->attendanceDateFromRequest($request);
+
+    $employee = DB::table('employees')->where('id', $employeeId)->first();
+
+    if (!$employee) {
+      return response()->json(['message' => 'Employee not found.'], 404);
+    }
+
+    $tasks = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->where('booking_services.therapists_id', $employeeId)
+      ->whereDate('bookings.booking_date', $date)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->select(
+        'booking_services.id',
+        DB::raw("COALESCE(memberships.Name, '') as client_name"),
+        'booking_services.ticket_no',
+        DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as booking_type_label"),
+        DB::raw("COALESCE(categories.Name, '') as category_name"),
+        DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
+        'booking_services.selection_mode',
+        'bookings.booking_date',
+        'booking_services.service_start_time',
+        'booking_services.service_finish_time',
+        'booking_services.assignment_remark'
+      )
+      ->orderByDesc('booking_services.service_start_time')
+      ->get()
+      ->map(function ($row) {
+        return [
+          'id' => $row->id,
+          'client_name' => $row->client_name ?: 'N/A',
+          'ticket_no' => $row->ticket_no ?: 'N/A',
+          'booking_type_label' => $row->booking_type_label,
+          'category_name' => $row->category_name ?: 'N/A',
+          'service_name' => $row->service_name ?: 'N/A',
+          'status' => $this->selectionModeStatusLabel($row->selection_mode ?? null),
+          'booking_date' => $row->booking_date ? Carbon::parse($row->booking_date)->format('M d, Y') : 'N/A',
+          'service_start_time' => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A',
+          'service_finish_time' => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A',
+          'assignment_remark' => $row->assignment_remark ?: '',
+        ];
+      })
+      ->values();
+
+    return response()->json([
+      'employee' => [
+        'id' => $employee->id,
+        'name' => $employee->name,
+      ],
+      'tasks' => $tasks,
+    ]);
+  }
+
+  /**
+   * "R" / "A" short status codes from the statuses table (ids 30/31) for a
+   * booking_services row's selection_mode — used on the Therapist Timing
+   * table and the Employee Information modal's task list instead of the
+   * full "Request"/"Assignment" words.
+   */
+  private function selectionModeStatusLabel(?string $mode): string
+  {
+    static $labels = null;
+
+    if ($labels === null) {
+      $labels = [
+        'request' => DB::table('statuses')->where('id', 30)->value('StatusName') ?: 'R',
+        'assignment' => DB::table('statuses')->where('id', 31)->value('StatusName') ?: 'A',
+      ];
+    }
+
+    $mode = strtolower((string) $mode);
+
+    if ($mode === 'request') {
+      return $labels['request'];
+    }
+
+    return $mode !== '' ? $labels['assignment'] : 'N/A';
+  }
+
+  /**
+   * Atomically hands out the next per-day, per-type ticket sequence
+   * number from ticket_counters. insertOrIgnore() + a locked transaction
+   * (rather than the old plain COUNT(*)+1) means two therapist
+   * assignments landing in the same instant can never be handed the same
+   * number — the unique (counter_date, booking_type) row serializes
+   * concurrent callers instead of racing on a read.
+   */
+  private function nextAssignmentTicketNumber(string $bookingType, string $today): int
+  {
+    return DB::transaction(function () use ($bookingType, $today) {
+      DB::table('ticket_counters')->insertOrIgnore([
+        'counter_date' => $today,
+        'booking_type' => $bookingType,
+        'next_number' => 0,
+        'created_at' => now(),
+        'updated_at' => now(),
+      ]);
+
+      $row = DB::table('ticket_counters')
+        ->where('counter_date', $today)
+        ->where('booking_type', $bookingType)
+        ->lockForUpdate()
+        ->first();
+
+      $number = (int) $row->next_number + 1;
+
+      DB::table('ticket_counters')
+        ->where('id', $row->id)
+        ->update(['next_number' => $number, 'updated_at' => now()]);
+
+      return $number;
+    });
+  }
+
+  /**
+   * Type-prefixed, per-day sequential ticket number for a newly-assigned
+   * service, e.g. "SP-0001" / "SL-0001" — independent counters per
+   * Spa/Salon (a busy Salon day doesn't skip/shift the Spa sequence or
+   * vice versa), resetting daily. Prefixes come from ticket_settings
+   * (Spa Settings > Ticket Management), falling back to SP/SL if the
+   * table is missing or empty.
+   */
+  private function generateAssignmentTicketNo(string $bookingType): string
+  {
+    // Matches the app's own "today" (attendanceDateFromRequest()) rather
+    // than the server's UTC date, so the daily reset lines up with the
+    // date the Assignment tab actually considers "today".
+    $today = Carbon::now('Africa/Addis_Ababa')->toDateString();
+    $type = strtolower($bookingType) === 'salon' ? 'salon' : 'spa';
+
+    $prefixColumn = $type === 'salon' ? 'salon_prefix' : 'spa_prefix';
+    $settingRow = DB::table('ticket_settings')->orderByDesc('id')->first();
+    $prefix = ($settingRow->{$prefixColumn} ?? null) ?: ($type === 'salon' ? 'SL' : 'SP');
+    $digitLength = (int) ($settingRow->digit_length ?? 4) ?: 4;
+
+    $number = $this->nextAssignmentTicketNumber($type, $today);
+
+    return $prefix . '-' . str_pad((string) $number, $digitLength, '0', STR_PAD_LEFT);
+  }
+
+  /**
+   * Assigns a therapist to a single booking_services row (system-driven
+   * flow — Selection Mode becomes "assignment"; customer-requested
+   * therapists arrive with selection_mode "request" at booking time and
+   * never pass through here).
+   */
+  public function assignTherapistToBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $therapistId = $request->input('therapist_id');
+    $remark = trim((string) $request->input('remark', ''));
+    $floor = trim((string) $request->input('floor', ''));
+    $roomId = $request->input('spa_rooms_id');
+    $startTime = trim((string) $request->input('start_time', ''));
+    $validFloors = DB::table('floors')->where('status', 'Active')->pluck('name')->all();
+
+    if (!in_array($floor, $validFloors, true)) {
+      return response()->json(['message' => 'Floor is required.'], 422);
+    }
+
+    if (!preg_match('/^\d{2}:\d{2}$/', $startTime)) {
+      return response()->json(['message' => 'Start time is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    // Only enforced when this service's category actually has active rooms
+    // configured — Salon categories (Barbershop, Nail, etc.) have none yet,
+    // and requiring a pick there would make those bookings unassignable.
+    $roomsForCategory = Schema::hasTable('spa_rooms')
+      ? DB::table('spa_rooms')->where('status', 'Active')->where('categories_id', $service->categories_id)->pluck('id')
+      : collect();
+
+    if ($roomsForCategory->isNotEmpty() && !$roomsForCategory->contains((int) $roomId)) {
+      return response()->json(['message' => 'Room is required.'], 422);
+    }
+
+    $room = $roomId && $roomsForCategory->contains((int) $roomId)
+      ? DB::table('spa_rooms')->where('id', $roomId)->first()
+      : null;
+
+    $therapist = DB::table('employees')->where('id', $therapistId)->where('Status', 'Active')->first();
+
+    if (!$therapist) {
+      return response()->json(['message' => 'Therapist not found or inactive.'], 422);
+    }
+
+    // Same therapist can't be double-booked within 30 minutes of another
+    // service on the same day — planned_start_time (not service_start_time,
+    // which only exists once Start Service actually runs) is what's
+    // compared here, since this check has to work at Assign time, before
+    // any service has actually started.
+    $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
+    $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
+
+    // Only meaningful for a booking dated today — a future-dated booking
+    // has no "past" yet. Mirrors the booking form's own past-time masking
+    // (applyPastTimeMaskToSelect() client-side), enforced here too since a
+    // disabled <option> is only ever a UX nicety, not a guarantee.
+    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
+      return response()->json(['message' => 'Start time cannot be in the past.'], 422);
+    }
+
+    $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
+
+    $otherStartTimes = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.therapists_id', $therapist->id)
+      ->where('booking_services.id', '!=', $serviceRowId)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->whereNotNull('booking_services.planned_start_time')
+      ->whereDate('bookings.booking_date', $bookingDate)
+      ->pluck('booking_services.planned_start_time');
+
+    foreach ($otherStartTimes as $otherStartTime) {
+      $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+
+      if (abs($otherMinutes - $requestedMinutes) < 30) {
+        return response()->json([
+          'message' => "{$therapist->name} already has another service starting within 30 minutes of {$startTime}.",
+        ], 422);
+      }
+    }
+
+    $ticketNo = $service->ticket_no ?: $this->generateAssignmentTicketNo($service->booking_type);
+    $assignedAt = now();
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'therapists_id' => $therapist->id,
+        'selection_mode' => 'assignment',
+        'ticket_no' => $ticketNo,
+        'assignment_remark' => $remark,
+        'floor' => $floor,
+        'spa_rooms_id' => $room->id ?? null,
+        'planned_start_time' => $startTime,
+        'updated_at' => $assignedAt,
+      ]);
+
+    // Assigning a therapist/floor/room only stages the service — it moves
+    // to In Service (and the service clock starts) once Start Service is
+    // triggered separately, so Front Desk can prep an assignment ahead of
+    // the therapist actually beginning.
+    $roomNote = $room ? ", Room: {$room->name}" : '';
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      28,
+      'Assigned',
+      'Therapist Assigned',
+      "Assigned {$therapist->name} (Ticket {$ticketNo}), Floor: {$floor}{$roomNote}. Remark: {$remark}"
+    );
+
+    $this->autoCreateMaterialIssueRequest($serviceRowId, $service->bookings_id, $service->services_id);
+
+    return response()->json([
+      'message' => "Assigned {$therapist->name}. Ticket {$ticketNo}.",
+      'therapist_id' => $therapist->id,
+      'therapist_name' => $therapist->name,
+      'ticket_no' => $ticketNo,
+      'assignment_remark' => $remark,
+      'floor' => $floor,
+      'room_name' => $room->name ?? null,
+      'planned_start_time' => $startTime,
+      'status_id' => 28,
+      'status_name' => 'Assigned',
+    ]);
+  }
+
+  /**
+   * Marks a therapist-assigned service as actually started — kept separate
+   * from assignTherapistToBookingService() so a floor/room/therapist can be
+   * staged (status Assigned) without starting the service clock until the
+   * therapist actually begins.
+   */
+  public function startBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    // floor (not just therapists_id) is the real "has been through Assign"
+    // marker — a Request-mode service already has therapists_id set from
+    // booking time (the client's preference) even though it was never
+    // actually run through Assign, so checking therapists_id alone would
+    // let Start Service skip straight past Floor/Room entirely.
+    if (empty($service->therapists_id) || empty($service->floor)) {
+      return response()->json(['message' => 'Assign a therapist, floor, and room before starting the service.'], 422);
+    }
+
+    if ($service->service_start_time) {
+      return response()->json(['message' => 'This service has already been started.'], 422);
+    }
+
+    $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
+    $startTime = now();
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'service_start_time' => $startTime,
+        'updated_at' => $startTime,
+      ]);
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      19,
+      'In Service',
+      'Service Started',
+      'Service started for ' . ($therapist->name ?? 'assigned therapist') . '.'
+    );
+
+    return response()->json([
+      'message' => 'Service started.',
+      'service_start_time' => $startTime->toDateTimeString(),
+      'status_id' => 19,
+      'status_name' => 'In Service',
+    ]);
+  }
+
+  /**
+   * Marks one booking_services row's service as finished (records the
+   * finish time) and moves the whole booking to Service Completed.
+   */
+  public function finishBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (empty($service->therapists_id)) {
+      return response()->json(['message' => 'This service has not been assigned to a therapist yet.'], 422);
+    }
+
+    if (empty($service->service_start_time)) {
+      return response()->json(['message' => 'Start the service before marking it finished.'], 422);
+    }
+
+    if ($service->service_finish_time) {
+      return response()->json(['message' => 'This service has already been marked as completed.'], 422);
+    }
+
+    $finishTime = now();
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'service_finish_time' => $finishTime,
+        'updated_at' => $finishTime,
+      ]);
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      20,
+      'Service Completed',
+      'Service Finished',
+      'Service marked as completed.'
+    );
+
+    return response()->json([
+      'message' => 'Service marked as completed.',
+      'service_finish_time' => $finishTime->toDateTimeString(),
+      'status_id' => 20,
+      'status_name' => 'Service Completed',
+    ]);
+  }
+
+  /**
+   * Reverts a therapist assignment on one booking_services row (clears the
+   * therapist, ticket, and start time). If no other service on the same
+   * booking is still assigned to a therapist, the booking drops back to
+   * Checked In; otherwise it stays In Service. Not available once the
+   * service has already been marked finished — undo the finish first.
+   */
+  public function undoAssignTherapistFromBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Undo reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (empty($service->therapists_id)) {
+      return response()->json(['message' => 'This service has not been assigned to a therapist.'], 422);
+    }
+
+    if ($service->service_finish_time) {
+      return response()->json(['message' => 'This service has already been completed and can no longer be undone.'], 422);
+    }
+
+    $therapistName = optional(DB::table('employees')->where('id', $service->therapists_id)->first())->name;
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'therapists_id' => null,
+        'ticket_no' => null,
+        'service_start_time' => null,
+        'floor' => null,
+        'spa_rooms_id' => null,
+        'planned_start_time' => null,
+        'updated_at' => now(),
+      ]);
+
+    $otherAssignedServices = DB::table('booking_services')
+      ->where('bookings_id', $service->bookings_id)
+      ->where('id', '!=', $serviceRowId)
+      ->whereNotNull('therapists_id')
+      ->get(['service_start_time']);
+
+    $statusId = 17;
+    $statusName = 'Checked In';
+
+    if ($otherAssignedServices->isNotEmpty()) {
+      $anyStarted = $otherAssignedServices->contains(fn ($row) => !empty($row->service_start_time));
+      $statusId = $anyStarted ? 19 : 28;
+      $statusName = $anyStarted ? 'In Service' : 'Assigned';
+    }
+
+    $logReason = ($therapistName ? "Unassigned {$therapistName}." : 'Therapist assignment undone.') . " Reason: {$reason}";
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      $statusId,
+      $statusName,
+      'Undo Assign Therapist',
+      $logReason
+    );
+
+    $this->autoRejectMaterialIssueRequest($serviceRowId, $service->bookings_id, $reason);
+
+    return response()->json([
+      'message' => 'Therapist assignment undone.',
+      'status_id' => $statusId,
+      'status_name' => $statusName,
+    ]);
+  }
+
+  /**
+   * Read-only status for the "Issue" action in the Actions dropdown —
+   * shows what autoCreateMaterialIssueRequest() did (or didn't) create for
+   * this booking service. Never lets an admin/front-desk user approve or
+   * reject from here; that stays exclusively a kiosk (PIN/signature) action.
+   */
+  public function assignmentMaterialIssueStatus(Request $request)
+  {
+    $serviceRowId = $request->query('booking_service_id');
+
+    $issueRequest = MaterialIssueRequest::where('booking_service_id', $serviceRowId)
+      ->orderByDesc('id')
+      ->first();
+
+    if (!$issueRequest) {
+      return response()->json(['exists' => false]);
+    }
+
+    $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
+    $itemRows = $items->map(function (MaterialIssueItem $item) {
+      $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+
+      return [
+        'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
+        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
+        'unit' => $item->unit_label ?: '',
+      ];
+    })->values();
+
+    $approvedByName = null;
+    if ($issueRequest->approved_by_employees_id) {
+      $approvedByName = optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name;
+    }
+
+    $statusSlugs = [
+      MaterialIssueRequest::STATUS_PENDING => 'pending',
+      MaterialIssueRequest::STATUS_ISSUED => 'issued',
+      MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+    ];
+
+    return response()->json([
+      'exists' => true,
+      'status' => $statusSlugs[$issueRequest->statuses_id] ?? 'pending',
+      'items' => $itemRows,
+      'requested_at' => optional($issueRequest->created_at)->format('M d, Y g:i A'),
+      'approved_by' => $approvedByName,
+      'approved_via' => $issueRequest->signature_data ? 'signature' : ($approvedByName ? 'pin' : null),
+      'approved_at' => optional($issueRequest->approved_at)->format('M d, Y g:i A'),
+      'rejected_reason' => $issueRequest->reason,
+      'rejected_at' => optional($issueRequest->rejected_at)->format('M d, Y g:i A'),
+    ]);
+  }
+
+  /**
+   * Reverts a finished service back to In Service (clears the finish time
+   * — the therapist, ticket, and start time are left intact).
+   */
+  public function undoFinishBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Undo reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (empty($service->service_finish_time)) {
+      return response()->json(['message' => 'This service has not been marked as completed.'], 422);
+    }
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'service_finish_time' => null,
+        'updated_at' => now(),
+      ]);
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      19,
+      'In Service',
+      'Undo Finish Service',
+      "Service completion undone. Reason: {$reason}"
+    );
+
+    return response()->json([
+      'message' => 'Service completion undone.',
+      'status_id' => 19,
+      'status_name' => 'In Service',
     ]);
   }
 
@@ -1146,6 +2673,15 @@ class booking extends Controller
       ? 'bookings.planned_client_count_salon'
       : DB::raw('NULL as planned_client_count_salon');
 
+    // Same "first Checked In" lookup assignmentCustomersQuery() uses for the
+    // Client Assignment table's Check-in Time column — reused here so the
+    // Assignment Information modal can show the identical value per item.
+    $checkInLog = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('status', 'Checked In')
+      ->groupBy('pageid')
+      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+
     $query = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
@@ -1153,6 +2689,8 @@ class booking extends Controller
       ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
       ->leftJoin('employees', 'booking_services.therapists_id', '=', 'employees.id')
       ->leftJoin('statuses', 'bookings.statuses_id', '=', 'statuses.id')
+      ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoinSub($checkInLog, 'checkin_log', 'checkin_log.pageid', '=', 'bookings.id')
       ->select(
         'booking_services.id',
         'booking_services.bookings_id',
@@ -1167,6 +2705,11 @@ class booking extends Controller
         'booking_services.selection_mode',
         'booking_services.therapists_id',
         'booking_services.service_time',
+        'booking_services.service_start_time',
+        'booking_services.service_finish_time',
+        'booking_services.floor',
+        DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
+        'checkin_log.checked_in_at',
         'booking_services.is_marked_for_booking',
         'booking_services.without_service',
         'bookings.booking_date',
@@ -1253,6 +2796,11 @@ class booking extends Controller
           'without_service' => (bool) $row->without_service,
           'is_child' => !empty($row->parent_booking_services_id),
           'remark' => $row->remark,
+          'service_start_time' => $row->service_start_time,
+          'service_finish_time' => $row->service_finish_time,
+          'floor' => $row->floor,
+          'room_name' => $row->room_name,
+          'checked_in_at' => $row->checked_in_at,
         ];
       })
       ->values();

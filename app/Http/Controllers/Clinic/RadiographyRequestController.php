@@ -92,7 +92,9 @@ public function storeOrUpdate(Request $request)
     $isUpdate = !empty($radiographyid);
     $radiographyRequest = null;
     $currentStatus = null;
+
     // Define status constants for cleaner code
+    $draftStatus = config('dn_constants.draft_radiography_status');
     $requestedStatus = config('dn_constants.requested_radiography_status');
     $submittedStatus = config('dn_constants.submitted_radiography_status');
     $findindStatus = config('dn_constants.finding_added_radiography_status');
@@ -102,38 +104,34 @@ public function storeOrUpdate(Request $request)
     $findinginchairStatus = config('dn_constants.in_chair_finding_radiography_status');
 
     if ($isUpdate) {
-        //$radiographyRequest = RadiographyRequest::findOrFail($radiographyid);
         $radiographyRequest = RadiographyRequest::with('appointment')->find($radiographyid);
+        if (!$radiographyRequest) {
+            return response()->json(['success' => false, 'message' => 'Radiography request not found.'], 404);
+        }
         $currentStatus = $radiographyRequest->status;
-
     }
+
     // 1. Base Validation Rules
     $rules = [
         'dn_appointment_id' => 'required|exists:dn_appointments,id',
         'doctor_id'         => 'nullable|exists:employes,id',
-        'radiologist_id'    => 'required|exists:employes,id', // Removed redundant nullable
+        'radiologist_id'    => 'required|exists:employes,id',
         'priority'          => 'required',
         'assign_radiologist_examination_type' => 'required',
         'examination_date'  => 'required|date',
         'radiography_file_upload'   => 'nullable|array',
         'radiography_file_upload.*' => 'file|mimes:jpg,jpeg,png,pdf|max:10240',
-        //'request_notes'     => 'required',
     ];
+
     // 2. Conditional Rules based on Status
     if ($isUpdate) {
-        if ($currentStatus == $oncallStatus) {
-            // Status: Requested -> Moving to Submitted
+        if ($currentStatus == $oncallStatus || $currentStatus == $inchairStatus) {
             $rules['x_ray_memo'] = 'nullable|string|min:5';
-        } elseif ($currentStatus == $inchairStatus) {
-            // Status: Submitted -> Adding Findings
-            $rules['x_ray_memo'] = 'nullable|string|min:5';
-
-        }
-        elseif ($currentStatus == $findindStatus  || $currentStatus == $submittedStatus  || $currentStatus == $findingoncallStatus || $currentStatus == $findinginchairStatus) {
-            // Status: Finding Added -> Updating Findings
+        } elseif (in_array($currentStatus, [$findindStatus, $submittedStatus, $findingoncallStatus, $findinginchairStatus], true)) {
             $rules['radiography_finding'] = 'required|string|min:5';
         }
     }
+
     $validator = Validator::make($request->all(), $rules);
     if ($validator->fails()) {
         return response()->json([
@@ -142,31 +140,42 @@ public function storeOrUpdate(Request $request)
             'errors'  => $validator->errors()
         ], 422);
     }
+
     try {
         DB::beginTransaction();
+
         $data = $request->only([
             'dn_appointment_id', 'doctor_id', 'radiologist_id', 'room_number',
             'dental_chart_data', 'priority', 'examination_date',
         ]);
+
         $decode = function($val) {
             return $val ? base64_decode($val) : null;
         };
+
         $data['request_notes'] = $decode($request->input('request_notes'));
-        // FILE HANDLING (Simplified existing logic)
+
+        // FILE HANDLING
         $existingImages = ($isUpdate && $radiographyRequest->x_ray_images)
             ? explode(',', $radiographyRequest->x_ray_images) : [];
+
         if ($request->has('removed_xrays')) {
             $removedXrays = (array) $request->input('removed_xrays');
             $existingImages = array_filter($existingImages, fn($path) => !in_array(trim($path), $removedXrays));
             foreach ($removedXrays as $path) {
                 $fullPath = public_path($path);
-                if (file_exists($fullPath) && is_file($fullPath)) @unlink($fullPath);
+                if (file_exists($fullPath) && is_file($fullPath)) {
+                    @unlink($fullPath);
+                }
             }
         }
+
         $newFilePaths = [];
         if ($request->hasFile('radiography_file_upload')) {
             $uploadDir = public_path('radiography_uploads');
-            if (!is_dir($uploadDir)) @mkdir($uploadDir, 0775, true);
+            if (!is_dir($uploadDir)) {
+                @mkdir($uploadDir, 0775, true);
+            }
             foreach ($request->file('radiography_file_upload') as $file) {
                 if ($file->isValid()) {
                     $fileName = time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
@@ -175,84 +184,89 @@ public function storeOrUpdate(Request $request)
                 }
             }
         }
+
         $data['x_ray_images'] = implode(',', array_merge($existingImages, $newFilePaths)) ?: null;
         $data['examination_type'] = $request->has('assign_radiologist_examination_type')
             ? json_encode($request->input('assign_radiologist_examination_type')) : null;
+
         // 3. Status-Specific Data Logic
         if ($isUpdate) {
-                $appointment = $radiographyRequest->appointment;
-            if ($currentStatus == $inchairStatus) {
+            $appointment = $radiographyRequest->appointment;
+
+            if ($currentStatus == $inchairStatus || $currentStatus == $requestedStatus || $currentStatus == $draftStatus) {
                 $data['status'] = $submittedStatus;
                 $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
                 $data['radiography_chart'] = $request->input('radiography_chart');
+
                 if ($appointment) {
-                    // 1. Identify the targeted service and date
-                $today = now()->toDateString();
-                $treatmentQueue = config('dn_constants.queue_for_treatment');
-                $waitingStatus = config('dn_constants.waiting_appointment_status');
-                $checkedInStatus = config('dn_constants.checked_in_queue_status');
+                    $inactiveStatuses = [
+                        config('dn_constants.expired_appointment_status'),
+                        config('dn_constants.incompleted_appointment_status')
+                    ];
 
-                // 2. Retrieve the existing sequence for the original assigned doctor
-                // We use a specific query to ensure we are reverting to the correct previous session
-                $prevSequence = DN_QueueSequence::where('date', $today)
-                    ->where('doctor_id', $appointment->assigned_doctor)
-                    ->where('patient_id', $appointment->patient_id)
-                    ->where('queue_for', $treatmentQueue)
-                    ->first();
+                    // CRITICAL FIX: Only modify sequences and queue structures if the appointment is active!
+                    if (!in_array($appointment->status, $inactiveStatuses, true)) {
+                        $today = now()->toDateString();
+                        $treatmentQueue = config('dn_constants.queue_for_treatment');
+                        $waitingStatus = config('dn_constants.waiting_appointment_status');
+                        $checkedInStatus = config('dn_constants.checked_in_queue_status');
 
-                    $todayDate = now()->toDateString(); // '2026-05-23'
+                        // 1. Update the Treatment queue sequence status back to waiting
+                        DN_QueueSequence::where('date', $today)
+                            ->where('doctor_id', $appointment->assigned_doctor)
+                            ->where('patient_id', $appointment->patient_id)
+                            ->where('queue_for', $treatmentQueue)
+                            ->update([
+                                'status' => config('dn_constants.queue_waiting_for_treatment_queue_status'),
+                            ]);
 
-                    DN_QueueSequence::where('date', $todayDate)
-                    ->where('doctor_id', $appointment->assigned_doctor)
-                    ->where('patient_id', $appointment->patient_id)
-                    ->where('queue_for', config('dn_constants.queue_for_treatment'))
-                    ->update([
-                        'status' => config('dn_constants.queue_waiting_for_treatment_queue_status'),
-                    ]);
+                        // 2. Update the Radiography queue sequence status to submitted
+                        DN_QueueSequence::where('date', $today)
+                            ->where('doctor_id', $radiographyRequest->radiologist_id)
+                            ->where('patient_id', $appointment->patient_id)
+                            ->where('queue_for', config('dn_constants.queue_for_radiography'))
+                            ->update([
+                                'status' => config('dn_constants.submitted_rad_queue_status'),
+                            ]);
 
-                    DN_QueueSequence::where('date', $todayDate)
-                    ->where('doctor_id', $radiographyRequest->radiologist_id)
-                    ->where('patient_id', $appointment->patient_id)
-                    ->where('queue_for', config('dn_constants.queue_for_radiography'))
-                    ->update([
-                        'status' => config('dn_constants.submitted_rad_queue_status'),
-                    ]);
+                        // 3. Fetch the original sequence number to retain queue placement
+                        $prevSequence = DN_QueueSequence::where('date', $today)
+                            ->where('doctor_id', $appointment->assigned_doctor)
+                            ->where('patient_id', $appointment->patient_id)
+                            ->where('queue_for', $treatmentQueue)
+                            ->first();
 
-                /** * Fallback Logic: If for some reason the sequence is missing,
-                 * we should probably keep the current queue_no rather than resetting to 0.
-                 */
-                $originalNumber = $prevSequence ? $prevSequence->last_number : 0;
-                $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNumber : $originalNumber;
+                        $originalNumber = $prevSequence ? $prevSequence->last_number : 0;
+                        $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNumber : $originalNumber;
 
-                // 3. Perform Updates within a single logical block
-                // Update Appointment Status
-                $appointment->update(['status' => $waitingStatus]);
+                        // 4. Update overall Appointment status
+                        $appointment->update(['status' => $waitingStatus]);
 
-                // Revert the DN_Queue record
-                DN_Queue::where('appointment_id', $appointment->id)
-                    ->whereDate('created_at', $today)
-                    ->update([
-                        'queue_for'       => $treatmentQueue,
-                        'assigned_doctor' => $appointment->assigned_doctor,
-                        'doctor_room_no'  => $appointment->doctor_room_no,
-                        'queue_no'        => $formattedQueueNo,
-                        'status'          => $checkedInStatus,
-                    ]);
+                        // 5. Revert and push the patient back to the Doctor's Queue
+                        DN_Queue::where('appointment_id', $appointment->id)
+                            ->whereDate('created_at', $today)
+                            ->update([
+                                'queue_for'       => $treatmentQueue,
+                                'assigned_doctor' => $appointment->assigned_doctor,
+                                'doctor_room_no'  => $appointment->doctor_room_no,
+                                'queue_no'        => $formattedQueueNo,
+                                'status'          => $checkedInStatus,
+                            ]);
 
-                // 4. Log the Reversion (Optional but Recommended)
-                //$this->logAction($appointment->id, "appointment", "Reverted to Doctor Queue", "Waiting", "Returned from Radiography/Triage");
-                $this->logAction($appointment->id, "appointment", "Radiogrpahy submitted", "Submit", '');
+                        $this->logAction($appointment->id, "appointment", "Radiography submitted", "Submit", '');
+                    }
                 }
                 $action = 'Radiography Submitted';
                 $message = 'Radiography request submitted successfully.';
+
             } elseif ($currentStatus == $findinginchairStatus || $currentStatus == $findindStatus || $currentStatus == $submittedStatus) {
                 $data['status'] = $findindStatus;
                 $data['finding_chart'] = $request->input('finding_chart');
                 $data['suggestion'] = $decode($request->input('aifindings'));
                 $data['radiography_finding'] = $decode($request->input('radiography_finding'));
+
                 if ($appointment) {
-                   // $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
-                    $this->logAction($appointment->id, "appointment", "Radiogrpahy finding added", "Finding", '');
+                    $this->logAction($appointment->id, "appointment", "Radiography finding added", "Finding", '');
                 }
                 $action = 'Finding Added';
                 $message = 'Radiography findings updated successfully.';
@@ -272,28 +286,31 @@ public function storeOrUpdate(Request $request)
         }
 
         $categoryConfig = [
-            'examination'     => ['items' => 'assign_radiologist_examination_type', 'memo' => 'request_notes', 'chart' => 'dental_chart_data'],
-            'removable' => ['items' => 'removable_prostodontics', 'memo' => 'removal_memo', 'chart' => 'removable_prostodontics_chart'],
-            'implant'   => ['items' => 'implant_supported_prosthodontics', 'memo' => 'implant_memo', 'chart' => 'implant_supported_prosthodontics_chart'],
+            'examination' => ['items' => 'assign_radiologist_examination_type', 'memo' => 'request_notes', 'chart' => 'dental_chart_data'],
+            'removable'   => ['items' => 'removable_prostodontics', 'memo' => 'removal_memo', 'chart' => 'removable_prostodontics_chart'],
+            'implant'     => ['items' => 'implant_supported_prosthodontics', 'memo' => 'implant_memo', 'chart' => 'implant_supported_prosthodontics_chart'],
         ];
+
         if ($isUpdate) {
             $radiographyRequest->details()->delete();
         }
 
         foreach ($categoryConfig as $type => $fields) {
-            // Only create child if there is data for this section
             if ($request->filled($fields['memo']) || $request->has($fields['items'])) {
                 $radiographyRequest->details()->create([
-                    'category_key'    => $type,
-                    'selected_examinations'   => $request->input($fields['items']) ?? [], // Casted to JSON in model
-                    'clinical_memo'    => $request->input($fields['memo']) ? base64_decode($request->input($fields['memo'])) : null,
-                    'dental_chart_data' => $request->input($fields['chart']),
+                    'category_key'          => $type,
+                    'selected_examinations' => $request->input($fields['items']) ?? [],
+                    'clinical_memo'         => $request->input($fields['memo']) ? base64_decode($request->input($fields['memo'])) : null,
+                    'dental_chart_data'     => $request->input($fields['chart']),
                 ]);
             }
         }
+
         $this->logAction($radiographyRequest->id, 'radiography_request', $action, $action, '');
         $this->broadcastUpdate($radiographyRequest, $action, 'radiography_request');
+
         DB::commit();
+
         return response()->json([
             'success' => true,
             'message' => $message,
@@ -476,7 +493,12 @@ public function getradiogrpahy($id)
             ], 404);
         }
         $appointment = $radiography->appointment;
-        if($appointment) {
+        $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status')
+                ];
+
+        if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
             $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
             $this->logAction($appointment->id, "appointment", "Radiogrpahy completed", "complete", '');
         }
@@ -586,9 +608,17 @@ public function requestRadiography(Request $request, $id)
                 'status' => config('dn_constants.requested_radiography_status')
             ]);
 
-            $appointment->update([
-                'status' => config('dn_constants.waiting_for_radiography_status')
-            ]);
+            $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status')
+                ];
+
+                if (!in_array($appointment->status, $inactiveStatuses, true)) {
+                    $appointment->update([
+                        'status' => config('dn_constants.waiting_for_radiography_status')
+                    ]);
+                }
+
 
             // 7. Action Logging
             $this->logAction($appointment->id, "appointment", "Radiography Requested", "Requested", "Queue #$newQueueNo - $reason");
@@ -708,12 +738,19 @@ public function requestRadiography(Request $request, $id)
             $radiography->update([
                 'status' => config('dn_constants.draft_radiography_status')
             ]);
-            if ($appointment) {
-                $appointment->update([
-                    'status' => config('dn_constants.in_chair_appointment_status')
-                ]);
-                $this->logAction($appointment->id, "appointment", "Back To Draft Radiography", "Back", $reason);
-            }
+
+        $inactiveStatuses = [
+            config('dn_constants.expired_appointment_status'),
+            config('dn_constants.incompleted_appointment_status')
+        ];
+
+        if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
+            $appointment->update([
+                'status' => config('dn_constants.in_chair_appointment_status')
+            ]);
+
+            $this->logAction($appointment->id, "appointment", "Back To Draft Radiography", "Back", $reason);
+        }
             $this->logAction($id, "radiography_request", "Back To Draft Radiography", "Back", $reason);
             $this->broadcastUpdate($radiography, 'back to draft', 'radiography_request');
         });
@@ -850,11 +887,17 @@ public function VoidRadio(Request $request, $id) {
                 'tempstatus' => $radiography->status,
                 'status'     => config('dn_constants.void_radiography_status')
             ]);
-            if ($appointment) {
+
+            $inactiveStatuses = [
+                config('dn_constants.expired_appointment_status'),
+                config('dn_constants.incompleted_appointment_status')
+            ];
+
+            if ($appointment && !in_array($appointment->status, $inactiveStatuses, true)) {
                 $appointment->update([
                     'status' => config('dn_constants.in_chair_appointment_status')
                 ]);
-                // Fixed typo: "radiography"
+
                 $this->logAction($appointment->id, "appointment", "Void radiography", "Void", $reason);
             }
 

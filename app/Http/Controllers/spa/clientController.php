@@ -107,6 +107,293 @@ class clientController extends Controller
       return $role;
     });
   }
+
+  private function getFloorLogsByRecordIds(array $recordIds): array
+  {
+    if (empty($recordIds) || !Schema::hasTable('actions')) {
+      return [];
+    }
+
+    $actions = DB::table('actions')
+      ->where('actions.pagename', 'floor')
+      ->whereIn('actions.pageid', $recordIds)
+      ->orderBy('actions.id')
+      ->get([
+        'actions.pageid',
+        'actions.user_id',
+        'actions.action',
+        'actions.status',
+        'actions.reason',
+        'actions.time',
+      ]);
+
+    $logsByRecord = [];
+    foreach ($actions as $action) {
+      $logsByRecord[$action->pageid][] = [
+        'action' => $action->action,
+        'status' => $action->status,
+        'reason' => $action->reason,
+        'time' => $action->time,
+        'user' => $action->user_id ? 'User #' . $action->user_id : 'System',
+      ];
+    }
+
+    return $logsByRecord;
+  }
+
+  private function logFloorAction($recordId, string $action, string $status, string $reason): void
+  {
+    if (!Schema::hasTable('actions')) {
+      return;
+    }
+
+    DB::table('actions')->insert([
+      'user_id' => auth()->id(),
+      'pageid' => $recordId,
+      'pagename' => 'floor',
+      'action' => $action,
+      'status' => $status,
+      'reason' => $reason,
+      'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+      'created_at' => Carbon::now(),
+      'updated_at' => Carbon::now(),
+    ]);
+  }
+
+  private function getFloors(bool $activeOnly = false)
+  {
+    if (!Schema::hasTable('floors')) {
+      return collect([
+        ['id' => 1, 'name' => 'Ground Floor', 'sort_order' => 1, 'status' => 'Active', 'logs' => []],
+        ['id' => 2, 'name' => '1st Floor', 'sort_order' => 2, 'status' => 'Active', 'logs' => []],
+        ['id' => 3, 'name' => '2nd Floor', 'sort_order' => 3, 'status' => 'Active', 'logs' => []],
+      ]);
+    }
+
+    $query = DB::table('floors')
+      ->select('id', 'name', 'sort_order', 'status')
+      ->orderBy('sort_order')
+      ->orderBy('id');
+
+    if ($activeOnly) {
+      $query->where('status', 'Active');
+    }
+
+    $floors = $query->get();
+    $logsByRecord = $this->getFloorLogsByRecordIds($floors->pluck('id')->all());
+
+    return $floors->map(function ($floor) use ($logsByRecord) {
+      $floor->logs = $logsByRecord[$floor->id] ?? [];
+      return $floor;
+    });
+  }
+
+  private function getSpaRoomLogsByRecordIds(array $recordIds): array
+  {
+    if (empty($recordIds) || !Schema::hasTable('actions')) {
+      return [];
+    }
+
+    $actions = DB::table('actions')
+      ->where('actions.pagename', 'spa_room')
+      ->whereIn('actions.pageid', $recordIds)
+      ->orderBy('actions.id')
+      ->get([
+        'actions.pageid',
+        'actions.user_id',
+        'actions.action',
+        'actions.status',
+        'actions.reason',
+        'actions.time',
+      ]);
+
+    $logsByRecord = [];
+    foreach ($actions as $action) {
+      $logsByRecord[$action->pageid][] = [
+        'action' => $action->action,
+        'status' => $action->status,
+        'reason' => $action->reason,
+        'time' => $action->time,
+        'user' => $action->user_id ? 'User #' . $action->user_id : 'System',
+      ];
+    }
+
+    return $logsByRecord;
+  }
+
+  private function logSpaRoomAction($recordId, string $action, string $status, string $reason): void
+  {
+    if (!Schema::hasTable('actions')) {
+      return;
+    }
+
+    DB::table('actions')->insert([
+      'user_id' => auth()->id(),
+      'pageid' => $recordId,
+      'pagename' => 'spa_room',
+      'action' => $action,
+      'status' => $status,
+      'reason' => $reason,
+      'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+      'created_at' => Carbon::now(),
+      'updated_at' => Carbon::now(),
+    ]);
+  }
+
+  private function logBookingTimeSettingAction($recordId, string $action, string $status, string $reason): void
+  {
+    DB::table('actions')->insert([
+      'user_id' => auth()->id(),
+      'pageid' => $recordId,
+      'pagename' => 'booking_time_setting',
+      'action' => $action,
+      'status' => $status,
+      'reason' => $reason,
+      'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+      'created_at' => Carbon::now(),
+      'updated_at' => Carbon::now(),
+    ]);
+  }
+
+  private function getBookingTimeSetting()
+  {
+    if (!Schema::hasTable('booking_time_settings')) {
+      return (object) [
+        'id' => null,
+        'start_time' => '08:00:00',
+        'end_time' => '20:00:00',
+        'segment_minutes' => 30,
+        'use_ethiopian_calendar' => true,
+        'auto_cancel_daily_minutes' => null,
+        'auto_cancel_past_days_enabled' => false,
+        'full_time_enabled' => true,
+        'time_format' => '12h',
+        'show_ethiopian_time' => false,
+        'show_time_period_label' => true,
+        'category_drag_enabled' => true,
+        'prevent_past_times_enabled' => true,
+        'confirmation_method_required' => true,
+        'status' => 'Active',
+      ];
+    }
+
+    $setting = DB::table('booking_time_settings')
+      ->orderByDesc('id')
+      ->first();
+
+    if ($setting && !property_exists($setting, 'use_ethiopian_calendar')) {
+      $setting->use_ethiopian_calendar = true;
+    } elseif ($setting) {
+      $setting->use_ethiopian_calendar = filter_var($setting->use_ethiopian_calendar, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    if ($setting) {
+      if (!property_exists($setting, 'auto_cancel_daily_minutes')) {
+        $setting->auto_cancel_daily_minutes = null;
+      } else {
+        $setting->auto_cancel_daily_minutes = $setting->auto_cancel_daily_minutes !== null
+          ? (int) $setting->auto_cancel_daily_minutes
+          : null;
+      }
+
+      if (!property_exists($setting, 'auto_cancel_past_days_enabled')) {
+        $setting->auto_cancel_past_days_enabled = false;
+      } else {
+        $setting->auto_cancel_past_days_enabled = filter_var($setting->auto_cancel_past_days_enabled, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'full_time_enabled')) {
+        $setting->full_time_enabled = true;
+      } else {
+        $setting->full_time_enabled = filter_var($setting->full_time_enabled, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'time_format')) {
+        $setting->time_format = '12h';
+      } else {
+        $setting->time_format = in_array($setting->time_format, ['24h', 'ethiopian'], true)
+          ? $setting->time_format
+          : '12h';
+      }
+
+      if (!property_exists($setting, 'show_ethiopian_time')) {
+        $setting->show_ethiopian_time = false;
+      } else {
+        $setting->show_ethiopian_time = filter_var($setting->show_ethiopian_time, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'show_time_period_label')) {
+        $setting->show_time_period_label = true;
+      } else {
+        $setting->show_time_period_label = filter_var($setting->show_time_period_label, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'category_drag_enabled')) {
+        $setting->category_drag_enabled = true;
+      } else {
+        $setting->category_drag_enabled = filter_var($setting->category_drag_enabled, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'prevent_past_times_enabled')) {
+        $setting->prevent_past_times_enabled = true;
+      } else {
+        $setting->prevent_past_times_enabled = filter_var($setting->prevent_past_times_enabled, FILTER_VALIDATE_BOOLEAN);
+      }
+
+      if (!property_exists($setting, 'confirmation_method_required')) {
+        $setting->confirmation_method_required = true;
+      } else {
+        $setting->confirmation_method_required = filter_var($setting->confirmation_method_required, FILTER_VALIDATE_BOOLEAN);
+      }
+    }
+
+    return $setting ?:
+      (object) [
+        'id' => null,
+        'start_time' => '08:00:00',
+        'end_time' => '20:00:00',
+        'segment_minutes' => 30,
+        'use_ethiopian_calendar' => true,
+        'auto_cancel_daily_minutes' => null,
+        'auto_cancel_past_days_enabled' => false,
+        'full_time_enabled' => true,
+        'time_format' => '12h',
+        'show_ethiopian_time' => false,
+        'show_time_period_label' => true,
+        'category_drag_enabled' => true,
+        'prevent_past_times_enabled' => true,
+        'confirmation_method_required' => true,
+        'status' => 'Active',
+      ];
+  }
+
+  private function getTicketSetting()
+  {
+    if (!Schema::hasTable('ticket_settings')) {
+      return (object) [
+        'id' => null,
+        'spa_prefix' => 'SP',
+        'salon_prefix' => 'SL',
+        'digit_length' => 4,
+      ];
+    }
+
+    $setting = DB::table('ticket_settings')->orderByDesc('id')->first() ?? (object) [
+      'id' => null,
+      'spa_prefix' => 'SP',
+      'salon_prefix' => 'SL',
+      'digit_length' => 4,
+    ];
+
+    if (!property_exists($setting, 'digit_length') || $setting->digit_length === null) {
+      $setting->digit_length = 4;
+    } else {
+      $setting->digit_length = (int) $setting->digit_length;
+    }
+
+    return $setting;
+  }
+
   public function index()
   {
     $cities = DB::table('cities')->get();
@@ -1031,7 +1318,26 @@ class clientController extends Controller
       ->where('categories.type', 'spa')
       ->get();
 
+    $spaRoomServices = Schema::hasTable('services')
+      ? DB::table('services')
+        ->join('categories', 'services.categories_id', '=', 'categories.id')
+        ->where('categories.type', 'spa')
+        ->select('services.id', 'services.ServiceName')
+        ->orderBy('services.ServiceName')
+        ->get()
+      : collect();
+
+    $spaRoomTherapists = Schema::hasTable('employees')
+      ? DB::table('employees')
+        ->where('status', 'Active')
+        ->select('id', 'name')
+        ->orderBy('name')
+        ->get()
+      : collect();
+
     $therapistRoles = $this->getSpaTherapistRoles();
+    $floors = $this->getFloors();
+    $bookingTimeSetting = $this->getBookingTimeSetting();
 
     return view('spa.spa_settings', [
       'host' => $host,
@@ -1047,6 +1353,10 @@ class clientController extends Controller
       'memberships_pending' => $memberships_pending,
       'users' => $users,
       'therapist_roles' => $therapistRoles,
+      'floors' => $floors,
+      'spa_room_services' => $spaRoomServices,
+      'spa_room_therapists' => $spaRoomTherapists,
+      'booking_time_setting' => $bookingTimeSetting,
     ]);
   }
 
@@ -1054,6 +1364,473 @@ class clientController extends Controller
   {
     return response()->json([
       'roles' => $this->getSpaTherapistRoles(),
+    ]);
+  }
+
+  public function getFloorSettings()
+  {
+    return response()->json([
+      'floors' => $this->getFloors(),
+    ]);
+  }
+
+  public function saveFloor(Request $request)
+  {
+    if (!Schema::hasTable('floors')) {
+      return response()->json(
+        [
+          'message' => 'Floor settings table is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    $validated = $request->validate([
+      'id' => 'nullable|integer|exists:floors,id',
+      'name' => [
+        'required',
+        'string',
+        'max:100',
+        Rule::unique('floors', 'name')->ignore($request->input('id')),
+      ],
+      'status' => 'required|in:Active,Inactive',
+      'sort_order' => 'nullable|integer|min:0',
+    ]);
+
+    $name = trim($validated['name']);
+    $status = $validated['status'] ?? 'Active';
+    $sortOrder = array_key_exists('sort_order', $validated)
+      ? (int) $validated['sort_order']
+      : (int) DB::table('floors')->max('sort_order') + 1;
+
+    $duplicateSortOrder = DB::table('floors')
+      ->where('sort_order', $sortOrder)
+      ->when($request->filled('id'), function ($query) use ($request) {
+        $query->where('id', '!=', $request->input('id'));
+      })
+      ->exists();
+
+    if ($duplicateSortOrder) {
+      return response()->json(
+        [
+          'errors' => [
+            'sort_order' => ['This order number is already in use. Please choose a different order.'],
+          ],
+        ],
+        422
+      );
+    }
+
+    if ($request->filled('id')) {
+      DB::table('floors')
+        ->where('id', $request->input('id'))
+        ->update([
+          'name' => $name,
+          'status' => $status,
+          'sort_order' => $sortOrder,
+          'updated_at' => now(),
+        ]);
+
+      $recordId = (int) $request->input('id');
+      $this->logFloorAction(
+        $recordId,
+        'Updated Floor',
+        'Updated',
+        'Updated floor setting: ' . $name
+      );
+    } else {
+      $recordId = DB::table('floors')->insertGetId([
+        'name' => $name,
+        'status' => $status,
+        'sort_order' => $sortOrder,
+        'created_at' => now(),
+        'updated_at' => now(),
+      ]);
+
+      $this->logFloorAction(
+        $recordId,
+        'Created Floor',
+        'Created',
+        'Created floor setting: ' . $name
+      );
+    }
+
+    return response()->json([
+      'message' => $request->filled('id')
+        ? 'Floor updated successfully'
+        : 'Floor created successfully',
+      'floors' => $this->getFloors(),
+    ]);
+  }
+
+  public function getSpaRooms()
+  {
+    if (!Schema::hasTable('spa_rooms')) {
+      return response()->json([
+        'rooms' => [],
+      ]);
+    }
+
+    $rooms = DB::table('spa_rooms')
+      ->leftJoin('categories', 'spa_rooms.categories_id', '=', 'categories.id')
+      ->select(
+        'spa_rooms.id',
+        'spa_rooms.name',
+        'spa_rooms.room_code',
+        'spa_rooms.room_type',
+        'spa_rooms.category_scope',
+        'spa_rooms.categories_id',
+        'categories.Name as category_name',
+        'spa_rooms.quantity',
+        'spa_rooms.capacity',
+        'spa_rooms.maximum_occupancy',
+        'spa_rooms.allowed_services',
+        'spa_rooms.allowed_categories',
+        'spa_rooms.default_therapists',
+        'spa_rooms.bed_count',
+        'spa_rooms.has_shower',
+        'spa_rooms.has_steam',
+        'spa_rooms.has_jacuzzi',
+        'spa_rooms.has_music',
+        'spa_rooms.has_dim_lighting',
+        'spa_rooms.description',
+        'spa_rooms.status'
+      )
+      ->orderBy('spa_rooms.name')
+      ->get();
+
+    $logsByRecord = $this->getSpaRoomLogsByRecordIds($rooms->pluck('id')->all());
+    $rooms = $rooms->map(function ($room) use ($logsByRecord) {
+      $room->logs = $logsByRecord[$room->id] ?? [];
+      return $room;
+    });
+
+    return response()->json([
+      'rooms' => $rooms,
+    ]);
+  }
+
+  public function saveSpaRoom(Request $request)
+  {
+    if (!Schema::hasTable('spa_rooms')) {
+      return response()->json(
+        [
+          'message' => 'Spa rooms table is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    $validated = $request->validate([
+      'id' => ['nullable', 'integer', 'exists:spa_rooms,id'],
+      'name' => ['required', 'string', 'max:255'],
+      'room_code' => ['nullable', 'string', 'max:50'],
+      'room_type' => ['required', 'in:Treatment Room,Massage Room,Facial Room,Hydrotherapy Room,Steam Room,Sauna,VIP Room,Couples Room,Other'],
+      'category_scope' => ['required', 'in:Spa,Salon,Both'],
+      'categories_id' => ['required', 'integer', 'exists:categories,id'],
+      'quantity' => ['required', 'integer', 'min:1'],
+      'capacity' => ['required', 'integer', 'min:1'],
+      'maximum_occupancy' => ['required', 'integer', 'min:1'],
+      'allowed_services' => ['nullable', 'array'],
+      'allowed_services.*' => ['integer', 'exists:services,id'],
+      'allowed_categories' => ['nullable', 'array'],
+      'allowed_categories.*' => ['integer', 'exists:categories,id'],
+      'default_therapists' => ['nullable', 'array'],
+      'default_therapists.*' => ['integer', 'exists:employees,id'],
+      'bed_count' => ['required', 'integer', 'min:0'],
+      'has_shower' => ['nullable', 'boolean'],
+      'has_steam' => ['nullable', 'boolean'],
+      'has_jacuzzi' => ['nullable', 'boolean'],
+      'has_music' => ['nullable', 'boolean'],
+      'has_dim_lighting' => ['nullable', 'boolean'],
+      'description' => ['nullable', 'string'],
+      'status' => ['required', 'in:Active,Inactive,Under Maintenance,Reserved'],
+    ]);
+
+    $roomCode = $validated['room_code'] ?? null;
+    if (empty($roomCode)) {
+      $nextId = (int) DB::table('spa_rooms')->max('id') + 1;
+      $roomCode = 'RM' . str_pad((string) $nextId, 3, '0', STR_PAD_LEFT);
+    }
+
+    $data = [
+      'name' => $validated['name'],
+      'room_code' => $roomCode,
+      'room_type' => $validated['room_type'],
+      'category_scope' => $validated['category_scope'],
+      'categories_id' => $validated['categories_id'],
+      'quantity' => $validated['quantity'],
+      'capacity' => $validated['capacity'],
+      'maximum_occupancy' => $validated['maximum_occupancy'],
+      'allowed_services' => json_encode($validated['allowed_services'] ?? []),
+      'allowed_categories' => json_encode($validated['allowed_categories'] ?? []),
+      'default_therapists' => json_encode($validated['default_therapists'] ?? []),
+      'bed_count' => $validated['bed_count'],
+      'has_shower' => $request->boolean('has_shower'),
+      'has_steam' => $request->boolean('has_steam'),
+      'has_jacuzzi' => $request->boolean('has_jacuzzi'),
+      'has_music' => $request->boolean('has_music'),
+      'has_dim_lighting' => $request->boolean('has_dim_lighting'),
+      'description' => $validated['description'] ?? null,
+      'status' => $validated['status'],
+      'updated_at' => now(),
+    ];
+
+    if (!empty($validated['id'])) {
+      DB::table('spa_rooms')
+        ->where('id', $validated['id'])
+        ->update($data);
+      $roomId = $validated['id'];
+      $message = 'Room updated successfully';
+      $this->logSpaRoomAction(
+        $roomId,
+        'Updated Room',
+        $validated['status'],
+        'Updated room management information: ' . $validated['name']
+      );
+    } else {
+      $data['created_at'] = now();
+      $roomId = DB::table('spa_rooms')->insertGetId($data);
+      $message = 'Room created successfully';
+      $this->logSpaRoomAction(
+        $roomId,
+        'Created Room',
+        $validated['status'],
+        'Created room management information: ' . $validated['name']
+      );
+    }
+
+    return response()->json([
+      'message' => $message,
+      'room_id' => $roomId,
+      'rooms' => $this->getSpaRooms()->getData()->rooms,
+    ]);
+  }
+
+  public function getBookingTimeSettingJson()
+  {
+    return response()->json([
+      'setting' => $this->getBookingTimeSetting(),
+    ]);
+  }
+
+  public function saveBookingTimeSetting(Request $request)
+  {
+    if (!Schema::hasTable('booking_time_settings')) {
+      return response()->json(
+        [
+          'message' => 'Booking time settings table is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'use_ethiopian_calendar')) {
+      return response()->json(
+        [
+          'message' => 'Booking calendar setting column is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'auto_cancel_daily_minutes')) {
+      return response()->json(
+        [
+          'message' => 'Auto-cancel setting columns are missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'full_time_enabled')) {
+      return response()->json(
+        [
+          'message' => 'Full Time / time format setting columns are missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'show_time_period_label')) {
+      return response()->json(
+        [
+          'message' => 'Time period label setting column is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'category_drag_enabled')) {
+      return response()->json(
+        [
+          'message' => 'Category drag setting column is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'prevent_past_times_enabled')) {
+      return response()->json(
+        [
+          'message' => 'Past-time prevention setting column is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    if (!Schema::hasColumn('booking_time_settings', 'confirmation_method_required')) {
+      return response()->json(
+        [
+          'message' => 'Confirmation method setting column is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    $validated = $request->validate(
+      [
+        'start_time' => ['required', 'date_format:H:i'],
+        'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+        'segment_minutes' => ['required', 'integer', 'in:5,10,15,20,30,45,60'],
+        'use_ethiopian_calendar' => ['required', 'boolean'],
+        'auto_cancel_daily_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
+        'auto_cancel_past_days_enabled' => ['required', 'boolean'],
+        'full_time_enabled' => ['required', 'boolean'],
+        'time_format' => ['required', 'in:12h,24h,ethiopian'],
+        'show_ethiopian_time' => ['required', 'boolean'],
+        'show_time_period_label' => ['required', 'boolean'],
+        'category_drag_enabled' => ['required', 'boolean'],
+        'prevent_past_times_enabled' => ['required', 'boolean'],
+        'confirmation_method_required' => ['required', 'boolean'],
+        'status' => ['required', 'in:Active,Inactive'],
+      ],
+      [
+        'end_time.after' => 'End time must be after start time.',
+        'segment_minutes.in' => 'Please select a valid time segment.',
+        'time_format.in' => 'Please select a valid time format.',
+      ]
+    );
+
+    $start = Carbon::createFromFormat('H:i', $validated['start_time']);
+    $end = Carbon::createFromFormat('H:i', $validated['end_time']);
+    $durationMinutes = $start->diffInMinutes($end);
+
+    if ($durationMinutes < (int) $validated['segment_minutes']) {
+      return response()->json(
+        [
+          'errors' => [
+            'segment_minutes' => ['Segment must fit inside the selected time range.'],
+          ],
+        ],
+        422
+      );
+    }
+
+    if ($durationMinutes % (int) $validated['segment_minutes'] !== 0) {
+      return response()->json(
+        [
+          'errors' => [
+            'segment_minutes' => ['The selected segment must divide the start and end time evenly.'],
+          ],
+        ],
+        422
+      );
+    }
+
+    DB::table('booking_time_settings')
+      ->where('status', 'Active')
+      ->update([
+        'status' => 'Inactive',
+        'updated_at' => now(),
+      ]);
+
+    $insertData = [
+      'start_time' => $validated['start_time'] . ':00',
+      'end_time' => $validated['end_time'] . ':00',
+      'segment_minutes' => (int) $validated['segment_minutes'],
+      'status' => $validated['status'],
+      'created_at' => now(),
+      'updated_at' => now(),
+    ];
+
+    $insertData['use_ethiopian_calendar'] = filter_var($validated['use_ethiopian_calendar'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['auto_cancel_daily_minutes'] = !empty($validated['auto_cancel_daily_minutes'])
+      ? (int) $validated['auto_cancel_daily_minutes']
+      : null;
+    $insertData['auto_cancel_past_days_enabled'] = filter_var($validated['auto_cancel_past_days_enabled'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['full_time_enabled'] = filter_var($validated['full_time_enabled'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['time_format'] = $validated['time_format'];
+    $insertData['show_ethiopian_time'] = filter_var($validated['show_ethiopian_time'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['show_time_period_label'] = filter_var($validated['show_time_period_label'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['category_drag_enabled'] = filter_var($validated['category_drag_enabled'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['prevent_past_times_enabled'] = filter_var($validated['prevent_past_times_enabled'], FILTER_VALIDATE_BOOLEAN);
+    $insertData['confirmation_method_required'] = filter_var($validated['confirmation_method_required'], FILTER_VALIDATE_BOOLEAN);
+
+    $recordId = DB::table('booking_time_settings')->insertGetId($insertData);
+
+    $this->logBookingTimeSettingAction(
+      $recordId,
+      'Updated Booking Time Setting',
+      'Updated',
+      'Set booking time from ' .
+        $validated['start_time'] .
+        ' to ' .
+        $validated['end_time'] .
+        ' with ' .
+        $validated['segment_minutes'] .
+        '-minute segments'
+    );
+
+    return response()->json([
+      'message' => 'Booking time setting updated successfully',
+      'setting' => $this->getBookingTimeSetting(),
+    ]);
+  }
+
+  public function getTicketSettingJson()
+  {
+    return response()->json([
+      'setting' => $this->getTicketSetting(),
+    ]);
+  }
+
+  public function saveTicketSetting(Request $request)
+  {
+    if (!Schema::hasTable('ticket_settings')) {
+      return response()->json(
+        [
+          'message' => 'Ticket settings table is missing. Please run migrations.',
+        ],
+        500
+      );
+    }
+
+    $validated = $request->validate([
+      'spa_prefix' => ['required', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
+      'salon_prefix' => ['required', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
+      'digit_length' => ['required', 'integer', 'min:1', 'max:8'],
+    ]);
+
+    $data = [
+      'spa_prefix' => strtoupper(trim($validated['spa_prefix'])),
+      'salon_prefix' => strtoupper(trim($validated['salon_prefix'])),
+      'digit_length' => (int) $validated['digit_length'],
+      'updated_at' => now(),
+    ];
+
+    $existingId = DB::table('ticket_settings')->orderByDesc('id')->value('id');
+
+    if ($existingId) {
+      DB::table('ticket_settings')->where('id', $existingId)->update($data);
+    } else {
+      $data['created_at'] = now();
+      DB::table('ticket_settings')->insert($data);
+    }
+
+    return response()->json([
+      'message' => 'Ticket setting updated successfully',
+      'setting' => $this->getTicketSetting(),
     ]);
   }
 

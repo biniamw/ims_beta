@@ -27,15 +27,25 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
         $isPriority = (int) $request->is_priority;
         $today = now()->toDateString();
         $currentUserId = auth()->id();
+
         // 1. Update Appointment Attributes
         $reNumber = ($appt->is_priority != $isPriority);
         $appt->fill($request->only(['assigned_nurse', 'nurse_room_no', 'assigned_doctor', 'doctor_room_no', 'is_priority', 'checking_type']));
 
-        // 2. Determine Physician & Room (Unified Logic)
+        // 2. Determine Physician, Room & Queue Status (Unified Logic)
         $isTriage = ($queueType === (int)config('dn_constants.queue_for_triage'));
+        $isConsultation = ($queueType === (int)config('dn_constants.queue_for_consultation'));
+
         $assignedPhysician = $isTriage ? 10 : ($appt->assigned_doctor ?: $appt->assigned_nurse);
         $physicianRoomNo = $appt->doctor_room_no ?: $appt->nurse_room_no;
-        $questatus = $isTriage ? config('dn_constants.queue_checkin_for_triage_status') : config('dn_constants.in_chair_queue_for_treatment_status');
+
+        // Map questatus conditionally based on the queue type
+        $questatus = match(true) {
+            $isTriage       => config('dn_constants.queue_checkin_for_triage_status'),
+            $isConsultation => config('dn_constants.queue_for_consultation'), // Map to consultation status
+            default         => config('dn_constants.in_chair_queue_for_treatment_status'),
+        };
+
         // 3. Prepare Data & Logs
         $physician = employe::find($assignedPhysician);
         $nurseName = $physician?->Name ?? 'Unknown';
@@ -48,6 +58,7 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
             'queue_for'       => $queueType,
             'remark'          => $request->remark,
         ];
+
         // 4. Handle ID Generations (Consultancy & Queue ID)
         if ($appt->forConsultancy && !$appt->patient_id) {
             $pairs['patient_id'] = $this->generateFormattedId('DN_Appointment', 'dn_consultation_id_prefix', ['forConsultancy' => 1]);
@@ -57,15 +68,16 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
             $pairs['status'] = config('dn_constants.checked_in_queue_status');
             $pairs['queue_id'] = $this->generateFormattedId('DN_Queue', 'dn_queue_id_prefix');
         }
+
         // 5. Sequence Numbering Logic
         if (!$queOld || $reNumber) {
             $sequence = DN_QueueSequence::firstOrCreate(
-                ['date' => now()->toDateString(),
+                [
+                    'date' => now()->toDateString(),
                     'doctor_id' => $assignedPhysician,
                     'patient_id' => $appt->patient_id,
                     'is_priority' => $isPriority,
                     'queue_for' => $queueType,
-
                 ],
                 ['last_number' => 0]
             );
@@ -76,8 +88,7 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
                         ->max('last_number');
                 $sequence->update(['last_number' => ($max ?? 0) + 1]);
                 $nextNo = ($max ?? 0) + 1;
-            }
-            else{
+            } else {
                 $nextNo = $sequence->last_number;
             }
 
@@ -94,20 +105,26 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
                 'action_by'     => $currentUserId,
             ]);
 
+            // Determine Prefix
             $prefix = match(true) {
+                $isConsultation => 'C',
                 ($request->is_priority == config('dn_constants.emergency_checking_type')) => 'E',
-                $isPriority == config('dn_constants.priority_checking_type') => 'P',
+                ($isPriority == config('dn_constants.priority_checking_type')) => 'P',
                 default => ''
             };
+
             $pairs['queue_no'] = $prefix . $sequence->last_number;
         }
         $rec = DN_Queue::updateOrCreate(['id' => $queOld?->id ?? 0], $pairs);
-        // 6. Action Logs (Using a more readable approach)
+
+        // 6. Action Logs
         $this->logActions($rec, $appt, $nrsMemo, $queueType);
-        // 7. Case Management (Extracted to Model/Method)
+
+        // 7. Case Management
         if ($queueType === (int)config('dn_constants.queue_for_treatment')) {
             $this->ensureDentalCaseExists($appt, $assignedPhysician);
         }
+
         // 8. Final Status Update
         $appt->status = $this->determineNewStatus($appt, $queueType);
         $appt->save();
