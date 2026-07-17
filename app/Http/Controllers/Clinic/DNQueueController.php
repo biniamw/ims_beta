@@ -65,7 +65,7 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
         }
         $queOld = DN_Queue::where('appointment_id', $apptID)->whereDate('created_at', today())->first();
         if (!$queOld) {
-            $pairs['status'] = config('dn_constants.checked_in_queue_status');
+            $pairs['status'] = $questatus;
             $pairs['queue_id'] = $this->generateFormattedId('DN_Queue', 'dn_queue_id_prefix');
         }
 
