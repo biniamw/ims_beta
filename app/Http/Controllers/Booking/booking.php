@@ -244,6 +244,10 @@ class booking extends Controller
         ->where('ingredients_terapists_id', $recipeHeader->id)
         ->whereNotNull('regitems_id')
         ->whereNotNull('qty')
+        // Most recipe lines are just internal mixing components — only
+        // the ones flagged issuable are actually handed to the therapist,
+        // so only those should ever generate a kiosk ticket.
+        ->where('is_issuable_to_therapist', 1)
         ->get();
 
       if ($lines->isEmpty()) {
@@ -1457,9 +1461,9 @@ class booking extends Controller
       ->rawColumns(['fullname', 'action'])
       ->addIndexColumn()
       ->make(true);
-  }
+}
 
-  /**
+/**
    * Shapes one assignmentEmployeesByType() row for the Assignment tab's
    * attendance table: formatted Punch In/Out times plus a derived status
    * (Checked In / Checked Out / Absent) based on which punches exist.
@@ -1481,7 +1485,7 @@ class booking extends Controller
       'id' => $employee->id,
       'fullname' => $employee->fullname,
       'employee_id' => $employee->employee_id,
-      'attendance_time' => $employee->attendance_time,
+'attendance_time' => $employee->attendance_time,
       'display_time' => $employee->attendance_time
         ? Carbon::parse($employee->attendance_time)->format('g:i A')
         : '-',
@@ -2444,10 +2448,15 @@ class booking extends Controller
     $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
     $itemRows = $items->map(function (MaterialIssueItem $item) {
       $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+      // qty_issued (what actually happened) is authoritative once known;
+      // qty_requested (what was asked for) is always included too so the
+      // front end can show "(requested X)" only when they differ.
+      $qty = $item->qty_issued !== null ? $item->qty_issued : $item->qty_requested;
 
       return [
         'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
-        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
+        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $qty), '0'), '.'),
+        'qty_requested' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
         'unit' => $item->unit_label ?: '',
       ];
     })->values();
@@ -2457,10 +2466,16 @@ class booking extends Controller
       $approvedByName = optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name;
     }
 
+    $receivedByName = null;
+    if ($issueRequest->received_by_employees_id) {
+      $receivedByName = optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name;
+    }
+
     $statusSlugs = [
       MaterialIssueRequest::STATUS_PENDING => 'pending',
       MaterialIssueRequest::STATUS_ISSUED => 'issued',
       MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+      MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'store_confirmed',
     ];
 
     return response()->json([
@@ -2471,6 +2486,9 @@ class booking extends Controller
       'approved_by' => $approvedByName,
       'approved_via' => $issueRequest->signature_data ? 'signature' : ($approvedByName ? 'pin' : null),
       'approved_at' => optional($issueRequest->approved_at)->format('M d, Y g:i A'),
+      'received_by' => $receivedByName,
+      'received_via' => $issueRequest->received_signature_data ? 'signature' : ($receivedByName ? 'pin' : null),
+      'received_at' => optional($issueRequest->received_at)->format('M d, Y g:i A'),
       'rejected_reason' => $issueRequest->reason,
       'rejected_at' => optional($issueRequest->rejected_at)->format('M d, Y g:i A'),
     ]);

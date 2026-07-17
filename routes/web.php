@@ -58,8 +58,10 @@ Route::get('/store-kiosk', [StoreKioskController::class, 'show'])->name('store-k
 
 Route::middleware('kiosk.token')->prefix('store-kiosk')->group(function () {
     Route::get('/pending', [StoreKioskController::class, 'pending'])->name('store-kiosk.pending');
+    Route::get('/pending-receipt', [StoreKioskController::class, 'pendingReceipt'])->name('store-kiosk.pending-receipt');
     Route::get('/officers', [StoreKioskController::class, 'officers'])->name('store-kiosk.officers');
-    Route::post('/approve', [StoreKioskController::class, 'approve'])->name('store-kiosk.approve');
+    Route::post('/confirm-issue', [StoreKioskController::class, 'confirmIssue'])->name('store-kiosk.confirm-issue');
+    Route::post('/confirm-receipt', [StoreKioskController::class, 'confirmReceipt'])->name('store-kiosk.confirm-receipt');
     Route::post('/reject', [StoreKioskController::class, 'reject'])->name('store-kiosk.reject');
     Route::post('/my-transactions', [StoreKioskController::class, 'myTransactions'])->name('store-kiosk.my-transactions');
 });
@@ -137,6 +139,9 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/service_therapists/{id}', [service_controller::class, 'getTherapists']);
     Route::get('/service_info/{id}', [service_controller::class, 'service_info']);
     Route::get('/ingredients_terapist_info/{id}', [service_controller::class, 'ingredients_terapist_info']);
+    Route::get('/service_kiosk_items/{id}', [service_controller::class, 'serviceKioskItems']);
+    Route::post('/service_kiosk_items/{id}/items', [service_controller::class, 'storeServiceKioskItem']);
+    Route::put('/service_kiosk_items/{id}/items/{itemId}', [service_controller::class, 'updateServiceKioskItem']);
     Route::get('/edit_service/{id}', [service_controller::class, 'edit_service']);
     Route::get('/main_servies_terapist_ingredient_info/{id}', [
       service_controller::class,

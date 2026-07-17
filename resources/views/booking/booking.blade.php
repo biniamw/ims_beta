@@ -204,24 +204,32 @@
 /* Freeze the Action column in Customer Assignment so it stays visible
    while the table scrolls horizontally on narrow screens. tr:not(.dtrg-group)
    keeps this off the RowGroup header row's single colspan'd cell, which
-   would otherwise also match :last-child and end up sticky-positioned. */
-#assignmentCustomersTable th:last-child,
-#assignmentCustomersTable tbody tr:not(.dtrg-group) td:last-child,
-#assignmentAttendanceSpaTable th:last-child,
-#assignmentAttendanceSpaTable tbody tr:not(.dtrg-group) td:last-child,
-#assignmentAttendanceSalonTable th:last-child,
-#assignmentAttendanceSalonTable tbody tr:not(.dtrg-group) td:last-child {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    background-color: #fff;
-    box-shadow: -2px 0 3px rgba(0, 0, 0, .08);
-}
+   would otherwise also match :last-child and end up sticky-positioned.
+   Desktop only — this ID-scoped position:sticky otherwise beats
+   cardcustom.css's class-scoped ".mobile-dt tbody td:last-child { position:
+   absolute; ... }" on specificity (neither rule uses !important, so the ID
+   selector wins), which is exactly why the Action/info-icon cell was
+   falling back into normal document flow (rendering at the bottom of the
+   card) instead of pinning beside Status like services.blade.php's table. */
+@media (min-width: 769px) {
+    #assignmentCustomersTable th:last-child,
+    #assignmentCustomersTable tbody tr:not(.dtrg-group) td:last-child,
+    #assignmentAttendanceSpaTable th:last-child,
+    #assignmentAttendanceSpaTable tbody tr:not(.dtrg-group) td:last-child,
+    #assignmentAttendanceSalonTable th:last-child,
+    #assignmentAttendanceSalonTable tbody tr:not(.dtrg-group) td:last-child {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: #fff;
+        box-shadow: -2px 0 3px rgba(0, 0, 0, .08);
+    }
 
-#assignmentCustomersTable thead th:last-child,
-#assignmentAttendanceSpaTable thead th:last-child,
-#assignmentAttendanceSalonTable thead th:last-child {
-    z-index: 2;
+    #assignmentCustomersTable thead th:last-child,
+    #assignmentAttendanceSpaTable thead th:last-child,
+    #assignmentAttendanceSalonTable thead th:last-child {
+        z-index: 2;
+    }
 }
 
 /* cardcustom.css's app-wide ".dataTables_scrollBody { height: auto
@@ -229,12 +237,18 @@
    DataTable in the app — reclaim it for just this table (ID-scoped
    !important beats that class-only !important) so at least 50 rows are
    visible before it scrolls internally, header pinned, instead of the
-   whole page growing to fit however many rows loaded. */
-#assignmentCustomersTable_wrapper .dataTables_scrollBody {
-    min-height: 0 !important;
-    height: 60vh !important;
-    max-height: 60vh !important;
-    overflow-y: auto !important;
+   whole page growing to fit however many rows loaded. Desktop only —
+   below 768px the table switches to cardcustom.css's .mobile-dt card
+   layout (each row becomes a tall card), so this table needs cardcustom's
+   own auto-height behavior back to let the page scroll through those
+   cards naturally instead of cramming them into a tiny fixed scrollbox. */
+@media (min-width: 769px) {
+    #assignmentCustomersTable_wrapper .dataTables_scrollBody {
+        min-height: 0 !important;
+        height: 60vh !important;
+        max-height: 60vh !important;
+        overflow-y: auto !important;
+    }
 }
 
 .assignment-customer-name {
@@ -750,6 +764,15 @@
 
 .assignment-date-toolbar {
     padding-left: .25rem;
+}
+
+/* Client Assignment's own card only — Bootstrap's default .card-body
+   horizontal padding (~1.25rem) is wasted width this specific table can't
+   afford, with 15 columns of real content to show. Not touched app-wide;
+   every other card keeps the normal padding. */
+.assignment-customers-card-body {
+    padding-left: 0rem;
+    padding-right: 0rem;
 }
 
 .assignment-attendance-table {
@@ -1773,15 +1796,18 @@
 #booking_info_modal .modal-header,
 #assignment_booking_info_modal .modal-header,
 #employee_info_modal .modal-header,
+#assignment_material_issue_modal .modal-header,
 #booking_info_modal .modal-footer,
 #assignment_booking_info_modal .modal-footer,
-#employee_info_modal .modal-footer {
+#employee_info_modal .modal-footer,
+#assignment_material_issue_modal .modal-footer {
     flex-shrink: 0;
 }
 
 #booking_info_modal .modal-header,
 #assignment_booking_info_modal .modal-header,
-#employee_info_modal .modal-header {
+#employee_info_modal .modal-header,
+#assignment_material_issue_modal .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1791,7 +1817,8 @@
 
 #booking_info_modal .modal-title,
 #assignment_booking_info_modal .modal-title,
-#employee_info_modal .modal-title {
+#employee_info_modal .modal-title,
+#assignment_material_issue_modal .modal-title {
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -1802,7 +1829,8 @@
 }
 
 #booking_info_modal .booking-info-header-status,
-#assignment_booking_info_modal .booking-info-header-status {
+#assignment_booking_info_modal .booking-info-header-status,
+#assignment_material_issue_modal .booking-info-header-status {
     flex: 1 1 auto;
     justify-content: flex-end;
     min-width: 0;
@@ -1810,7 +1838,8 @@
 }
 
 #booking_info_modal .booking-info-header-status .close,
-#assignment_booking_info_modal .booking-info-header-status .close {
+#assignment_booking_info_modal .booking-info-header-status .close,
+#assignment_material_issue_modal .booking-info-header-status .close {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -1873,6 +1902,46 @@
 
 .booking-info-summary-card .row > div {
     margin-bottom: 0.75rem;
+}
+
+/* Material Issue Status panel — its own right-slide implementation
+   (transform/transition only, reusing Bootstrap's .modal/.fade show-hide
+   and backdrop machinery) instead of the shared .modal-slide-in drawer, so
+   it can carry a Basic Information card + footer like the other bespoke
+   booking modals while still opening as a detail panel from the right. */
+.assignment-material-issue-slide-modal .modal-dialog {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    width: 420px;
+    max-width: 100vw;
+    height: 100vh;
+    transform: translateX(100%);
+    transition: transform 0.3s ease-out;
+}
+
+.assignment-material-issue-slide-modal.show .modal-dialog {
+    transform: translateX(0);
+}
+
+.assignment-material-issue-slide-modal .modal-content {
+    height: 100%;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.assignment-material-issue-slide-modal .modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+}
+
+@media (max-width: 767.98px) {
+    .assignment-material-issue-slide-modal .modal-dialog {
+        width: 100vw;
+    }
 }
 
 @media (max-width: 767.98px) {
@@ -4232,14 +4301,14 @@ $useEthiopianBookingCalendar = !(
                                 </button>
                             </div>
                          </div> --}}
-                         <div class="row">
+                         <div class="row ">
                             <div class="col-md-12">
                                 <div class="card">
                                     <div class="card-header booking-info-details-header d-flex align-items-center justify-content-between">
                                         <span class="tab-text assignment-timing-title">Client Assignment</span>
                                     </div>
-                                    <div class="card-body">
-                                        <div class="assignment-toolbar d-flex align-items-center flex-wrap mb-1">
+                                    <div class="card-body assignment-customers-card-body">
+                                        <div class="assignment-toolbar d-flex justify-content-center flex-wrap pl-1 mb-1">
                                             <input type="text" id="assignment_customers_search"
                                                 class="form-control assignment-search-input" placeholder="Search...">
                                             <div class="assignment-filter-group d-flex align-items-center flex-wrap">
@@ -4314,9 +4383,8 @@ $useEthiopianBookingCalendar = !(
                                                 <button type="button" class="btn btn-sm btn-outline-secondary assignment-filter-clear-btn" id="assignment_filter_clear_btn" title="Clear filters">
                                                     <i class="fas fa-filter-circle-xmark"></i>
                                                 </button>
-                                            </div>
                                             <button type="button" class="btn btn-sm btn-outline-info flex-shrink-0" id="therapist_timing_open_btn">
-                                                <i class="fas fa-user-nurse mr-50"></i> Therapist Timing
+                                                <i class="fas fa-user-nurse"></i> Therapist Timing
                                             </button>
                                             <div class="assignment-inline-nav" id="assignment_customers_nav">
                                                 <input type="text"
@@ -4333,9 +4401,11 @@ $useEthiopianBookingCalendar = !(
                                                 </button>
                                                 <button type="button" class="btn btn-primary btn-sm frontdesk-booking-today">Today</button>
                                             </div>
+
+                                            </div>
                                         </div>
                                         <div class="table-responsive">
-                                            <table id="assignmentCustomersTable" class="display table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
+                                            <table id="assignmentCustomersTable" class="display mobile-dt table table-sm table-bordered table-striped table-hover assignment-attendance-table mb-0" style="width:100%">
                                                 <thead>
                                                     <tr>
                                                         <th>#</th>
@@ -5198,10 +5268,7 @@ $useEthiopianBookingCalendar = !(
                                 <div class="card-body">
                                     <div class="row mb-0">
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Booking Date:</strong> <span id="assignment_booking_info_date" class="text-secondary"></span></div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Assigned Therapist:</strong> <span id="assignment_booking_info_therapist" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Service Date:</strong> <span id="assignment_booking_info_service_date" class="text-secondary"></span></div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Start Time:</strong> <span id="assignment_booking_info_start_time" class="text-secondary"></span></div>
-                                        <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Finish Time:</strong> <span id="assignment_booking_info_finish_time" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Booked By:</strong> <span id="assignment_booking_info_booked_by" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12 "><strong>Remark:</strong> <span id="assignment_booking_info_remark" class="text-secondary"></span></div>
                                         <div class="col-xl-4 col-lg-4 col-md-4 col-md-6 col-sm-12 col-12" id="assignment_booking_info_material_issue_row" style="display:none;"><strong>Material Issue:</strong> <span id="assignment_booking_info_material_issue" class="text-secondary"></span></div>
@@ -5235,7 +5302,7 @@ $useEthiopianBookingCalendar = !(
                                                 <th>Room</th>
                                                 <th>Start Time</th>
                                                 <th>Finish Time</th>
-                                                <th>Status</th>
+                                                <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody id="assignment_booking_info_details_body">
@@ -5286,11 +5353,6 @@ $useEthiopianBookingCalendar = !(
                             </a>
                         </li>
                         <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_material_issue_action">
-                                <i class="fa-solid fa-box-open"></i> Issue
-                            </a>
-                        </li>
-                        <li>
                             <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_finish_service_action">
                                 <i class="fa-solid fa-flag-checkered"></i> Finish
                             </a>
@@ -5315,42 +5377,89 @@ $useEthiopianBookingCalendar = !(
     </div>
 </div>
 
-<!-- Material Issue Status Modal — read-only. Approving/declining the
-     auto-created stock request is exclusively a kiosk (PIN/signature)
-     action; this just lets front-desk/admin staff see where it stands. -->
-<div class="modal modal-slide-in fade" id="assignment_material_issue_modal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="assignment_material_issue_modal_title" aria-hidden="true">
-    <div class="modal-dialog sidebar-lg action_slide_modal" style="width: 30%;">
-        <div class="modal-content p-0">
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
-            <div class="modal-header mb-1">
-                <h5 class="modal-title slide_form_title" id="assignment_material_issue_modal_title">Material Issue Status</h5>
+<!-- Material Issue Status Modal — its own standalone right-slide panel
+     (assignment-material-issue-slide-modal below), not the shared
+     .modal-slide-in/action_slide_modal drawer #action-log-universal-modal
+     and friends use, so it can carry a Basic Information card and a real
+     footer like the Assignment/Employee Information modals. Still
+     read-only — approving/declining the auto-created stock request is
+     exclusively a kiosk (PIN/signature) action. -->
+<div class="modal fade assignment-material-issue-slide-modal" id="assignment_material_issue_modal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="assignment_material_issue_modal_title" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header booking-info-modal-header">
+                <h4 class="modal-title font-weight-bold mb-0" id="assignment_material_issue_modal_title">Material Issue</h4>
+                <div class="booking-info-header-status d-flex align-items-center">
+                    <h4 id="assignment_material_issue_header_status" class="font-weight-bold mb-0"></h4>
+                    <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
             </div>
             <div class="modal-body">
                 <div id="assignment_material_issue_none" class="text-muted" style="display:none;">
                     No materials required for this service — it has no active recipe, or no items on file.
                 </div>
                 <div id="assignment_material_issue_content" style="display:none;">
-                    <div class="mb-1">
-                        <strong>Status:</strong> <span id="assignment_material_issue_status_badge"></span>
+                    <div class="card booking-info-summary-card mb-1">
+                        <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                             data-toggle="collapse"
+                             data-target="#AssignmentMaterialIssueBasicInfoCollapse"
+                             aria-expanded="true"
+                             aria-controls="AssignmentMaterialIssueBasicInfoCollapse">
+                            <span>Basic Information</span>
+                            <span id="assignmentMaterialIssueBasicInfoToggle" class="text-uppercase font-weight-bold tab-text">
+                                Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                            </span>
+                        </div>
+                        <div id="AssignmentMaterialIssueBasicInfoCollapse" class="collapse show">
+                            <div class="card-body">
+                                <div class="row mb-0">
+                                    <div class="col-12"><strong>Booking #:</strong> <span id="assignment_material_issue_booking_code" class="text-secondary"></span></div>
+                                    <div class="col-12"><strong>Client:</strong> <span id="assignment_material_issue_client" class="text-secondary"></span></div>
+                                    <div class="col-12"><strong>Service:</strong> <span id="assignment_material_issue_service" class="text-secondary"></span></div>
+                                    <div class="col-12"><strong>Therapist:</strong> <span id="assignment_material_issue_therapist" class="text-secondary"></span></div>
+                                    <div class="col-12"><strong>Requested:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mb-1"><strong>Requested:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
-                    <div id="assignment_material_issue_issued_block" style="display:none;">
-                        <div class="mb-1"><strong>Approved By:</strong> <span id="assignment_material_issue_approved_by" class="text-secondary"></span></div>
-                        <div class="mb-1"><strong>Approved At:</strong> <span id="assignment_material_issue_approved_at" class="text-secondary"></span></div>
+                    <div class="card booking-info-summary-card mb-0">
+                        <div class="card-header booking-info-details-header">
+                            <span>Issue Status</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="assignment_material_issue_issued_block" style="display:none;">
+                                <div class="mb-1"><strong>Approved By:</strong> <span id="assignment_material_issue_approved_by" class="text-secondary"></span></div>
+                                <div class="mb-1"><strong>Approved At:</strong> <span id="assignment_material_issue_approved_at" class="text-secondary"></span></div>
+                            </div>
+                            <div id="assignment_material_issue_awaiting_receiver_note" class="text-info small mb-1" style="display:none;">
+                                Awaiting receiver confirmation.
+                            </div>
+                            <div id="assignment_material_issue_received_block" style="display:none;">
+                                <div class="mb-1"><strong>Received By:</strong> <span id="assignment_material_issue_received_by" class="text-secondary"></span></div>
+                                <div class="mb-1"><strong>Received At:</strong> <span id="assignment_material_issue_received_at" class="text-secondary"></span></div>
+                            </div>
+                            <div id="assignment_material_issue_rejected_block" style="display:none;">
+                                <div class="mb-1"><strong>Reason:</strong> <span id="assignment_material_issue_rejected_reason" class="text-secondary"></span></div>
+                                <div class="mb-1"><strong>Rejected At:</strong> <span id="assignment_material_issue_rejected_at" class="text-secondary"></span></div>
+                            </div>
+                            <hr>
+                            <strong>Items:</strong>
+                            <table class="table table-sm table-bordered mt-50 mb-0">
+                                <thead>
+                                    <tr><th>Item</th><th>Qty</th></tr>
+                                </thead>
+                                <tbody id="assignment_material_issue_items_body"></tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div id="assignment_material_issue_rejected_block" style="display:none;">
-                        <div class="mb-1"><strong>Reason:</strong> <span id="assignment_material_issue_rejected_reason" class="text-secondary"></span></div>
-                        <div class="mb-1"><strong>Rejected At:</strong> <span id="assignment_material_issue_rejected_at" class="text-secondary"></span></div>
-                    </div>
-                    <hr>
-                    <strong>Items:</strong>
-                    <table class="table table-sm table-bordered mt-50">
-                        <thead>
-                            <tr><th>Item</th><th>Qty</th></tr>
-                        </thead>
-                        <tbody id="assignment_material_issue_items_body"></tbody>
-                    </table>
                 </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-end align-items-center">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">
+                    <i class="fas fa-times mr-50"></i> Close
+                </button>
             </div>
         </div>
     </div>
@@ -8782,6 +8891,37 @@ $useEthiopianBookingCalendar = !(
             // server-side Yajra DataTable pattern as above.
             let assignmentCustomersTable = null;
 
+            // Same breakpoint convention as services.blade.php's
+            // isServiceMainTouchView() / cardcustom.css's .mobile-dt media
+            // query — below this width the table renders as stacked cards,
+            // where rowGroup's own group-header rows don't fit that layout
+            // (they're a single spanning cell meant for a normal table row).
+            function isAssignmentMobileView() {
+                return window.matchMedia("(min-width: 300px) and (max-width: 768px)").matches;
+            }
+
+            // Tracked locally rather than read back from the RowGroup API
+            // (no reliable "is it currently enabled" getter) — starts null
+            // so the first sync always applies regardless of which state
+            // it happens to match.
+            let assignmentCustomersRowGroupEnabled = null;
+
+            function syncAssignmentCustomersRowGroup() {
+                if (!assignmentCustomersTable || !assignmentCustomersTable.rowGroup) {
+                    return;
+                }
+
+                const shouldGroup = !isAssignmentMobileView();
+
+                if (shouldGroup === assignmentCustomersRowGroupEnabled) {
+                    return;
+                }
+
+                assignmentCustomersRowGroupEnabled = shouldGroup;
+                assignmentCustomersTable.rowGroup().enable(shouldGroup);
+                assignmentCustomersTable.draw(false);
+            }
+
             function initAssignmentCustomerTable() {
                 if (!$.fn.DataTable || !$('#assignmentCustomersTable').length) {
                     return null;
@@ -8807,7 +8947,16 @@ $useEthiopianBookingCalendar = !(
                     ordering: false,
                     pagingType: 'simple',
                     autoWidth: false,
-                    responsive: true,
+                    // NOT DataTables' own Responsive extension — it fights
+                    // with .mobile-dt's CSS-only "stack every column as a
+                    // card" approach by instead hiding overflow columns
+                    // (this table has 15) into a separate child row, which
+                    // is exactly why the Action/info-icon column was
+                    // floating on its own line instead of sitting beside
+                    // Status. The surrounding .table-responsive wrapper div
+                    // already gives desktop/tablet widths a horizontal-
+                    // scroll fallback, so nothing is lost by leaving this off.
+                    responsive: false,
                     // At least 50 rows worth of height before it scrolls
                     // internally, header staying pinned, instead of the
                     // whole page growing to fit however many rows loaded.
@@ -8879,10 +9028,39 @@ $useEthiopianBookingCalendar = !(
                             searchable: false,
                             className: 'text-center'
                         }
-                    ]
+                    ],
+                    // Same mobile-dt convention as services.blade.php's
+                    // #service_table_main — stamps each cell with its own
+                    // column header text as data-title, which cardcustom.css
+                    // turns into a label on narrow screens (thead hidden,
+                    // each row rendered as a card of label/value pairs).
+                    drawCallback: function () {
+                        this.api().columns().every(function () {
+                            var column = this;
+                            var header = $(column.header()).text().trim();
+
+                            $(column.nodes()).each(function () {
+                                $(this).attr('data-title', header);
+                            });
+                        });
+                    },
+                    initComplete: function () {
+                        syncAssignmentCustomersRowGroup();
+                    }
                 });
 
                 initBookingInfoTableHighlight(assignmentCustomersTable);
+
+                // Re-check on resize/rotation (debounced) — rowGroup's own
+                // group-header rows don't fit the .mobile-dt card layout,
+                // so it's switched off below the same breakpoint that
+                // layout kicks in at.
+                let assignmentRowGroupResizeTimer = null;
+                $(window).off('resize.assignmentRowGroup').on('resize.assignmentRowGroup', function () {
+                    clearTimeout(assignmentRowGroupResizeTimer);
+                    assignmentRowGroupResizeTimer = setTimeout(syncAssignmentCustomersRowGroup, 200);
+                });
+
                 return assignmentCustomersTable;
             }
 
@@ -9108,12 +9286,6 @@ $useEthiopianBookingCalendar = !(
                 $('#assignment_booking_start_service_action').toggle(
                     !!activeAssignmentServiceId && activeAssignmentServiceIsAssigned && !activeAssignmentServiceStarted && !activeAssignmentServiceFinished
                 );
-                // Issue is purely a read-only status view — stays available
-                // once a therapist is assigned, even after the service is
-                // finished (the material issue's own lifecycle is separate).
-                $('#assignment_booking_material_issue_action').toggle(
-                    !!activeAssignmentServiceId && activeAssignmentServiceIsAssigned
-                );
                 $('#assignment_booking_finish_service_action').toggle(
                     !!activeAssignmentServiceId && activeAssignmentServiceIsAssigned && activeAssignmentServiceStarted && !activeAssignmentServiceFinished
                 );
@@ -9156,19 +9328,18 @@ $useEthiopianBookingCalendar = !(
                     const therapistText = isWithoutService
                         ? '<span class="text-muted">—</span>'
                         : bookingInfoEscape(item.therapist_name || 'N/A');
-                    // Same per-row derivation as the Client Assignment
-                    // table/assignmentCustomersQuery() — a row's own finish/
-                    // start/floor fields, not the booking's shared status,
-                    // so a two-service booking doesn't show "In Service" for
-                    // a service that hasn't actually started yet.
-                    const rowStatusName = item.service_finish_time
-                        ? 'Service Completed'
-                        : item.service_start_time
-                        ? 'In Service'
-                        : item.floor
-                        ? 'Assigned'
-                        : 'Checked In';
-                    const statusBadge = assignmentCustomerStatusBadge(rowStatusName);
+                    // Material issue info is only meaningful once a service
+                    // has actually been through Assign (floor set) — same
+                    // gate the old Actions > Issue dropdown item used. Same
+                    // info-icon convention as the .assignment-customer-info-btn
+                    // link that opens this whole modal (and clients.blade.php's
+                    // per-row "View" icon) — a plain anchor with a themed
+                    // fa-regular circle-info, not a button-styled icon.
+                    const actionsCell = (!isWithoutService && item.floor)
+                        ? `<a href="javascript:void(0)" class="assignment-row-material-issue-btn" data-service-id="${item.id}" title="Material Issue Info">
+                               <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+                           </a>`
+                        : '<span class="text-muted">—</span>';
 
                     const row = `
                         <tr class="${item.is_child ? 'booking-child-service-row' : ''}">
@@ -9185,7 +9356,7 @@ $useEthiopianBookingCalendar = !(
                             <td>${bookingInfoEscape(item.room_name || 'N/A')}</td>
                             <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'))}</td>
                             <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))}</td>
-                            <td class="text-nowrap">${statusBadge}</td>
+                            <td class="text-center">${actionsCell}</td>
                         </tr>
                     `;
 
@@ -9332,17 +9503,8 @@ $useEthiopianBookingCalendar = !(
                                 : formatBookingDisplayDate(booking.booking_date)
                         );
                         $('#assignment_booking_info_remark').text(bookingInfoValue(booking.remark));
-                        $('#assignment_booking_info_therapist').text(
-                            activeServiceItem && activeServiceItem.therapist_name ? activeServiceItem.therapist_name : 'N/A'
-                        );
                         $('#assignment_booking_info_service_date').text(
                             activeServiceItem ? formatAssignmentDateTime(activeServiceItem.booking_date, 'date') : 'N/A'
-                        );
-                        $('#assignment_booking_info_start_time').text(
-                            activeServiceItem ? formatAssignmentDateTime(activeServiceItem.service_start_time, 'time') : 'N/A'
-                        );
-                        $('#assignment_booking_info_finish_time').text(
-                            activeServiceItem ? formatAssignmentDateTime(activeServiceItem.service_finish_time, 'time') : 'N/A'
                         );
                         // client_name lives on the group's own parent/primary
                         // row (child rows have it blanked, since "Client"
@@ -9516,8 +9678,6 @@ $useEthiopianBookingCalendar = !(
                     return [];
                 }
 
-                // Same slot list the booking form's own time selects use —
-                // built once and reused for every row's Start Time picker.
                 // Same "no past times today" rule as applyPastTimeMaskToSelect()
                 // on the booking form, just checked against this booking's
                 // own date instead of the #booking_date field (which isn't
@@ -9525,16 +9685,31 @@ $useEthiopianBookingCalendar = !(
                 const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
                 const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
                 const nowHHMMForAssign = getCurrentTimeHHMM();
-                const startTimeOptions = '<option value="">Select time</option>' + assignmentStartTimeSlots.map(function (slot) {
-                    const disabledAttr = (isAssignBookingToday && slot.key < nowHHMMForAssign) ? ' disabled' : '';
-                    return '<option value="' + slot.key + '"' + disabledAttr + '>' + bookingInfoEscape(slot.time) + '</option>';
-                }).join('');
 
                 const blocks = [];
 
                 pending.forEach(function (item) {
                     const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
                     const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
+                    // Built per row (not once for the whole modal) — a
+                    // service can't be started before its own client
+                    // actually checked in, so each row's floor is its own
+                    // checked_in_at "HH:mm" (stored as wall-clock, same
+                    // convention formatAssignmentDateTime relies on), on
+                    // top of the shared "not before now" floor above.
+                    const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
+                    const checkInHHMM = checkInMatch ? checkInMatch[1] : null;
+                    // Slots that aren't actually selectable are left out of
+                    // the list entirely, not shown greyed-out/disabled.
+                    const startTimeOptions = '<option value="">Select time</option>' + assignmentStartTimeSlots
+                        .filter(function (slot) {
+                            const beforeNow = isAssignBookingToday && slot.key < nowHHMMForAssign;
+                            const beforeCheckIn = !!checkInHHMM && slot.key < checkInHHMM;
+                            return !beforeNow && !beforeCheckIn;
+                        })
+                        .map(function (slot) {
+                            return '<option value="' + slot.key + '">' + bookingInfoEscape(slot.time) + '</option>';
+                        }).join('');
 
                     const $block = $(
                         '<tr class="assignment-therapist-item-block" data-service-id="' + item.id + '">' +
@@ -9589,11 +9764,15 @@ $useEthiopianBookingCalendar = !(
                     $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false });
                 }
 
-                // Rows default to unchecked — staff opt specific ones in
-                // rather than the modal assuming "everything" by default.
-                // Keep the header checkbox in sync with that on every fresh
-                // render.
-                $('.assignment-therapist-select-all').prop('checked', false);
+                // Rows default to unchecked when there's more than one —
+                // staff opt specific ones in rather than the modal assuming
+                // "everything" by default. With exactly one pending record
+                // there's nothing to choose between, so that row (and the
+                // header checkbox) starts pre-checked instead. Keep the
+                // header checkbox in sync on every fresh render either way.
+                const preCheck = blocks.length === 1;
+                $container.find('.assignment-therapist-item-select-row').prop('checked', preCheck);
+                $('.assignment-therapist-select-all').prop('checked', preCheck);
 
                 return blocks;
             }
@@ -9764,33 +9943,87 @@ $useEthiopianBookingCalendar = !(
                 return map[status] || '<span class="badge badge-secondary">' + status + '</span>';
             }
 
-            $('#assignment_booking_material_issue_action').on('click', function (e) {
-                e.preventDefault();
+            // Header status for the Material Issue modal — word + color only
+            // (no badge pill), same idea as setBookingInfoStatus() elsewhere
+            // but keyed off the material-issue pending/issued/rejected values
+            // instead of a booking status id.
+            const materialIssueStatusTextClasses = ['text-warning', 'text-success', 'text-danger', 'text-info', 'text-secondary'];
 
-                if ($(this).hasClass('disabled') || !activeAssignmentServiceId) {
-                    return;
-                }
+            function setMaterialIssueHeaderStatus(status) {
+                const labels = { pending: 'Pending', issued: 'Issued', rejected: 'Rejected', store_confirmed: 'Awaiting Receiver' };
+                const classes = { pending: 'text-warning', issued: 'text-success', rejected: 'text-danger', store_confirmed: 'text-info' };
+
+                $('#assignment_material_issue_header_status')
+                    .removeClass(materialIssueStatusTextClasses.join(' '))
+                    .addClass(classes[status] || 'text-secondary')
+                    .text(status ? (labels[status] || status) : '');
+            }
+
+            // Shared by every row's info button in the Client Assignment
+            // table — each row shows its own service's material issue
+            // status, so there's no single "current" service id to key off.
+            // rowItem (the same object rendered into that row, pulled from
+            // activeAssignmentBookingItems by the caller) fills the Basic
+            // Information card without a second round-trip.
+            function showAssignmentRowMaterialIssueModal(serviceId, rowItem) {
+                // client_name is blanked on child rows (the table shows
+                // "Same client" for those instead) — resolve up to the
+                // group's own parent/primary row, same as the Assignment
+                // Information modal's "Booked By" field.
+                const clientRootItem = (rowItem && rowItem.parent_booking_services_id)
+                    ? (activeAssignmentBookingItems || []).find(function (row) {
+                        return String(row.id) === String(rowItem.parent_booking_services_id);
+                    })
+                    : rowItem;
+
+                $('#assignment_material_issue_booking_code').text(
+                    bookingInfoValue(activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_code)
+                );
+                $('#assignment_material_issue_client').text(
+                    clientRootItem ? bookingInfoValue(clientRootItem.client_name) : 'N/A'
+                );
+                $('#assignment_material_issue_service').text(
+                    rowItem ? bookingInfoValue(rowItem.service_name) : 'N/A'
+                );
+                $('#assignment_material_issue_therapist').text(
+                    rowItem ? bookingInfoValue(rowItem.therapist_name) : 'N/A'
+                );
+                setMaterialIssueHeaderStatus(null);
+                $('#AssignmentMaterialIssueBasicInfoCollapse').collapse('show');
+                $('#assignmentMaterialIssueBasicInfoToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
 
                 $.get("{{ url('/booking/assignment-material-issue-status') }}", {
-                    booking_service_id: activeAssignmentServiceId
+                    booking_service_id: serviceId
                 }).done(function (res) {
                     $('#assignment_material_issue_none').toggle(!res.exists);
                     $('#assignment_material_issue_content').toggle(!!res.exists);
 
                     if (res.exists) {
-                        $('#assignment_material_issue_status_badge').html(renderMaterialIssueStatusBadge(res.status));
+                        setMaterialIssueHeaderStatus(res.status);
                         $('#assignment_material_issue_requested_at').text(res.requested_at || 'N/A');
 
                         const isIssued = res.status === 'issued';
+                        const isStoreConfirmed = res.status === 'store_confirmed';
                         const isRejected = res.status === 'rejected';
 
-                        $('#assignment_material_issue_issued_block').toggle(isIssued);
+                        // Who/when the store confirmed is known — and worth
+                        // showing — in both the awaiting-receiver state and
+                        // the fully-issued state.
+                        $('#assignment_material_issue_issued_block').toggle(isIssued || isStoreConfirmed);
+                        $('#assignment_material_issue_awaiting_receiver_note').toggle(isStoreConfirmed);
+                        $('#assignment_material_issue_received_block').toggle(isIssued);
                         $('#assignment_material_issue_rejected_block').toggle(isRejected);
 
-                        if (isIssued) {
+                        if (isIssued || isStoreConfirmed) {
                             const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
                             $('#assignment_material_issue_approved_by').text((res.approved_by || 'Not identified') + via);
                             $('#assignment_material_issue_approved_at').text(res.approved_at || 'N/A');
+                        }
+
+                        if (isIssued) {
+                            const receivedVia = res.received_via === 'signature' ? ' (via signature)' : (res.received_via === 'pin' ? ' (via PIN)' : '');
+                            $('#assignment_material_issue_received_by').text((res.received_by || 'Not identified') + receivedVia);
+                            $('#assignment_material_issue_received_at').text(res.received_at || 'N/A');
                         }
 
                         if (isRejected) {
@@ -9800,7 +10033,10 @@ $useEthiopianBookingCalendar = !(
                         }
 
                         const itemRows = (res.items || []).map(function (item) {
-                            return '<tr><td>' + $('<div>').text(item.name).html() + '</td><td>' + $('<div>').text(item.qty + (item.unit ? ' ' + item.unit : '')).html() + '</td></tr>';
+                            const qtyText = item.qty !== item.qty_requested
+                                ? (item.qty + (item.unit ? ' ' + item.unit : '') + ' (requested ' + item.qty_requested + ')')
+                                : (item.qty + (item.unit ? ' ' + item.unit : ''));
+                            return '<tr><td>' + $('<div>').text(item.name).html() + '</td><td>' + $('<div>').text(qtyText).html() + '</td></tr>';
                         }).join('');
                         $('#assignment_material_issue_items_body').html(itemRows);
                     }
@@ -9811,7 +10047,30 @@ $useEthiopianBookingCalendar = !(
                         toastr.error(xhr.responseJSON?.message || 'Failed to load material issue status.');
                     }
                 });
+            }
+
+            $(document).on('click', '.assignment-row-material-issue-btn', function (e) {
+                e.preventDefault();
+
+                const serviceId = $(this).data('service-id');
+                if (!serviceId) {
+                    return;
+                }
+
+                const rowItem = (activeAssignmentBookingItems || []).find(function (row) {
+                    return String(row.id) === String(serviceId);
+                });
+
+                showAssignmentRowMaterialIssueModal(serviceId, rowItem);
             });
+
+            $('#AssignmentMaterialIssueBasicInfoCollapse')
+                .on('show.bs.collapse', function () {
+                    $('#assignmentMaterialIssueBasicInfoToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
+                })
+                .on('hide.bs.collapse', function () {
+                    $('#assignmentMaterialIssueBasicInfoToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
+                });
 
             $('#assignment_booking_finish_service_action').on('click', function (e) {
                 e.preventDefault();
