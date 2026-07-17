@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\{customer,customer2,settlement,
-                Sales,Creditlogs,store,mrc,blacklist};
+                Sales,Creditlogs,store,mrc,blacklist,City,Subcity};
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Yajra\Datatables\Datatables;
@@ -20,17 +20,27 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $setting=DB::table('settings')->latest()->first();
+        $setting = DB::table('settings')->latest()->first();
         //$updatecustomer=DB::select('UPDATE customers INNER JOIN sales ON customers.id=sales.CustomerId SET customers.salesamount=(SELECT TRUNCATE(COALESCE(SUM(sales.SubTotal),0),2) FROM sales WHERE sales.Status="Confirmed" AND sales.CustomerId=customers.id AND sales.CreatedDate>=(CURRENT_DATE()-INTERVAL (customers.CreditLimitPeriod) day)) WHERE customers.id=sales.CustomerId AND customers.DefaultPrice="Wholeseller"');
-        $counrtys=DB::select('select Name from country order by Name asc');
-        $vats=DB::select('select * from vat');
-        $witholds=DB::select('select * from withold');
-        $customerval=DB::select('select * from customers where customers.id>1 order by Name asc');
+        $counrtys = DB::select('select Name from country order by Name asc');
+        $vats = DB::select('select * from vat');
+        $witholds = DB::select('select * from withold');
+        $customerval = DB::select('select * from customers where customers.id>1 order by Name asc');
+        $city = City::get(["city_name", "id"]);
+        $subcity = Subcity::orderBy("subcity_name","ASC")->get(["city_id","subcity_name", "id"]);
+
+        $customer_properties = [
+          'setting' => $setting,'counrtys' => $counrtys,
+          'vats' => $vats,'witholds' => $witholds,
+          'customerval' => $customerval,'city' => $city,
+          'subcity' => $subcity
+        ];
+
         if($request->ajax()) {
-            return view('registry.customer',['setting'=>$setting,'counrtys'=>$counrtys,'vats'=>$vats,'witholds'=>$witholds,'customerval'=>$customerval])->renderSections()['content'];
+            return view('registry.customer',$customer_properties)->renderSections()['content'];
         }
         else{
-            return view('registry.customer',['setting'=>$setting,'counrtys'=>$counrtys,'vats'=>$vats,'witholds'=>$witholds,'customerval'=>$customerval]);
+            return view('registry.customer',$customer_properties);
         }    
     }
     function checkdataexist($id){

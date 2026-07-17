@@ -884,8 +884,7 @@
 									</div>
 								</div>
 
-								<div class="tab-pane item-views tab-view" id="item-sales-view"
-									aria-labelledby="item-sales-view" role="tabpanel">
+								<div class="tab-pane item-views tab-view" id="item-sales-view" aria-labelledby="item-sales-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1">
 										<div
 											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">

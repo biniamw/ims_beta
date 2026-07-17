@@ -1,9 +1,6 @@
 @extends('layout.app1')
 @section('title')
 @endsection
-@section('styles')
-<link rel="stylesheet" href="{{ asset('fontawesome6/pro/css/all.min.css') }}">
-@endsection
 @section('content')
     <div class="app-content content">
         <section id="responsive-datatable">
@@ -100,16 +97,6 @@
         </section>
     </div>
 
-    <!--Toast Start-->
-    <div class="toast align-items-center text-white bg-primary border-0" id="myToast" role="alert" style="position: absolute; top: 2%; right: 40%; z-index: 7000; border-radius:15px;">
-        <div class="toast-body">
-            <strong id="toast-massages"></strong>
-            <button type="button" class="ficon" data-feather="x" data-dismiss="toast">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    </div>
-    <!--Toast End-->
     <!--Start MRC Delete modal -->
     <div class="modal fade text-left" id="examplemodal-mrcdelete" data-keyboard="false" data-backdrop="static"
         tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -137,6 +124,7 @@
         </div>
     </div>
     <!-- End MRC Delete Modal -->
+
     <!--Start Blacklist delete modal -->
     <div class="modal fade text-left" id="examplemodal-bldelete" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -171,6 +159,7 @@
         </div>
     </div>
     <!-- End Blacklist delete Modal -->
+
 <!--Start Info Modal -->
 <div class="modal fade" id="cusInfoModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleNew" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
@@ -566,9 +555,9 @@
                         <div class="col-xl-12 col-lg-12">
                             <div class="row">
                                 <div class="col-xl-5 col-lg-12">
-                                        <input type="hidden" placeholder="" class="form-control" name="statusid" id="statusid" readonly="true">
-                                        <input type="hidden" placeholder="" class="form-control" name="customeramehidde" id="customeramehidde" readonly="true">
-                                        <input type="hidden" placeholder="" class="form-control" name="mrchidde" id="mrchidde" readonly="true">
+                                        <input type="hidden" class="form-control" name="statusid" id="statusid" readonly="true">
+                                        <input type="hidden" class="form-control" name="customeramehidde" id="customeramehidde" readonly="true">
+                                        <input type="hidden" class="form-control" name="mrchidde" id="mrchidde" readonly="true">
                                         @can("Customer-MRC")
                                         <button type="button" id="addmrcbutton" class="btn btn-outline-primary"><i data-feather="plus" class="mr-25"></i>Add Mrc</button>
                                         @endcan
@@ -591,356 +580,539 @@
     </div>
 </div>
     <!-- End Info -->
+
     <!--Registration Modal -->
-        <div class="modal fade" id="inlineForm" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleAdd" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
+    <div class="modal fade text-left fit-content" id="inlineForm" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleAdd" aria-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalScrollableTitleAdd">Modal title</h5>
-                    <div class="row">
-                        <div style="text-align: right;" id="statusdisplay"></div>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeModalWithClearValidation()>
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
+                    <h4 class="modal-title" id="cus_sup_form_title">Add Customer</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
                 </div>
-                <div class="modal-body scroll scrdiv">
-                    <form id="Register">
-                        {{ csrf_field() }}
-                            <div class="col-md-12">
-                                <div class="divider">
-                                    <div class="divider-text">Basic Information</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Customer ID</label>
-                                        <input type="text" placeholder="Customer Id" class="form-control" name="CustomerId" id="Code" onkeyup="cusCodeCV();"  autofocus/>
-                                        <input type="hidden" class="form-control" readonly="true" name="codetypeinput"
-                                            id="codetypeinput" />
-                                        <span class="text-danger">
-                                            <strong id="id-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Category</label>
-                                        <div class="input-group input-group-merge">
-                                            <select class="form-control" name="CustomerCategory" id="CustomerCategory" onchange="cusCatCV()" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan/>
-                                                <option value="Customer">Customer</option>
-                                                <option value="Supplier">Supplier</option>
-                                                <option value="Customer&Supplier">Customer&Supplier</option>
-                                                <option value="Foreigner-Supplier">Foreigner-Supplier</option>
-                                                <option value="Person">Person</option>
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="cuscategory-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Customer Name</label>
-                                        <input type="hidden" placeholder="customerid" class="form-control" name="id" id="id" onkeyup="cusNameCV();" />
-                                        <input type="text" placeholder="Customer Name" class="form-control" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
-                                        <span class="text-danger">
-                                            <strong id="name-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="tinDiv">
-                                        <label strong style="font-size: 14px;">TIN</label>
-                                        <input type="number" placeholder="TIN" class="form-control tinrestriction" name="TinNumber" id="TinNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="countTinChar(this)" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="tin-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="mrcDiv">
-                                        <label strong style="font-size: 14px;">MRC</label>
-                                        <input type="text" placeholder="MRC Number" class="form-control" name="MrcNumber" id="MRCNumber" onkeypress="return ValidateMrc(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="countMrcChar(this)" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="mrc-error"></strong>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="row" style="display: none;" id="wholesalerulediv">
-                                    <div class="col-xl-7 col-md-6 col-sm-12"></div>
-                                    <div class="col-xl-5 col-md-6 col-sm-12" style="border-bottom-style: solid;border-bottom-color:rgba(34, 41, 47, 0.2);border-bottom-width: 1px;">
-                                        <div style="text-align: center;">
-                                            <label strong style="font-size: 16px;font-weight:bold;"><u>Wholesale Rule</u></label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="vatRegDiv">
-                                        <label strong style="font-size: 14px;">VAT Registration No.</label>
-                                        <input type="number" placeholder="VAT Registration Number" class="form-control" name="VatNumber" id="VatNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusVATCV();" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="VatNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-1 col-md-6 col-sm-12 mb-2" id="vatDiv">
-                                        <label strong style="font-size: 14px;">VAT Deduct</label>
-                                        <div class="input-group input-group-merge">
-                                            <select class="form-control" name="VatDeduct" id="VatType" onchange="cusVATDedCV()">
-                                                @foreach ($vats as $vt)
-                                                    <option value="{{ $vt->Value }}">{{ $vt->Name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="VatDeduct-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="withDiv">
-                                        <label strong style="font-size: 14px;">Witholding Deduct</label>
-                                        <div class="input-group input-group-merge">
-                                            <select class="form-control" name="WitholdDeduct" id="Witholding" onchange="cusWithDedCV()">
-                                                @foreach ($witholds as $wh)
-                                                    <option value="{{ $wh->Value }}">{{ $wh->Name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="WitholdDeduct-error"></strong>
-                                        </span>
-                                    </div>
-                                    @can('Customer-Adjust-Default-Price')
-                                        <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="defpaymentDiv">
-                                            <label strong style="font-size: 14px;">Price Type</label>
-                                            <div>
-                                                <select class="select2 form-control" name="DefaultPayment" id="DefaultPrice" onchange="cusDefPayCV()">
-                                                    <option value="Retailer">Retail</option>
-                                                    <option value="Wholeseller">Wholesale</option>
-                                                </select>
-                                            </div>
-                                            <span class="text-danger">
-                                                <strong id="defaultpayment-error"></strong>
-                                            </span>
-                                        </div>
-                                    @endcan
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2" id="minpurchasediv" style="display: none;border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                        <label strong style="font-size: 14px;">First Purchase Amount</label>&nbsp<label strong style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i></label>
-                                        <input type="number" placeholder="Minimum Purchase Amount" class="form-control" name="MinimumPurchaseAmount" id="MinimumPurchaseAmount" onkeypress="return ValidateOnlyNum(event);" onkeyup="minPurAmount();" ondblclick="minpurdbl()" readonly="true" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="minpuramount-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-1 col-md-6 col-sm-12 mb-2 creditLimitPeriodDiv" style="display:none;">
-                                        <label strong style="font-size: 14px;">Days/ Period</label>&nbsp<label strong style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i></label>
-                                        
-                                            <input type="number" placeholder="Input days" class="form-control" value="0"
-                                                name="CreditLimitPeriod" id="CreditLimitPeriod"
-                                                onkeyup="creditLimitPeriodVal()" onkeypress="return ValidateOnlyNum(event);"
-                                                ondrop="return false;" onpaste="return false;" readonly="true"
-                                                ondblclick="crPerLimitVal()" />
-                                        <span class="text-danger">
-                                                <strong id="creditlimitperiod-error"></strong>
-                                            </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditLimitPeriodDiv" style="display:none;">  
-                                        <label strong style="font-size: 14px;">Days/ Period Amount</label>&nbsp<label strong style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i></label>
-                                            <input type="number" placeholder="Credit Limit" class="form-control" value="0"
-                                                name="CreditLimit" id="CreditLimit" onkeyup="creditLimitVal()"
-                                                onkeypress="return ValidateNum(event);" ondrop="return false;"
-                                                onpaste="return false;" readonly="true" ondblclick="crLimitVal()" />
-                                            <span class="text-danger">
-                                                <strong id="creditlimit-error"></strong>
-                                            </span>
-                                    </div>
-                                    <div class="col-xl-0 col-md-6 col-sm-12 mb-2" id="creditLimitDiv" style="display:none;"></div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-1 col-md-6 col-sm-12 mb-2" id="allowedcrsales">
-                                        <label strong style="font-size: 14px;">Credit Sales</label>
-                                        <div>
-                                            <select class="select2 form-control" name="IsAllowedCreditSales" id="IsAllowedCreditSales">
-                                                <option selected disabled  value=""></option>
-                                                <option selected value="Not-Allowed">Not-Allow</option>
-                                                @can('Change-Credit-Sales-Option')<option value="Allow">Allow</option>@endcan
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="allowedcreditsales-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditprop" style="display: none;">
-                                        <label strong style="font-size: 14px;">Credit Sales Min Amount</label>
-                                        <div>
-                                            <input type="number" placeholder="" class="form-control crdprop" name="CreditSalesLimitStart" id="CreditSalesLimitStart" onkeyup="creditlimitstart()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credminval()"/>
-                                            <span class="text-danger">
-                                                <strong id="creditlimitstart-error"></strong>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditprop" style="display: none;" ondblclick="unlimiteddblcl()">
-                                        <label strong style="font-size: 14px;">Credit Sales Max Amount</label>
-                                        <div>
-                                            <input type="number" placeholder="" class="form-control crdprop" name="CreditSalesLimitEnd" id="CreditSalesLimitEnd" onkeyup="creditlimitend()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credmaxval()"/>
-                                            <span>
-                                                <div class="row">
-                                                    <div class="col-sm-12">
-                                                        <div class="custom-control custom-control-primary custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" name="unlimitcreditslcbx" id="unlimitcreditslcbx" unchecked />
-                                                            <label class="custom-control-label" for="unlimitcreditslcbx">Unlimit credit sales</label>
+                <form id="Register">
+                    {{ csrf_field() }}
+                    <div class="modal-body">
+                        <div class="row mb-1">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <ul class="nav nav-tabs one-note" role="tablist">
+                                    <li class="nav-item genformnavcon">
+                                        <a class="nav-link genformnav disabled one-tab-prop" id="General-tab" data-toggle="tab" href="#generalinformationview" aria-controls="generalinformationview" role="tab" aria-selected="false" title="General"><i class="fas fa-database"></i><span class="tab-text">General</span></a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content genformtabcon general-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
+                                    <div class="tab-pane active pr-2" id="generalinformationview" aria-labelledby="generalinformationview" role="tabpanel">
+                                        <div class="row pt-1 pl-1 pr-1">
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <fieldset class="fset2">
+                                                    <legend class="form_lbl mb-0">Entity</legend>
+                                                    <div class="row p-0">
+                                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                            <div class="demo-inline-spacing mt-0">
+                                                                <div class="custom-control custom-radio mt-0">
+                                                                    <input type="radio" id="entity_company" name="entity_cs" class="custom-control-input" value="Company" />
+                                                                    <label class="custom-control-label form_lbl" for="entity_company">Company</label>
+                                                                </div>
+                                                                <div class="custom-control custom-radio mt-0">
+                                                                    <input type="radio" id="entity_individual" name="entity_cs" class="custom-control-input" value="Individual" />
+                                                                    <label class="custom-control-label form_lbl" for="entity_individual">Individual</label>
+                                                                </div>
+                                                            </div>
                                                         </div>
+                                                        <span class="text-danger">
+                                                            <strong id="entity_cs_error" class="errordatalabel"></strong>
+                                                        </span>
                                                     </div>
+                                                </fieldset>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <fieldset class="fset2">
+                                                    <legend class="form_lbl mb-0">Category</legend>
+                                                    <div class="row p-0">
+                                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                            <div class="demo-inline-spacing mt-0">
+                                                                <div class="custom-control custom-control-primary custom-checkbox mt-0">
+                                                                    <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_customer" name="CustomerCategory[]" value="Customer" />
+                                                                    <label class="custom-control-label form_lbl" for="cus_sup_customer">Customer</label>
+                                                                </div>
+                                                                <div class="custom-control custom-control-primary custom-checkbox mt-0">
+                                                                    <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_supplier" name="CustomerCategory[]" value="Supplier" />
+                                                                    <label class="custom-control-label form_lbl" for="cus_sup_supplier">Supplier</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <span class="text-danger">
+                                                            <strong id="cuscategory-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+                                                </fieldset>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 pt-1 mb-1">
+                                                <div class="custom-control custom-control-primary custom-checkbox">
+                                                    <input type="checkbox" class="custom-control-input is_foreigner" id="is_foreigner" name="is_foreigner" value="0" />
+                                                    <label class="custom-control-label form_lbl" for="is_foreigner">Is Foreigner</label>
                                                 </div>
-                                                <strong class="text-danger" id="creditlimitend-error"></strong>
-                                            </span>
+                                                <span class="text-danger">
+                                                    <strong id="is-foreigner-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditprop" style="display: none;">
-                                        <label strong style="font-size: 14px;">Credit Sales Payment Term</label>
-                                        <div>
-                                            <input type="number" placeholder="" class="form-control crdprop" name="CreditSalesLimitDay" id="CreditSalesLimitDay" onkeyup="creditslimitval()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credlimitdayval()"/>
-                                            <span class="text-danger">
-                                                <strong id="creditslimit-error"></strong>
-                                            </span>
+                                        <div class="row pl-1">
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <label class="form_lbl" title="Customer or Supplier ID">ID<b style="color: red; font-size:16px;">*</b></label>
+                                                <input type="text" placeholder="Enter ID click [G] button to generate" class="form-control" name="CustomerId" id="Code" onkeyup="cusCodeCV();"  autofocus/>
+                                                <input type="hidden" class="form-control mainforminp" readonly="true" name="codetypeinput" id="codetypeinput" />
+                                                <span class="text-danger">
+                                                    <strong id="id-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <label class="form_lbl" title="Customer or Supplier Name">Name<b style="color: red; font-size:16px;">*</b></label>
+                                                <input type="hidden" placeholder="customerid" class="form-control" name="id" id="id" onkeyup="cusNameCV();" />
+                                                <input type="text" placeholder="Enter name here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
+                                                <span class="text-danger">
+                                                    <strong id="name-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <label class="form_lbl">Sector<b style="color: red; font-size:16px;">*</b></label>
+                                                <select class="form-control" name="Sector" id="Sector" onchange="sectorFn()">
+                                                   
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="sector-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="tinDiv">
+                                                <label class="form_lbl" title="Taxpayer Identification Number">TIN</label>
+                                                <input type="number" placeholder="Enter TIN (Taxpayer identification number) here" class="form-control tinrestriction mainforminp" name="TinNumber" id="TinNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="countTinChar(this)" ondrop="return false;" onpaste="return false;" />
+                                                <span class="text-danger">
+                                                    <strong id="tin-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="vatRegDiv">
+                                                <label class="form_lbl" title="VAT Registration Number">VAT Reg. No.</label>
+                                                <input type="number" placeholder="Enter VAT registration number here" class="form-control mainforminp" name="VatNumber" id="VatNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusVATCV();" ondrop="return false;" onpaste="return false;" />
+                                                <span class="text-danger">
+                                                    <strong id="VatNumber-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="vatDiv">
+                                                <label class="form_lbl">VAT Deduction</label>
+                                                <select class="form-control" name="VatDeduct" id="VatType" onchange="cusVATDedCV()">
+                                                    @foreach ($vats as $vt)
+                                                        <option value="{{ $vt->Value }}">{{ $vt->Name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="VatDeduct-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="withDiv">
+                                                <label class="form_lbl">Withholding Deduction</label>
+                                                <select class="form-control" name="WitholdDeduct" id="Witholding" onchange="cusWithDedCV()">
+                                                    @foreach ($witholds as $wh)
+                                                        <option value="{{ $wh->Value }}">{{ $wh->Name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="WitholdDeduct-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <label class="form_lbl">Memo</label>
+                                                <textarea type="text" placeholder="Enter memo here" class="form-control mainforminp" rows="1" name="Memo" id="Memo" onkeyup="cusMemoV()"></textarea>
+                                                <span class="text-danger">
+                                                    <strong id="Memo-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
+                                                <label class="form_lbl">Status<b style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control" name="CustomerStatus" id="ActiveStatus" aria-errormessage="Select Status" onchange="customerstatusCV()">
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                    {{-- <option value="Block">Block</option> --}}
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="status-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="ReasonDiv">
+                                                <label class="form_lbl">Reason<b style="color: red; font-size:16px;">*</b></label>
+                                                <textarea type="text" placeholder="Enter reason here" class="form-control mainforminp" rows="1" name="Reason" id="Reason" onkeyup="cusReasonV()"></textarea>
+                                                <span class="text-danger">
+                                                    <strong id="Reason-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditprop" style="display: none;">
-                                        <label strong style="font-size: 14px;">Credit Sales Additional %</label>
-                                        <div>
-                                            <input type="number" placeholder="" class="form-control crdprop" name="CreditSalesAdditionPercentage" id="CreditSalesAdditionPercentage" onkeypress="return ValidateOnlyNum(event);" ondblclick="credsalesperval()"/>
-                                            <span class="text-danger">
-                                                <strong id="creditsalesadd-error"></strong>
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2 creditprop" id="divsettleoutstanding" style="display: none;" ondblclick="settdblval()">
-                                        <label strong style="font-size:14px;">Without paying additional credit sales</label>
-                                            <select class="select2 form-control"  name="settleoutstanding" id="settleoutstanding">
-                                                <option selected disabled  value=""></option>
-                                                <option selected value="1">Yes</option>
-                                                <option value="0">No</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="isprevioussalespaid-error"></strong>
-                                            </span>
-                                    </div>
-                                    <div class="col-xl-1 col-md-6 col-sm-12 mb-2 creditprop" id="allowedcrsales">
-                                        <label strong style="font-size: 14px;">Credit Score</label>
-                                        <div>
-                                            <label strong style="font-size:14px;" id="creditscoredit"></label>&#160&#160
-                                            <label onclick="showcreditlog('edit')"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></label>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="allowedcreditsales-error"></strong>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="divider">
-                                    <div class="divider-text">Address Information & Other Information</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Phone Number</label>
-                                        <input type="text" placeholder="Phone or Mobile Number" class="form-control"
-                                            name="PhoneNumber" id="PhoneNumber" onkeypress="return ValidatePhone(event);"
-                                            onkeyup="cusPhoneCV()" />
-                                        <span class="text-danger">
-                                            <strong id="PhoneNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Office Phone No.</label>
-                                        <input type="text" placeholder="Office Phone Number" class="form-control"
-                                            name="OfficePhoneNumber" id="OfficePhone"
-                                            onkeypress="return ValidatePhone(event);" onkeyup="cusOffPhoneCV()" />
-                                        <span class="text-danger">
-                                            <strong id="OfficePhoneNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Email</label>
-                                        <input type="text" placeholder="Email Address" class="form-control"
-                                            name="EmailAddress" id="EmailAddress" onkeyup="ValidateEmail(this);" />
-                                        <span class="text-danger">
-                                            <strong id="email-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Address</label>
-                                        <input type="text" placeholder="Address" class="form-control" name="Address"
-                                            id="Address" onkeyup="cusAddressv()" />
-                                        <span class="text-danger">
-                                            <strong id="Address-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Website</label>
-                                        <input type="text" placeholder="Website" class="form-control" name="Website"
-                                            id="Website" onkeyup="ValidateWebsite(this);" />
-                                        <span class="text-danger">
-                                            <strong id="Website-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Country</label>
-                                        <div>
-                                            <select class="select2 form-control" name="Country"
-                                                id="Country" onchange="cusCountryVC()">
-                                                @foreach ($counrtys as $cn)
-                                                    <option value="{{ $cn->Name }}">{{ $cn->Name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="Country-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Memo</label>
-                                        <textarea type="text" placeholder="Write Memo here..." class="form-control"
-                                            rows="1" name="Memo" id="Memo" onkeyup="cusMemoV()"></textarea>
-                                        <span class="text-danger">
-                                            <strong id="Memo-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Status</label>
-                                        <div class="input-group input-group-merge">
-                                            <select class="form-control" name="CustomerStatus" id="ActiveStatus"
-                                                aria-errormessage="Select Status" onchange="customerstatusCV()">
-                                                <option value="Active">Active</option>
-                                                <option value="Inactive">Inactive</option>
-                                                <option value="Block">Block</option>
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="status-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="ReasonDiv">
-                                        <label strong style="font-size: 14px;">Reason</label>
-                                        <textarea type="text" placeholder="Write Reason here..." class="form-control"
-                                            rows="1" name="Reason" id="Reason" onkeyup="cusReasonV()"></textarea>
-                                        <span class="text-danger">
-                                            <strong id="Reason-error"></strong>
-                                        </span>
+
                                     </div>
                                 </div>
                             </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <input type="hidden" placeholder="" class="form-control" name="iswholesalebef" id="iswholesalebef"/>
-                        <input type="hidden" placeholder="" class="form-control" name="unlimitflag" id="unlimitflag"/>
-                        <input type="hidden" placeholder="" class="form-control" name="totalcreditsales" id="totalcreditsales"/>
-                        <input type="hidden" placeholder="" class="form-control" name="normalsales" id="normalsales" />
-                        <input type="hidden" placeholder="" class="form-control" name="operationType" id="operationType" value="0" />
-                        <input type="hidden" placeholder="" class="form-control" name="dprice" id="dprice" value="Retailer" />
-                        @can('Customer-Edit')
-                            <button id="updatecustomer" type="button" class="btn btn-info">Update</button>
-                        @endcan
-                        @can('Customer-Add')
-                            <button id="savenewbutton" type="button" class="btn btn-info">Save & New</button>
-                            <button id="savebutton" type="button" class="btn btn-info">Save & Close</button>
-                        @endcan
+                        </div>
+                        <div class="row mb-1">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <ul class="nav nav-tabs nav-fill" role="tablist">
+                                    <li class="nav-item formnavitm note">
+                                        <a class="nav-link active cus-sup-tabs tab-title active-tab-title" id="cus-sup-address-tab" data-toggle="tab" href="#cus-sup-address-view" aria-controls="cus-sup-address-tab" role="tab" aria-selected="true" title="Address Information"><i class="fas fa-address-card"></i><span class="tab-text">Address Information</span></a>
+                                    </li>
+                                    @can('Purchase-Tab-Manage')
+                                    <li class="nav-item formnavitm note">
+                                        <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-purchase-tab" data-toggle="tab" href="#cus-sup-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
+                                    </li>
+                                    @endcan
+                                    @can('Sales-Tab-Manage')
+                                    <li class="nav-item formnavitm note">
+                                        <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-sales-tab" data-toggle="tab" href="#cus-sup-sales-view" aria-controls="cus-sup-sales-tab" role="tab" aria-selected="true" title="Sales"><i class="fas fa-cash-register"></i><span class="tab-text">Sales</span></a>
+                                    </li>
+                                    @endcan
+                                </ul>
+                                <div class="tab-content formtabcon cus-sup-content-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
+                                    <div class="tab-pane cus-sup-views active tab-view active-tab-view" id="cus-sup-address-view" aria-labelledby="cus-sup-address-view" role="tabpanel">
+                                        <div class="row pt-1 pl-1 pr-1">
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+                                                <div class="breadcrumb-path">
+                                                    <div class="crumb active"><a>Address Information</a></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                                <label class="form_lbl" title="Phone Number">Phone No.</label>
+                                                <input type="text" placeholder="Enter phone number here" class="form-control mainforminp" name="PhoneNumber" id="PhoneNumber" onkeypress="return ValidatePhone(event);" onkeyup="cusPhoneCV()" />
+                                                <span class="text-danger">
+                                                    <strong id="PhoneNumber-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                                <label class="form_lbl" title="Optional Phone Number">Optional Phone No.</label>
+                                                <input type="text" placeholder="Enter optional phone number here" class="form-control mainforminp" name="OfficePhoneNumber" id="OfficePhone" onkeypress="return ValidatePhone(event);" onkeyup="cusOffPhoneCV()" />
+                                                <span class="text-danger">
+                                                    <strong id="OfficePhoneNumber-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                                <label class="form_lbl">Email</label>
+                                                <input type="email" placeholder="Enter email address here" class="form-control mainforminp" name="EmailAddress" id="EmailAddress" onkeyup="ValidateEmail(this);" />
+                                                <span class="text-danger">
+                                                    <strong id="email-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
+                                                <label class="form_lbl">Country<b style="color: red; font-size:16px;">*</b></label>
+                                                <select class="select2 form-control" name="Country" id="Country">
+                                                    @foreach ($counrtys as $cn)
+                                                        <option value="{{ $cn->Name }}">{{ $cn->Name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="Country-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">City</label>
+                                                <select name="city" id="city-dd" class="select2 form-control">
+                                                    <option selected value=""></option>
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="city-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Subcity</label>
+                                                <select class="select2 form-control" name="subcity" id="subcity-dd" onchange="clearSubcityError()">
+                                                    <option selected value=13>-</option>
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="subcity-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Woreda</label>
+                                                <select class="select2 form-control" name="Woreda" id="Woreda" onchange="clearWoredaError()"></select>
+                                                <span class="text-danger">
+                                                    <strong id="Woreda-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl" title="House Number">House No.</label>
+                                                <input type="text" placeholder="Enter house number here" class="form-control mainforminp" name="HouseNumber" id="HouseNumber" onkeyup="housenoFn()()"/>
+                                                <span class="text-danger">
+                                                    <strong id="houseno-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Street Address</label>
+                                                <textarea type="text" placeholder="Enter street address here" class="form-control mainforminp" rows="1" name="Address" id="Address" onkeyup="cusAddressv()"></textarea>
+                                                <span class="text-danger">
+                                                    <strong id="Address-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="tab-pane cus-sup-views tab-view" id="cus-sup-purchase-view" aria-labelledby="cus-sup-purchase-view" role="tabpanel">
+                                        <div class="row pt-1 pl-1 pr-1">
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+                                                <div class="breadcrumb-path">
+                                                    <div class="crumb active"><a>Purchase</a></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Assigned Purchase Person</label>
+                                                <select class="select2 form-control" name="AssignedPurchasePerson" id="AssignedPurchasePerson" onchange="assignedPurchasePersonFn()">
+                                                    
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="assigned_purchase-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Payment Type</label>
+                                                <select class="select2 form-control" name="PaymentType" id="PaymentType" onchange="paymentTypeFn()">
+                                                    
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="payment_type-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Payment Term</label>
+                                                <select class="select2 form-control" name="PaymentTerm" id="PaymentTerm" onchange="paymentTermFn()">
+                                                    
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="payment_term-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Activity</label>
+                                                <select class="select2 form-control" name="Activity" id="Activity" onchange="activityFn()">
+                                                    
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="activity-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tab-pane cus-sup-views tab-view" id="cus-sup-sales-view" aria-labelledby="cus-sup-sales-view" role="tabpanel">
+                                        <div class="row pt-1 pl-1 pr-1">
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+                                                <div class="breadcrumb-path">
+                                                    <div class="crumb active"><a>Sales</a></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <label class="form_lbl">Assigned Sales Person</label>
+                                                <select class="select2 form-control" name="AssignedSalesPerson" id="AssignedSalesPerson" onchange="assignedSalesPersonFn()">
+                                                    
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="assigned_sales-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                <div class="row">
+                                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" id="defpaymentDiv">
+                                                        <label class="form_lbl">Price Type</label>
+                                                        <select class="select2 form-control" name="DefaultPayment" id="DefaultPrice" onchange="cusDefPayCV()">
+                                                            <option value="Retailer">Retail</option>
+                                                            <option value="Wholeseller">Wholesale</option>
+                                                        </select>
+                                                        <span class="text-danger">
+                                                            <strong id="defaultpayment-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                        <fieldset class="fset">
+                                                            <legend class="mb-0 price_type_config_title">Wholesale Rule</legend>
+                                                            <div class="row">
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" id="minpurchasediv" style="display: none;border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
+                                                                    <label class="form_lbl">First Purchase Amount</label>&nbsp<label strong style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                    <input type="number" placeholder="Minimum Purchase Amount" class="form-control" name="MinimumPurchaseAmount" id="MinimumPurchaseAmount" onkeypress="return ValidateOnlyNum(event);" onkeyup="minPurAmount();" ondblclick="minpurdbl()" readonly="true" ondrop="return false;" onpaste="return false;" />
+                                                                    <span class="text-danger">
+                                                                        <strong id="minpuramount-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditLimitPeriodDiv" style="display:none;">
+                                                                    <label class="form_lbl">Days/ Period</label>&nbsp<label strong style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                    <input type="number" placeholder="Input days" class="form-control" value="0" name="CreditLimitPeriod" id="CreditLimitPeriod" onkeyup="creditLimitPeriodVal()" onkeypress="return ValidateOnlyNum(event);" ondrop="return false;" onpaste="return false;" readonly="true" ondblclick="crPerLimitVal()" />
+                                                                    <span class="text-danger">
+                                                                        <strong id="creditlimitperiod-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditLimitPeriodDiv" style="display:none;">  
+                                                                    <label class="form_lbl">Days/ Period Amount</label>&nbsp<label strong style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                    <input type="number" placeholder="Credit Limit" class="form-control" value="0" name="CreditLimit" id="CreditLimit" onkeyup="creditLimitVal()" onkeypress="return ValidateNum(event);" ondrop="return false;" onpaste="return false;" readonly="true" ondblclick="crLimitVal()" />
+                                                                    <span class="text-danger">
+                                                                        <strong id="creditlimit-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-0 col-md-6 col-sm-12 mb-2" id="creditLimitDiv" style="display:none;"></div>
+                                                            </div>
+                                                        </fieldset>
+                                                    </div>
+
+                                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="allowedcrsales">
+                                                        <label class="form_lbl">Credit Sales</label>
+                                                        <select class="select2 form-control" name="IsAllowedCreditSales" id="IsAllowedCreditSales">
+                                                            <option selected value="Not-Allowed">Not-Allowed</option>
+                                                            @can('Change-Credit-Sales-Option')<option value="Allow">Allow</option>@endcan
+                                                        </select>
+                                                        <span class="text-danger">
+                                                            <strong id="allowedcreditsales-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                        <fieldset class="fset">
+                                                            <legend class="mb-0">
+                                                                <div class="row">
+                                                                    <div class="col-xl-6 col-lg-6 col-md-5 col-sm-6 col-4">
+                                                                        Credit Sales Configuration
+                                                                    </div>
+                                                                    <div class="col-xl-6 col-lg-6 col-md-7 col-sm-6 col-8" style="text-align: right">
+                                                                        <a class="form_lbl" style="text-decoration:underline;color:blue;" onclick="showcreditlog('edit')">View Credit Score</a>
+                                                                    </div>
+                                                                </div>
+                                                            </legend>
+                                                            <div class="row">
+                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
+                                                                    <label class="form_lbl">Credit Sales Min Amount</label>
+                                                                    <input type="number" class="form-control crdprop" name="CreditSalesLimitStart" id="CreditSalesLimitStart" onkeyup="creditlimitstart()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credminval()"/>
+                                                                    <span class="text-danger">
+                                                                        <strong id="creditlimitstart-error" class="errordatalabel"></strong>
+                                                                    </span> 
+                                                                </div>
+                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;" ondblclick="unlimiteddblcl()">
+                                                                    <label class="form_lbl">Credit Sales Max Amount</label>
+                                                                    <input type="number" class="form-control crdprop" name="CreditSalesLimitEnd" id="CreditSalesLimitEnd" onkeyup="creditlimitend()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credmaxval()"/>
+                                                                    <span>   
+                                                                        <div class="custom-control custom-control-primary custom-checkbox">
+                                                                            <input type="checkbox" class="custom-control-input" name="unlimitcreditslcbx" id="unlimitcreditslcbx" unchecked />
+                                                                            <label class="custom-control-label" for="unlimitcreditslcbx">Unlimit credit sales</label>
+                                                                        </div>
+                                                                                
+                                                                        <strong class="text-danger errordatalabel" id="creditlimitend-error"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
+                                                                    <label class="form_lbl">Credit Sales Payment Term</label>
+                                                                    <input type="number" class="form-control crdprop" name="CreditSalesLimitDay" id="CreditSalesLimitDay" onkeyup="creditslimitval()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credlimitdayval()"/>
+                                                                    <span class="text-danger">
+                                                                        <strong id="creditslimit-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
+                                                                    <label class="form_lbl">Credit Sales Additional %</label>
+                                                                    <input type="number" class="form-control crdprop" name="CreditSalesAdditionPercentage" id="CreditSalesAdditionPercentage" onkeypress="return ValidateOnlyNum(event);" ondblclick="credsalesperval()"/>
+                                                                    <span class="text-danger">
+                                                                        <strong id="creditsalesadd-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" id="divsettleoutstanding" style="display: none;" ondblclick="settdblval()">
+                                                                    <label class="form_lbl">Without paying additional credit sales</label>
+                                                                    <select class="select2 form-control" name="settleoutstanding" id="settleoutstanding">
+                                                                        <option selected disabled value=""></option>
+                                                                        <option selected value="1">Yes</option>
+                                                                        <option value="0">No</option>
+                                                                    </select>
+                                                                    <span class="text-danger">
+                                                                        <strong id="isprevioussalespaid-error" class="errordatalabel"></strong>
+                                                                    </span>
+                                                                </div>
+                                                                
+                                                            </div>
+                                                        </fieldset>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div style="display: none;">
+                            <div class="col-xl-2 col-md-6 col-sm-12 mb-2 d-none" id="mrcDiv">
+                                <label>MRC</label>
+                                <input type="text" placeholder="MRC Number" class="form-control" name="MrcNumber" id="MRCNumber" onkeypress="return ValidateMrc(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="countMrcChar(this)" ondrop="return false;" onpaste="return false;" />
+                                <span class="text-danger">
+                                    <strong id="mrc-error"></strong>
+                                </span>
+                            </div>
+                            <div class="col-xl-2 col-md-6 col-sm-12 mb-2 d-none">
+                                <label strong style="font-size: 14px;">Website</label>
+                                <input type="text" placeholder="Website" class="form-control" name="Website"
+                                    id="Website" onkeyup="ValidateWebsite(this);" />
+                                <span class="text-danger">
+                                    <strong id="Website-error"></strong>
+                                </span>
+                            </div>
+                            <select name="city_default" id="city_default" class="select2 form-control">
+                                <option selected value=""></option>
+                                @foreach ($city as $data)
+                                <option value="{{$data->id}}">{{$data->city_name}}</option>
+                                @endforeach
+                            </select>
+                            <select name="subcitycbx" id="subcitycbx" class="select2 form-control">
+                                <option disabled selected value=""></option>
+                                @foreach ($subcity as $subcity)
+                                <option data-city="{{$subcity->city_id}}" value="{{$subcity->id}}">{{$subcity->subcity_name}}</option>
+                                @endforeach
+                            </select>
+                            <select class="select2 form-control" name="woreda_default" id="woreda_default">
+                                <option selected disabled value=""></option>
+                                <option data-w="main" value="-">-</option>
+                                <option data-w="main" value="Woreda 1">Woreda 1</option>
+                                <option data-w="main" value="Woreda 2">Woreda 2</option>
+                                <option data-w="main" value="Woreda 3">Woreda 3</option>
+                                <option data-w="main" value="Woreda 4">Woreda 4</option>
+                                <option data-w="main" value="Woreda 5">Woreda 5</option>
+                                <option data-w="main" value="Woreda 6">Woreda 6</option>
+                                <option data-w="main" value="Woreda 7">Woreda 7</option>
+                                <option data-w="main" value="Woreda 8">Woreda 8</option>
+                                <option data-w="main" value="Woreda 9">Woreda 9</option>
+                                <option data-w="main" value="Woreda 10">Woreda 10</option>
+                                <option data-w="main" value="Woreda 11">Woreda 11</option>
+                                <option data-w="main" value="Woreda 12">Woreda 12</option>
+                                <option data-w="main" value="Woreda 13">Woreda 13</option>
+                                <option data-w="main" value="Woreda 14">Woreda 14</option>
+                            </select>
+                            <input type="hidden" class="form-control" name="iswholesalebef" id="iswholesalebef"/>
+                            <input type="hidden" class="form-control" name="unlimitflag" id="unlimitflag"/>
+                            <input type="hidden" class="form-control" name="totalcreditsales" id="totalcreditsales"/>
+                            <input type="hidden" class="form-control" name="normalsales" id="normalsales" />
+                            <input type="hidden" class="form-control" name="operationType" id="operationType" value="0" />
+                            <input type="hidden" class="form-control" name="dprice" id="dprice" value="Retailer" />
+                        </div>
+
+                        {{-- <button id="savenewbutton" type="button" class="btn btn-info">Save & New</button> --}}
+                        <button id="savebutton" type="button" class="btn btn-info">Save</button>
+                        
                         <button id="closebuttona" type="button" class="btn btn-danger" onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-                </div>
+                    </div>
+                </form>
             </div>
+        </div>
     </div>
-</div>
-    
     <!--End Registation Modal -->
+
     <!--Start Blacklist Registration Modal -->
     <div class="modal fade" id="blacklistInlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -1239,6 +1411,7 @@
         </div>
     </div>
     <!--End MRC Registation Modal -->
+
     <!--- Start MRC Update Modal -->
     <div class="modal fade text-left" id="examplemodal-mrcedit" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -1289,6 +1462,7 @@
         </div>
     </div>
     <!-- End MRC Update Modal -->
+
     <!--Start Info Modal -->
     <div class="modal fade text-left" id="blInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -1423,6 +1597,7 @@
         </div>
     </div>
     <!-- End Info -->
+
     <!-- add waitedsales info modal-->
         <div class="modal modal-slide-in event-sidebar fade" id="creditlistmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
             <div class="modal-dialog modal-dialog-scrollable sidebar-xl" style="width: 90%;">
@@ -1492,20 +1667,19 @@
 
 @section('scripts')
     <script type="text/javascript">
-            var gblIndex = 0;
-        $(function () {
-            cardSection = $('#page-block');
-        });
+        var gblIndex = 0;
         //Show modal with focus textbox starts
         $(document).on('shown.bs.modal', '.modal', function() {
             $(this).find('[autofocus]').focus();
         });
         //Show modal with focus textbox ends
+
         //Reset Validation Starts
         $('#customereditbutton').click(function(){
             var recordId=$("#statusid").val();
-                editCustomer(recordId);
+            editCustomer(recordId);
         });
+
         $('#customerdeletebutton').click(function(){
             var recordId=$("#statusid").val();
                 deletecustomer(recordId);
@@ -1517,6 +1691,7 @@
         function closecredithistorymodal() {
             $('#creditlistmodal').modal('hide');
         }
+
         function showcreditlog(param) {
             var cname='';
             var recordId=-1;
@@ -1575,6 +1750,7 @@
                 }
             });
         }
+
         function listofcreditdatables(recordId,cname,tinumberifo){
                 $('#creditlistables').DataTable({
                 responsive: true,
@@ -1689,11 +1865,13 @@
                         }
             });
         }
+
         $('body').on('click', '.enVoice', function () {
-                var id = $(this).data('id');
-                var link=$(this).data('link');
-                window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
-            });
+            var id = $(this).data('id');
+            var link=$(this).data('link');
+            window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
+        });
+
         function addcustomermrc(id) {
             var name=$("#customeramehidde").val();
             var mrc=$("#mrchidde").val();
@@ -1765,11 +1943,7 @@
             $('#custid').val(id);
             $('#examplemodal-cusdelete').modal('show');
         }
-        function cusNameCV() {
-            $('#name-error').html("");
-            $('#mname-error').html("");
-            $('#blname-error').html("");
-        }
+
         function cusCodeCV() {
             var codeValue;
             codeValue = document.getElementById("Code").value.toUpperCase();
@@ -1777,6 +1951,17 @@
             $('#id-error').html("");
             $('#blid-error').html("");
         }
+
+        function cusNameCV() {
+            $('#name-error').html("");
+            $('#mname-error').html("");
+            $('#blname-error').html("");
+        }
+
+        function sectorFn() {
+            $('#sector-error').html("");
+        }
+        
         function cusCatCV() {
             $('#cuscategory-error').html("");
         }
@@ -1799,22 +1984,7 @@
         function creditLimitVal() {
             $('#creditlimit-error').html("");
         }
-        function cusPhoneCV() {
-            $('#PhoneNumber-error').html("");
-            $('#blPhoneNumber-error').html("");
-        }
-        function cusOffPhoneCV() {
-            $('#OfficePhoneNumber-error').html("");
-            $('#blOfficePhoneNumber-error').html("");
-        }
-        function cusAddressv() {
-            $('#Address-error').html("");
-            $('#blAddress-error').html("");
-        }
-        function cusCountryVC() {
-            $('#Country-error').html("");
-            $('#blCountry-error').html("");
-        }
+
         function cusMemoV() {
             $('#Memo-error').html("");
             $('#blMemo-error').html("");
@@ -1825,10 +1995,104 @@
         function cusReasonV() {
             $('#Reason-error').html("");
         }
+
+        function cusPhoneCV() {
+            $('#PhoneNumber-error').html("");
+            $('#blPhoneNumber-error').html("");
+        }
+        function cusOffPhoneCV() {
+            $('#OfficePhoneNumber-error').html("");
+            $('#blOfficePhoneNumber-error').html("");
+        }
+
+        $('#Country').on('change', function() {
+            var country_name = $(this).val();
+            $('#city-dd').empty();
+            var default_data = `<option selected disabled value=""></option>`;
+            if(country_name == "Ethiopia"){
+                var city_data = $("#city_default > option").clone();
+                $('#city-dd').append(city_data);
+                $('#city-dd').append(default_data);
+                $('#city-dd').select2({placeholder: "Select city here"});
+            }
+            else{
+                $('#city-dd').append(default_data);
+                $('#city-dd').select2({placeholder: "City not found",minimumResultsForSearch: -1});
+                $('#subcity-dd').empty().append(default_data).select2({placeholder: "subcity not found",minimumResultsForSearch: -1});
+                $('#Woreda').empty().append(default_data).select2({placeholder: "Woreda not found",minimumResultsForSearch: -1});
+            }
+            $('#Country-error').html("");
+        });
+
+        $('#city-dd').on('change', function() {
+            var cityval = $('#city-dd').val();
+            var subdef = `<option selected disabled value=""></option>`;
+            var default_subcity = `<option value="13">-</option>`;
+            var subopt = $("#subcitycbx > option").clone();
+            $('#subcity-dd').empty();
+            $('#subcity-dd').append(subopt);
+            $(`#subcity-dd option[data-city!="${cityval}"]`).remove();  
+            $('#subcity-dd').append(default_subcity);
+            $('#subcity-dd').append(subdef);
+            $('#subcity-dd').select2
+            ({
+                placeholder: "Select Subcity here",
+                dropdownCssClass : 'cusprop',
+            });
+            $('#city-error').html("");
+        });
+
+        function clearSubcityError() {
+            var sub_city = $('#subcity-dd').val();
+            var opt_data = "";
+            var default_opt = `<option selected disabled value=""></option>`;
+            var default_woreda = `<option selected value="-">-</option>`;
+            var woreda_data = $("#woreda_default > option").clone();
+            $('#Woreda').empty();
+            $('#Woreda').append(woreda_data);
+            $(`#Woreda option[data-w!="${opt_data = sub_city == 13 ? "default" : "main"}"]`).remove();
+            $('#Woreda').append(sub_city == 13 ? default_woreda : default_opt);
+            $('#Woreda').select2
+            ({
+                placeholder: "Select Woreda here",
+            });
+            $('#subcity-error').html("");
+        }
+
+        function clearWoredaError() {
+            $('#Woreda-error').html("");
+        }
+
+        function housenoFn() {
+            $('#houseno-error').html("");
+        }
+
+        function cusAddressv() {
+            $('#Address-error').html("");
+            $('#blAddress-error').html("");
+        }
+
+        function assignedPurchasePersonFn() {
+            $('#assigned_purchase-error').html("");
+        }
+
+        function paymentTypeFn() {
+            $('#payment_type-error').html("");
+        }
+
+        function paymentTermFn() {
+            $('#payment_term-error').html("");
+        }
+
+        function activityFn() {
+            $('#activity-error').html("");
+        }
+
         function removeMrcNameValidation() {
             $('#muname-error').html("");
         }
         //Reset Validation Ends
+
         //Reset forms or modals starts
         function closeModalWithClearValidation() {
             $("#Register")[0].reset();
