@@ -401,7 +401,7 @@
         </div>
     </div> @endcanany
 
-        <div class="modal fade text-left" id="appointmentInfoModal" data-bs-backdrop="static" data-bs-keyboard="false"
+        <div class="modal fade text-left" id="appointmentInfoModal" data-backdrop="static" data-keyboard="false"
             tabindex="-1" role="dialog" aria-labelledby="appointmentInfoModalTitle" aria-hidden="true">
             <div class="modal-dialog custom-mod-dialog custom-mod-dialog-scrollable modal-dialog-scrollable modal-xl" role="document" id="appointmentInfoModalDialog">
                 <div class="modal-content custom-mod-content border-0-small rounded-0-small">
@@ -1386,6 +1386,7 @@
                                                         config('dn_constants.absent_on_call_for_treatment_appointment_status') => auth()->user()->can('Treatment Call'),
                                                         config('dn_constants.checked_in_appointment_status') => auth()->user()->can('Treatment Call'),
                                                         config('dn_constants.waiting_appointment_status') => auth()->user()->can('Treatment Call'),
+                                                        config('dn_constants.consult_checked_in_appointment_status') => auth()->user()->can('Treatment Call')
                                                     ]) }}"
                                                     class="dropdown-item flActionButtons" style="display: none">
                                                     <i class="fa-sharp fa-solid fa-phone"></i> Call
@@ -3531,6 +3532,18 @@
                                                 </a>
                                             </li>
                                             @endcan
+                                            @can('Radiography Call(absent on call)')
+                                            <li>
+                                                <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-chair mr-50"></i> In Chair
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
+                                                </a>
+                                            </li>
+                                            @endcan
                                             @can('Radiography Complete')
                                             <li>
                                                 <a id="rdgbacktofinding" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3556,18 +3569,7 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            @can('Radiography Call(absent on call)')
-                                            <li>
-                                                <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-chair mr-50"></i> In Chair
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
-                                                </a>
-                                            </li>
-                                            @endcan
+
                                         </ul>
                                     </div>
                                 </div>
@@ -6085,7 +6087,7 @@
                     title: 'Implant Prosthodontics',
                     color: 'bg-light-secondary',
                     items: @json(config('dn_options.implant_supported_prostodentics')),
-                    name: 'implant_supported_prosthodontics[]',
+                    name: 'implant_prosthodontics[]',
                     memoName: 'implant_memo',
                     chartClass: 'implant-grid',
                     editorId: 'implant_editor',
@@ -6115,7 +6117,7 @@
                     title: 'Implant Prosthodontics',
                     color: 'bg-light-secondary',
                     items: @json(config('dn_options.implant_supported_prostodentics')),
-                    name: 'implant_supported_prosthodontics[]',
+                    name: 'implant_prosthodontics[]',
                     memoName: 'implant_memo',
                     chartClass: 'implant-grid',
                     editorId: 'implant_editor',
@@ -6209,20 +6211,7 @@
                 $('#ptInfoAccordion').on('hidden.bs.collapse', function() {
                     $('#ptInfoAccordionToggle').text('+ Expand');
                 });
-                $('#appointmentInfoModal').on('hidden.bs.modal', function() {
-                    gridAppointmentsTableRefresh();
-                    listAppointmentsTableRefresh();
-                });
-                $('#appointmentFormModal').on('hidden.bs.modal', function() {
-                    gridAppointmentsTableRefresh();
-                    listAppointmentsTableRefresh();
-                });
-                $('a[data-toggle="tab"][href="#grid"]').on('shown.bs.tab', function() {
-                    gridAppointmentsTableRefresh();
-                });
-                $('a[data-toggle="tab"][href="#list"]').on('shown.bs.tab', function() {
-                    listAppointmentsTableRefresh();
-                });
+
                 $('#vitalSignInfoModal').on('hidden.bs.modal', function() {
                     let vtsAptID = $('#aptID').val() || 0;
                     showAppointmentInfo(vtsAptID, false);
@@ -6236,6 +6225,12 @@
                 if ($('#patient_id').hasClass("select2-hidden-accessible")) {
                     $('#patient_id').select2('destroy');
                 }
+                $('.select2').each(function() {
+                    $(this).select2({
+                        placeholder: $(this).data('placeholder') || 'Select an option',
+                        allowClear: true
+                    });
+                });
 
                 $('#patient_id').select2({
                     placeholder: "Type to search patients (Name, ID, Phone)...",
@@ -9772,15 +9767,13 @@
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
                 const allowedStatuses = [
                     "In-chair for triage",
-                    "In-chair for treatement"
+                    "In-chair for treatement",
+                    "In complete",
+                    "Out of schedule"
                 ];
                 // If the current status is NOT in the allowed list, prevent the action
                 if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Action Restricted: Only patients with in chair for triage is editable.`,
-                        'Access Restricted'
-                    );
+                    toastrMessage(`warning`,`Action Restricted: Only patients with in chair for triage is editable.`,`Access Restricted`);
                     return;
                 }
                 setvaluestoemptyVTS();
@@ -9805,9 +9798,7 @@
                         var encoder = vital_sign.encoder;
                         // ---
                         $('#vts_appointment_no').html(`<b>${vital_sign.vital_sign_id}</b>`);
-                        $('#vts_appointment_status').html(
-                            `<b>${setColoredStatus(vital_sign.status, vital_sign_status[vital_sign.status],'vital')}</b>`
-                            );
+                        $('#vts_appointment_status').html(`<b>${setColoredStatus(vital_sign.status, vital_sign_status[vital_sign.status],'vital')}</b>`);
                         $('#vitalSignID').val(vital_sign.id);
                         $('#blood_pressure').val(vital_sign.blood_pressure);
                         $('#pulse').val(vital_sign.pulse);
@@ -11453,7 +11444,7 @@
                             label: 'Removable'
                         },
                         {
-                            name: 'implant_supported_prosthodontics[]',
+                            name: 'implant_prosthodontics[]',
                             errorId: '#implant_error',
                             label: 'Implant'
                         }
@@ -11522,7 +11513,7 @@
                         const internalGroups = [
                             'fixed_rosthodontics[]',
                             'removable_prostodontics[]',
-                            'implant_supported_prosthodontics[]'
+                            'implant_prosthodontics[]'
                         ];
 
                         internalGroups.forEach(name => {
@@ -11535,7 +11526,7 @@
                         const charts = {
                             'fixed_rosthodontics_chart': '.fixed-grid',
                             'removable_prostodontics_chart': '.removable-grid',
-                            'implant_supported_prosthodontics_chart': '.implant-grid',
+                            'implant_prosthodontics_chart': '.implant-grid',
                             'submission_chart': '.lab_memo_laboratory-chart-grid',
                             'doctor_chart': '.doctor_note_memo_laboratory-chart-grid'
                         };
@@ -11641,8 +11632,8 @@
                         });
 
                         handleFileArrayErrors(errors, 'laboratory_file_upload', 'laboratory_file_upload_summary_error');
-                        toastrMessage('error', 'Please correct the highlighted validation adjustments.',
-                        'Validation Error');
+
+                        toastr.error("'Please correct the highlighted validation adjustments.");
                     } else {
                         const message = xhr.responseJSON?.message || 'A critical server-side error occurred.';
                         toastrMessage('error', message, 'System Error');
@@ -11927,7 +11918,7 @@ function loadAppointmentsCardView(selectedId = null) {
 
             if (!response.success || response.data.length === 0) {
                 container.html(
-                    '<div class="w-100 text-center my-4"><p class="text-muted font-medium-1">No records found matching the criteria.</p></div>'
+                    '<div class="w-100 text-center my-4"><p class="text-muted font-medium-1">No records found for today appointment.</p></div>'
                 );
                 return;
             }
@@ -11983,7 +11974,7 @@ function loadAppointmentsCardView(selectedId = null) {
                                                     <tr>
                                                         <td class="p-0" style="vertical-align: middle;">
                                                             <a href="javascript:void(0);"
-                                                            class="appointmentInfoButton font-weight-bolder text-info font-small-3"
+                                                            class="appointmentInfoButton text-info font-small-3"
                                                             data-id="${item.id}"
                                                             title="Click to view details"
                                                             style="display: inline-block; text-decoration: underline;">
@@ -12676,10 +12667,10 @@ function appointmentsList() {
                                     <div class="d-flex align-items-center" style="gap: 6px;">
                                         <i class="fa-regular fa-calendar-check text-primary"></i>
                                         <span>${displayDate}</span>
+                                        <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
+                                            <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
+                                        </span>
                                     </div>
-                                    <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
-                                        <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
-                                    </span>
                                 </div>
                             </td>
                         </tr>
@@ -13303,8 +13294,6 @@ const generateSelectElement = (id, title, options) => `
                             toastrMessage('error', 'Invalid response data', 'Error');
                             return;
                         }
-
-
                         const submitted_triage = response.submitted_triage;
                         const appointment = response.appointment;
                         const patient = response.appointment.patient;
@@ -15492,7 +15481,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                     'removable_prostodentics': removableOptions,
                     'implant': implantOptions,
                     'implant_prostodentics': implantOptions,
-                    'implant_supported_prostodentics': implantOptions
+                    'implant_prostodentics': implantOptions
                 };
                 const normalizedType = type ? type.toLowerCase().trim() : '';
                 const allOptions = optionsMap[normalizedType];
@@ -15971,6 +15960,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                 }
                 else if(currentStatus == statusDraft){
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
+
                 }
             }
 
@@ -16000,9 +15990,8 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                                 return rdgPermissions.canAddFinding;
 
                             default:
-                                // Fallback safety: default to "Submit" for inactive appointments
-                                editBtn.html('<i class="fas fa-upload"></i> Submit');
-                                return rdgPermissions.canSubmit;
+                                // Do nothing to the button and deny permission
+                                return false;
                         }
                     } else {
                         // When the appointment is ACTIVE:
@@ -21064,6 +21053,10 @@ function toggleSectionContent(content, containerSelector) {
         order: [
             [7, 'desc']
         ],
+        fixedColumns: {
+            left: 0,
+            right: 2 // Locks the furthest right column
+        },
         ajax: {
             url: `{{ route('appointment.getDetails', ':id') }}`.replace(':id', appointmentId),
             type: 'GET',
@@ -22143,6 +22136,7 @@ function toggleSectionContent(content, containerSelector) {
                     "Radiography Submited",
                     "Absent on call for laboratory",
                     "Absent on call for radiography",
+                    "Check-in for consultation"
                     // "In-chair for radiograpy"
                 ];
                 // If the current status is NOT in the allowed list, prevent the action
@@ -22228,8 +22222,7 @@ function toggleSectionContent(content, containerSelector) {
                     },
                     success: function(response) {
                         if (response.success) {
-                            toastrMessage('success', 'Appointment is successfully Called',
-                                'Call Appointment!');
+                            toastrMessage('success', 'Appointment is successfully Called','Call Appointment!');
                             // reload info panel
                             showAppointmentInfo(recID, false);
                         } else {
