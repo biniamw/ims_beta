@@ -249,7 +249,7 @@ public function gridAppointments(Request $request)
             'assigned_nurse', 'forConsultancy', 'pateintname', 'pateintphoneno', 'checking_type', 'created_at'
         )
         ->whereBetween('appointment_date', [$fromDate, $toDate])
-        ->orderBy('id', 'desc'); // Database-level fallback sorting (Newest first)
+        ->orderBy('id', 'asc'); // Database-level fallback sorting (Newest first)
 
         // Apply filters
         if (!empty($statusFilters) && is_array($statusFilters)) {
@@ -273,8 +273,7 @@ public function gridAppointments(Request $request)
                 $q->whereIn('assigned_doctor', $currentAssignments)
                 ->orWhereIn('assigned_nurse', $currentAssignments)
                 ->orWhere(function($subQuery) {
-                    $subQuery->where('patient_id', 1)
-                            ->orWhereIn('forConsultancy', [0, 1]);
+                    $subQuery->WhereIn('forConsultancy', [0, 1]);
                 });
             });
         }
@@ -1060,53 +1059,53 @@ public function undoCheckinAppointment(Request $request, $id)
             ->where('status', config('dn_constants.checked_in_queue_status'))
             ->whereHas('appointment', fn($q) => $q->where('is_priority', $appointment->is_priority));
 
-        // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
-        if (!$isTriage) {
-            $precedingQuery->where('assigned_doctor', $queueRec->assigned_doctor);
-        }
+            // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
+            if (!$isTriage) {
+                $precedingQuery->where('assigned_doctor', $queueRec->assigned_doctor);
+            }
 
-        $precedingWaiting = $precedingQuery->with('appointment:id,appointment_no')->get();
-        if ($precedingWaiting->isNotEmpty()) {
-            $nos = $precedingWaiting->pluck('appointment.appointment_no')->implode(',');
-            return response()->json([
-                'errors' => [
-                    'call_error' => "There are {$precedingWaiting->count()} patients in the queue before this patient! Are you sure you want to call this patient?",
-                    'nos' => $nos,
-                    'inChairStatus' => $inChairStatus,
-                    'queueFor' => $queueFor
-                ]
-            ], 401);
-        }
+            $precedingWaiting = $precedingQuery->with('appointment:id,appointment_no')->get();
+            if ($precedingWaiting->isNotEmpty()) {
+                $nos = $precedingWaiting->pluck('appointment.appointment_no')->implode(',');
+                return response()->json([
+                    'errors' => [
+                        'call_error' => "There are {$precedingWaiting->count()} patients in the queue before this patient! Are you sure you want to call this patient?",
+                        'nos' => $nos,
+                        'inChairStatus' => $inChairStatus,
+                        'queueFor' => $queueFor
+                    ]
+                ], 401);
+            }
 
-        /**
-         * 3. CHECK FOR PATIENTS CURRENTLY "IN-CHAIR"
-         */
-        $inChairQuery = DN_Queue::where('id', '!=', $id)
-            ->where('queue_for', $queueFor)
-            ->whereDate('created_at', $today)
-            ->whereHas('appointment', function ($query) use ($inChairStatus) {
-                $query->where('status', $inChairStatus);
-            });
+            /**
+             * 3. CHECK FOR PATIENTS CURRENTLY "IN-CHAIR"
+             */
+            $inChairQuery = DN_Queue::where('id', '!=', $id)
+                ->where('queue_for', $queueFor)
+                ->whereDate('created_at', $today)
+                ->whereHas('appointment', function ($query) use ($inChairStatus) {
+                    $query->where('status', $inChairStatus);
+                });
 
-        // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
-        if (!$isTriage) {
-            $inChairQuery->where('assigned_doctor', $queueRec->assigned_doctor);
-        }
+            // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
+            if (!$isTriage) {
+                $inChairQuery->where('assigned_doctor', $queueRec->assigned_doctor);
+            }
 
-        $activeInChair = $inChairQuery->with('appointment:id,appointment_no')->get();
-        if ($activeInChair->isNotEmpty()) {
-            $nos = $activeInChair->pluck('appointment.appointment_no')->implode(',');
-            $inChairCount = $activeInChair->count();
-            $queueName = config('dn_options.queue_for.' . $queueFor);
-            return response()->json([
-                'errors' => [
-                    'call_error' => "There are ($inChairCount) in chair for $queueName patients. Are you sure you want to call this new patient?",
-                    'nos' => $nos,
-                    'inChairStatus' => $inChairStatus,
-                    'queueFor' => $queueFor
-                ]
-            ], 401);
-        }
+            $activeInChair = $inChairQuery->with('appointment:id,appointment_no')->get();
+            if ($activeInChair->isNotEmpty()) {
+                $nos = $activeInChair->pluck('appointment.appointment_no')->implode(',');
+                $inChairCount = $activeInChair->count();
+                $queueName = config('dn_options.queue_for.' . $queueFor);
+                return response()->json([
+                    'errors' => [
+                        'call_error' => "There are ($inChairCount) in chair for $queueName patients. Are you sure you want to call this new patient?",
+                        'nos' => $nos,
+                        'inChairStatus' => $inChairStatus,
+                        'queueFor' => $queueFor
+                    ]
+                ], 401);
+            }
     }
 
     // --- 4. PROCESSING THE CALL (Atomic Update) ---

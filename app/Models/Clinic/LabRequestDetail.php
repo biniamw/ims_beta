@@ -18,9 +18,10 @@ class LabRequestDetail extends Model
     ];
 
     // This converts the JSON database column into a PHP array automatically
-    protected $casts = [
-        'selected_items' => 'array',
-    ];
+protected $casts = [
+    'selected_items'   => 'array',
+    'tooth_selections' => 'array',
+];
 
     public function labRequest()
     {

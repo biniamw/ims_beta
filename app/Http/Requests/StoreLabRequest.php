@@ -60,9 +60,9 @@ public function rules(): array
         'removal_memo'             => !$isExternal ? 'required_with:removable_prostodontics' : 'nullable|string',
         'removable_prostodontics_chart' => 'nullable|string',
 
-        'implant_supported_prosthodontics' => !$isExternal ? 'required_without_all:fixed_rosthodontics,removable_prostodontics|array' : 'nullable|array',
-        'implant_memo'             => !$isExternal ? 'required_with:implant_supported_prosthodontics' : 'nullable|string',
-        'implant_supported_prosthodontics_chart' => 'nullable|string',
+        'implant_prosthodontics' => !$isExternal ? 'required_without_all:fixed_rosthodontics,removable_prostodontics|array' : 'nullable|array',
+        'implant_memo'             => !$isExternal ? 'required_with:implant_prosthodontics' : 'nullable|string',
+        'implant_prosthodontics_chart' => 'nullable|string',
 
         // General operational components
         'submission_chart'         => 'nullable|string',
