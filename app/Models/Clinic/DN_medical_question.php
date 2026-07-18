@@ -4,14 +4,19 @@ namespace App\Models\Clinic;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\{Category,actions,service,status,User};
+// Group import matching your exact file casing
+use App\Models\{Category, actions, Service, status, User};
 
 class DN_medical_question extends Model
 {
     use HasFactory;
+
     protected $table = 'dn_medical_questions';
 
-    protected $fillable = ['title', 'description', 'remark', 'statuses_id', 'service_type', 'users_id', 'categories_id', 'services_id', 'language'];
+    protected $fillable = [
+        'title', 'description', 'remark', 'statuses_id',
+        'service_type', 'users_id', 'categories_id', 'services_id', 'language'
+    ];
 
     // Relationships
 
@@ -22,6 +27,7 @@ class DN_medical_question extends Model
 
     public static function actions($id)
     {
+        // Using lowercase actions::class to match your import
         return actions::where('pageid', '=', $id)
             ->where('pagename', 'like', '%spa_settings%')
             ->join('users', 'actions.user_id', '=', 'users.id')
@@ -29,15 +35,16 @@ class DN_medical_question extends Model
             ->get(['actions.*', 'users.FullName as user']);
     }
 
-
     public function status()
     {
+        // Using lowercase status::class to match your import
         return $this->belongsTo(status::class, 'statuses_id');
     }
 
     public function service()
     {
-        return $this->belongsTo(service::class, 'services_id');
+        // Using uppercase Service::class to match your import
+        return $this->belongsTo(Service::class, 'services_id');
     }
 
     public function category()
@@ -50,7 +57,7 @@ class DN_medical_question extends Model
         return $this->hasMany(DN_medical_question_entry::class, 'concet_spas_id');
     }
 
-        public function questionEntries()
+    public function questionEntries()
     {
         return $this->hasMany(DN_medical_question_entry::class, 'concet_spas_id');
     }

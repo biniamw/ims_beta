@@ -8569,67 +8569,67 @@
             // Render dental chart HTML (main chart - medium size)
             function renderDentalChartHTML() {
                 return `
-        <div class="dental-chart-table-container medium fit-content">
-            <table class="dental-chart-table medium">
-                <tr>
-                    <td class="section-cell medium">
-                        <div class="one-fourth-teeth-row medium primary-teeth">
-                            <div class="section-title-first medium">1st</div>
-                            ${['E','D','C','B','A'].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="one-fourth-teeth-row medium">
-                            ${[8,7,6,5,4,3,2,1].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                    <td class="section-cell medium">
-                        <div class="fourth-teeth-row medium primary-teeth">
-                            ${['A','B','C','D','E'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="2">${tooth}</div>`
-                            ).join('')}
-                            <div class="section-title medium">2nd</div>
-                        </div>
-                        <div class="second-third-teeth-row medium">
-                            ${[1,2,3,4,5,6,7,8].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="2">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="section-cell medium">
-                        <div class="one-fourth-teeth-row medium">
-                            ${[8,7,6,5,4,3,2,1].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="4">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="one-fourth-teeth-row medium primary-teeth">
-                            <div class="section-title-first medium">4th</div>
-                            ${['E','D','C','B','A'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="4">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                    <td class="section-cell medium">
-                        <div class="second-third-teeth-row medium">
-                            ${[1,2,3,4,5,6,7,8].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="3">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="fourth-teeth-row medium primary-teeth">
-                            ${['A','B','C','D','E'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="3">${tooth}</div>`
-                            ).join('')}
-                            <div class="section-title medium">3rd</div>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    `;
+                    <div class="dental-chart-table-container medium fit-content">
+                        <table class="dental-chart-table medium">
+                            <tr>
+                                <td class="section-cell medium">
+                                    <div class="one-fourth-teeth-row medium primary-teeth">
+                                        <div class="section-title-first medium">1st</div>
+                                        ${['E','D','C','B','A'].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="one-fourth-teeth-row medium">
+                                        ${[8,7,6,5,4,3,2,1].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                                <td class="section-cell medium">
+                                    <div class="fourth-teeth-row medium primary-teeth">
+                                        ${['A','B','C','D','E'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="2">${tooth}</div>`
+                                        ).join('')}
+                                        <div class="section-title medium">2nd</div>
+                                    </div>
+                                    <div class="second-third-teeth-row medium">
+                                        ${[1,2,3,4,5,6,7,8].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="2">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="section-cell medium">
+                                    <div class="one-fourth-teeth-row medium">
+                                        ${[8,7,6,5,4,3,2,1].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="4">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="one-fourth-teeth-row medium primary-teeth">
+                                        <div class="section-title-first medium">4th</div>
+                                        ${['E','D','C','B','A'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="4">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                                <td class="section-cell medium">
+                                    <div class="second-third-teeth-row medium">
+                                        ${[1,2,3,4,5,6,7,8].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="3">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="fourth-teeth-row medium primary-teeth">
+                                        ${['A','B','C','D','E'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="3">${tooth}</div>`
+                                        ).join('')}
+                                        <div class="section-title medium">3rd</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
             }
             // Update the attachDentalChartEvents to format text correctly
             function attachDentalChartEvents(container, editorId) {
@@ -8689,102 +8689,108 @@
                 }
             }
 
-            $(document).on('change', '.recommended-treatment, .agreed-treatment', function() {
-                const $select = $(this);
-                const selectId = $select.attr('id');
-                const parts = selectId.split('-');
-                const type = parts[0];
-                const sectionId = parts.slice(1).join('-');
-                const containerId = `selected-${type}-${sectionId}`;
-                // Call the 4-parameter version
-                addSelectedValueFromSelect(type, sectionId, containerId, this);
-            });
+            // Updated delegated change event listener
+$(document).on('change', '.recommended-treatment, .agreed-treatment', function(e, data) {
+    // If the change was triggered programmatically by our reset, exit immediately
+    if (data && data.internal) return;
 
-            function addSelectedValueFromSelect(type, sectionId, containerId, selectElement) {
-                console.log('Called from event handler');
+    const $select = $(this);
+    const selectId = $select.attr('id');
+    if (!selectId) return;
 
-                const $select = $(selectElement);
-                const selectedValue = $select.val();
+    const parts = selectId.split('-');
+    const type = parts[0];
+    const sectionId = parts.slice(1).join('-');
+    const containerId = `selected-${type}-${sectionId}`;
 
-                if (!selectedValue) return;
+    addSelectedValueFromSelect(type, sectionId, containerId, this);
+});
 
-                const displayText = $select.find('option:selected').text();
+function addSelectedValueFromSelect(type, sectionId, containerId, selectElement) {
+    console.log('Called from event handler');
 
-                // Reset select
-                $select.val(null).trigger('change');
+    const $select = $(selectElement);
+    const selectedValue = $select.val();
 
-                // Call the main function
-                addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText);
-            }
+    // Stop execution early if no value or multi-select array is empty
+    if (!selectedValue || (Array.isArray(selectedValue) && selectedValue.length === 0)) return;
 
-            function addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText) {
-                console.log('Core function:', {
-                    type,
-                    sectionId,
-                    containerId,
-                    selectedValue,
-                    displayText
-                });
+    // Grab the text of the actual item that was just picked
+    const displayText = $select.find('option:selected').text();
 
-                if (!selectedValue) return;
+    // Reset select element while passing the internal flag to avoid infinite call loops
+    $select.val(null).trigger('change', [{ internal: true }]);
 
-                const displayElement = $(`#${containerId}`);
+    // Pass downstream to the item builder
+    addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText);
+}
 
-                if (!displayElement.length) {
-                    console.error(`Display element not found: #${containerId}`);
-                    return;
-                }
+function addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText) {
+    console.log('Core function:', { type, sectionId, containerId, selectedValue, displayText });
 
-                // Check for duplicates
-                if (displayElement.find(`[data-value="${selectedValue}"]`).length > 0) {
-                    console.log('Treatment already exists');
-                    return;
-                }
+    if (!selectedValue) return;
 
-                // Create unique IDs
-                const dentalChartId = `${type}-${sectionId}-${selectedValue}`;
-                const toothSelectionKey = `${type}-${sectionId}-${selectedValue}`;
+    const displayElement = $(`#${containerId}`);
+    if (!displayElement.length) {
+        console.error(`Display element not found: #${containerId}`);
+        return;
+    }
 
-                // Initialize tooth selections
-                if (!toothSelections[toothSelectionKey]) {
-                    toothSelections[toothSelectionKey] = new Set();
-                }
-                // Create and append the item
-                const newItem = $(`
-                <div class="selected-value-item border rounded"
-                    data-value="${selectedValue}"
-                    data-type="${type}"
-                    data-section-id="${sectionId}">
+    // Check for duplicates
+    if (displayElement.find(`[data-value="${selectedValue}"]`).length > 0) {
+        console.log('Treatment already exists');
+        if (typeof showToast === 'function') showToast('Treatment already added!', 'warning');
+        return;
+    }
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <span class="item-index badge bg-primary me-2"></span>
-                            <span class="treatment-name fw-bold">${displayText}</span>
-                            <small class="text-muted ms-2">ID: ${selectedValue}</small>
-                        </div>
-                        <div>
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    onclick="removeSelectedValue('${type}', '${sectionId}', '${selectedValue}')">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
+    // Create unique IDs
+    const dentalChartId = `${type}-${sectionId}-${selectedValue}`;
+    const toothSelectionKey = `${type}-${sectionId}-${selectedValue}`;
 
-                    <div class="treatment-dental-chart" id="${dentalChartId}">
-                        ${renderDentalChartHTML()}
-                    </div>
-                    </div>
-                `);
-                displayElement.append(newItem);
-                updateItemIndexes(displayElement);
-                // Attach chart events
-                setTimeout(() => {
-                    const chartContainer = document.getElementById(dentalChartId);
-                    if (chartContainer) {
-                        attachTreatmentChartEvents(chartContainer, toothSelectionKey);
-                    }
-                }, 100);
-            }
+    // Initialize tooth selections tracking object
+    if (typeof toothSelections !== 'undefined' && !toothSelections[toothSelectionKey]) {
+        toothSelections[toothSelectionKey] = new Set();
+    }
+
+    // Create and append the item template layout
+    const newItem = $(`
+        <div class="selected-value-item border rounded bg-light shadow-sm"
+            data-value="${selectedValue}"
+            data-type="${type}"
+            data-section-id="${sectionId}">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="item-index badge bg-primary me-2"></span>
+                    <span class="treatment-name fw-bold text-dark">${displayText}</span>
+                    <small class="text-muted ms-2">(ID: ${selectedValue})</small>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            onclick="removeSelectedValue('${type}', '${sectionId}', '${selectedValue}')"
+                            title="Remove Treatment">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="treatment-dental-chart bg-white border rounded" id="${dentalChartId}">
+                ${typeof renderDentalChartHTML === 'function' ? renderDentalChartHTML() : '<p class="text-muted small">No chart loaded</p>'}
+            </div>
+        </div>
+    `);
+
+    displayElement.append(newItem);
+    updateItemIndexes(displayElement);
+
+    // Attach chart tracking events gracefully
+    setTimeout(() => {
+        const chartContainer = document.getElementById(dentalChartId);
+        if (chartContainer && typeof attachTreatmentChartEvents === 'function') {
+            attachTreatmentChartEvents(chartContainer, toothSelectionKey);
+        }
+    }, 50);
+}
 
             function addSelectedValueDirect(type, sectionId, containerId, selectedValue, displayText) {
                 console.log('Called from initialization');
@@ -20190,63 +20196,70 @@ function toggleSectionContent(content, containerSelector) {
             }
 
             function getTreatmentPlanSectionHTML(sectionId, editorId, counter) {
-                return `
-                <div class="col-12">
-                    <div class="treatment-section border rounded p-1" id="${sectionId}" data-type="treatment_plan">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-0">
-                                    <i class="fas fa-clipboard-list me-2"></i>
-                                    Treatment Plan <span class="text-danger">*</span>
-                                </h6>
+            return `
+            <div class="col-12">
+                <div class="treatment-section border rounded bg-white" id="${sectionId}" data-type="treatment_plan">
+
+                    <!-- Header Section -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-dark">
+                            <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                            Treatment Plan <span class="text-danger">*</span>
+                        </h6>
+                    </div>
+
+                    <!-- Selection Grid -->
+                    <div class="row">
+                        <!-- Recommended Treatment Column -->
+                        <div class="col-lg-6 col-12">
+                            <div class="selected-values-container" id="selected-recommended-${sectionId}">
+                                <!-- Selected values with individual dental charts will be appended here -->
+                            </div>
+                            <div class="mb-1">
+                                <label class="form-label fw-bold" for="recommended-${sectionId}">Recommended Treatment</label>
+                                <select class="form-select select2 recommended-treatment"
+                                    id="recommended-${sectionId}"
+                                    multiple="multiple"
+                                    data-placeholder="Select Recommended Treatment"
+                                    data-section-id="${sectionId}">
+                                    ${getClinicOptionsHTML()}
+                                </select>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-xl-6 col-lg-6 col-12">
-                                <div class="selected-values-container" id="selected-recommended-${sectionId}">
-                                    <!-- Selected values with individual dental charts will be appended here -->
+
+                        <!-- Agreed Treatment Column -->
+                        <div class="col-lg-6 col-12">
+                            <div class="selected-values-container" id="selected-agreed-${sectionId}">
+                                <!-- Selected values with individual dental charts will be appended here -->
+                            </div>
+                            <div class="mb-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label fw-bold mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
+                                    <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
+                                        <i class="fas fa-copy me-1"></i> Copy from Recommended
+                                    </a>
                                 </div>
-                                <div class="form-group">
-                                    <label class="font-weight-bold">Recommended Treatment</label>
-                                    <select class="form-control select2 recommended-treatment"
-                                        id="recommended-${sectionId}"
-                                        data-placeholder="Select Recommended Treatment"
+                                <select class="form-select select2 agreed-treatment"
+                                        id="agreed-${sectionId}"
+                                        multiple="multiple"
+                                        data-placeholder="Select Agreed Treatment"
                                         data-section-id="${sectionId}">
-                                        <option value=""></option>
-                                        ${getClinicOptionsHTML()}
-                                    </select>
-                                </div>
+                                    ${getClinicOptionsHTML()}
+                                </select>
                             </div>
-                            <div class="col-xl-6 col-lg-6 col-12">
-                                <div class="form-group">
-                                    <div class="selected-values-container" id="selected-agreed-${sectionId}">
-                                    <!-- Selected values with individual dental charts will be appended here -->
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <label class="font-weight-bold mb-0">Agreed Treatment</label>
-                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended">
-                                            <i class="fas fa-copy me-1"></i> Copy from Recommended
-                                        </button>
-                                    </div>
-                                    <select class="form-control select2 agreed-treatment"
-                                            id="agreed-${sectionId}"
-                                            data-placeholder="Select Agreed Treatment"
-                                            data-section-id="${sectionId}">
-                                        <option value=""></option>
-                                        ${getClinicOptionsHTML()}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="font-weight-bold">Additional Notes</label>
-                            <div id="${editorId}" class="ckeditor-container" style="min-height: 100px;"></div>
                         </div>
                     </div>
-                </div>
-                `;
-            }
 
+                    <!-- CKEditor Notes Section -->
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Additional Notes</label>
+                        <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
+                    </div>
+
+                </div>
+            </div>
+            `;
+        }
             function updateRowIndices(tbody) {
                 tbody.find('tr').each(function(index) {
                     $(this).find('.row-index').text(index + 1);
