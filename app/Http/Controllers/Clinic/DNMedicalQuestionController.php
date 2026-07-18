@@ -2037,44 +2037,6 @@ public function client_concent($id)
     ->toJson();
 }
 
-//   public function client_concent_form_info($id)
-//   {
-//     $client_consent = DB::table('dn_patient_medical_questions')
-//       ->join('statuses', 'dn_patient_medical_questions.statuses_id', '=', 'statuses.id')
-//     //   ->join('memberships', 'dn_patient_medical_questions.memberships_id', '=', 'memberships.id')
-//       ->leftJoin('dn_patient_medical_question_answers', 'dn_patient_medical_question_answers.client_concents_id', '=', 'dn_patient_medical_questions.id')
-//       ->leftJoin(
-//         'dn_medical_question_entries',
-//         'dn_patient_medical_question_answers.concet_spa_questions_id',
-//         '=',
-//         'dn_medical_question_entries.id'
-//       )
-//       ->leftJoin(
-//         'dn_medical_question_options',
-//         'dn_patient_medical_question_answers.concet_spa_questions_options_id',
-//         '=',
-//         'dn_medical_question_options.id'
-//       )
-//       ->leftJoin('dn_medical_questions', 'dn_medical_question_entries.concet_spas_id', '=', 'dn_medical_questions.id')
-//       ->select(
-//         'dn_patient_medical_questions.id',
-//         'dn_patient_medical_questions.concent_id',
-//         'dn_patient_medical_questions.created_at',
-//         'dn_medical_question_entries.question',
-//         'dn_medical_question_options.name as option_name',
-//         'dn_medical_questions.title as spa_title',
-//         'dn_medical_questions.description as spa_description',
-//         // 'memberships.LoyalityStatus as service',
-//         'statuses.StatusName as status'
-//       )
-//     //   ->where('dn_patient_medical_questions.statuses_id', 9)
-//       ->where('dn_patient_medical_questions.id', $id)
-//       ->get();
-
-//     return response()->json([
-//       'data' => $client_consent,
-//     ]);
-//   }
 public function client_concent_form_info($id, $mode, $type)
 {
     $client_consent = DB::table('dn_patient_medical_questions')
