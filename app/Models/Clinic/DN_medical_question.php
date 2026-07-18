@@ -22,10 +22,6 @@ class DN_medical_question extends Model
 
     public static function actions($id)
     {
-        // Define the relationship with the actions table
-        // $actions = $this->hasMany(actions::class, 'pageid');
-
-        // Join the users table to get the username or fullname
         return actions::where('pageid', '=', $id)
             ->where('pagename', 'like', '%spa_settings%')
             ->join('users', 'actions.user_id', '=', 'users.id')

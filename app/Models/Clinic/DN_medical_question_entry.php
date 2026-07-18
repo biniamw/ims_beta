@@ -11,42 +11,35 @@ use App\Models\User;
 
 class DN_medical_question_entry extends Model
 {
-use HasFactory;
-protected $table = 'dn_medical_question_entries';
+    use HasFactory, SoftDeletes;
 
-protected $fillable = ['question', 'required', 'concet_spas_id', 'type', 'statuses_id','is_visible', 'users_id'];
+    protected $table = 'dn_medical_question_entries';
 
-// Relationships
-use SoftDeletes;
+    protected $fillable = [
+        'question',
+        'required',
+        'concet_spas_id',
+        'type',
+        'statuses_id',
+        'is_visible',
+        'users_id'
+    ];
 
     protected $dates = ['deleted_at'];
 
-public function concent()
-{
-    return $this->belongsTo(DN_medical_question::class, 'concet_spas_id');
-}
+    // Relationships
 
-// public function status()
-// {
-//   return $this->belongsTo(Status::class, 'statuses_id');
-// }
-
-public function user()
-{
-    return $this->belongsTo(User::class, 'users_id');
-}
-
-//   public function options()
-//   {
-//     return $this->hasMany(DN_medical_question_option::class, 'concet_spa_questions_id');
-//   }
-
-    public function question()
+    public function concent(): BelongsTo
     {
         return $this->belongsTo(DN_medical_question::class, 'concet_spas_id');
     }
 
-    public function options()
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'users_id');
+    }
+
+    public function options(): HasMany
     {
         return $this->hasMany(DN_medical_question_option::class, 'concet_spa_questions_id');
     }
@@ -55,10 +48,4 @@ public function user()
     {
         return $this->belongsTo(DN_medical_question::class, 'concet_spas_id');
     }
-
-    //     public function options(): HasMany
-    // {
-    //     return $this->hasMany(DN_medical_question_option::class, 'concet_spa_questions_id');
-    // }
-
 }
