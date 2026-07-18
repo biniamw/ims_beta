@@ -160,387 +160,388 @@
     </div>
     <!-- End Blacklist delete Modal -->
 
-<!--Start Info Modal -->
-<div class="modal fade" id="cusInfoModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleNew" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalScrollableTitleNew">Modal title</h5>
-                    <div class="row">
-                        <div style="text-align: right;" id="statusdisplay"></div>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+    <!--Start Info Modal -->
+    <div class="modal fade" id="cusInfoModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleNew" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalScrollableTitleNew">Modal title</h5>
+                        <div class="row">
+                            <div style="text-align: right;" id="statusdisplay"></div>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-body scroll scrdiv" id="card-block" >
-                    <div class="col-xl-12">
-                    <div class="row">
-                        <div class="col-xl-5 col-md-6 col-sm-12 mb-2">
+                    <div class="modal-body scroll scrdiv" id="card-block" >
+                        <div class="col-xl-12">
+                        <div class="row">
+                            <div class="col-xl-5 col-md-6 col-sm-12 mb-2">
+                                    <div class="row">
+                                        <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
+                                            <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">Basic Information</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="card-content collapse show">
+                                            <div class="card-body">
+                                                <div class="table-responsive scroll scrdiv">
+                                                    <table>
+                                                        <tr>
+                                                            <td style="width: 40%"><label strong style="font-size: 14px;">ID:</label></td>
+                                                            <td style="width: 60%"><label id="cusinfoId" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">Name:</label></td>
+                                                            <td><label id="cusinfoName" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">Category:</label></td>
+                                                            <td><label id="cusinfocustomercategory" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">Price Type:</label> </td>
+                                                            <td><label id="cusinfodefaultpayment" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">TIN:</label>
+                                                            </td>
+                                                            <td><label id="cusinfotinno" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">VAT No:</label>
+                                                            </td>
+                                                            <td><label id="cusinfovatno" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">VAT (%):</label></td>
+                                                            <td><label id="cusinfovatp" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><label strong style="font-size: 14px;">Witholding (%):</label></td>
+                                                            <td><label id="cusinfowitholdp" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr id="totalsalesondemisstr">
+                                                            <td><label strong style="font-size: 14px;">Subtotal sales with in 180 days:</label></td>
+                                                            <td><label id="totalsalesondemiss" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        <tr id="totalsalesongohtr" style="display:none;">
+                                                            <td><label strong style="font-size: 14px;">Sales in 180 days on Goh:</label></td>
+                                                            <td><label id="totalsalesongoh" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                        </tr>
+                                                        
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" id='wholesalerule'>
+                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">Wholesale rule</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="card-content collapse show">
+                                                    <div class="card-body">
+                                                        <div class="table-responsive">
+                                                                <table>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">First Purchase Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
+                                                                        <td><label id="cusinfocreditamount" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Days/ Period</label>&nbsp;<label strong="" style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
+                                                                        <td><label id="cusinfocreditlimitper" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Days/ Period Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
+                                                                        <td><label id="cusinfocreditlimit" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    
+                                                                </table>
+                                                        </div>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="row">
                                     <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
                                         <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Basic Information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                        <div class="card-body">
-                                            <div class="table-responsive scroll scrdiv">
-                                                <table>
-                                                    <tr>
-                                                        <td style="width: 40%"><label strong style="font-size: 14px;">ID:</label></td>
-                                                        <td style="width: 60%"><label id="cusinfoId" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Name:</label></td>
-                                                        <td><label id="cusinfoName" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Category:</label></td>
-                                                        <td><label id="cusinfocustomercategory" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Price Type:</label> </td>
-                                                        <td><label id="cusinfodefaultpayment" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">TIN:</label>
-                                                        </td>
-                                                        <td><label id="cusinfotinno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT No:</label>
-                                                        </td>
-                                                        <td><label id="cusinfovatno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT (%):</label></td>
-                                                        <td><label id="cusinfovatp" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Witholding (%):</label></td>
-                                                        <td><label id="cusinfowitholdp" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr id="totalsalesondemisstr">
-                                                        <td><label strong style="font-size: 14px;">Subtotal sales with in 180 days:</label></td>
-                                                        <td><label id="totalsalesondemiss" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr id="totalsalesongohtr" style="display:none;">
-                                                        <td><label strong style="font-size: 14px;">Sales in 180 days on Goh:</label></td>
-                                                        <td><label id="totalsalesongoh" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row" id='wholesalerule'>
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Wholesale rule</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                                <div class="card-body">
-                                                    <div class="table-responsive">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">First Purchase Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="cusinfocreditamount" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Days/ Period</label>&nbsp;<label strong="" style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="cusinfocreditlimitper" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Days/ Period Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="cusinfocreditlimit" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                
-                                                            </table>
-                                                    </div>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Action information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                                <div class="card-body">
-                                                    <div class="table-responsive">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Created by:</label></td>
-                                                                    <td><label id="prepareby" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Created date:</label></td>
-                                                                    <td><label id="prepareday" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Last Edited By:</label></td>
-                                                                    <td><label id="lasteditedby" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Last Edited Day:</label></td>
-                                                                    <td><label id="lastediteday" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                    </div>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Address & other information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <table>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Phone No.:</label>
-                                                            </td>
-                                                            <td><label id="cusinfophoneno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Office Phone:</label>
-                                                            </td>
-                                                            <td><label id="cusinfoofficephoneno" strong
-                                                                    style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Email Address:</label>
-                                                            </td>
-                                                            <td><label id="cusinfoemailaddress" strong
-                                                                    style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Address:</label></td>
-                                                            <td><label id="cusinfoaddress" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Website:</label></td>
-                                                            <td><label id="cusinfowebsite" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Country:</label></td>
-                                                            <td><label id="cusinfocountry" strong style="font-size: 14px;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Status:</label></td>
-                                                            <td><label id="cusinfostatus" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                    </table>
+                                            <div class="card-header">
+                                                <h6 class="card-title">Action information</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2" id="creditsalesinfodiv">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Credit sales information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload" onclick="refreshcrsales()"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <div class="divider divider-info">
-                                                            <div class="divider-text">Credit rule </div>
-                                                    </div>
-                                                    <table>
-                                                        <tr id="isallowedcrinfo">
-                                                            <td><label strong style="font-size: 14px;">Credit Sales:</label></td>
-                                                            <td><label id="isallowedcrinfolbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr class="crpropinfo">
-                                                            <td><label strong style="font-size: 14px;">Credit Sales Min Amount:</label></td>
-                                                            <td><label id="creditminsalesinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr class="crpropinfo">
-                                                            <td><label strong style="font-size: 14px;">Credit Sales Max Amount:</label></td>
-                                                            <td><label id="creditmaxsalesinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr class="crpropinfo">
-                                                            <td><label strong style="font-size: 14px;">Credit Sales Payment Term days:</label></td>
-                                                            <td><label id="creditsaleslimitdayinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr class="crpropinfo">
-                                                            <td><label strong style="font-size: 14px;">Credit Sales Additional %:</label></td>
-                                                            <td><label id="creditsalesadditioninfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr class="crpropinfo">
-                                                            <td><label strong style="font-size: 14px;">Without paying additional credit sales:</label></td>
-                                                            <td><label id="settleoutstandinginfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr id="remainingcreditbalancetr">
-                                                            <td><label strong style="font-size: 14px;">Remaining credit balance:</label></td>
-                                                            <td><label id="remainigamountlbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr id="creditscoretr">
-                                                            <td><label strong style="font-size: 14px;">Credit Score:</label></td>
-                                                            <td><label id="creditscoreinfo" strong style="font-size: 14px;font-weight:bold;"></label>&#160&#160<label onclick="showcreditlog('info')"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></label></td>
-                                                        </tr>
-                                                    </table>
-                                                        <div class="divider divider-info">
-                                                            <div class="divider-text">Credit sales activity</div>
+                                            <div class="card-content collapse show">
+                                                    <div class="card-body">
+                                                        <div class="table-responsive">
+                                                                <table>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Created by:</label></td>
+                                                                        <td><label id="prepareby" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Created date:</label></td>
+                                                                        <td><label id="prepareday" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Last Edited By:</label></td>
+                                                                        <td><label id="lasteditedby" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label strong style="font-size: 14px;">Last Edited Day:</label></td>
+                                                                        <td><label id="lastediteday" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                </table>
                                                         </div>
-                                                    <table>
-                                                        <tr>
-                                                            <td style="width: 72%"><label strong style="font-size: 14px;">Credit sales:</label></td>
-                                                            <td style="width: 28%"><label id="creditsalesnetpay" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Settled Amount:</label></td>
-                                                            <td><label id="settledamountlbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Outstanding balance:</label></td>
-                                                            <td><label id="outstandinglbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                    </table>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
+                                <div class="row">
+                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">Address & other information</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="card-content collapse show">
+                                                <div class="card-body">
+                                                    <div class="table-responsive">
+                                                        <table>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Phone No.:</label>
+                                                                </td>
+                                                                <td><label id="cusinfophoneno" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Office Phone:</label>
+                                                                </td>
+                                                                <td><label id="cusinfoofficephoneno" strong
+                                                                        style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Email Address:</label>
+                                                                </td>
+                                                                <td><label id="cusinfoemailaddress" strong
+                                                                        style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Address:</label></td>
+                                                                <td><label id="cusinfoaddress" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Website:</label></td>
+                                                                <td><label id="cusinfowebsite" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Country:</label></td>
+                                                                <td><label id="cusinfocountry" strong style="font-size: 14px;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Status:</label></td>
+                                                                <td><label id="cusinfostatus" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2" id="creditsalesinfodiv">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">Credit sales information</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload" onclick="refreshcrsales()"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="card-content collapse show">
+                                                <div class="card-body">
+                                                    <div class="table-responsive">
+                                                        <div class="divider divider-info">
+                                                                <div class="divider-text">Credit rule </div>
+                                                        </div>
+                                                        <table>
+                                                            <tr id="isallowedcrinfo">
+                                                                <td><label strong style="font-size: 14px;">Credit Sales:</label></td>
+                                                                <td><label id="isallowedcrinfolbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="crpropinfo">
+                                                                <td><label strong style="font-size: 14px;">Credit Sales Min Amount:</label></td>
+                                                                <td><label id="creditminsalesinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="crpropinfo">
+                                                                <td><label strong style="font-size: 14px;">Credit Sales Max Amount:</label></td>
+                                                                <td><label id="creditmaxsalesinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="crpropinfo">
+                                                                <td><label strong style="font-size: 14px;">Credit Sales Payment Term days:</label></td>
+                                                                <td><label id="creditsaleslimitdayinfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="crpropinfo">
+                                                                <td><label strong style="font-size: 14px;">Credit Sales Additional %:</label></td>
+                                                                <td><label id="creditsalesadditioninfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr class="crpropinfo">
+                                                                <td><label strong style="font-size: 14px;">Without paying additional credit sales:</label></td>
+                                                                <td><label id="settleoutstandinginfo" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr id="remainingcreditbalancetr">
+                                                                <td><label strong style="font-size: 14px;">Remaining credit balance:</label></td>
+                                                                <td><label id="remainigamountlbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr id="creditscoretr">
+                                                                <td><label strong style="font-size: 14px;">Credit Score:</label></td>
+                                                                <td><label id="creditscoreinfo" strong style="font-size: 14px;font-weight:bold;"></label>&#160&#160<label onclick="showcreditlog('info')"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></label></td>
+                                                            </tr>
+                                                        </table>
+                                                            <div class="divider divider-info">
+                                                                <div class="divider-text">Credit sales activity</div>
+                                                            </div>
+                                                        <table>
+                                                            <tr>
+                                                                <td style="width: 72%"><label strong style="font-size: 14px;">Credit sales:</label></td>
+                                                                <td style="width: 28%"><label id="creditsalesnetpay" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Settled Amount:</label></td>
+                                                                <td><label id="settledamountlbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Outstanding balance:</label></td>
+                                                                <td><label id="outstandinglbl" strong style="font-size: 14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">MRC Numbers</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
+                            <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
+                                <div class="row">
+                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">MRC Numbers</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="text-center">
-                                                    <table id="cusinfodetail"
-                                                        class="display table-bordered table-striped table-hover dt-responsive" style="width: 100%">
-                                                        <thead>
-                                                            <th>MRC Numbers</th>
-                                                        </thead>
-                                                    </table>
+                                            <div class="card-content collapse show">
+                                                <div class="card-body">
+                                                    <div class="text-center">
+                                                        <table id="cusinfodetail"
+                                                            class="display table-bordered table-striped table-hover dt-responsive" style="width: 100%">
+                                                            <thead>
+                                                                <th>MRC Numbers</th>
+                                                            </thead>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row" style="display: none;">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Action Info</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
+                                <div class="row" style="display: none;">
+                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6 class="card-title">Action Info</h6>
+                                                <div class="heading-elements">
+                                                    <ul class="list-inline mb-0">
+                                                        <li>
+                                                            <a data-action="collapse"><i data-feather="chevron-down"></i></a>
+                                                        </li>
+                                                        <li>
+                                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <table>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Created By</label></td>
-                                                            <td><label id="createdbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Created Date</label></td>
-                                                            <td><label id="createddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Last Edited By</label></td>
-                                                            <td><label id="lasteditedbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Last Edited Date</label></td>
-                                                            <td><label id="lastediteddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                    </table>
+                                            <div class="card-content collapse show">
+                                                <div class="card-body">
+                                                    <div class="table-responsive">
+                                                        <table>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Created By</label></td>
+                                                                <td><label id="createdbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Created Date</label></td>
+                                                                <td><label id="createddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Last Edited By</label></td>
+                                                                <td><label id="lasteditedbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td><label strong style="font-size: 14px;">Last Edited Date</label></td>
+                                                                <td><label id="lastediteddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -550,43 +551,42 @@
                         </div>
                     </div>
                 </div>
-            </div>
-                <div class="modal-footer">
-                        <div class="col-xl-12 col-lg-12">
-                            <div class="row">
-                                <div class="col-xl-5 col-lg-12">
-                                        <input type="hidden" class="form-control" name="statusid" id="statusid" readonly="true">
-                                        <input type="hidden" class="form-control" name="customeramehidde" id="customeramehidde" readonly="true">
-                                        <input type="hidden" class="form-control" name="mrchidde" id="mrchidde" readonly="true">
-                                        @can("Customer-MRC")
-                                        <button type="button" id="addmrcbutton" class="btn btn-outline-primary"><i data-feather="plus" class="mr-25"></i>Add Mrc</button>
-                                        @endcan
-                                        @can("Customer-Edit")
-                                        <button type="button" id="customereditbutton" class="btn btn-outline-primary"><i data-feather="edit" class="mr-25"></i>Edit</button>
-                                        @endcan
-                                        @can("Customer-Delete")
-                                        <button type="button" id="customerdeletebutton" class="btn btn-outline-danger"><i data-feather="trash" class="mr-25"></i>Delete</button>
-                                        @endcan
-                                </div>
-                                <div class="col-xl-3 col-lg-12">
-                                </div>
-                                <div class="col-xl-4 col-lg-12" style="text-align:right;">
-                                    <button id="closebuttone" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    <div class="modal-footer">
+                            <div class="col-xl-12 col-lg-12">
+                                <div class="row">
+                                    <div class="col-xl-5 col-lg-12">
+                                            <input type="hidden" class="form-control" name="statusid" id="statusid" readonly="true">
+                                            <input type="hidden" class="form-control" name="customeramehidde" id="customeramehidde" readonly="true">
+                                            <input type="hidden" class="form-control" name="mrchidde" id="mrchidde" readonly="true">
+                                            @can("Customer-MRC")
+                                            <button type="button" id="addmrcbutton" class="btn btn-outline-primary"><i data-feather="plus" class="mr-25"></i>Add Mrc</button>
+                                            @endcan
+                                            @can("Customer-Edit")
+                                            <button type="button" id="customereditbutton" class="btn btn-outline-primary"><i data-feather="edit" class="mr-25"></i>Edit</button>
+                                            @endcan
+                                            @can("Customer-Delete")
+                                            <button type="button" id="customerdeletebutton" class="btn btn-outline-danger"><i data-feather="trash" class="mr-25"></i>Delete</button>
+                                            @endcan
+                                    </div>
+                                    <div class="col-xl-3 col-lg-12">
+                                    </div>
+                                    <div class="col-xl-4 col-lg-12" style="text-align:right;">
+                                        <button id="closebuttone" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                    </div>
                 </div>
-            </div>
+        </div>
     </div>
-</div>
     <!-- End Info -->
 
     <!--Registration Modal -->
-    <div class="modal fade text-left fit-content" id="inlineForm" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleAdd" aria-hidden="true">
+    <div class="modal fade text-left fit-content" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleAdd" aria-hidden="true">
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="cus_sup_form_title">Add Customer</h4>
+                    <h4 class="modal-title" id="cus_sup_form_title">Add Customer and/or Supplier</h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
@@ -604,53 +604,45 @@
                                 <div class="tab-content genformtabcon general-view" style="border: 0.1px solid #d9d7ce;margin-top:-14px;">
                                     <div class="tab-pane active pr-2" id="generalinformationview" aria-labelledby="generalinformationview" role="tabpanel">
                                         <div class="row pt-1 pl-1 pr-1">
-                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
-                                                <fieldset class="fset2">
-                                                    <legend class="form_lbl mb-0">Entity</legend>
-                                                    <div class="row p-0">
-                                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                            <div class="demo-inline-spacing mt-0">
-                                                                <div class="custom-control custom-radio mt-0">
-                                                                    <input type="radio" id="entity_company" name="entity_cs" class="custom-control-input" value="Company" />
-                                                                    <label class="custom-control-label form_lbl" for="entity_company">Company</label>
-                                                                </div>
-                                                                <div class="custom-control custom-radio mt-0">
-                                                                    <input type="radio" id="entity_individual" name="entity_cs" class="custom-control-input" value="Individual" />
-                                                                    <label class="custom-control-label form_lbl" for="entity_individual">Individual</label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <span class="text-danger">
-                                                            <strong id="entity_cs_error" class="errordatalabel"></strong>
-                                                        </span>
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1 border-right">
+                                                <div class="demo-inline-spacing mt-0">
+                                                    <div class="custom-control custom-radio mt-0 mr-0">
+                                                        <label class="form_lbl"><b>Entity:&nbsp;</b></label>
                                                     </div>
-                                                </fieldset>
+                                                    <div class="custom-control custom-radio mt-0">
+                                                        <input type="radio" id="entity_company" name="entity_cs" class="custom-control-input" value="Company" />
+                                                        <label class="custom-control-label form_lbl" for="entity_company">Company</label>
+                                                    </div>
+                                                    <div class="custom-control custom-radio mt-0">
+                                                        <input type="radio" id="entity_individual" name="entity_cs" class="custom-control-input" value="Individual" />
+                                                        <label class="custom-control-label form_lbl" for="entity_individual">Individual</label>
+                                                    </div>
+                                                </div>
+                                                <span class="text-danger">
+                                                    <strong id="entity_cs_error" class="errordatalabel"></strong>
+                                                </span>
                                             </div>
 
-                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
-                                                <fieldset class="fset2">
-                                                    <legend class="form_lbl mb-0">Category</legend>
-                                                    <div class="row p-0">
-                                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                            <div class="demo-inline-spacing mt-0">
-                                                                <div class="custom-control custom-control-primary custom-checkbox mt-0">
-                                                                    <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_customer" name="CustomerCategory[]" value="Customer" />
-                                                                    <label class="custom-control-label form_lbl" for="cus_sup_customer">Customer</label>
-                                                                </div>
-                                                                <div class="custom-control custom-control-primary custom-checkbox mt-0">
-                                                                    <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_supplier" name="CustomerCategory[]" value="Supplier" />
-                                                                    <label class="custom-control-label form_lbl" for="cus_sup_supplier">Supplier</label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <span class="text-danger">
-                                                            <strong id="cuscategory-error" class="errordatalabel"></strong>
-                                                        </span>
+                                            <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1 border-right">
+                                                <div class="demo-inline-spacing mt-0">
+                                                    <div class="custom-control custom-radio mt-0 mr-0">
+                                                        <label class="form_lbl"><b>Category:&nbsp;</b></label>
                                                     </div>
-                                                </fieldset>
+                                                    <div class="custom-control custom-control-primary custom-checkbox mt-0">
+                                                        <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_customer" name="CustomerCategory[]" value="Customer" />
+                                                        <label class="custom-control-label form_lbl" for="cus_sup_customer">Customer</label>
+                                                    </div>
+                                                    <div class="custom-control custom-control-primary custom-checkbox mt-0">
+                                                        <input type="checkbox" class="custom-control-input cus_sup_category" id="cus_sup_supplier" name="CustomerCategory[]" value="Supplier" />
+                                                        <label class="custom-control-label form_lbl" for="cus_sup_supplier">Supplier</label>
+                                                    </div>
+                                                </div>
+                                                <span class="text-danger">
+                                                    <strong id="cuscategory-error" class="errordatalabel"></strong>
+                                                </span>
                                             </div>
 
-                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 pt-1 mb-1">
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
                                                 <div class="custom-control custom-control-primary custom-checkbox">
                                                     <input type="checkbox" class="custom-control-input is_foreigner" id="is_foreigner" name="is_foreigner" value="0" />
                                                     <label class="custom-control-label form_lbl" for="is_foreigner">Is Foreigner</label>
@@ -660,29 +652,46 @@
                                                 </span>
                                             </div>
                                         </div>
+
                                         <div class="row pl-1">
                                             <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
-                                                <label class="form_lbl" title="Customer or Supplier ID">ID<b style="color: red; font-size:16px;">*</b></label>
-                                                <input type="text" placeholder="Enter ID click [G] button to generate" class="form-control" name="CustomerId" id="Code" onkeyup="cusCodeCV();"  autofocus/>
-                                                <input type="hidden" class="form-control mainforminp" readonly="true" name="codetypeinput" id="codetypeinput" />
-                                                <span class="text-danger">
-                                                    <strong id="id-error" class="errordatalabel"></strong>
-                                                </span>
+                                                <div class="row">
+                                                    <div class="col-xl-6 col-lg-8 col-md-9 col-sm-9 col-9 mr-0 pr-0">
+                                                        <label class="form_lbl" title="Customer or Supplier ID">ID<b style="color: red; font-size:16px;">*</b></label>
+                                                    </div>
+                                                    <div class="col-xl-6 col-lg-4 col-md-3 col-sm-3 col-3 pr-2" style="text-align:right;">
+                                                        <a class="generate_customer_code" href="javascript:void(0)" onclick="generateCusCodeFn()" id="generate_customer_code" title="Generate customer and/or supplier code">
+                                                            <i class="fas fa-g fa-lg" style="color:#00cfe8;"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                        <input type="text" placeholder="Enter ID or click [G] button to generate" class="form-control" name="CustomerId" id="Code" onkeyup="cusCodeCV();"/>
+                                                        <input type="hidden" class="form-control mainforminp" readonly="true" name="codetypeinput" id="codetypeinput" />
+                                                        <span class="text-danger">
+                                                            <strong id="id-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
 
                                             <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
-                                                <label class="form_lbl" title="Customer or Supplier Name">Name<b style="color: red; font-size:16px;">*</b></label>
+                                                <label class="form_lbl" title="Customer and/or Supplier Name">Name<b style="color: red; font-size:16px;">*</b></label>
                                                 <input type="hidden" placeholder="customerid" class="form-control" name="id" id="id" onkeyup="cusNameCV();" />
-                                                <input type="text" placeholder="Enter name here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
+                                                <input type="text" placeholder="Enter customer and/or supplier here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
                                                 <span class="text-danger">
                                                     <strong id="name-error" class="errordatalabel"></strong>
                                                 </span>
                                             </div>
 
                                             <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1">
-                                                <label class="form_lbl">Sector<b style="color: red; font-size:16px;">*</b></label>
+                                                <label class="form_lbl">Sector</label>
                                                 <select class="form-control" name="Sector" id="Sector" onchange="sectorFn()">
-                                                   
+                                                    <option value="0">-</option>
+                                                    @foreach ($sector_data as $sec_data)
+                                                        <option value="{{ $sec_data->id }}">{{ $sec_data->LookupName }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <span class="text-danger">
                                                     <strong id="sector-error" class="errordatalabel"></strong>
@@ -691,7 +700,10 @@
 
                                             <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="tinDiv">
                                                 <label class="form_lbl" title="Taxpayer Identification Number">TIN</label>
-                                                <input type="number" placeholder="Enter TIN (Taxpayer identification number) here" class="form-control tinrestriction mainforminp" name="TinNumber" id="TinNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="countTinChar(this)" ondrop="return false;" onpaste="return false;" />
+                                                <input type="number" placeholder="Enter TIN (Taxpayer identification number) here" class="form-control tinrestriction mainforminp" name="TinNumber" id="TinNumber" onkeypress="return ValidateOnlyNum(event);" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onblur="getTrNameFn(this)"/>
+                                                <div class="row">
+                                                    <div id="tradename_container" class="col-12 m-0"></div>
+                                                </div>
                                                 <span class="text-danger">
                                                     <strong id="tin-error" class="errordatalabel"></strong>
                                                 </span>
@@ -707,7 +719,7 @@
 
                                             <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="vatDiv">
                                                 <label class="form_lbl">VAT Deduction</label>
-                                                <select class="form-control" name="VatDeduct" id="VatType" onchange="cusVATDedCV()">
+                                                <select class="select2 form-control" name="VatDeduct" id="VatType" onchange="cusVATDedCV()">
                                                     @foreach ($vats as $vt)
                                                         <option value="{{ $vt->Value }}">{{ $vt->Name }}</option>
                                                     @endforeach
@@ -719,7 +731,7 @@
 
                                             <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="withDiv">
                                                 <label class="form_lbl">Withholding Deduction</label>
-                                                <select class="form-control" name="WitholdDeduct" id="Witholding" onchange="cusWithDedCV()">
+                                                <select class="select2 form-control" name="WitholdDeduct" id="Witholding" onchange="cusWithDedCV()">
                                                     @foreach ($witholds as $wh)
                                                         <option value="{{ $wh->Value }}">{{ $wh->Name }}</option>
                                                     @endforeach
@@ -749,7 +761,7 @@
                                                 </span>
                                             </div>
 
-                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1" id="ReasonDiv">
+                                            <div class="col-xl-2 col-lg-4 col-md-4 col-sm-4 col-4 mb-1 d-none" id="ReasonDiv_">
                                                 <label class="form_lbl">Reason<b style="color: red; font-size:16px;">*</b></label>
                                                 <textarea type="text" placeholder="Enter reason here" class="form-control mainforminp" rows="1" name="Reason" id="Reason" onkeyup="cusReasonV()"></textarea>
                                                 <span class="text-danger">
@@ -757,12 +769,11 @@
                                                 </span>
                                             </div>
                                         </div>
-
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="row mb-1">
+                        <div class="row">
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                 <ul class="nav nav-tabs nav-fill" role="tablist">
                                     <li class="nav-item formnavitm note">
@@ -871,7 +882,9 @@
                                             <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
                                                 <label class="form_lbl">Assigned Purchase Person</label>
                                                 <select class="select2 form-control" name="AssignedPurchasePerson" id="AssignedPurchasePerson" onchange="assignedPurchasePersonFn()">
-                                                    
+                                                    @foreach ($uses_data as $purchaser_data)
+                                                        <option value="{{ $purchaser_data->id }}">{{ $purchaser_data->username }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <span class="text-danger">
                                                     <strong id="assigned_purchase-error" class="errordatalabel"></strong>
@@ -880,16 +893,19 @@
                                             <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
                                                 <label class="form_lbl">Payment Type</label>
                                                 <select class="select2 form-control" name="PaymentType" id="PaymentType" onchange="paymentTypeFn()">
-                                                    
+                                                    <option value="Cash">Cash</option>
+                                                    <option value="Credit">Credit</option>
                                                 </select>
                                                 <span class="text-danger">
                                                     <strong id="payment_type-error" class="errordatalabel"></strong>
                                                 </span>
                                             </div>
-                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 default_hidden_div payment_term_div" style="display:none">
                                                 <label class="form_lbl">Payment Term</label>
                                                 <select class="select2 form-control" name="PaymentTerm" id="PaymentTerm" onchange="paymentTermFn()">
-                                                    
+                                                    @foreach ($payment_term_data as $paym_data)
+                                                        <option value="{{ $paym_data->id }}">{{ $paym_data->LookupName }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <span class="text-danger">
                                                     <strong id="payment_term-error" class="errordatalabel"></strong>
@@ -898,7 +914,10 @@
                                             <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
                                                 <label class="form_lbl">Activity</label>
                                                 <select class="select2 form-control" name="Activity" id="Activity" onchange="activityFn()">
-                                                    
+                                                    <option value="0">-</option>
+                                                    @foreach ($activity_data as $act_data)
+                                                        <option value="{{ $act_data->id }}">{{ $act_data->LookupName }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <span class="text-danger">
                                                     <strong id="activity-error" class="errordatalabel"></strong>
@@ -906,6 +925,7 @@
                                             </div>
                                         </div>
                                     </div>
+
                                     <div class="tab-pane cus-sup-views tab-view" id="cus-sup-sales-view" aria-labelledby="cus-sup-sales-view" role="tabpanel">
                                         <div class="row pt-1 pl-1 pr-1">
                                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
@@ -914,19 +934,22 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
-                                                <label class="form_lbl">Assigned Sales Person</label>
-                                                <select class="select2 form-control" name="AssignedSalesPerson" id="AssignedSalesPerson" onchange="assignedSalesPersonFn()">
-                                                    
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="assigned_sales-error" class="errordatalabel"></strong>
-                                                </span>
-                                            </div>
-
-                                            <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1">
                                                 <div class="row">
-                                                    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" id="defpaymentDiv">
+                                                    <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                        <label class="form_lbl">Assigned Sales Person</label>
+                                                        <select class="select2 form-control" name="AssignedSalesPerson" id="AssignedSalesPerson" onchange="assignedSalesPersonFn()">
+                                                            @foreach ($uses_data as $sales_data)
+                                                                <option value="{{ $sales_data->id }}">{{ $sales_data->username }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <span class="text-danger">
+                                                            <strong id="assigned_sales-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
                                                         <label class="form_lbl">Price Type</label>
                                                         <select class="select2 form-control" name="DefaultPayment" id="DefaultPrice" onchange="cusDefPayCV()">
                                                             <option value="Retailer">Retail</option>
@@ -937,37 +960,38 @@
                                                         </span>
                                                     </div>
 
-                                                    <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                    <div class="col-xl-10 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 default_hidden_div price_type_rule_div" style="display: none">
                                                         <fieldset class="fset">
                                                             <legend class="mb-0 price_type_config_title">Wholesale Rule</legend>
                                                             <div class="row">
-                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" id="minpurchasediv" style="display: none;border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                                                    <label class="form_lbl">First Purchase Amount</label>&nbsp<label strong style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                                    <label class="form_lbl">First Purchase Amount</label><label style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fas fa-info-circle" aria-hidden="true"></i></label>
                                                                     <input type="number" placeholder="Minimum Purchase Amount" class="form-control" name="MinimumPurchaseAmount" id="MinimumPurchaseAmount" onkeypress="return ValidateOnlyNum(event);" onkeyup="minPurAmount();" ondblclick="minpurdbl()" readonly="true" ondrop="return false;" onpaste="return false;" />
                                                                     <span class="text-danger">
-                                                                        <strong id="minpuramount-error" class="errordatalabel"></strong>
+                                                                        <strong id="minpuramount-error" class="errordatalabel pricetype_rule_error"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditLimitPeriodDiv" style="display:none;">
-                                                                    <label class="form_lbl">Days/ Period</label>&nbsp<label strong style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                                    <label class="form_lbl">Days/ Period</label>&nbsp<label strong style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fas fa-info-circle" aria-hidden="true"></i></label>
                                                                     <input type="number" placeholder="Input days" class="form-control" value="0" name="CreditLimitPeriod" id="CreditLimitPeriod" onkeyup="creditLimitPeriodVal()" onkeypress="return ValidateOnlyNum(event);" ondrop="return false;" onpaste="return false;" readonly="true" ondblclick="crPerLimitVal()" />
                                                                     <span class="text-danger">
-                                                                        <strong id="creditlimitperiod-error" class="errordatalabel"></strong>
+                                                                        <strong id="creditlimitperiod-error" class="errordatalabel pricetype_rule_error"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditLimitPeriodDiv" style="display:none;">  
-                                                                    <label class="form_lbl">Days/ Period Amount</label>&nbsp<label strong style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i></label>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">  
+                                                                    <label class="form_lbl">Days/ Period Amount</label>&nbsp<label strong style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fas fa-info-circle" aria-hidden="true"></i></label>
                                                                     <input type="number" placeholder="Credit Limit" class="form-control" value="0" name="CreditLimit" id="CreditLimit" onkeyup="creditLimitVal()" onkeypress="return ValidateNum(event);" ondrop="return false;" onpaste="return false;" readonly="true" ondblclick="crLimitVal()" />
                                                                     <span class="text-danger">
-                                                                        <strong id="creditlimit-error" class="errordatalabel"></strong>
+                                                                        <strong id="creditlimit-error" class="errordatalabel pricetype_rule_error"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-0 col-md-6 col-sm-12 mb-2" id="creditLimitDiv" style="display:none;"></div>
+                                                                <div class="col-xl-0 col-md-6 col-sm-12" id="creditLimitDiv" style="display:none;"></div>
                                                             </div>
                                                         </fieldset>
                                                     </div>
-
-                                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="allowedcrsales">
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-1">
                                                         <label class="form_lbl">Credit Sales</label>
                                                         <select class="select2 form-control" name="IsAllowedCreditSales" id="IsAllowedCreditSales">
                                                             <option selected value="Not-Allowed">Not-Allowed</option>
@@ -978,7 +1002,7 @@
                                                         </span>
                                                     </div>
 
-                                                    <div class="col-xl-9 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                    <div class="col-xl-10 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 default_hidden_div credit_sales_config_div" style="display: none">
                                                         <fieldset class="fset">
                                                             <legend class="mb-0">
                                                                 <div class="row">
@@ -991,56 +1015,58 @@
                                                                 </div>
                                                             </legend>
                                                             <div class="row">
-                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
-                                                                    <label class="form_lbl">Credit Sales Min Amount</label>
+                                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                                    <label class="form_lbl" title="Minimum Amount">Min. Amount<i class="fas fa-info-circle" aria-hidden="true" title="The minimum transaction amount that qualifies for credit sales. Orders below this amount will require full payment upfront."></i></label>
                                                                     <input type="number" class="form-control crdprop" name="CreditSalesLimitStart" id="CreditSalesLimitStart" onkeyup="creditlimitstart()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credminval()"/>
                                                                     <span class="text-danger">
-                                                                        <strong id="creditlimitstart-error" class="errordatalabel"></strong>
+                                                                        <strong id="creditlimitstart-error" class="errordatalabel creditsales_error_lbl"></strong>
                                                                     </span> 
                                                                 </div>
-                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;" ondblclick="unlimiteddblcl()">
-                                                                    <label class="form_lbl">Credit Sales Max Amount</label>
+                                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" ondblclick="unlimiteddblcl()">
+                                                                    <label class="form_lbl" title="Maximum Amount">Max. Amount<i class="fas fa-info-circle" aria-hidden="true" title="The maximum amount the customer can purchase on credit in a single transaction."></i></label>
                                                                     <input type="number" class="form-control crdprop" name="CreditSalesLimitEnd" id="CreditSalesLimitEnd" onkeyup="creditlimitend()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credmaxval()"/>
                                                                     <span>   
                                                                         <div class="custom-control custom-control-primary custom-checkbox">
                                                                             <input type="checkbox" class="custom-control-input" name="unlimitcreditslcbx" id="unlimitcreditslcbx" unchecked />
-                                                                            <label class="custom-control-label" for="unlimitcreditslcbx">Unlimit credit sales</label>
-                                                                        </div>
-                                                                                
-                                                                        <strong class="text-danger errordatalabel" id="creditlimitend-error"></strong>
+                                                                            <label class="custom-control-label" style="font-size:11px" for="unlimitcreditslcbx">Unlimit max. amount</label>
+                                                                        </div>     
+                                                                        <strong id="creditlimitend-error" class="text-danger errordatalabel creditsales_error_lbl"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
-                                                                    <label class="form_lbl">Credit Sales Payment Term</label>
+                                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                                    <label class="form_lbl">Payment Term<i class="fas fa-info-circle" aria-hidden="true" title="Defines the credit period allowed for the customer to settle payment after the invoice date."></i></label>
                                                                     <input type="number" class="form-control crdprop" name="CreditSalesLimitDay" id="CreditSalesLimitDay" onkeyup="creditslimitval()" onkeypress="return ValidateOnlyNum(event);" ondblclick="credlimitdayval()"/>
                                                                     <span class="text-danger">
-                                                                        <strong id="creditslimit-error" class="errordatalabel"></strong>
+                                                                        <strong id="creditslimit-error" class="errordatalabel creditsales_error_lbl"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" style="display: none;">
-                                                                    <label class="form_lbl">Credit Sales Additional %</label>
+                                                                <div class="col-xl-2 col-lg-6 col-md-6 col-sm-6 col-12 mb-1">
+                                                                    <label class="form_lbl">Additional %<i class="fas fa-info-circle" aria-hidden="true" title="Specify an additional percentage to be applied to the base transaction value."></i></label>
                                                                     <input type="number" class="form-control crdprop" name="CreditSalesAdditionPercentage" id="CreditSalesAdditionPercentage" onkeypress="return ValidateOnlyNum(event);" ondblclick="credsalesperval()"/>
                                                                     <span class="text-danger">
-                                                                        <strong id="creditsalesadd-error" class="errordatalabel"></strong>
+                                                                        <strong id="creditsalesadd-error" class="errordatalabel creditsales_error_lbl"></strong>
                                                                     </span>
                                                                 </div>
-                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-12 mb-1 creditprop" id="divsettleoutstanding" style="display: none;" ondblclick="settdblval()">
-                                                                    <label class="form_lbl">Without paying additional credit sales</label>
+                                                                <div class="col-xl-4 col-lg-6 col-md-6 col-sm-6 col-12 mb-1" id="divsettleoutstanding" ondblclick="settdblval()">
+                                                                    <label class="form_lbl">Allow Open Balance Purchases<i class="fas fa-info-circle" aria-hidden="true" title="If 'Yes', the customer can place new purchase even if they have an outstanding unpaid balance. If 'No', the customer must clear all existing dues before making any new purchases."></i></label>
                                                                     <select class="select2 form-control" name="settleoutstanding" id="settleoutstanding">
-                                                                        <option selected disabled value=""></option>
                                                                         <option selected value="1">Yes</option>
                                                                         <option value="0">No</option>
                                                                     </select>
                                                                     <span class="text-danger">
-                                                                        <strong id="isprevioussalespaid-error" class="errordatalabel"></strong>
+                                                                        <strong id="isprevioussalespaid-error" class="errordatalabel creditsales_error_lbl"></strong>
                                                                     </span>
                                                                 </div>
-                                                                
                                                             </div>
                                                         </fieldset>
                                                     </div>
                                                 </div>
                                             </div>
+
+                                            
+
+                                            
+
                                         </div>
                                     </div>
                                 </div>
@@ -1079,15 +1105,15 @@
                             <select class="select2 form-control" name="woreda_default" id="woreda_default">
                                 <option selected disabled value=""></option>
                                 <option data-w="main" value="-">-</option>
-                                <option data-w="main" value="Woreda 1">Woreda 1</option>
-                                <option data-w="main" value="Woreda 2">Woreda 2</option>
-                                <option data-w="main" value="Woreda 3">Woreda 3</option>
-                                <option data-w="main" value="Woreda 4">Woreda 4</option>
-                                <option data-w="main" value="Woreda 5">Woreda 5</option>
-                                <option data-w="main" value="Woreda 6">Woreda 6</option>
-                                <option data-w="main" value="Woreda 7">Woreda 7</option>
-                                <option data-w="main" value="Woreda 8">Woreda 8</option>
-                                <option data-w="main" value="Woreda 9">Woreda 9</option>
+                                <option data-w="main" value="Woreda 01">Woreda 01</option>
+                                <option data-w="main" value="Woreda 02">Woreda 02</option>
+                                <option data-w="main" value="Woreda 03">Woreda 03</option>
+                                <option data-w="main" value="Woreda 04">Woreda 04</option>
+                                <option data-w="main" value="Woreda 05">Woreda 05</option>
+                                <option data-w="main" value="Woreda 06">Woreda 06</option>
+                                <option data-w="main" value="Woreda 07">Woreda 07</option>
+                                <option data-w="main" value="Woreda 08">Woreda 08</option>
+                                <option data-w="main" value="Woreda 09">Woreda 09</option>
                                 <option data-w="main" value="Woreda 10">Woreda 10</option>
                                 <option data-w="main" value="Woreda 11">Woreda 11</option>
                                 <option data-w="main" value="Woreda 12">Woreda 12</option>
@@ -1599,75 +1625,76 @@
     <!-- End Info -->
 
     <!-- add waitedsales info modal-->
-        <div class="modal modal-slide-in event-sidebar fade" id="creditlistmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
-            <div class="modal-dialog modal-dialog-scrollable sidebar-xl" style="width: 90%;">
-                <div class="modal-content p-0">
-                    <button type="button" class="close" onclick="closecredithistorymodal();" aria-label="Close">×</button>
-                    <div class="modal-header mb-1">
-                        <h5 class="modal-title" strong style="font-size: 14px;font-weight:bold;">Credit history</h5>
-                    </div>
-                    <div class="modal-body flex-grow-1 pb-sm-0 pb-3">
-                        <div class="d-flex justify-content-between flex-md-row flex-column invoice-spacing mt-0">
-                            <div>
-                                <div class="logo-wrapper">
-                                    <h4 class="invoice-title">
-                                        <b class="invoice-title"><span class="invoice-number" id="credithistory">Customer:</span></b>&#160&#160|
-                                        <b class="invoice-title">TIN:<span class="invoice-number" id="tinumberifo"></span></b>
-                                    </h4>
-                                </div>
-                            </div>
-                        </div>
+    <div class="modal modal-slide-in event-sidebar fade" id="creditlistmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
+        <div class="modal-dialog modal-dialog-scrollable sidebar-xl" style="width: 90%;">
+            <div class="modal-content p-0">
+                <button type="button" class="close" onclick="closecredithistorymodal();" aria-label="Close">×</button>
+                <div class="modal-header mb-1">
+                    <h5 class="modal-title" strong style="font-size: 14px;font-weight:bold;">Credit history</h5>
+                </div>
+                <div class="modal-body flex-grow-1 pb-sm-0 pb-3">
+                    <div class="d-flex justify-content-between flex-md-row flex-column invoice-spacing mt-0">
                         <div>
-                            <div class="row">
-                                <div class="col-xl-12 col-lg-12">
-                                    <div class="table-responsive scroll scrdiv">
-                                        <table id="creditlistables" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width:100%">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>id</th>
-                                                    <th>saleid</th>
-                                                    <th>Point of sales</th>
-                                                    <th>Voucher Type</th>
-                                                    <th>MRC#</th>
-                                                    <th>Doc/Fs#</th>
-                                                    <th>Invoice/Ref#</th>
-                                                    <th>Invoice Date</th>
-                                                    <th>Due Date</th>
-                                                    <th>Settle Date</th>
-                                                    <th>Remaining Day</th>
-                                                    <th>Point</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody></tbody>
-                                            <tfoot>
-                                                <tr>
-                                                        <th colspan="12" id="totalscorelbl">Total Point</h6></th>
-                                                        <th id='totalscore'></th>
-                                                </tr>
-                                                <tr>
-                                                        <th colspan="12" id="creditscorelbl">Credit Score</h6></th>
-                                                        <th id='creditscore'></th>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
-                                    </div>
+                            <div class="logo-wrapper">
+                                <h4 class="invoice-title">
+                                    <b class="invoice-title"><span class="invoice-number" id="credithistory">Customer:</span></b>&#160&#160|
+                                    <b class="invoice-title">TIN:<span class="invoice-number" id="tinumberifo"></span></b>
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12">
+                                <div class="table-responsive scroll scrdiv">
+                                    <table id="creditlistables" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>id</th>
+                                                <th>saleid</th>
+                                                <th>Point of sales</th>
+                                                <th>Voucher Type</th>
+                                                <th>MRC#</th>
+                                                <th>Doc/Fs#</th>
+                                                <th>Invoice/Ref#</th>
+                                                <th>Invoice Date</th>
+                                                <th>Due Date</th>
+                                                <th>Settle Date</th>
+                                                <th>Remaining Day</th>
+                                                <th>Point</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                        <tfoot>
+                                            <tr>
+                                                    <th colspan="12" id="totalscorelbl">Total Point</h6></th>
+                                                    <th id='totalscore'></th>
+                                            </tr>
+                                            <tr>
+                                                    <th colspan="12" id="creditscorelbl">Credit Score</h6></th>
+                                                    <th id='creditscore'></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" onclick="closecredithistorymodal();">Close</button>
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="closecredithistorymodal();">Close</button>
                 </div>
             </div>
         </div>
-        <!--/ add waited sales info modal-->
+    </div>
+    <!--/ add waited sales info modal-->
 @endsection
 
 @section('scripts')
     <script type="text/javascript">
         var gblIndex = 0;
+
         //Show modal with focus textbox starts
         $(document).on('shown.bs.modal', '.modal', function() {
             $(this).find('[autofocus]').focus();
@@ -1682,12 +1709,14 @@
 
         $('#customerdeletebutton').click(function(){
             var recordId=$("#statusid").val();
-                deletecustomer(recordId);
+            deletecustomer(recordId);
         });
+
         $('#addmrcbutton').click(function(){
             var recordId=$("#statusid").val();
-                addcustomermrc(recordId);
+            addcustomermrc(recordId);
         });
+
         function closecredithistorymodal() {
             $('#creditlistmodal').modal('hide');
         }
@@ -1872,6 +1901,102 @@
             window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
         });
 
+        function resetFormFn(){
+            $('#Sector').val(null).select2({
+                placeholder: "Select sector here",
+            });
+
+            $('#VatType').val(0).select2({
+                placeholder: "Select vat deduction here",
+            });
+
+            $('#Witholding').val(0).select2({
+                placeholder: "Select withholding deduction here",
+            });
+
+            $('#ActiveStatus').val("Active").select2({
+                placeholder: "Select status here",
+                minimumResultsForSearch: -1
+            });
+
+            $('#Country').val("--").select2({
+                placeholder: "Select country here",
+            });
+
+            $('#city-dd').empty().select2({
+                placeholder: "Select country first",
+            });
+
+            $('#subcity-dd').empty().select2({
+                placeholder: "Select city first",
+            });
+
+            $('#Woreda').empty().select2({
+                placeholder: "Select subcity first",
+            });
+
+            $('#AssignedPurchasePerson').val(null).select2({
+                placeholder: "Select assigned purchase person here",
+            });
+
+            $('#PaymentType').val("Cash").select2({
+                placeholder: "Select payment type here",
+                minimumResultsForSearch: -1
+            });
+
+            $('#PaymentTerm').val(null).select2({
+                placeholder: "Select payment term here",
+            });
+
+            $('#Activity').val(null).select2({
+                placeholder: "Select activity here",
+            });
+
+            $('#AssignedSalesPerson').val(null).select2({
+                placeholder: "Select assigned sales person here",
+            });
+
+            $('#DefaultPrice').val("Retailer").select2({
+                placeholder: "Select price type here",
+            });
+
+            $('#IsAllowedCreditSales').val("Not-Allowed").select2({
+                placeholder: "Select credit sales here",
+                minimumResultsForSearch: -1
+            });
+
+            $('input[name="entity_cs"]').prop('checked', false);
+            $('input[id="entity_company"]').prop('checked', true);
+            $('input[name="CustomerCategory[]"]').prop('checked', false);
+            $('input[name="is_foreigner"]').prop('checked', false);
+
+            $('.default_hidden_div').hide();
+
+            $('.mainforminp').val("");
+		    $('.errordatalabel').html("");
+            cusSuppTabMgtFn();
+        }
+
+        function cusSuppTabMgtFn() {
+            $(".tab-title").removeClass("active");
+            $(".tab-view").removeClass("active");
+
+            $(".active-tab-title").addClass("active");
+            $(".active-tab-view").addClass("active");
+        }
+
+        $('input[name="entity_cs"]').on('change', function() {
+            $('#entity_cs_error').html("");
+        });
+
+        $('input[name="CustomerCategory"]').on('change', function() {
+            $('#cuscategory-error').html("");
+        });
+
+        $('input[name="is_foreigner"]').on('change', function() {
+            $('#is-foreigner-error').html("");
+        });
+
         function addcustomermrc(id) {
             var name=$("#customeramehidde").val();
             var mrc=$("#mrchidde").val();
@@ -1939,6 +2064,7 @@
                     }
                 });
         }
+
         function deletecustomer(id) {
             $('#custid').val(id);
             $('#examplemodal-cusdelete').modal('show');
@@ -1965,22 +2091,28 @@
         function cusCatCV() {
             $('#cuscategory-error').html("");
         }
+
         function cusVATCV() {
             $('#VatNumber-error').html("");
             $('#blVatNumber-error').html("");
         }
+
         function cusVATDedCV() {
             $('#VatDeduct-error').html("");
         }
+
         function minPurAmount() {
             $('#minpuramount-error').html("");
         }
+
         function cusWithDedCV() {
             $('#WitholdDeduct-error').html("");
         }
+
         function creditLimitPeriodVal() {
             $('#creditlimitperiod-error').html("");
         }
+
         function creditLimitVal() {
             $('#creditlimit-error').html("");
         }
@@ -1989,9 +2121,11 @@
             $('#Memo-error').html("");
             $('#blMemo-error').html("");
         }
+
         function customerstatusCV() {
             $('#status-error').html("");
         }
+
         function cusReasonV() {
             $('#Reason-error').html("");
         }
@@ -2000,6 +2134,7 @@
             $('#PhoneNumber-error').html("");
             $('#blPhoneNumber-error').html("");
         }
+
         function cusOffPhoneCV() {
             $('#OfficePhoneNumber-error').html("");
             $('#blOfficePhoneNumber-error').html("");
@@ -2077,6 +2212,16 @@
         }
 
         function paymentTypeFn() {
+            var payment_type = $('#PaymentType').val();
+            $('#PaymentTerm').val(null).select2({
+                placeholder: "Select payment term here",
+            });
+            $('.payment_term_div').hide();
+            if(payment_type == "Credit"){
+                $('.payment_term_div').show();
+            }
+
+            $('#payment_term-error').html("");
             $('#payment_type-error').html("");
         }
 
@@ -2086,6 +2231,45 @@
 
         function activityFn() {
             $('#activity-error').html("");
+        }
+
+        function assignedSalesPersonFn() {
+            $('#assigned_sales-error').html("");
+        }
+
+        function getTradeNameFn(tin){
+            var cus_tin;
+            $.ajax({ 
+                url: '/fetchTradeName', 
+                type: 'POST',
+                data:{
+                    cus_tin:tin,
+                },
+                beforeSend: function() {
+                    blockPage(cardSection, `Fetching trade name data...`);
+                },
+                success: async function(data) {
+                    await getTradeNameListFn(data);
+                    unblockPage(cardSection);
+                },
+                error: function () { 
+                    unblockPage(cardSection);
+                },
+            });
+        }
+
+        function getTradeNameListFn(data){
+            var tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
+            $.each(data.customer_data, function(key, value) {
+                tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
+            });
+            tradename += `</div></div>`;
+            $('#tradename_container').html(tradename);
+        }
+
+        function getTrNameFn(ele){
+            var tin = $('#TinNumber').val();
+            getTradeNameFn(tin);
         }
 
         function removeMrcNameValidation() {
@@ -2171,29 +2355,33 @@
             $('#allowedcreditsales-error').html("");
             $('#minpuramount-error').html("");
         }
+
         function closeMrcEditModalWithClearValidation() {
             $("#updatemrcform")[0].reset();
             $("#muname-error").html("");
         }
         //Reset forms or modals ends
+
         //start checkbox change function
-            $("#unlimitcreditslcbx").click(function() {
-                if ($(this).is(":checked")) {
-                    $('#unlimitflag').val('1');
-                    $("#CreditSalesLimitEnd").prop("readonly",true);
-                } else {
-                    $('#unlimitflag').val('0');
-                    $("#CreditSalesLimitEnd").prop("readonly",false);
-                }
-                $("#CreditSalesLimitEnd").val("");
-                $("#creditlimitend-error").html("");
-            });
+        $("#unlimitcreditslcbx").click(function() {
+            if ($(this).is(":checked")) {
+                $('#unlimitflag').val('1');
+                $("#CreditSalesLimitEnd").prop("readonly",true);
+            } else {
+                $('#unlimitflag').val('0');
+                $("#CreditSalesLimitEnd").prop("readonly",false);
+            }
+            $("#CreditSalesLimitEnd").val("");
+            $("#creditlimitend-error").html("");
+        });
         //end checkbox change function
+
         function cusDefPayCV() {
             $('#defaultpayment-error').html("");
-            var totalcreditsales=$('#normalsales').val();
+            var totalcreditsales = $('#normalsales').val();
+            totalcreditsales = totalcreditsales == '' || totalcreditsales == null ? 0 : totalcreditsales;
             switch (totalcreditsales) {
-                case '0':
+                case 0:
                     chagepricetype();
                     break;
                 default:
@@ -2201,6 +2389,7 @@
                     break;
             }
         }
+
         function chagepricetypewithmessages() {
             var dprices = $('#DefaultPrice').val();
             var msgqoh= "There are peding/check sales on this customer TIN!<br>Are you sure do want to change.";
@@ -2236,107 +2425,155 @@
                     }
                 });
         }
+
         function chagepricetype() {
             var dprices = $('#DefaultPrice').val();
-            var optype=$('#operationType').val();
-            var iswholesale=$('#iswholesalebef').val();
+            var optype = $('#operationType').val();
+            var iswholesale = $('#iswholesalebef').val();
             $('#dprice').val(dprices);
             $.get("/getCustomerCode", function(data) {
-                if (dprices === "Wholeseller") {
-                    $('.creditLimitPeriodDiv').show();
-                    $('#wholesalerulediv').show();
-                    $('#creditLimitDiv').hide();
+                if(dprices == "Wholeseller") {
+                    $('.price_type_rule_div').show();
                     $('#CreditLimitPeriod').prop('readonly', true);
                     $('#CreditLimit').prop('readonly', true);
                     $('#MinimumPurchaseAmount').prop('readonly', true);
                     $('#CreditLimitPeriod').val(data.setting.MinimumPeriod);
                     $('#CreditLimit').val(data.setting.PurchaseLimit);
-                    if(parseFloat(optype)==0){
+                    if(parseFloat(optype) == 1){
                         $('#minpurchasediv').show();
                         $('#MinimumPurchaseAmount').val(data.setting.MinimumPurchaseAmount);
                     }
-                    else if(parseFloat(optype)==1 && parseFloat(iswholesale)==0){
+                    else if(parseFloat(optype) == 2 && parseFloat(iswholesale) == 0){
                         $('#minpurchasediv').show();
                         $('#MinimumPurchaseAmount').val(data.setting.MinimumPurchaseAmount);
                     }
-                    else if(parseFloat(optype)==1 && parseFloat(iswholesale)>=1){
+                    else if(parseFloat(optype) == 2 && parseFloat(iswholesale) >= 1){
                         $('#minpurchasediv').hide();
                     }
-                } else if (dprices === "Retailer") {
-                    $('.creditLimitPeriodDiv').hide();
-                    $('#wholesalerulediv').hide();
-                    $('#minpurchasediv').hide();
-                    $('#creditLimitDiv').hide();
+                } 
+                else if(dprices == "Retailer") {
+                    $('.price_type_rule_div').hide();
                     $('#CreditLimitPeriod').val("0");
                     $('#CreditLimit').val("0");
                 }
             });
+
+            $('.pricetype_rule_error').html("");
             creditLimitVal();
             creditLimitPeriodVal();
         }
-            $('#settleoutstanding').change(function() {
-                    var settleoutstanding=$('#settleoutstanding').val()||0;
-                    var totalcreditsales=$('#totalcreditsales').val();
-                    var msgqoh= "There are peding/check credit sales on this customer TIN!<br>Are you sure do want to change.";
+
+        $('#IsAllowedCreditSales').change(function() {
+            var isallowedval=$('#IsAllowedCreditSales').val();
+            var totalcreditsales=$('#totalcreditsales').val();
+            switch (isallowedval) {
+                case 'Allow':
+                    generatecreditfromsetting();
+                    break;
+                default:
                     switch (totalcreditsales) {
                         case '0':
-                            
+                            generatecreditfromsetting();
                             break;
                         default:
-                            Swal.fire({
-                                title: 'Warning!',
-                                html: msgqoh,
-                                icon: 'warning',
-                                showCancelButton: true,
-                                showConfirmButton: true,
-                                confirmButtonText: 'Yes',
-                                cancelButtonText: 'Close',
-                                allowOutsideClick: false,
-                                customClass: {
-                                confirmButton: 'btn btn-info',
-                                cancelButton: 'btn btn-danger ml-1'
-                                },
-                                buttonsStyling: false
-                                }).then(function (result) {
-                                    if (result.value) {
-                                        
-                                    } else if (result.dismiss === Swal.DismissReason.cancel) {
-                                        switch (settleoutstanding) {
-                                            case '1':
-                                                    $('#settleoutstanding').select2('destroy');
-                                                    $('#settleoutstanding').val('0').select2();
-                                                break;
-                                            default:
-                                                $('#settleoutstanding').select2('destroy');
-                                                $('#settleoutstanding').val('1').select2();
-                                                break;
-                                        }
-                                        
-                                    }
-                                });
+                            customerhavecreditsales();
                             break;
                     }
-            });
-            $('#IsAllowedCreditSales').change(function() {
-                var isallowedval=$('#IsAllowedCreditSales').val();
-                var totalcreditsales=$('#totalcreditsales').val();
+                    break;
+            }
+        });
+
+        function generatecreditfromsetting(){
+            $.get("/getCustomerCode", function(data) {
+                var crsalesminlimit = data.setting.CreditSalesLimitStart;
+                var crsalesmaxlimit = data.setting.CreditSalesLimitEnd;
+                var crsalesdaylimit = data.setting.CreditSalesLimitDay;
+                var crsalesadditionlimit = data.setting.CreditSalesAdditionPercentage;
+                var unlimitflagvar = data.setting.CreditSalesLimitFlag;
+                var settleoutst = data.setting.SettleAllOutstanding;
+                var isallowedval = $('#IsAllowedCreditSales').val();
                 switch (isallowedval) {
                     case 'Allow':
-                        generatecreditfromsetting();
-                        break;
-                    default:
-                        switch (totalcreditsales) {
-                            case '0':
-                                generatecreditfromsetting();
+                        switch (unlimitflagvar) {
+                            case 0:
+                                $("#unlimitcreditslcbx").prop("checked", false);
+                                $("#unlimitflag").prop("checked", false);
+                                $("#CreditSalesLimitEnd").prop("readonly",false);
                                 break;
                             default:
-                                customerhavecreditsales();
+                                $("#unlimitcreditslcbx").prop("checked", true);
+                                $("#CreditSalesLimitEnd").prop("readonly",true);
+                                $("#CreditSalesLimitEnd").val("");
                                 break;
                         }
+                        
+                        
+                        $('#CreditSalesLimitStart').val(crsalesminlimit);
+                        $('#CreditSalesLimitEnd').val(crsalesmaxlimit);
+                        $('#CreditSalesLimitDay').val(crsalesdaylimit);
+                        $('#CreditSalesAdditionPercentage').val(crsalesadditionlimit);
+                        $('.credit_sales_config_div').show();
+                        $(".crdprop").prop("readonly",true);
+                        $("#unlimitcreditslcbx").prop('disabled',true);
+                        break;
+                    default:
+                        $('#CreditSalesLimitStart').val("");
+                        $('#CreditSalesLimitEnd').val("");
+                        $('#CreditSalesLimitDay').val("");
+                        $('#CreditSalesAdditionPercentage').val("");
+                        $('.credit_sales_config_div').hide();
                         break;
                 }
-                
+                $('.creditsales_error_lbl').html("");
             });
+        }
+
+        $('#settleoutstanding').change(function() {
+                var settleoutstanding=$('#settleoutstanding').val()||0;
+                var totalcreditsales=$('#totalcreditsales').val();
+                var msgqoh= "There are peding/check credit sales on this customer TIN!<br>Are you sure do want to change.";
+                switch (totalcreditsales) {
+                    case '0':
+                        
+                        break;
+                    default:
+                        Swal.fire({
+                            title: 'Warning!',
+                            html: msgqoh,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            showConfirmButton: true,
+                            confirmButtonText: 'Yes',
+                            cancelButtonText: 'Close',
+                            allowOutsideClick: false,
+                            customClass: {
+                            confirmButton: 'btn btn-info',
+                            cancelButton: 'btn btn-danger ml-1'
+                            },
+                            buttonsStyling: false
+                            }).then(function (result) {
+                                if (result.value) {
+                                    
+                                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                                    switch (settleoutstanding) {
+                                        case '1':
+                                                $('#settleoutstanding').select2('destroy');
+                                                $('#settleoutstanding').val('0').select2();
+                                            break;
+                                        default:
+                                            $('#settleoutstanding').select2('destroy');
+                                            $('#settleoutstanding').val('1').select2();
+                                            break;
+                                    }
+                                    
+                                }
+                            });
+                        break;
+                }
+        });
+
+            
+
         function customerhavecreditsales() {
             Swal.fire({
                 title: 'Notice!',
@@ -2361,54 +2598,9 @@
                     }
                 });
         }
-        function  generatecreditfromsetting(){
-            $.get("/getCustomerCode", function(data) {
-                    var crsalesminlimit=data.setting.CreditSalesLimitStart;
-                    var crsalesmaxlimit=data.setting.CreditSalesLimitEnd;
-                    var crsalesdaylimit=data.setting.CreditSalesLimitDay;
-                    var crsalesadditionlimit=data.setting.CreditSalesAdditionPercentage;
-                    var unlimitflagvar = data.setting.CreditSalesLimitFlag;
-                    var settleoutst = data.setting.SettleAllOutstanding;
-                    var isallowedval=$('#IsAllowedCreditSales').val();
-                        switch (isallowedval) {
-                            case 'Allow':
-                                switch (unlimitflagvar) {
-                                    case 0:
-                                            $("#unlimitcreditslcbx").prop("checked", false);
-                                            $("#unlimitflag").prop("checked", false);
-                                            $("#CreditSalesLimitEnd").prop("readonly",false);
-                                        break;
-                                    default:
-                                        $("#unlimitcreditslcbx").prop("checked", true);
-                                        $("#CreditSalesLimitEnd").prop("readonly",true);
-                                        $("#CreditSalesLimitEnd").val("");
-                                        break;
-                                }
-                                
-                                
-                                $('#CreditSalesLimitStart').val(crsalesminlimit);
-                                $('#CreditSalesLimitEnd').val(crsalesmaxlimit);
-                                $('#CreditSalesLimitDay').val(crsalesdaylimit);
-                                $('#CreditSalesAdditionPercentage').val(crsalesadditionlimit);
-                                $('.creditprop').show();
-                                $(".crdprop").prop("readonly",true);
-                                $("#unlimitcreditslcbx").prop('disabled',true);
-                                break;
-                            default:
-                                $('#CreditSalesLimitStart').val("");
-                                $('#CreditSalesLimitEnd').val("");
-                                $('#CreditSalesLimitDay').val("");
-                                $('#CreditSalesAdditionPercentage').val("");
-                                $('.creditprop').hide();
-                                break;
-                        }
-                    $('#creditlimitstart-error').html("");
-                    $('#creditlimitend-error').html("");
-                    $('#creditslimit-error').html("");
-                    $('#creditsalesadd-error').html("");
-                    $('#allowedcreditsales-error').html("");
-                });
-        }
+
+        
+
         var eventhandler = function(e) {
             e.preventDefault();      
         }
@@ -4827,48 +5019,55 @@
                 }
             });
         });
+
         $('body').on('click', '.addcustomer', function () {
+            resetFormFn();
+            $('#operationType').val(1);
+            $("#cus_sup_form_title").html('Add Customer and/or Supplier');
+            $('#savebutton').text('Save');
+            $('#savebutton').prop("disabled", false);
             $("#inlineForm").modal('show');
-            $('#DefaultPrice').val("Retailer");
-            $('.creditLimitPeriodDiv').hide();
-            $('#wholesalerulediv').hide();
-            $('#creditLimitDiv').hide();
-            $('#CreditLimitPeriod').val("0");
-            $('#totalcreditsales').val(0);
-            $('#normalsales').val(0);
-            $('#CreditLimit').val("0");
-            $('#operationType').val("0");
-            $('#iswholesalebef').val("");
-            $('#dprice').val("Retailer");
-            $('#minpurchasediv').hide();
-            $('#creditLimitDiv').hide();
-            $('#allowedcrsales').show();
-            $('.creditprop').hide();
-            $("#name").prop("readonly", false);
-            $("#TinNumber").prop("readonly", false);
-            $("#MRCNumber").prop("readonly", false);
-            $("#VatNumber").prop("readonly", false);
-            $('#DefaultPrice').select2('destroy');
-            $('#DefaultPrice').val("Retailer").select2();
-            $('#IsAllowedCreditSales').select2('destroy');
-            $('#IsAllowedCreditSales').val('Not-Allowed').select2();
-            $('#settleoutstanding').select2('destroy');
-            $('#settleoutstanding').val('0').select2();
-            $("#CustomerCategory option[value!=100]").show();
-            //$("#divsettleoutstanding :input").attr("disabled", true);
-            $.get("/getCustomerCode", function(data) {
-                $("#codetypeinput").val(data.ctype);
-                var codetype = data.ctype;
-                if (codetype == "1") {
-                    $("#Code").prop("readonly", true);
-                    $("#Code").val(data.cuscode);
-                }
-                if (codetype == "0") {
-                    $("#Code").prop("readonly", false);
-                    $("#Code").val("");
-                }
-            });
+            // $('#DefaultPrice').val("Retailer");
+            // $('.creditLimitPeriodDiv').hide();
+            // $('#wholesalerulediv').hide();
+            // $('#creditLimitDiv').hide();
+            // $('#CreditLimitPeriod').val("0");
+            // $('#totalcreditsales').val(0);
+            // $('#normalsales').val(0);
+            // $('#CreditLimit').val("0");
+            // $('#operationType').val("0");
+            // $('#iswholesalebef').val("");
+            // $('#dprice').val("Retailer");
+            // $('#minpurchasediv').hide();
+            // $('#creditLimitDiv').hide();
+            // $('#allowedcrsales').show();
+            // $('.creditprop').hide();
+            // $("#name").prop("readonly", false);
+            // $("#TinNumber").prop("readonly", false);
+            // $("#MRCNumber").prop("readonly", false);
+            // $("#VatNumber").prop("readonly", false);
+            // $('#DefaultPrice').select2('destroy');
+            // $('#DefaultPrice').val("Retailer").select2();
+            // $('#IsAllowedCreditSales').select2('destroy');
+            // $('#IsAllowedCreditSales').val('Not-Allowed').select2();
+            // $('#settleoutstanding').select2('destroy');
+            // $('#settleoutstanding').val('0').select2();
+            // $("#CustomerCategory option[value!=100]").show();
+            // //$("#divsettleoutstanding :input").attr("disabled", true);
+            // $.get("/getCustomerCode", function(data) {
+            //     $("#codetypeinput").val(data.ctype);
+            //     var codetype = data.ctype;
+            //     if (codetype == "1") {
+            //         $("#Code").prop("readonly", true);
+            //         $("#Code").val(data.cuscode);
+            //     }
+            //     if (codetype == "0") {
+            //         $("#Code").prop("readonly", false);
+            //         $("#Code").val("");
+            //     }
+            // });
         });
+
         $('#TinNumber').keyup(function(e) {
             if ($(this).val().length >= 13) {
                 $(this).val($(this).val().substr(0, 13));

@@ -22,17 +22,28 @@ class CustomerController extends Controller
     {
         $setting = DB::table('settings')->latest()->first();
         //$updatecustomer=DB::select('UPDATE customers INNER JOIN sales ON customers.id=sales.CustomerId SET customers.salesamount=(SELECT TRUNCATE(COALESCE(SUM(sales.SubTotal),0),2) FROM sales WHERE sales.Status="Confirmed" AND sales.CustomerId=customers.id AND sales.CreatedDate>=(CURRENT_DATE()-INTERVAL (customers.CreditLimitPeriod) day)) WHERE customers.id=sales.CustomerId AND customers.DefaultPrice="Wholeseller"');
-        $counrtys = DB::select('select Name from country order by Name asc');
-        $vats = DB::select('select * from vat');
-        $witholds = DB::select('select * from withold');
+        $sector_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=91 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
+        $vats = DB::select('SELECT * FROM vat');
+        $witholds = DB::select('SELECT * FROM withold');
+        $counrtys = DB::select('SELECT country.Name FROM country ORDER BY country.Name ASC');
+        $payment_term_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=1000 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
+        $activity_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=92 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
+        $uses_data = DB::select('SELECT id,FullName,username FROM users WHERE id>1 ORDER BY users.username ASC');
         $customerval = DB::select('select * from customers where customers.id>1 order by Name asc');
         $city = City::get(["city_name", "id"]);
         $subcity = Subcity::orderBy("subcity_name","ASC")->get(["city_id","subcity_name", "id"]);
 
         $customer_properties = [
-          'setting' => $setting,'counrtys' => $counrtys,
-          'vats' => $vats,'witholds' => $witholds,
-          'customerval' => $customerval,'city' => $city,
+          'setting' => $setting,
+          'sector_data' => $sector_data,
+          'vats' => $vats,
+          'witholds' => $witholds,
+          'counrtys' => $counrtys,
+          'payment_term_data' => $payment_term_data,
+          'activity_data' => $activity_data,
+          'uses_data' => $uses_data,
+          'customerval' => $customerval,
+          'city' => $city,
           'subcity' => $subcity
         ];
 
@@ -43,10 +54,18 @@ class CustomerController extends Controller
             return view('registry.customer',$customer_properties);
         }    
     }
+
+    public function fetchTradeName(Request $request){
+        $cus_tin = $_POST['cus_tin'];
+        $customer_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE customers.TinNumber='.$cus_tin);
+        return response()->json(['customer_data' => $customer_data]);
+    }
+
     function checkdataexist($id){
         $exist=Creditlogs::where('customer_id', $id)->exists();
         return Response::json(['exist' => $exist]);
     }
+
     public function showcreditlog($id){
         //$creditlog=Creditlogs::with('sales.stores')->get();
                 $creditlog=Creditlogs::join('sales','creditlogs.sale_id','sales.id')
@@ -59,6 +78,7 @@ class CustomerController extends Controller
                         ]);
                 return datatables()->of($creditlog)->addIndexColumn()->toJson();
     }
+
     public function showCustomerInfoData($id)
     {
         
