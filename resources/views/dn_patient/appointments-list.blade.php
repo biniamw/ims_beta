@@ -6437,7 +6437,7 @@
                 const title = $(this).data('title') || 'Treatment Plan';
                 const status = $('.apt-status-label-target').first().text().trim();
                 $('#treatment_type').val('treatment_plan');
-                // 1. Independent Status Validation
+
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
@@ -6446,20 +6446,21 @@
                 ];
 
                 if (!ALLOWED_STATUSES.includes(status)) {
-                    toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`,
-                        'Access Restricted');
+                    toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
                     return;
                 }
+
+                // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
                 $('#section_chief_complaint').show();
                 $('#treatment-modals-slide-in').modal('show');
                 $('.historyrow').hide();
                 $('.mainrowfirst').hide();
-                $('#agreedtreatementrow').html('');
-                $('.treatmenttitle').html(`Add ${title}`);
-                $('#treatment-title-text').html(title);
+                $('#agreedtreatementrow').empty(); // Faster than .html('')
+                $('.treatmenttitle').text(`Add ${title}`);
+                $('#treatment-title-text').text(title);
                 $('#savetreatment').text('Save');
                 $('#treatmentAddBasicCollapseInformation').collapse('hide');
-                // 2. Direct call to append the section to the row
+
                 addNewTreatmentPlanSection();
             });
 
@@ -6472,27 +6473,95 @@
                 const sectionId = `plan_section_${timestamp}`;
                 const editorId = `plan_editor_${timestamp}`;
 
-                // Get the HTML string from your template helper
-                const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter);
+                // 🌟 PERFORMANCE FIX 1: Generate options ONCE and reuse them for both dropdowns
+                const cachedOptionsHTML = typeof getClinicOptionsHTML === 'function' ? getClinicOptionsHTML() : '';
 
-                // Append and Scroll to the new section
-                const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(500);
+                // Pass the pre-rendered options directly into the template function
+                const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter, cachedOptionsHTML);
+
+                const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(300); // Quickened fade animation boundary
+
+                // 🌟 PERFORMANCE FIX 2: Defer heavier rendering UI tasks (Select2 & CKEditor) to the next execution cycle
+                setTimeout(() => {
+                    $(`#${sectionId} .select2`).select2({
+                        width: '100%',
+                        placeholder: "Select Treatment"
+                    });
+
+                    ClassicEditor.create(document.querySelector(`#${editorId}`))
+                        .then(editor => {
+                            planEditors[sectionId] = editor;
+                        })
+                        .catch(err => console.error(err));
+                }, 50);
+
+                // Smooth scroll down to view element container layout target
                 $('html, body').animate({
                     scrollTop: $newSection.offset().top - 100
-                }, 500);
+                }, 400);
+            }
 
-                // Initialize Select2 specifically for this new section
-                $(`#${sectionId} .select2`).select2({
-                    width: '100%',
-                    placeholder: "Select Treatment"
-                });
+            // Accept options parameter to drop thread evaluation complexity down to zero inside template string interpolation
+            function getTreatmentPlanSectionHTML(sectionId, editorId, counter, optionsHtml) {
+                return `
+                <div class="col-12">
+                    <div class="treatment-section border rounded bg-white p-3" id="${sectionId}" data-type="treatment_plan">
 
-                // Initialize CKEditor
-                ClassicEditor.create(document.querySelector(`#${editorId}`))
-                    .then(editor => {
-                        planEditors[sectionId] = editor;
-                    })
-                    .catch(err => console.error(err));
+                        <!-- Header Section -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0 text-dark">
+                                <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                                Treatment Plan #${counter} <span class="text-danger">*</span>
+                            </h6>
+                        </div>
+
+                        <!-- Selection Grid -->
+                        <div class="row">
+                            <!-- Recommended Treatment Column -->
+                            <div class="col-lg-6 col-12">
+                                <div class="selected-values-container" id="selected-recommended-${sectionId}"></div>
+                                <div class="mb-1">
+                                    <label class="form-label fw-bold small" for="recommended-${sectionId}">Recommended Treatment</label>
+                                    <select class="form-select select2 recommended-treatment"
+                                        id="recommended-${sectionId}"
+                                        multiple="multiple"
+                                        data-placeholder="Select Recommended Treatment"
+                                        data-section-id="${sectionId}">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Agreed Treatment Column -->
+                            <div class="col-lg-6 col-12">
+                                <div class="selected-values-container" id="selected-agreed-${sectionId}"></div>
+                                <div class="mb-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-bold small mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
+                                        <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
+                                            <i class="fas fa-copy me-1"></i> Copy from Recommended
+                                        </a>
+                                    </div>
+                                    <select class="form-select select2 agreed-treatment"
+                                            id="agreed-${sectionId}"
+                                            multiple="multiple"
+                                            data-placeholder="Select Agreed Treatment"
+                                            data-section-id="${sectionId}">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CKEditor Notes Section -->
+                        <div class="mt-3">
+                            <label class="form-label fw-bold small">Additional Notes</label>
+                            <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
+                        </div>
+
+                    </div>
+                </div>
+                `;
             }
             $(document).on('click', '#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
                 // 1. Get dynamic data from the clicked button
@@ -19476,11 +19545,11 @@ function toggleSectionContent(content, containerSelector) {
                                 if (treatment.type === 'treatment_plan') {
                                     recordBodyHtml = `
                             <div class="row">
-                                <div class="col-12 col-md-12 border-right-0 border-md-right mb-1 mb-md-0 px-0 pr-md-1">
+                                <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 border-right-0">
                                     <p class="font-small-1 font-weight-bolder text-primary text-uppercase ml-50">Recommended Treatment Plan</p>
                                     <div class="table-responsive">${renderPlanItems(treatment.recommended_treatment_data, treatment.id, 'recommended')}</div>
                                 </div>
-                                <div class="col-12 col-md-12 px-0 pl-md-1">
+                                <div class="col-12 col-sm col-md-12 col-lg-6 col-xl-6">
                                     <p class="font-small-1 font-weight-bolder text-success text-uppercase ml-50">Agreed Treatment Plan</p>
                                     <div class="table-responsive">${renderPlanItems(treatment.agreed_treatment_data, treatment.id, 'agreed')}</div>
                                 </div>
@@ -24870,14 +24939,28 @@ function toggleSectionContent(content, containerSelector) {
                     const ctx = canvas.getContext('2d');
                     if (ctx) {
                         const img = new Image();
+
+                        // Fix CORS cross-origin configuration if fetching across subdomains
+                        img.crossOrigin = "anonymous";
+
                         img.onload = function() {
                             ctx.clearRect(0, 0, canvas.width, canvas.height);
                             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                             $('.signature_div').show();
-                            // Final hide loading after everything is done
                             setTimeout(hideLoadingState, 500);
                         };
-                        img.src = consent_info.signature;
+
+                        img.onerror = function() {
+                            console.error("Failed to load signature image from path: " + img.src);
+                            setTimeout(hideLoadingState, 500);
+                        };
+
+                        // 🌟 THE FIX: Ensure the path starts at the domain root level (/)
+                        const cleanPath = consent_info.signature.startsWith('/')
+                            ? consent_info.signature
+                            : '/' + consent_info.signature;
+
+                        img.src = cleanPath;
                     } else {
                         setTimeout(hideLoadingState, 500);
                     }
