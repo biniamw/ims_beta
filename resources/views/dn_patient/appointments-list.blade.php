@@ -8475,22 +8475,50 @@
                 }
             }
 
+                        // 1. Parse the Laravel backend collection safely
             const clinicItems = @json($clinicItemsWithCategoryNames);
 
-            function getClinicOptionsHTML() {
-                let html = '';
-                if (typeof clinicItems !== 'undefined') {
+            // 2. Initialize a global string cache bucket
+            let cachedClinicOptionsHTML = null;
+
+            // 3. Immediately pre-compile the HTML string as soon as the file loads
+            (function preCompileClinicOptions() {
+                if (typeof clinicItems !== 'undefined' && clinicItems !== null) {
+                    const fragments = [];
+
                     Object.keys(clinicItems).forEach(category => {
-                        html += `<optgroup label="${category}">`;
+                        fragments.push(`<optgroup label="${escapeHtml(category)}">`);
+
                         clinicItems[category].forEach(item => {
-                            html += `<option value="${item.id}" data-code="${item.Code}">
-                            ${item.Code}- ${item.Name}
-                        </option>`;
+                            fragments.push(`
+                                <option value="${item.id}" data-code="${escapeHtml(item.Code)}">
+                                    ${escapeHtml(item.Code)} - ${escapeHtml(item.Name)}
+                                </option>
+                            `);
                         });
-                        html += `</optgroup>`;
+
+                        fragments.push(`</optgroup>`);
                     });
+
+                    // Save the compiled string to our permanent cache
+                    cachedClinicOptionsHTML = fragments.join('');
                 }
-                return html;
+            })();
+
+            // 4. Ultra-fast short-circuit getter function
+            function getClinicOptionsHTML() {
+                return cachedClinicOptionsHTML || '';
+            }
+
+            // Helper utility to protect string execution layers
+            function escapeHtml(str) {
+                if (!str) return '';
+                return str.toString()
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
             }
             let sectionCounters = {
                 chief_complaint: 0,
