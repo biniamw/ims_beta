@@ -49,6 +49,7 @@ public function saveChiefOfComplaint(Request $request, $id = null)
     try {
         // 2. Map Types to Config Prefixes
         $prefixes = [
+            'consultation'     => 'consultation_prefix',
             'chief_complaint'  => 'chief_of_complaint_prefix',
             'clinical_finding' => 'clinical_finding_prefix',
             'diagnosis'        => 'Dignosois_prefix',

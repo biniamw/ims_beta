@@ -192,18 +192,31 @@ public function storeOrUpdate(Request $request)
         // 3. Status-Specific Data Logic
         if ($isUpdate) {
             $appointment = $radiographyRequest->appointment;
-
-            if ($currentStatus == $inchairStatus || $currentStatus == $requestedStatus || $currentStatus == $draftStatus) {
+            $inactiveStatuses = [config('dn_constants.expired_appointment_status'),config('dn_constants.incompleted_appointment_status')];
+            if($currentStatus == $draftStatus){
+                $imcompletestatus= $request->input('imcompletestatus');
+                switch ($imcompletestatus) {
+                    case 'submit_incomlpete':
+                        $data['status'] = $submittedStatus;
+                        $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
+                        $data['radiography_chart'] = $request->input('radiography_chart');
+                        $action = 'Radiography Submitted';
+                        $message = 'Radiography request submitted successfully incomplete data.';
+                        break;
+                    
+                    default:
+                        $data['status'] = $draftStatus;
+                        $action = 'Edited';
+                        $message = 'Radiography updated successfully incompleted data.';
+                        break;
+                }
+                
+            }
+            else if ($currentStatus == $inchairStatus || $currentStatus == $requestedStatus) {
                 $data['status'] = $submittedStatus;
                 $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
                 $data['radiography_chart'] = $request->input('radiography_chart');
-
                 if ($appointment) {
-                    $inactiveStatuses = [
-                        config('dn_constants.expired_appointment_status'),
-                        config('dn_constants.incompleted_appointment_status')
-                    ];
-
                     // CRITICAL FIX: Only modify sequences and queue structures if the appointment is active!
                     if (!in_array($appointment->status, $inactiveStatuses, true)) {
                         $today = now()->toDateString();
@@ -259,7 +272,7 @@ public function storeOrUpdate(Request $request)
                 $action = 'Radiography Submitted';
                 $message = 'Radiography request submitted successfully.';
 
-            } elseif ($currentStatus == $findinginchairStatus || $currentStatus == $findindStatus || $currentStatus == $submittedStatus) {
+            } else if ($currentStatus == $findinginchairStatus || $currentStatus == $findindStatus || $currentStatus == $submittedStatus) {
                 $data['status'] = $findindStatus;
                 $data['finding_chart'] = $request->input('finding_chart');
                 $data['suggestion'] = $decode($request->input('aifindings'));
