@@ -786,365 +786,316 @@
                                         @endcan
 
                                         @can('Treatment View')
-                                            <!-- Treatment Tab -->
-                                            <div class="tab-pane fade {{ $activeTab == 'treatment' ? 'show active' : '' }}"
-                                                id="other" role="tabpanel" aria-labelledby="other-tab">
-                                                <div class="row">
-                                                    <div
-                                                        class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
-                                                        <div class="breadcrumb-path">
-                                                            <div class="crumb active"><a>Treatment</a></div>
-                                                        </div>
+                                        <!-- Treatment Tab -->
+                                        <div class="tab-pane fade {{ $activeTab == 'treatment' ? 'show active' : '' }}"
+                                            id="other" role="tabpanel" aria-labelledby="other-tab">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
+                                                    <div class="breadcrumb-path">
+                                                        <div class="crumb active"><a>Treatment</a></div>
                                                     </div>
-                                                    <div class="col-12 col-xl-2 col-lg-2 col-md-2" id="proceduretypecol" style="display: none;">
-                                                        <div class="card">
-                                                            <div class="row align-items-end">
-                                                                <div class="col-md-12">
-                                                                    <label for="procedureSelector"
-                                                                        class="font-weight-bold">Select Procedure</label>
-                                                                    <select id="procedureSelector"
-                                                                        class="form-control select2" data-placeholder="">
-                                                                        <optgroup label="Treatment Types">
-                                                                            @foreach (config('dn_options.treatment_types') as $key => $value)
-                                                                                <option value="{{ $key }}"
-                                                                                    data-type="treatment">{{ $value }}
-                                                                                </option>
-                                                                            @endforeach
-                                                                        </optgroup>
-                                                                        <optgroup label="Treatment Procedures">
-                                                                            @foreach (config('dn_options.treatment_procedure') as $key => $value)
-                                                                                <option value="proc_{{ $key }}"
-                                                                                    data-type="procedure">{{ $value }}
-                                                                                </option>
-                                                                            @endforeach
-                                                                        </optgroup>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="mt-1">
-                                                            <button type="button" class="btn btn-success btn-sm"
-                                                                id="saveTreatmentButtonbycategory">
-                                                                <i class="fas fa-plus-circle"></i> Add
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-12" id="treteatmeenttypcol"
-                                                        style="max-height: 600px; overflow-y: auto;">
-                                                        <!-- Accordion with margin start -->
-                                                        <section id="medical-record-section">
-                                                            <div class="row">
-                                                                <div class="col-12">
-                                                                    <div class="card shadow-none border">
-                                                                        <div class="card-body p-0">
-                                                                            <div class="row">
-                                                                                <div class="col-12 col-md-3 col-lg-2 col-xl-2 border-right bg-light-50">
+                                                </div>
 
-                                                                                    <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100"
-                                                                                        id="v-tabs-modules" role="tablist"
-                                                                                        aria-orientation="vertical">
+                                                <div class="col-12" style="max-height: 600px; overflow-y: auto;">
+                                                    <!-- Accordion with margin start -->
+                                                    <section id="medical-record-section">
+                                                        <div class="row">
+                                                            <div class="col-12">
+                                                                <div class="card shadow-none border">
+                                                                    <div class="card-body p-0">
+                                                                        <div class="row">
+                                                                            <!-- Left Sidebar Navigation -->
+                                                                            <div class="col-12 col-md-3 col-lg-2 col-xl-2 border-right bg-light-50">
+                                                                                <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100 p-1"
+                                                                                    id="v-tabs-modules" role="tablist"
+                                                                                    aria-orientation="vertical">
+                                                                                    <a class="nav-link mod-vertical-tab active verticalinfo tab-title active-tab-title ver-cus-tab"
+                                                                                        id="consultation-tab"
+                                                                                        data-toggle="tab"
+                                                                                        href="#consultation"
+                                                                                        role="tab"
+                                                                                        aria-controls="consultation"
+                                                                                        aria-selected="true"
+                                                                                        title="Consultation">
+                                                                                            <i class="fas fa-user-md" aria-hidden="true"></i>
+                                                                                            <span class="tab-text">Consultation</span>
+                                                                                    </a>
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo tab-title ver-cus-tab"
+                                                                                        id="complaint-tab"
+                                                                                        data-toggle="tab"
+                                                                                        href="#complaint" role="tab"
+                                                                                        aria-controls="general-tab"
+                                                                                        aria-selected="false"
+                                                                                        title="General">
+                                                                                        <i class="fas fa-notes-medical"></i>
+                                                                                        <span class="tab-text">Chief Complaint</span>
+                                                                                    </a>
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
+                                                                                        id="finding-tab" data-mod="hr"
+                                                                                        data-toggle="tab" href="#finding"
+                                                                                        role="tab"
+                                                                                        aria-controls="hr-tab"
+                                                                                        aria-selected="false"
+                                                                                        title="Clinical Finding">
+                                                                                        <i class="fas fa-file-medical-alt"></i>
+                                                                                        <span class="tab-text">Clinical Finding</span>
+                                                                                    </a>
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
+                                                                                        id="diagnosis-tab"
+                                                                                        data-mod="wellness"
+                                                                                        data-toggle="tab"
+                                                                                        href="#diagnosis" role="tab"
+                                                                                        aria-controls="wellness-tab"
+                                                                                        aria-selected="false"
+                                                                                        title="Diagnosis">
+                                                                                        <i class="fas fa-heartbeat"></i>
+                                                                                        <span class="tab-text">Diagnosis</span>
+                                                                                    </a>
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
+                                                                                        id="plan-tab" data-mod="medical"
+                                                                                        data-toggle="tab" href="#plan"
+                                                                                        role="tab"
+                                                                                        aria-controls="medical-tab"
+                                                                                        aria-selected="false"
+                                                                                        title="Treatment plan">
+                                                                                        <i class="fas fa-clipboard-list"></i>
+                                                                                        <span class="tab-text">Treatment Plan</span>
+                                                                                    </a>
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
+                                                                                        id="ongoing-tab"
+                                                                                        data-mod="medical"
+                                                                                        data-toggle="tab" href="#ongoing"
+                                                                                        role="tab"
+                                                                                        aria-controls="medical-tab"
+                                                                                        aria-selected="false"
+                                                                                        title="On going Treatment">
+                                                                                        <i class="fas fa-stethoscope"></i>
+                                                                                        <span class="tab-text">Ongoing Treatment</span>
+                                                                                    </a>
+                                                                                </div>
+                                                                            </div>
 
-                                                                                        <a class="nav-link mod-vertical-tab active verticalinfo tab-title active-tab-title ver-cus-tab"
-                                                                                            id="complaint-tab"
-                                                                                            data-toggle="tab"
-                                                                                            href="#complaint" role="tab"
-                                                                                            aria-controls="general-tab"
-                                                                                            aria-selected="true"
-                                                                                            title="General">
-                                                                                            <i class="fas fa-notes-medical"></i>
-                                                                                            <span class="tab-text">Chief Complaint</span>
-                                                                                        </a>
-
-                                                                                        <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
-                                                                                            id="finding-tab" data-mod="hr"
-                                                                                            data-toggle="tab" href="#finding"
-                                                                                            role="tab"
-                                                                                            aria-controls="hr-tab"
-                                                                                            aria-selected="false"
-                                                                                            title="Clinical Finding">
-                                                                                            <i class="fas fa-file-medical-alt"></i>
-                                                                                            <span class="tab-text">Clinical Finding</span>
-                                                                                        </a>
-
-                                                                                        <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
-                                                                                            id="diagnosis-tab"
-                                                                                            data-mod="wellness"
-                                                                                            data-toggle="tab"
-                                                                                            href="#diagnosis" role="tab"
-                                                                                            aria-controls="wellness-tab"
-                                                                                            aria-selected="false"
-                                                                                            title="Diagnosis">
-                                                                                            <i class="fas fa-heartbeat"></i>
-                                                                                            <span class="tab-text">Diagnosis</span>
-                                                                                        </a>
-
-                                                                                        <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
-                                                                                            id="plan-tab" data-mod="medical"
-                                                                                            data-toggle="tab" href="#plan"
-                                                                                            role="tab"
-                                                                                            aria-controls="medical-tab"
-                                                                                            aria-selected="false"
-                                                                                            title="Treatment plan">
-                                                                                            <i class="fas fa-clipboard-list"></i>
-                                                                                            <span class="tab-text">Treatment Plan</span>
-                                                                                        </a>
-
-                                                                                        <a class="nav-link mod-vertical-tab verticalinfo mod tab-title ver-cus-tab"
-                                                                                            id="ongoing-tab"
-                                                                                            data-mod="medical"
-                                                                                            data-toggle="tab" href="#ongoing"
-                                                                                            role="tab"
-                                                                                            aria-controls="medical-tab"
-                                                                                            aria-selected="false"
-                                                                                            title="On going Treatment">
-                                                                                            <i class="fas fa-stethoscope"></i>
-                                                                                            <span class="tab-text">Ongoing Treatment</span>
-                                                                                        </a>
-
+                                                                            <!-- Right Content Area -->
+                                                                            <div class="col-md-9 col-xl-10 col-12">
+                                                                                <div class="tab-content p-2" id="medicalTabsContent">
+                                                                                    <!-- Consultation Tab -->
+                                                                                    <div class="tab-pane show active" id="consultation" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-12 text-left mb-1">
+                                                                                                <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
+                                                                                                    <i class="fa-solid fa-clock-rotate-left mr-50 text-secondary"></i>Consultation
+                                                                                                </h5>
+                                                                                            </div>
+                                                                                            <div class="col-xl-10 col-lg-10 col-md-6 col-sm-6 col-6 d-flex flex-wrap align-items-center justify-content-center justify-content-md-start order-md-1 mt-1 mt-md-0">
+                                                                                                <div class="position-relative w-100 max-w-240">
+                                                                                                    <section class="ecommerce-searchbar">
+                                                                                                        <div class="row mt-1">
+                                                                                                            <div class="col-sm-12">
+                                                                                                                <div class="input-group input-group-merge">
+                                                                                                                    <input type="text" class="form-control search-product tab-search-input pr-2" id="shop-search" placeholder="Search Product" aria-label="Search..." aria-describedby="shop-search" data-target="#consultationInformation" />
+                                                                                                                    <div class="input-group-append">
+                                                                                                                        <span class="input-group-text"><i data-feather="search" class="text-muted"></i></span>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                                <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
+                                                                                                                    style="display:none;"></i>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    </section>
+                                                                                                </div>
+                                                                                                <small class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
+                                                                                                    style="display: none;"></small>
+                                                                                            </div>
+                                                                                            <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-6 text-center text-md-right order-3 mt-1 mt-md-0">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        data-title="Consultation"
+                                                                                                        data-type="consultation"
+                                                                                                        id="btn-add-consult">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add consult</span>
+                                                                                                    </button>
+                                                                                                @endcan
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="row">
+                                                                                            <div id="consultationInformation" class="col-12"></div>
+                                                                                        </div>
                                                                                     </div>
+
+                                                                                    <!-- Chief Complaint Tab -->
+                                                                                    <div class="tab-pane fade" id="complaint" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-12 text-left mb-1">
+                                                                                                <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
+                                                                                                    <i class="fa-solid fa-clock-rotate-left mr-50 text-secondary"></i>
+                                                                                                    Chief Of Complaint History
+                                                                                                </h5>
+                                                                                            </div>
+                                                                                            <div class="col-xl-10 col-lg-10 col-md-6 col-sm-6 col-6 d-flex flex-wrap align-items-center justify-content-center justify-content-md-start order-md-1 mt-1 mt-md-0">
+                                                                                                <div class="position-relative w-100 max-w-240">
+                                                                                                    <input type="text" class="form-control form-control-sm tab-search-input pr-2"
+                                                                                                        data-target="#chiefOfComplaintInformation"
+                                                                                                        placeholder="Search records...">
+                                                                                                    <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
+                                                                                                        style="display:none;"></i>
+                                                                                                </div>
+                                                                                                <small class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
+                                                                                                    style="display: none;"></small>
+                                                                                            </div>
+                                                                                            <div class="col-xl-2 col-lg-2 col-md-6 col-sm-6 col-6 text-center text-md-right order-3 mt-1 mt-md-0">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        data-title="Chief of complaint"
+                                                                                                        data-type="chief_complaint"
+                                                                                                        id="btn-add-complaint">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add Complaint</span>
+                                                                                                    </button>
+                                                                                                @endcan
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="row">
+                                                                                            <div id="chiefOfComplaintInformation" class="col-12"></div>
+                                                                                        </div>
                                                                                     </div>
-                                                                                <div class="col-md-9 col-xl-10 col-12">
-                                                                                    <div class="tab-content p-2"
-                                                                                        id="medicalTabsContent">
-                                                                                        <div class="tab-pane fade show active"
-                                                                                            id="complaint" role="tabpanel">
-                                                                                            <div class="row mb-1"                                                                                                class="row align-items-center justify-content-between mx-0 gy-1">
 
-                                                                                                <div class="col-12 text-left mb-1">
-                                                                                                    <h5
-                                                                                                        class="mb-0 font-weight-bolder text-dark text-truncate small">
-                                                                                                        <i
-                                                                                                            class="fa-solid fa-clock-rotate-left mr-50 text-secondary"></i>
-                                                                                                        Chief Of Complaint
-                                                                                                        History
-                                                                                                    </h5>
-                                                                                                </div>
-                                                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 d-flex flex-wrap align-items-center justify-content-center justify-content-md-start order-md-1 mt-1 mt-md-0">
-                                                                                                    <div class="position-relative w-100 max-w-240">
-                                                                                                        <input type="text" class="form-control form-control-sm tab-search-input pr-2"
-                                                                                                            data-target="#chiefOfComplaintInformation"
-                                                                                                            placeholder="Search records...">
-                                                                                                        <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
-                                                                                                            style="display:none;"></i>
-                                                                                                    </div>
-                                                                                                    <small
-                                                                                                        class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
-                                                                                                        style="display: none;"></small>
-                                                                                                </div>
-                                                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right order-3 mt-1 mt-md-0">
-                                                                                                    @can('Treatment Add')
-                                                                                                        <button type="button"
-                                                                                                            class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
-                                                                                                            data-title="Chief of complaint"
-                                                                                                            data-type="chief_complaint"
-                                                                                                            id="btn-add-complaint">
-                                                                                                            <i
-                                                                                                                class="fa-solid fa-plus mr-25"></i>
-                                                                                                            <span>Add Complaint</span>
-                                                                                                        </button>
-                                                                                                    @endcan
-                                                                                                </div>
-
+                                                                                    <!-- Clinical Finding Tab -->
+                                                                                    <div class="tab-pane fade" id="finding" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-12 text-left mb-1">
+                                                                                                <h5 class="form_title mb-0">
+                                                                                                    <i class="fa-solid fa-notes-medical mr-50 text-secondary"></i>
+                                                                                                    Clinical Finding
+                                                                                                </h5>
                                                                                             </div>
-
-                                                                                            <div class="row">
-                                                                                                <div id="chiefOfComplaintInformation" class="col-12">
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1">
+                                                                                                <div class="position-relative w-100 max-w-240">
+                                                                                                    <input type="text"
+                                                                                                        class="form-control form-control-sm tab-search-input pr-3"
+                                                                                                        data-target="#findings_container"
+                                                                                                        placeholder="Search records...">
+                                                                                                    <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
+                                                                                                        style="display:none;"></i>
                                                                                                 </div>
+                                                                                                <small class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
+                                                                                                    style="display: none;"></small>
+                                                                                            </div>
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-1">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        id="btn-add-finding"
+                                                                                                        data-title="Clinical Finding"
+                                                                                                        data-type="clinical_finding">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add Finding</span>
+                                                                                                    </button>
+                                                                                                @endcan
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="tab-pane fade"
-                                                                                            id="finding" role="tabpanel">
-                                                                                            <div class="row mb-1">
-                                                                                                    <div
-                                                                                                    class="col-12 text-left">
-                                                                                                    <h5 class="form_title">
-                                                                                                        <i
-                                                                                                            class="fa-solid fa-notes-medical mr-50 text-secondary"></i>
-                                                                                                        Clinical Finding
-                                                                                                    </h5>
-                                                                                                </div>
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1">
-                                                                                                    <div class="position-relative w-100 max-w-240">
-                                                                                                        <input type="text"
-                                                                                                            class="form-control form-control-sm tab-search-input pr-3"
-                                                                                                            data-target="#findings_container"
-                                                                                                            placeholder="Search records...">
+                                                                                        <div id="findings_container"></div>
+                                                                                    </div>
 
-                                                                                                        <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
-                                                                                                            style="display:none;"></i>
-                                                                                                    </div>
-
-                                                                                                    <small
-                                                                                                        class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
-                                                                                                        style="display: none;"></small>
-                                                                                                </div>
-
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-1">
-                                                                                                    @can('Treatment Add')
-                                                                                                        <button type="button"
-                                                                                                            class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
-                                                                                                            id="btn-add-finding"
-                                                                                                            data-title="Clinical Finding"
-                                                                                                            data-type="clinical_finding">
-                                                                                                            <i
-                                                                                                                class="fa-solid fa-plus mr-25"></i>
-                                                                                                            <span>Add Finding</span>
-                                                                                                        </button>
-                                                                                                    @endcan
-                                                                                                </div>
-
+                                                                                    <!-- Diagnosis Tab -->
+                                                                                    <div class="tab-pane fade" id="diagnosis" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-12 text-left mb-1">
+                                                                                                <h5 class="form_title mb-0">
+                                                                                                    <i class="fa-solid fa-stethoscope mr-50 text-secondary"></i>
+                                                                                                    Diagnosis / Assessment
+                                                                                                </h5>
                                                                                             </div>
-                                                                                            <div id="findings_container"></div>
-                                                                                        </div>
-                                                                                        <div class="tab-pane fade"
-                                                                                            id="diagnosis" role="tabpanel">
-                                                                                            <!-- 🌟 Responsive Row Grid Layout Configuration -->
-                                                                                            <div class="row mb-1">
-                                                                                                <div class="col-12 text-left mb-1">
-                                                                                                    <h5
-                                                                                                        class="form_title">
-                                                                                                        <i
-                                                                                                            class="fa-solid fa-stethoscope mr-50 text-secondary"></i>
-                                                                                                        Diagnosis / Assessment
-                                                                                                    </h5>
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0">
+                                                                                                <div class="position-relative w-100 max-w-240">
+                                                                                                    <input type="text"
+                                                                                                        class="form-control form-control-sm tab-search-input pr-2"
+                                                                                                        data-target="#diagnosis_container"
+                                                                                                        placeholder="Search records...">
+                                                                                                    <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
+                                                                                                        style="display:none;"></i>
                                                                                                 </div>
-                                                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0">
-                                                                                                    <div
-                                                                                                        class="position-relative w-100 max-w-240">
-                                                                                                        <input type="text"
-                                                                                                            class="form-control form-control-sm tab-search-input pr-2"
-                                                                                                            data-target="#diagnosis_container"
-                                                                                                            placeholder="Search records...">
-                                                                                                        <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
-                                                                                                            style="display:none;"></i>
-                                                                                                    </div>
-                                                                                                    <small
-                                                                                                        class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
-                                                                                                        style="display: none;"></small>
-                                                                                                </div>
-
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-1 mt-md-0">
-                                                                                                    @can('Treatment Add')
-                                                                                                        <button type="button"
-                                                                                                            class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
-                                                                                                            data-title="Diagnosis"
-                                                                                                            data-type="diagnosis"
-                                                                                                            id="btn-add-diagnosis">
-                                                                                                            <i
-                                                                                                                class="fa-solid fa-plus mr-25"></i>
-                                                                                                            <span>Add
-                                                                                                                Diagnosis</span>
-                                                                                                        </button>
-                                                                                                    @endcan
-                                                                                                </div>
-
+                                                                                                <small class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
+                                                                                                    style="display: none;"></small>
                                                                                             </div>
-                                                                                            <div id="diagnosis_container"
-                                                                                                class="mb-1">
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-1 mt-md-0">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        data-title="Diagnosis"
+                                                                                                        data-type="diagnosis"
+                                                                                                        id="btn-add-diagnosis">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add Diagnosis</span>
+                                                                                                    </button>
+                                                                                                @endcan
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="tab-pane fade"
-                                                                                            id="plan" role="tabpanel">
-                                                                                            <!-- 🌟 Responsive Row Grid Layout Configuration -->
-                                                                                            <div
-                                                                                                class="row mb-1">
+                                                                                        <div id="diagnosis_container" class="mb-1"></div>
+                                                                                    </div>
 
-                                                                                                <!-- 1. LEFT BLOCK: Main Section Header Title
-                                                                                                        - Centered on mobile, aligned left on desktop grids -->
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-left">
-                                                                                                    <h5
-                                                                                                        class="form_title">
-                                                                                                        <i
-                                                                                                            class="fa-solid fa-tooth mr-50 text-secondary"></i>
-                                                                                                        Proposed Treatment Plan
-                                                                                                    </h5>
-                                                                                                </div>
-
-                                                                                                <!-- 2. RIGHT BLOCK: Action Submission Trigger Button
-                                                                                                        - Centered on mobile, aligned right on desktop grids -->
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-md-0">
-                                                                                                    @can('Treatment Add')
-                                                                                                        <button type="button"
-                                                                                                            class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
-                                                                                                            id="btn-add-plan"
-                                                                                                            data-title="Treatment Plan"
-                                                                                                            data-type="treatment_plan">
-                                                                                                            <i
-                                                                                                                class="fa-solid fa-plus mr-25"></i>
-                                                                                                            <span>Add Plan</span>
-                                                                                                        </button>
-                                                                                                    @endcan
-                                                                                                </div>
-
+                                                                                    <!-- Treatment Plan Tab -->
+                                                                                    <div class="tab-pane fade" id="plan" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-left">
+                                                                                                <h5 class="form_title mb-0">
+                                                                                                    <i class="fa-solid fa-tooth mr-50 text-secondary"></i>
+                                                                                                    Proposed Treatment Plan
+                                                                                                </h5>
                                                                                             </div>
-                                                                                            <div id="plan_container">
-
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 text-center text-md-right mt-md-0">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        id="btn-add-plan"
+                                                                                                        data-title="Treatment Plan"
+                                                                                                        data-type="treatment_plan">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add Plan</span>
+                                                                                                    </button>
+                                                                                                @endcan
                                                                                             </div>
                                                                                         </div>
+                                                                                        <div id="plan_container"></div>
+                                                                                    </div>
 
-                                                                                        <div class="tab-pane fade"
-                                                                                            id="ongoing" role="tabpanel">
-                                                                                            <!-- 🌟 Responsive Row Grid Layout Configuration -->
-                                                                                            <div
-                                                                                                class="row mb-1">
-
-                                                                                                <div class="col-12 text-left mb-1">
-                                                                                                    <h5
-                                                                                                        class="form_title">
-                                                                                                        <i
-                                                                                                            class="fa-solid fa-heart-pulse mr-50 text-secondary"></i>
-                                                                                                        Ongoing Treatment
-                                                                                                    </h5>
-                                                                                                </div>
-                                                                                                <!-- 1. LEFT BLOCK: Ongoing Treatment Search Panel
-                                                                                                        - Scales beautifully on desktop, stacks cleanly on mobile -->
-                                                                                                <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0">
-                                                                                                    <div
-                                                                                                        class="position-relative w-100">
-                                                                                                        <input type="text"
-                                                                                                            class="form-control form-control-sm tab-search-input pr-3"
-                                                                                                            data-target="#ongoing_container"
-                                                                                                            placeholder="Search records...">
-
-                                                                                                        <!-- Absolute centering handled natively via Bootstrap classes -->
-                                                                                                        <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
-                                                                                                            style="display:none;"></i>
-                                                                                                    </div>
-
-                                                                                                    <!-- Result count placeholder tracking container -->
-                                                                                                    <small
-                                                                                                        class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
-                                                                                                        style="display: none;"></small>
-                                                                                                </div>
-
-                                                                                                <!-- 2. CENTER BLOCK: Main Section Header Title
-                                                                                                        - Drops inline sizes, scales safely via native header elements -->
-
-                                                                                                <!-- 3. RIGHT BLOCK: Treatment Action Trigger Button -->
-                                                                                                <div
-                                                                                                    class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0 mt-md-0">
-                                                                                                    @can('Treatment Add')
-                                                                                                        <button type="button"
-                                                                                                            class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
-                                                                                                            data-title="On going treatment"
-                                                                                                            data-type="ongoing"
-                                                                                                            id="btn-add-ongoing">
-                                                                                                            <i
-                                                                                                                class="fa-solid fa-plus mr-25"></i>
-                                                                                                            <span>Add Ongoing</span>
-                                                                                                        </button>
-                                                                                                    @endcan
-                                                                                                </div>
-
+                                                                                    <!-- Ongoing Treatment Tab -->
+                                                                                    <div class="tab-pane fade" id="ongoing" role="tabpanel">
+                                                                                        <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
+                                                                                            <div class="col-12 text-left mb-1">
+                                                                                                <h5 class="form_title mb-0">
+                                                                                                    <i class="fa-solid fa-heart-pulse mr-50 text-secondary"></i>
+                                                                                                    Ongoing Treatment
+                                                                                                </h5>
                                                                                             </div>
-                                                                                            <div id="ongoing_container">
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0">
+                                                                                                <div class="position-relative w-100">
+                                                                                                    <input type="text"
+                                                                                                        class="form-control form-control-sm tab-search-input pr-3"
+                                                                                                        data-target="#ongoing_container"
+                                                                                                        placeholder="Search records...">
+                                                                                                    <i class="fas fa-times-circle clear-tab-search cursor-pointer position-absolute right-0 top-50 translate-middle-y pr-1 text-muted zindex-2"
+                                                                                                        style="display:none;"></i>
+                                                                                                </div>
+                                                                                                <small class="search-info-text text-muted font-small-2 ml-md-50 mt-25 mt-md-0 w-100 w-md-auto text-center text-md-left"
+                                                                                                    style="display: none;"></small>
+                                                                                            </div>
+                                                                                            <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-6 mt-1 mt-md-0">
+                                                                                                @can('Treatment Add')
+                                                                                                    <button type="button"
+                                                                                                        class="btn btn-info btn-sm waves-effect waves-light shadow-sm text-nowrap header-prop"
+                                                                                                        data-title="On going treatment"
+                                                                                                        data-type="ongoing"
+                                                                                                        id="btn-add-ongoing">
+                                                                                                        <i class="fa-solid fa-plus mr-25"></i>
+                                                                                                        <span>Add Ongoing</span>
+                                                                                                    </button>
+                                                                                                @endcan
                                                                                             </div>
                                                                                         </div>
+                                                                                        <div id="ongoing_container"></div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -1152,11 +1103,12 @@
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </section>
-                                                    </div>
+                                                        </div>
+                                                    </section>
                                                 </div>
                                             </div>
-                                        @endcan
+                                        </div>
+                                    @endcan
                                         <!-- Radiography Request Tab -->
                                         @can('Radiography View')
                                             <div class="tab-pane fade {{ $activeTab == 'radiography' ? 'show active' : '' }}"
@@ -1275,6 +1227,7 @@
                         <input type="hidden" name="aptID" id="aptID">
                         <input type="hidden" name="queID" id="queID">
                         <input type="hidden" name="aptStatus" id="aptStatus">
+                        <input type="hidden" name="appointmentstatus" id="appointmentstatus">
                         <input type="hidden" name="treatmentflag" id="treatmentflag">
                         <input type="hidden" name="unfinishedRadiographyflag" id="unfinishedRadiographyflag">
                         <input type="hidden" name="unfinishedLaboratoryflag" id="unfinishedLaboratoryflag">
@@ -1376,6 +1329,12 @@
                                                     </a>
                                                 </li>
                                             @endcan
+
+                                            <li>
+                                                <a id="generatecaseno" class="dropdown-item flActionButtons" style="display: none;">
+                                                    <i class="fas fa-cogs" aria-hidden="true"></i> Generate Case
+                                                </a>
+                                            </li>
 
                                             <li>
                                                 <a id="queueCallButton"
@@ -2435,8 +2394,7 @@
                             <input type="hidden" name="radiography_id" id="radiography_id" value=''>
                             <input type="hidden" name="laboratory_id" id="laboratory_id" value=''>
                             <input type="hidden" name="rdg_doctor_id" id="rdg_doctor_id" value=''>
-
-
+                            <input type="hidden" name="imcompletestatus" id="imcompletestatus">
                             <section class="basicinformtionforall">
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
@@ -6234,32 +6192,27 @@
                 $('#patient_id').select2({
                     placeholder: "Type to search patients (Name, ID, Phone)...",
                     allowClear: true,
-                    minimumInputLength: 2,
+                    minimumInputLength: 0,
                     width: '100%',
+                    dropdownParent: $('#patient_id').parent(), // Ensures rendering safety inside modals
                     ajax: {
                         url: "/api/patients/search",
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${apiToken}`,
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
                         dataType: 'json',
                         delay: 300,
                         transport: function(params, success, failure) {
-                            console.log("Select2 is executing a background request to URL:", params.url);
+                            console.log("Select2 background request to URL:", params.url);
 
-                            // Safety check: Is the token actually filled?
-                            if (typeof apiToken === 'undefined' || !apiToken) {
-                                console.error(
-                                    "CRITICAL ERROR: 'apiToken' variable is completely empty or undefined!"
-                                    );
+                            // Safety check for token availability
+                            const currentToken = typeof apiToken !== 'undefined' ? apiToken : $('meta[name="sanctum-token"]').attr('content');
+                            if (!currentToken) {
+                                console.error("CRITICAL ERROR: API Authorization Token is missing!");
                             }
 
+                            // Cleanly pass headers to the underlying jQuery AJAX executor
                             params.headers = {
                                 'Accept': 'application/json',
-                                'Authorization': 'Bearer ' + (typeof apiToken !== 'undefined' ?
-                                    apiToken : ''),
+                                'Authorization': `Bearer ${currentToken || ''}`,
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                                 'X-Requested-With': 'XMLHttpRequest'
                             };
 
@@ -6267,30 +6220,32 @@
                                 .then(function(response) {
                                     console.log("API successfully returned data:", response);
                                     success(response);
-
                                 })
                                 .fail(function(xhr) {
-                                    console.error("API request completely failed. HTTP Status:", xhr
-                                        .status, xhr.responseText);
+                                    console.error("API request failed. Status:", xhr.status, xhr.responseText);
                                     failure(xhr);
                                 });
                         },
                         data: function(params) {
                             return {
-                                q: params.term,
+                                q: params.term || '',
                                 page: params.page || 1
                             };
                         },
                         processResults: function(data, params) {
                             params.page = params.page || 1;
+
+                            // Double-check if your API uses data.pagination.more or data.has_more
+                            const hasMore = data.pagination ? data.pagination.more : !!data.has_more;
+
                             return {
                                 results: data.results,
                                 pagination: {
-                                    more: data.pagination.more
+                                    more: hasMore
                                 }
                             };
                         },
-                        cache: true
+                        cache: false // Prevents DOM mismatch states on updates
                     }
                 });
             });
@@ -6670,7 +6625,7 @@ function initRemoteSelect2(selector, itemType) {
     $agreed.trigger('change.select2'); // Refreshes Select2 container UI elements
     $agreed.get(0).dispatchEvent(new Event('change', { bubbles: true })); // Fires custom UI tag/badge scripts
 }
-            $(document).on('click', '#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
+            $(document).on('click', '#btn-add-consult ,#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
                 // 1. Get dynamic data from the clicked button
                 const type = $(this).data('type');
                 const title = $(this).data('title');
@@ -6680,7 +6635,8 @@ function initRemoteSelect2(selector, itemType) {
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
                     'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete','Out of schedule'
+                    'In-chair for laboratory', 'In complete','Out of schedule',
+                    'In-chair for consultation'
                 ];
                 if (!ALLOWED_STATUSES.includes(status)) {
                     toastrMessage('warning',
@@ -11197,6 +11153,8 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     formData.append('room_number', $('#assign_radiologist_room_no').val() || '');
                     formData.append('priority', $('#assign_radiologist_priority').val() || '');
                     formData.append('examination_date', $('#assign_examination_date').val() || '');
+                    formData.append('imcompletestatus', $('#imcompletestatus').val() || '');
+                    
                     // --- Examination Types ---
                     $('input[name="assign_radiologist_examination_type[]"]:checked').each(function() {
                         formData.append('assign_radiologist_examination_type[]', $(this).val());
@@ -12616,10 +12574,6 @@ $(document).on('click', '.ecommerce-card', function (e) {
                     }
                 });
             }
-
-            /**
- * Core function to initialize and render the appointments tracking system
- */
 function appointmentsList() {
     listAppointments = $('#listAppointments').DataTable({
         processing: true,
@@ -12628,7 +12582,7 @@ function appointmentsList() {
         fixedHeader: true,
         searchHighlight: true,
         destroy: true,
-        autoWidth: false,
+        autoWidth: false, // Keeps DataTables from dynamically ballooning column sizes
         lengthMenu: [
             [50, 100, 150, 200],
             [50, 100, 150, 200]
@@ -12638,6 +12592,10 @@ function appointmentsList() {
             search: '',
             searchPlaceholder: "Search here"
         },
+        orderFixed: [
+            [9, 'asc'],
+            [11, 'asc']
+        ],
         dom: `
             <'row'
                 <'col-sm-3 col-md-2 col-6'f>
@@ -12696,7 +12654,8 @@ function appointmentsList() {
             },
         },
         columns: [
-            { data: null, name: 'row_index', orderable: false, searchable: false },
+            // LOCK 1: Explicitly define a fixed width for the index column to prevent stretching
+            { data: null, name: 'row_index', orderable: false, searchable: false, width: '50px' },
             { data: 'appointment_no', name: 'appointment_no' },
             { data: 'case_type_text', name: 'case_type_text' },
             { data: 'case_no', name: 'case_no' },
@@ -12753,10 +12712,9 @@ function appointmentsList() {
         drawCallback: function(settings) {
             var api = this.api();
             var rows = api.rows({ page: 'current' }).nodes();
-            var visibleColumnsCount = api.columns(':visible').count();
 
-            // Clear out previously rendered custom group headers
-            $(rows).prevAll('tr.group').remove();
+            // Fallback safely to a high column count if visibility arrays haven't fully initialized
+            var visibleColumnsCount = api.columns(':visible').count() || 13;
 
             var lastDate = null;
             var lastStatus = null;
@@ -12771,58 +12729,44 @@ function appointmentsList() {
                 // LEVEL 1: Primary Date Group Header
                 if (lastDate !== date) {
                     const displayDate = moment(date).format('dddd, MMM Do, YYYY');
+                    const dateCount = api.rows({ page: 'current' }).data().filter(r => r.appointment_date === date).length;
 
-                    // Calculate total appointments for this specific date on the current page
-                    const dateCount = api.rows({ page: 'current' }).data().filter(r =>
-                        r.appointment_date === date
-                    ).length;
-
-                    const dateGroupRow = $(`
-                        <tr class="group date-group-row">
-                            <td colspan="${visibleColumnsCount}" class="bg-light border-top font-weight-bolder px-1 py-75" style="vertical-align: middle;">
-                                <div class="d-flex align-items-center justify-content-between text-primary" style="font-size: 0.95rem; gap: 6px;">
-                                    <div class="d-flex align-items-center" style="gap: 6px;">
-                                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                                        <span>${displayDate}</span>
-                                        <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
-                                            <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
-                                        </span>
-                                    </div>
+                    rowElement.before(`
+                        <tr class="group date-group-row font-weight-bolder">
+                            <td colspan="${visibleColumnsCount}" class="bg-light border-top px-1 py-75 text-left" style="vertical-align: middle;">
+                                <div class="d-flex align-items-center justify-content-start text-primary" style="font-size: 0.95rem; gap: 8px;">
+                                    <i class="fa-regular fa-calendar-check text-primary"></i>
+                                    <span>${displayDate}</span>
+                                    <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
+                                        <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
+                                    </span>
                                 </div>
                             </td>
                         </tr>
                     `);
-                    rowElement.before(dateGroupRow);
-                    // Reset status tracking when the date changes to force a status sub-header
                     lastStatus = null;
                 }
 
                 // LEVEL 2: Secondary Status Sub-Header
                 if (lastStatus !== status) {
-                    // Count rows matching BOTH Date & Status on the current viewport page
-                    const count = api.rows({ page: 'current' }).data().filter(r =>
-                        r.appointment_date === date && r.status === status
-                    ).length;
-
+                    const count = api.rows({ page: 'current' }).data().filter(r => r.appointment_date === date && r.status === status).length;
                     let displayStatus = status;
+
                     if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
                         displayStatus = setColoredStatus(status, appointment_status[status], 'appt');
                     }
 
-                    const statusGroupRow = $(`
+                    rowElement.before(`
                         <tr class="group status-group-row">
-                            <td colspan="${visibleColumnsCount}" class="bg-white pl-2 pr-1 py-50 border-bottom-0" style="vertical-align: middle;">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 8px;">
-                                    <div class="d-flex align-items-center" style="font-size: 0.85rem;">
-                                        <span class="text-muted mr-50 font-small-3">Status:</span>
-                                        ${displayStatus}
-                                        <span class="text-dark ml-25 font-small-3 font-weight-bold">(${count})</span>
-                                    </div>
+                            <td colspan="${visibleColumnsCount}" class="bg-white pl-2 pr-1 py-50 border-bottom-0 text-left" style="vertical-align: middle;">
+                                <div class="d-flex align-items-center justify-content-start flex-wrap" style="gap: 8px;">
+                                    <span class="text-muted font-small-3">Status:</span>
+                                    ${displayStatus}
+                                    <span class="text-dark font-small-3 font-weight-bold">(${count})</span>
                                 </div>
                             </td>
                         </tr>
                     `);
-                    rowElement.before(statusGroupRow);
                 }
 
                 lastDate = date;
@@ -12854,10 +12798,6 @@ function appointmentsList() {
         }
     });
 }
-
-/**
- * Handles initialization of Filter UI plugins and binds custom calendar engine handlers
- */
 function setupTableFilters() {
     // Only inject strings if container filters are not active yet to preserve active elements selection state
     if ($('#reportrange').length === 0) {
@@ -16054,7 +15994,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                 [statusOnCallFinding]: ['#rdginchairButton', '#rdgVoidButton', '#rdgbacktosubmit'],
                 [statusInChair]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktorequest'],
                 [statusInChairFinding]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktoButton', '#rdgabsentoncallButton'],
-                [statusSubmitted]: ['#rdgVoidButton', '#rdgbacktorequest', '#rdgassignphysician'],
+                [statusSubmitted]: ['#rdgVerifyButton','#rdgVoidButton','#rdgbacktorequest', '#rdgassignphysician'],
                 [statusFindingAdded]: ['#rdgfinishButton', '#rdgbacktorequest', '#rdgEditButton', '#rdgVoidButton'],
                 [statusCompleted]: ['#rdgVoidButton', '#rdgbacktosubmit'],
                 [statusVoid]: ['#rdgUndoVoidButton']
@@ -16074,11 +16014,19 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgoncallButton');
                 } else if (currentStatus === statusSubmitted) {
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgassignphysician');
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktorequest');
+                    $('#imcompletestatus').val('edit_submit_incomlpete');
+                    $('#rdgVerifyButton').html('<i class="fas fa-edit mr-50"></i>Edit Submit');
                 }
                 else if(currentStatus == statusDraft){
-                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
-
+                   // Do not remove it anymore; we want to repurpose it as a Submit action
+                    $('#imcompletestatus').val('submit_incomlpete');
+                    $('#rdgVerifyButton').html('<i class="fa-solid fa-paper-plane mr-50"></i> Submit');
                 }
+                else{
+                        // Reset back to original if active
+                        $('#rdgVerifyButton').html('<i class="fa-solid fa-check mr-50"></i> Request');
+                    }
             }
 
             // Force Edit button visibility for inactive appointments, submitted-in-chair states, or active requested states
@@ -16105,10 +16053,10 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                             case statusFindingAdded:
                                 editBtn.html('<i class="fas fa-microscope"></i> Edit Finding');
                                 return rdgPermissions.canAddFinding;
-
                             default:
-                                // Do nothing to the button and deny permission
-                                return false;
+                                editBtn.html('<i class="fas fa-edit"></i> Edit ');
+                                return rdgPermissions.canEdit;
+
                         }
                     } else {
                         // When the appointment is ACTIVE:
@@ -16720,296 +16668,234 @@ function toggleSectionContent(content, containerSelector) {
             }
 
             // Example of how to call it when you click a record
-            function editRadiographyRecord(recordId) {
-                resetRadiographyUploads();
-                const url = "{{ route('singleradiography', ['id' => ':id']) }}".replace(':id', recordId);
-                $.ajax({
-                    type: "GET",
-                    url: url,
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${apiToken}`,
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                    complete: () => unblockUI(cardSection),
-                    success: function(response) {
-                        // Process the response here
-                        //console.log('Radiography record data:', response);
-                        const record = response.data;
-                        const details = response.details;
-                         const currentApptStatus= record?.appointment?.status || 0;
+function editRadiographyRecord(recordId) {
+    resetRadiographyUploads();
 
-                        let doctorId = 0;
-                        let fullTemplate = ''; // Placeholder for the accumulated HTML
-                        if (record && record.doctor && record.doctor.id) {
-                            doctorId = record.doctor.id;
-                            // Execute your logic
-                        }
-                        $('#modals-slide-in').modal('show');
-                        $('#agreedtreatementrow').show();
-                        $('#radiographyrow').show();
-                        $('.nextapptointmet, .transferapptointmet,.laboratorysection, #memoBoxslider').hide();
-                        $('.exampleModalLabelsliders').html('Edit Radiography');
-                        $('#assigmentflag').val('radiograophyrequest');
-                        $('#radiography_id').val(recordId); // Clear previous ID if any
-                        $('#rdg_doctor_id').val(record.doctor_id);
-                        $('#modaldocumnetnumber').html(
-                            `<b>${record.doc_no}-${setColoredStatus(record.status, radio_graphy_status[record.status],'radio')}</b>`
-                        );
-                        // Render Dental Chart HTML (Assumed function is correct)
-                        $('.radiography-chart-grid').html(renderDentalChartHTML());
-                        $('.memoradiography-chart-grid').html(renderDentalChartHTML());
-                        $('.findingradiography-chart-grid').html(renderDentalChartHTML());
-                        setTimeout(() => {
-                            $('#assign_Physician option').each(function() {
-                                if ($(this).val() == doctorId) {
-                                    $(this).prop('disabled', false); // Ensure it's enabled
-                                    $('#assign_Physician').val(doctorId); // Auto-select it
-                                } else {
-                                    $(this).prop('disabled', true); // Disable others
-                                }
-                            });
-                            $('#assign_radiologist option').each(function() {
-                                if ($(this).val() == doctorId) {
-                                    $(this).prop('disabled', true);
-                                    // If the current selection was the doctor, reset it
-                                    if ($('#assign_radiologist').val() == doctorId) {
-                                        $('#assign_radiologist').val(null);
-                                    }
-                                } else {
-                                    $(this).prop('disabled', false);
-                                }
-                            });
-                            // 3. Refresh Select2 (Crucial step)
-                            $('#assign_Physician, #assign_radiologist').trigger('change.select2');
-                            const radiologistSelect = $('#assign_radiologist');
-                            radiologistSelect.val(record.radiologist_id);
-                            radiologistSelect.select2({
-                                allowClear: true
-                            });
-                            const examTypeSelect = $('#assign_radiologist_examination_type');
-                            examTypeSelect.val(record.examination_type);
-                            examTypeSelect.select2({
-                                allowClear: true
-                            });
-                            $('#assign_examination_date').flatpickr({
-                                minDate: record.examination_date,
-                                dateFormat: "Y-m-d",
-                                defaultDate: record.examination_date
-                            });
-                            // 3. Room Number
-                            const roomNoSelect = $('#assign_radiologist_room_no');
-                            roomNoSelect.val(record.room_number).trigger(
-                                'change'); // Set value and update UI
-                            roomNoSelect.select2({
-                                placeholder: "Select Room", // Required for allowClear to work
-                                allowClear: true
-                            });
+    const url = "{{ route('singleradiography', ['id' => ':id']) }}".replace(':id', recordId);
+    $.ajax({
+        type: "GET",
+        url: url,
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${apiToken}`,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+        complete: () => unblockUI(cardSection),
+        success: function(response) {
+            const record = response.data;
+            const details = response.details;
+            const currentApptStatus = record?.appointment?.status || 0;
 
-                            // 4. Priority
-                            const prioritySelect = $('#assign_radiologist_priority');
-                            prioritySelect.val(record.priority).trigger(
-                                'change'); // Set value and update UI
-                            prioritySelect.select2({
-                                placeholder: "Select Priority", // Required for allowClear to work
-                                allowClear: true
-                            });
-                            $('input[name="assign_radiologist_examination_type[]"]').prop('checked', false);
-                            $('.exam-checkbox').prop('checked', false);
-                            $('#select_all_Examination').prop('checked', false).prop('indeterminate',
-                                false);
-                            details.forEach(detail => {
-                                const type = detail.category_key;
-                                const data = radiograpyOptions[type];
-                                const collapseId = `collapse_${type}`;
+            let doctorId = 0;
+            let fullTemplate = '';
+            if (record && record.doctor && record.doctor.id) {
+                doctorId = record.doctor.id;
+            }
+            $('#modals-slide-in').modal('show');
+            $('#agreedtreatementrow').show();
+            $('#radiographyrow').show();
+            $('.nextapptointmet, .transferapptointmet,.laboratorysection, #memoBoxslider').hide();
+            $('#assigmentflag').val('radiograophyrequest');
+            $('#radiography_id').val(recordId);
+            $('#rdg_doctor_id').val(record.doctor_id);
+            $('#modaldocumnetnumber').html(`<b>${record.doc_no}-${setColoredStatus(record.status, radio_graphy_status[record.status],'radio')}</b>`);
+            $('.radiography-chart-grid').html(renderDentalChartHTML());
+            $('.memoradiography-chart-grid').html(renderDentalChartHTML());
+            $('.findingradiography-chart-grid').html(renderDentalChartHTML());
 
-                                // Append each card's HTML to the master string
-                                fullTemplate = `
-                                    <div class="col-12 mb-2 dynamic-card" id="card-${type}" data-category="${type}">
-                                        <div class="card shadow-sm border-secondary mb-0">
-
-                                            <div class="card-header ${data.color} d-flex justify-content-between align-items-center p-1 cursor-pointer"
-                                                data-toggle="collapse"
-                                                data-target="#${collapseId}">
-                                                <h5 class="mb-0 font-weight-bolder text-dark">
-                                                    <i class="fas fa-tooth mr-50"></i> ${data.title}
-                                                </h5>
-                                                <div class="d-flex align-items-center">
-                                                    <small class="text-uppercase font-weight-bold mr-50 text-dark opacity-75">Collapse</small>
-                                                    <div class="collapse-icon mr-1">
-                                                        <i class="fas fa-minus-circle text-dark toggle-icon"></i>
-                                                    </div>
-                                                    <button type="button" class="btn btn-icon btn-sm btn-danger remove-btn">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-
-                                            <div id="${collapseId}" class="collapse show">
-                                                <div class="card-body p-1 border-top">
-                                                    <div class="row">
-
-                                                        <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-3 form-group errorclear border-md-right border-bottom border-md-bottom-0 pb-1 pb-md-0">
-                                                            <div class="custom-control custom-checkbox mb-1">
-                                                                <input type="checkbox" class="custom-control-input select-all" id="all_${type}" data-type="${type}">
-                                                                <label class="custom-control-label font-weight-bold" for="all_${type}">Select All</label>
-                                                            </div>
-                                                            <div class="pl-25 checkbox-group-${type}">
-                                                                ${generateCheckboxes(type, data, detail.selected_examinations)}
-                                                                <span class="text-danger font-small-3">
-                                                                    <strong id="${type}_error" class="rmerror"></strong>
-                                                                </span>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="col-12 col-sm-12 col-md-7 col-lg-7 col-xl-9 form-group errorclear pt-1 pt-md-0">
-                                                            <div class="row">
-
-                                                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 form-group errorclear border-lg-right border-bottom border-lg-bottom-0 pb-1 pb-lg-0">
-                                                                    <label class="font-weight-bold font-small-3">Clinical Memo</label>
-                                                                    <div id="${data.editorId}" class="border rounded bg-white" style="min-height:150px;"></div>
-                                                                    <input type="hidden" name="${data.memoName}" id="input_${type}">
-                                                                    <span class="text-danger font-small-3">
-                                                                        <strong id="${type}_memo_error" class="rmerror"></strong>
-                                                                    </span>
-                                                                </div>
-
-                                                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 form-group errorclear pt-1 pt-lg-0">
-                                                                    <label class="font-weight-bold font-small-3">Dental Chart</label>
-                                                                    <div class="chart-container border rounded p-50 bg-white overflow-auto ${data.chartClass}"></div>
-                                                                    <input type="hidden" name="${type}_tooth_data" id="tooth_data_${type}" value="${detail.dental_chart_data || ''}">
-                                                                </div>
-
-                                                            </div>
-                                                        </div>
-
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                    </div>`;
-                            });
-
-                            // --- 3. SINGLE DOM INJECTION ---
-                            // We append the entire block of cards at once here
-                            $('#radiographydynamicContainer').html(fullTemplate);
-                            initializeRadiographyCKEditor();
-                            details.forEach(detail => {
-                                const type = detail.category_key;
-                                const data = radiograpyOptions[type];
-                                // Inject saved content into editors
-                                setRadiographyEditorContentWithRetry(data.editorId, detail
-                                    .clinical_memo || '', false);
-                                // Initialize the canvas/grid for the Dental Chart
-                                $(`.${data.chartClass}`).html(renderDentalChartHTML());
-                                // Finalize interactive elements
-                                setTimeout(() => {
-                                    attachRadiographyChartEvents(`.${data.chartClass}`, data
-                                        .editorId, detail.dental_chart_data || '');
-                                    updateSelectAllState(type);
-                                }, 600);
-                            });
-                            displayradiograpyimages(record.x_ray_images);
-                            const teethInfo = record.dental_chart_data;
-                            const memoContent = record.x_ray_memo || teethInfo;
-                            const findingsContent = record.radiography_finding || teethInfo;
-                            const REQUESTED = "{{ config('dn_constants.requested_radiography_status') }}";
-                            const SUBMITTED = "{{ config('dn_constants.submitted_radiography_status') }}";
-                            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
-                            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
-
-                            const isApptInactive = (currentApptStatus == expireAppt || currentApptStatus == incompleteAppt);
-
-                            // Logic for RADIOGRAPHY_NOTES
-                            // Read-only if status is REQUESTED OR SUBMITTED
-                            const notesReadOnly = (record.status == REQUESTED || record.status ==
-                                SUBMITTED);
-                            // Logic for RADIOGRAPHY_MEMO
-                            // Read-only ONLY if status is SUBMITTED
-                            const memoReadOnly = (record.status == SUBMITTED);
-                            // Call the functions with the logic
-                            // Ensure we have a base value or an empty string to avoid errors
-                            const baseChart = record.dental_chart_data || '';
-                            // 1. Initial Request Chart (Always uses dental_chart_data)
-                            //attachRadiographyChartEvents('.radiography-chart-grid', RADIOGRAPHY_NOTES_EDITOR_ID, baseChart);
-                            attachRadiographyChartEvents('.memoradiography-chart-grid',
-                                RADIOGRAPHY_MEMO_EDITOR_ID, record.radiography_chart || baseChart);
-                            attachRadiographyChartEvents('.findingradiography-chart-grid',
-                                RADIOGRAPHY_FINDINGS_EDITOR_ID, record.finding_chart || baseChart);
-                            populateChartGrid(baseChart, '.radiography-chart-grid');
-                            // 2. Memo Chart (Uses radiography_chart, falls back to baseChart)
-                            populateChartGrid(record.radiography_chart || baseChart,
-                                '.memoradiography-chart-grid');
-                            // 3. Finding Chart (Uses finding_chart, falls back to baseChart)
-                            populateChartGrid(record.finding_chart || baseChart,
-                                '.findingradiography-chart-grid');
-                            setRadiographyEditorContentWithRetry(RADIOGRAPHY_NOTES_EDITOR_ID, record
-                                .request_notes, notesReadOnly);
-                            setRadiographyEditorContentWithRetry(RADIOGRAPHY_MEMO_EDITOR_ID, memoContent,
-                                memoReadOnly);
-                            setRadiographyEditorContentWithRetry(RADIOGRAPHY_FINDINGS_EDITOR_ID,
-                                findingsContent, false); // Always editable unless you want otherwise
-                            // AI Findings is ALWAYS Read-Only
-                            setRadiographyEditorContentWithRetry(AI_FINDINGS_EDITOR_ID, record.suggestion,
-                                true);
-                            if (record.status == {{ config('dn_constants.draft_radiography_status') }} ) {
-                                $('.xrayclass').show();
-                                $('.findingclass').hide();
-                                $('.radcategorycard').show();
-                                $('#assignOrNextAppoitment').html('Update');
-                                enableRadioRow();
-                            } else if (record.status ==
-                                {{ config('dn_constants.requested_radiography_status') }} || record
-                                .status == {{ config('dn_constants.in_chair_radiography_status') }}) {
-                                $('.xrayclass').show();
-                                $('.findingclass').hide();
-                                $('.radcategorycard').hide();
-                                $('#aimemodiv, #aisupportdiv,#doctorfinding').hide();
-                                $('#assignOrNextAppoitment').html('Submit');
-                                disableRadioRow();
-                                enableSubmission();
-                            } else if (record.status ==
-                                {{ config('dn_constants.submitted_radiography_status') }} || record
-                                .status ==
-                                {{ config('dn_constants.in_chair_finding_radiography_status') }}) {
-                                $('.xrayclass').show();
-                                $('.findingclass').show();
-                                $('.radcategorycard').hide();
-                                $('#assignOrNextAppoitment').html('Add Finding');
-                                $('#aimemodiv, #aisupportdiv,#doctorfinding').show();
-
-                                disableRadioRow();
-                                disableSubmission();
-                            } else if (record.status ==
-                                {{ config('dn_constants.finding_added_radiography_status') }}) {
-                                $('.findingclass').show();
-                                $('.xrayclass').show();
-                                $('.radcategorycard').hide();
-                                $('#assignOrNextAppoitment').html('Update Finding');
-                                $('#aimemodiv, #aisupportdiv,#doctorfinding').show();
-
-                                disableRadioRow();
-                                disableSubmission();
-                            }
-                        }, 200);
-                    },
-                    error: function(xhr, status, error) {
-                        if (xhr.status === 401) {
-                            if (typeof toastrMessage === 'function') {
-                                toastrMessage('error', 'Session expired. Redirecting to login...', 'Session');
-                            } else if (typeof toastr !== 'undefined') {
-                                toastr.error('Session expired. Redirecting to login...');
-                            }
-                            window.location.href = '/login';
-                            return;
-                        }
-                        console.error('Error fetching radiography record:', error);
-                        // Handle error
+            setTimeout(() => {
+                $('#assign_Physician option').each(function() {
+                    if ($(this).val() == doctorId) {
+                        $(this).prop('disabled', false);
+                        $('#assign_Physician').val(doctorId);
+                    } else {
+                        $(this).prop('disabled', true);
                     }
                 });
+                $('#assign_radiologist option').each(function() {
+                    if ($(this).val() == doctorId) {
+                        $(this).prop('disabled', true);
+                        if ($('#assign_radiologist').val() == doctorId) {
+                            $('#assign_radiologist').val(null);
+                        }
+                    } else {
+                        $(this).prop('disabled', false);
+                    }
+                });
+
+                $('#assign_Physician, #assign_radiologist').trigger('change.select2');
+                const radiologistSelect = $('#assign_radiologist');
+                radiologistSelect.val(record.radiologist_id);
+                radiologistSelect.select2({ allowClear: true });
+
+                const examTypeSelect = $('#assign_radiologist_examination_type');
+                examTypeSelect.val(record.examination_type);
+                examTypeSelect.select2({ allowClear: true });
+
+                $('#assign_examination_date').flatpickr({
+                    minDate: record.examination_date,
+                    dateFormat: "Y-m-d",
+                    defaultDate: record.examination_date
+                });
+
+                const roomNoSelect = $('#assign_radiologist_room_no');
+                roomNoSelect.val(record.room_number).trigger('change');
+                roomNoSelect.select2({ placeholder: "Select Room", allowClear: true });
+
+                const prioritySelect = $('#assign_radiologist_priority');
+                prioritySelect.val(record.priority).trigger('change');
+                prioritySelect.select2({ placeholder: "Select Priority", allowClear: true });
+
+                $('input[name="assign_radiologist_examination_type[]"]').prop('checked', false);
+                $('.exam-checkbox').prop('checked', false);
+                $('#select_all_Examination').prop('checked', false).prop('indeterminate', false);
+
+                details.forEach(detail => {
+                    const type = detail.category_key;
+                    const data = radiograpyOptions[type];
+                    const collapseId = `collapse_${type}`;
+
+                    fullTemplate += `
+                        <div class="col-12 mb-2 dynamic-card" id="card-${type}" data-category="${type}">
+                            <div class="card shadow-sm border-secondary mb-0">
+                                <div class="card-header ${data.color} d-flex justify-content-between align-items-center p-1 cursor-pointer" data-toggle="collapse" data-target="#${collapseId}">
+                                    <h5 class="mb-0 font-weight-bolder text-dark"><i class="fas fa-tooth mr-50"></i> ${data.title}</h5>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-uppercase font-weight-bold mr-50 text-dark opacity-75">Collapse</small>
+                                        <div class="collapse-icon mr-1"><i class="fas fa-minus-circle text-dark toggle-icon"></i></div>
+                                        <button type="button" class="btn btn-icon btn-sm btn-danger remove-btn"><i class="fas fa-trash-alt"></i></button>
+                                    </div>
+                                </div>
+                                <div id="${collapseId}" class="collapse show">
+                                    <div class="card-body p-1 border-top">
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-3 form-group errorclear border-md-right border-bottom border-md-bottom-0 pb-1 pb-md-0">
+                                                <div class="custom-control custom-checkbox mb-1">
+                                                    <input type="checkbox" class="custom-control-input select-all" id="all_${type}" data-type="${type}">
+                                                    <label class="custom-control-label font-weight-bold" for="all_${type}">Select All</label>
+                                                </div>
+                                                <div class="pl-25 checkbox-group-${type}">
+                                                    ${generateCheckboxes(type, data, detail.selected_examinations)}
+                                                    <span class="text-danger font-small-3"><strong id="${type}_error" class="rmerror"></strong></span>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-sm-12 col-md-7 col-lg-7 col-xl-9 form-group errorclear pt-1 pt-md-0">
+                                                <div class="row">
+                                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 form-group errorclear border-lg-right border-bottom border-lg-bottom-0 pb-1 pb-lg-0">
+                                                        <label class="font-weight-bold font-small-3">Clinical Memo</label>
+                                                        <div id="${data.editorId}" class="border rounded bg-white" style="min-height:150px;"></div>
+                                                        <input type="hidden" name="${data.memoName}" id="input_${type}">
+                                                        <span class="text-danger font-small-3"><strong id="${type}_memo_error" class="rmerror"></strong></span>
+                                                    </div>
+                                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-6 form-group errorclear pt-1 pt-lg-0">
+                                                        <label class="font-weight-bold font-small-3">Dental Chart</label>
+                                                        <div class="chart-container border rounded p-50 bg-white overflow-auto ${data.chartClass}"></div>
+                                                        <input type="hidden" name="${type}_tooth_data" id="tooth_data_${type}" value="${detail.dental_chart_data || ''}">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+
+                $('#radiographydynamicContainer').html(fullTemplate);
+                initializeRadiographyCKEditor();
+
+                details.forEach(detail => {
+                    const type = detail.category_key;
+                    const data = radiograpyOptions[type];
+                    setRadiographyEditorContentWithRetry(data.editorId, detail.clinical_memo || '', false);
+                    $(`.${data.chartClass}`).html(renderDentalChartHTML());
+                    setTimeout(() => {
+                        attachRadiographyChartEvents(`.${data.chartClass}`, data.editorId, detail.dental_chart_data || '');
+                        updateSelectAllState(type);
+                    }, 600);
+                });
+
+                displayradiograpyimages(record.x_ray_images);
+                const teethInfo = record.dental_chart_data;
+                const memoContent = record.x_ray_memo || teethInfo;
+                const findingsContent = record.radiography_finding || teethInfo;
+                const REQUESTED = "{{ config('dn_constants.requested_radiography_status') }}";
+                const SUBMITTED = "{{ config('dn_constants.submitted_radiography_status') }}";
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+                const submitincomplete = $('#imcompletestatus').val();
+
+                const isApptInactive = (currentApptStatus == expireAppt || currentApptStatus == incompleteAppt);
+
+                const notesReadOnly = (record.status == REQUESTED || record.status == SUBMITTED);
+                const memoReadOnly = (record.status == SUBMITTED);
+                const baseChart = record.dental_chart_data || '';
+
+                attachRadiographyChartEvents('.memoradiography-chart-grid', RADIOGRAPHY_MEMO_EDITOR_ID, record.radiography_chart || baseChart);
+                attachRadiographyChartEvents('.findingradiography-chart-grid', RADIOGRAPHY_FINDINGS_EDITOR_ID, record.finding_chart || baseChart);
+                populateChartGrid(baseChart, '.radiography-chart-grid');
+                populateChartGrid(record.radiography_chart || baseChart, '.memoradiography-chart-grid');
+                populateChartGrid(record.finding_chart || baseChart, '.findingradiography-chart-grid');
+
+                setRadiographyEditorContentWithRetry(RADIOGRAPHY_NOTES_EDITOR_ID, record.request_notes, notesReadOnly);
+                setRadiographyEditorContentWithRetry(RADIOGRAPHY_MEMO_EDITOR_ID, memoContent, memoReadOnly);
+                setRadiographyEditorContentWithRetry(RADIOGRAPHY_FINDINGS_EDITOR_ID, findingsContent, false);
+                setRadiographyEditorContentWithRetry(AI_FINDINGS_EDITOR_ID, record.suggestion, true);
+
+                // Check appointment context first to force row visualization rules
+                if (isApptInactive && submitincomplete== 'submit_incomlpete' ) {
+                    $('.xrayclass').show();
+                    $('.findingclass').hide();
+                    $('.radcategorycard').hide();
+                    $('#aimemodiv, #aisupportdiv, #doctorfinding').hide();
+                    $('#assignOrNextAppoitment').html('Submit');
+                    enableSubmission();
+                    disableRadioRow();
+                    $('.exampleModalLabelsliders').html('Submit Radiography');
+                } else if (record.status == "{{ config('dn_constants.draft_radiography_status') }}") {
+                    $('.xrayclass').hide();
+                    $('.findingclass').hide();
+                    $('.radcategorycard').show();
+                    $('#assignOrNextAppoitment').html('Update');
+                    $('.exampleModalLabelsliders').html('Edit Radiography');
+                    enableRadioRow();
+                } else if (record.status == REQUESTED || record.status == "{{ config('dn_constants.in_chair_radiography_status') }}") {
+                    $('.xrayclass').show();
+                    $('.findingclass').hide();
+                    $('.radcategorycard').hide();
+                    $('#aimemodiv, #aisupportdiv, #doctorfinding').hide();
+                    $('#assignOrNextAppoitment').html('Submit');
+                    disableRadioRow();
+                    enableSubmission();
+                } else if (record.status == SUBMITTED || record.status == "{{ config('dn_constants.in_chair_finding_radiography_status') }}") {
+                    $('.xrayclass').show();
+                    $('.findingclass').show();
+                    $('.radcategorycard').hide();
+                    $('#assignOrNextAppoitment').html('Add Finding');
+                    $('#aimemodiv, #aisupportdiv, #doctorfinding').show();
+                    disableRadioRow();
+                    disableSubmission();
+                } else if (record.status == "{{ config('dn_constants.finding_added_radiography_status') }}") {
+                    $('.findingclass').show();
+                    $('.xrayclass').show();
+                    $('.radcategorycard').hide();
+                    $('#assignOrNextAppoitment').html('Update Finding');
+                    $('#aimemodiv, #aisupportdiv, #doctorfinding').show();
+                    disableRadioRow();
+                    disableSubmission();
+                }
+            }, 200);
+        },
+        error: function(xhr, status, error) {
+            if (xhr.status === 401) {
+                window.location.href = '/login';
+                return;
             }
+            console.error('Error fetching radiography record:', error);
+        }
+    });
+}
 
             function formatTeethContent(record) {
                 // 1. Priority 1: Use dental_chart_data if available
@@ -18734,49 +18620,61 @@ function toggleSectionContent(content, containerSelector) {
             });
 
             $('#rdgVerifyButton').click(async function() {
-                actionType = "Request Radio Graphy";
-                message = "Are you sure you want to request this radiography?";
+                // Check local contextual states or look up variables computed in the visibility function
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10); // Ensure you have a reference to the active status
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+                let recID = $('#rdgID').val();
+                actionType = isInactive ? "Submit Radiography" : "Request Radio Graphy";
+                message = isInactive ? "Are you sure you want to directly submit this radiography request?" : "Are you sure you want to request this radiography?";
                 buttonText = "Yes";
-                if (await showAlertConfirmationModal(actionType, message, buttonText)) {
-                    let recID = $('#rdgID').val();
-                    $.ajax({
-                        type: "GET",
-                        url: `api/request-radio-grapy/${recID}`,
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${apiToken}`,
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        dataType: 'json',
-                        beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                        complete: () => unblockUI(cardSection),
-                        error: function(response) {
-                            // Intercept session or token expiration
-                            if (response.status === 401) {
-                                toastrMessage('error', 'Session/Token Expired. Redirecting to login...',
-                                    'Session');
-                                window.location.href = '/login';
-                                return;
+                if(isInactive){
+                       
+                        $('#radioraphyInfoModal').modal('hide');
+                        editRadiographyRecord(recID);
+                } else{
+
+                    if (await showAlertConfirmationModal(actionType, message, buttonText)) {
+
+                        $.ajax({
+                            type: "GET",
+                            url: `api/request-radio-grapy/${recID}?is_inactive=${isInactive ? 1 : 0}`,
+                            headers: {
+                                'Accept': 'application/json',
+                                'Authorization': `Bearer ${apiToken}`,
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            dataType: 'json',
+                            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+                            complete: () => unblockUI(cardSection),
+                            error: function(response) {
+                                if (response.status === 401) {
+                                    toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+                                    window.location.href = '/login';
+                                    return;
+                                }
+                                let errorMsg = response.responseJSON?.message || 'An error occurred';
+                                toastrMessage('error', errorMsg, 'Error');
+                            },
+                            success: function(response) {
+                                if (response.success) {
+                                    toastrMessage('success', response.message, 'Success');
+                                    viewRadiographyRecord(recID);
+                                    showAppointmentInfo($('#aptID').val(), false);
+                                    var tabletr1 = $('#radiography-requests-table').DataTable();
+                                    tabletr1.search('');
+                                    var oTable1 = $('#radiography-requests-table').dataTable();
+                                    oTable1.fnDraw(false);
+                                } else {
+                                    toastrMessage('error', response.message || 'Request failed', 'Error');
+                                }
                             }
-                            let errorMsg = response.responseJSON?.message || 'An error occurred';
-                            toastrMessage('error', errorMsg, 'Error');
-                        },
-                        success: function(response) {
-                            if (response.success) {
-                                toastrMessage('success',
-                                    'Radiography request has been recorded successfully', 'Success');
-                                viewRadiographyRecord(recID);
-                                showAppointmentInfo($('#aptID').val(), false);
-                                var tabletr1 = $('#radiography-requests-table').DataTable();
-                                tabletr1.search('');
-                                var oTable1 = $('#radiography-requests-table').dataTable();
-                                oTable1.fnDraw(false);
-                            } else {
-                                toastrMessage('error', response.message || 'Request failed', 'Error');
-                            }
-                        }
-                    });
+                        });
+                    }
+
                 }
+
             });
 
             $('#labVerifyButton').click(async function() {
@@ -19105,6 +19003,7 @@ function toggleSectionContent(content, containerSelector) {
             $('#rdgEditButton').click(function() {
                 let recID = $('#rdgID').val();
                 $('#radioraphyInfoModal').modal('hide');
+                $('#imcompletestatus').val('edit_status');
                 editRadiographyRecord(recID);
             });
 
@@ -19229,6 +19128,7 @@ function toggleSectionContent(content, containerSelector) {
                 $(".info_modal_title_lbl").html(`${appointment.appointment_no}, ${statustext}`);
 
                 $('#aptStatus').val(appointment_status[appointment.status]);
+                $('#appointmentstatus').val(appointment.status);
                 // Set queue number if applicable
                 if (appointment.status != {{ config('dn_constants.scheduled_appointment_status') }}) {
                     let queueText = '';
@@ -19439,8 +19339,8 @@ function toggleSectionContent(content, containerSelector) {
                         notes: 0
                     };
                     disableTreatment();
-                    $('#proceduretypecol').addClass('d-none');
-                    $('#treteatmeenttypcol').removeClass('col-10').addClass('col-12');
+
+
                     if (treatments && treatments.length > 0) {
                         // Sort treatments by type to maintain order
                         const sortedTreatments = treatments.sort((a, b) => {
@@ -19469,7 +19369,12 @@ function toggleSectionContent(content, containerSelector) {
             }
 
             function appendTreatmentData(response) {
-                const categoryTargets = [{
+                const categoryTargets = [
+                    {
+                        type: 'consultation',
+                        container: $('#consultationInformation')
+                    },
+                    {
                         type: 'chief_complaint',
                         container: $('#chiefOfComplaintInformation')
                     },
@@ -20005,6 +19910,7 @@ function toggleSectionContent(content, containerSelector) {
             });
 
             const treatmentTypeMap = {
+                'consultation': 'Consultation',
                 'chief_complaint': 'Chief of Complaint',
                 'clinical_finding': 'Clinical Finding',
                 'diagnosis': 'Diagnosis',
@@ -21066,8 +20972,8 @@ function toggleSectionContent(content, containerSelector) {
                 const forconsultancy = parseInt(appointment.forConsultancy);
                 const inChairStatuses = [
                     {{ config('dn_constants.in_chair_appointment_status') }},
-                    {{ config('dn_constants.triage_in_chair_appointment_status') }},
-                    {{ config('dn_constants.consult_in_chair_appointment_status') }},
+                    {{ config('dn_constants.triage_in_chair_appointment_status') }}
+
                 ];
                 const isInChair = inChairStatuses.includes(appointment.status);
                 if (!isInChair) return;
@@ -21554,110 +21460,220 @@ function toggleSectionContent(content, containerSelector) {
                 return false;
             }
             // --
+
             function showAppointmentActionButtons(appt) {
-                const today = "{{ date('Y-m-d') }}";
-                const status = parseInt(appt.status);
-                const tempstatus = parseInt(appt.temp_status);
-                const apptDate = appt.appointment_date;
-                const casetype = parseInt(appt.case_type);
-                // Constants from PHP
-                const existingCase = {{ config('dn_constants.existing_case_type') }};
-                const statusIncomplete = {{ config('dn_constants.incompleted_appointment_status') }};
-                const statusExpired = {{ config('dn_constants.expired_appointment_status') }};
-                const statusCompleted = {{ config('dn_constants.completed_appointment_status') }};
-                // 1. Reset Visibility
-                $('.flActionButtons').hide();
-                // 2. Define Button Map (Ensure class selectors start with .)
-                const statusButtonMap = {
-                    [{{ config('dn_constants.scheduled_appointment_status') }}]: '#appointmentEditButton, #appointmentCheckinButton, #appointmentVoidButton',
-                    [{{ config('dn_constants.triage_requested_appointment_status') }}]: '#queueCallButton',
-                    [{{ config('dn_constants.rescheduled_appointment_status') }}]: '#appointmentEditButton, #appointmentCheckinButton, #appointmentVoidButton',
-                    [{{ config('dn_constants.triage_checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
-                    [{{ config('dn_constants.consult_checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
-                    [{{ config('dn_constants.checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
-                    [{{ config('dn_constants.called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton, #queueAssignPhysicianButton, #queueCaseCloseButton, #nextassigmentTreatmentButton',
-                    [{{ config('dn_constants.consult_called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton',
-                    [{{ config('dn_constants.triage_called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton',
-                    [{{ config('dn_constants.waiting_appointment_status') }}]: '.vitMedButtons, #queueCallButton, #appointmentUndoCheckinButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.appointed_laboratory_status') }}]: '#queueCallButton',
-                    [{{ config('dn_constants.triage_waiting_appointment_status') }}]: '#queueCallButton, #appointmentUndoCheckinButton',
-                    [{{ config('dn_constants.in_chair_appointment_status') }}]: '.vitMedButtons, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.consult_in_chair_appointment_status') }}]: '.vitMedButtons, #appointmentUndoCheckinButton',
-                    [{{ config('dn_constants.triage_in_chair_appointment_status') }}]: '.vitMedButtons, #appointmentUndoCheckinButton',
-                    [{{ config('dn_constants.treatment_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.on_call_for_laboratory_status') }}]: '#queueCallButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.lab_requested_laboratory_status') }}]: '#queueCallButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.waiting_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.on_call_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.in_chair_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.in_chair_for_laboratory_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.completed_appointment_status') }}]: '#checkoutTreatmentButton',
-                    [{{ config('dn_constants.closed_appointment_status') }}]: '#queueUndoCaseCloseButton',
-                    [{{ config('dn_constants.cancelled_appointment_status') }}]: '#appointmentUndoVoidButton',
-                    [{{ config('dn_constants.submited_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.absent_on_call_for_radiography_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.absent_on_call_for_laboratory_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.absent_on_call_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
-                    [{{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
-                    [{{ config('dn_constants.incompleted_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton',
-                    [{{ config('dn_constants.expired_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton',
-                };
+    const today = "{{ date('Y-m-d') }}";
+    const status = parseInt(appt.status);
+    const tempstatus = parseInt(appt.temp_status);
+    const apptDate = appt.appointment_date;
+    const casetype = parseInt(appt.case_type);
+    const caseid  =  parseInt(appt.case_id);
 
-                // 3. Logic: Decide which status to use for the Map lookup
-                let lookupStatus = status;
-                // if ((status === statusIncomplete || status === statusExpired) && tempstatus) {
-                //     lookupStatus = tempstatus;
-                // }
+    // Constants from PHP
+    const existingCase = {{ config('dn_constants.existing_case_type') }};
+    const statusIncomplete = {{ config('dn_constants.incompleted_appointment_status') }};
+    const statusExpired = {{ config('dn_constants.expired_appointment_status') }};
+    const statusCompleted = {{ config('dn_constants.completed_appointment_status') }};
 
-                // 4. Apply Visibility & Permission Filter
-                if (apptDate <= today) {
-                    const selectors = statusButtonMap[lookupStatus];
+    // 1. Reset Visibility
+    $('.flActionButtons').hide();
 
-                    if (selectors) {
-                        const $buttons = $(selectors);
+    // 2. Define Button Map (Ensure class selectors start with .)
+    const statusButtonMap = {
+        [{{ config('dn_constants.scheduled_appointment_status') }}]: '#appointmentEditButton, #appointmentCheckinButton, #appointmentVoidButton',
+        [{{ config('dn_constants.triage_requested_appointment_status') }}]: '#queueCallButton',
+        [{{ config('dn_constants.rescheduled_appointment_status') }}]: '#appointmentEditButton, #appointmentCheckinButton, #appointmentVoidButton',
+        [{{ config('dn_constants.triage_checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
+        [{{ config('dn_constants.consult_checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
+        [{{ config('dn_constants.checked_in_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
+        [{{ config('dn_constants.called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton, #queueAssignPhysicianButton, #queueCaseCloseButton, #nextassigmentTreatmentButton',
+        [{{ config('dn_constants.consult_called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton',
+        [{{ config('dn_constants.triage_called_appointment_status') }}]: '#queueInchairButton, #queueAbsentOnCallButton, #appointmentUndoCheckinButton',
+        [{{ config('dn_constants.waiting_appointment_status') }}]: '.vitMedButtons, #queueCallButton, #appointmentUndoCheckinButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.appointed_laboratory_status') }}]: '#queueCallButton',
+        [{{ config('dn_constants.triage_waiting_appointment_status') }}]: '#queueCallButton, #appointmentUndoCheckinButton',
+        [{{ config('dn_constants.in_chair_appointment_status') }}]: '.vitMedButtons, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.consult_in_chair_appointment_status') }}]: '.vitMedButtons, #nextassigmentTreatmentButton, #queueCaseCloseButton,#appointmentUndoCheckinButton',
+        [{{ config('dn_constants.triage_in_chair_appointment_status') }}]: '.vitMedButtons, #appointmentUndoCheckinButton',
+        [{{ config('dn_constants.treatment_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.on_call_for_laboratory_status') }}]: '#queueCallButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.lab_requested_laboratory_status') }}]: '#queueCallButton, #queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.waiting_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.on_call_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton',
+        [{{ config('dn_constants.in_chair_for_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+        [{{ config('dn_constants.in_chair_for_laboratory_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+        [{{ config('dn_constants.completed_appointment_status') }}]: '#checkoutTreatmentButton',
+        [{{ config('dn_constants.closed_appointment_status') }}]: '#queueUndoCaseCloseButton',
+        [{{ config('dn_constants.cancelled_appointment_status') }}]: '#appointmentUndoVoidButton',
+        [{{ config('dn_constants.submited_radiography_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+        [{{ config('dn_constants.absent_on_call_for_radiography_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+        [{{ config('dn_constants.absent_on_call_for_laboratory_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
+        [{{ config('dn_constants.absent_on_call_appointment_status') }}]: '#appointmentUndoCheckinButton, #queueCallButton',
+        [{{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }}]: '#queueAssignPhysicianButton, #nextassigmentTreatmentButton, #appointmentUndoCheckinButton, #queueCaseCloseButton, #queueCallButton',
 
-                        // First, hide all buttons to start from a clean state
-                        $('.flActionButtons').hide();
+        // Base mapping contains all 3 possible buttons for these fallback profiles
+        [{{ config('dn_constants.incompleted_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton, #generatecaseno',
+        [{{ config('dn_constants.expired_appointment_status') }}]: '#nextassigmentTreatmentButton, #queueCaseCloseButton, #generatecaseno',
 
-                        $buttons.each(function() {
-                            const $this = $(this);
-                            const map = $this.data('permission-map');
-                            // Default to false unless proven otherwise
-                            let canShow = false;
-                            if (map && typeof map === 'object') {
-                                // We use String() to ensure key comparison works even if lookupStatus is a number
-                                const permission = map[String(lookupStatus)];
 
-                                // Only show if the permission is explicitly true
-                                if (permission === true) {
-                                    canShow = true;
-                                }
-                            } else {
-                                // Fallback for buttons without a map (simple permission)
-                                const simplePermission = $this.data('permission');
-                                if (simplePermission !== false) {
-                                    canShow = true;
-                                }
-                            }
+    };
 
-                            if (canShow) {
-                                $this.show();
-                            } else {
-                                $this.hide();
-                            }
-                        });
+    // 3. Logic: Decide which status to use for the Map lookup
+    let lookupStatus = status;
+
+    // 4. Apply Visibility & Permission Filter
+    if (apptDate <= today) {
+        const selectors = statusButtonMap[lookupStatus];
+
+        if (selectors) {
+            const $buttons = $(selectors);
+
+            $buttons.each(function() {
+                const $this = $(this);
+                const map = $this.data('permission-map');
+                let canShow = false;
+
+                if (map && typeof map === 'object') {
+                    const permission = map[String(lookupStatus)];
+                    if (permission === true) {
+                        canShow = true;
                     }
                 } else {
-                    // Basic actions for future appointments
-                    $('#appointmentEditButton, #appointmentVoidButton').show();
+                    const simplePermission = $this.data('permission');
+                    if (simplePermission !== false) {
+                        canShow = true;
+                    }
                 }
 
-                // 5. Final Constraints
-                // Hide void button if it is an existing case
-                if (casetype === existingCase) {
-                    $('#appointmentVoidButton').hide();
+                if (canShow) {
+                    $this.show();
+                } else {
+                    $this.hide();
                 }
+            });
+        }
+    } else {
+        // Basic actions for future appointments
+        $('#appointmentEditButton, #appointmentVoidButton').show();
+    }
+
+    // 5. Final Constraints & Exceptions
+    // Override visibility rules specifically for incomplete and expired states using case_id values
+    if (status === statusIncomplete || status === statusExpired) {
+        if (isNaN(caseid) || caseid === 0) {
+            // Case ID is null/missing: Only display Generate Case button
+            $('#generatecaseno').show();
+            $('#nextassigmentTreatmentButton, #queueCaseCloseButton').hide();
+        } else {
+            // Case ID exists: Show action buttons, hide generation element
+            $('#generatecaseno').hide();
+            $('#nextassigmentTreatmentButton, #queueCaseCloseButton').show();
+        }
+    }
+
+    // Hide void button if it is an existing case type
+    if (casetype === existingCase) {
+        $('#appointmentVoidButton').hide();
+    }
+}
+
+$(document).on('click', '#generatecaseno', function(e) {
+    e.preventDefault();
+
+    // 1. Force extraction of the value
+    let rawAptID = $('#aptID').val();
+
+    if (!rawAptID && typeof aptID !== 'undefined') {
+        rawAptID = (aptID instanceof jQuery) ? aptID.val() : aptID;
+    }
+
+    if (rawAptID && typeof rawAptID === 'object' && rawAptID.id) {
+        rawAptID = rawAptID.id;
+    }
+
+    // Convert string inputs to base-10 integers cleanly
+    const cleanedAptID = parseInt(rawAptID, 10);
+
+    if (isNaN(cleanedAptID)) {
+        // Explicit Toastr overrides with close button and automatic timeout duration
+        toastr.error('Unable to resolve a valid numerical Appointment ID.', 'Error', {
+            closeButton: true,
+            timeOut: 5000,
+            extendedTimeOut: 1000
+        });
+        return;
+    }
+
+    Swal.fire({
+        title: 'Generate Case?',
+        text: 'This will instantly instantiate a new case number for this record.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Generate',
+        cancelButtonText: 'Cancel',
+        customClass: {
+            confirmButton: 'btn btn-info mx-2',
+            cancelButton: 'btn btn-danger mx-2'
+        },
+        buttonsStyling: false,
+        showLoaderOnConfirm: true,
+        allowOutsideClick: false,
+        preConfirm: () => {
+            return $.ajax({
+                url: '/api/appointments/generate-case',
+                type: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${apiToken}`,
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: {
+                    appointment_id: cleanedAptID
+                }
+            })
+            .then(response => {
+                if (!response.success) {
+                    throw new Error(response.message || 'Generation script failed execution.');
+                }
+                return response;
+            })
+            .catch(error => {
+                Swal.showValidationMessage(
+                    `Request Failed: ${error.responseJSON?.message || error.message || 'Server error'}`
+                );
+                return false;
+            });
+        }
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            toastr.success(`Case File created successfully. Case No: ${result.value.case_no}`, 'Success', {
+                closeButton: true,
+                timeOut: 5000,
+                extendedTimeOut: 1000
+            });
+
+            $('#generatecaseno').fadeOut(300);
+
+            // Reload DataTables data source seamlessly without broken table structures
+            if ($.fn.DataTable.isDataTable('#listAppointments')) {
+                $('#listAppointments').DataTable().ajax.reload(null, false);
+            } else {
+                $('#listAppointments').DataTable().draw(false);
             }
+
+            // Refresh the Card layout layout elements
+            if (typeof loadAppointmentsCardView === 'function') {
+                loadAppointmentsCardView();
+            }
+
+            if (typeof showAppointmentInfo === 'function') {
+                showAppointmentInfo(cleanedAptID, false);
+            }
+        }
+    });
+});
+
             $('#appointmentEditButton').click(function() {
                 const id = $('#aptID').val();
                 if (!id) {

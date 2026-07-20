@@ -13,6 +13,7 @@ return [
     'booking_code_prefix' => 'BKG',
     'prescription_code_prefix' => 'PRE',
     'chief_of_complaint_prefix'=>'CC',
+    'consultation_prefix' => 'CSTN',
     'clinical_finding_prefix'=>'CF',
     'treatment_plan_prefix'=>'TRTP',
     'Dignosois_prefix'=>'DG',
