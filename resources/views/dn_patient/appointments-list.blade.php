@@ -6060,7 +6060,6 @@
             const pusherCluster = "{{ config('broadcasting.connections.pusher.options.cluster') }}";
             const csrfToken = "{{ csrf_token() }}";
             const apiToken = $('meta[name="sanctum-token"]').attr('content');
-            const prescriptionItems = @json($prescriptionItemsWithCategoryNames);
             const RADIO_EXAMS = @json(config('dn_options.radio_graphy_examiniation'));
             let rowCounter = 0;
             let rowIdx = 0;
@@ -6427,142 +6426,250 @@
                         return;
                 }
             });
-            /**
-             * Dedicated Handler for Treatment Plan
-             * Separated from Complaints/Findings to avoid modal conflicts
-             */
             $(document).on('click', '#btn-add-plan', function(e) {
-                e.preventDefault();
+    e.preventDefault();
 
-                const title = $(this).data('title') || 'Treatment Plan';
-                const status = $('.apt-status-label-target').first().text().trim();
-                $('#treatment_type').val('treatment_plan');
+    const title = $(this).data('title') || 'Treatment Plan';
+    const status = $('.apt-status-label-target').first().text().trim();
+    $('#treatment_type').val('treatment_plan');
 
-                const ALLOWED_STATUSES = [
-                    'In-chair for treatement', 'Radiography Submited',
-                    'Waiting for radiograpy', 'In-chair for radiograpy',
-                    'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete','Out of schedule'
-                ];
+    const ALLOWED_STATUSES = [
+        'In-chair for treatement', 'Radiography Submited',
+        'Waiting for radiograpy', 'In-chair for radiograpy',
+        'Waiting for Laboratory', 'On call for laboratory',
+        'In-chair for laboratory', 'In complete','Out of schedule'
+    ];
 
-                if (!ALLOWED_STATUSES.includes(status)) {
-                    toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
-                    return;
-                }
+    if (!ALLOWED_STATUSES.includes(status)) {
+        toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
+        return;
+    }
 
-                // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
-                $('#section_chief_complaint').show();
-                $('#treatment-modals-slide-in').modal('show');
-                $('.historyrow').hide();
-                $('.mainrowfirst').hide();
-                $('#agreedtreatementrow').empty(); // Faster than .html('')
-                $('.treatmenttitle').text(`Add ${title}`);
-                $('#treatment-title-text').text(title);
-                $('#savetreatment').text('Save');
-                $('#treatmentAddBasicCollapseInformation').collapse('hide');
+    // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
+    $('#section_chief_complaint').show();
+    $('#treatment-modals-slide-in').modal('show');
+    $('.historyrow').hide();
+    $('.mainrowfirst').hide();
+    $('#agreedtreatementrow').empty(); // Clears out old elements safely
+    $('.treatmenttitle').text(`Add ${title}`);
+    $('#treatment-title-text').text(title);
+    $('#savetreatment').text('Save');
+    $('#treatmentAddBasicCollapseInformation').collapse('hide');
 
-                addNewTreatmentPlanSection();
-            });
+    addNewTreatmentPlanSection();
+});
 
-            let planCounter = 0;
-            const planEditors = {};
+let planCounter = 0;
+const planEditors = {};
 
-            function addNewTreatmentPlanSection() {
-                planCounter++;
-                const timestamp = Date.now();
-                const sectionId = `plan_section_${timestamp}`;
-                const editorId = `plan_editor_${timestamp}`;
+function addNewTreatmentPlanSection() {
+    planCounter++;
+    const timestamp = Date.now();
+    const sectionId = `plan_section_${timestamp}`;
+    const editorId = `plan_editor_${timestamp}`;
 
-                // 🌟 PERFORMANCE FIX 1: Generate options ONCE and reuse them for both dropdowns
-                const cachedOptionsHTML = typeof getClinicOptionsHTML === 'function' ? getClinicOptionsHTML() : '';
+    // Generate clean template markup with empty select tags (no initial loops)
+    const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter);
 
-                // Pass the pre-rendered options directly into the template function
-                const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter, cachedOptionsHTML);
+    // Append and visually reveal the section
+    const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(300);
 
-                const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(300); // Quickened fade animation boundary
+    // Defer heavy instantiation tasks to the next thread cycle to avoid browser thread lock
+    setTimeout(() => {
+        initRemoteSelect2(`#recommended-${sectionId}`, 'clinic');
+        initRemoteSelect2(`#agreed-${sectionId}`, 'clinic');
 
-                // 🌟 PERFORMANCE FIX 2: Defer heavier rendering UI tasks (Select2 & CKEditor) to the next execution cycle
-                setTimeout(() => {
-                    $(`#${sectionId} .select2`).select2({
-                        width: '100%',
-                        placeholder: "Select Treatment"
-                    });
+        ClassicEditor.create(document.querySelector(`#${editorId}`))
+            .then(editor => {
+                planEditors[sectionId] = editor;
+            })
+            .catch(err => console.error(err));
+    }, 50);
 
-                    ClassicEditor.create(document.querySelector(`#${editorId}`))
-                        .then(editor => {
-                            planEditors[sectionId] = editor;
-                        })
-                        .catch(err => console.error(err));
-                }, 50);
+    // Smooth scroll down to view container layout target
+    $('html, body').animate({
+        scrollTop: $newSection.offset().top - 100
+    }, 400);
+}
 
-                // Smooth scroll down to view element container layout target
-                $('html, body').animate({
-                    scrollTop: $newSection.offset().top - 100
-                }, 400);
-            }
+// Clean HTML generator with empty select nodes to optimize DOM injection speeds
+function getTreatmentPlanSectionHTML(sectionId, editorId, counter) {
+    return `
+    <div class="col-12">
+        <div class="treatment-section border rounded bg-white p-3" id="${sectionId}" data-type="treatment_plan">
 
-            // Accept options parameter to drop thread evaluation complexity down to zero inside template string interpolation
-            function getTreatmentPlanSectionHTML(sectionId, editorId, counter, optionsHtml) {
-                return `
-                <div class="col-12">
-                    <div class="treatment-section border rounded bg-white p-3" id="${sectionId}" data-type="treatment_plan">
+            <!-- Header Section -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-dark">
+                    <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                    Treatment Plan #${counter} <span class="text-danger">*</span>
+                </h6>
+            </div>
 
-                        <!-- Header Section -->
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h6 class="fw-bold mb-0 text-dark">
-                                <i class="fas fa-clipboard-list me-2 text-primary"></i>
-                                Treatment Plan #${counter} <span class="text-danger">*</span>
-                            </h6>
-                        </div>
-
-                        <!-- Selection Grid -->
-                        <div class="row">
-                            <!-- Recommended Treatment Column -->
-                            <div class="col-lg-6 col-12">
-                                <div class="selected-values-container" id="selected-recommended-${sectionId}"></div>
-                                <div class="mb-1">
-                                    <label class="form-label fw-bold small" for="recommended-${sectionId}">Recommended Treatment</label>
-                                    <select class="form-select select2 recommended-treatment"
-                                        id="recommended-${sectionId}"
-                                        multiple="multiple"
-                                        data-placeholder="Select Recommended Treatment"
-                                        data-section-id="${sectionId}">
-                                        ${optionsHtml}
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Agreed Treatment Column -->
-                            <div class="col-lg-6 col-12">
-                                <div class="selected-values-container" id="selected-agreed-${sectionId}"></div>
-                                <div class="mb-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <label class="form-label fw-bold small mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
-                                        <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
-                                            <i class="fas fa-copy me-1"></i> Copy from Recommended
-                                        </a>
-                                    </div>
-                                    <select class="form-select select2 agreed-treatment"
-                                            id="agreed-${sectionId}"
-                                            multiple="multiple"
-                                            data-placeholder="Select Agreed Treatment"
-                                            data-section-id="${sectionId}">
-                                        ${optionsHtml}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- CKEditor Notes Section -->
-                        <div class="mt-3">
-                            <label class="form-label fw-bold small">Additional Notes</label>
-                            <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
-                        </div>
-
+            <!-- Selection Grid -->
+            <div class="row">
+                <!-- Recommended Treatment Column -->
+                <div class="col-lg-6 col-12">
+                    <div class="selected-values-container" id="selected-recommended-${sectionId}"></div>
+                    <div class="mb-1">
+                        <label class="form-label fw-bold small" for="recommended-${sectionId}">Recommended Treatment</label>
+                        <select class="form-select recommended-treatment"
+                            id="recommended-${sectionId}"
+                            multiple="multiple"
+                            data-placeholder="Select Recommended Treatment"
+                            data-section-id="${sectionId}">
+                            <!-- Kept empty. Options dynamically stream from API when clicked -->
+                        </select>
                     </div>
                 </div>
-                `;
+
+                <!-- Agreed Treatment Column -->
+                <div class="col-lg-6 col-12">
+                    <div class="selected-values-container" id="selected-agreed-${sectionId}"></div>
+                    <div class="mb-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-bold small mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
+                            <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
+                                <i class="fas fa-copy me-1"></i> Copy from Recommended
+                            </a>
+                        </div>
+                        <select class="form-select agreed-treatment"
+                                id="agreed-${sectionId}"
+                                multiple="multiple"
+                                data-placeholder="Select Agreed Treatment"
+                                data-section-id="${sectionId}">
+                            <!-- Kept empty. Options dynamically stream from API when clicked -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CKEditor Notes Section -->
+            <div class="mt-3">
+                <label class="form-label fw-bold small">Additional Notes</label>
+                <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
+            </div>
+
+        </div>
+    </div>
+    `;
+}
+
+// Global Reusable Asynchronous Select2 Engine
+function initRemoteSelect2(selector, itemType) {
+    $(selector).select2({
+        width: '100%',
+        placeholder: $(selector).data('placeholder'),
+        allowClear: true,
+        dropdownParent: $(selector).parent(),
+        ajax: {
+            url: '/api/regitems/search',
+            dataType: 'json',
+            delay: 250, // Limits database requests via debouncing
+            data: function (params) {
+                return {
+                    q: params.term,
+                    page: params.page || 1,
+                    type: itemType
+                };
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: data.has_more
+                    }
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0 // Shows initial items instantly when dropdown is clicked
+    });
+}
+
+    function copyRecommendedToAgreed(sectionId) {
+        const recommendedDisplay = document.getElementById(`selected-recommended-${sectionId}`);
+        const agreedDisplay = document.getElementById(`selected-agreed-${sectionId}`);
+        const recommendedItems = recommendedDisplay.getElementsByClassName('selected-value-item');
+        if (recommendedItems.length === 0) {
+            // Assuming showToast is a global helper function
+            showToast('No recommended treatments to copy!', 'warning');
+            return;
+        }
+        let copiedCount = 0;
+        for (let item of recommendedItems) {
+            const recommendedValue = item.getAttribute('data-value');
+            const recommendedToothSelectionKey = `recommended-${sectionId}-${recommendedValue}`;
+            const agreedToothSelectionKey = `agreed-${sectionId}-${recommendedValue}`;
+            const existingItem = agreedDisplay.querySelector(`[data-value="${recommendedValue}"]`);
+            if (!existingItem) {
+                const newItem = item.cloneNode(true);
+                newItem.setAttribute('data-type', 'agreed');
+                newItem.className = newItem.className.replace('alert-danger', 'alert-success').replace('alert-info',
+                    'alert-success');
+                // ii. Update the clone's dental chart ID
+                const clonedDentalChart = newItem.querySelector('.treatment-dental-chart');
+                if (clonedDentalChart) {
+                    clonedDentalChart.setAttribute('id', `agreed-${sectionId}-${recommendedValue}`);
+                }
+                const deleteButton = newItem.querySelector('.btn-outline-danger');
+                if (deleteButton) {
+                    deleteButton.setAttribute('onclick',
+                        `removeSelectedValue('agreed', '${sectionId}', '${recommendedValue}')`);
+                }
+                const toothElements = newItem.querySelectorAll('.mini-tooth');
+                toothElements.forEach(tooth => {});
+                if (toothSelections[recommendedToothSelectionKey]) {
+                    toothSelections[agreedToothSelectionKey] = new Set(toothSelections[recommendedToothSelectionKey]);
+                } else {
+                    toothSelections[agreedToothSelectionKey] = new Set();
+                }
+                // --- D. APPEND TO AGREED DISPLAY ---
+                agreedDisplay.appendChild(newItem);
+                copiedCount++;
+                const newChartContainer = newItem.querySelector('.treatment-dental-chart');
+                if (newChartContainer) {}
             }
+        }
+        if (copiedCount > 0) {
+            showToast(`${copiedCount} recommended treatment(s) copied to agreed treatments!`, 'success');
+        } else {
+            showToast('All recommended treatments are already in agreed treatments!', 'info');
+        }
+    }
+
+    function copyRecommendedToAgreednew(sectionId) {
+    const $recommended = $(`#recommended-${sectionId}`);
+    const $agreed = $(`#agreed-${sectionId}`);
+
+    // 1. Read current selection state objects out of Select2 memory cache
+    const selectedData = $recommended.select2('data');
+
+    if (!selectedData || selectedData.length === 0) {
+        // If nothing is selected on the left, clear the right side cleanly
+        $agreed.val([]).trigger('change');
+        return;
+    }
+
+    // 2. Loop through selections and append missing options into the DOM markup
+    selectedData.forEach(item => {
+        if ($agreed.find(`option[value="${item.id}"]`).length === 0) {
+            const newOption = new Option(item.text, item.id, true, true);
+            $agreed.append(newOption);
+        }
+    });
+
+    // 3. Extract pure ID strings array
+    const recommendedIds = $recommended.val() || [];
+
+    // 4. Sync the data value array state
+    $agreed.val(recommendedIds);
+
+    // 5. CRITICAL FIX: Trigger BOTH Select2 display repaint and global native DOM change listeners
+    $agreed.trigger('change.select2'); // Refreshes Select2 container UI elements
+    $agreed.get(0).dispatchEvent(new Event('change', { bubbles: true })); // Fires custom UI tag/badge scripts
+}
             $(document).on('click', '#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
                 // 1. Get dynamic data from the clicked button
                 const type = $(this).data('type');
@@ -8475,51 +8582,7 @@
                 }
             }
 
-                        // 1. Parse the Laravel backend collection safely
-            const clinicItems = @json($clinicItemsWithCategoryNames);
 
-            // 2. Initialize a global string cache bucket
-            let cachedClinicOptionsHTML = null;
-
-            // 3. Immediately pre-compile the HTML string as soon as the file loads
-            (function preCompileClinicOptions() {
-                if (typeof clinicItems !== 'undefined' && clinicItems !== null) {
-                    const fragments = [];
-
-                    Object.keys(clinicItems).forEach(category => {
-                        fragments.push(`<optgroup label="${escapeHtml(category)}">`);
-
-                        clinicItems[category].forEach(item => {
-                            fragments.push(`
-                                <option value="${item.id}" data-code="${escapeHtml(item.Code)}">
-                                    ${escapeHtml(item.Code)} - ${escapeHtml(item.Name)}
-                                </option>
-                            `);
-                        });
-
-                        fragments.push(`</optgroup>`);
-                    });
-
-                    // Save the compiled string to our permanent cache
-                    cachedClinicOptionsHTML = fragments.join('');
-                }
-            })();
-
-            // 4. Ultra-fast short-circuit getter function
-            function getClinicOptionsHTML() {
-                return cachedClinicOptionsHTML || '';
-            }
-
-            // Helper utility to protect string execution layers
-            function escapeHtml(str) {
-                if (!str) return '';
-                return str.toString()
-                    .replace(/&/g, "&amp;")
-                    .replace(/</g, "&lt;")
-                    .replace(/>/g, "&gt;")
-                    .replace(/"/g, "&quot;")
-                    .replace(/'/g, "&#039;");
-            }
             let sectionCounters = {
                 chief_complaint: 0,
                 clinical_finding: 0,
@@ -9026,56 +9089,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 showToast('Section removed!', 'info');
             }
 
-            function copyRecommendedToAgreed(sectionId) {
-                const recommendedDisplay = document.getElementById(`selected-recommended-${sectionId}`);
-                const agreedDisplay = document.getElementById(`selected-agreed-${sectionId}`);
-                const recommendedItems = recommendedDisplay.getElementsByClassName('selected-value-item');
-                if (recommendedItems.length === 0) {
-                    // Assuming showToast is a global helper function
-                    showToast('No recommended treatments to copy!', 'warning');
-                    return;
-                }
-                let copiedCount = 0;
-                for (let item of recommendedItems) {
-                    const recommendedValue = item.getAttribute('data-value');
-                    const recommendedToothSelectionKey = `recommended-${sectionId}-${recommendedValue}`;
-                    const agreedToothSelectionKey = `agreed-${sectionId}-${recommendedValue}`;
-                    const existingItem = agreedDisplay.querySelector(`[data-value="${recommendedValue}"]`);
-                    if (!existingItem) {
-                        const newItem = item.cloneNode(true);
-                        newItem.setAttribute('data-type', 'agreed');
-                        newItem.className = newItem.className.replace('alert-danger', 'alert-success').replace('alert-info',
-                            'alert-success');
-                        // ii. Update the clone's dental chart ID
-                        const clonedDentalChart = newItem.querySelector('.treatment-dental-chart');
-                        if (clonedDentalChart) {
-                            clonedDentalChart.setAttribute('id', `agreed-${sectionId}-${recommendedValue}`);
-                        }
-                        const deleteButton = newItem.querySelector('.btn-outline-danger');
-                        if (deleteButton) {
-                            deleteButton.setAttribute('onclick',
-                                `removeSelectedValue('agreed', '${sectionId}', '${recommendedValue}')`);
-                        }
-                        const toothElements = newItem.querySelectorAll('.mini-tooth');
-                        toothElements.forEach(tooth => {});
-                        if (toothSelections[recommendedToothSelectionKey]) {
-                            toothSelections[agreedToothSelectionKey] = new Set(toothSelections[recommendedToothSelectionKey]);
-                        } else {
-                            toothSelections[agreedToothSelectionKey] = new Set();
-                        }
-                        // --- D. APPEND TO AGREED DISPLAY ---
-                        agreedDisplay.appendChild(newItem);
-                        copiedCount++;
-                        const newChartContainer = newItem.querySelector('.treatment-dental-chart');
-                        if (newChartContainer) {}
-                    }
-                }
-                if (copiedCount > 0) {
-                    showToast(`${copiedCount} recommended treatment(s) copied to agreed treatments!`, 'success');
-                } else {
-                    showToast('All recommended treatments are already in agreed treatments!', 'info');
-                }
-            }
+
             // document.getElementById('saveTreatmentButton').addEventListener('click', function() {
             //     saveTreatmentData();
             // });
@@ -19720,11 +19734,9 @@ function toggleSectionContent(content, containerSelector) {
                                         if (treatment.recommended_treatment_data) {
                                             treatment.recommended_treatment_data
                                                 .forEach((item, index) => {
-                                                    const selector =
-                                                        `.chart-plan-${treatment.id}-recommended-${index}`;
+                                                    const selector = `.chart-plan-${treatment.id}-recommended-${index}`;
                                                     if (item.chart)
-                                                        populateChartGrid(item
-                                                            .chart, selector);
+                                                        populateChartGrid(item.chart, selector);
                                                 });
                                         }
                                         if (treatment.agreed_treatment_data) {
@@ -19733,8 +19745,7 @@ function toggleSectionContent(content, containerSelector) {
                                                 const selector =
                                                     `.chart-plan-${treatment.id}-agreed-${index}`;
                                                 if (item.chart)
-                                                    populateChartGrid(item
-                                                        .chart, selector);
+                                                    populateChartGrid(item.chart, selector);
                                             });
                                         }
                                     } else {
@@ -20069,129 +20080,294 @@ function toggleSectionContent(content, containerSelector) {
                 });
             }
 
-            // --- HANDLER 2: TREATMENT PLAN ---
             function loadTreatmentPlan(id, type, $btn) {
-                const sectionContainer = $('#agreedtreatementrow');
-                prepareModalUI('Update', getTreatmentTitle(type));
-                sectionContainer.empty(); // Clear current UI
+    const sectionContainer = $('#agreedtreatementrow');
+    prepareModalUI('Update', getTreatmentTitle(type));
+    sectionContainer.empty(); // Clear current UI
 
-                // Show loading state on button
-                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+    // Show loading state on button
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
 
-                // Converted from $.get to $.ajax to cleanly allow API authorization headers
-                $.ajax({
-                        url: `api/treatments/treatement_plan/${id}/edit`,
-                        type: 'GET',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': `Bearer ${apiToken}`, // Re-using your globally defined apiToken
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        dataType: 'json',
-                        success: function(res) {
-                            if (res.success) {
-                                const timestamp = Date.now();
-                                const data = res.data;
-                                fillCommonFields(data);
+    $.ajax({
+        url: `/api/treatments/treatement_plan/${id}/edit`,
+        type: 'GET',
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${apiToken}`,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        dataType: 'json',
+        success: function(res) {
+            if (res.success) {
+                const timestamp = Date.now();
+                const data = res.data;
+                fillCommonFields(data);
 
-                                const sectionId = `plan_section_${timestamp}`;
-                                const editorId = `plan_editor_${timestamp}`;
+                const sectionId = `plan_section_${timestamp}`;
+                const editorId = `plan_editor_${timestamp}`;
 
-                                // 1. Generate the Section Wrapper
-                                const sectionHtml = getTreatmentPlanSectionHTML(sectionId, editorId, 1);
-                                const $newSection = $(sectionHtml).appendTo(sectionContainer).hide().fadeIn(500);
-                                $('html, body').animate({
-                                    scrollTop: $newSection.offset().top - 100
-                                }, 500);
+                // 1. Generate the Section Wrapper
+                const sectionHtml = getTreatmentPlanSectionHTML(sectionId, editorId, 1);
+                const $newSection = $(sectionHtml).appendTo(sectionContainer).hide().fadeIn(500);
 
-                                // 2. Loop through Recommended Items
-                                if (data.recommended_treatments) {
-                                    data.recommended_treatments.forEach(item => {
-                                        const containerId = `selected-recommended-${sectionId}`;
-                                        const itemName = `${item.code}-${item.name}`;
-                                        const itemId = item.id;
-                                        const chartData = item.dental_chart_selections || "";
+                // Cache DOM references for select dropdowns
+                const $recSelect = $(`#recommended-${sectionId}`);
+                const $agrSelect = $(`#agreed-${sectionId}`);
 
-                                        addSelectedValueCore('recommended', sectionId, containerId, itemId,
-                                            itemName);
+            //    $recSelect.empty().val(null).trigger('change.select2');
+            //     $agrSelect.empty().val(null).trigger('change.select2');
 
-                                        // Pre-fill the dental chart for this item specifically
-                                        if (chartData) {
-                                            const dentalChartId = `recommended-${sectionId}-${itemId}`;
-                                            setTimeout(() => {
-                                                populateChartGrid(chartData, `#${dentalChartId}`);
-                                                const toothSelectionKey =
-                                                    `recommended-${sectionId}-${itemId}`;
-                                                toothSelections[toothSelectionKey] = new Set(chartData
-                                                    .split(' '));
-                                            }, 150);
-                                        }
-                                    });
-                                }
+                $('html, body').animate({
+                    scrollTop: $newSection.offset().top - 100
+                }, 500);
 
-                                // 3. Loop through Agreed Items
-                                if (data.agreed_treatments) {
-                                    data.agreed_treatments.forEach(item => {
-                                        const containerId = `selected-agreed-${sectionId}`;
-                                        const itemName = `${item.code}-${item.name}`;
-                                        const itemId = item.id;
-                                        const chartData = item.dental_chart_selections || "";
+                // Containers where card items are rendered (Verify these match your HTML template properties)
+                const recContainerId = `selected-recommended-${sectionId}`;
+                const agrContainerId = `selected-agreed-${sectionId}`;
 
-                                        addSelectedValueCore('agreed', sectionId, containerId, itemId,
-                                        itemName);
+                // 2. Loop and Force Hard-Render Recommended Items
+                if (data.recommended_treatments) {
+                    data.recommended_treatments.forEach(item => {
+                        const itemName = `${item.code}-${item.name}`;
+                        const itemId = item.id;
+                        const chartData = item.dental_chart_selections || "";
 
-                                        if (chartData) {
-                                            const dentalChartId = `agreed-${sectionId}-${itemId}`;
-                                            setTimeout(() => {
-                                                populateChartGrid(chartData, `#${dentalChartId}`);
-                                                const toothSelectionKey =
-                                                    `agreed-${sectionId}-${itemId}`;
-                                                toothSelections[toothSelectionKey] = new Set(chartData
-                                                    .split(' '));
-                                            }, 150);
-                                        }
-                                    });
-                                }
+                        // A. Push the actual selected option into the underlying raw select element
+                        const option = new Option(itemName, itemId, true, true);
+                        $recSelect.append(option);
 
-                                // Initialize Select2 specifically for this new section
-                                $(`#${sectionId} .select2`).select2({
-                                    width: '100%',
-                                    placeholder: "Select Treatment"
-                                });
+                        // B. Force your UI engine to render an independent card element for this item
+                        addSelectedValueCore('recommended', sectionId, recContainerId, itemId, itemName);
 
-                                // Initialize CKEditor
-                                ClassicEditor.create(document.querySelector(`#${editorId}`))
-                                    .then(editor => {
-                                        planEditors[sectionId] = editor;
-                                        if (data.content) {
-                                            editor.setData(data.content);
-                                        }
-                                        console.log(`Editor for ${sectionId} is ready and populated.`);
-                                    })
-                                    .catch(err => {
-                                        console.error(`Error initializing editor ${editorId}:`, err);
-                                    });
-
-                                $('#treatment-modals-slide-in').modal('show');
-                            }
+                        // C. Register the chart selection values in global tracking memory
+                        if (chartData) {
+                            const toothSelectionKey = `recommended-${sectionId}-${itemId}`;
+                            toothSelections[toothSelectionKey] = new Set(chartData.split(' '));
                         }
-                    })
-                    .fail((xhr) => {
-                        // Intercept session or token expiration gracefully
-                        if (xhr.status === 401) {
-                            toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
-                            window.location.href = '/login';
-                            return;
-                        }
-
-                        const errorMsg = xhr.responseJSON?.message || 'Failed to load plan';
-                        toastrMessage('error', errorMsg, 'Error');
-                    })
-                    .always(() => {
-                        $btn.prop('disabled', false).html('<i class="fa-solid fa-pen-to-square"></i>');
                     });
-            }
+                }
 
+                // 3. Loop and Force Hard-Render Agreed Items
+                if (data.agreed_treatments) {
+                    data.agreed_treatments.forEach(item => {
+                        const itemName = `${item.code}-${item.name}`;
+                        const itemId = item.id;
+                        const chartData = item.dental_chart_selections || "";
+
+                        const option = new Option(itemName, itemId, true, true);
+                        $agrSelect.append(option);
+
+                        addSelectedValueCore('agreed', sectionId, agrContainerId, itemId, itemName);
+
+                        if (chartData) {
+                            const toothSelectionKey = `agreed-${sectionId}-${itemId}`;
+                            toothSelections[toothSelectionKey] = new Set(chartData.split(' '));
+                        }
+                    });
+                }
+
+                // 4. Initialize Select2 on the elements *after* the raw options are selected and cards exist
+                initRemoteSelect2(`#recommended-${sectionId}`, 'clinic');
+                initRemoteSelect2(`#agreed-${sectionId}`, 'clinic');
+
+
+              // 🌟 Clear the underlying option elements, nullify selection value state, and sync Select2
+                $recSelect.empty().val(null).trigger('change.select2');
+                $agrSelect.empty().val(null).trigger('change.select2');
+
+                // 5. Paint the individual dental chart configurations directly via their item IDs
+                setTimeout(() => {
+                    if (data.recommended_treatments) {
+                        data.recommended_treatments.forEach(item => {
+                            if (item.dental_chart_selections) {
+                                // Explicitly target the ID wrapper created by addSelectedValueCore
+                                const targetSelector = `#recommended-${sectionId}-${item.id}`;
+                                if ($(targetSelector).length) {
+                                    populateChartGrid(item.dental_chart_selections, targetSelector);
+                                } else {
+                                    // Fallback if your template replaces item.id with sequential indices (1, 2, 3...)
+                                    console.warn(`Looking for chart container wrapper: ${targetSelector}`);
+                                }
+                            }
+                        });
+                    }
+                    if (data.agreed_treatments) {
+                        data.agreed_treatments.forEach(item => {
+                            if (item.dental_chart_selections) {
+                                const targetSelector = `#agreed-${sectionId}-${item.id}`;
+                                if ($(targetSelector).length) {
+                                    populateChartGrid(item.dental_chart_selections, targetSelector);
+                                }
+                            }
+                        });
+                    }
+                }, 250);
+
+                // Initialize CKEditor
+                ClassicEditor.create(document.querySelector(`#${editorId}`))
+                    .then(editor => {
+                        planEditors[sectionId] = editor;
+                        if (data.content) {
+                            editor.setData(data.content);
+                        }
+                    })
+                    .catch(err => {
+                        console.error(`Error initializing editor ${editorId}:`, err);
+                    });
+
+                $('#treatment-modals-slide-in').modal('show');
+            }
+        }
+    })
+    .fail((xhr) => {
+        if (xhr.status === 401) {
+            toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+            window.location.href = '/login';
+            return;
+        }
+        const errorMsg = xhr.responseJSON?.message || 'Failed to load plan';
+        toastrMessage('error', errorMsg, 'Error');
+    })
+    .always(() => {
+        $btn.prop('disabled', false).html('<i class="fa-solid fa-pen-to-square"></i>');
+    });
+}
+            // --- HANDLER 2: TREATMENT PLAN ---
+            function loadTreatmentPlanold(id, type, $btn) {
+            const sectionContainer = $('#agreedtreatementrow');
+            prepareModalUI('Update', getTreatmentTitle(type));
+            sectionContainer.empty(); // Clear current UI
+
+            // Show loading state on button
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+
+            // Converted from $.get to $.ajax to cleanly allow API authorization headers
+            $.ajax({
+                url: `/api/treatments/treatement_plan/${id}/edit`, // Added leading slash for route safety
+                type: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': `Bearer ${apiToken}`, // Re-using your globally defined apiToken
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                dataType: 'json',
+        success: function(res) {
+            if (res.success) {
+                const timestamp = Date.now();
+                const data = res.data;
+                fillCommonFields(data);
+
+                const sectionId = `plan_section_${timestamp}`;
+                const editorId = `plan_editor_${timestamp}`;
+
+                // 1. Generate the Section Wrapper (containing empty selects)
+                const sectionHtml = getTreatmentPlanSectionHTML(sectionId, editorId, 1);
+                const $newSection = $(sectionHtml).appendTo(sectionContainer).hide().fadeIn(500);
+
+                // Cache DOM references for the newly injected select components
+                const $recSelect = $(`#recommended-${sectionId}`);
+                const $agrSelect = $(`#agreed-${sectionId}`);
+
+                $recSelect.empty().val(null);
+                $agrSelect.empty().val(null);
+
+                $('html, body').animate({
+                    scrollTop: $newSection.offset().top - 100
+                }, 500);
+
+                // 2. Loop through and map Recommended Items
+                if (data.recommended_treatments) {
+                    data.recommended_treatments.forEach(item => {
+                        const containerId = `selected-recommended-${sectionId}`;
+                        const itemName = `${item.code}-${item.name}`;
+                        const itemId = item.id;
+                        const chartData = item.dental_chart_selections || "";
+
+                        // Render custom UI layout badges/grids
+                        addSelectedValueCore('recommended', sectionId, containerId, itemId, itemName);
+
+                        // 🌟 CRITICAL FIX: Add the missing selected option tag to the select element
+                        const option = new Option(itemName, itemId, true, true);
+                        $recSelect.append(option);
+
+                        // Pre-fill the dental chart for this item specifically
+                        if (chartData) {
+                            const dentalChartId = `recommended-${sectionId}-${itemId}`;
+                            setTimeout(() => {
+                                populateChartGrid(chartData, `#${dentalChartId}`);
+                                const toothSelectionKey = `recommended-${sectionId}-${itemId}`;
+                                toothSelections[toothSelectionKey] = new Set(chartData.split(' '));
+                            }, 150);
+                        }
+                    });
+                }
+
+                // 3. Loop through and map Agreed Items
+                if (data.agreed_treatments) {
+                    data.agreed_treatments.forEach(item => {
+                        const containerId = `selected-agreed-${sectionId}`;
+                        const itemName = `${item.code}-${item.name}`;
+                        const itemId = item.id;
+                        const chartData = item.dental_chart_selections || "";
+
+                        // Render custom UI layout badges/grids
+                        addSelectedValueCore('agreed', sectionId, containerId, itemId, itemName);
+
+                        // 🌟 CRITICAL FIX: Add the missing selected option tag to the select element
+                        const option = new Option(itemName, itemId, true, true);
+                        $agrSelect.append(option);
+
+                        if (chartData) {
+                            const dentalChartId = `agreed-${sectionId}-${itemId}`;
+                            setTimeout(() => {
+                                populateChartGrid(chartData, `#${dentalChartId}`);
+                                const toothSelectionKey = `agreed-${sectionId}-${itemId}`;
+                                toothSelections[toothSelectionKey] = new Set(chartData.split(' '));
+                            }, 150);
+                        }
+                    });
+                }
+
+                // 3. Initialize Select2 *after* the raw options exist in the DOM
+                initRemoteSelect2(`#recommended-${sectionId}`, 'clinic');
+                initRemoteSelect2(`#agreed-${sectionId}`, 'clinic');
+
+                // 4. Trigger the change event ONCE.
+                // Select2 will read the existing options natively, and your UI will render clean cards without duplicating.
+                $recSelect.trigger('change');
+                $agrSelect.trigger('change');
+
+                // Initialize CKEditor
+                ClassicEditor.create(document.querySelector(`#${editorId}`))
+                    .then(editor => {
+                        planEditors[sectionId] = editor;
+                        if (data.content) {
+                            editor.setData(data.content);
+                        }
+                        console.log(`Editor for ${sectionId} is ready and populated.`);
+                    })
+                    .catch(err => {
+                        console.error(`Error initializing editor ${editorId}:`, err);
+                    });
+
+                $('#treatment-modals-slide-in').modal('show');
+            }
+        }
+    })
+    .fail((xhr) => {
+        if (xhr.status === 401) {
+            toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+            window.location.href = '/login';
+            return;
+        }
+
+        const errorMsg = xhr.responseJSON?.message || 'Failed to load plan';
+        toastrMessage('error', errorMsg, 'Error');
+    })
+    .always(() => {
+        $btn.prop('disabled', false).html('<i class="fa-solid fa-pen-to-square"></i>');
+    });
+}
             // --- SHARED HELPERS ---
             function fillCommonFields(data) {
                 $('#treatment_id').val(data.id);
@@ -20292,71 +20468,7 @@ function toggleSectionContent(content, containerSelector) {
                 }, 50);
             }
 
-            function getTreatmentPlanSectionHTML(sectionId, editorId, counter) {
-            return `
-            <div class="col-12">
-                <div class="treatment-section border rounded bg-white" id="${sectionId}" data-type="treatment_plan">
 
-                    <!-- Header Section -->
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6 class="fw-bold mb-0 text-dark">
-                            <i class="fas fa-clipboard-list me-2 text-primary"></i>
-                            Treatment Plan <span class="text-danger">*</span>
-                        </h6>
-                    </div>
-
-                    <!-- Selection Grid -->
-                    <div class="row">
-                        <!-- Recommended Treatment Column -->
-                        <div class="col-lg-6 col-12">
-                            <div class="selected-values-container" id="selected-recommended-${sectionId}">
-                                <!-- Selected values with individual dental charts will be appended here -->
-                            </div>
-                            <div class="mb-1">
-                                <label class="form-label fw-bold" for="recommended-${sectionId}">Recommended Treatment</label>
-                                <select class="form-select select2 recommended-treatment"
-                                    id="recommended-${sectionId}"
-                                    multiple="multiple"
-                                    data-placeholder="Select Recommended Treatment"
-                                    data-section-id="${sectionId}">
-                                    ${getClinicOptionsHTML()}
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Agreed Treatment Column -->
-                        <div class="col-lg-6 col-12">
-                            <div class="selected-values-container" id="selected-agreed-${sectionId}">
-                                <!-- Selected values with individual dental charts will be appended here -->
-                            </div>
-                            <div class="mb-1">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <label class="form-label fw-bold mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
-                                    <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
-                                        <i class="fas fa-copy me-1"></i> Copy from Recommended
-                                    </a>
-                                </div>
-                                <select class="form-select select2 agreed-treatment"
-                                        id="agreed-${sectionId}"
-                                        multiple="multiple"
-                                        data-placeholder="Select Agreed Treatment"
-                                        data-section-id="${sectionId}">
-                                    ${getClinicOptionsHTML()}
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- CKEditor Notes Section -->
-                    <div class="mt-3">
-                        <label class="form-label fw-bold">Additional Notes</label>
-                        <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
-                    </div>
-
-                </div>
-            </div>
-            `;
-        }
             function updateRowIndices(tbody) {
                 tbody.find('tr').each(function(index) {
                     $(this).find('.row-index').text(index + 1);
