@@ -8,6 +8,7 @@ use App\Models\{customer,customer2,settlement,
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Yajra\Datatables\Datatables;
+use Illuminate\Validation\Rule;
 use Response;
 use Carbon\Carbon;
 
@@ -61,27 +62,30 @@ class CustomerController extends Controller
         return response()->json(['customer_data' => $customer_data]);
     }
 
+    public function fetchTradeNameVAT(Request $request){
+        $cus_vat = $_POST['cus_vat'];
+        $customer_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE customers.VatNumber='.$cus_vat);
+        return response()->json(['customer_data' => $customer_data]);
+    }
+
     function checkdataexist($id){
-        $exist=Creditlogs::where('customer_id', $id)->exists();
+        $exist = Creditlogs::where('customer_id', $id)->exists();
         return Response::json(['exist' => $exist]);
     }
 
     public function showcreditlog($id){
-        //$creditlog=Creditlogs::with('sales.stores')->get();
-                $creditlog=Creditlogs::join('sales','creditlogs.sale_id','sales.id')
-                ->join('stores','sales.StoreId','stores.id')
-                ->where('customer_id',$id)
-                ->get([
-                        'stores.Name','sales.VoucherType','sales.CustomerMRC','sales.VoucherNumber',
-                        'sales.invoiceNo','creditlogs.salesdate','creditlogs.setlementdate',
-                        'creditlogs.dayremain','creditlogs.scores','creditlogs.id','creditlogs.sale_id','sales.settlementexpiredate'
-                        ]);
-                return datatables()->of($creditlog)->addIndexColumn()->toJson();
+        $creditlog = Creditlogs::join('sales','creditlogs.sale_id','sales.id')
+        ->leftJoin('stores','sales.StoreId','stores.id')
+        ->where('customer_id',$id)
+        ->get([
+            'stores.Name','sales.VoucherType','sales.CustomerMRC','sales.VoucherNumber',
+            'sales.invoiceNo','creditlogs.salesdate','creditlogs.setlementdate',
+            'creditlogs.dayremain','creditlogs.scores','creditlogs.id','creditlogs.sale_id','sales.settlementexpiredate'
+        ]);
+        return datatables()->of($creditlog)->addIndexColumn()->toJson();
     }
 
-    public function showCustomerInfoData($id)
-    {
-        
+    public function showCustomerInfoData($id){ 
         $creditscore=0;
         $totalscore=0;
         $count=0;
@@ -119,6 +123,7 @@ class CustomerController extends Controller
                                 'totalscore'=>$totalscore
                             ]);
     }
+
     public function edit($id){
         $creditscore=0;
         $totalscore=0;
@@ -153,8 +158,9 @@ class CustomerController extends Controller
                                 'totalscore'=>$totalscore
                             ]);
     }
+
     public function checksyncustomer(){
-         $cus=DB::select('select * from customers');
+        $cus=DB::select('select * from customers');
         foreach($cus as $customer){
             $createddateval=$customer->created_at;
             $datetime = Carbon::createFromFormat('Y-m-d H:i:s', $createddateval)->settings(['timezone' => 'Africa/Addis_Ababa'])->format('Y-m-d @ g:i:s A');
@@ -163,14 +169,12 @@ class CustomerController extends Controller
         return Response::json(['success' => '1']);
     }
 
-    public function showCustomerData()
-    {
-        $cus=DB::select('SELECT id, Name, Code, CustomerCategory, DefaultPrice, TinNumber, VatNumber, IFNULL(MRCNumber,"") AS MRCNumber, VatType, Witholding, PhoneNumber, OfficePhone, EmailAddress, Address, Website, Country, Memo, ActiveStatus, Reason, IsDeleted, CreditLimitPeriod, CreditLimit, created_at, updated_at,salesamount,MinimumPurchaseAmount,IsWholesaleBefore FROM customers AS cus WHERE cus.id>1 AND cus.IsDeleted=1 ORDER BY id DESC');
+    public function showCustomerData(){
+        $cus = DB::select('SELECT id, Name, Code, CustomerCategory, DefaultPrice, TinNumber, VatNumber, IFNULL(MRCNumber,"") AS MRCNumber, VatType, Witholding, PhoneNumber, OfficePhone, EmailAddress, Address, Website, Country, Memo, ActiveStatus, Reason, IsDeleted, CreditLimitPeriod, CreditLimit, created_at, updated_at,salesamount,MinimumPurchaseAmount,IsWholesaleBefore FROM customers AS cus WHERE cus.id>1 AND cus.IsDeleted=1 ORDER BY id DESC');
         return datatables()->of($cus)->addIndexColumn()->toJson();
     }
 
-    public function showMrcData($id)
-    {
+    public function showMrcData($id){
         $CustomerId=$id;
         $columnName="CustomerId";
         $mrc=mrc::select('id','CustomerId','MRCNumber','ActiveStatus')->where($columnName,'=',$id)->get();
@@ -186,8 +190,7 @@ class CustomerController extends Controller
             ->make(true);
     }
 
-    public function showBlacklistData()
-    {
+    public function showBlacklistData(){
         $cus=DB::select('select * from blacklists order by id desc');
         if(request()->ajax()) {
             return datatables()->of($cus)
@@ -222,8 +225,7 @@ class CustomerController extends Controller
 
     }
 
-    public function getCustomerCodeCon()
-    {
+    public function getCustomerCodeCon(){
         $settings = DB::table('settings')->latest()->first();
         $ctype=$settings->CustomerCodeType;
         $cprefix=$settings->CustomerCodePrefix;
@@ -233,23 +235,20 @@ class CustomerController extends Controller
         return response()->json(['cuscode'=>$cuscode,'ctype'=>$ctype,'setting'=>$settings]);
     }
 
-
-    public function showCustomerOnBl($cusname)
-    {
-        $CustomerName=$cusname;
-        $columnName="Name";
-        $customer=customer::select('Code','TinNumber','VatNumber')->where($columnName,'=',$cusname)->get();
+    public function showCustomerOnBl($cusname){
+        $CustomerName = $cusname;
+        $columnName = "Name";
+        $customer = customer::select('Code','TinNumber','VatNumber')->where($columnName,'=',$cusname)->get();
         return response()->json($customer);
     }
     
-    public function showBlInfoData($id)
-    {
+    public function showBlInfoData($id){
         $ids=$id;
         $blHeader=DB::select('select * from blacklists where blacklists.id='.$id);
         return response()->json(['blHeader'=>$blHeader]);       
     }
-    public function showCusDetailData($id)
-    {
+
+    public function showCusDetailData($id){
         $detailTable=DB::select('SELECT MRCNumber from customers WHERE customers.id='.$id.' UNION SELECT MRCNumber from mrcs WHERE mrcs.CustomerId='.$id);
         return datatables()->of($detailTable)
         ->addIndexColumn()
@@ -257,8 +256,7 @@ class CustomerController extends Controller
             ->make(true);
     }
 
-    public function showBlDetailData($id)
-    {
+    public function showBlDetailData($id){
         $mrccusname = DB::table('customers')->where('Name', $id)->latest()->first();
         $cusid=$mrccusname->id;
         $detailTable=DB::select('SELECT MRCNumber from customers WHERE customers.id='.$cusid.' UNION SELECT MRCNumber from mrcs WHERE mrcs.CustomerId='.$cusid);
@@ -267,13 +265,13 @@ class CustomerController extends Controller
             ->rawColumns(['action'])
             ->make(true);
     }
+
     /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
-    {
+    public function create(){
         //
     }
 
@@ -283,120 +281,215 @@ class CustomerController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
-    {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $users=Auth()->user();
-        $iswholesalebef=0;
-        $codeType=$request->codetypeinput;
-        $defpay=$request->DefaultPayment;
+    
+    public function store(Request $request){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $users = Auth()->user();
+        $iswholesalebef = 0;
+        $codeType = $request->codetypeinput;
+        $defpay = $request->DefaultPayment;
+        $findid = $request->recordId;
+        $customercode_mode = $request->CustomerCodeMode;
+        $old_code = $request->CustomerOldCode;
         $settings = DB::table('settings')->latest()->first();
-        $cprefix=$settings->CustomerCodePrefix;
-        $cnumber=$settings->CustomerCodeNumber;
-        $rnumberPadding=sprintf("%06d",$cnumber);
-        $customerids=$cprefix.$rnumberPadding;
+        $cprefix = $settings->CustomerCodePrefix;
+        $cnumber = $settings->CustomerCodeNumber;
+        $rnumberPadding = sprintf("%06d",$cnumber);
+        $customerids = $cprefix.$rnumberPadding;
+
         $validator = Validator::make($request->all(), [
-            'name' => ['required','max:255','min:2','unique:customers,Name'],
-            'CustomerId' => ['required','max:255','min:1','unique:customers,Code'],
-            'CustomerCategory' => ['required','max:255','min:2'],
-            'TinNumber' => ['required_if:CustomerCategory,Customer,Customer&Supplier,Supplier','unique:customers,TinNumber'],
-            'VatNumber' => ['unique:customers,VatNumber'],
-            'MrcNumber' => ['required_if:CustomerCategory,Customer&Supplier,Supplier','unique:customers,MRCNumber','unique:mrcs,MRCNumber','unique:companymrcs,MRCNumber'],
-            'PhoneNumber' => ['unique:customers,PhoneNumber'],
+            'entity_cs' => ['required'],
+            'CustomerCategory' => ['required'],
+            'is_foreigner' => 'nullable|boolean',
+
+            'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
+            'name' => ['required','min:2','max:255'],
+            'Sector' => ['nullable'],
+            'TinNumber' => ['required_without:is_foreigner'],
+            'VatNumber' => ['nullable'],
+            'VatDeduct' => ['nullable'],
+            'WitholdDeduct' => ['nullable'],
+            'Memo' => ['nullable'],
+            'CustomerStatus' => ['nullable'],
+
+            'PhoneNumber' => ['nullable'],
+            'OfficePhoneNumber' => ['nullable'],
+            'EmailAddress' => ['nullable'],
+            'Country' => ['required'],
+            'city' => ['nullable'],
+            'subcity' => ['nullable'],
+            'Woreda' => ['nullable'],
+            'HouseNumber' => ['nullable'],
+            'Address' => ['nullable'],
+
+            'AssignedPurchasePerson' => ['nullable'],
+            'PaymentType' => ['nullable'],
+            'PaymentTerm' => ['required_if:PaymentType,Credit'],
+            'Activity' => ['nullable'],
+            
+            'AssignedSalesPerson' => ['nullable'],
+            'DefaultPayment' => ['required'],
+            'MinimumPurchaseAmount' => ['required_if:DefaultPayment,Wholeseller'],
             'CreditLimitPeriod' => ['nullable','required_if:DefaultPayment,Wholeseller'],
             'CreditLimit' => ['required_if:DefaultPayment,Wholeseller'],
-            'MinimumPurchaseAmount' => ['required_if:DefaultPayment,Wholeseller'],
-            'OfficePhoneNumber' => ['unique:customers,OfficePhone'],
-            'EmailAddress' => ['unique:customers,EmailAddress'],
-            'Website' => ['unique:customers,Website'],
-            'CustomerStatus' => ['required','string','max:255','min:2'],  
-            'IsAllowedCreditSales' => ['required_if:CustomerCategory,Customer&Supplier,Customer,Person'],
+
+            'IsAllowedCreditSales' => ['required'],
             'CreditSalesLimitStart' => ['required_if:IsAllowedCreditSales,Allow'],
-            'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allow'],
             'CreditSalesLimitEnd' => ['nullable','gt:CreditSalesLimitStart'],
+            'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allow'],
             'CreditSalesAdditionPercentage' => ['required_if:IsAllowedCreditSales,Allow'],
+            'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allow'],
         ]);
-        $validator->sometimes('CreditSalesLimitEnd', 'required', function($request) {
-            return ($request->IsAllowedCreditSales=='Allow' && $request->unlimitflag=='0');
-        });
-        $validator->sometimes('MinimumPurchaseAmount', 'gt:0', function($request) {
-            return ($request->DefaultPayment=='Wholeseller');
-        });
-        $validator->sometimes('CreditLimit', 'lte:MinimumPurchaseAmount', function($request) {
-            return ($request->DefaultPayment=='Wholeseller');
-        });
-        $validator->sometimes('MinimumPurchaseAmount', 'gte:CreditLimit', function($request) {
-            return ($request->DefaultPayment=='Wholeseller');
-        });
-        if ($validator->passes()) {
-            $cus=new customer;
-            $cus->Name=trim($request->input('name'));
-            if($codeType==1){
-                $cus->Code=$customerids;
-            }
-            if($codeType!=1){
-                $cus->Code=trim($request->input('CustomerId'));
-            }
-            $dpreice=$request->input('dprice');
-            $dpreice = ($dpreice === null || $dpreice === '') ? 'EMPTY' : $dpreice;
-            switch ($dpreice) {
-                case 'EMPTY':
-                    $dpreice='Retailer';
-                    break;
-                
-                default:
-                    $dpreice=$request->input('dprice');
-                    break;
+
+        $validator->after(function ($validator) use ($request, $findid) {
+            $name = $request->name;
+            $tin = $request->TinNumber;
+            $vat = $request->VatNumber;
+            
+            // Build the query
+            $query = DB::table('customers');
+            
+            // Check combination 1: name + taxid + vat
+            $query->where(function ($q) use ($name, $tin, $vat, $findid) {
+                $q->where('Name', $name)
+                  ->where('TinNumber', $tin)
+                  ->where('VatNumber', $vat);
+            });
+            
+            // Check combination 2: name + taxid (when vat is null)
+            if (empty($vat)) {
+                $query->orWhere(function ($q) use ($name, $tin) {
+                    $q->where('Name', $name)
+                      ->where('TinNumber', $tin)
+                      ->whereNull('VatNumber');
+                });
             }
             
-            $cus->Name=trim($request->input('name'));
-            $cus->Code=trim($request->input('CustomerId'));
-            $cus->CustomerCategory=trim($request->input('CustomerCategory'));
-            $cus->DefaultPrice=$dpreice;
-            $cus->TinNumber =trim($request->input('TinNumber'));
-            $cus->VatNumber =trim($request->input('VatNumber'));
-            $cus->MRCNumber =trim($request->input('MrcNumber'));
-            $cus->CreditLimitPeriod =trim($request->input('CreditLimitPeriod'));
-            $cus->CreditLimit =trim($request->input('CreditLimit'));
-            $cus->VatType=trim($request->input('VatDeduct'));
-            $cus->Witholding=trim($request->input('WitholdDeduct'));
-            $cus->PhoneNumber =trim($request->input('PhoneNumber'));
-            $cus->OfficePhone =trim($request->input('OfficePhoneNumber'));
-            $cus->EmailAddress =trim($request->input('EmailAddress'));
-            $cus->Address=trim($request->input('Address'));
-            $cus->Website =trim($request->input('Website'));
-            $cus->Country=trim($request->input('Country'));
-            $cus->Memo=trim($request->input('Memo'));
-            $cus->ActiveStatus=trim($request->input('CustomerStatus'));
-            $cus->Reason=trim($request->input('Reason'));
-            $cus->IsAllowedCreditSales=$request->input('IsAllowedCreditSales');
-            $cus->CreditSalesLimitStart=trim($request->input('CreditSalesLimitStart'));
-            $cus->CreditSalesLimitEnd=trim($request->input('CreditSalesLimitEnd'));
-            $cus->CreditSalesLimitDay=trim($request->input('CreditSalesLimitDay'));
-            $cus->CreditSalesAdditionPercentage=trim($request->input('CreditSalesAdditionPercentage'));
-            $cus->CreditSalesLimitFlag=trim($request->input('unlimitflag'));
-            $cus->SettleAllOutstanding=trim($request->input('settleoutstanding'));
-            $cus->MinimumPurchaseAmount=trim($request->input('MinimumPurchaseAmount'));
-            $cus->IsWholesaleBefore=0;
-            $cus->CreatedBy=Auth()->user()->FullName;
-            $cus->CreatedDate=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
-            $cus->IsDeleted=1;
-            $cus->save();
-            if($codeType==1)
-            {
-                $updn=DB::select('update settings set CustomerCodeNumber=CustomerCodeNumber+1 where id=1');
+            // Check combination 3: name + vat (when taxid is null)
+            if (empty($tin)) {
+                $query->orWhere(function ($q) use ($name, $vat) {
+                    $q->where('Name', $name)
+                      ->where('VatNumber', $vat)
+                      ->whereNull('TinNumber');
+                });
             }
-            return Response::json(['success' => '1']);
+            
+            // Ignore current record for update
+            if ($findid) {
+                $query->where('id', '!=', $findid);
+            }
+            
+            $exists = $query->exists();
+            
+            if ($exists) {
+                $validator->errors()->add('company_name','This combination already exists.');
+            }
+        });
+
+        $validator->sometimes('CreditSalesLimitEnd', 'required', function($request) {
+            return ($request->IsAllowedCreditSales == 'Allow' && $request->unlimitflag == 0);
+        });
+        $validator->sometimes('MinimumPurchaseAmount', 'gt:0', function($request) {
+            return ($request->DefaultPayment == 'Wholeseller');
+        });
+        $validator->sometimes('CreditLimit', 'lte:MinimumPurchaseAmount', function($request) {
+            return ($request->DefaultPayment == 'Wholeseller');
+        });
+        $validator->sometimes('MinimumPurchaseAmount', 'gte:CreditLimit', function($request) {
+            return ($request->DefaultPayment == 'Wholeseller');
+        });
+
+        if($validator->passes()){
+
+            DB::beginTransaction();
+            try{
+                $cus = customer::updateOrCreate(['id' => $findid], [
+                    'entity' => $request->entity_cs,
+                    'CustomerCategory' => is_array($request->CustomerCategory) ? implode(', ', array_filter($request->CustomerCategory)) : $request->CustomerCategory,
+                    'is_foreigner' => $request->is_foreigner == null ? 0 : 1,
+                    
+                    'Code' => $request->CustomerId,
+                    'Name' => $request->name,
+                    'sector' => $request->Sector,
+                    'TinNumber' => $request->TinNumber,
+                    'VatNumber' => $request->VatNumber,
+                    'VatType' => $request->VatDeduct,
+                    'Witholding' => $request->WitholdDeduct,
+                    'Memo' => $request->Memo,
+                    'ActiveStatus' => $request->CustomerStatus,
+
+                    'PhoneNumber' => $request->PhoneNumber,
+                    'OfficePhone' => $request->OfficePhoneNumber,
+                    'EmailAddress' => $request->EmailAddress,
+                    'Country' => $request->Country,
+                    'city' => $request->city,
+                    'subcity' => $request->subcity,
+                    'woreda' => $request->Woreda,
+                    'house_no' => $request->HouseNumber,
+                    'Address' => $request->Address,
+                    
+                    'assigned_purchaser' => $request->AssignedPurchasePerson,
+                    'purchase_payment_type' => $request->PaymentType,
+                    'purchase_payment_term' => $request->PaymentTerm,
+                    'activity' => $request->Activity,
+
+                    'assigned_sales_person' => $request->AssignedSalesPerson,
+                    'DefaultPayment' => $request->DefaultPayment,
+                    'MinimumPurchaseAmount' => $request->MinimumPurchaseAmount,
+                    'CreditLimitPeriod' => $request->CreditLimitPeriod,
+                    'CreditLimit' => $request->CreditLimit,
+
+                    'IsAllowedCreditSales' => $request->IsAllowedCreditSales,
+                    'CreditSalesLimitStart' => $request->CreditSalesLimitStart,
+                    'CreditSalesLimitEnd' => $request->CreditSalesLimitEnd,
+                    'CreditSalesLimitFlag' => $request->unlimitflag,
+                    'CreditSalesLimitDay' => $request->CreditSalesLimitDay,
+                    'CreditSalesAdditionPercentage' => $request->CreditSalesAdditionPercentage,
+                    'SettleAllOutstanding' => $request->settleoutstanding,
+
+                    'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->Code : $request->CustomerOldCode,
+                    'code_mode' => $customercode_mode,
+
+                    'Reason' => $request->Reason,
+                    'IsWholesaleBefore' => 0,
+                    'IsDeleted' => 1
+                ]);
+
+                if($old_code == null && $customercode_mode == "Generated" && $settings->CustomerCodeType == 1){
+                    DB::select('UPDATE settings SET CustomerCodeNumber=CustomerCodeNumber+1 WHERE settings.id=1');
+                }
+
+                $actions = $findid == null ? "Created" : "Edited";
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $cus->id,
+                    'pagename' => "customer",
+                    'action' => $actions,
+                    'status' => $actions,
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'reason' => "",
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+
+                DB::commit();
+                return Response::json(['success' => 1,'latest' => $cus->id]);
+            }
+            catch(Exception $e){
+                DB::rollBack();
+                return Response::json(['dberrors' => $e->getMessage()]);
+            }
         }
-        return Response::json(['errors' => $validator->errors()]);
+        else if($validator->fails()){
+            return Response::json(['errors' => $validator->errors()]);
+        }
     }
 
 
 
-    public function storeMRC(Request $request)
-    {
-    $cusid=trim($request->input('customerid'));
+    public function storeMRC(Request $request){
+        $cusid=trim($request->input('customerid'));
         $validator = Validator::make($request->all(), [
             'MrcNumber'=>'required|min:10|max:10|unique:mrcs,MRCNumber|unique:customers,MRCNumber|unique:companymrcs,MRCNumber',
             'status' => ['required','string','max:255','min:2'],

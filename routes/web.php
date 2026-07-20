@@ -849,6 +849,7 @@ Route::get('showcreditlog/{id}','CustomerController@showcreditlog');
 Route::get('checkdataexist/{id}','CustomerController@checkdataexist');
 
 Route::post('/fetchTradeName','CustomerController@fetchTradeName');
+Route::post('/fetchTradeNameVAT','CustomerController@fetchTradeNameVAT');
 //Customer Route End
 
 //MRC route starts

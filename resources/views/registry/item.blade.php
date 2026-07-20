@@ -1362,6 +1362,7 @@
 	var can_change_prd_class = true;
 	var product_class_global_var = "";
 	var myDropzone = null;
+	
 	$(function() {
 		productCodeSection = $('#product_code_div');
 	});
