@@ -70,21 +70,6 @@ public function appointments(Request $request)
         'completedCount'   => $summaryCounts->get(config('dn_constants.completed_appointment_status'), 0),
     ];
 
-    // // 4. Consolidated Regitem Fetching
-    // $allItems = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
-    //     ->whereIn('categories.type', ['clinic', 'prescription','common_medication','medication'])
-    //     ->select(
-    //         'regitems.id', 'regitems.Name', 'regitems.Code', 'regitems.CategoryId','dosage_form','route','frequency','duration',
-    //         'regitems.RetailerPrice', 'categories.name as category_name', 'categories.type as cat_type'
-    //     )
-    //     ->orderBy('categories.name')
-    //     ->get();
-
-    // $clinicItemsWithCategoryNames = $allItems->where('cat_type', 'clinic')->groupBy('category_name');
-    // $prescriptionItemsWithCategoryNames = $allItems->whereIn('cat_type', ['common_medication', 'medication','prescription'])
-    //     ->sortBy(function ($item) { return $item->cat_type === 'common_medication' ? 0 : 1;
-    //     })->groupBy('category_name');
-
     // 5. Medical Questions structures
     $langOptions = config('dn_options.med_quest_language');
 
@@ -146,6 +131,82 @@ public function appointments(Request $request)
         )
         ->get();
     return view('dn_patient.appointments-list', compact('doctors', 'nurses', 'countries', 'cities', 'subcities', 'services', 'categories', 'summary', 'concent'));
+}
+
+public function generateCase(Request $request)
+{
+    $appointmentId = $request->input('appointment_id');
+
+    if (!$appointmentId) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Missing critical parameter: appointment_id'
+        ], 400);
+    }
+
+    $appt = DN_Appointment::find($appointmentId);
+
+    if (!$appt) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Target appointment record not found.'
+        ], 404);
+    }
+
+    // Check if a case already exists to prevent duplicate execution
+    if ($appt->havecase == 1 || $appt->case_id) {
+        return response()->json([
+            'success' => false,
+            'message' => 'A dental case is already attached to this appointment.'
+        ], 422);
+    }
+
+    DB::beginTransaction();
+    try {
+        $dentalCase = new DentalCase();
+        $dentalCase->dn_appointment_id = $appt->id;
+        $dentalCase->dn_patient_id     = $appt->patient_id;
+
+        // Fallback to current authenticated user if no doctor is passed in request
+        $dentalCase->doctor_id         = $request->input('assign_assigned_doctor') ?? auth()->id();
+
+        // Generate Case Number Safely
+        $count = DentalCase::count();
+        $nextNum = DentalCase::formatID($count + 1);
+        $dentalCase->case_no = config('dn_constants.case_prefix') . $nextNum . '/' . config('dn_constants.curr_fiscal_year_code');
+
+        $dentalCase->title      = 'Case for Appointment #' . $appt->appointment_no;
+        $dentalCase->start_date = now();
+        $dentalCase->status     = config('dn_constants.active_case_status');
+        $dentalCase->save();
+
+        // Attach relationship details via pivot table
+        $appt->cases()->attach($dentalCase->id, [
+            'title'       => 'Initial Case Opening',
+            'description' => 'Automatically created from Appointment: ' . $appt->appointment_no
+        ]);
+
+        // Synchronize state markers
+        $appt->havecase = 1;
+        $appt->case_id  = $dentalCase->id;
+        $appt->save();
+        $this->broadcastUpdate($appt, 'send', 'appointment');
+        DB::commit();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Dental case generated successfully!',
+            'case_no' => $dentalCase->case_no,
+            'case_id' => $dentalCase->id
+        ], 200);
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to generate case file: ' . $e->getMessage()
+        ], 500);
+    }
 }
 
 public function searchRegitems(Request $request) {
@@ -216,9 +277,9 @@ public function searchAjax(Request $request)
             ->paginate(20);
 
         $formattedResults = collect($patients->items())->map(function ($patient) {
-            $label = "[{$patient->patient_id}] {$patient->first_name} {$patient->middle_name} {$patient->last_name}";
-            if ($patient->phone_no1) $label .= " | {$patient->phone_no1}";
-            if ($patient->phone_no2) $label .= " / {$patient->phone_no2}";
+            $label = "{$patient->patient_id} {$patient->first_name} {$patient->middle_name} {$patient->last_name}";
+            if ($patient->phone_no1) $label .= "  {$patient->phone_no1}";
+            if ($patient->phone_no2) $label .= " - {$patient->phone_no2}";
 
             return [
                 'id' => $patient->id,
