@@ -3,7 +3,7 @@ namespace App\Http\Controllers\Clinic;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLabRequest;
-use App\Models\Clinic\{LabRequest,LabCategory,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue};
+use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -41,7 +41,7 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
         $isUpdate   = !empty($id);
         $statusType = $isUpdate ? 'Edited' : 'Created';
 
-        // 1. Fetch or Instantiate Model with Eager Loading
+        // 1. Fetch or Instantiate Model
         $labRequest = $isUpdate
             ? LabRequest::with(['appointment', 'details'])->find($id)
             : new LabRequest();
@@ -51,13 +51,16 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
             return response()->json(['success' => false, 'message' => 'Lab Request not found'], 404);
         }
 
-        // 2. Thread-safe Lab Number Generation (Using Shared Locks to Prevent Collisions)
+        // 2. Thread-safe Lab Number Generation
         if (!$isUpdate) {
             $count = DB::table('lab_requests')->sharedLock()->count();
             $labRequest->labno = config('dn_constants.laboratory_prefix') .
                                 LabRequest::formatID($count + 1) . '/' .
                                 config('dn_constants.curr_fiscal_year_code');
         }
+
+        // 0 is internal, 1 is external
+        $isInternal = (int)$request->laboratory_type === 0;
 
         // 3. Populate Parent Fields
         $labRequest->fill([
@@ -76,7 +79,7 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
 
         // 4. Handle State-Machine Submission Queue Transitions
         if ($isUpdate) {
-            if (in_array($labRequest->status, $submissionStatuses)) {
+            if (in_array($labRequest->status, $submissionStatuses, true)) {
                 $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
                 $labRequest->submission_chart = $request->submission_chart;
                 $labRequest->status           = $submitstatus;
@@ -90,42 +93,47 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
                     ];
 
                     if (!in_array($appointment->status, $inactiveStatuses, true)) {
-                        $today = now()->toDateString();
-                        $treatmentQueueType = config('dn_constants.queue_for_treatment');
+                        if ($isInternal) {
+                            $today = now()->toDateString();
+                            $treatmentQueueType = config('dn_constants.queue_for_treatment');
 
-                        $prevSequence = DN_QueueSequence::where('date', $today)
-                            ->where('doctor_id', $appointment->assigned_doctor)
-                            ->where('patient_id', $appointment->patient_id)
-                            ->where('queue_for', $treatmentQueueType)
-                            ->first();
+                            $prevSequence = DN_QueueSequence::where('date', $today)
+                                ->where('doctor_id', $appointment->assigned_doctor)
+                                ->where('patient_id', $appointment->patient_id)
+                                ->where('queue_for', $treatmentQueueType)
+                                ->first();
 
-                        // Batch-update Sequence States
-                        DN_QueueSequence::where('date', $today)
-                            ->where('doctor_id', $appointment->assigned_doctor)
-                            ->where('patient_id', $appointment->patient_id)
-                            ->where('queue_for', $treatmentQueueType)
-                            ->update(['status' => config('dn_constants.queue_waiting_for_treatment_queue_status')]);
+                            DN_QueueSequence::where('date', $today)
+                                ->where('doctor_id', $appointment->assigned_doctor)
+                                ->where('patient_id', $appointment->patient_id)
+                                ->where('queue_for', $treatmentQueueType)
+                                ->update(['status' => config('dn_constants.queue_waiting_for_treatment_queue_status')]);
 
-                        DN_QueueSequence::where('date', $today)
-                            ->where('doctor_id', $labRequest->laboratory_id)
-                            ->where('patient_id', $appointment->patient_id)
-                            ->where('queue_for', config('dn_constants.queue_for_laboratory'))
-                            ->update(['status' => config('dn_constants.submitted_lab_queue_status')]);
+                            DN_QueueSequence::where('date', $today)
+                                ->where('doctor_id', $labRequest->laboratory_id)
+                                ->where('patient_id', $appointment->patient_id)
+                                ->where('queue_for', config('dn_constants.queue_for_laboratory'))
+                                ->update(['status' => config('dn_constants.submitted_lab_queue_status')]);
 
-                        $originalNo = $prevSequence ? $prevSequence->last_number : 0;
-                        $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNo : $originalNo;
+                            $originalNo = $prevSequence ? $prevSequence->last_number : 0;
+                            $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNo : $originalNo;
 
-                        $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
 
-                        DN_Queue::where('appointment_id', $appointment->id)
-                            ->whereDate('created_at', $today)
-                            ->update([
-                                'queue_for'       => $treatmentQueueType,
-                                'assigned_doctor' => $appointment->assigned_doctor,
-                                'doctor_room_no'  => $appointment->doctor_room_no,
-                                'queue_no'        => $formattedQueueNo,
-                                'status'          => config('dn_constants.queue_waiting_for_treatment_queue_status'),
+                            DN_Queue::where('appointment_id', $appointment->id)
+                                ->whereDate('created_at', $today)
+                                ->update([
+                                    'queue_for'       => $treatmentQueueType,
+                                    'assigned_doctor' => $appointment->assigned_doctor,
+                                    'doctor_room_no'  => $appointment->doctor_room_no,
+                                    'queue_no'        => $formattedQueueNo,
+                                    'status'          => config('dn_constants.queue_waiting_for_treatment_queue_status'),
+                                ]);
+                        } else {
+                            $appointment->update([
+                                'status' => config('dn_constants.external_referred_appointment_status', $appointment->status)
                             ]);
+                        }
                     }
                 }
             } elseif ($labRequest->status === $submitstatus) {
@@ -135,7 +143,7 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
             }
         }
 
-        // 5. Handling File Attachments (Prior to primary DB save to keep everything inside transaction)
+        // 5. Handling File Attachments
         if ($request->hasFile('laboratory_file_upload')) {
             $labRequest->images = $this->handleFileUpload($request->file('laboratory_file_upload'), $labRequest->images);
         }
@@ -145,14 +153,14 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
         // 6. Purge and Refresh Child-detail selections
         if ($isUpdate) {
             $labRequest->details()->delete();
-            \App\Models\Clinic\PatientLabOrder::where('lab_request_id', $labRequest->id)->delete();
+            PatientLabOrder::where('lab_request_id', $labRequest->id)->delete();
         }
 
-        // 7. Specialized Prosthodontics Processing
+       // 7. Specialized Prosthodontics Processing
         $categoryConfig = [
             'fixed'     => ['items' => 'fixed_rosthodontics', 'memo' => 'fixed_memo', 'chart' => 'fixed_rosthodontics_chart'],
             'removable' => ['items' => 'removable_prostodontics', 'memo' => 'removal_memo', 'chart' => 'removable_prostodontics_chart'],
-            'implant'   => ['items' => 'implant_supported_prosthodonitcs', 'memo' => 'implant_memo', 'chart' => 'implant_supported_prosthodonitcs_chart'],
+            'implant'   => ['items' => 'implant_prosthodontics', 'memo' => 'implant_memo', 'chart' => 'implant_prosthodontics_chart'],
         ];
 
         foreach ($categoryConfig as $type => $fields) {
@@ -166,34 +174,34 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
             }
         }
 
-        // 8. Global Investigation Syncing
-        if ($request->has('lab_items')) {
+        // 8. Separated Lab Investigation Syncing
+    if ($request->has('lab_items')) {
             $uniqueLabItems = array_unique($request->input('lab_items'));
-            $customValues   = $request->input('custom_values', []);
+            $customValues   = $request->input('custom_values', []); // Capture textual meta details (Units, Count, etc.)
             $ordersToInsert = [];
 
-            $investigations = \App\Models\Clinic\LabInvestigation::whereIn('id', $uniqueLabItems)->get();
+            // Protect integrity using precise Primary ID matches matching client elements
+            $investigations = LabInvestigation::whereIn('id', $uniqueLabItems)->get();
 
             foreach ($investigations as $investigation) {
-                $metaValue = $customValues[$investigation->id] ?? $investigation->slug;
-
+                // Read custom value input text string if passed, fallback to slug
+                $metaValue = isset($customValues[$investigation->id]) ? $customValues[$investigation->id] : $investigation->slug;
                 $ordersToInsert[] = [
                     'lab_request_id'   => $labRequest->id,
                     'investigation_id' => $investigation->id,
                     'custom_value'     => $metaValue,
-                    'created_at'       => now(),
-                    'updated_at'       => now(),
+                    // 'created_at'       => now(),
+                    // 'updated_at'       => now(),
                 ];
             }
 
             if (count($ordersToInsert) > 0) {
-                \App\Models\Clinic\PatientLabOrder::insert($ordersToInsert);
+                PatientLabOrder::insert($ordersToInsert);
             }
         }
 
         DB::commit();
 
-        // Broadcast and Log Changes
         $this->broadcastUpdate($labRequest, $isUpdate ? 'Edited' : 'Created', 'laboratory_request');
         $this->logAction($labRequest->id, 'LabRequest', $isUpdate ? 'Edited Laboratory' : 'Created Laboratory', $statusType);
 
@@ -326,7 +334,7 @@ public function getDetails($id)
     $labRequest->laboratory_type_text = $labRequest->laboratory_type_unwrapped;
 
     // 1. Grab raw ordered investigation IDs for quick reference if needed
-    $labItems = \App\Models\Clinic\PatientLabOrder::where('lab_request_id', $labRequest->id)
+    $labItems = PatientLabOrder::where('lab_request_id', $labRequest->id)
         ->pluck('investigation_id')
         ->toArray();
 
@@ -365,7 +373,7 @@ public function Labprint($id)
 
     ])->find($id);
 
-    $labItems = \App\Models\Clinic\PatientLabOrder::where('lab_request_id', $labRequest->id)
+    $labItems = PatientLabOrder::where('lab_request_id', $labRequest->id)
         ->pluck('investigation_id')
         ->toArray();
 
@@ -421,7 +429,7 @@ public function hLabprint($id)
         'laboratorist:id,name'
     ])->find($id);
 
-    $labItems = \App\Models\Clinic\PatientLabOrder::where('lab_request_id', $labRequest->id)
+    $labItems = PatientLabOrder::where('lab_request_id', $labRequest->id)
         ->pluck('investigation_id')
         ->toArray();
 

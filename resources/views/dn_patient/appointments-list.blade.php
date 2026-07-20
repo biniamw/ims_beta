@@ -401,7 +401,7 @@
         </div>
     </div> @endcanany
 
-        <div class="modal fade text-left" id="appointmentInfoModal" data-bs-backdrop="static" data-bs-keyboard="false"
+        <div class="modal fade text-left" id="appointmentInfoModal" data-backdrop="static" data-keyboard="false"
             tabindex="-1" role="dialog" aria-labelledby="appointmentInfoModalTitle" aria-hidden="true">
             <div class="modal-dialog custom-mod-dialog custom-mod-dialog-scrollable modal-dialog-scrollable modal-xl" role="document" id="appointmentInfoModalDialog">
                 <div class="modal-content custom-mod-content border-0-small rounded-0-small">
@@ -1386,6 +1386,7 @@
                                                         config('dn_constants.absent_on_call_for_treatment_appointment_status') => auth()->user()->can('Treatment Call'),
                                                         config('dn_constants.checked_in_appointment_status') => auth()->user()->can('Treatment Call'),
                                                         config('dn_constants.waiting_appointment_status') => auth()->user()->can('Treatment Call'),
+                                                        config('dn_constants.consult_checked_in_appointment_status') => auth()->user()->can('Treatment Call')
                                                     ]) }}"
                                                     class="dropdown-item flActionButtons" style="display: none">
                                                     <i class="fa-sharp fa-solid fa-phone"></i> Call
@@ -3531,6 +3532,18 @@
                                                 </a>
                                             </li>
                                             @endcan
+                                            @can('Radiography Call(absent on call)')
+                                            <li>
+                                                <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-chair mr-50"></i> In Chair
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
+                                                </a>
+                                            </li>
+                                            @endcan
                                             @can('Radiography Complete')
                                             <li>
                                                 <a id="rdgbacktofinding" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3556,18 +3569,7 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            @can('Radiography Call(absent on call)')
-                                            <li>
-                                                <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-chair mr-50"></i> In Chair
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
-                                                </a>
-                                            </li>
-                                            @endcan
+
                                         </ul>
                                     </div>
                                 </div>
@@ -6085,7 +6087,7 @@
                     title: 'Implant Prosthodontics',
                     color: 'bg-light-secondary',
                     items: @json(config('dn_options.implant_supported_prostodentics')),
-                    name: 'implant_supported_prosthodontics[]',
+                    name: 'implant_prosthodontics[]',
                     memoName: 'implant_memo',
                     chartClass: 'implant-grid',
                     editorId: 'implant_editor',
@@ -6115,7 +6117,7 @@
                     title: 'Implant Prosthodontics',
                     color: 'bg-light-secondary',
                     items: @json(config('dn_options.implant_supported_prostodentics')),
-                    name: 'implant_supported_prosthodontics[]',
+                    name: 'implant_prosthodontics[]',
                     memoName: 'implant_memo',
                     chartClass: 'implant-grid',
                     editorId: 'implant_editor',
@@ -6209,20 +6211,7 @@
                 $('#ptInfoAccordion').on('hidden.bs.collapse', function() {
                     $('#ptInfoAccordionToggle').text('+ Expand');
                 });
-                $('#appointmentInfoModal').on('hidden.bs.modal', function() {
-                    gridAppointmentsTableRefresh();
-                    listAppointmentsTableRefresh();
-                });
-                $('#appointmentFormModal').on('hidden.bs.modal', function() {
-                    gridAppointmentsTableRefresh();
-                    listAppointmentsTableRefresh();
-                });
-                $('a[data-toggle="tab"][href="#grid"]').on('shown.bs.tab', function() {
-                    gridAppointmentsTableRefresh();
-                });
-                $('a[data-toggle="tab"][href="#list"]').on('shown.bs.tab', function() {
-                    listAppointmentsTableRefresh();
-                });
+
                 $('#vitalSignInfoModal').on('hidden.bs.modal', function() {
                     let vtsAptID = $('#aptID').val() || 0;
                     showAppointmentInfo(vtsAptID, false);
@@ -6236,6 +6225,12 @@
                 if ($('#patient_id').hasClass("select2-hidden-accessible")) {
                     $('#patient_id').select2('destroy');
                 }
+                $('.select2').each(function() {
+                    $(this).select2({
+                        placeholder: $(this).data('placeholder') || 'Select an option',
+                        allowClear: true
+                    });
+                });
 
                 $('#patient_id').select2({
                     placeholder: "Type to search patients (Name, ID, Phone)...",
@@ -6442,7 +6437,7 @@
                 const title = $(this).data('title') || 'Treatment Plan';
                 const status = $('.apt-status-label-target').first().text().trim();
                 $('#treatment_type').val('treatment_plan');
-                // 1. Independent Status Validation
+
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
                     'Waiting for radiograpy', 'In-chair for radiograpy',
@@ -6451,20 +6446,21 @@
                 ];
 
                 if (!ALLOWED_STATUSES.includes(status)) {
-                    toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`,
-                        'Access Restricted');
+                    toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
                     return;
                 }
+
+                // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
                 $('#section_chief_complaint').show();
                 $('#treatment-modals-slide-in').modal('show');
                 $('.historyrow').hide();
                 $('.mainrowfirst').hide();
-                $('#agreedtreatementrow').html('');
-                $('.treatmenttitle').html(`Add ${title}`);
-                $('#treatment-title-text').html(title);
+                $('#agreedtreatementrow').empty(); // Faster than .html('')
+                $('.treatmenttitle').text(`Add ${title}`);
+                $('#treatment-title-text').text(title);
                 $('#savetreatment').text('Save');
                 $('#treatmentAddBasicCollapseInformation').collapse('hide');
-                // 2. Direct call to append the section to the row
+
                 addNewTreatmentPlanSection();
             });
 
@@ -6477,27 +6473,95 @@
                 const sectionId = `plan_section_${timestamp}`;
                 const editorId = `plan_editor_${timestamp}`;
 
-                // Get the HTML string from your template helper
-                const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter);
+                // 🌟 PERFORMANCE FIX 1: Generate options ONCE and reuse them for both dropdowns
+                const cachedOptionsHTML = typeof getClinicOptionsHTML === 'function' ? getClinicOptionsHTML() : '';
 
-                // Append and Scroll to the new section
-                const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(500);
+                // Pass the pre-rendered options directly into the template function
+                const html = getTreatmentPlanSectionHTML(sectionId, editorId, planCounter, cachedOptionsHTML);
+
+                const $newSection = $(html).appendTo('#agreedtreatementrow').hide().fadeIn(300); // Quickened fade animation boundary
+
+                // 🌟 PERFORMANCE FIX 2: Defer heavier rendering UI tasks (Select2 & CKEditor) to the next execution cycle
+                setTimeout(() => {
+                    $(`#${sectionId} .select2`).select2({
+                        width: '100%',
+                        placeholder: "Select Treatment"
+                    });
+
+                    ClassicEditor.create(document.querySelector(`#${editorId}`))
+                        .then(editor => {
+                            planEditors[sectionId] = editor;
+                        })
+                        .catch(err => console.error(err));
+                }, 50);
+
+                // Smooth scroll down to view element container layout target
                 $('html, body').animate({
                     scrollTop: $newSection.offset().top - 100
-                }, 500);
+                }, 400);
+            }
 
-                // Initialize Select2 specifically for this new section
-                $(`#${sectionId} .select2`).select2({
-                    width: '100%',
-                    placeholder: "Select Treatment"
-                });
+            // Accept options parameter to drop thread evaluation complexity down to zero inside template string interpolation
+            function getTreatmentPlanSectionHTML(sectionId, editorId, counter, optionsHtml) {
+                return `
+                <div class="col-12">
+                    <div class="treatment-section border rounded bg-white p-3" id="${sectionId}" data-type="treatment_plan">
 
-                // Initialize CKEditor
-                ClassicEditor.create(document.querySelector(`#${editorId}`))
-                    .then(editor => {
-                        planEditors[sectionId] = editor;
-                    })
-                    .catch(err => console.error(err));
+                        <!-- Header Section -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0 text-dark">
+                                <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                                Treatment Plan #${counter} <span class="text-danger">*</span>
+                            </h6>
+                        </div>
+
+                        <!-- Selection Grid -->
+                        <div class="row">
+                            <!-- Recommended Treatment Column -->
+                            <div class="col-lg-6 col-12">
+                                <div class="selected-values-container" id="selected-recommended-${sectionId}"></div>
+                                <div class="mb-1">
+                                    <label class="form-label fw-bold small" for="recommended-${sectionId}">Recommended Treatment</label>
+                                    <select class="form-select select2 recommended-treatment"
+                                        id="recommended-${sectionId}"
+                                        multiple="multiple"
+                                        data-placeholder="Select Recommended Treatment"
+                                        data-section-id="${sectionId}">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Agreed Treatment Column -->
+                            <div class="col-lg-6 col-12">
+                                <div class="selected-values-container" id="selected-agreed-${sectionId}"></div>
+                                <div class="mb-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label class="form-label fw-bold small mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
+                                        <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
+                                            <i class="fas fa-copy me-1"></i> Copy from Recommended
+                                        </a>
+                                    </div>
+                                    <select class="form-select select2 agreed-treatment"
+                                            id="agreed-${sectionId}"
+                                            multiple="multiple"
+                                            data-placeholder="Select Agreed Treatment"
+                                            data-section-id="${sectionId}">
+                                        ${optionsHtml}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CKEditor Notes Section -->
+                        <div class="mt-3">
+                            <label class="form-label fw-bold small">Additional Notes</label>
+                            <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
+                        </div>
+
+                    </div>
+                </div>
+                `;
             }
             $(document).on('click', '#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
                 // 1. Get dynamic data from the clicked button
@@ -8411,22 +8475,50 @@
                 }
             }
 
+                        // 1. Parse the Laravel backend collection safely
             const clinicItems = @json($clinicItemsWithCategoryNames);
 
-            function getClinicOptionsHTML() {
-                let html = '';
-                if (typeof clinicItems !== 'undefined') {
+            // 2. Initialize a global string cache bucket
+            let cachedClinicOptionsHTML = null;
+
+            // 3. Immediately pre-compile the HTML string as soon as the file loads
+            (function preCompileClinicOptions() {
+                if (typeof clinicItems !== 'undefined' && clinicItems !== null) {
+                    const fragments = [];
+
                     Object.keys(clinicItems).forEach(category => {
-                        html += `<optgroup label="${category}">`;
+                        fragments.push(`<optgroup label="${escapeHtml(category)}">`);
+
                         clinicItems[category].forEach(item => {
-                            html += `<option value="${item.id}" data-code="${item.Code}">
-                            ${item.Code}- ${item.Name}
-                        </option>`;
+                            fragments.push(`
+                                <option value="${item.id}" data-code="${escapeHtml(item.Code)}">
+                                    ${escapeHtml(item.Code)} - ${escapeHtml(item.Name)}
+                                </option>
+                            `);
                         });
-                        html += `</optgroup>`;
+
+                        fragments.push(`</optgroup>`);
                     });
+
+                    // Save the compiled string to our permanent cache
+                    cachedClinicOptionsHTML = fragments.join('');
                 }
-                return html;
+            })();
+
+            // 4. Ultra-fast short-circuit getter function
+            function getClinicOptionsHTML() {
+                return cachedClinicOptionsHTML || '';
+            }
+
+            // Helper utility to protect string execution layers
+            function escapeHtml(str) {
+                if (!str) return '';
+                return str.toString()
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
             }
             let sectionCounters = {
                 chief_complaint: 0,
@@ -8574,67 +8666,67 @@
             // Render dental chart HTML (main chart - medium size)
             function renderDentalChartHTML() {
                 return `
-        <div class="dental-chart-table-container medium fit-content">
-            <table class="dental-chart-table medium">
-                <tr>
-                    <td class="section-cell medium">
-                        <div class="one-fourth-teeth-row medium primary-teeth">
-                            <div class="section-title-first medium">1st</div>
-                            ${['E','D','C','B','A'].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="one-fourth-teeth-row medium">
-                            ${[8,7,6,5,4,3,2,1].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                    <td class="section-cell medium">
-                        <div class="fourth-teeth-row medium primary-teeth">
-                            ${['A','B','C','D','E'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="2">${tooth}</div>`
-                            ).join('')}
-                            <div class="section-title medium">2nd</div>
-                        </div>
-                        <div class="second-third-teeth-row medium">
-                            ${[1,2,3,4,5,6,7,8].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="2">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="section-cell medium">
-                        <div class="one-fourth-teeth-row medium">
-                            ${[8,7,6,5,4,3,2,1].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="4">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="one-fourth-teeth-row medium primary-teeth">
-                            <div class="section-title-first medium">4th</div>
-                            ${['E','D','C','B','A'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="4">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                    </td>
-                    <td class="section-cell medium">
-                        <div class="second-third-teeth-row medium">
-                            ${[1,2,3,4,5,6,7,8].map(tooth =>
-                                `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="3">${tooth}</div>`
-                            ).join('')}
-                        </div>
-                        <div class="fourth-teeth-row medium primary-teeth">
-                            ${['A','B','C','D','E'].map(tooth =>
-                                `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="3">${tooth}</div>`
-                            ).join('')}
-                            <div class="section-title medium">3rd</div>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-    `;
+                    <div class="dental-chart-table-container medium fit-content">
+                        <table class="dental-chart-table medium">
+                            <tr>
+                                <td class="section-cell medium">
+                                    <div class="one-fourth-teeth-row medium primary-teeth">
+                                        <div class="section-title-first medium">1st</div>
+                                        ${['E','D','C','B','A'].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="one-fourth-teeth-row medium">
+                                        ${[8,7,6,5,4,3,2,1].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="1">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                                <td class="section-cell medium">
+                                    <div class="fourth-teeth-row medium primary-teeth">
+                                        ${['A','B','C','D','E'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="2">${tooth}</div>`
+                                        ).join('')}
+                                        <div class="section-title medium">2nd</div>
+                                    </div>
+                                    <div class="second-third-teeth-row medium">
+                                        ${[1,2,3,4,5,6,7,8].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="2">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="section-cell medium">
+                                    <div class="one-fourth-teeth-row medium">
+                                        ${[8,7,6,5,4,3,2,1].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="4">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="one-fourth-teeth-row medium primary-teeth">
+                                        <div class="section-title-first medium">4th</div>
+                                        ${['E','D','C','B','A'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="4">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                </td>
+                                <td class="section-cell medium">
+                                    <div class="second-third-teeth-row medium">
+                                        ${[1,2,3,4,5,6,7,8].map(tooth =>
+                                            `<div class="mini-tooth medium" data-tooth="${tooth}" data-section="3">${tooth}</div>`
+                                        ).join('')}
+                                    </div>
+                                    <div class="fourth-teeth-row medium primary-teeth">
+                                        ${['A','B','C','D','E'].map(tooth =>
+                                            `<div class="mini-tooth medium primary" data-tooth="${tooth}" data-section="3">${tooth}</div>`
+                                        ).join('')}
+                                        <div class="section-title medium">3rd</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                `;
             }
             // Update the attachDentalChartEvents to format text correctly
             function attachDentalChartEvents(container, editorId) {
@@ -8694,102 +8786,108 @@
                 }
             }
 
-            $(document).on('change', '.recommended-treatment, .agreed-treatment', function() {
-                const $select = $(this);
-                const selectId = $select.attr('id');
-                const parts = selectId.split('-');
-                const type = parts[0];
-                const sectionId = parts.slice(1).join('-');
-                const containerId = `selected-${type}-${sectionId}`;
-                // Call the 4-parameter version
-                addSelectedValueFromSelect(type, sectionId, containerId, this);
-            });
+            // Updated delegated change event listener
+$(document).on('change', '.recommended-treatment, .agreed-treatment', function(e, data) {
+    // If the change was triggered programmatically by our reset, exit immediately
+    if (data && data.internal) return;
 
-            function addSelectedValueFromSelect(type, sectionId, containerId, selectElement) {
-                console.log('Called from event handler');
+    const $select = $(this);
+    const selectId = $select.attr('id');
+    if (!selectId) return;
 
-                const $select = $(selectElement);
-                const selectedValue = $select.val();
+    const parts = selectId.split('-');
+    const type = parts[0];
+    const sectionId = parts.slice(1).join('-');
+    const containerId = `selected-${type}-${sectionId}`;
 
-                if (!selectedValue) return;
+    addSelectedValueFromSelect(type, sectionId, containerId, this);
+});
 
-                const displayText = $select.find('option:selected').text();
+function addSelectedValueFromSelect(type, sectionId, containerId, selectElement) {
+    console.log('Called from event handler');
 
-                // Reset select
-                $select.val(null).trigger('change');
+    const $select = $(selectElement);
+    const selectedValue = $select.val();
 
-                // Call the main function
-                addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText);
-            }
+    // Stop execution early if no value or multi-select array is empty
+    if (!selectedValue || (Array.isArray(selectedValue) && selectedValue.length === 0)) return;
 
-            function addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText) {
-                console.log('Core function:', {
-                    type,
-                    sectionId,
-                    containerId,
-                    selectedValue,
-                    displayText
-                });
+    // Grab the text of the actual item that was just picked
+    const displayText = $select.find('option:selected').text();
 
-                if (!selectedValue) return;
+    // Reset select element while passing the internal flag to avoid infinite call loops
+    $select.val(null).trigger('change', [{ internal: true }]);
 
-                const displayElement = $(`#${containerId}`);
+    // Pass downstream to the item builder
+    addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText);
+}
 
-                if (!displayElement.length) {
-                    console.error(`Display element not found: #${containerId}`);
-                    return;
-                }
+function addSelectedValueCore(type, sectionId, containerId, selectedValue, displayText) {
+    console.log('Core function:', { type, sectionId, containerId, selectedValue, displayText });
 
-                // Check for duplicates
-                if (displayElement.find(`[data-value="${selectedValue}"]`).length > 0) {
-                    console.log('Treatment already exists');
-                    return;
-                }
+    if (!selectedValue) return;
 
-                // Create unique IDs
-                const dentalChartId = `${type}-${sectionId}-${selectedValue}`;
-                const toothSelectionKey = `${type}-${sectionId}-${selectedValue}`;
+    const displayElement = $(`#${containerId}`);
+    if (!displayElement.length) {
+        console.error(`Display element not found: #${containerId}`);
+        return;
+    }
 
-                // Initialize tooth selections
-                if (!toothSelections[toothSelectionKey]) {
-                    toothSelections[toothSelectionKey] = new Set();
-                }
-                // Create and append the item
-                const newItem = $(`
-                <div class="selected-value-item border rounded"
-                    data-value="${selectedValue}"
-                    data-type="${type}"
-                    data-section-id="${sectionId}">
+    // Check for duplicates
+    if (displayElement.find(`[data-value="${selectedValue}"]`).length > 0) {
+        console.log('Treatment already exists');
+        if (typeof showToast === 'function') showToast('Treatment already added!', 'warning');
+        return;
+    }
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <span class="item-index badge bg-primary me-2"></span>
-                            <span class="treatment-name fw-bold">${displayText}</span>
-                            <small class="text-muted ms-2">ID: ${selectedValue}</small>
-                        </div>
-                        <div>
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    onclick="removeSelectedValue('${type}', '${sectionId}', '${selectedValue}')">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
+    // Create unique IDs
+    const dentalChartId = `${type}-${sectionId}-${selectedValue}`;
+    const toothSelectionKey = `${type}-${sectionId}-${selectedValue}`;
 
-                    <div class="treatment-dental-chart" id="${dentalChartId}">
-                        ${renderDentalChartHTML()}
-                    </div>
-                    </div>
-                `);
-                displayElement.append(newItem);
-                updateItemIndexes(displayElement);
-                // Attach chart events
-                setTimeout(() => {
-                    const chartContainer = document.getElementById(dentalChartId);
-                    if (chartContainer) {
-                        attachTreatmentChartEvents(chartContainer, toothSelectionKey);
-                    }
-                }, 100);
-            }
+    // Initialize tooth selections tracking object
+    if (typeof toothSelections !== 'undefined' && !toothSelections[toothSelectionKey]) {
+        toothSelections[toothSelectionKey] = new Set();
+    }
+
+    // Create and append the item template layout
+    const newItem = $(`
+        <div class="selected-value-item border rounded bg-light shadow-sm"
+            data-value="${selectedValue}"
+            data-type="${type}"
+            data-section-id="${sectionId}">
+
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="item-index badge bg-primary me-2"></span>
+                    <span class="treatment-name fw-bold text-dark">${displayText}</span>
+                    <small class="text-muted ms-2">(ID: ${selectedValue})</small>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            onclick="removeSelectedValue('${type}', '${sectionId}', '${selectedValue}')"
+                            title="Remove Treatment">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="treatment-dental-chart bg-white border rounded" id="${dentalChartId}">
+                ${typeof renderDentalChartHTML === 'function' ? renderDentalChartHTML() : '<p class="text-muted small">No chart loaded</p>'}
+            </div>
+        </div>
+    `);
+
+    displayElement.append(newItem);
+    updateItemIndexes(displayElement);
+
+    // Attach chart tracking events gracefully
+    setTimeout(() => {
+        const chartContainer = document.getElementById(dentalChartId);
+        if (chartContainer && typeof attachTreatmentChartEvents === 'function') {
+            attachTreatmentChartEvents(chartContainer, toothSelectionKey);
+        }
+    }, 50);
+}
 
             function addSelectedValueDirect(type, sectionId, containerId, selectedValue, displayText) {
                 console.log('Called from initialization');
@@ -9772,15 +9870,13 @@
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
                 const allowedStatuses = [
                     "In-chair for triage",
-                    "In-chair for treatement"
+                    "In-chair for treatement",
+                    "In complete",
+                    "Out of schedule"
                 ];
                 // If the current status is NOT in the allowed list, prevent the action
                 if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Action Restricted: Only patients with in chair for triage is editable.`,
-                        'Access Restricted'
-                    );
+                    toastrMessage(`warning`,`Action Restricted: Only patients with in chair for triage is editable.`,`Access Restricted`);
                     return;
                 }
                 setvaluestoemptyVTS();
@@ -9805,9 +9901,7 @@
                         var encoder = vital_sign.encoder;
                         // ---
                         $('#vts_appointment_no').html(`<b>${vital_sign.vital_sign_id}</b>`);
-                        $('#vts_appointment_status').html(
-                            `<b>${setColoredStatus(vital_sign.status, vital_sign_status[vital_sign.status],'vital')}</b>`
-                            );
+                        $('#vts_appointment_status').html(`<b>${setColoredStatus(vital_sign.status, vital_sign_status[vital_sign.status],'vital')}</b>`);
                         $('#vitalSignID').val(vital_sign.id);
                         $('#blood_pressure').val(vital_sign.blood_pressure);
                         $('#pulse').val(vital_sign.pulse);
@@ -11453,7 +11547,7 @@
                             label: 'Removable'
                         },
                         {
-                            name: 'implant_supported_prosthodontics[]',
+                            name: 'implant_prosthodontics[]',
                             errorId: '#implant_error',
                             label: 'Implant'
                         }
@@ -11522,7 +11616,7 @@
                         const internalGroups = [
                             'fixed_rosthodontics[]',
                             'removable_prostodontics[]',
-                            'implant_supported_prosthodontics[]'
+                            'implant_prosthodontics[]'
                         ];
 
                         internalGroups.forEach(name => {
@@ -11535,7 +11629,7 @@
                         const charts = {
                             'fixed_rosthodontics_chart': '.fixed-grid',
                             'removable_prostodontics_chart': '.removable-grid',
-                            'implant_supported_prosthodontics_chart': '.implant-grid',
+                            'implant_prosthodontics_chart': '.implant-grid',
                             'submission_chart': '.lab_memo_laboratory-chart-grid',
                             'doctor_chart': '.doctor_note_memo_laboratory-chart-grid'
                         };
@@ -11641,8 +11735,8 @@
                         });
 
                         handleFileArrayErrors(errors, 'laboratory_file_upload', 'laboratory_file_upload_summary_error');
-                        toastrMessage('error', 'Please correct the highlighted validation adjustments.',
-                        'Validation Error');
+
+                        toastr.error("'Please correct the highlighted validation adjustments.");
                     } else {
                         const message = xhr.responseJSON?.message || 'A critical server-side error occurred.';
                         toastrMessage('error', message, 'System Error');
@@ -11927,7 +12021,7 @@ function loadAppointmentsCardView(selectedId = null) {
 
             if (!response.success || response.data.length === 0) {
                 container.html(
-                    '<div class="w-100 text-center my-4"><p class="text-muted font-medium-1">No records found matching the criteria.</p></div>'
+                    '<div class="w-100 text-center my-4"><p class="text-muted font-medium-1">No records found for today appointment.</p></div>'
                 );
                 return;
             }
@@ -11983,7 +12077,7 @@ function loadAppointmentsCardView(selectedId = null) {
                                                     <tr>
                                                         <td class="p-0" style="vertical-align: middle;">
                                                             <a href="javascript:void(0);"
-                                                            class="appointmentInfoButton font-weight-bolder text-info font-small-3"
+                                                            class="appointmentInfoButton text-info font-small-3"
                                                             data-id="${item.id}"
                                                             title="Click to view details"
                                                             style="display: inline-block; text-decoration: underline;">
@@ -12676,10 +12770,10 @@ function appointmentsList() {
                                     <div class="d-flex align-items-center" style="gap: 6px;">
                                         <i class="fa-regular fa-calendar-check text-primary"></i>
                                         <span>${displayDate}</span>
+                                        <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
+                                            <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
+                                        </span>
                                     </div>
-                                    <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
-                                        <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
-                                    </span>
                                 </div>
                             </td>
                         </tr>
@@ -13303,8 +13397,6 @@ const generateSelectElement = (id, title, options) => `
                             toastrMessage('error', 'Invalid response data', 'Error');
                             return;
                         }
-
-
                         const submitted_triage = response.submitted_triage;
                         const appointment = response.appointment;
                         const patient = response.appointment.patient;
@@ -15492,7 +15584,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
                     'removable_prostodentics': removableOptions,
                     'implant': implantOptions,
                     'implant_prostodentics': implantOptions,
-                    'implant_supported_prostodentics': implantOptions
+                    'implant_prostodentics': implantOptions
                 };
                 const normalizedType = type ? type.toLowerCase().trim() : '';
                 const allOptions = optionsMap[normalizedType];
@@ -15971,6 +16063,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                 }
                 else if(currentStatus == statusDraft){
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
+
                 }
             }
 
@@ -16000,9 +16093,8 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                                 return rdgPermissions.canAddFinding;
 
                             default:
-                                // Fallback safety: default to "Submit" for inactive appointments
-                                editBtn.html('<i class="fas fa-upload"></i> Submit');
-                                return rdgPermissions.canSubmit;
+                                // Do nothing to the button and deny permission
+                                return false;
                         }
                     } else {
                         // When the appointment is ACTIVE:
@@ -19481,11 +19573,11 @@ function toggleSectionContent(content, containerSelector) {
                                 if (treatment.type === 'treatment_plan') {
                                     recordBodyHtml = `
                             <div class="row">
-                                <div class="col-12 col-md-12 border-right-0 border-md-right mb-1 mb-md-0 px-0 pr-md-1">
+                                <div class="col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6 border-right-0">
                                     <p class="font-small-1 font-weight-bolder text-primary text-uppercase ml-50">Recommended Treatment Plan</p>
                                     <div class="table-responsive">${renderPlanItems(treatment.recommended_treatment_data, treatment.id, 'recommended')}</div>
                                 </div>
-                                <div class="col-12 col-md-12 px-0 pl-md-1">
+                                <div class="col-12 col-sm col-md-12 col-lg-6 col-xl-6">
                                     <p class="font-small-1 font-weight-bolder text-success text-uppercase ml-50">Agreed Treatment Plan</p>
                                     <div class="table-responsive">${renderPlanItems(treatment.agreed_treatment_data, treatment.id, 'agreed')}</div>
                                 </div>
@@ -20201,63 +20293,70 @@ function toggleSectionContent(content, containerSelector) {
             }
 
             function getTreatmentPlanSectionHTML(sectionId, editorId, counter) {
-                return `
-                <div class="col-12">
-                    <div class="treatment-section border rounded p-1" id="${sectionId}" data-type="treatment_plan">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-0">
-                                    <i class="fas fa-clipboard-list me-2"></i>
-                                    Treatment Plan <span class="text-danger">*</span>
-                                </h6>
+            return `
+            <div class="col-12">
+                <div class="treatment-section border rounded bg-white" id="${sectionId}" data-type="treatment_plan">
+
+                    <!-- Header Section -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-dark">
+                            <i class="fas fa-clipboard-list me-2 text-primary"></i>
+                            Treatment Plan <span class="text-danger">*</span>
+                        </h6>
+                    </div>
+
+                    <!-- Selection Grid -->
+                    <div class="row">
+                        <!-- Recommended Treatment Column -->
+                        <div class="col-lg-6 col-12">
+                            <div class="selected-values-container" id="selected-recommended-${sectionId}">
+                                <!-- Selected values with individual dental charts will be appended here -->
+                            </div>
+                            <div class="mb-1">
+                                <label class="form-label fw-bold" for="recommended-${sectionId}">Recommended Treatment</label>
+                                <select class="form-select select2 recommended-treatment"
+                                    id="recommended-${sectionId}"
+                                    multiple="multiple"
+                                    data-placeholder="Select Recommended Treatment"
+                                    data-section-id="${sectionId}">
+                                    ${getClinicOptionsHTML()}
+                                </select>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-xl-6 col-lg-6 col-12">
-                                <div class="selected-values-container" id="selected-recommended-${sectionId}">
-                                    <!-- Selected values with individual dental charts will be appended here -->
+
+                        <!-- Agreed Treatment Column -->
+                        <div class="col-lg-6 col-12">
+                            <div class="selected-values-container" id="selected-agreed-${sectionId}">
+                                <!-- Selected values with individual dental charts will be appended here -->
+                            </div>
+                            <div class="mb-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label fw-bold mb-0" for="agreed-${sectionId}">Agreed Treatment</label>
+                                    <a href="javascript:void(0)" class="text-decoration-none small text-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended" role="button">
+                                        <i class="fas fa-copy me-1"></i> Copy from Recommended
+                                    </a>
                                 </div>
-                                <div class="form-group">
-                                    <label class="font-weight-bold">Recommended Treatment</label>
-                                    <select class="form-control select2 recommended-treatment"
-                                        id="recommended-${sectionId}"
-                                        data-placeholder="Select Recommended Treatment"
+                                <select class="form-select select2 agreed-treatment"
+                                        id="agreed-${sectionId}"
+                                        multiple="multiple"
+                                        data-placeholder="Select Agreed Treatment"
                                         data-section-id="${sectionId}">
-                                        <option value=""></option>
-                                        ${getClinicOptionsHTML()}
-                                    </select>
-                                </div>
+                                    ${getClinicOptionsHTML()}
+                                </select>
                             </div>
-                            <div class="col-xl-6 col-lg-6 col-12">
-                                <div class="form-group">
-                                    <div class="selected-values-container" id="selected-agreed-${sectionId}">
-                                    <!-- Selected values with individual dental charts will be appended here -->
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <label class="font-weight-bold mb-0">Agreed Treatment</label>
-                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="copyRecommendedToAgreed('${sectionId}')" title="Copy from Recommended">
-                                            <i class="fas fa-copy me-1"></i> Copy from Recommended
-                                        </button>
-                                    </div>
-                                    <select class="form-control select2 agreed-treatment"
-                                            id="agreed-${sectionId}"
-                                            data-placeholder="Select Agreed Treatment"
-                                            data-section-id="${sectionId}">
-                                        <option value=""></option>
-                                        ${getClinicOptionsHTML()}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="font-weight-bold">Additional Notes</label>
-                            <div id="${editorId}" class="ckeditor-container" style="min-height: 100px;"></div>
                         </div>
                     </div>
-                </div>
-                `;
-            }
 
+                    <!-- CKEditor Notes Section -->
+                    <div class="mt-3">
+                        <label class="form-label fw-bold">Additional Notes</label>
+                        <div id="${editorId}" class="ckeditor-container border rounded bg-light" style="min-height: 100px;"></div>
+                    </div>
+
+                </div>
+            </div>
+            `;
+        }
             function updateRowIndices(tbody) {
                 tbody.find('tr').each(function(index) {
                     $(this).find('.row-index').text(index + 1);
@@ -21064,6 +21163,10 @@ function toggleSectionContent(content, containerSelector) {
         order: [
             [7, 'desc']
         ],
+        fixedColumns: {
+            left: 0,
+            right: 2 // Locks the furthest right column
+        },
         ajax: {
             url: `{{ route('appointment.getDetails', ':id') }}`.replace(':id', appointmentId),
             type: 'GET',
@@ -22143,6 +22246,7 @@ function toggleSectionContent(content, containerSelector) {
                     "Radiography Submited",
                     "Absent on call for laboratory",
                     "Absent on call for radiography",
+                    "Check-in for consultation"
                     // "In-chair for radiograpy"
                 ];
                 // If the current status is NOT in the allowed list, prevent the action
@@ -22228,8 +22332,7 @@ function toggleSectionContent(content, containerSelector) {
                     },
                     success: function(response) {
                         if (response.success) {
-                            toastrMessage('success', 'Appointment is successfully Called',
-                                'Call Appointment!');
+                            toastrMessage('success', 'Appointment is successfully Called','Call Appointment!');
                             // reload info panel
                             showAppointmentInfo(recID, false);
                         } else {
@@ -24864,14 +24967,28 @@ function toggleSectionContent(content, containerSelector) {
                     const ctx = canvas.getContext('2d');
                     if (ctx) {
                         const img = new Image();
+
+                        // Fix CORS cross-origin configuration if fetching across subdomains
+                        img.crossOrigin = "anonymous";
+
                         img.onload = function() {
                             ctx.clearRect(0, 0, canvas.width, canvas.height);
                             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                             $('.signature_div').show();
-                            // Final hide loading after everything is done
                             setTimeout(hideLoadingState, 500);
                         };
-                        img.src = consent_info.signature;
+
+                        img.onerror = function() {
+                            console.error("Failed to load signature image from path: " + img.src);
+                            setTimeout(hideLoadingState, 500);
+                        };
+
+                        // 🌟 THE FIX: Ensure the path starts at the domain root level (/)
+                        const cleanPath = consent_info.signature.startsWith('/')
+                            ? consent_info.signature
+                            : '/' + consent_info.signature;
+
+                        img.src = cleanPath;
                     } else {
                         setTimeout(hideLoadingState, 500);
                     }

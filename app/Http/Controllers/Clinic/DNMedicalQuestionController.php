@@ -1,19 +1,27 @@
 <?php
-
 namespace App\Http\Controllers\Clinic;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Clinic\{DN_medical_question,DN_VitalSign,
-DN_medical_question_entry,DN_medical_question_option,DN_Patient,DN_patient_medical_question,DN_patient_medical_question_answer};
-use App\Models\{Membership,Module,ClientModule,client_module,actions};
+
+// Cleaned up unified Group Import for your Clinic Models
+use App\Models\Clinic\{
+    DN_medical_question,
+    DN_VitalSign,
+    DN_medical_question_entry,
+    DN_medical_question_option,
+    DN_Patient,
+    DN_patient_medical_question,
+    DN_patient_medical_question_answer
+};
+
+use App\Models\{Membership, Module, actions};
 use App\Events\ConsentRequested;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\JsonResponse;
-
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Broadcast;
@@ -2029,44 +2037,6 @@ public function client_concent($id)
     ->toJson();
 }
 
-//   public function client_concent_form_info($id)
-//   {
-//     $client_consent = DB::table('dn_patient_medical_questions')
-//       ->join('statuses', 'dn_patient_medical_questions.statuses_id', '=', 'statuses.id')
-//     //   ->join('memberships', 'dn_patient_medical_questions.memberships_id', '=', 'memberships.id')
-//       ->leftJoin('dn_patient_medical_question_answers', 'dn_patient_medical_question_answers.client_concents_id', '=', 'dn_patient_medical_questions.id')
-//       ->leftJoin(
-//         'dn_medical_question_entries',
-//         'dn_patient_medical_question_answers.concet_spa_questions_id',
-//         '=',
-//         'dn_medical_question_entries.id'
-//       )
-//       ->leftJoin(
-//         'dn_medical_question_options',
-//         'dn_patient_medical_question_answers.concet_spa_questions_options_id',
-//         '=',
-//         'dn_medical_question_options.id'
-//       )
-//       ->leftJoin('dn_medical_questions', 'dn_medical_question_entries.concet_spas_id', '=', 'dn_medical_questions.id')
-//       ->select(
-//         'dn_patient_medical_questions.id',
-//         'dn_patient_medical_questions.concent_id',
-//         'dn_patient_medical_questions.created_at',
-//         'dn_medical_question_entries.question',
-//         'dn_medical_question_options.name as option_name',
-//         'dn_medical_questions.title as spa_title',
-//         'dn_medical_questions.description as spa_description',
-//         // 'memberships.LoyalityStatus as service',
-//         'statuses.StatusName as status'
-//       )
-//     //   ->where('dn_patient_medical_questions.statuses_id', 9)
-//       ->where('dn_patient_medical_questions.id', $id)
-//       ->get();
-
-//     return response()->json([
-//       'data' => $client_consent,
-//     ]);
-//   }
 public function client_concent_form_info($id, $mode, $type)
 {
     $client_consent = DB::table('dn_patient_medical_questions')
@@ -2852,247 +2822,71 @@ public function concent_question_option_info($id)
     }
 
 
-//   public function getConsentData()
-//   {
-//     $concent_raw = DB::table('dn_medical_questions')
-//       ->leftJoin('statuses', 'dn_medical_questions.statuses_id', '=', 'statuses.id')
-//       ->leftJoin('dn_medical_question_entries', 'dn_medical_question_entries.concet_spas_id', '=', 'dn_medical_questions.id')
-//       ->leftJoin(
-//         'dn_medical_question_options',
-//         'dn_medical_question_options.concet_spa_questions_id',
-//         '=',
-//         'dn_medical_question_entries.id'
-//       )
-//       ->select(
-//         'dn_medical_questions.id as spa_id',
-//         'dn_medical_questions.title',
-//         'dn_medical_questions.description',
-//         'dn_medical_questions.remark',
-//         'statuses.StatusName as status',
-//         'dn_medical_question_entries.id as question_id',
-//         'dn_medical_question_entries.question',
-//         'dn_medical_question_entries.required',
-//         'dn_medical_question_entries.type',
-//         'dn_medical_question_options.name as option_name',
-//         DB::raw("CASE WHEN dn_medical_question_options.required = 1 THEN 'required' ELSE 'optional' END as required")
-//       )
-//     //   ->where('statuses.id', 9)
-//       ->where('dn_medical_question_entries.statuses_id', 9)
-//       ->orderBy('dn_medical_question_entries.id', 'asc')
-//       ->orderBy('dn_medical_question_options.id', 'asc')
-//       ->get();
-//     $terms = DB::table('terms_and_condtions')
-//       ->where('terms_and_condtions.statuses_id', 9)
-//       ->get();
+    public function getConsentData($category = null, $service = null, Request $request)
+    {
+        $query = DN_medical_question::with([
+            'status',
+            'service',
+            'category',
+            'entries.options'
+        ])->whereHas('status', fn($q) => $q->where('id', 9));
 
-//     $concent = $concent_raw
-//       ->groupBy('spa_id')
-//       ->map(function ($items) {
-//         $spa = $items->first();
-//         $questions = $items
-//           ->groupBy('question_id')
-//           ->map(function ($qItems) {
-//             $q = $qItems->first();
-//             return [
-//               'question' => $q->question,
-//               'required' => $q->required,
-//               'type' => $q->type,
-//               'options' => $qItems
-//                 ->map(function ($option) {
-//                   return [
-//                     'name' => $option->option_name,
-//                     'required' => $option->required,
-//                   ];
-//                 })
-//                 ->filter(fn($option) => !empty($option['name']))
-//                 ->unique('name')
-//                 ->values(),
-//             ];
-//           })
-//           ->values();
-
-//         return [
-//           'id' => $spa->spa_id,
-//           'title' => $spa->title,
-//           'description' => $spa->description,
-//           'remark' => $spa->remark,
-//           'status' => $spa->status,
-//           'questions' => $questions,
-//         ];
-//       })
-//       ->values();
-
-//     return view('partials.concent_section', [
-//       'concent' => $concent,
-//       'terms' => $terms,
-//     ])->render();
-//   }
-
-//     public function getConsentData($category = null, $service = null, Request $request)
-//   {
-//     // Convert empty strings from route to null
-//     $category = $category ?: null;
-//     $service = $service ?: null;
-
-//     // Start query
-//     $query = DB::table('dn_medical_questions')
-//       ->leftJoin('statuses', 'dn_medical_questions.statuses_id', '=', 'statuses.id')
-//       ->leftJoin('dn_medical_question_entries', 'dn_medical_question_entries.concet_spas_id', '=', 'dn_medical_questions.id')
-//       ->leftJoin('services', 'dn_medical_questions.services_id', '=', 'services.id')
-//       ->leftJoin('categories', 'dn_medical_questions.categories_id', '=', 'categories.id')
-//       ->leftJoin(
-//         'dn_medical_question_options',
-//         'dn_medical_question_options.concet_spa_questions_id',
-//         '=',
-//         'dn_medical_question_entries.id'
-//       )
-//       ->select(
-//         'dn_medical_questions.id as spa_id',
-//         'dn_medical_questions.title',
-//         'dn_medical_questions.description',
-//         'dn_medical_questions.remark',
-//         'statuses.StatusName as status',
-//         'dn_medical_question_entries.id as question_id',
-//         'dn_medical_question_entries.question',
-//         'dn_medical_question_entries.required',
-//         'dn_medical_question_entries.type',
-//         'dn_medical_question_options.id as option_id',
-//         'dn_medical_question_options.name as option_name',
-//         DB::raw("CASE WHEN dn_medical_question_options.required = 1 THEN 'required' ELSE 'optional' END as required")
-//       )
-//       ->where('statuses.id', 9);
-//     // Apply exactly one filter based on priority
-//     if ($service !== null && is_numeric($service) && $service > 0) {
-//       $query->where('dn_medical_questions.services_id', $service);
-//     } elseif ($category !== null && is_numeric($category) && $category > 0) {
-//       $query->where('dn_medical_questions.categories_id', $category);
-//       // Debug the SQL query
-//       // dd($query->toSql(), $query->getBindings());
-//     }  elseif ($request->med_quest_id !== 'null' && is_numeric($request->med_quest_id) && $request->med_quest_id > 0) {
-//       $query->where('dn_medical_questions.id', '=', $request->med_quest_id);
-//     }
-
-//     // Execute the query
-//     $concent_raw = $query->orderBy('dn_medical_questions.id', 'asc')
-//       ->orderBy('dn_medical_question_entries.id', 'asc')
-//       ->orderBy('dn_medical_question_options.id', 'asc')
-//     ->get();
-
-//     $terms = DB::table('terms_and_condtions')
-//       ->where('terms_and_condtions.statuses_id', 9)
-//       ->get();
-
-//     $concent = $concent_raw
-//       ->groupBy('spa_id')
-//       ->map(function ($items) {
-//         $spa = $items->first();
-//         $questions = $items
-//           ->groupBy('question_id')
-//           ->map(function ($qItems) {
-//             $q = $qItems->first();
-//             return [
-//               'question_id' => $q->question_id,
-//               'question' => $q->question,
-//               'required' => $q->required,
-//               'type' => $q->type,
-//               'options' => $qItems
-//                 ->map(function ($option) {
-//                   return [
-//                     'id' => $option->option_id,
-//                     'name' => $option->option_name,
-//                     'required' => $option->required,
-//                   ];
-//                 })
-//                 ->filter(fn($option) => !empty($option['name']))
-//                 ->unique('name')
-//                 ->values(),
-//             ];
-//           })
-//           ->values();
-
-//         return [
-//           'id' => $spa->spa_id,
-//           'title' => $spa->title,
-//           'description' => $spa->description,
-//           'remark' => $spa->remark,
-//           'status' => $spa->status,
-//           'questions' => $questions,
-//         ];
-//       })
-//       ->values();
-// dd($concent);
-//     return view('partials.concent_section', [
-//       'concent' => $concent,
-//       'terms' => $terms,
-//     ])->render();
-//   }
-
-public function getConsentData($category = null, $service = null, Request $request)
-{
-    $query = DN_medical_question::with([
-        'status',
-        'service',
-        'category',
-        'entries.options'
-    ])->whereHas('status', fn($q) => $q->where('id', 9));
-
-    // Apply filters with priority
-    if (!empty($service) && is_numeric($service)) {
-        $query->where('services_id', $service);
-    } elseif (!empty($category) && is_numeric($category)) {
-        $query->where('categories_id', $category);
-    } elseif (!empty($request->med_quest_id) && is_numeric($request->med_quest_id)) {
-        $query->where('id', $request->med_quest_id);
-    }
-    // $concent_raw = $query->orderBy('id')->with(['entries' => function ($q) {
-    //             $q->orderBy('id')->with(['options' => fn($q2) => $q2->orderBy('id')]);
-    //         }])->get();
-    $concent_raw = $query
-    ->where('statuses_id', 9)
-    ->orderBy('id')
-    ->with(['entries' => function ($q) {
-        $q->where('statuses_id', 9)
+        // Apply filters with priority
+        if (!empty($service) && is_numeric($service)) {
+            $query->where('services_id', $service);
+        } elseif (!empty($category) && is_numeric($category)) {
+            $query->where('categories_id', $category);
+        } elseif (!empty($request->med_quest_id) && is_numeric($request->med_quest_id)) {
+            $query->where('id', $request->med_quest_id);
+        }
+        // $concent_raw = $query->orderBy('id')->with(['entries' => function ($q) {
+        //             $q->orderBy('id')->with(['options' => fn($q2) => $q2->orderBy('id')]);
+        //         }])->get();
+        $concent_raw = $query
+        ->where('statuses_id', 9)
         ->orderBy('id')
-        ->with(['options' => function ($q2) {
-            $q2->where('statuses_id', 9)
-                ->orderBy('id');
-        }]);
-    }])
-    ->get();
-    // Terms
-    $terms = DB::table('terms_and_condtions')->where([['terms_and_condtions.statuses_id', 9],['type','Clinic']])->get();
-    // Transform the data into desired structure
-    $concent = $concent_raw->map(function ($spa) {
-        return [
-            'id' => $spa->id,
-            'title' => $spa->title,
-            'description' => $spa->description,
-            'remark' => $spa->remark,
-            'status' => optional($spa->status)->StatusName,
-            'questions' => $spa->entries->map(function ($q) {
-                return [
-                    'question_id' => $q->id,
-                    'question' => $q->question,
-                    'required' => $q->required,
-                    'type' => $q->type,
-                    'options' => $q->options
-                        ->filter(fn($opt) => !empty($opt->name))
-                        ->unique('name')
-                        ->values()
-                        ->map(fn($opt) => [
-                            'id' => $opt->id,
-                            'name' => $opt->name,
-                            'required' => ($opt->required == 1 ? 'required' : ($opt->required == 2 ? 'none' : 'optional')),
-                        ]),
-                ];
-            })->values(),
-        ];
-    });
-// dd($concent);
-    return view('partials.med_quest_form', [
-        'concent' => $concent,
-        'terms' => $terms,
-    ])->render();
+        ->with(['entries' => function ($q) {
+            $q->where('statuses_id', 9)
+            ->orderBy('id')
+            ->with(['options' => function ($q2) {
+                $q2->where('statuses_id', 9)
+                    ->orderBy('id');
+            }]);
+        }])
+        ->get();
+        // Terms
+        $terms = DB::table('terms_and_condtions')->where([['terms_and_condtions.statuses_id', 9],['type','Clinic']])->get();
+        // Transform the data into desired structure
+        $concent = $concent_raw->map(function ($spa) {
+            return [
+                'id' => $spa->id,
+                'title' => $spa->title,
+                'description' => $spa->description,
+                'remark' => $spa->remark,
+                'status' => optional($spa->status)->StatusName,
+                'questions' => $spa->entries->map(function ($q) {
+                    return [
+                        'question_id' => $q->id,
+                        'question' => $q->question,
+                        'required' => $q->required,
+                        'type' => $q->type,
+                        'options' => $q->options
+                            ->filter(fn($opt) => !empty($opt->name))
+                            ->unique('name')
+                            ->values()
+                            ->map(fn($opt) => [
+                                'id' => $opt->id,
+                                'name' => $opt->name,
+                                'required' => ($opt->required == 1 ? 'required' : ($opt->required == 2 ? 'none' : 'optional')),
+                            ]),
+                    ];
+                })->values(),
+            ];
+        });
+        return view('partials.med_quest_form', [
+            'concent' => $concent,
+            'terms' => $terms,
+        ])->render();
 
-}
+    }
 }
