@@ -70,23 +70,20 @@ public function appointments(Request $request)
         'completedCount'   => $summaryCounts->get(config('dn_constants.completed_appointment_status'), 0),
     ];
 
-    // 4. Consolidated Regitem Fetching
-    $allItems = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
-        ->whereIn('categories.type', ['clinic', 'prescription','common_medication','medication'])
-        ->select(
-            'regitems.id', 'regitems.Name', 'regitems.Code', 'regitems.CategoryId','dosage_form','route','frequency','duration',
-            'regitems.RetailerPrice', 'categories.name as category_name', 'categories.type as cat_type'
-        )
-        ->orderBy('categories.name')
-        ->get();
+    // // 4. Consolidated Regitem Fetching
+    // $allItems = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
+    //     ->whereIn('categories.type', ['clinic', 'prescription','common_medication','medication'])
+    //     ->select(
+    //         'regitems.id', 'regitems.Name', 'regitems.Code', 'regitems.CategoryId','dosage_form','route','frequency','duration',
+    //         'regitems.RetailerPrice', 'categories.name as category_name', 'categories.type as cat_type'
+    //     )
+    //     ->orderBy('categories.name')
+    //     ->get();
 
-    $clinicItemsWithCategoryNames = $allItems->where('cat_type', 'clinic')->groupBy('category_name');
-    $prescriptionItemsWithCategoryNames = $allItems
-        ->whereIn('cat_type', ['common_medication', 'medication','prescription'])
-        ->sortBy(function ($item) {
-            return $item->cat_type === 'common_medication' ? 0 : 1;
-        })
-        ->groupBy('category_name');
+    // $clinicItemsWithCategoryNames = $allItems->where('cat_type', 'clinic')->groupBy('category_name');
+    // $prescriptionItemsWithCategoryNames = $allItems->whereIn('cat_type', ['common_medication', 'medication','prescription'])
+    //     ->sortBy(function ($item) { return $item->cat_type === 'common_medication' ? 0 : 1;
+    //     })->groupBy('category_name');
 
     // 5. Medical Questions structures
     $langOptions = config('dn_options.med_quest_language');
@@ -101,8 +98,7 @@ public function appointments(Request $request)
             'categories.Name as catName', 'services.ServiceName as svcName',
             'dn_medical_question_entries.id as question_id', 'dn_medical_question_entries.question',
             'dn_medical_question_entries.type', 'dn_medical_question_options.name as option_name'
-        )
-        ->where('dn_medical_questions.statuses_id', 9)
+        )->where('dn_medical_questions.statuses_id', 9)
         ->get();
 
     $concent = $concent_raw->groupBy('spa_id')->map(function ($items) use ($langOptions) {
@@ -149,11 +145,53 @@ public function appointments(Request $request)
             DB::raw($caseStatement . ' as language')
         )
         ->get();
+    return view('dn_patient.appointments-list', compact('doctors', 'nurses', 'countries', 'cities', 'subcities', 'services', 'categories', 'summary', 'concent'));
+}
 
-    return view('dn_patient.appointments-list', compact(
-        'doctors', 'nurses', 'countries', 'cities', 'subcities', 'services', 'categories',
-        'summary', 'concent', 'clinicItemsWithCategoryNames', 'prescriptionItemsWithCategoryNames'
-    ));
+public function searchRegitems(Request $request) {
+    $search = $request->input('q');
+    $type = $request->input('type', 'clinic'); // clinic vs medication types
+    $page = $request->input('page', 1);
+    $perPage = 30;
+
+    $query = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
+        ->where('categories.type', $type);
+
+    if (!empty($search)) {
+        $query->where(function($q) use ($search) {
+            $q->where('regitems.Name', 'LIKE', "%{$search}%")
+            ->orWhere('regitems.Code', 'LIKE', "%{$search}%");
+        });
+    }
+
+    // Paginate data efficiently
+    $paginated = $query->select('regitems.id', 'regitems.Name', 'regitems.Code', 'categories.name as category_name')
+        ->orderBy('categories.name')
+        ->paginate($perPage, ['*'], 'page', $page);
+
+    // Format data specifically for Select2's unexpected structure requirements
+    // Select2 needs grouped collections formatted as: [{ text: 'Category', children: [{ id: 1, text: 'Item' }] }]
+    $grouped = collect($paginated->items())->groupBy('category_name');
+
+    $results = [];
+    foreach ($grouped as $categoryName => $items) {
+        $children = [];
+        foreach ($items as $item) {
+            $children[] = [
+                'id' => $item->id,
+                'text' => "{$item->Code} - {$item->Name}"
+            ];
+        }
+        $results[] = [
+            'text' => $categoryName,
+            'children' => $children
+        ];
+    }
+
+    return response()->json([
+        'results' => $results,
+        'has_more' => $paginated->hasMorePages()
+    ]);
 }
 
 public function searchAjax(Request $request)

@@ -7,11 +7,10 @@ use Image;
 use Picqer;
 use Barcode;
 //use App\Models\barcode;
-use App\Models\{
-          Regitem,User,Sales,itemimage,Itemlog,setting,
-          Category,Salesitem,companyinfo,transaction,
-          beginingdetail,receivingdetail,item_type,
-          compatible_items,item_suppliers,actions
+use App\Models\{Regitem,User,Sales,itemimage,Itemlog,setting,
+        Category,Salesitem,companyinfo,transaction,
+        beginingdetail,receivingdetail,item_type,
+        compatible_items,item_suppliers,actions
         };
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +58,7 @@ class ItemController extends Controller
         $itemtypes = DB::select('SELECT * FROM item_types WHERE item_types.status="Active" ORDER BY item_types.type ASC');
         $supplier_data = DB::select('SELECT customers.id,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS customer FROM customers WHERE customers.CustomerCategory IN("Supplier","Customer&Supplier") AND customers.ActiveStatus="Active" ORDER BY customers.Name ASC');
         $item_data = DB::select('SELECT regitems.id,regitems.Name,regitems.Type FROM regitems WHERE regitems.ActiveStatus="Active" ORDER BY regitems.Name DESC LIMIT 1000');
-        $doc_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=90 AND lookuprefs.Status=1 ORDER BY lookuprefs.id ASC'); 
+        $doc_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=90 AND lookuprefs.Status=1 ORDER BY lookuprefs.id ASC');
         $lastsku = DB::table('regitems')->latest()->first();
         $curdate = Carbon::today()->toDateString();
 
@@ -91,15 +90,15 @@ class ItemController extends Controller
         $start = (int) $request->get('start', 0);
         $length = (int) $request->get('length', 10);
         $search = $request->get('search')['value'] ?? '';
-        
+
         // Get order parameters
         $orderColumn = $request->get('order')[0]['column'] ?? 0;
         $orderDirection = $request->get('order')[0]['dir'] ?? 'desc';
         $columns = $request->get('columns', []);
-        
+
         $itemGroup = json_decode($request->get('item_group', '[]'), true);
         $itemCategory = json_decode($request->get('category_filter', '[]'), true);
-        
+
         // Cache key - include filters
         $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
             'start' => $start,
@@ -111,12 +110,12 @@ class ItemController extends Controller
             'itemCategory' => $itemCategory,
             'draw' => $draw // Include draw to ensure uniqueness
         ]));
-        
+
         // Check cache
         if ($cached = Cache::get($cacheKey)) {
             return response()->json($cached);
         }
-        
+
         $searchColumns = [
             'regitems.Code',
             'regitems.Name',
@@ -128,12 +127,12 @@ class ItemController extends Controller
             'uoms.Name',
             'categories.Name'
         ];
-        
+
         // Build query
         $query = DB::table('regitems')
             ->select([
-                'regitems.*', 
-                'uoms.Name AS UOM', 
+                'regitems.*',
+                'uoms.Name AS UOM',
                 'categories.Name AS Category',
                 DB::raw("(SELECT (SUM(COALESCE(StockIn,0)) - SUM(COALESCE(StockOut,0))) FROM transactions WHERE transactions.FiscalYear=(SELECT FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE ActiveStatus='Active') AND transactions.ItemId=regitems.id) AS Balance"),
                 DB::raw("(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT id FROM sales WHERE Status IN('pending..','Checked'))) AS PendingQuantity")
@@ -141,13 +140,13 @@ class ItemController extends Controller
             ->leftJoin('categories', 'regitems.CategoryId', 'categories.id')
             ->leftJoin('uoms', 'regitems.MeasurementId', 'uoms.id')
             ->orderBy('regitems.id','DESC');
-        
+
         // Apply filters (only if not empty)
 
         $query->whereIn('regitems.itemGroup', $itemGroup);
 
         $query->whereIn('regitems.CategoryId', $itemCategory);
-        
+
         // Apply search
         if (!empty($search)) {
             $query->where(function($q) use ($search, $searchColumns) {
@@ -156,16 +155,16 @@ class ItemController extends Controller
                 }
             });
         }
-        
+
         // Get filtered total BEFORE pagination
         $filteredTotal = $query->count();
-        
+
         // Get total count (unfiltered) - consider caching this
         $total = DB::table('regitems')->count();
-        
+
         // Get paginated results
         $items = $query->skip($start)->take($length)->get();
-        
+
         // Format data with index
         $data = $items->map(function($item, $key) use ($start) {
             // Convert to array
@@ -173,7 +172,7 @@ class ItemController extends Controller
             $itemArray['DT_RowIndex'] = $start + $key + 1;
             return $itemArray;
         })->toArray();
-        
+
         // Prepare response
         $response = [
             'draw' => $draw,
@@ -181,12 +180,12 @@ class ItemController extends Controller
             'recordsFiltered' => $filteredTotal,
             'data' => $data
         ];
-        
+
         // Cache response (with TTL)
         Cache::put(self::CACHE_KEY, $response, self::CACHE_TTL);
-        
+
         return response()->json($response);
-        
+
     } catch (\Exception $e) {
         // Log error
         \Log::error('DataTable Error: ' . $e->getMessage(), [
@@ -194,7 +193,7 @@ class ItemController extends Controller
             'line' => $e->getLine(),
             'trace' => $e->getTraceAsString()
         ]);
-        
+
         return response()->json([
             'error' => true,
             'message' => $e->getMessage()
@@ -202,7 +201,7 @@ class ItemController extends Controller
     }
 
       // $item = DB::select('SELECT regitems.id,regitems.Type,regitems.Name,regitems.itemGroup,regitems.Code,regitems.MaxCost,regitems.averageCost,uoms.Name as UOM,categories.Name as Category,regitems.RetailerPrice,regitems.WholesellerPrice,regitems.wholeSellerMinAmount,regitems.TaxTypeId,regitems.RequireSerialNumber,regitems.RequireExpireDate,regitems.PartNumber,regitems.Description,regitems.SKUNumber,regitems.BarcodeType,regitems.ActiveStatus,regitems.MinimumStock,(SELECT (sum(COALESCE(StockIn,0))-sum(COALESCE(StockOut,0))) from transactions where transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) and transactions.StoreId in(select id from stores where stores.ActiveStatus="Active") and transactions.ItemId=regitems.id) AS Balance,(SELECT IFNULL(SUM(salesitems.ConvertedQuantity),0) FROM salesitems WHERE salesitems.ItemId=regitems.id AND salesitems.HeaderId IN(SELECT sales.id FROM sales WHERE sales.Status IN("pending..","Checked"))) AS PendingQuantity FROM regitems LEFT JOIN categories on regitems.CategoryId=categories.id INNER JOIN uoms on regitems.MeasurementId=uoms.id where regitems.IsDeleted=1 ORDER BY id ASC');
-      // return datatables()->of($item)->addIndexColumn()->toJson();   
+      // return datatables()->of($item)->addIndexColumn()->toJson();
     }
 
     /**
@@ -239,22 +238,22 @@ class ItemController extends Controller
      */
 
     public function batchupdate(Request $request){
-      
+
         $validator = Validator::make($request->all(), [
           'category'=>'required',
           'itemGroup' =>'required',
           'percent'=>'required|integer|gt:0',
           'item'=>'required',
           'increaseDescrease'=>'required'
-        
+
             ]);
 
             if ($validator->passes()) {
               $groups = implode(", ", $request->item);
               $itemid = array_map('intval', explode(',', $groups));
-            
+
               $items=Regitem::whereIn('CategoryId',$request->category)->whereIn('itemGroup',$request->itemGroup)->whereIn('id',$itemid)->get(['id','MaxCost','RetailerPrice','WholesellerPrice']);
-              
+
               if($request->increaseDescrease==1){
                 foreach($items as $item){
                   $itemlog=new Itemlog();
@@ -263,11 +262,11 @@ class ItemController extends Controller
                   // $newprice=($request->percent*$item['RetailerPrice'])/100;
                   // $newsprice=($request->percent*$item['WholesellerPrice'])/100;
                   $newprice=($request->percent/100)+1;
-                  
+
                   $updateprice=round($newprice*$item['RetailerPrice'],2);
-                  
+
                   $updatewsprice=round($newprice*$item['WholesellerPrice'],2);
-                
+
                   Regitem::where('id',$item['id'])->update(['RetailerPrice'=>$updateprice,'WholesellerPrice'=>$updatewsprice]);
                   $itemlog->retailprice=$item['RetailerPrice'];
                   $itemlog->wholesaleprice=$item['WholesellerPrice'];
@@ -296,7 +295,7 @@ class ItemController extends Controller
                     $updateprice=round($item['RetailerPrice']/$newprice,2);
                     $updatewsprice=round($item['WholesellerPrice']/$newprice,2);
                   if($updateprice>$item['MaxCost']){
-                  
+
                   Regitem::where('id',$item['id'])->update(['RetailerPrice'=>$updateprice,'WholesellerPrice'=>$updatewsprice]);
                   $itemlog->retailprice=$item['RetailerPrice'];
                   $itemlog->wholesaleprice=$item['WholesellerPrice'];
@@ -310,9 +309,9 @@ class ItemController extends Controller
                   }
                   else if($updateprice<=$item['MaxCost']){
                     $itemunchanged[]=$item['id'];
-                  
+
                   }
-                
+
                 }
                 $length=count($itemunchanged);
                 if($length>=1){
@@ -324,7 +323,7 @@ class ItemController extends Controller
                 return Response::json(['success' => "decreased",'itemunchanged'=>$unchageditems,'length'=>$length]);
               }
 
-              
+
             }
 
             if($validator->fails())
@@ -333,16 +332,16 @@ class ItemController extends Controller
           }
 
 
-    
+
     }
 
     public function getbatchitemlog(Request $request){
       $validator = Validator::make($request->all(), [
         'itemGroup' =>'required',
         'category'=>'required',
-      
+
           ]);
-      
+
           if ($validator->passes()) {
 
             $groups = implode(", ", $request->category);
@@ -359,22 +358,22 @@ class ItemController extends Controller
               return Response::json(['errors' => $validator->errors()]);
           }
 
-      
+
     }
 
     public function getbatchitem(Request $request){
       $validator = Validator::make($request->all(), [
-        
+
         'itemGroup' =>'required',
         'category'=>'required',
-      
+
           ]);
-      
+
           if ($validator->passes()) {
             $groups = implode(", ", $request->category);
             $category = array_map('intval', explode(',', $groups));
             $items=Regitem::whereIn('itemGroup',$request->itemGroup)->whereIn('CategoryId',$category)->whereNotNull('RetailerPrice')->whereNotNull('WholesellerPrice')->get(['id','Name','Code','SKUNumber']);
-            
+
             return Response::json(['items' => $items]);
           }
           if($validator->fails())
@@ -558,7 +557,7 @@ class ItemController extends Controller
       $allvalidation = array_merge($regular_validation,$supplier_validation);
 
       $validator = Validator::make($request->all(),$allvalidation);
- 
+
       if($validator->passes()){
         $item = new Regitem;
         $number = $request->skuNumber;
@@ -575,12 +574,12 @@ class ItemController extends Controller
             $barcodename = "barcode/".$savename;
             file_put_contents($barcodepath,$barcode);
           }
-        } 
+        }
         else{
           $number = null;
           $barcodename = null;
         }
-                  
+
         switch ($request->TypeId){
           case 'Service':
             $barcode=null;
@@ -591,14 +590,14 @@ class ItemController extends Controller
                   $num = $request->skupdate;
                   $num += 1;
                   $updn = DB::select('UPDATE settings SET skunumber=skunumber+1 WHERE 1');
-                } 
+                }
                 else{ // on edit generate barcode if it is not generated before
-                  if($request->BarcodeTypesupdate==null){ 
+                  if($request->BarcodeTypesupdate==null){
                       switch ($request->BarcodeTypes) {
                         case 'Generate':
                           $updn = DB::select('UPDATE settings SET skunumber=skunumber+1 WHERE 1');
                           break;
-                        
+
                         default:
                           # code...
                           break;
@@ -623,7 +622,7 @@ class ItemController extends Controller
             }
           break;
         }
-           
+
         DB::beginTransaction();
         try{
           $item = Regitem::updateOrCreate(['id' => $findid], [
@@ -715,7 +714,7 @@ class ItemController extends Controller
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now()
           ]);
-      
+
           DB::commit();
           return Response::json(['success' => 1,'latest' => $item->id]);
         }
@@ -755,7 +754,7 @@ class ItemController extends Controller
 
     public function show($id){
       $item_record = DB::table('regitems')->where('id', $id)->get(['item_type'])->first();
-      $product_type_ids = json_decode($item_record->item_type, true); 
+      $product_type_ids = json_decode($item_record->item_type, true);
       $product_type_ids = array_map('intval', $product_type_ids ?? []);
       $product_type = DB::table('item_types')
         ->whereIn('id', $product_type_ids)
@@ -772,7 +771,7 @@ class ItemController extends Controller
           $itemimage=itemimage::where('regitem_id',$id)->orderby('id','DESC')->get(['imagename']);
           $success=1;
           break;
-        
+
         default:
         $success=0;
         $itemimage='';
@@ -795,14 +794,14 @@ class ItemController extends Controller
     }
 
     public function showSupplierData($id){
-      $supplier_data = DB::select('SELECT item_suppliers.*,IFNULL(item_suppliers.remark,"") AS remark,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS supplier,uoms.Name AS uom_name FROM item_suppliers LEFT JOIN customers ON item_suppliers.supplier_id=customers.id LEFT JOIN uoms ON item_suppliers.uom_id=uoms.id WHERE item_suppliers.item_id='.$id.' ORDER BY item_suppliers.id ASC'); 
+      $supplier_data = DB::select('SELECT item_suppliers.*,IFNULL(item_suppliers.remark,"") AS remark,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS supplier,uoms.Name AS uom_name FROM item_suppliers LEFT JOIN customers ON item_suppliers.supplier_id=customers.id LEFT JOIN uoms ON item_suppliers.uom_id=uoms.id WHERE item_suppliers.item_id='.$id.' ORDER BY item_suppliers.id ASC');
       return datatables()->of($supplier_data)
       ->addIndexColumn()
       ->make(true);
     }
 
     public function showCompatibleData($id){
-      $compatible_data = DB::select('SELECT compatible_items.*,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS comp_items FROM compatible_items LEFT JOIN regitems ON compatible_items.compatible_item_id=regitems.id WHERE compatible_items.base_item_id='.$id.' ORDER BY compatible_items.id ASC'); 
+      $compatible_data = DB::select('SELECT compatible_items.*,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS comp_items FROM compatible_items LEFT JOIN regitems ON compatible_items.compatible_item_id=regitems.id WHERE compatible_items.base_item_id='.$id.' ORDER BY compatible_items.id ASC');
       return datatables()->of($compatible_data)
       ->addIndexColumn()
       ->make(true);
@@ -814,18 +813,18 @@ class ItemController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    
+
     public function edit($id){
       $item = DB::select('SELECT regitems.*,(SELECT (SUM(COALESCE(StockIn,0))-SUM(COALESCE(StockOut,0))) AS Balance FROM transactions WHERE transactions.FiscalYear=(SELECT settings.FiscalYear FROM settings) AND transactions.StoreId IN(SELECT id FROM stores WHERE stores.ActiveStatus="Active") AND transactions.ItemId='.$id.') AS AvailableQuantity FROM regitems WHERE regitems.id='.$id);
       $transaction = transaction::where('ItemId',$id)->count();
       $item_record = DB::table('regitems')->where('id', $id)->get(['item_type'])->first();
-      $product_type_ids = json_decode($item_record->item_type, true); 
+      $product_type_ids = json_decode($item_record->item_type, true);
       $product_type_ids = array_map('intval', $product_type_ids ?? []);
 
-      $compatible_data = DB::select('SELECT compatible_items.*,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS comp_items FROM compatible_items LEFT JOIN regitems ON compatible_items.compatible_item_id=regitems.id WHERE compatible_items.base_item_id='.$id.' ORDER BY compatible_items.id ASC'); 
+      $compatible_data = DB::select('SELECT compatible_items.*,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS comp_items FROM compatible_items LEFT JOIN regitems ON compatible_items.compatible_item_id=regitems.id WHERE compatible_items.base_item_id='.$id.' ORDER BY compatible_items.id ASC');
 
-      $supplier_data = DB::select('SELECT item_suppliers.*,IFNULL(item_suppliers.remark,"") AS remark,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS supplier,uoms.Name AS uom_name FROM item_suppliers LEFT JOIN customers ON item_suppliers.supplier_id=customers.id LEFT JOIN uoms ON item_suppliers.uom_id=uoms.id WHERE item_suppliers.item_id='.$id.' ORDER BY item_suppliers.id ASC'); 
-      
+      $supplier_data = DB::select('SELECT item_suppliers.*,IFNULL(item_suppliers.remark,"") AS remark,CONCAT_WS(", ", NULLIF(customers.Code, ""), NULLIF(customers.Name, ""), NULLIF(customers.TinNumber, "")) AS supplier,uoms.Name AS uom_name FROM item_suppliers LEFT JOIN customers ON item_suppliers.supplier_id=customers.id LEFT JOIN uoms ON item_suppliers.uom_id=uoms.id WHERE item_suppliers.item_id='.$id.' ORDER BY item_suppliers.id ASC');
+
       return Response::json([
         'transaction' => $transaction,
         'item' => $item,
@@ -914,7 +913,7 @@ class ItemController extends Controller
     public function fetchItemDoc(){
       $item_id = $_POST['item_id'];
       $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$item_id.' AND documents.record_type="item" ORDER BY documents.id ASC');
-  
+
       return response()->json(['document_data' => $document_data]);
     }
 
@@ -954,7 +953,7 @@ class ItemController extends Controller
             else{
               return Response::json(['systemerror' => "Please contact your support team"]);
             }
-          
+
     }
     public function getgeneratebarcode()
     {
@@ -975,7 +974,7 @@ class ItemController extends Controller
     }
 
     public function getoldsknumber($sknumber){
-                
+
                   include(app_path().'/CustomClass/barcode.php');
                   $barcode_images = new Barcode($sknumber, 4);
                   $barcode_image=$barcode_images->image();
@@ -1090,7 +1089,7 @@ else
           return Response::json(['success' => 'Image is successfully removed',
           ]);
     }
-    
+
 
     public function delete($id){
       $user = Auth()->user()->username;
@@ -1103,7 +1102,7 @@ else
         $salecount = Salesitem::where('ItemId', $id)->count();
         $recievecount = receivingdetail::where('ItemId', $id)->count();
         $beginingcount = beginingdetail::where('ItemId', $id)->count();
-        
+
         if($salecount==0 && $recievecount==0 && $beginingcount==0){
           $item->delete();
 
