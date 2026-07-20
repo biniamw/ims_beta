@@ -284,22 +284,22 @@
                 <div class="error-message text-danger small" style="display: none;"></div>
             </div>
         </div>
-        <div class="rows">
-            <div class="col-12 d-flex justify-content-betweenn">
-                <div class="form-check mt-1 col-6 pl-1" id="representativeDiv">
-                    <input class="form-check-input border-primary" type="checkbox" id="representativeCheck"
-                        name="representativeCheck">
-                    I am signing on behalf of someone else (representative)
+        <div class="row g-3">
+            <!-- Checkbox Section -->
+            <div class="col-12 d-flex align-items-center">
+                <div class="form-check w-100" id="representativeDiv">
+                    <input class="form-check-input border-primary" type="checkbox" id="representativeCheck" name="representativeCheck">
+                    <label class="form-check-label ms-2 text-wrap" for="representativeCheck">
+                        I am signing on behalf of someone else (representative)
+                    </label>
                 </div>
-                <!-- Representative Name (hidden by default) -->
-                <div id="representativeNameDiv" class="p-1 justify-content-center col-6" style="display: none;">
-                    {{-- <label for="representativeName" class="form-label small mb-0">Representative Name:</label> --}}
-                    <div class="flex-grow-1">
-                        <input type="text" id="representativeName" name="representativeName" class="form-control"
-                            placeholder="Enter representative's full name" style="text-align: center;">
-                        <div class="error-message text-danger small" id="representativeName_error"
-                            style="display: none;"></div>
-                    </div>
+            </div>
+
+            <!-- Representative Name Input Section (hidden by default) -->
+            <div class="col-12" id="representativeNameDiv" style="display: none;">
+                <div class="position-relative">
+                    <input type="text" id="representativeName" name="representativeName" class="form-control text-center" placeholder="Enter representative's full name">
+                    <div class="invalid-feedback small mt-1" id="representativeName_error" style="display: none;"></div>
                 </div>
             </div>
         </div>

@@ -15,7 +15,7 @@ use App\Http\Controllers\Store\StoreKioskController;
 use Andegna\DateTimeFactory;
 use App\Http\Controllers\commision\CommissionController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Clinic\{DNMedicalQuestionController,TreatmentController,DNAppointmentController};
+use App\Http\Controllers\Clinic\{DNMedicalQuestionController,TreatmentController,DNAppointmentController,DNVitalSignController,DNQueueController};
 // use App\Http\Controllers\service_controller;
 /*
 |--------------------------------------------------------------------------
@@ -369,38 +369,43 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/getinvoiceandmanulnumber/{store}/{payment}/{addoredit}', 'DNInvoiceController@getinvoiceandmanulnumber')->name('invoices.get-invoice-manual-and-number');
 
 // Round #2
-    Route::get('/appointments', 'Clinic\DNAppointmentController@appointments')->name('patients.appointments');
-    Route::post('/save-appointment', 'Clinic\DNAppointmentController@saveAppointment')->name('appointments.save');
-    Route::get('/grid-appointments', 'Clinic\DNAppointmentController@gridAppointments')->name('appointments.grid');
-    Route::get('/list-appointments', 'Clinic\DNAppointmentController@listAppointments')->name('appointments.list');
-    Route::get('/appointment/{id}', 'Clinic\DNAppointmentController@getAppointment')->name('appointments.get');
-    Route::post('/checkin-appointment/{id}', 'Clinic\DNQueueController@saveQueue')->name('queues.save');
-    Route::delete('/void-appointment/{id}', 'Clinic\DNAppointmentController@voidAppointment')->name('appointments.void');
-    Route::put('/undovoid-appointment/{id}', 'Clinic\DNAppointmentController@undoVoidAppointment')->name('appointments.undo-void');
-    Route::put('/undocheckin-appointment/{id}', 'Clinic\DNAppointmentController@undoCheckinAppointment')->name('appointments.undo-checkin');
-    Route::put('/undoconsultclose-appointment/{id}', 'Clinic\DNAppointmentController@undoCloseConsultAppointment')->name('appointments.undo-case-close');
-    Route::put('/call-appointment/{id}', 'Clinic\DNAppointmentController@callAppointment')->name('appointments.call');
-    Route::put('/inchair-appointment/{id}', 'Clinic\DNAppointmentController@inchairAppointment')->name('appointments.inchair');
-    Route::put('/aoc-appointment/{id}', 'Clinic\DNAppointmentController@absentOnCallAppointment')->name('appointments.absent-on-call');
-    Route::post('/save-vitalsign/{id}', 'Clinic\DNVitalSignController@saveVitalSign')->name('vitalsigns.save');
-    Route::get('/vitalsign/{id}', 'Clinic\DNVitalSignController@getVitalSign')->name('vitalsigns.get');
-    Route::put('/verify-vitalsign/{id}', 'Clinic\DNVitalSignController@verifyVitalSign')->name('vitalsigns.verify');
-    Route::put('/back-to-draft-vitalsign/{id}/{reason}', 'Clinic\DNVitalSignController@backToDraftVitalSign')->name('vitalsigns.back-to-draft');
-    Route::put('/submit-vitalsign/{id}', 'Clinic\DNVitalSignController@submitVitalSign')->name('vitalsigns.submit');
-    Route::put('/back-to-verified-vitalsign/{id}/{reason}', 'Clinic\DNVitalSignController@backToVerifiedVitalSign')->name('vitalsigns.back-to-verified');
-    Route::delete('/void-vitalsign/{id}', 'Clinic\DNVitalSignController@voidVitalSign')->name('vitalsigns.void');
-    Route::put('/undovoid-vitalsign/{id}', 'Clinic\DNVitalSignController@undoVoidVitalSign')->name('vitalsigns.undo-void');
-    Route::post('/assign-physician-appointment/{id}', 'Clinic\DNAppointmentController@assignPhysicianAppointment')->name('appointments.assign-physician');
-    Route::post('/caseCloseAppointment/{id}', 'Clinic\DNAppointmentController@caseCloseAppointment')->name('appointments.close-case');
-    Route::post('/reschedule-appointment/{id}', 'Clinic\DNAppointmentController@rescheduleAppointment')->name('appointments.reschedule');
-    Route::get('/patient/queue/{id}', 'Clinic\DNAppointmentController@patientQueue')->name('patients.queue');
-    Route::put('/auto-expire-appointments', 'Clinic\DNAppointmentController@autoExpireAppointments')->name('appointments.auto-expire');
-    Route::put('/undoexpired-appointment/{id}', 'Clinic\DNAppointmentController@undoExpiredAppointment')->name('appointments.undo-expired');
-    Route::post('/sendtreatmentAppointment/{id}', 'Clinic\DNAppointmentController@sendtreatmentAppointment')->name('appointments.send-treatment');
-    Route::put('/initiate-treatment/{id}', 'Clinic\DNAppointmentController@initiateTreatment')->name('appointments.initiate-treatment');
-    Route::put('/checkout-treatment/{id}', 'Clinic\DNAppointmentController@checkoutTreatment')->name('appointments.checkout-treatment');
-    Route::post('/assign-physician-appointment-next/{id}', 'Clinic\DNAppointmentController@assignPhysicianAppointmentNext')->name('appointments.assign-physician-next');
-    Route::get('/back-triage/{id}', 'Clinic\DNAppointmentController@BackToTriage')->name('appointments.back-triage');
+Route::get('/appointments', [DNAppointmentController::class, 'appointments'])->name('patients.appointments');
+Route::post('/save-appointment', [DNAppointmentController::class, 'saveAppointment'])->name('appointments.save');
+Route::get('/grid-appointments', [DNAppointmentController::class, 'gridAppointments'])->name('appointments.grid');
+Route::get('/list-appointments', [DNAppointmentController::class, 'listAppointments'])->name('appointments.list');
+Route::get('/appointment/{id}', [DNAppointmentController::class, 'getAppointment'])->name('appointments.get');
+Route::post('/checkin-appointment/{id}', [DNQueueController::class, 'saveQueue'])->name('queues.save');
+Route::delete('/void-appointment/{id}', [DNAppointmentController::class, 'voidAppointment'])->name('appointments.void');
+Route::put('/undovoid-appointment/{id}', [DNAppointmentController::class, 'undoVoidAppointment'])->name('appointments.undo-void');
+Route::put('/undocheckin-appointment/{id}', [DNAppointmentController::class, 'undoCheckinAppointment'])->name('appointments.undo-checkin');
+Route::put('/undoconsultclose-appointment/{id}', [DNAppointmentController::class, 'undoCloseConsultAppointment'])->name('appointments.undo-case-close');
+Route::put('/call-appointment/{id}', [DNAppointmentController::class, 'callAppointment'])->name('appointments.call');
+Route::put('/inchair-appointment/{id}', [DNAppointmentController::class, 'inchairAppointment'])->name('appointments.inchair');
+Route::put('/aoc-appointment/{id}', [DNAppointmentController::class, 'absentOnCallAppointment'])->name('appointments.absent-on-call');
+
+// Vital Sign Routes
+Route::post('/save-vitalsign/{id}', [DNVitalSignController::class, 'saveVitalSign'])->name('vitalsigns.save');
+Route::get('/vitalsign/{id}', [DNVitalSignController::class, 'getVitalSign'])->name('vitalsigns.get');
+Route::put('/verify-vitalsign/{id}', [DNVitalSignController::class, 'verifyVitalSign'])->name('vitalsigns.verify');
+Route::put('/back-to-draft-vitalsign/{id}/{reason}', [DNVitalSignController::class, 'backToDraftVitalSign'])->name('vitalsigns.back-to-draft');
+Route::put('/submit-vitalsign/{id}', [DNVitalSignController::class, 'submitVitalSign'])->name('vitalsigns.submit');
+Route::put('/back-to-verified-vitalsign/{id}/{reason}', [DNVitalSignController::class, 'backToVerifiedVitalSign'])->name('vitalsigns.back-to-verified');
+Route::delete('/void-vitalsign/{id}', [DNVitalSignController::class, 'voidVitalSign'])->name('vitalsigns.void');
+Route::put('/undovoid-vitalsign/{id}', [DNVitalSignController::class, 'undoVoidVitalSign'])->name('vitalsigns.undo-void');
+
+// Appointment Workflow Continuation
+Route::post('/assign-physician-appointment/{id}', [DNAppointmentController::class, 'assignPhysicianAppointment'])->name('appointments.assign-physician');
+Route::post('/caseCloseAppointment/{id}', [DNAppointmentController::class, 'caseCloseAppointment'])->name('appointments.close-case');
+Route::post('/reschedule-appointment/{id}', [DNAppointmentController::class, 'rescheduleAppointment'])->name('appointments.reschedule');
+Route::get('/patient/queue/{id}', [DNAppointmentController::class, 'patientQueue'])->name('patients.queue');
+Route::put('/auto-expire-appointments', [DNAppointmentController::class, 'autoExpireAppointments'])->name('appointments.auto-expire');
+Route::put('/undoexpired-appointment/{id}', [DNAppointmentController::class, 'undoExpiredAppointment'])->name('appointments.undo-expired');
+Route::post('/sendtreatmentAppointment/{id}', [DNAppointmentController::class, 'sendtreatmentAppointment'])->name('appointments.send-treatment');
+Route::put('/initiate-treatment/{id}', [DNAppointmentController::class, 'initiateTreatment'])->name('appointments.initiate-treatment');
+Route::put('/checkout-treatment/{id}', [DNAppointmentController::class, 'checkoutTreatment'])->name('appointments.checkout-treatment');
+Route::post('/assign-physician-appointment-next/{id}', [DNAppointmentController::class, 'assignPhysicianAppointmentNext'])->name('appointments.assign-physician-next');
+Route::get('/back-triage/{id}', [DNAppointmentController::class, 'BackToTriage'])->name('appointments.back-triage');
+Route::get('/daily-served-appointments/{emp_id}/{date}', [DNAppointmentController::class, 'dailyServedAppointments'])->name('appointments.daily-served');
     Route::get('/getreatements/{appointmentId}', [TreatmentController::class, 'getTreatments']);
     Route::get('/getagreedtreatemnt/{appointmentId}', [TreatmentController::class, 'getAgreedTreatments']);
 
@@ -445,17 +450,15 @@ Route::group(['middleware' => ['auth']], function() {
 
     Route::get('/med-questionaire_services_list_spa', 'service_controller@services_list_spa');
     Route::get('/med-questionaire_category_list_spa', 'service_controller@catagory_list_spa');
-    // Route::get('/med-questionaire-data', 'DNMedicalQuestionController@getConsentData');
-    Route::get('/med-questionaire-data/{category?}/{service?}', 'DNMedicalQuestionController@getConsentData');
-
+    Route::get('/med-questionaire-data/{category?}/{service?}', [DNMedicalQuestionController::class, 'getConsentData']);
+    Route::put('/verify-medical-questionaire/{id}', [DNMedicalQuestionController::class, 'verifyPatientMedicalQuestionaire'])->name('medical-questionaires.verify');
+    Route::put('/back-to-draft-medical-questionaire/{id}/{reason}', [DNMedicalQuestionController::class, 'backToDraftPatientMedicalQuestionaire'])->name('medical-questionaires.back-to-draft');
+    Route::put('/submit-medical-questionaire/{id}', [DNMedicalQuestionController::class, 'submitPatientMedicalQuestionaire'])->name('medical-questionaires.submit');
+    Route::put('/back-to-verified-medical-questionaire/{id}/{reason}', [DNMedicalQuestionController::class, 'backToVerifiedPatientMedicalQuestionaire'])->name('medical-questionaires.back-to-verified');
+    Route::delete('/void-medical-questionaire/{id}', [DNMedicalQuestionController::class, 'voidPatientMedicalQuestionaire'])->name('medical-questionaires.void');
+    Route::put('/undovoid-medical-questionaire/{id}', [DNMedicalQuestionController::class, 'undoVoidPatientMedicalQuestionaire'])->name('medical-questionaires.undo-void');
     // -----
-    Route::put('/verify-medical-questionaire/{id}', 'DNMedicalQuestionController@verifyPatientMedicalQuestionaire')->name('medical-questionaires.verify');
-    Route::put('/back-to-draft-medical-questionaire/{id}/{reason}', 'DNMedicalQuestionController@backToDraftPatientMedicalQuestionaire')->name('medical-questionaires.back-to-draft');
-    Route::put('/submit-medical-questionaire/{id}', 'DNMedicalQuestionController@submitPatientMedicalQuestionaire')->name('medical-questionaires.submit');
-    Route::put('/back-to-verified-medical-questionaire/{id}/{reason}', 'DNMedicalQuestionController@backToVerifiedPatientMedicalQuestionaire')->name('medical-questionaires.back-to-verified');
-    Route::delete('/void-medical-questionaire/{id}', 'DNMedicalQuestionController@voidPatientMedicalQuestionaire')->name('medical-questionaires.void');
-    Route::put('/undovoid-medical-questionaire/{id}', 'DNMedicalQuestionController@undoVoidPatientMedicalQuestionaire')->name('medical-questionaires.undo-void');
-    Route::get('/daily-served-appointments/{emp_id}/{date}', 'DNAppointmentController@dailyServedAppointments')->name('appointments.daily-served');
+
 // start of pr route
     Route::get('pr','PurchaseRequestController@index');
     Route::get('ajj','AfmembersController@index');
