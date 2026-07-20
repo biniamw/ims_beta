@@ -9,13 +9,13 @@
 
 <style>
 
-/* Search box + date-nav/Today controls share one row, but wrap onto a
-   second line (instead of overflowing past the card edge) whenever the
-   card is too narrow to fit both on one line — e.g. the Therapist Timing
-   column. */
+/* Search box + filters + date-nav/Today controls all stay on one line at lg
+   and xl — never wrapping — shrinking (and, below xl, zooming out a notch)
+   instead. Only md and narrower are allowed to break onto multiple rows,
+   where there's no room left to shrink into. */
 #assignment .assignment-toolbar,
 #therapist_timing_modal .assignment-toolbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     row-gap: .35rem;
     column-gap: .5rem;
@@ -25,9 +25,9 @@
 
 #assignment .assignment-toolbar .assignment-search-input,
 #therapist_timing_modal .assignment-toolbar .assignment-search-input {
-    flex: 1 1 120px;
+    flex: 1 1 130px;
     min-width: 120px;
-    max-width: 260px;
+    max-width: 300px;
 }
 
 #assignment .assignment-toolbar .assignment-inline-nav,
@@ -38,18 +38,20 @@
 }
 
 /* Client Assignment's column filter selectpickers — sit between the search
-   box and the date navigation on the same toolbar row, Frontdesk-style. */
+   box and the date navigation on the same toolbar row, Frontdesk-style.
+   display:contents unwraps this group from its own box so its children
+   (selects + clear/Therapist Timing buttons) become direct flex items of
+   .assignment-toolbar itself — one flat row-wrap context shared with the
+   search box and date nav, instead of two independently-wrapping flex
+   containers that could break rows out of sync with each other. */
 .assignment-filter-group {
-    gap: .4rem;
-    row-gap: .35rem;
-    flex: 1 1 auto;
-    min-width: 0;
+    display: contents;
 }
 
 .assignment-filter-item {
     flex: 1 1 110px;
     min-width: 100px;
-    max-width: 150px;
+    max-width: 200px;
 }
 
 .assignment-filter-item .bootstrap-select {
@@ -130,8 +132,8 @@
 
 .assignment-inline-nav .frontdesk-booking-date-picker,
 .assignment-inline-nav .frontdesk-booking-date-eth-visible {
-    width: 110px !important;
-    min-width: 90px;
+    width: 120px !important;
+    min-width: 100px;
     flex-shrink: 1;
 }
 
@@ -146,6 +148,142 @@
     padding: .25rem .5rem;
     font-size: .75rem;
     white-space: nowrap;
+}
+
+/* Client Assignment / Therapist Timing toolbar at lg (992–1199px) — the card
+   is narrower here but still must stay on one line (see flex-wrap:nowrap
+   above), so everything shrinks further than its xl sizing, and the whole
+   toolbar is zoomed out a notch on top of that as extra headroom rather than
+   let anything wrap or overflow. Only md and below (next block) are allowed
+   to wrap onto multiple rows instead. */
+@media (max-width: 1199.98px) {
+    #assignment .assignment-toolbar,
+    #therapist_timing_modal .assignment-toolbar {
+        column-gap: .35rem;
+        zoom: .97;
+    }
+
+    #assignment .assignment-toolbar .assignment-search-input,
+    #therapist_timing_modal .assignment-toolbar .assignment-search-input {
+        flex: 1 1 110px;
+        min-width: 100px;
+        max-width: 230px;
+    }
+
+    .assignment-filter-item {
+        flex: 1 1 95px;
+        min-width: 85px;
+        max-width: 170px;
+    }
+
+    .assignment-filter-item .bootstrap-select > .dropdown-toggle {
+        padding-left: .45rem;
+        padding-right: .45rem;
+        font-size: .75rem;
+    }
+
+    .assignment-inline-nav .frontdesk-booking-date-picker,
+    .assignment-inline-nav .frontdesk-booking-date-eth-visible {
+        width: 110px !important;
+        min-width: 95px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    #assignment .assignment-toolbar,
+    #therapist_timing_modal .assignment-toolbar {
+        flex-wrap: wrap;
+        column-gap: .5rem;
+        row-gap: .5rem;
+        zoom: 1;
+    }
+
+    /* Row 1: search + the 5 selects, each sized to exactly 1/6 of the row
+       (6 * 1/6 = 100%) so there's zero space left on that line — guaranteeing
+       the clear/Therapist Timing/date-nav controls that follow in DOM order
+       are pushed onto their own row 2, instead of wrapping unpredictably. */
+    #assignment .assignment-toolbar .assignment-search-input,
+    #therapist_timing_modal .assignment-toolbar .assignment-search-input,
+    .assignment-filter-item {
+        flex: 1 1 calc(16.666% - .42rem);
+        min-width: 100px;
+        max-width: none;
+    }
+
+    .assignment-filter-item .bootstrap-select > .dropdown-toggle {
+        padding-left: .5rem;
+        padding-right: .5rem;
+        font-size: .8rem;
+    }
+
+    .assignment-inline-nav .frontdesk-booking-date-picker,
+    .assignment-inline-nav .frontdesk-booking-date-eth-visible {
+        width: 110px !important;
+        min-width: 90px;
+    }
+
+    /* Row 2: clear + Therapist Timing stay put at the left (their natural
+       compact width); margin-left:auto pins the date-nav cluster to the
+       right edge of that same second row. */
+    #assignment .assignment-toolbar .assignment-inline-nav,
+    #therapist_timing_modal .assignment-toolbar .assignment-inline-nav {
+        flex: 0 1 auto;
+        max-width: 100%;
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    /* Four rows: search alone; Type/Status/Mode; Floor/Therapist; then
+       clear/Therapist Timing with the date-nav pinned to the right of that
+       last row. Each row's items sum to exactly 100% so the next item is
+       forced onto a fresh row instead of trailing into leftover space. */
+    #assignment .assignment-toolbar .assignment-search-input,
+    #therapist_timing_modal .assignment-toolbar .assignment-search-input {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .assignment-filter-item {
+        flex: 1 1 calc(33.333% - .42rem);
+        min-width: 100px;
+    }
+
+    .assignment-filter-item.assignment-filter-item-pair {
+        flex: 1 1 calc(50% - .5rem);
+        min-width: 140px;
+    }
+
+    #assignment .assignment-toolbar .assignment-inline-nav,
+    #therapist_timing_modal .assignment-toolbar .assignment-inline-nav {
+        flex: 0 1 auto;
+        max-width: 100%;
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .assignment-filter-item,
+    .assignment-filter-item.assignment-filter-item-pair {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    #assignment .assignment-toolbar .assignment-inline-nav,
+    #therapist_timing_modal .assignment-toolbar .assignment-inline-nav {
+        flex: 1 1 100%;
+        margin-left: 0;
+        flex-wrap: wrap;
+        row-gap: .35rem;
+        justify-content: center;
+    }
+
+    .assignment-inline-nav .frontdesk-booking-date-picker,
+    .assignment-inline-nav .frontdesk-booking-date-eth-visible {
+        flex: 1 1 140px;
+        width: auto !important;
+    }
 }
 
 #assignment .card-body {
@@ -2223,6 +2361,298 @@
     font-weight: inherit;
 }
 
+/* ============================================================
+   Frontdesk (Spa/Salon) toolbar — same treatment as the Client
+   Assignment toolbar: stays on one line (shrinking, then zooming
+   out a notch) at lg and xl, and breaks into a clean, deterministic
+   set of rows at md/sm/xs instead of wrapping unpredictably.
+   Scoped to #frontdesk-spa/#frontdesk-salon specifically (via ID,
+   which reliably outweighs the existing plain-class rules above,
+   !important included) so the Reception tab's toolbar — which reuses
+   the same .booking-toolbar/.booking-inline-filters/.booking-filter-item
+   classes — keeps its current, untouched behavior. */
+#frontdesk-spa .booking-toolbar,
+#frontdesk-salon .booking-toolbar {
+    flex-wrap: nowrap;
+}
+
+#frontdesk-spa .booking-inline-filters,
+#frontdesk-salon .booking-inline-filters {
+    flex-wrap: nowrap !important;
+    flex: 1 1 auto !important;
+}
+
+/* Invisible flex-wrap line-break marker, sitting between the search item and
+   Status in the DOM. Inert everywhere except md (see below), where it forces
+   a clean break so Search stays with the tabs/date-nav row instead of
+   joining Status/Mode/Category/time-range on the row under it. */
+#frontdesk-spa .frontdesk-toolbar-row-break,
+#frontdesk-salon .frontdesk-toolbar-row-break {
+    display: none;
+}
+
+/* Second marker, sitting between .booking-nav-title and .booking-inline-filters
+   (a toolbar-level sibling, not inside the filters group). Inert everywhere
+   except sm (see below), where it pushes the whole filter cluster onto its
+   own row under tabs/date-nav/Today, with Search staying inside that
+   cluster instead of joining the controls row. */
+#frontdesk-spa .frontdesk-toolbar-row-break-outer,
+#frontdesk-salon .frontdesk-toolbar-row-break-outer {
+    display: none;
+}
+
+/* xl (>=1200px): everything — tabs, date-nav, search, the 4 filters and
+   the time range — fits on one line at comfortable, only lightly
+   trimmed sizing. */
+#frontdesk-spa .booking-inline-filters .booking-filter-item,
+#frontdesk-salon .booking-inline-filters .booking-filter-item {
+    flex: 1 1 110px;
+    min-width: 95px;
+    max-width: 180px;
+}
+
+#frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+#frontdesk-salon .booking-inline-filters .booking-filter-item:first-child {
+    flex: 1 1 150px;
+    min-width: 130px;
+    max-width: 220px;
+}
+
+#frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+#frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+    flex: 1 1 170px;
+    min-width: 160px;
+    max-width: 230px;
+}
+
+#frontdesk-spa .frontdesk-booking-date-picker,
+#frontdesk-spa .frontdesk-booking-date-eth-visible,
+#frontdesk-salon .frontdesk-booking-date-picker,
+#frontdesk-salon .frontdesk-booking-date-eth-visible {
+    width: 125px !important;
+    min-width: 105px;
+}
+
+/* >=1300px: the xl max-widths above are sized to still fit right at
+   1200px, so on a noticeably wider row (1300px+) growth hits those caps
+   quickly and leaves dead space at the end of the row again — same
+   "raise the ceiling so flex-grow can actually use the room" fix as lg. */
+@media (min-width: 1300px) {
+    #frontdesk-spa .booking-inline-filters .booking-filter-item,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item {
+        max-width: 320px;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:first-child {
+        max-width: 420px;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+        max-width: 320px;
+    }
+
+    #frontdesk-spa .frontdesk-booking-date-picker,
+    #frontdesk-spa .frontdesk-booking-date-eth-visible,
+    #frontdesk-salon .frontdesk-booking-date-picker,
+    #frontdesk-salon .frontdesk-booking-date-eth-visible {
+        width: 170px !important;
+        min-width: 140px;
+    }
+}
+
+/* lg (992–1199.98px): still one line — shrink further than xl, and zoom
+   the whole toolbar out a notch on top as extra headroom, same fallback
+   used for Client Assignment. */
+@media (max-width: 1199.98px) {
+    #frontdesk-spa .booking-toolbar,
+    #frontdesk-salon .booking-toolbar {
+        column-gap: .3rem;
+        zoom: .93;
+    }
+
+    #frontdesk-spa .booking-inline-filters,
+    #frontdesk-salon .booking-inline-filters {
+        gap: .3rem !important;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item {
+        flex: 1 1 85px;
+        min-width: 62px;
+        max-width: 190px;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:first-child {
+        flex: 1 1 100px;
+        min-width: 78px;
+        max-width: 230px;
+    }
+
+    /* The time-range item's two inputs are a fixed 82px each (kept fixed so
+       the "From"/"To" placeholder and the picked time are never clipped) —
+       so its min-width must cover 82+82+separator, or the outer flex-shrink
+       will squeeze this container narrower than its own fixed-width content
+       needs, pushing "To" past the edge instead of wrapping/fitting. */
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+        flex: 1 1 190px;
+        min-width: 188px;
+        max-width: 220px;
+    }
+
+    #frontdesk-spa .booking-inline-filters input[type="time"].form-control,
+    #frontdesk-salon .booking-inline-filters input[type="time"].form-control {
+        min-width: 82px;
+        width: 82px !important;
+    }
+
+    #frontdesk-spa .frontdesk-booking-date-picker,
+    #frontdesk-spa .frontdesk-booking-date-eth-visible,
+    #frontdesk-salon .frontdesk-booking-date-picker,
+    #frontdesk-salon .frontdesk-booking-date-eth-visible {
+        width: 112px !important;
+        min-width: 96px;
+    }
+
+    #frontdesk-spa .booking-nav-title .frontdesk-booking-today,
+    #frontdesk-salon .booking-nav-title .frontdesk-booking-today {
+        padding: .25rem .5rem;
+        font-size: .78rem;
+    }
+}
+
+/* md (768–991.98px): 2 rows — row 1 is tabs/date-nav/Today + Search
+   together; row 2 is Status/Mode/Category/From-To together. Flattening
+   .booking-inline-filters with display:contents pulls its children (Search
+   included) out into .booking-toolbar's own flex flow so Search can sit
+   with the tabs/date-nav controls instead of being stuck in its own
+   sub-container; the row-break marker right after Search then forces
+   everything from Status onward onto a fresh line. */
+@media (max-width: 991.98px) {
+    #frontdesk-spa .booking-toolbar,
+    #frontdesk-salon .booking-toolbar {
+        flex-wrap: wrap;
+        column-gap: .5rem;
+        row-gap: .5rem;
+        zoom: 1;
+    }
+
+    #frontdesk-spa .booking-inline-filters,
+    #frontdesk-salon .booking-inline-filters {
+        display: contents !important;
+    }
+
+    #frontdesk-spa .frontdesk-toolbar-row-break,
+    #frontdesk-salon .frontdesk-toolbar-row-break {
+        display: block;
+        flex: 1 1 100%;
+        width: 100%;
+        height: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:first-child {
+        flex: 1 1 220px;
+        min-width: 180px;
+        max-width: 320px;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item {
+        flex: 1 1 150px;
+        min-width: 130px;
+        max-width: 240px;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+        flex: 1 1 190px;
+        min-width: 188px;
+        max-width: 260px;
+    }
+
+    #frontdesk-spa .frontdesk-booking-date-picker,
+    #frontdesk-spa .frontdesk-booking-date-eth-visible,
+    #frontdesk-salon .frontdesk-booking-date-picker,
+    #frontdesk-salon .frontdesk-booking-date-eth-visible {
+        width: 140px !important;
+        min-width: 120px;
+    }
+}
+
+/* sm (576–767.98px): row 1 is tabs/date-nav/Today only (Search moves back
+   out of that row here — md's display:contents flattening is undone below,
+   and the outer break marker before .booking-inline-filters pushes the
+   whole filter cluster onto its own row instead); row 2 is
+   Search/Status/Mode (each ~33%, summing to 100% and forcing a break);
+   row 3 is Category + the time range together. */
+@media (max-width: 767.98px) {
+    #frontdesk-spa .booking-inline-filters,
+    #frontdesk-salon .booking-inline-filters {
+        display: flex !important;
+        flex: 1 1 100% !important;
+        flex-wrap: wrap !important;
+        width: 100%;
+        gap: .5rem !important;
+    }
+
+    #frontdesk-spa .frontdesk-toolbar-row-break,
+    #frontdesk-salon .frontdesk-toolbar-row-break {
+        display: none;
+    }
+
+    #frontdesk-spa .frontdesk-toolbar-row-break-outer,
+    #frontdesk-salon .frontdesk-toolbar-row-break-outer {
+        display: block;
+        flex: 1 1 100%;
+        width: 100%;
+        height: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:first-child {
+        flex: 1 1 calc(34% - .4rem);
+        min-width: 130px;
+        max-width: none;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item {
+        flex: 1 1 calc(33% - .4rem);
+        min-width: 110px;
+        max-width: none;
+    }
+
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+        flex: 1 1 190px;
+        min-width: 188px;
+        max-width: none;
+    }
+}
+
+/* xs (<=575.98px): everything — tabs row, and every filter item including
+   the time range — stacks full width, one per row. */
+@media (max-width: 575.98px) {
+    #frontdesk-spa .booking-inline-filters .booking-filter-item,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item,
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:first-child,
+    #frontdesk-spa .booking-inline-filters .booking-filter-item:last-child,
+    #frontdesk-salon .booking-inline-filters .booking-filter-item:last-child {
+        flex: 1 1 100%;
+        min-width: 0;
+        max-width: none;
+    }
+}
+
 /* Responsive layout tuning: XL, LG, MD, XS */
 @media (min-width: 1400px) {
     #bookingModal .modal-xl {
@@ -3323,14 +3753,27 @@
     display: none !important;
 }
 
-/* The Assign modal opens stacked on top of the (usually taller) Assignment
-   Information modal, which stays open behind it rather than closing. A
-   short Assign dialog left the taller modal's own footer exposed below it,
-   so this keeps the Assign dialog tall enough to cover that footprint
-   regardless of how little its own form content needs. */
-#assignment_therapist_modal .modal-content {
-    min-height: 85vh;
+@media (max-width: 991.98px) {
+.assignment-therapist-table {
+    table-layout: fixed;
+    width: 100%;
 }
+
+.assignment-therapist-table td,
+.assignment-therapist-table th {
+    overflow: hidden;
+}
+#assignment_therapist_modal .assignment-table-wrapper {
+    overflow-x: auto;
+    overflow-y: visible;
+    width: 100%;
+}
+
+#assignment_therapist_modal .modal-body {
+    overflow-x: auto;
+}
+}
+
 </style>
 @endsection
 
@@ -3466,7 +3909,7 @@ $useEthiopianBookingCalendar = !(
                   <div class="row mt-1">
 
                                   
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-success mr-1">
@@ -3485,7 +3928,7 @@ $useEthiopianBookingCalendar = !(
                                           </div>
                                       </div>
                                   </div>
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-secondary mr-1">
@@ -3504,7 +3947,7 @@ $useEthiopianBookingCalendar = !(
                                           </div>
                                       </div>
                                   </div>
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-danger mr-1">
@@ -3523,7 +3966,7 @@ $useEthiopianBookingCalendar = !(
                                           </div>
                                       </div>
                                   </div>
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-secondary mr-1">
@@ -3542,7 +3985,7 @@ $useEthiopianBookingCalendar = !(
                                           </div>
                                       </div>
                                   </div>
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-secondary mr-1">
@@ -3561,7 +4004,7 @@ $useEthiopianBookingCalendar = !(
                                           </div>
                                       </div>
                                   </div>
-                                  <div class="col-6 col-sm-3 col-lg custom-col mb-1">
+                                  <div class="col-6 col-sm-4 col-md-4 col-lg-2 col-xl-2 custom-col mb-1">
                                       <div class="stat-item">
                                           <div class="media">
                                               <div class="avatar bg-light-warning mr-1">
@@ -3588,7 +4031,7 @@ $useEthiopianBookingCalendar = !(
                     <div class="tab-pane fade show active" id="frontdesk" role="tabpanel" aria-labelledby="frontdesk-tab">
                         <div class="tab-content">
                             <div class="tab-pane fade show active" id="frontdesk-spa" role="tabpanel" aria-labelledby="frontdesk-spa-tab">
-                                <div class="booking-toolbar d-flex align-items-center justify-content-start flex-wrap mb-1 mt-1">
+                                <div class="booking-toolbar d-flex align-items-center justify-content-start mb-1 mt-1">
                                     <ul class="nav nav-tabs justify-content-center mb-0" role="tablist">
                                             <li class="nav-item">
                                                 <a class="nav-link active header-tab"
@@ -3643,6 +4086,7 @@ $useEthiopianBookingCalendar = !(
                                         </button>
                                     </div>
 
+                                    <div class="frontdesk-toolbar-row-break-outer" aria-hidden="true"></div>
                                     <div class="booking-inline-filters flex-fill d-flex align-items-center justify-content-start">
                                         <div class="booking-filter-item">
                                             <input type="text"
@@ -3650,6 +4094,7 @@ $useEthiopianBookingCalendar = !(
                                                    class="form-control"
                                                    placeholder="Search booking...">
                                         </div>
+                                        <div class="frontdesk-toolbar-row-break" aria-hidden="true"></div>
                                         <div class="booking-filter-item">
                                             <select id="booking_spa_status_filter"
                                                     class="selectpicker w-100 show-tick"
@@ -3934,7 +4379,7 @@ $useEthiopianBookingCalendar = !(
                             </div>
 
                             <div class="tab-pane fade" id="frontdesk-salon" role="tabpanel" aria-labelledby="frontdesk-salon-tab">
-                                <div class="booking-toolbar d-flex align-items-center justify-content-start flex-wrap mb-1 mt-1">
+                                <div class="booking-toolbar d-flex align-items-center justify-content-start mb-1 mt-1">
                                     <ul class="nav nav-tabs justify-content-center mb-0 mr-50" role="tablist">
                                             <li class="nav-item">
                                                 <a class="nav-link header-tab"
@@ -3986,8 +4431,9 @@ $useEthiopianBookingCalendar = !(
                                         <button type="button" class="btn btn-primary btn-sm ml-25 frontdesk-booking-today">
                                             Today
                                         </button>
-                                        
+
                                     </div>
+                                    <div class="frontdesk-toolbar-row-break-outer" aria-hidden="true"></div>
                                     {{-- FILTER BETWEEN TODAY AND SPA/SALON --}}
                                     <div class="booking-inline-filters flex-fill d-flex align-items-center justify-content-start">
                                         <div class="booking-filter-item">
@@ -3996,6 +4442,7 @@ $useEthiopianBookingCalendar = !(
                                                 class="form-control"
                                                 placeholder="Search booking...">
                                         </div>
+                                        <div class="frontdesk-toolbar-row-break" aria-hidden="true"></div>
                                         <div class="booking-filter-item">
                                             <select id="booking_status_filter"
                                                     class="selectpicker w-100 show-tick"
@@ -4308,10 +4755,10 @@ $useEthiopianBookingCalendar = !(
                                         <span class="tab-text assignment-timing-title">Client Assignment</span>
                                     </div>
                                     <div class="card-body assignment-customers-card-body">
-                                        <div class="assignment-toolbar d-flex justify-content-center flex-wrap pl-1 mb-1">
+                                        <div class="assignment-toolbar d-flex align-items-center flex-wrap pl-1 mb-1">
                                             <input type="text" id="assignment_customers_search"
                                                 class="form-control assignment-search-input" placeholder="Search...">
-                                            <div class="assignment-filter-group d-flex align-items-center flex-wrap">
+                                            <div class="assignment-filter-group">
                                                 <div class="assignment-filter-item">
                                                     <select id="assignment_filter_type"
                                                             class="selectpicker w-100 show-tick assignment-filter-select"
@@ -4356,7 +4803,7 @@ $useEthiopianBookingCalendar = !(
                                                         <option value="booking">Booking</option>
                                                     </select>
                                                 </div>
-                                                <div class="assignment-filter-item">
+                                                <div class="assignment-filter-item assignment-filter-item-pair">
                                                     <select id="assignment_filter_floor"
                                                             class="selectpicker w-100 show-tick assignment-filter-select"
                                                             data-style="btn btn-outline-secondary waves-effect"
@@ -4368,7 +4815,7 @@ $useEthiopianBookingCalendar = !(
                                                             data-count-selected-text="Floor ({0})">
                                                     </select>
                                                 </div>
-                                                <div class="assignment-filter-item">
+                                                <div class="assignment-filter-item assignment-filter-item-pair">
                                                     <select id="assignment_filter_therapist"
                                                             class="selectpicker w-100 show-tick assignment-filter-select"
                                                             data-style="btn btn-outline-secondary waves-effect"
@@ -4383,9 +4830,10 @@ $useEthiopianBookingCalendar = !(
                                                 <button type="button" class="btn btn-sm btn-outline-secondary assignment-filter-clear-btn" id="assignment_filter_clear_btn" title="Clear filters">
                                                     <i class="fas fa-filter-circle-xmark"></i>
                                                 </button>
-                                            <button type="button" class="btn btn-sm btn-outline-info flex-shrink-0" id="therapist_timing_open_btn">
-                                                <i class="fas fa-user-nurse"></i> Therapist Timing
-                                            </button>
+                                                <button type="button" class="btn btn-sm btn-outline-info flex-shrink-0" id="therapist_timing_open_btn" title="Therapist Timing">
+                                                    <i class="fas fa-user-nurse"></i> <span class="d-none d-xl-inline">Therapist Timing</span>
+                                                </button>
+                                            </div>
                                             <div class="assignment-inline-nav" id="assignment_customers_nav">
                                                 <input type="text"
                                                     id="assignment_customers_date_eth_visible"
@@ -4400,8 +4848,6 @@ $useEthiopianBookingCalendar = !(
                                                     <i class="fa-solid fa-chevron-right"></i>
                                                 </button>
                                                 <button type="button" class="btn btn-primary btn-sm frontdesk-booking-today">Today</button>
-                                            </div>
-
                                             </div>
                                         </div>
                                         <div class="table-responsive">
@@ -5491,7 +5937,7 @@ $useEthiopianBookingCalendar = !(
                 <div class="assignment-toolbar d-flex align-items-center flex-wrap mb-1">
                     <input type="text" id="assignment_attendance_search"
                         class="form-control assignment-search-input" placeholder="Search...">
-                    <div class="assignment-filter-group d-flex align-items-center flex-wrap">
+                    <div class="assignment-filter-group">
                         <div class="assignment-filter-item">
                             <select id="assignment_timing_filter_status"
                                     class="selectpicker assignment-timing-filter-select"
@@ -5629,7 +6075,7 @@ $useEthiopianBookingCalendar = !(
                             <div class="card-header booking-info-details-header">
                                 <span>Therapist &amp; Placement</span>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body assignment-table-wrapper">
                                 <!-- One row per client/service in the booking that
                                      still needs a therapist — same row-per-client,
                                      dropdown-per-column table layout as the booking
@@ -5638,8 +6084,8 @@ $useEthiopianBookingCalendar = !(
                                      two clients (or one client with two services)
                                      gets two rows here, each assigned independently
                                      and submitted together by "Assign All". -->
-                                <div class="table-responsive">
-                                    <table class="table table-sm table-bordered mb-0 assignment-therapist-table">
+                                <div class="table-responsive ">
+                                    <table id="assignmentTherapistTable" class="table table-sm table-bordered mb-0 assignment-therapist-table">
                                         <thead>
                                             <tr>
                                                 <th class="text-center"><input type="checkbox" class="assignment-therapist-select-all" title="Select all"></th>
@@ -8961,6 +9407,16 @@ $useEthiopianBookingCalendar = !(
                     // internally, header staying pinned, instead of the
                     // whole page growing to fit however many rows loaded.
                     scrollY: '60vh',
+                    // scrollY alone still splits the table into a separate
+                    // scrollHead/scrollBody pair internally (that's what
+                    // pins the header), but without scrollX DataTables never
+                    // wires up the listener that keeps their horizontal
+                    // scroll position in sync — the body (which does have
+                    // its own overflow-x from DataTables' default CSS) could
+                    // scroll independently of the header, which stayed put.
+                    // 15 columns means this table needs horizontal scroll
+                    // regardless, so this is required, not optional.
+                    scrollX: true,
                     scrollCollapse: true,
                     // Groups every row belonging to the same booking (a
                     // multi-service client, or a walk-in group's several
@@ -9661,6 +10117,43 @@ $useEthiopianBookingCalendar = !(
                 $('.assignment-therapist-select-all').prop('checked', $rows.length === $rows.filter(':checked').length);
             }
 
+            // assignmentTherapistTable is rebuilt from scratch (via
+            // renderAssignmentTherapistItems, below) every time the modal
+            // opens, so this always runs with destroy:true — tear down
+            // whatever instance is already there (if any) and re-init fresh
+            // against the current DOM rows, rather than trying to diff/patch
+            // an existing instance. paging/searching/ordering/info are all
+            // off: this table only ever holds 1-3 rows (one per client/
+            // service still needing a therapist on the booking), and
+            // ordering specifically has to stay off since row order must
+            // match the booking's own order (enforced elsewhere too).
+            // autoWidth:false so DataTables doesn't fight the column widths
+            // already set by .assignment-therapist-table's own CSS. Not
+            // using scrollX here — the existing .table-responsive wrapper's
+            // plain overflow-x:auto already handles horizontal scroll, and
+            // scrollX's header/body table-splitting is what caused the
+            // dropdown-menu misalignment bugs on the sibling
+            // assignmentCustomersTable, which this table's selectpickers
+            // don't need to risk repeating.
+            function initAssignmentTherapistTable() {
+                if (!$.fn.DataTable) {
+                    return;
+                }
+
+                $('#assignmentTherapistTable').DataTable({
+                    destroy: true,
+                    paging: false,
+                    searching: false,
+                    ordering: false,
+                    info: false,
+                    autoWidth: false,
+                    dom: 't',
+                    language: {
+                        emptyTable: 'Every client/service on this booking already has a therapist assigned.'
+                    }
+                });
+            }
+
             function renderAssignmentTherapistItems(items) {
                 const $container = $('#assignment_therapist_items_container');
                 $container.empty();
@@ -9673,106 +10166,109 @@ $useEthiopianBookingCalendar = !(
                     return !item.without_service && !item.floor;
                 });
 
-                if (!pending.length) {
-                    $container.html('<tr><td colspan="12" class="text-center text-muted">Every client/service on this booking already has a therapist assigned.</td></tr>');
-                    return [];
-                }
-
-                // Same "no past times today" rule as applyPastTimeMaskToSelect()
-                // on the booking form, just checked against this booking's
-                // own date instead of the #booking_date field (which isn't
-                // in scope here) — a future-dated booking is never masked.
-                const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
-                const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
-                const nowHHMMForAssign = getCurrentTimeHHMM();
-
                 const blocks = [];
 
-                pending.forEach(function (item) {
-                    const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
-                    const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
-                    // Built per row (not once for the whole modal) — a
-                    // service can't be started before its own client
-                    // actually checked in, so each row's floor is its own
-                    // checked_in_at "HH:mm" (stored as wall-clock, same
-                    // convention formatAssignmentDateTime relies on), on
-                    // top of the shared "not before now" floor above.
-                    const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
-                    const checkInHHMM = checkInMatch ? checkInMatch[1] : null;
-                    // Slots that aren't actually selectable are left out of
-                    // the list entirely, not shown greyed-out/disabled.
-                    const startTimeOptions = '<option value="">Select time</option>' + assignmentStartTimeSlots
-                        .filter(function (slot) {
-                            const beforeNow = isAssignBookingToday && slot.key < nowHHMMForAssign;
-                            const beforeCheckIn = !!checkInHHMM && slot.key < checkInHHMM;
-                            return !beforeNow && !beforeCheckIn;
-                        })
-                        .map(function (slot) {
-                            return '<option value="' + slot.key + '">' + bookingInfoEscape(slot.time) + '</option>';
-                        }).join('');
+                if (pending.length) {
+                    // Same "no past times today" rule as applyPastTimeMaskToSelect()
+                    // on the booking form, just checked against this booking's
+                    // own date instead of the #booking_date field (which isn't
+                    // in scope here) — a future-dated booking is never masked.
+                    const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
+                    const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
+                    const nowHHMMForAssign = getCurrentTimeHHMM();
 
-                    const $block = $(
-                        '<tr class="assignment-therapist-item-block" data-service-id="' + item.id + '">' +
-                            '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row"></td>' +
-                            '<td>' + bookingInfoClientText(item) + '</td>' +
-                            '<td>' + typeLabel + '</td>' +
-                            '<td>' + bookingModeText + '</td>' +
-                            '<td>' + bookingInfoEscape(item.service_name || 'N/A') + '</td>' +
-                            '<td>' + bookingInfoEscape(item.display_time || 'N/A') + '</td>' +
-                            '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time')) + '</td>' +
-                            '<td>' + bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment')) + '</td>' +
-                            '<td>' +
-                                '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" title="Earliest punched-in therapist is preselected"><option value="">Loading...</option></select>' +
-                                '<small class="text-danger d-block assignment-therapist-item-select-error"></small>' +
-                            '</td>' +
-                            '<td>' +
-                                '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
-                                '<small class="text-danger d-block assignment-therapist-item-floor-error"></small>' +
-                            '</td>' +
-                            '<td>' +
-                                '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select room</option></select>' +
-                                '<small class="text-danger d-block assignment-therapist-item-room-error"></small>' +
-                            '</td>' +
-                            '<td>' +
-                                '<select class="selectpicker assignment-therapist-item-start-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + startTimeOptions + '</select>' +
-                                '<small class="text-danger d-block assignment-therapist-item-start-time-error"></small>' +
-                            '</td>' +
-                        '</tr>'
-                    );
+                    pending.forEach(function (item) {
+                        const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
+                        const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
+                        // Built per row (not once for the whole modal) — a
+                        // service can't be started before its own client
+                        // actually checked in, so each row's floor is its own
+                        // checked_in_at "HH:mm" (stored as wall-clock, same
+                        // convention formatAssignmentDateTime relies on), on
+                        // top of the shared "not before now" floor above.
+                        const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
+                        const checkInHHMM = checkInMatch ? checkInMatch[1] : null;
+                        // Slots that aren't actually selectable are left out of
+                        // the list entirely, not shown greyed-out/disabled.
+                        const startTimeOptions = '<option value="">Select time</option>' + assignmentStartTimeSlots
+                            .filter(function (slot) {
+                                const beforeNow = isAssignBookingToday && slot.key < nowHHMMForAssign;
+                                const beforeCheckIn = !!checkInHHMM && slot.key < checkInHHMM;
+                                return !beforeNow && !beforeCheckIn;
+                            })
+                            .map(function (slot) {
+                                return '<option value="' + slot.key + '">' + bookingInfoEscape(slot.time) + '</option>';
+                            }).join('');
 
-                    $container.append($block);
-                    blocks.push({ item: item, $block: $block, unavailable: false });
-                });
+                        const $block = $(
+                            '<tr class="assignment-therapist-item-block" data-service-id="' + item.id + '">' +
+                                '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row"></td>' +
+                                '<td>' + bookingInfoClientText(item) + '</td>' +
+                                '<td>' + typeLabel + '</td>' +
+                                '<td>' + bookingModeText + '</td>' +
+                                '<td>' + bookingInfoEscape(item.service_name || 'N/A') + '</td>' +
+                                '<td>' + bookingInfoEscape(item.display_time || 'N/A') + '</td>' +
+                                '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time')) + '</td>' +
+                                '<td>' + bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment')) + '</td>' +
+                                '<td>' +
+                                    '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" title="Earliest punched-in therapist is preselected"><option value="">Loading...</option></select>' +
+                                    '<small class="text-danger d-block assignment-therapist-item-select-error"></small>' +
+                                '</td>' +
+                                '<td>' +
+                                    '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
+                                    '<small class="text-danger d-block assignment-therapist-item-floor-error"></small>' +
+                                '</td>' +
+                                '<td>' +
+                                    '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select room</option></select>' +
+                                    '<small class="text-danger d-block assignment-therapist-item-room-error"></small>' +
+                                '</td>' +
+                                '<td>' +
+                                    '<select class="selectpicker assignment-therapist-item-start-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + startTimeOptions + '</select>' +
+                                    '<small class="text-danger d-block assignment-therapist-item-start-time-error"></small>' +
+                                '</td>' +
+                            '</tr>'
+                        );
 
-                if ($.fn.selectpicker) {
-                    // No container override — inside a fixed-position Bootstrap
-                    // modal, bootstrap-select's container:'body' positioning
-                    // math comes out wrong (menu renders offset from its
-                    // button). Keeping the menu local avoids that; the
-                    // #assignment_therapist_modal .table-responsive CSS
-                    // override (below) is what stops it from being clipped/
-                    // pushed inline instead of floating.
-                    //
-                    // size: false turns off bootstrap-select's default
-                    // size: 'auto', which sizes the menu to a fraction of
-                    // the viewport height regardless of how many options
-                    // there actually are — with only a handful of floors/
-                    // rooms/therapists that left a tall empty box below the
-                    // real list. false sizes the menu to its actual content
-                    // instead (only capping/scrolling once a list is
-                    // genuinely long).
-                    $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false });
+                        $container.append($block);
+                        blocks.push({ item: item, $block: $block, unavailable: false });
+                    });
+
+                    if ($.fn.selectpicker) {
+                        // No container override — inside a fixed-position Bootstrap
+                        // modal, bootstrap-select's container:'body' positioning
+                        // math comes out wrong (menu renders offset from its
+                        // button). Keeping the menu local avoids that; the
+                        // #assignment_therapist_modal .table-responsive CSS
+                        // override (below) is what stops it from being clipped/
+                        // pushed inline instead of floating.
+                        //
+                        // size: false turns off bootstrap-select's default
+                        // size: 'auto', which sizes the menu to a fraction of
+                        // the viewport height regardless of how many options
+                        // there actually are — with only a handful of floors/
+                        // rooms/therapists that left a tall empty box below the
+                        // real list. false sizes the menu to its actual content
+                        // instead (only capping/scrolling once a list is
+                        // genuinely long).
+                        $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false });
+                    }
+
+                    // Rows default to unchecked when there's more than one —
+                    // staff opt specific ones in rather than the modal assuming
+                    // "everything" by default. With exactly one pending record
+                    // there's nothing to choose between, so that row (and the
+                    // header checkbox) starts pre-checked instead. Keep the
+                    // header checkbox in sync on every fresh render either way.
+                    const preCheck = blocks.length === 1;
+                    $container.find('.assignment-therapist-item-select-row').prop('checked', preCheck);
+                    $('.assignment-therapist-select-all').prop('checked', preCheck);
                 }
 
-                // Rows default to unchecked when there's more than one —
-                // staff opt specific ones in rather than the modal assuming
-                // "everything" by default. With exactly one pending record
-                // there's nothing to choose between, so that row (and the
-                // header checkbox) starts pre-checked instead. Keep the
-                // header checkbox in sync on every fresh render either way.
-                const preCheck = blocks.length === 1;
-                $container.find('.assignment-therapist-item-select-row').prop('checked', preCheck);
-                $('.assignment-therapist-select-all').prop('checked', preCheck);
+                // DataTable re-init happens after the DOM rows above are in
+                // their final state either way — including the empty case,
+                // where DataTables shows language.emptyTable itself instead
+                // of a manually-inserted message row.
+                initAssignmentTherapistTable();
 
                 return blocks;
             }
