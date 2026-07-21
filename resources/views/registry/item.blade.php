@@ -327,8 +327,7 @@
 											<fieldset class="fset">
 												<legend class="mb-0">
 													<div class="row">
-														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-4">Pricing
-														</div>
+														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-4">Pricing</div>
 														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-8" style="text-align: right">
 															<label class="info_lbl" id="price_type_lbl" style="font-weight:400;"></label>
 														</div>
@@ -2571,8 +2570,7 @@
 			} else {
 				classes = "secondary";
 			}
-			lidata +=
-				`<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+			lidata += `<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
 		});
 
 		$("#universal-action-log-canvas").empty().append(lidata);
@@ -2595,7 +2593,7 @@
 				</a>
 			</li>
 			<li><hr class="dropdown-divider"></li>
-			@can('Item-Delete')
+			@can('Item-Edit')
 			<li>
 				<a class="dropdown-item itemEdit" onclick="itemEditFn(${recordId})" data-id="itemeditbutton${recordId}" id="itemeditbutton" title="Open product edit page">
 				<span><i class="fa-solid fa-pencil"></i> Edit</span>  

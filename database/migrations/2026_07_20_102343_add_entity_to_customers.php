@@ -20,7 +20,7 @@ class AddEntityToCustomers extends Migration
             $table->bigInteger('sector')->nullable()->default(0)->after('is_foreigner');
             $table->bigInteger('city')->nullable()->default(0)->after('Country');
             $table->bigInteger('subcity')->nullable()->default(0)->after('city');
-            $table->bigInteger('woreda')->nullable()->default(0)->after('subcity');
+            $table->string('woreda')->nullable()->default("")->after('subcity');
             $table->string('house_no')->nullable()->default("")->after('woreda');
             $table->bigInteger('assigned_purchaser')->nullable()->default(0)->after('Reason');
             $table->string('purchase_payment_type')->nullable()->default("")->after('assigned_purchaser');

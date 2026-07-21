@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\{customer,customer2,settlement,
-                Sales,Creditlogs,store,mrc,blacklist,City,Subcity};
+                Sales,Creditlogs,store,mrc,blacklist,
+                City,Subcity,actions};
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Yajra\Datatables\Datatables;
@@ -86,42 +87,69 @@ class CustomerController extends Controller
     }
 
     public function showCustomerInfoData($id){ 
-        $creditscore=0;
-        $totalscore=0;
-        $count=0;
-        $cus=customer::FindorFail($id);
-        $tinumber=$cus->TinNumber;
-        $defaultprice=$cus->DefaultPrice;
-        $gohsales=customer::where('TinNumber',$tinumber)->get(['salesamount']);
-        $CreditLimitPeriod=$cus->CreditLimitPeriod;
-        $createddateval=$cus->created_at;
-        $datetime = Carbon::createFromFormat('Y-m-d H:i:s', $createddateval)->settings(['timezone' => 'Africa/Addis_Ababa'])->format('Y-m-d @ g:i:s A');
-        $cusHeader=DB::select('select *,"'.$datetime.'" AS CreatedDateTime from customers where customers.id='.$id);
-        $getTotalSumLimitDay=DB::select('SELECT COALESCE(SUM(sales.SubTotal),0) AS TotalSales FROM sales WHERE sales.CreatedDate>=(CURRENT_DATE()-INTERVAL '.$CreditLimitPeriod.' day) AND sales.CustomerId='.$id.' AND sales.Status="Confirmed"');
-        $settlementdata=settlement::select(DB::raw('IFNULL(sum(SettlementAmount),0) as setleamount'),DB::raw('IFNULL(sum(UnSettlementAmount),0) as unsetleamount'),DB::raw('IFNULL(sum(OutstandingAmount),0) as outstanding'))->where([['customers_id',$id],['Status',3]])->get();
-        $totalcredit=sales::select(DB::raw('IFNULL(sum(GrandTotal-WitholdAmount-Vat),0) as totalcredit'),DB::raw('IFNULL(sum(NetPay),0) as totalnetpay'))->where([['CustomerId',$id],['PaymentType','Credit']])->get();
-        $exist=Creditlogs::where('customer_id', $id)->exists();
+        $creditscore = 0;
+        $totalscore = 0;
+        $count = 0;
+        $cus = customer::FindorFail($id);
+        $tinumber = $cus->TinNumber;
+        $vatnumber = $cus->VatNumber;
+        $defaultprice = $cus->DefaultPrice;
+        $gohsales = customer::where('TinNumber',$tinumber)->get(['salesamount']);
+        $CreditLimitPeriod = $cus->CreditLimitPeriod;
+        $createddateval = $cus->created_at;
+        //$cusHeader = DB::select('SELECT customers.*,lookuprefs.LookupName AS sector_name,act_data.LookupName AS activity_name FROM customers LEFT JOIN lookuprefs ON customers.sector=lookuprefs.id LEFT JOIN lookuprefs AS act_data ON customers.activity=act_data.id WHERE customers.id='.$id);
+        $cusHeader = customer::leftJoin('lookuprefs','customers.sector','=','lookuprefs.id')
+        ->leftJoin('cities', 'customers.city', '=', 'cities.id')
+        ->leftJoin('subcities', 'customers.subcity', '=', 'subcities.id')
+        ->leftJoin('users AS assigned_pur', 'customers.assigned_purchaser', '=', 'assigned_pur.id')
+        ->leftJoin('users AS assigned_sales', 'customers.assigned_sales_person', '=', 'assigned_sales.id')
+        ->leftJoin('lookuprefs AS act_data','customers.activity','=','act_data.id')
+        ->leftJoin('lookuprefs AS payment_term','customers.purchase_payment_term','=','payment_term.id')
+        ->where('customers.id', $id)
+        ->get(['customers.*','lookuprefs.LookupName AS sector_name','cities.city_name',
+            'subcities.subcity_name','assigned_pur.FullName AS assigned_purchaser_name','assigned_sales.FullName AS assigned_sales_person_name',
+            'payment_term.LookupName AS pur_payment_term','act_data.LookupName AS activity_name'
+        ]);
+
+        $customer_tin_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE id!='.$id.' AND customers.TinNumber='.$tinumber);
+        $customer_vat_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE id!='.$id.' AND customers.VatNumber='.$vatnumber);
+
+        $getTotalSumLimitDay = DB::select('SELECT COALESCE(SUM(sales.SubTotal),0) AS TotalSales FROM sales WHERE sales.CreatedDate>=(CURRENT_DATE()-INTERVAL '.$CreditLimitPeriod.' day) AND sales.CustomerId='.$id.' AND sales.Status="Confirmed"');
+        $settlementdata = settlement::select(DB::raw('IFNULL(sum(SettlementAmount),0) as setleamount'),DB::raw('IFNULL(sum(UnSettlementAmount),0) as unsetleamount'),DB::raw('IFNULL(sum(OutstandingAmount),0) as outstanding'))->where([['customers_id',$id],['Status',3]])->get();
+        $totalcredit = sales::select(DB::raw('IFNULL(sum(GrandTotal-WitholdAmount-Vat),0) as totalcredit'),DB::raw('IFNULL(sum(NetPay),0) as totalnetpay'))->where([['CustomerId',$id],['PaymentType','Credit']])->get();
+        $exist = Creditlogs::where('customer_id', $id)->exists();
         switch ($exist) {
             case true:
-                $totalscore=Creditlogs::where('customer_id', $id)->sum('scores');
-                $count=Creditlogs::where('customer_id', $id)->count();
-                $row=$count*10;
-                $creditscore=round($totalscore*10/$row,2);
+                $totalscore = Creditlogs::where('customer_id', $id)->sum('scores');
+                $count = Creditlogs::where('customer_id', $id)->count();
+                $row = $count * 10;
+                $creditscore = round($totalscore*10/$row,2);
                 break;
             default:
                 
                 break;
         }
+
+        $activitydata = actions::join('users','actions.user_id','users.id')
+            ->where('actions.pagename',"customer")
+            ->where('pageid',$id)
+            ->orderBy('actions.id','DESC')
+            ->get(['actions.*','users.FullName','users.username']);
         
-        return Response::json(['cusHeader'=>$cusHeader,
-                                'crLimit'=>$getTotalSumLimitDay,
-                                'gohsales'=>$gohsales,
-                                'settlementdata'=>$settlementdata,
-                                'totalcredit'=>$totalcredit,
-                                'creditscore'=>$creditscore,
-                                'count'=>$count,
-                                'totalscore'=>$totalscore
-                            ]);
+        return Response::json([
+            'cusHeader' => $cusHeader,
+            'crLimit' => $getTotalSumLimitDay,
+            'gohsales' => $gohsales,
+            'settlementdata' => $settlementdata,
+            'totalcredit' => $totalcredit,
+            'creditscore' => $creditscore,
+            'count' => $count,
+            'totalscore' => $totalscore,
+            'customer_tin_data' => $customer_tin_data,
+            'customer_vat_data' => $customer_vat_data,
+            'activitydata' => $activitydata,
+            'rec_id' => $id
+        ]);
     }
 
     public function edit($id){
@@ -249,11 +277,10 @@ class CustomerController extends Controller
     }
 
     public function showCusDetailData($id){
-        $detailTable=DB::select('SELECT MRCNumber from customers WHERE customers.id='.$id.' UNION SELECT MRCNumber from mrcs WHERE mrcs.CustomerId='.$id);
+        $detailTable=DB::select('SELECT mrcs.* FROM mrcs WHERE mrcs.CustomerId='.$id);
         return datatables()->of($detailTable)
         ->addIndexColumn()
-            ->rawColumns(['action'])
-            ->make(true);
+        ->make(true);
     }
 
     public function showBlDetailData($id){
@@ -302,7 +329,6 @@ class CustomerController extends Controller
             'entity_cs' => ['required'],
             'CustomerCategory' => ['required'],
             'is_foreigner' => 'nullable|boolean',
-
             'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
             'name' => ['required','min:2','max:255'],
             'Sector' => ['nullable'],
@@ -406,7 +432,7 @@ class CustomerController extends Controller
             try{
                 $cus = customer::updateOrCreate(['id' => $findid], [
                     'entity' => $request->entity_cs,
-                    'CustomerCategory' => is_array($request->CustomerCategory) ? implode(', ', array_filter($request->CustomerCategory)) : $request->CustomerCategory,
+                    'CustomerCategory' => is_array($request->CustomerCategory) ? implode('&', array_filter($request->CustomerCategory)) : $request->CustomerCategory,
                     'is_foreigner' => $request->is_foreigner == null ? 0 : 1,
                     
                     'Code' => $request->CustomerId,
@@ -435,7 +461,7 @@ class CustomerController extends Controller
                     'activity' => $request->Activity,
 
                     'assigned_sales_person' => $request->AssignedSalesPerson,
-                    'DefaultPayment' => $request->DefaultPayment,
+                    'DefaultPrice' => $request->DefaultPayment,
                     'MinimumPurchaseAmount' => $request->MinimumPurchaseAmount,
                     'CreditLimitPeriod' => $request->CreditLimitPeriod,
                     'CreditLimit' => $request->CreditLimit,
@@ -443,7 +469,7 @@ class CustomerController extends Controller
                     'IsAllowedCreditSales' => $request->IsAllowedCreditSales,
                     'CreditSalesLimitStart' => $request->CreditSalesLimitStart,
                     'CreditSalesLimitEnd' => $request->CreditSalesLimitEnd,
-                    'CreditSalesLimitFlag' => $request->unlimitflag,
+                    'CreditSalesLimitFlag' => $request->unlimitflag == null ? 0 : 1,
                     'CreditSalesLimitDay' => $request->CreditSalesLimitDay,
                     'CreditSalesAdditionPercentage' => $request->CreditSalesAdditionPercentage,
                     'SettleAllOutstanding' => $request->settleoutstanding,
