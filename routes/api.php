@@ -128,3 +128,5 @@ Route::get('/laboratories/schema', [LabRequestController::class, 'getInvestigati
 Route::get('/laboratories/print/{id}', [LabRequestController::class, 'Labprint'])->name('api.laboratories.print');
 Route::get('prescription-requests/print/{id}', [PrescriptionController::class, 'print'])->name('prescription.print');
 Route::get('/patient-queue-history', [DNQueueController::class, 'getPatientQueueHistoryData'])->name('api.patient-queue.history');
+Route::get('/regitems/search', [DNAppointmentController::class, 'searchRegitems'])->name('api.regitems.search');
+Route::post('/appointments/generate-case', [DNAppointmentController::class, 'generateCase'])->name('appointments.generate-case');
