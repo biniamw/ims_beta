@@ -52,11 +52,11 @@ public function rules(): array
         'other_notes'              => 'nullable|string',
 
         // 🌟 INTERNAL LAB FIELDS: Memos and charts are only required if it is NOT external
-        'fixed_rosthodontics'      => !$isExternal ? 'required_without_all:removable_prostodontics,implant_supported_prosthodontics|array' : 'nullable|array',
+        'fixed_rosthodontics'      => !$isExternal ? 'required_without_all:removable_prostodontics,implant_prosthodontics|array' : 'nullable|array',
         'fixed_memo'               => !$isExternal ? 'required_with:fixed_rosthodontics' : 'nullable|string',
         'fixed_rosthodontics_chart'=> 'nullable|string',
 
-        'removable_prostodontics'  => !$isExternal ? 'required_without_all:fixed_rosthodontics,implant_supported_prosthodontics|array' : 'nullable|array',
+        'removable_prostodontics'  => !$isExternal ? 'required_without_all:fixed_rosthodontics,implant_prosthodontics|array' : 'nullable|array',
         'removal_memo'             => !$isExternal ? 'required_with:removable_prostodontics' : 'nullable|string',
         'removable_prostodontics_chart' => 'nullable|string',
 
