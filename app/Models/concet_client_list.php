@@ -9,7 +9,17 @@ class concet_client_list extends Model
 {
   use HasFactory;
 
-  protected $fillable = ['memberships_id', 'statuses_id', 'users_id', 'timer', 'required', 'concet_tablets_id'];
+  protected $fillable = [
+    'memberships_id',
+    'statuses_id',
+    'users_id',
+    'timer',
+    'service_type',
+    'services_id',
+    'categories_id',
+    'store_devices_id',
+    'booking_services_id',
+  ];
 
   // Relationships (optional, based on foreign keys)
   public function membership()

@@ -78,22 +78,14 @@
     text-transform: capitalize;
 }
 
-/* Past-time Start Time options — same shading .booking-service-time-select
-   (the booking form's own time picker, a Select2) already uses for a
-   disabled <option>, just targeting bootstrap-select's generated
-   .dropdown-item instead, since bootstrap-select renders its own <a> list
-   rather than the <option> tags directly. */
-.assignment-therapist-table .bootstrap-select.assignment-therapist-item-start-time .dropdown-item.disabled {
-    color: #a8a8a8 !important;
-    background-color: #f0f0f0 !important;
-    text-decoration: line-through;
-}
-
-/* With ~700+ one-minute options, .bs-searchbox is essential — but it's a
-   plain sibling of the option list inside .dropdown-menu, which is what
-   actually scrolls (not a separate inner pane), so without this it scrolls
-   up and out of view along with the list instead of staying usable. */
-.assignment-therapist-table .bootstrap-select.assignment-therapist-item-start-time .bs-searchbox {
+/* With ~700+ one-minute options (or a long service/therapist list), the
+   .bs-searchbox is essential — but it's a plain sibling of the option list
+   inside .dropdown-menu, which is what actually scrolls (not a separate
+   inner pane), so without this it scrolls up and out of view along with
+   the list instead of staying usable. Applies to every searchable select
+   in the Assign modal's table, not just Start Time, since they all share
+   the same dropdown-menu scrolling behavior. */
+.assignment-therapist-table .bootstrap-select .bs-searchbox {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -116,9 +108,24 @@
 /* Without container:'body' (broken inside this fixed-position modal — see
    the JS comment in openAssignTherapistPicker()), the dropdown menu needs
    this table's own overflow to not clip/collapse it inline. Only one table
-   lives in this modal, so scoping by modal id is safe. */
+   lives in this modal, so scoping by modal id is safe.
+   The table has grown too wide (13 columns) for overflow-x to stay off,
+   so it needs its own horizontal scrollbar back — but per the CSS overflow
+   spec, setting overflow-x to anything but visible forces overflow-y to
+   compute as auto too (never truly "visible"), which would clip any
+   dropdown that opens below the last row. */
 #assignment_therapist_modal .table-responsive {
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+/* The padding-bottom reserve that keeps an open dropdown from being clipped
+   (see above) only needs to exist WHILE something is actually open — added
+   permanently it just pushes the "+ Add Service" button and modal footer
+   further down every time, for no visible reason, whenever nothing is
+   open. show.bs.dropdown/hide.bs.dropdown (below) toggle this class. */
+#assignment_therapist_modal .table-responsive.assignment-dropdown-open {
+    padding-bottom: 320px;
 }
 
 /* Nav itself: compact date field + prev/next/Today, never wraps internally */
@@ -3774,6 +3781,14 @@
 }
 }
 
+/* A later, separate pass at this same dropdown-clipping/dropup problem
+   used to live here — a stack of !important overrides (forcing
+   transform:none, top:100%, position:relative on every td, a non-existent
+   --bs-dropdown-direction var, etc.) that fought bootstrap-select's own
+   Popper-based positioning instead of working with it, and directly
+   undid the overflow:visible fix above. Removed in favor of that single
+   rule plus dropupAuto:false on this table's .selectpicker() calls (see
+   renderAssignmentTherapistItems() and addNewAssignmentTherapistRow()). */
 </style>
 @endsection
 
@@ -5789,6 +5804,11 @@ $useEthiopianBookingCalendar = !(
                         </li>
                         <li><div class="dropdown-divider"></div></li>
                         <li>
+                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_add_service_action">
+                                <i class="fa-solid fa-plus"></i> Add Service
+                            </a>
+                        </li>
+                        <li>
                             <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_assign_therapist_action">
                                 <i class="fa-solid fa-user-plus"></i> Assign
                             </a>
@@ -6092,6 +6112,7 @@ $useEthiopianBookingCalendar = !(
                                                 <th>Client</th>
                                                 <th>Service Type</th>
                                                 <th>Booking Mode</th>
+                                                <th>Category</th>
                                                 <th>Service</th>
                                                 <th>Booked Time</th>
                                                 <th>Check-In Time</th>
@@ -6105,12 +6126,24 @@ $useEthiopianBookingCalendar = !(
                                         <tbody id="assignment_therapist_items_container"></tbody>
                                     </table>
                                 </div>
+                                <table style="width: 100%">
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="2">
+                                                <button type="button" class="btn btn-success btn-sm waves-effect waves-float waves-light" id="assignment_therapist_add_row_btn">
+                                                    <i class="fa fa-plus" aria-hidden="true"></i> Add Service
+                                                </button>
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer d-flex justify-content-between align-items-center">
+            <div class="modal-footer d-flex justify-content-end align-items-center">
                 <button type="button" class="btn btn-info" id="assignment_therapist_confirm_btn">
                     <i class="fa-solid fa-user-check mr-50"></i> Assign All
                 </button>
@@ -7212,6 +7245,16 @@ $useEthiopianBookingCalendar = !(
         // here since the Assign modal's rows are built client-side, after
         // page load, not from a Blade loop directive.
         const assignmentStartTimeSlots = @json($timelineMinutes ?? []);
+        // A row the Assign modal's own "+ Add Service" just built has no
+        // real booking_services id yet, so its Therapist select can't use
+        // the punched-in/skill-filtered lookup the other rows use (that
+        // needs an existing row to look up date/category from) — every
+        // active employee, same list the full booking form's own
+        // Therapist select already offers.
+        const assignmentAllTherapists = @json(($employees ?? [])->map(fn ($e) => ['id' => $e->id, 'name' => $e->fullname])->values());
+        // Same reason as assignmentAllTherapists above — a new row's own
+        // Category select is built client-side, not from a Blade loop directive.
+        const assignmentAllCategories = @json($assignmentAllCategories ?? []);
 
         function setBookingModalMode(mode, bookingCode = '', statusName = '') {
             const isEdit = mode === 'edit' || mode === 'checkin';
@@ -8294,6 +8337,11 @@ $useEthiopianBookingCalendar = !(
 
             resetBookingRow($newRow);
             $newRow.addClass('booking-child-service-row');
+            // Add Service mode locks every pre-existing row (see
+            // lockExistingBookingRowsForAddService()) — clone() copies that
+            // marker class along with everything else, so a genuinely new
+            // row has to explicitly shed it to stay distinguishable as new.
+            $newRow.removeClass('booking-existing-locked-row').removeData('booking-service-id');
             $newRow.find('td:first').addClass('text-info font-weight-bold');
             $newRow.find('.booking-client-cell')
                 .removeClass('booking-client-cell')
@@ -10098,6 +10146,34 @@ $useEthiopianBookingCalendar = !(
                     });
             }
 
+            // Same endpoint as loadAssignmentRoomOptionsInto(), but for a
+            // brand-new row that has no booking_services id yet to look
+            // categories_id up from — assignmentAvailableRooms() accepts
+            // category_id directly for exactly this case.
+            function loadAssignmentRoomOptionsByCategoryInto(categoryId, $select) {
+                return $.get("{{ url('/booking/assignment-available-rooms') }}", { category_id: categoryId })
+                    .done(function (response) {
+                        const rooms = response.rooms || [];
+
+                        if (!rooms.length) {
+                            $select.html('<option value="">No room required</option>').prop('disabled', true);
+                            refreshSelectpicker($select);
+                            return;
+                        }
+
+                        const options = rooms.map(function (r) {
+                            return `<option value="${r.id}">${bookingInfoEscape(r.label)}</option>`;
+                        }).join('');
+
+                        $select.html('<option value="">Select room</option>' + options).prop('disabled', false);
+                        refreshSelectpicker($select);
+                    })
+                    .fail(function () {
+                        $select.html('<option value="">Select room</option>').prop('disabled', false);
+                        refreshSelectpicker($select);
+                    });
+            }
+
             // ---- Therapist assignment (every pending service on the booking) ----
             // A booking with two clients (or one client with two services)
             // can need a therapist for each. This builds one independent
@@ -10206,6 +10282,7 @@ $useEthiopianBookingCalendar = !(
                                 '<td>' + bookingInfoClientText(item) + '</td>' +
                                 '<td>' + typeLabel + '</td>' +
                                 '<td>' + bookingModeText + '</td>' +
+                                '<td>' + bookingInfoEscape(item.category_name || 'N/A') + '</td>' +
                                 '<td>' + bookingInfoEscape(item.service_name || 'N/A') + '</td>' +
                                 '<td>' + bookingInfoEscape(item.display_time || 'N/A') + '</td>' +
                                 '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time')) + '</td>' +
@@ -10250,7 +10327,13 @@ $useEthiopianBookingCalendar = !(
                         // real list. false sizes the menu to its actual content
                         // instead (only capping/scrolling once a list is
                         // genuinely long).
-                        $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false });
+                        // dropupAuto: false — otherwise bootstrap-select flips a
+                        // row's dropdown to open upward as soon as there isn't
+                        // room below within the modal (rows near the bottom of
+                        // a long pending list, or right above the "+ Add
+                        // Service" button), which reads as broken since it
+                        // opens on top of the row itself instead of below it.
+                        $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false, dropupAuto: false });
                     }
 
                     // Rows default to unchecked when there's more than one —
@@ -10384,6 +10467,287 @@ $useEthiopianBookingCalendar = !(
                     $('#assignment_therapist_modal').modal('show');
                 });
             }
+
+            function syncAssignmentTherapistConfirmButtonLabel() {
+                const $blocks = $('#assignment_therapist_items_container .assignment-therapist-item-block');
+                const total = $blocks.length;
+                // Once a "+ Add Service" row is on the table, the confirm
+                // button is no longer just assigning a therapist to an
+                // already-booked service — it's also saving the new service
+                // itself — so it reads "Save"/"Save All" instead of
+                // "Assign"/"Assign All" for as long as any new row is present.
+                const hasNewRow = $blocks.filter('.assignment-therapist-new-row').length > 0;
+                const label = hasNewRow
+                    ? (total > 1 ? 'Save All' : 'Save')
+                    : (total > 1 ? 'Assign All' : 'Assign');
+                $('#assignment_therapist_confirm_btn').html(
+                    '<i class="fa-solid fa-user-check mr-50"></i> ' + label
+                );
+            }
+
+            // "+ Add Service" below the Therapist & Placement table — a new
+            // service for this same client, added and assigned right here
+            // instead of a separate modal. Service Type, Booked Time and
+            // Selection Mode are real, required fields (same as the
+            // booking form's own table) since this creates a brand-new
+            // booking_services row; Check-in Time stays N/A since nothing's
+            // checked in yet for a service that doesn't exist yet.
+            // Service Type drives which categories show up (filtered from
+            // assignmentAllCategories) rather than being inferred from the
+            // category afterwards — mirrors the booking form's separate
+            // Spa/Salon tabs instead of mixing both types in one dropdown.
+            // Therapist lists every active employee (not the punched-in/
+            // skill-filtered list the other rows use) since there's no
+            // existing booking_services row yet to look that up from.
+            function addNewAssignmentTherapistRow() {
+                if (!activeAssignmentBookingId) {
+                    return;
+                }
+
+                const groupRootItem = (activeAssignmentBookingItems || []).find(function (item) {
+                    return !item.parent_booking_services_id;
+                });
+                const clientText = groupRootItem ? bookingInfoClientText(groupRootItem) : 'N/A';
+                // Same convention as the existing pending rows — a new
+                // service for a client who checked in Direct is itself
+                // still part of that same Direct visit, not a fresh
+                // "Booking" (which would incorrectly imply it was booked
+                // ahead of time).
+                const bookingModeTextForNewRow = groupRootItem && groupRootItem.direct_booking ? 'Direct' : 'Booking';
+                const checkInTimeTextForNewRow = bookingInfoEscape(formatAssignmentDateTime(groupRootItem && groupRootItem.checked_in_at, 'time'));
+
+                const therapistOptions = '<option value="">Select therapist</option>' + assignmentAllTherapists.map(function (t) {
+                    return '<option value="' + t.id + '">' + bookingInfoEscape(t.name) + '</option>';
+                }).join('');
+
+                // Same "not before now" + "not before this client's own
+                // check-in" filtering as the existing pending rows use —
+                // invalid slots are left out of the list entirely rather
+                // than shown disabled, and the earliest allowed slot (which
+                // is exactly the check-in time whenever that's the binding
+                // floor) is preselected by default instead of a blank
+                // "Select time", since a service added right after the
+                // client already checked in would otherwise need staff to
+                // pick a time from scratch for no reason.
+                const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
+                const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
+                const nowHHMMForAssign = getCurrentTimeHHMM();
+                const checkInMatchForNewRow = groupRootItem ? /(\d{2}:\d{2})/.exec(String(groupRootItem.checked_in_at || '').split(' ')[1] || '') : null;
+                const checkInHHMMForNewRow = checkInMatchForNewRow ? checkInMatchForNewRow[1] : null;
+                const allowedTimeSlotsForNewRow = assignmentStartTimeSlots.filter(function (slot) {
+                    const beforeNow = isAssignBookingToday && slot.key < nowHHMMForAssign;
+                    const beforeCheckIn = !!checkInHHMMForNewRow && slot.key < checkInHHMMForNewRow;
+                    return !beforeNow && !beforeCheckIn;
+                });
+                const defaultTimeSlotForNewRow = allowedTimeSlotsForNewRow[0] || null;
+                const timeOptions = '<option value="">Select time</option>' + allowedTimeSlotsForNewRow.map(function (slot) {
+                    const selectedAttr = (defaultTimeSlotForNewRow && slot.key === defaultTimeSlotForNewRow.key) ? ' selected' : '';
+                    return '<option value="' + slot.key + '"' + selectedAttr + '>' + bookingInfoEscape(slot.time) + '</option>';
+                }).join('');
+
+                const $row = $(
+                    '<tr class="assignment-therapist-item-block assignment-therapist-new-row">' +
+                        '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row" checked></td>' +
+                        '<td>' + clientText + '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-new-type" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
+                                '<option value="">Select type</option>' +
+                                '<option value="spa">Spa</option>' +
+                                '<option value="salon">Salon</option>' +
+                            '</select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-new-type-error"></small>' +
+                        '</td>' +
+                        '<td>' + bookingModeTextForNewRow + '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-new-category" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select type first</option></select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-new-category-error"></small>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-new-service" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-new-service-error"></small>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-new-booked-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + timeOptions + '</select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-new-booked-time-error"></small>' +
+                        '</td>' +
+                        '<td>' + checkInTimeTextForNewRow + '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-new-selection-mode" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
+                                '<option value="request">Request</option>' +
+                                '<option value="assignment" selected>Assignment</option>' +
+                            '</select>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + therapistOptions + '</select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-select-error"></small>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-floor-error"></small>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-room-error"></small>' +
+                        '</td>' +
+                        '<td>' +
+                            '<select class="selectpicker assignment-therapist-item-start-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + timeOptions + '</select>' +
+                            '<small class="text-danger d-block assignment-therapist-item-start-time-error"></small>' +
+                        '</td>' +
+                    '</tr>'
+                );
+
+                // DataTable.destroy() (initAssignmentTherapistTable(),
+                // called every time renderAssignmentTherapistItems() runs)
+                // reverts the table to whatever HTML it captured at its
+                // *first* init, discarding any row appended by plain jQuery
+                // outside its own API in between — row.add() is what keeps
+                // this new row from vanishing the next time that happens.
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentTherapistTable')) {
+                    $('#assignmentTherapistTable').DataTable().row.add($row).draw(false);
+                } else {
+                    $('#assignment_therapist_items_container').append($row);
+                }
+
+                if ($.fn.selectpicker) {
+                    // dropupAuto: false — see renderAssignmentTherapistItems()
+                    // for why (bootstrap-select would otherwise flip this new
+                    // row's dropdowns upward, since it's added right above the
+                    // "+ Add Service" button near the bottom of the card).
+                    $row.find('.selectpicker').selectpicker({ liveSearch: true, size: false, dropupAuto: false });
+                }
+
+                loadAssignmentFloorOptionsInto($row.find('select.assignment-therapist-item-floor'));
+
+                syncAssignmentTherapistConfirmButtonLabel();
+
+                const $rows = $('#assignment_therapist_items_container .assignment-therapist-item-select-row');
+                $('.assignment-therapist-select-all').prop('checked', $rows.length === $rows.filter(':checked').length);
+            }
+
+            $('#assignment_therapist_add_row_btn').on('click', function () {
+                addNewAssignmentTherapistRow();
+            });
+
+            // Reserves room below the table (see the .assignment-dropdown-open
+            // CSS rule) only while one of this table's own dropdowns is
+            // actually open, instead of permanently — otherwise the "+ Add
+            // Service" button and modal footer get pushed down for no
+            // visible reason every time nothing is even open.
+            $(document).on('show.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-table .bootstrap-select', function () {
+                $(this).closest('.table-responsive').addClass('assignment-dropdown-open');
+            });
+            $(document).on('hide.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-table .bootstrap-select', function () {
+                $(this).closest('.table-responsive').removeClass('assignment-dropdown-open');
+            });
+
+            // Safety net for the class above: closing the whole modal while a
+            // dropdown is still open (clicking Close/backdrop, or Escape)
+            // doesn't reliably fire that dropdown's own hide.bs.dropdown
+            // first, which would otherwise leave assignment-dropdown-open
+            // (and its padding-bottom) stuck on for every future open of
+            // this same modal instance.
+            $('#assignment_therapist_modal').on('hidden.bs.modal', function () {
+                $(this).find('.table-responsive').removeClass('assignment-dropdown-open');
+
+                // DataTable.destroy() reverts #assignmentTherapistTable to
+                // the snapshot it captured at ITS OWN first init — which is
+                // exactly why addNewAssignmentTherapistRow() uses row.add()
+                // instead of plain .append(), so a "+ Add Service" row
+                // survives a re-render that happens WHILE the modal stays
+                // open. But that same preservation means it would also
+                // survive a full close/reopen unless the table is properly
+                // torn down here first — otherwise the next
+                // initAssignmentTherapistTable() call resurrects it even
+                // though renderAssignmentTherapistItems() already emptied
+                // the container for the (possibly different) booking about
+                // to be shown.
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentTherapistTable')) {
+                    $('#assignmentTherapistTable').DataTable().destroy();
+                }
+                $('#assignment_therapist_items_container').empty();
+            });
+
+            // New row's own Service Type -> Category cascade — Service Type
+            // is picked explicitly here (unlike the existing-row Category
+            // display, which is plain text) since a new row's category list
+            // needs filtering down to just spa or just salon first.
+            $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-new-type', function () {
+                const $type = $(this);
+                const $row = $type.closest('tr');
+                const type = $type.val();
+                const $category = $row.find('select.assignment-therapist-item-new-category');
+                const $service = $row.find('select.assignment-therapist-item-new-service');
+                const $room = $row.find('select.assignment-therapist-item-room');
+
+                $service.html('<option value="">Select category first</option>').prop('disabled', true);
+                refreshSelectpicker($service);
+                $room.html('<option value="">Select category first</option>').prop('disabled', true);
+                refreshSelectpicker($room);
+
+                if (!type) {
+                    $category.html('<option value="">Select type first</option>').prop('disabled', true);
+                    refreshSelectpicker($category);
+                    return;
+                }
+
+                const options = '<option value="">Select category</option>' + assignmentAllCategories
+                    .filter(function (c) { return c.type === type; })
+                    .map(function (c) { return '<option value="' + c.id + '">' + bookingInfoEscape(c.name) + '</option>'; })
+                    .join('');
+                $category.html(options).prop('disabled', false);
+                refreshSelectpicker($category);
+            });
+
+            // New row's own Category -> Service/Room cascade — separate from
+            // the existing-row Category display (plain text, not editable)
+            // since only a new row actually has one of these to pick from.
+            $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-new-category', function () {
+                const $category = $(this);
+                const $row = $category.closest('tr');
+                const categoryId = $category.val();
+                const $service = $row.find('select.assignment-therapist-item-new-service');
+                const $room = $row.find('select.assignment-therapist-item-room');
+
+                if (!categoryId) {
+                    $service.html('<option value="">Select category first</option>').prop('disabled', true);
+                    refreshSelectpicker($service);
+                    $room.html('<option value="">Select category first</option>').prop('disabled', true);
+                    refreshSelectpicker($room);
+                    return;
+                }
+
+                $service.html('<option value="">Loading...</option>').prop('disabled', true);
+                refreshSelectpicker($service);
+
+                $.get("{{ url('/booking/services-by-category') }}/" + encodeURIComponent(categoryId))
+                    .done(function (response) {
+                        const services = response.services || [];
+
+                        if (!services.length) {
+                            $service.html('<option value="">No services configured</option>').prop('disabled', true);
+                            refreshSelectpicker($service);
+                            return;
+                        }
+
+                        const options = services.map(function (s) {
+                            return '<option value="' + s.id + '">' + bookingInfoEscape(s.ServiceName) + '</option>';
+                        }).join('');
+
+                        $service.html('<option value="">Select service</option>' + options).prop('disabled', false);
+                        refreshSelectpicker($service);
+                    })
+                    .fail(function () {
+                        $service.html('<option value="">Failed to load services</option>').prop('disabled', true);
+                        refreshSelectpicker($service);
+                    });
+
+                loadAssignmentRoomOptionsByCategoryInto(categoryId, $room);
+            });
+
+            $('#assignment_booking_add_service_action').on('click', function (e) {
+                e.preventDefault();
+                openAssignTherapistPicker();
+            });
 
             $('#assignment_booking_assign_therapist_action').on('click', function (e) {
                 e.preventDefault();
@@ -10703,7 +11067,7 @@ $useEthiopianBookingCalendar = !(
             // "Assign All" click re-validates. changed.bs.select is what
             // bootstrap-select actually fires on selection; plain change is
             // kept too as a fallback.
-            $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-select, #assignment_therapist_items_container select.assignment-therapist-item-floor, #assignment_therapist_items_container select.assignment-therapist-item-room, #assignment_therapist_items_container select.assignment-therapist-item-start-time', function () {
+            $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-select, #assignment_therapist_items_container select.assignment-therapist-item-floor, #assignment_therapist_items_container select.assignment-therapist-item-room, #assignment_therapist_items_container select.assignment-therapist-item-start-time, #assignment_therapist_items_container select.assignment-therapist-item-new-type, #assignment_therapist_items_container select.assignment-therapist-item-new-category, #assignment_therapist_items_container select.assignment-therapist-item-new-service, #assignment_therapist_items_container select.assignment-therapist-item-new-booked-time', function () {
                 const $select = $(this);
 
                 if (!$select.val()) {
@@ -10721,6 +11085,14 @@ $useEthiopianBookingCalendar = !(
                     $error = $block.find('.assignment-therapist-item-room-error');
                 } else if ($select.hasClass('assignment-therapist-item-start-time')) {
                     $error = $block.find('.assignment-therapist-item-start-time-error');
+                } else if ($select.hasClass('assignment-therapist-item-new-type')) {
+                    $error = $block.find('.assignment-therapist-item-new-type-error');
+                } else if ($select.hasClass('assignment-therapist-item-new-category')) {
+                    $error = $block.find('.assignment-therapist-item-new-category-error');
+                } else if ($select.hasClass('assignment-therapist-item-new-service')) {
+                    $error = $block.find('.assignment-therapist-item-new-service-error');
+                } else if ($select.hasClass('assignment-therapist-item-new-booked-time')) {
+                    $error = $block.find('.assignment-therapist-item-new-booked-time-error');
                 }
 
                 $select.removeClass('is-invalid');
@@ -10749,11 +11121,20 @@ $useEthiopianBookingCalendar = !(
                     return;
                 }
 
+                // A brand-new row (added via "+ Add Service") has no
+                // existing booking_services row of its own to attach the
+                // add-service call to — any item already on this booking
+                // works as the reference, same as Booked By etc. use.
+                const groupRootItem = (activeAssignmentBookingItems || []).find(function (item) {
+                    return !item.parent_booking_services_id;
+                });
+
                 let hasError = false;
                 const submissions = [];
 
                 $blocks.each(function () {
                     const $block = $(this);
+                    const isNewRow = $block.hasClass('assignment-therapist-new-row');
                     const serviceId = $block.data('service-id');
                     const $rowCheck = $block.find('.assignment-therapist-item-select-row');
 
@@ -10775,6 +11156,59 @@ $useEthiopianBookingCalendar = !(
                         // flagged inline; skip it so the rest can still
                         // go through instead of blocking the whole submit.
                         return;
+                    }
+
+                    let categoryId = null;
+                    let newServiceId = null;
+                    let bookedTime = null;
+                    let selectionMode = null;
+
+                    if (isNewRow) {
+                        const $type = $block.find('select.assignment-therapist-item-new-type');
+                        const $category = $block.find('select.assignment-therapist-item-new-category');
+                        const $newService = $block.find('select.assignment-therapist-item-new-service');
+                        const $bookedTime = $block.find('select.assignment-therapist-item-new-booked-time');
+                        const serviceType = $type.val();
+                        categoryId = $category.val();
+                        newServiceId = $newService.val();
+                        bookedTime = $bookedTime.val();
+                        selectionMode = $block.find('select.assignment-therapist-item-new-selection-mode').val() || 'assignment';
+
+                        if (!serviceType) {
+                            $block.find('.assignment-therapist-item-new-type-error').text('Service type is required.');
+                            $type.addClass('is-invalid');
+                            hasError = true;
+                        } else {
+                            $block.find('.assignment-therapist-item-new-type-error').text('');
+                            $type.removeClass('is-invalid');
+                        }
+
+                        if (!categoryId) {
+                            $block.find('.assignment-therapist-item-new-category-error').text('Category is required.');
+                            $category.addClass('is-invalid');
+                            hasError = true;
+                        } else {
+                            $block.find('.assignment-therapist-item-new-category-error').text('');
+                            $category.removeClass('is-invalid');
+                        }
+
+                        if (!newServiceId) {
+                            $block.find('.assignment-therapist-item-new-service-error').text('Service is required.');
+                            $newService.addClass('is-invalid');
+                            hasError = true;
+                        } else {
+                            $block.find('.assignment-therapist-item-new-service-error').text('');
+                            $newService.removeClass('is-invalid');
+                        }
+
+                        if (!bookedTime) {
+                            $block.find('.assignment-therapist-item-new-booked-time-error').text('Booked time is required.');
+                            $bookedTime.addClass('is-invalid');
+                            hasError = true;
+                        } else {
+                            $block.find('.assignment-therapist-item-new-booked-time-error').text('');
+                            $bookedTime.removeClass('is-invalid');
+                        }
                     }
 
                     const therapistId = $select.val();
@@ -10821,7 +11255,12 @@ $useEthiopianBookingCalendar = !(
 
                     submissions.push({
                         $block: $block,
+                        isNewRow: isNewRow,
                         serviceId: serviceId,
+                        categoryId: categoryId,
+                        newServiceId: newServiceId,
+                        bookedTime: bookedTime,
+                        selectionMode: selectionMode,
                         therapistId: therapistId,
                         floor: floor,
                         roomId: roomId,
@@ -10836,6 +11275,13 @@ $useEthiopianBookingCalendar = !(
                 if (!submissions.length) {
                     if (typeof toastr !== 'undefined') {
                         toastr.warning('Select at least one row to assign.');
+                    }
+                    return;
+                }
+
+                if (submissions.some(function (s) { return s.isNewRow; }) && !groupRootItem) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error('Could not determine which booking to add the new service to.');
                     }
                     return;
                 }
@@ -10871,13 +11317,38 @@ $useEthiopianBookingCalendar = !(
 
                 const token = $('input[name="_token"]').first().val();
                 const requests = submissions.map(function (s) {
-                    return $.post("{{ url('/booking/assignment-assign-therapist') }}", {
+                    if (!s.isNewRow) {
+                        return $.post("{{ url('/booking/assignment-assign-therapist') }}", {
+                            _token: token,
+                            booking_service_id: s.serviceId,
+                            therapist_id: s.therapistId,
+                            floor: s.floor,
+                            spa_rooms_id: s.roomId,
+                            start_time: s.startTime
+                        });
+                    }
+
+                    // A new row doesn't exist as a booking_services row yet —
+                    // create it first (chained under the group's own root
+                    // item), then assign the therapist/floor/room/start time
+                    // to whatever id that creates.
+                    return $.post("{{ url('/booking/assignment-add-service') }}", {
                         _token: token,
-                        booking_service_id: s.serviceId,
-                        therapist_id: s.therapistId,
-                        floor: s.floor,
-                        spa_rooms_id: s.roomId,
-                        start_time: s.startTime
+                        reference_service_id: groupRootItem.id,
+                        category_id: s.categoryId,
+                        service_id: s.newServiceId,
+                        selection_mode: s.selectionMode,
+                        therapist_id: s.selectionMode === 'request' ? s.therapistId : null,
+                        service_time: s.bookedTime
+                    }).then(function (addResponse) {
+                        return $.post("{{ url('/booking/assignment-assign-therapist') }}", {
+                            _token: token,
+                            booking_service_id: addResponse.booking_service_id,
+                            therapist_id: s.therapistId,
+                            floor: s.floor,
+                            spa_rooms_id: s.roomId,
+                            start_time: s.startTime
+                        });
                     });
                 });
 
@@ -12554,6 +13025,10 @@ $useEthiopianBookingCalendar = !(
 
                 $row.attr('data-original-category-id', originalCategoryId);
                 $row.attr('data-original-service-time', originalServiceTime);
+                // Only real usage: Add Service mode needs each locked row's
+                // actual booking_services id to know which existing row a
+                // newly-added child should chain under.
+                $row.data('booking-service-id', item.id);
 
                 setBookingSelectValue($row.find('.booking-client-select'), item.clients_id);
                 setBookingSelectValue($row.find('.booking-category-select'), item.categories_id);
@@ -12801,6 +13276,11 @@ $useEthiopianBookingCalendar = !(
                     }
                 });
             }
+
+            // "Add Service" (Assignment Information's Actions dropdown) now
+            // opens the Assign modal directly — see openAssignTherapistPicker()
+            // and its "+ Add Service" row inside the Therapist & Placement
+            // table — rather than the full booking form.
 
             $('#booking_edit_action').on('click', function (e) {
                 e.preventDefault();
@@ -14373,7 +14853,7 @@ $useEthiopianBookingCalendar = !(
         
         function clearBookingForm() {
             setBookingModalMode('add');
-            $('#bookingModal').removeData('checkInMode').removeData('rescheduleMode').removeData('rescheduleDateTouched').removeData('rescheduleTimeTouched').removeData('lockBookingModeControls');
+            $('#bookingModal').removeData('checkInMode').removeData('rescheduleMode').removeData('rescheduleDateTouched').removeData('rescheduleTimeTouched').removeData('lockBookingModeControls').removeData('addServiceMode');
             $('#booking_id').val('');
             bookingSetDateFromGregorian('');
             $('.booking-number-of-clients').val('0');
@@ -14401,7 +14881,7 @@ $useEthiopianBookingCalendar = !(
 
         $('#bookingModal').on('hidden.bs.modal', function () {
             resetClientDropdowns();
-            $('#bookingModal').removeData('checkInMode').removeData('rescheduleMode').removeData('rescheduleDateTouched').removeData('rescheduleTimeTouched').removeData('lockBookingModeControls');
+            $('#bookingModal').removeData('checkInMode').removeData('rescheduleMode').removeData('rescheduleDateTouched').removeData('rescheduleTimeTouched').removeData('lockBookingModeControls').removeData('addServiceMode');
         });
 
         $(document).on('show.bs.collapse', '.collapse[id^="booking_group_"]', function () {

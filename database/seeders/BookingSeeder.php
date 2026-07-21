@@ -90,12 +90,22 @@ class BookingSeeder extends Seeder
         // covers several clients at once, not just one. Capped to however
         // many real clients actually exist so a client is never forced into
         // two slots of the same booking.
+        //
+        // Staggered 'segment_minutes' apart (the system's own configured
+        // booking-slot granularity, booking_time_settings.segment_minutes —
+        // 30 minutes if that setting row is missing) starting at 13:00,
+        // rather than all five sharing one identical time: one station/
+        // therapist can't actually take five Nail clients at the same
+        // instant, and identical times also collapse the group into a
+        // single Therapist Timing column instead of testing five.
+        $groupSlotStepMinutes = (int) (DB::table('booking_time_settings')->value('segment_minutes') ?: 30);
+        $groupSlotStart = Carbon::parse('13:00');
         $groupBookingRows = [];
         for ($i = 0; $i < min(5, $clientCount); $i++) {
             $groupBookingRows[] = [
                 'type' => 'salon',
                 'category' => $nail,
-                'time' => '13:00',
+                'time' => $groupSlotStart->copy()->addMinutes($i * $groupSlotStepMinutes)->format('H:i'),
                 'mode' => 'walkin',
                 'direct' => true,
                 'client_id' => $pickClient($i),
