@@ -705,36 +705,47 @@ public function callLaboratory($id){
             }
     }
 
-    public function VerifyLaboratory($id){
-    $reason='';
+    public function VerifyLaboratory($id)
+{
+    $reason = '';
     $laboratory = LabRequest::with('appointment')->find($id);
-        if (!$laboratory) {
-            return response()->json(['success' => false, 'error' => 'RadiographyRequest not found'], 404);
-        }
-            $appointment = $laboratory->appointment;
-        try {
-                DB::transaction(function () use ($laboratory, $appointment, $reason, $id) {
-                    $laboratory->update(['status' => config('dn_constants.verified_laboratory_status')]);
-                    if ($appointment) {
-                        $appointment->update([ 'status' => config('dn_constants.in_chair_for_laboratory_status')]);
-                        $this->logAction($appointment->id, "appointment", "In-chair for laboratory", "InChair", $reason);
-                    }
 
-                    $this->logAction($id, "LabRequest", "Verified laboratory", "Verified", $reason);
-                    $this->broadcastUpdate($laboratory, 'Verified', 'laboratory_request');
-                    //$this->broadcastUpdate($laboratory, 'on call', 'laboratory_request');
-                });
-                return response()->json([
-                    'success' => true,
-                    'status' => "Laboratory on call is successfully setted"
-                ]);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'success' => false,
-                    'error' => 'Database error: ' . $e->getMessage()
-                ], 500);
-            }
+    if (!$laboratory) {
+        return response()->json(['success' => false, 'error' => 'Laboratory request not found'], 404);
     }
+
+    $appointment = $laboratory->appointment;
+
+    try {
+        DB::transaction(function () use ($laboratory, $appointment, $reason, $id) {
+            // Update Laboratory status
+            $laboratory->update(['status' => config('dn_constants.verified_laboratory_status')]);
+
+            // Define inactive statuses
+            $expiredStatus = config('dn_constants.expired_appointment_status');
+            $incompleteStatus = config('dn_constants.incompleted_appointment_status');
+
+            // Update appointment ONLY if it exists and is active
+            if ($appointment && !in_array($appointment->status, [$expiredStatus, $incompleteStatus])) {
+                $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
+                $this->logAction($appointment->id, "appointment", "In-chair for laboratory", "InChair", $reason);
+            }
+
+            $this->logAction($id, "LabRequest", "Verified laboratory", "Verified", $reason);
+            $this->broadcastUpdate($laboratory, 'Verified', 'laboratory_request');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Laboratory verified successfully'
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'error' => 'Database error: ' . $e->getMessage()
+        ], 500);
+    }
+}
 
     public function absentOncallLaboratory($id){
     $reason='';
