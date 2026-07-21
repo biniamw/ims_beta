@@ -820,6 +820,7 @@
                                                                                             <i class="fas fa-user-md" aria-hidden="true"></i>
                                                                                             <span class="tab-text">Consultation</span>
                                                                                     </a>
+                                                                                    <li><hr class="dropdown-divider"></li>
                                                                                     <a class="nav-link mod-vertical-tab verticalinfo tab-title ver-cus-tab"
                                                                                         id="complaint-tab"
                                                                                         data-toggle="tab"
@@ -2716,7 +2717,7 @@
                                         </div>
                                     </div>
                                     <div class="collapse show" id="radiograpySubmissionCollapse">
-                                        <div class="row fit-content m-0 p-1 form-group errorclear">
+                                        <div class="row fit-content m-0 p-1 form-group errorclear submissionblock">
                                             <div class="col-12 col-sm-6 col-md-7 col-lg-7 col-xl-6  border-right mb-1">
                                                 <label class="font-weight-bold text-dark mb-1">
                                                     <i class="fas fa-file-alt mr-25 text-secondary"></i> Memo / Technician
@@ -6385,6 +6386,15 @@
     const status = $('.apt-status-label-target').first().text().trim();
     $('#treatment_type').val('treatment_plan');
 
+    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+    const caseno = caseMatch ? caseMatch[0] : null;
+    if (!caseno) {
+        // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
+        // // Or using toastr directly:
+        toastr.warning('Please generate case number to proceed.', 'Case Required');
+        return;
+    }
     const ALLOWED_STATUSES = [
         'In-chair for treatement', 'Radiography Submited',
         'Waiting for radiograpy', 'In-chair for radiograpy',
@@ -6627,6 +6637,15 @@ function initRemoteSelect2(selector, itemType) {
                 const type = $(this).data('type');
                 const title = $(this).data('title');
                 const status = $('.apt-status-label-target').first().text().trim();
+                const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                const caseno = caseMatch ? caseMatch[0] : null;
+                if (!caseno) {
+                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
+                    // // Or using toastr directly:
+                    toastr.warning('Please generate case number to proceed.', 'Case Required');
+                    return;
+                }
                 // 2. Status Validation (Centralized)
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
@@ -7848,6 +7867,15 @@ function initRemoteSelect2(selector, itemType) {
             function openradiograpgymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
                 // Define all valid statuses in an array
+                const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                const caseno = caseMatch ? caseMatch[0] : null;
+                if (!caseno) {
+                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
+                    // // Or using toastr directly:
+                    toastr.warning('Please generate case number to proceed.', 'Case Required');
+                    return;
+                }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
                     'Radiography Submited',
@@ -7875,6 +7903,15 @@ function initRemoteSelect2(selector, itemType) {
             function openlaboratorymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
                 // Define all valid statuses in an array
+                const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                const caseno = caseMatch ? caseMatch[0] : null;
+                if (!caseno) {
+                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
+                    // // Or using toastr directly:
+                    toastr.warning('Please generate case number to proceed.', 'Case Required');
+                    return;
+                }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
                     'Waiting for radiograpy',
@@ -15309,101 +15346,101 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
                                         category.investigations.forEach(item => {
                                             groupHtml += `
-                                <div class="custom-control custom-checkbox mb-25 bg-light-success rounded p-25 d-inline-block w-100">
-                                    <input type="checkbox" class="custom-control-input" id="view_item_${item.id}" checked disabled>
-                                    <label class="custom-control-label font-weight-bold text-dark" for="view_item_${item.id}">${item.name}</label>
-                                </div>`;
+                                        <div class="custom-control custom-checkbox mb-25 bg-light-success rounded p-25 d-inline-block w-100">
+                                            <input type="checkbox" class="custom-control-input" id="view_item_${item.id}" checked disabled>
+                                            <label class="custom-control-label font-weight-bold text-dark" for="view_item_${item.id}">${item.name}</label>
+                                        </div>`;
 
-                                            // Handle Text Counts Display inline
-                                            if (item.input_type === 'checkbox_with_text' && record
-                                                ?.custom_values && record.custom_values[item.id]) {
-                                                groupHtml += `
-                                    <div class="form-group mt-25 mb-50 pl-1">
-                                        <input type="text" class="form-control form-control-sm w-50" value="${record.custom_values[item.id]}" disabled>
-                                    </div>`;
+                                                    // Handle Text Counts Display inline
+                                                    if (item.input_type === 'checkbox_with_text' && record
+                                                        ?.custom_values && record.custom_values[item.id]) {
+                                                        groupHtml += `
+                                            <div class="form-group mt-25 mb-50 pl-1">
+                                                <input type="text" class="form-control form-control-sm w-50" value="${record.custom_values[item.id]}" disabled>
+                                            </div>`;
+                                                    }
+                                                });
+                                            }
+
+                                            groupHtml += `</div></div>`;
+
+                                            // Routing structures natively
+                                            if (category.slug === 'hematology' || category.slug === 'panels' ||
+                                                category.slug === 'immunoassay' || category.slug === 'oncology') {
+                                                $leftCol.append(groupHtml);
+                                            } else if (category.slug === 'chemistry') {
+                                                $chemContainer.append(`<div class="col-12">${groupHtml}</div>`);
+                                            } else {
+                                                $subGridRow.append(
+                                                    `<div class="col-md-6 col-12">${groupHtml}</div>`);
                                             }
                                         });
-                                    }
 
-                                    groupHtml += `</div></div>`;
+                                        // --- VERTICAL CARD BLOCK COLLAPSE BALANCE OPTIMIZATION ---
+                                        if (!leftHasItems) {
+                                            $leftCol.hide();
+                                            $layout.find('#rightMasterColumn').removeClass('col-md-6').addClass(
+                                            'col-md-12');
+                                        }
+                                        if (!rightHasItems) {
+                                            $layout.find('#rightMasterColumn').hide();
+                                            $leftCol.removeClass('col-md-6').addClass('col-md-12');
+                                        }
+                                        if (chemHasItems && subsHasItems) {
+                                            $layout.find('#chemDivider').show();
+                                        }
 
-                                    // Routing structures natively
-                                    if (category.slug === 'hematology' || category.slug === 'panels' ||
-                                        category.slug === 'immunoassay' || category.slug === 'oncology') {
-                                        $leftCol.append(groupHtml);
-                                    } else if (category.slug === 'chemistry') {
-                                        $chemContainer.append(`<div class="col-12">${groupHtml}</div>`);
-                                    } else {
-                                        $subGridRow.append(
-                                            `<div class="col-md-6 col-12">${groupHtml}</div>`);
-                                    }
-                                });
+                                        // --- NOTE AREAS MANAGEMENT BLOCK ---
+                                        const histoNotes = record?.histopathology_notes || '';
+                                        const microNotes = record?.microbiology_notes || '';
+                                        const otherNotes = record?.external_other_notes || record?.other_notes || '';
 
-                                // --- VERTICAL CARD BLOCK COLLAPSE BALANCE OPTIMIZATION ---
-                                if (!leftHasItems) {
-                                    $leftCol.hide();
-                                    $layout.find('#rightMasterColumn').removeClass('col-md-6').addClass(
-                                    'col-md-12');
-                                }
-                                if (!rightHasItems) {
-                                    $layout.find('#rightMasterColumn').hide();
-                                    $leftCol.removeClass('col-md-6').addClass('col-md-12');
-                                }
-                                if (chemHasItems && subsHasItems) {
-                                    $layout.find('#chemDivider').show();
-                                }
+                                        if (histoNotes || microNotes || otherNotes) {
+                                            $layout.find('#memoDivider').show();
+                                            $memoRow.show();
 
-                                // --- NOTE AREAS MANAGEMENT BLOCK ---
-                                const histoNotes = record?.histopathology_notes || '';
-                                const microNotes = record?.microbiology_notes || '';
-                                const otherNotes = record?.external_other_notes || record?.other_notes || '';
+                                            let textareasBlock =
+                                                `<div class="col-12 d-flex flex-column justify-content-between"><div class="row">`;
 
-                                if (histoNotes || microNotes || otherNotes) {
-                                    $layout.find('#memoDivider').show();
-                                    $memoRow.show();
+                                            if (histoNotes) {
+                                                textareasBlock += `
+                                    <div class="col-md-4 col-12 form-group mb-50">
+                                        <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">HISTOPATHOLOGY</h6>
+                                        <textarea class="form-control" rows="2" style="resize:none;" disabled>${histoNotes}</textarea>
+                                    </div>`;
+                                            }
+                                            if (microNotes) {
+                                                textareasBlock += `
+                                    <div class="col-md-4 col-12 form-group mb-50">
+                                        <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">MICROBIOLOGY</h6>
+                                        <textarea class="form-control" rows="2" style="resize:none;" disabled>${microNotes}</textarea>
+                                    </div>`;
+                                            }
+                                            if (otherNotes) {
+                                                textareasBlock += `
+                                    <div class="col-md-4 col-12 form-group mb-50">
+                                        <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">OTHER / ADDITIONAL TESTS</h6>
+                                        <textarea class="form-control" rows="2" style="resize:none;" disabled>${otherNotes}</textarea>
+                                    </div>`;
+                                            }
 
-                                    let textareasBlock =
-                                        `<div class="col-12 d-flex flex-column justify-content-between"><div class="row">`;
+                                            textareasBlock += `</div>`;
 
-                                    if (histoNotes) {
-                                        textareasBlock += `
-                            <div class="col-md-4 col-12 form-group mb-50">
-                                <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">HISTOPATHOLOGY</h6>
-                                <textarea class="form-control" rows="2" style="resize:none;" disabled>${histoNotes}</textarea>
-                            </div>`;
-                                    }
-                                    if (microNotes) {
-                                        textareasBlock += `
-                            <div class="col-md-4 col-12 form-group mb-50">
-                                <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">MICROBIOLOGY</h6>
-                                <textarea class="form-control" rows="2" style="resize:none;" disabled>${microNotes}</textarea>
-                            </div>`;
-                                    }
-                                    if (otherNotes) {
-                                        textareasBlock += `
-                            <div class="col-md-4 col-12 form-group mb-50">
-                                <h6 class="font-weight-bolder text-dark border-bottom pb-25 mb-50" style="font-size:0.8rem;">OTHER / ADDITIONAL TESTS</h6>
-                                <textarea class="form-control" rows="2" style="resize:none;" disabled>${otherNotes}</textarea>
-                            </div>`;
-                                    }
+                                            // Append warning alert logic safely
+                                            textareasBlock += `
+                                <div class="alert alert-warning p-50 mb-0 mt-25">
+                                    <small class="font-weight-bold d-block">* Drug screen 10 include:</small>
+                                    <small class="text-muted" style="font-size: 0.72rem;">COC, MOR, AM, THC, mAMP, BZO, PCP, BAR, MTD, MDMA</small>
+                                </div></div>`;
 
-                                    textareasBlock += `</div>`;
+                                            $memoRow.append(textareasBlock);
+                                        }
 
-                                    // Append warning alert logic safely
-                                    textareasBlock += `
-                        <div class="alert alert-warning p-50 mb-0 mt-25">
-                            <small class="font-weight-bold d-block">* Drug screen 10 include:</small>
-                            <small class="text-muted" style="font-size: 0.72rem;">COC, MOR, AM, THC, mAMP, BZO, PCP, BAR, MTD, MDMA</small>
-                        </div></div>`;
-
-                                    $memoRow.append(textareasBlock);
-                                }
-
-                                // Append finalized built node into UI instantly
-                                container.html($layout);
+                                        // Append finalized built node into UI instantly
+                                        container.html($layout);
                             } else {
                                 // --- Internal Scheme Layout ---
-                                $('.labinfosubmisson, .labinfodoctorenote').show();
+                                //$('.labinfosubmisson, .labinfodoctorenote').show();
                                 let viewHtml = '';
 
                                 details.forEach((detail, index) => {
@@ -15469,6 +15506,17 @@ $(document).on('select2:select', '.medication-select', function (e) {
                                 });
                                 toggleSectionContent(record.submission_memo, '#lab-file-list-memo');
                                 toggleSectionContent(record.doctor_note, '#doctor-lab-file-list-memo');
+                                    if (record.submission_memo || record.submission_chart || record.status == {{ config('dn_constants.submitted_laboratory_status') }}) {
+                                        $('.labinfosubmisson').show();
+                                    } else {
+                                        $('.labinfosubmisson').hide();
+                                    }
+                                    if (record.doctor_note || record.doctor_chart) {
+                                        $('.labinfodoctorenote').show();
+                                        $('.labinfosubmisson').show();
+                                    } else {
+                                        $('.labinfodoctorenote').hide();
+                                    }
                                     setTimeout(() => {
                                     // 1. Verify rendering functions exist
                                     if (typeof renderDentalChartHTML === 'function' && typeof populateChartGrid === 'function') {
@@ -16025,6 +16073,9 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                     $('#imcompletestatus').val('submit_incomlpete');
                     $('#rdgVerifyButton').html('<i class="fa-solid fa-paper-plane mr-50"></i> Submit');
                 }
+                else if(currentStatus == statusFindingAdded){
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktorequest');
+                }
                 else{
                         // Reset back to original if active
                         $('#rdgVerifyButton').html('<i class="fa-solid fa-check mr-50"></i> Request');
@@ -16397,15 +16448,11 @@ function toggleSectionContent(content, containerSelector) {
                         const onAppointedStatus = parseInt("{{ config('dn_constants.on_appointed_laboratory_status') }}", 10);
                         const submitedStatus = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
                         const doctornoteStatus = parseInt("{{ config('dn_constants.finding_added_laboratory_status') }}", 10);
-
                         const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
                         const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
                         const submitincomplete = $('#imcompletestatus').val();
-
                         const isApptInactive = (currentApptStatus == expireAppt || currentApptStatus == incompleteAppt);
-
-                        const isSubmittable = (record.status == inChairStatus || record.status ==
-                            onAppointedStatus || record.status == submitedStatus || isApptInactive);
+                        const isSubmittable = (record.status == inChairStatus || record.status == onAppointedStatus || record.status == submitedStatus || isApptInactive);
                         $('.labsubsimminrow').toggle(isSubmittable);
                         let btnText = 'Update';
                         let btnIcon = 'fa-edit';
@@ -16873,8 +16920,8 @@ function editRadiographyRecord(recordId) {
                 populateChartGrid(record.radiography_chart || baseChart, '.memoradiography-chart-grid');
                 populateChartGrid(record.finding_chart || baseChart, '.findingradiography-chart-grid');
 
-                setRadiographyEditorContentWithRetry(RADIOGRAPHY_NOTES_EDITOR_ID, record.request_notes, notesReadOnly);
-                setRadiographyEditorContentWithRetry(RADIOGRAPHY_MEMO_EDITOR_ID, memoContent, memoReadOnly);
+                setRadiographyEditorContentWithRetry(RADIOGRAPHY_NOTES_EDITOR_ID, record.request_notes, false);
+                setRadiographyEditorContentWithRetry(RADIOGRAPHY_MEMO_EDITOR_ID, memoContent, false);
                 setRadiographyEditorContentWithRetry(RADIOGRAPHY_FINDINGS_EDITOR_ID, findingsContent, false);
                 setRadiographyEditorContentWithRetry(AI_FINDINGS_EDITOR_ID, record.suggestion, true);
 
