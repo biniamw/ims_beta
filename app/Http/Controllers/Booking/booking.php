@@ -2303,10 +2303,11 @@ class booking extends Controller
   }
 
   /**
-   * Assigns a therapist to a single booking_services row (system-driven
-   * flow — Selection Mode becomes "assignment"; customer-requested
-   * therapists arrive with selection_mode "request" at booking time and
-   * never pass through here).
+   * Assigns a therapist to a single booking_services row. Selection Mode is
+   * now an explicit choice on the Assign modal's own row (Assignment vs
+   * Request — the latter meaning the client asked for this specific
+   * therapist) rather than always being forced to "assignment" here;
+   * defaults to "assignment" when the caller doesn't send one.
    */
   public function assignTherapistToBookingService(Request $request)
   {
@@ -2316,6 +2317,8 @@ class booking extends Controller
     $floor = trim((string) $request->input('floor', ''));
     $roomId = $request->input('spa_rooms_id');
     $startTime = trim((string) $request->input('start_time', ''));
+    $selectionMode = $request->input('selection_mode', 'assignment');
+    $selectionMode = in_array($selectionMode, ['assignment', 'request'], true) ? $selectionMode : 'assignment';
     $validFloors = DB::table('floors')->where('status', 'Active')->pluck('name')->all();
 
     if (!in_array($floor, $validFloors, true)) {
@@ -2397,7 +2400,7 @@ class booking extends Controller
       ->where('id', $serviceRowId)
       ->update([
         'therapists_id' => $therapist->id,
-        'selection_mode' => 'assignment',
+        'selection_mode' => $selectionMode,
         'ticket_no' => $ticketNo,
         'assignment_remark' => $remark,
         'floor' => $floor,
@@ -2430,6 +2433,7 @@ class booking extends Controller
       'floor' => $floor,
       'room_name' => $room->name ?? null,
       'planned_start_time' => $startTime,
+      'selection_mode' => $selectionMode,
       'status_id' => 28,
       'status_name' => 'Assigned',
     ]);
@@ -2456,6 +2460,10 @@ class booking extends Controller
     // actually run through Assign, so checking therapists_id alone would
     // let Start Service skip straight past Floor/Room entirely.
     if (empty($service->therapists_id) || empty($service->floor)) {
+      // The booking number itself is prepended on the frontend (see
+      // runAssignmentTherapistBatchAction() in booking.blade.php) for every
+      // failure toast from this modal, not just this one message — no need
+      // to duplicate it here too.
       return response()->json(['message' => 'Assign a therapist, floor, and room before starting the service.'], 422);
     }
 
