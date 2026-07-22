@@ -254,7 +254,63 @@ public function searchRegitems(Request $request) {
         'has_more' => $paginated->hasMorePages()
     ]);
 }
+public function searchMedications(Request $request)
+{
+    $search = $request->input('q');
+    $page = $request->input('page', 1);
+    $perPage = 20;
 
+    $query = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
+        ->whereIn('categories.type', ['clinic', 'prescription', 'common_medication', 'medication'])
+        ->when($search, function ($q) use ($search) {
+            $q->where(function ($sub) use ($search) {
+                $sub->where('regitems.Name', 'LIKE', "%{$search}%")
+                    ->orWhere('regitems.Code', 'LIKE', "%{$search}%");
+            });
+        })
+        ->select(
+            'regitems.id', 
+            'regitems.Name', 
+            'regitems.Code', 
+            'dosage_form', 
+            'route', 
+            'frequency', 
+            'duration',
+            'categories.name as category_name',
+            'categories.type as cat_type'
+        )
+        // Prioritize common_medication type first (0), everything else comes after (1)
+        ->orderByRaw("CASE WHEN categories.type = 'common_medication' THEN 0 ELSE 1 END")
+        ->orderBy('categories.name')
+        ->orderBy('regitems.Name');
+
+    // Fetch paginated results
+    $paginated = $query->paginate($perPage, ['*'], 'page', $page);
+
+    // Group current page results into optgroups preserving the priority order
+    $grouped = $paginated->getCollection()->groupBy('category_name')->map(function ($group, $categoryName) {
+        return [
+            'text' => $categoryName,
+            'children' => $group->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'text' => "{$item->Code}, {$item->Name}",
+                    'dosage' => $item->dosage_form ?? '',
+                    'frequency' => $item->frequency ?? '',
+                    'route' => $item->route ?? '',
+                    'duration' => $item->duration ?? ''
+                ];
+            })->values()
+        ];
+    })->values();
+
+    return response()->json([
+        'results' => $grouped,
+        'pagination' => [
+            'more' => $paginated->hasMorePages()
+        ]
+    ]);
+}
 public function searchAjax(Request $request)
     {
         $searchTerm = $request->input('q');

@@ -212,7 +212,31 @@ public function storeOrUpdate(Request $request)
                 }
                 
             }
-            else if ($currentStatus == $inchairStatus || $currentStatus == $requestedStatus) {
+            else if($currentStatus == $submittedStatus){
+                $imcompletestatus= $request->input('imcompletestatus');
+                switch ($imcompletestatus) {
+                    case 'edit_submit_incomlpete':
+                            $data['status'] = $submittedStatus;
+                            $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
+                            $data['radiography_chart'] = $request->input('radiography_chart');
+                            $action = 'Radiography Submitted';
+                            $message = 'Radiography request submitted successfully incomplete data.';
+                        break;
+                    
+                    default:
+                            $data['status'] = $findindStatus;
+                            $data['finding_chart'] = $request->input('finding_chart');
+                            $data['suggestion'] = $decode($request->input('aifindings'));
+                            $data['radiography_finding'] = $decode($request->input('radiography_finding'));
+                            if ($appointment) {
+                                $this->logAction($appointment->id, "appointment", "Radiography finding added", "Finding", '');
+                            }
+                            $action = 'Finding Added';
+                            $message = 'Radiography findings updated successfully.';
+                        break;
+                }
+            }
+            else if ($currentStatus == $inchairStatus) {
                 $data['status'] = $submittedStatus;
                 $data['x_ray_memo'] = $decode($request->input('x_ray_memo'));
                 $data['radiography_chart'] = $request->input('radiography_chart');
@@ -238,9 +262,7 @@ public function storeOrUpdate(Request $request)
                             ->where('doctor_id', $radiographyRequest->radiologist_id)
                             ->where('patient_id', $appointment->patient_id)
                             ->where('queue_for', config('dn_constants.queue_for_radiography'))
-                            ->update([
-                                'status' => config('dn_constants.submitted_rad_queue_status'),
-                            ]);
+                            ->update(['status' => config('dn_constants.submitted_rad_queue_status')]);
 
                         // 3. Fetch the original sequence number to retain queue placement
                         $prevSequence = DN_QueueSequence::where('date', $today)
@@ -272,7 +294,7 @@ public function storeOrUpdate(Request $request)
                 $action = 'Radiography Submitted';
                 $message = 'Radiography request submitted successfully.';
 
-            } else if ($currentStatus == $findinginchairStatus || $currentStatus == $findindStatus || $currentStatus == $submittedStatus) {
+            } else if ($currentStatus == $findinginchairStatus || $currentStatus == $findindStatus) {
                 $data['status'] = $findindStatus;
                 $data['finding_chart'] = $request->input('finding_chart');
                 $data['suggestion'] = $decode($request->input('aifindings'));
@@ -281,7 +303,7 @@ public function storeOrUpdate(Request $request)
                 if ($appointment) {
                     $this->logAction($appointment->id, "appointment", "Radiography finding added", "Finding", '');
                 }
-                $action = 'Finding Added';
+                $action = 'Finding updated';
                 $message = 'Radiography findings updated successfully.';
             } else {
                 $action = 'Edited';
