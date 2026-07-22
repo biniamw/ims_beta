@@ -809,7 +809,7 @@
                                                                                 <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100 p-1"
                                                                                     id="v-tabs-modules" role="tablist"
                                                                                     aria-orientation="vertical">
-                                                                                    <a class="nav-link mod-vertical-tab active verticalinfo tab-title active-tab-title ver-cus-tab"
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo tab-title active-tab-title ver-cus-tab"
                                                                                         id="consultation-tab"
                                                                                         data-toggle="tab"
                                                                                         href="#consultation"
@@ -821,7 +821,7 @@
                                                                                             <span class="tab-text">Consultation</span>
                                                                                     </a>
                                                                                     <li><hr class="dropdown-divider"></li>
-                                                                                    <a class="nav-link mod-vertical-tab verticalinfo tab-title ver-cus-tab"
+                                                                                    <a class="nav-link active mod-vertical-tab verticalinfo tab-title ver-cus-tab"
                                                                                         id="complaint-tab"
                                                                                         data-toggle="tab"
                                                                                         href="#complaint" role="tab"
@@ -880,7 +880,7 @@
                                                                             <div class="col-md-9 col-xl-10 col-12">
                                                                                 <div class="tab-content p-2" id="medicalTabsContent">
                                                                                     <!-- Consultation Tab -->
-                                                                                    <div class="tab-pane show active" id="consultation" role="tabpanel">
+                                                                                    <div class="tab-pane" id="consultation" role="tabpanel">
                                                                                         <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
                                                                                             <div class="col-12 text-left mb-1">
                                                                                                 <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
@@ -926,7 +926,7 @@
                                                                                     </div>
 
                                                                                     <!-- Chief Complaint Tab -->
-                                                                                    <div class="tab-pane fade" id="complaint" role="tabpanel">
+                                                                                    <div class="tab-pane show active" id="complaint" role="tabpanel">
                                                                                         <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
                                                                                             <div class="col-12 text-left mb-1">
                                                                                                 <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
@@ -6380,32 +6380,50 @@
                 }
             });
             $(document).on('click', '#btn-add-plan', function(e) {
-    e.preventDefault();
+            e.preventDefault();
 
-    const title = $(this).data('title') || 'Treatment Plan';
-    const status = $('.apt-status-label-target').first().text().trim();
-    $('#treatment_type').val('treatment_plan');
+            const title = $(this).data('title') || 'Treatment Plan';
+            const status = $('.apt-status-label-target').first().text().trim();
+            $('#treatment_type').val('treatment_plan');
 
-    const rawCaseNo = $('.case-info-static-text').first().text().trim();
-    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-    const caseno = caseMatch ? caseMatch[0] : null;
-    if (!caseno) {
-        // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-        // // Or using toastr directly:
-        toastr.warning('Please generate case number to proceed.', 'Case Required');
-        return;
-    }
-    const ALLOWED_STATUSES = [
-        'In-chair for treatement', 'Radiography Submited',
-        'Waiting for radiograpy', 'In-chair for radiograpy',
-        'Waiting for Laboratory', 'On call for laboratory',
-        'In-chair for laboratory', 'In complete','Out of schedule'
-    ];
+            // 1. Determine Inactive / Active State
+            const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-    if (!ALLOWED_STATUSES.includes(status)) {
-        toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
-        return;
-    }
+            const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+            // 2. Validate Case Number 
+            // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+            if (isInactive) {
+                const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                const caseno = caseMatch ? caseMatch[0] : null;
+
+                if (!caseno) {
+                    toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                    return;
+                }
+            }
+
+            // 3. Status Validation
+            const ALLOWED_STATUSES = [
+                'In-chair for treatement', 
+                'Radiography Submited',
+                'Waiting for radiograpy', 
+                'In-chair for radiograpy',
+                'Waiting for Laboratory', 
+                'On call for laboratory',
+                'In-chair for laboratory', 
+                'In complete',
+                'Out of schedule',
+                'In-chair for consultation' // Added consultation status
+            ];
+
+            if (!ALLOWED_STATUSES.includes(status)) {
+                toastr.warning(`Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
+                return;
+            }
 
     // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
     $('#section_chief_complaint').show();
@@ -6637,15 +6655,26 @@ function initRemoteSelect2(selector, itemType) {
                 const type = $(this).data('type');
                 const title = $(this).data('title');
                 const status = $('.apt-status-label-target').first().text().trim();
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
+                
                 // 2. Status Validation (Centralized)
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
@@ -7866,13 +7895,24 @@ function initRemoteSelect2(selector, itemType) {
 
             function openradiograpgymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
-                // Define all valid statuses in an array
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
@@ -7897,14 +7937,24 @@ function initRemoteSelect2(selector, itemType) {
             function openlaboratorymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
                 // Define all valid statuses in an array
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
@@ -22126,59 +22176,52 @@ $(document).on('click', '#generatecaseno', function(e) {
                 const isConsultationMode = String(appointment.appointment_type) === String(consultationApptType);
                 const isConsultancyPatient = appointment.forConsultancy || appointment.patient_id === null;
 
-                if (isConsultationMode) {
-                    // ==========================================
-                    // --- CONSULTATION MODE ---
-                    // ==========================================
+                        if (isConsultationMode) {
+                        // ==========================================
+                        // --- CONSULTATION MODE ---
+                        // ==========================================
                         $queueSelect.find('option').each(function() {
                             const val = $(this).val();
-                            if (val === String(consultationQueueId) || val === "") {
-                                $(this).prop('disabled', false);
-                            } else {
-                                $(this).prop('disabled', true);
-                            }
+                            const isAllowed = val === String(consultationQueueId) || val === "";
+                            $(this).prop('disabled', !isAllowed);
                         });
+
                         $queueSelect.val(String(consultationQueueId)).trigger('change').select2();
                         updateSelect2('#checking_type', nonEmergencyCheckType, true);
-                        $("#forConsultancyCheck").prop("checked", true);
-                        // Make checkbox read-only (prevent clicks but keep it active for the form payload)
-                        $("#forConsultancyCheck").css("pointer-events", "none").on("click.readonly keydown.readonly", function(e) {
+
+                        $("#forConsultancyCheck")
+                            .prop("checked", false)
+                            .css("pointer-events", "none")
+                            .off(".readonly") // Clean previous handlers before attaching
+                            .on("click.readonly keydown.readonly", function(e) {
                                 e.preventDefault();
                             });
-                        togglePatientFields();
-                        // Bind patient name fallback values
-                        const patientName = appointment.patient_name || appointment.pateintname || '';
-                        $('#pateintname').val(patientName);
-                        // Bind phone number and safely strip '+' prefix from '+251' to protect type="number" inputs
-                        let patientPhone = String(appointment.patient_phone || appointment.pateintphoneno || '');
-                        if (patientPhone.startsWith('+251')) {
-                            patientPhone = patientPhone.substring(1);
-                        }
-                        $('#pateintphone').val(patientPhone);
-                        // Check the matching gender radio button
-                        if (appointment.gender) {
-                            $(`#gender${appointment.gender}`).prop('checked', true);
-                        }
-                } else {
+
+                    } else {
+                        // ==========================================
+                        // --- REGULAR MODE ---
+                        // ==========================================
+                        $queueSelect.find('option').each(function() {
+                            const val = $(this).val();
+                            const isAllowed = val === String(triageQueueId) || val === String(treatmentQueueId) || val === "";
+                            $(this).prop('disabled', !isAllowed);
+                        });
+
+                        $queueSelect.val(String(triageQueueId)).trigger('change').select2();
+                        updateSelect2('#checking_type', nonEmergencyCheckType, false);
+
+                        $("#forConsultancyCheck")
+                            .prop("checked", false)
+                            .css("pointer-events", "auto")
+                            .off(".readonly");
+                    }
+
                     // ==========================================
-                    // --- REGULAR MODE ---
+                    // --- COMMON PATIENT BINDINGS ---
                     // ==========================================
-                    $queueSelect.find('option').each(function() {
-                        const val = $(this).val();
-                        if (val === String(triageQueueId) || val === String(treatmentQueueId) || val === "") {
-                            $(this).prop('disabled', false);
-                        } else {
-                            $(this).prop('disabled', true);
-                        }
-                    });
-                    $queueSelect.val(String(triageQueueId)).trigger('change').select2();
-                    updateSelect2('#checking_type', nonEmergencyCheckType, false);
-                    // Normal Registered Patient Layout
-                    $("#forConsultancyCheck").prop("checked", false).css("pointer-events", "auto").off(".readonly");
                     togglePatientFields();
                     setSelect2Patient(appointment);
                     // previewPatientInfo(appointment.patient_id);
-                }
             }
 
             function setSelect2Patient(appointment) {
