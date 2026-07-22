@@ -261,7 +261,7 @@ public function searchMedications(Request $request)
     $perPage = 20;
 
     $query = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
-        ->whereIn('categories.type', ['clinic', 'prescription', 'common_medication', 'medication'])
+        ->whereIn('categories.type', ['prescription', 'common_medication', 'medication'])
         ->when($search, function ($q) use ($search) {
             $q->where(function ($sub) use ($search) {
                 $sub->where('regitems.Name', 'LIKE', "%{$search}%")
