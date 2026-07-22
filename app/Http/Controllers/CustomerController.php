@@ -90,9 +90,10 @@ class CustomerController extends Controller
         $creditscore = 0;
         $totalscore = 0;
         $count = 0;
+        $statusvalues=['Confirmed','Void','Refund'];
         $cus = customer::FindorFail($id);
-        $tinumber = $cus->TinNumber;
-        $vatnumber = $cus->VatNumber;
+        $tinumber = $cus->TinNumber == "" || $cus->TinNumber == null ? '"-"' : $cus->TinNumber; 
+        $vatnumber = $cus->VatNumber == "" || $cus->VatNumber == null ? '"-"' : $cus->VatNumber;
         $defaultprice = $cus->DefaultPrice;
         $gohsales = customer::where('TinNumber',$tinumber)->get(['salesamount']);
         $CreditLimitPeriod = $cus->CreditLimitPeriod;
@@ -113,6 +114,26 @@ class CustomerController extends Controller
 
         $customer_tin_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE id!='.$id.' AND customers.TinNumber='.$tinumber);
         $customer_vat_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE id!='.$id.' AND customers.VatNumber='.$vatnumber);
+
+        $countreceiving = DB::table('receivings')
+            ->where('CustomerId', '=', $id)
+            ->whereIn('Status',$statusvalues)
+            ->get();
+        $getCountItem = $countreceiving->count();
+
+        $countsales = DB::table('sales')
+            ->where('CustomerId', '=', $id)
+            ->whereIn('Status',$statusvalues)->get();
+        $getSalesCount = $countsales->count();
+
+        $creditsales = Sales::select(DB::raw('IFNULL(sum(GrandTotal),0) as totalcredit'))
+            ->where([['CustomerId',$id],['PaymentType','Credit']])
+            ->whereIn('Status',['pending..','Checked'])
+            ->get();
+        $normalsales = Sales::select(DB::raw('IFNULL(sum(GrandTotal),0) as totalcredit'))
+            ->where([['CustomerId',$id]])
+            ->whereIn('Status',['pending..','Checked'])
+            ->get();
 
         $getTotalSumLimitDay = DB::select('SELECT COALESCE(SUM(sales.SubTotal),0) AS TotalSales FROM sales WHERE sales.CreatedDate>=(CURRENT_DATE()-INTERVAL '.$CreditLimitPeriod.' day) AND sales.CustomerId='.$id.' AND sales.Status="Confirmed"');
         $settlementdata = settlement::select(DB::raw('IFNULL(sum(SettlementAmount),0) as setleamount'),DB::raw('IFNULL(sum(UnSettlementAmount),0) as unsetleamount'),DB::raw('IFNULL(sum(OutstandingAmount),0) as outstanding'))->where([['customers_id',$id],['Status',3]])->get();
@@ -147,6 +168,10 @@ class CustomerController extends Controller
             'totalscore' => $totalscore,
             'customer_tin_data' => $customer_tin_data,
             'customer_vat_data' => $customer_vat_data,
+            'getCountItem' => $getCountItem,
+            'getSalesCount' => $getSalesCount,
+            'creditsales'=>$creditsales,
+            'normalsales'=>$normalsales,
             'activitydata' => $activitydata,
             'rec_id' => $id
         ]);
@@ -314,6 +339,7 @@ class CustomerController extends Controller
         $userid = Auth()->user()->id;
         $users = Auth()->user();
         $iswholesalebef = 0;
+        $multi_exists = false;
         $codeType = $request->codetypeinput;
         $defpay = $request->DefaultPayment;
         $findid = $request->recordId;
@@ -331,7 +357,7 @@ class CustomerController extends Controller
             'is_foreigner' => 'nullable|boolean',
             'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
             'name' => ['required','min:2','max:255'],
-            'Sector' => ['nullable'],
+            'Sector' => ['required'],
             'TinNumber' => ['required_without:is_foreigner'],
             'VatNumber' => ['nullable'],
             'VatDeduct' => ['nullable'],
@@ -339,8 +365,8 @@ class CustomerController extends Controller
             'Memo' => ['nullable'],
             'CustomerStatus' => ['nullable'],
 
-            'PhoneNumber' => ['nullable'],
-            'OfficePhoneNumber' => ['nullable'],
+            'PhoneNumber' => ['nullable','different:OfficePhoneNumber'],
+            'OfficePhoneNumber' => ['nullable','different:PhoneNumber'],
             'EmailAddress' => ['nullable'],
             'Country' => ['required'],
             'city' => ['nullable'],
@@ -369,6 +395,7 @@ class CustomerController extends Controller
         ]);
 
         $validator->after(function ($validator) use ($request, $findid) {
+            
             $name = $request->name;
             $tin = $request->TinNumber;
             $vat = $request->VatNumber;
@@ -376,40 +403,46 @@ class CustomerController extends Controller
             // Build the query
             $query = DB::table('customers');
             
-            // Check combination 1: name + taxid + vat
-            $query->where(function ($q) use ($name, $tin, $vat, $findid) {
-                $q->where('Name', $name)
-                  ->where('TinNumber', $tin)
-                  ->where('VatNumber', $vat);
-            });
+            if (!empty($tin) && !empty($vat)) {
+                // Check combination 1: name + taxid + vat
+                $query->where(function ($q) use ($name, $tin, $vat, $findid) {
+                    $q->where('Name', $name)
+                    ->where('TinNumber', $tin)
+                    ->where('VatNumber', $vat);
+                });
+            }
             
             // Check combination 2: name + taxid (when vat is null)
-            if (empty($vat)) {
+            if (empty($vat) && !empty($tin)) {
                 $query->orWhere(function ($q) use ($name, $tin) {
                     $q->where('Name', $name)
-                      ->where('TinNumber', $tin)
-                      ->whereNull('VatNumber');
+                      ->where('TinNumber', $tin);
                 });
             }
             
             // Check combination 3: name + vat (when taxid is null)
-            if (empty($tin)) {
+            if (empty($tin) && !empty($vat)) {
                 $query->orWhere(function ($q) use ($name, $vat) {
                     $q->where('Name', $name)
-                      ->where('VatNumber', $vat)
-                      ->whereNull('TinNumber');
+                      ->where('VatNumber', $vat);
+                });
+            }
+
+            if (empty($tin) && empty($vat)) {
+                $query->orWhere(function ($q) use ($name) {
+                    $q->where('Name', $name);
                 });
             }
             
             // Ignore current record for update
-            if ($findid) {
+            if ($findid != null) {
                 $query->where('id', '!=', $findid);
             }
             
             $exists = $query->exists();
-            
-            if ($exists) {
-                $validator->errors()->add('company_name','This combination already exists.');
+    
+            if($exists){
+                $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
             }
         });
 
@@ -426,7 +459,10 @@ class CustomerController extends Controller
             return ($request->DefaultPayment == 'Wholeseller');
         });
 
-        if($validator->passes()){
+        if($validator->fails()){
+            return Response::json(['errors' => $validator->errors()]);
+        }
+        else{
 
             DB::beginTransaction();
             try{
@@ -474,7 +510,7 @@ class CustomerController extends Controller
                     'CreditSalesAdditionPercentage' => $request->CreditSalesAdditionPercentage,
                     'SettleAllOutstanding' => $request->settleoutstanding,
 
-                    'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->Code : $request->CustomerOldCode,
+                    'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->CustomerId : $request->CustomerOldCode,
                     'code_mode' => $customercode_mode,
 
                     'Reason' => $request->Reason,
@@ -507,12 +543,7 @@ class CustomerController extends Controller
                 return Response::json(['dberrors' => $e->getMessage()]);
             }
         }
-        else if($validator->fails()){
-            return Response::json(['errors' => $validator->errors()]);
-        }
     }
-
-
 
     public function storeMRC(Request $request){
         $cusid=trim($request->input('customerid'));
@@ -763,22 +794,45 @@ class CustomerController extends Controller
         //
     }
 
-    public function delete($id)
-    {
-        $child=DB::select('select * from mrcs where CustomerId='.$id.'');
-        $receiving=DB::select('select * from receivings where CustomerId='.$id.'');
-        $receivinghold=DB::select('select * from receivingholds where CustomerId='.$id.'');
-        $sales=DB::select('select * from sales where CustomerId='.$id.'');
-        $saleshold=DB::select('select * from sales_holds where CustomerId='.$id.'');
+    public function delete($id){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $users = Auth()->user();
 
-    if($child==null&&$receiving==null&&$receivinghold==null&& $sales==null&&$saleshold==null)
-    {
-            $customer = customer::find($id);
-            $customer->delete();
-            return Response::json(['success' => 'Customer Record Deleted Successfully']);
-    }
-    return Response::json(['errors' => 'There is some record saved with this customer']);
-    
+        DB::beginTransaction();
+        try{
+            $child = DB::select('select * from mrcs where CustomerId='.$id);
+            $receiving = DB::select('select * from receivings where CustomerId='.$id);
+            $receivinghold = DB::select('select * from receivingholds where CustomerId='.$id);
+            $sales = DB::select('select * from sales where CustomerId='.$id);
+            $saleshold = DB::select('select * from sales_holds where CustomerId='.$id);
+
+            if($child == null && $receiving == null && $receivinghold == null && $sales == null && $saleshold == null){
+                $customer = customer::find($id);
+                $customer->delete();
+
+                $actions = "Delete";
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $id,
+                    'pagename' => "customer",
+                    'action' => $actions,
+                    'status' => $actions,
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'reason' => "",
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+
+                DB::commit();
+                return Response::json(['success' => 1]);
+            }
+            return Response::json(['errors' => 462]);
+        }
+        catch(Exception $e){
+            DB::rollBack();
+            return Response::json(['dberrors' =>  $e->getMessage()]);
+        }
     }
 
     public function deleteMRC($id)

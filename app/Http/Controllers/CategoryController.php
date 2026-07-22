@@ -71,8 +71,7 @@ class CategoryController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function store(Request $request)
-    {
+    public function store(Request $request){
         $user = Auth()->user()->username;
         $userid = Auth()->user()->id;
         $users = Auth()->user();
@@ -175,8 +174,7 @@ class CategoryController extends Controller
      * @return \Illuminate\Http\Response
      */
 
-    public function update(Request $request)
-    {
+    public function update(Request $request){
         $user=Auth()->user()->username;
         $userid=Auth()->user()->id;
         $users=Auth()->user();
