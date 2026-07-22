@@ -7871,8 +7871,6 @@ function initRemoteSelect2(selector, itemType) {
                 const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
                 const caseno = caseMatch ? caseMatch[0] : null;
                 if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
                     toastr.warning('Please generate case number to proceed.', 'Case Required');
                     return;
                 }
@@ -7889,11 +7887,7 @@ function initRemoteSelect2(selector, itemType) {
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
                     const statusList = ALLOWED_STATUSES.join(', '); // For the error message
-                    toastrMessage(
-                        'warning',
-                        `Add radiography is possible only when status is in chair for treatmens.`,
-                        'Access Restricted'
-                    );
+                    toastrMessage(`warning`,`Add radiography is possible only when status is in chair for treatments.`,`Access Restricted`);
                     return;
                 }
 
@@ -14181,98 +14175,109 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
 });
 
 
-            $(document).on('click', '#editprescription', function() {
-                const id = $('#prescription_id').val();
-                const $modal = $('#prescriptionmodal');
-                const $medList = $('#medication-list');
-                const $infoForm = $('.info-form'); // This is the container for your static DataTable
-                const $mainForm = $('.main-form');
-                $('.footerbuttons').hide();
-                $('#submitprescription').hide();
-                // 1. UI Transition
-                $infoForm.hide();
-                $mainForm.show(); // Hide the Detail DataTable
-                $medList.empty().show(); // Clear dynamic list and show it
-                rowIdx = 0; // Reset counter for fresh indexing
-                $('#saveprescription')
-                    .html(
-                    '<i class="fas fa-edit mr-25"></i> Update') // Blue stands out better than Cyan next to a Red Close button
-                    .fadeIn();
-                // Re-initialize feather icons to render the refresh-cw icon
-                if (typeof feather !== 'undefined') {
-                    feather.replace();
-                }
-                // 2. Fetch data from prescription_items table
-                $.ajax({
-                    type: "GET",
-                    url: `/api/prescription-requests/items/${id}`,
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${apiToken}`, // Re-using your globally defined apiToken
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    dataType: 'json',
-                    beforeSend: function() {
-                        // Optional: Show a spinner inside the modal
-                        $medList.html(
-                            '<div class="text-center p-5"><i class="fa-solid fa-spinner fa-spin fa-2xl"></i></div>'
-                        );
-                    },
-                    success: function(response) {
-                        $medList.empty(); // Remove spinner
-                        // The DataTable server-side response usually wraps data in a 'data' property
-                        const items = response.data || response;
-                        $('#label-textarea').val(response.prescription.dx || '');
-                        if (items.length > 0) {
-                            items.forEach((item) => {
-                                // Create the row
-                                createMedicationRow(); // Fill the newly created row (rowIdx - 1 because createMedicationRow increments it)
-                                let currentRowIdx = rowIdx - 1;
-                                let $row = $(`#row-${currentRowIdx}`);
-                                // Populate fields
-                                $row.find(`.medication-select`).val(item.item_id).trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][dosage]"]`)
-                                    .val(item.dosage)
-                                    .trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][af]"]`)
-                                    .val(item.af) // Ensure item.af matches the value (e.g., "BID")
-                                    .trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][ra]"]`)
-                                    .val(item.ra) // item.ra should be "PO", "IM", etc.
-                                    .trigger('change');
-                                $row.find(
-                                        `textarea[name="medications[${currentRowIdx}][duration]"]`)
-                                    .val(item.duration);
-                                $row.find(`textarea[name="medications[${currentRowIdx}][remark]"]`)
-                                    .val(item.remarks);
-                            });
-                        } else {
-                            // If no items, add one blank row
-                            createMedicationRow();
-                        }
-                        // 3. UI & Button Management
-                        $('#editprescription, #voidprescription,#submitpresction').hide();
-                        $('#saveprescription, #add-medication-row-container').fadeIn();
-                        $('.remove-row').fadeIn();
-                        // Visual feedback
-                        $('.prescrioptionModalLabelsliders').html(
-                            '<i class="fa-sharp fa-regular fa-pen-to-square me-1"></i> Edit Prescription'
-                        );
-                        $modal.find('.custom-mod-content').addClass('border-warning');
-                    },
-                    error: function(xhr) {
-                        // Intercept session or token expiration gracefully
-                        if (xhr.status === 401) {
-                            toastrMessage('error', 'Session/Token Expired. Redirecting to login...',
-                                'Session');
-                            window.location.href = '/login';
-                            return;
-                        }
+$(document).on('click', '#editprescription', function() {
+    const id = $('#prescription_id').val();
+    const $modal = $('#prescriptionmodal');
+    const $medList = $('#medication-list');
+    const $infoForm = $('.info-form'); 
+    const $mainForm = $('.main-form');
+    
+    $('.footerbuttons').hide();
+    $('#submitprescription').hide();
 
-                        toastrMessage('error', 'Failed to load medication items for editing.', 'Error');
+    // 1. UI Transition
+    $infoForm.hide();
+    $mainForm.show(); 
+    $medList.empty().show(); 
+    rowIdx = 0; // Reset counter for fresh indexing
+
+    $('#saveprescription')
+        .html('<i class="fas fa-edit mr-25"></i> Update')
+        .fadeIn();
+
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+
+    // 2. Fetch data from prescription_items table
+    $.ajax({
+        type: "GET",
+        url: `/api/prescription-requests/items/${id}`,
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${apiToken}`,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        dataType: 'json',
+        beforeSend: function() {
+            $medList.html(
+                '<div class="text-center p-5"><i class="fa-solid fa-spinner fa-spin fa-2xl"></i></div>'
+            );
+        },
+        success: function(response) {
+            $medList.empty(); 
+            const items = response.data || response;
+            
+            // Set Diagnosis / Notes
+            $('#label-textarea').val(response.prescription ? response.prescription.dx : '');
+
+            if (items && items.length > 0) {
+                items.forEach((item) => {
+                    // Create a blank row shell
+                    createMedicationRow(); 
+                    
+                    let currentRowIdx = rowIdx - 1;
+                    let $row = $(`#row-${currentRowIdx}`);
+                    let $medSelect = $row.find('.medication-select');
+
+                    // --- FIX 1: Manually append option for AJAX Select2 ---
+                    if (item.item_id) {
+                        const optionText = item.item_name || item.name || `Medication #${item.item_id}`;
+                        const newOption = new Option(optionText, item.item_id, true, true);
+                        
+                        // Attach metadata onto option in case fallbacks are needed
+                        $(newOption).data({
+                            dosage: item.dosage || '',
+                            frequency: item.af || '',
+                            route: item.ra || '',
+                            duration: item.duration || ''
+                        });
+
+                        $medSelect.append(newOption).trigger('change.select2');
                     }
+
+                    // --- FIX 2: Set saved fields directly ---
+                    $row.find(`.dosage-form-select`).val(item.dosage).trigger('change');
+                    $row.find(`.frequency-select`).val(item.af).trigger('change');
+                    $row.find(`.route-select`).val(item.ra).trigger('change');
+                    $row.find(`.duration-textarea`).val(item.duration || '');
+                    $row.find(`textarea[name="medications[${currentRowIdx}][remark]"]`).val(item.remarks || item.remark || '');
                 });
-            });
+            } else {
+                // If no items, add one blank row
+                createMedicationRow();
+            }
+
+            // 3. UI & Button Management
+            $('#editprescription, #voidprescription, #submitprescription').hide();
+            $('#saveprescription, #add-medication-row-container').fadeIn();
+            $('.remove-row').fadeIn();
+
+            $('.prescrioptionModalLabelsliders').html(
+                '<i class="fa-sharp fa-regular fa-pen-to-square me-1"></i> Edit Prescription'
+            );
+            $modal.find('.custom-mod-content').addClass('border-warning');
+        },
+        error: function(xhr) {
+            if (xhr.status === 401) {
+                toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+                window.location.href = '/login';
+                return;
+            }
+            toastrMessage('error', 'Failed to load medication items for editing.', 'Error');
+        }
+    });
+});
 
 
             $(document).on('click', '#submitprescription', function() {
@@ -14925,36 +14930,21 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 updateAvailableMedications();
             });
 
-            function createMedicationRow() {
+function createMedicationRow() {
     // --- Validation Start ---
     const lastSelect = $('#medication-list .medication-select').last();
     if (lastSelect.length > 0 && !lastSelect.val()) {
         toastrMessage('warning', 'Please select a medication for the current row before adding a new one.', 'Validation');
-        lastSelect.select2('open');
+        if (lastSelect.data('select2')) {
+            lastSelect.select2('open');
+        }
         return false;
     }
     // --- Validation End ---
 
-    // Build the options HTML using optgroups
-    let medicationOptions = '<option value="">Select Medication</option>';
-    $.each(prescriptionItems, function(categoryName, items) {
-        medicationOptions += `<optgroup label="${categoryName}">`;
-        items.forEach(item => {
-            medicationOptions += `<option value="${item.id}"
-                data-dosage="${item.dosage_form || ''}"
-                data-frequency="${item.frequency || ''}"
-                data-route="${item.route || ''}"
-                data-duration="${item.duration || ''}">
-                ${item.Code}, ${item.Name}
-            </option>`;
-        });
-        medicationOptions += `</optgroup>`;
-    });
-
-    // Fully Responsive Layout using Bootstrap Grid Tiers
+    // Clean initial select (no preloaded dynamic options)
     const rowHtml = `
     <div class="medication-row border rounded p-1 mb-1 position-relative bg-white shadow-sm" id="row-${rowIdx}">
-        <!-- Corner Remove Button -->
         <button type="button" class="btn btn-flat-danger btn-icon btn-sm remove-row position-absolute"
                 style="top: 10px; right: 10px; z-index: 10; border-radius: 50%; padding: 4px 8px;"
                 title="Remove Medication">
@@ -14962,17 +14952,16 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
         </button>
 
         <div class="row mr-md-2 align-items-end">
-            <!-- Row Counter (Hidden on extra small screens, badges on medium+) -->
             <div class="col-12 col-md-auto mb-1 mb-md-0 text-md-center d-flex align-items-center">
                 <span class="badge badge-pill badge-light-secondary row-counter p-50 px-1">0</span>
                 <span class="d-md-none ml-50 font-weight-bold text-muted">Medication Line</span>
             </div>
 
-            <!-- Medication Select -->
+            <!-- AJAX Medication Select -->
             <div class="col-12 col-sm-6 col-md-3 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25">Medication</label>
-                <select name="medications[${rowIdx}][item_id]" class="form-control select2 medication-select">
-                    ${medicationOptions}
+                <select name="medications[${rowIdx}][item_id]" class="form-control select2-ajax medication-select">
+                    <option value="">Search Medication...</option>
                 </select>
             </div>
 
@@ -15015,21 +15004,21 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Frequency (AF)">Freq(AF)</label>
                 <select name="medications[${rowIdx}][af]" class="form-control select2 frequency-select" data-placeholder="Select Frequency">
                     <option value=""></option>
-                    <option value="OD">OD </option>
-                    <option value="BID">BID </option>
-                    <option value="TID">TID </option>
+                    <option value="OD">OD</option>
+                    <option value="BID">BID</option>
+                    <option value="TID">TID</option>
                     <option value="QID">QID</option>
                     <option value="TID PRN">TID PRN</option>
                     <option value="QID PRN">QID PRN</option>
                     <option value="BID PRN">BID PRN</option>
-                    <option value="Q6H">Q6H </option>
-                    <option value="Q8H">Q8H </option>
-                    <option value="Q12H">Q12H </option>
-                    <option value="PRN">PRN </option>
-                    <option value="STAT">STAT </option>
-                    <option value="QAM">QAM </option>
-                    <option value="QPM">QPM </option>
-                    <option value="QHS">QHS </option>
+                    <option value="Q6H">Q6H</option>
+                    <option value="Q8H">Q8H</option>
+                    <option value="Q12H">Q12H</option>
+                    <option value="PRN">PRN</option>
+                    <option value="STAT">STAT</option>
+                    <option value="QAM">QAM</option>
+                    <option value="QPM">QPM</option>
+                    <option value="QHS">QHS</option>
                 </select>
             </div>
 
@@ -15038,20 +15027,20 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Route (RA)">Route(RA)</label>
                 <select name="medications[${rowIdx}][ra]" class="form-control select2 route-select" data-placeholder="Select Route">
                     <option value=""></option>
-                    <option value="PO">PO </option>
-                    <option value="SL">SL </option>
-                    <option value="BUCC">BUCC </option>
-                    <option value="PR">PR </option>
-                    <option value="PV">PV </option>
-                    <option value="TOP">TOP </option>
-                    <option value="TD">TD </option>
-                    <option value="IV">IV </option>
-                    <option value="IM">IM </option>
-                    <option value="SC">SC/SQ </option>
-                    <option value="ID">ID </option>
-                    <option value="INH">INH </option>
-                    <option value="OPH">OPH </option>
-                    <option value="OTIC">OTIC </option>
+                    <option value="PO">PO</option>
+                    <option value="SL">SL</option>
+                    <option value="BUCC">BUCC</option>
+                    <option value="PR">PR</option>
+                    <option value="PV">PV</option>
+                    <option value="TOP">TOP</option>
+                    <option value="TD">TD</option>
+                    <option value="IV">IV</option>
+                    <option value="IM">IM</option>
+                    <option value="SC">SC/SQ</option>
+                    <option value="ID">ID</option>
+                    <option value="INH">INH</option>
+                    <option value="OPH">OPH</option>
+                    <option value="OTIC">OTIC</option>
                     <option value="Topical oral rins">Topical oral rins</option>
                 </select>
             </div>
@@ -15073,36 +15062,94 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
     // Append new layout block
     $('#medication-list').append(rowHtml);
 
-    // Initialize Select2 with full width
-    $(`#row-${rowIdx} .select2`).select2({
-        // dropdownParent: $('#prescriptionmodal'),
-        // width: '100%'
+    const $currentRow = $(`#row-${rowIdx}`);
+
+    // Initialize static Select2 dropdowns (Dosage, Freq, Route)
+    $currentRow.find('.select2:not(.select2-ajax)').select2({
+        width: '100%'
     });
+
+    // Initialize Server-Side AJAX Select2 for Medications
+    $currentRow.find('.medication-select').select2({
+    width: '100%',
+    placeholder: 'Search Medication...',
+    minimumInputLength: 0,
+    ajax: {
+        url: '/api/medications/search',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+            return {
+                q: params.term || '',
+                page: params.page || 1
+            };
+        },
+        processResults: function (data, params) {
+            params.page = params.page || 1;
+
+            return {
+                results: data.results, // Contains full metadata (dosage, route, frequency, duration)
+                pagination: {
+                    more: data.pagination.more
+                }
+            };
+        },
+        cache: true
+    }
+});
 
     rowIdx++;
     reorderRows();
-    updateAvailableMedications();
 }
-// Global Event Listener for Autofill Selection Change
+
+// Global Event Listener for Autofill Selection Change & Duplicate Prevention
 $(document).on('select2:select', '.medication-select', function (e) {
-    const selectedOption = $(this).find(':selected');
-    const row = $(this).closest('.medication-row');
+    const selectedId = e.params.data.id;
+    const $currentSelect = $(this);
+    const row = $currentSelect.closest('.medication-row');
 
-    // Extract dataset attributes
-    const dosage = selectedOption.data('dosage');
-    const frequency = selectedOption.data('frequency');
-    const route = selectedOption.data('route');
-    const duration = selectedOption.data('duration');
+    // 1. Check if this medication is already selected in another row
+    let isDuplicate = false;
+    $('#medication-list .medication-select').not($currentSelect).each(function () {
+        if ($(this).val() == selectedId) {
+            isDuplicate = true;
+            return false; // Break jQuery loop
+        }
+    });
 
-    // Autofill Dropdowns and trigger change event for select2 rendering
-    row.find('.dosage-form-select').val(dosage).trigger('change');
-    row.find('.frequency-select').val(frequency).trigger('change');
-    row.find('.route-select').val(route).trigger('change');
+    // 2. Handle Duplicate Selection
+    if (isDuplicate) {
+        // Clear the duplicate selection
+        $currentSelect.val(null).trigger('change');
+
+        // Clear autofilled fields in the current row
+        row.find('.dosage-form-select, .frequency-select, .route-select').val('').trigger('change');
+        row.find('.duration-textarea').val('');
+
+        // Notify user
+        toastrMessage('warning', 'This medication has already been added to the prescription.', 'Duplicate Selection');
+        return;
+    }
+
+    // 3. Extract Metadata & Autofill (If not duplicate)
+    const data = e.params.data;
+    const $selectedOpt = $currentSelect.find(':selected');
+    
+    const dosage = data.dosage || $selectedOpt.data('dosage') || '';
+    const frequency = data.frequency || $selectedOpt.data('frequency') || '';
+    const route = data.route || $selectedOpt.data('route') || '';
+    const duration = data.duration || $selectedOpt.data('duration') || '';
+
+    // Autofill Dropdowns
+    if (dosage) row.find('.dosage-form-select').val(dosage).trigger('change');
+    if (frequency) row.find('.frequency-select').val(frequency).trigger('change');
+    if (route) row.find('.route-select').val(route).trigger('change');
 
     // Autofill Textarea
-    row.find('.duration-textarea').val(duration);
-
+    if (duration) row.find('.duration-textarea').val(duration);
 });
+
+
 
     $(document).on('click', '#saveprescription', function(e) {
         e.preventDefault();
