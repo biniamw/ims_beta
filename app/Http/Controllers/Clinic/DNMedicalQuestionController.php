@@ -2048,15 +2048,25 @@ public function consent_store(Request $request)
         }
         // Process the signature securely
             $signaturePath = null;
+
             if ($request->hasFile('signature')) {
                 $file = $request->file('signature');
+
                 if ($file->isValid()) {
-                    $folderPath = public_path('concet_signature/uploads/clinic');
+                    // 1. Relative folder structure inside public_html
+                    $relativeFolder = 'concet_signature/uploads/clinic/';
+
+                    // 2. Target path (public_path resolves to public_html on production)
+                    $folderPath = public_path($relativeFolder);
+
+                    // 3. Unique filename
                     $fileName = 'signature_' . uniqid() . '.png';
-                    // move() creates the destination folder automatically if it doesn't exist
+
+                    // 4. Move file (automatically creates public_html/concet_signature/uploads/clinic)
                     $file->move($folderPath, $fileName);
-                    // Relative path to store in database
-                    $signaturePath = 'concet_signature/uploads/clinic/' . $fileName;
+
+                    // 5. Store relative path in DB
+                    $signaturePath = $relativeFolder . $fileName;
                 }
             }
         if (empty($request->pt_med_quest_id)) {

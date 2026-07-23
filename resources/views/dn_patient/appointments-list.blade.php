@@ -6653,77 +6653,106 @@ function initRemoteSelect2(selector, itemType) {
     $agreed.trigger('change.select2'); // Refreshes Select2 container UI elements
     $agreed.get(0).dispatchEvent(new Event('change', { bubbles: true })); // Fires custom UI tag/badge scripts
 }
-            $(document).on('click', '#btn-add-consult ,#btn-add-complaint, #btn-add-finding, #btn-add-diagnosis,#btn-add-ongoing', function() {
-                // 1. Get dynamic data from the clicked button
-                const type = $(this).data('type');
-                const title = $(this).data('title');
-                const status = $('.apt-status-label-target').first().text().trim();
-                // 1. Determine Inactive / Active State
-                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
-                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
-                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+$(document).on('click', '#btn-add-consult, #btn-add-complaint, #btn-add-finding, #btn-add-diagnosis, #btn-add-ongoing', function() {
+    // 1. Get dynamic data from the clicked button
+    const $clickedBtn = $(this);
+    const type = $clickedBtn.data('type');
+    const title = $clickedBtn.data('title');
+    const status = $('.apt-status-label-target').first().text().trim();
 
-                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+    // 2. Determine Inactive / Active State
+    const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+    const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+    const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-                // 2. Validate Case Number
-                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
-                if (isInactive) {
-                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                    const caseno = caseMatch ? caseMatch[0] : null;
+    const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-                    if (!caseno) {
-                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
-                        return;
-                    }
-                }
+    // 3. Validate Case Number
+    if (isInactive) {
+        const rawCaseNo = $('.case-info-static-text').first().text().trim();
+        const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+        const caseno = caseMatch ? caseMatch[0] : null;
 
-                // 2. Status Validation (Centralized)
-                const ALLOWED_STATUSES = [
-                    'In-chair for treatement', 'Radiography Submited',
-                    'Waiting for radiograpy', 'In-chair for radiograpy',
-                    'Waiting for Laboratory', 'On call for laboratory',
-                    'In-chair for laboratory', 'In complete','Out of schedule',
-                    'In-chair for consultation'
-                ];
-                if (!ALLOWED_STATUSES.includes(status)) {
-                    toastrMessage('warning',
-                        `Adding ${title.toLowerCase()} is only possible only when status is in chair for treatmens.`,
-                        'Access Restricted');
-                    return;
-                }
-                $('#agreedtreatementrow').html('');
-                $('#treatmentAddBasicCollapseInformation').collapse('hide');
-                // 3. UI Reset & Label Updates
-                $('.treatmenttitle').html(`Add ${title}`);
-                $('#treatment-title-text').html(title);
-                $('#savetreatment').text('Save');
-                // Set hidden inputs
-                $('#treatment_id').val('');
-                $('#treatment_type').val(type);
-                $('#chief-of-complaint-memo_editor-error').html('');
-                // 4. Reset CKEditor
-                resetTreatmentEditors();
-                // 6. Reset Chart UI
-                $('#section_chief_complaint').show();
-                $('.chief-of-complaint-chart-grid,.history-of-present-ilness-chart-grid').html(renderDentalChartHTML());
-                $('.mainrowfirst').show();
-                if (type == 'chief_complaint') {
-                    $('.historyrow').show();
-                } else {
-                    $('.historyrow').hide();
-                }
-                // 7. Show Modal and Initialize fresh events
-                $('#treatment-modals-slide-in').modal('show');
-                setTimeout(() => {
-                    initializeRadiographyCKEditor();
-                    attachRadiographyChartEvents('.chief-of-complaint-chart-grid', CHIEF_OF_COMPLAINT_EDITOR_ID,
-                        '');
-                    attachRadiographyChartEvents('.history-of-present-ilness-chart-grid',
-                        HISTORY_OF_PRESENT_MEMO_EDITOR, '');
-                    $('.chief-of-complaint-chart-grid').find('.mini-tooth').removeClass('selected');
-                }, 100);
-            });
+        if (!caseno) {
+            toastr.warning('Please generate a case number to proceed.', 'Case Required');
+            return;
+        }
+    }
+
+    // 4. Status Validation (Centralized & Specific Checks)
+    const ALLOWED_STATUSES = [
+        'In-chair for treatement', 'Radiography Submited',
+        'Waiting for radiograpy', 'In-chair for radiograpy',
+        'Waiting for Laboratory', 'On call for laboratory',
+        'In-chair for laboratory', 'In complete', 'Out of schedule',
+        'In-chair for consultation'
+    ];
+
+    if (!ALLOWED_STATUSES.includes(status)) {
+    toastr.warning(
+        `Cannot add ${title ? title.toLowerCase() : 'treatment details'} while the appointment is in its current status.`,
+        'Access Restricted',
+        {
+            closeButton: true,
+            progressBar: true,
+            timeOut: 6000,
+            extendedTimeOut: 2000,
+            preventDuplicates: true
+        }
+    );
+    return;
+}
+
+if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult')) {
+    toastr.warning(
+        'You can only add a consultation note while the patient is in consultation.',
+        'Action Restricted', // 🌟 Added missing comma here
+        {
+            closeButton: true,
+            progressBar: true,
+            timeOut: 6000,           // 6s for comfortable reading
+            extendedTimeOut: 2000,   // +2s on hover
+            preventDuplicates: true  // Prevents duplicate toast stacks on rapid clicks
+        }
+    );
+    return;
+}
+
+    // 5. Reset UI & Modal setup
+    $('#agreedtreatementrow').html('');
+    $('#treatmentAddBasicCollapseInformation').collapse('hide');
+
+    $('.treatmenttitle').html(`Add ${title}`);
+    $('#treatment-title-text').html(title);
+    $('#savetreatment').text('Save');
+
+    // Set hidden inputs
+    $('#treatment_id').val('');
+    $('#treatment_type').val(type);
+    $('#chief-of-complaint-memo_editor-error').html('');
+
+    // 6. Reset CKEditor & Chart UI
+    resetTreatmentEditors();
+
+    $('#section_chief_complaint').show();
+    $('.chief-of-complaint-chart-grid, .history-of-present-ilness-chart-grid').html(renderDentalChartHTML());
+    $('.mainrowfirst').show();
+
+    if (type == 'chief_complaint') {
+        $('.historyrow').show();
+    } else {
+        $('.historyrow').hide();
+    }
+
+    // 7. Show Modal and Initialize fresh events
+    $('#treatment-modals-slide-in').modal('show');
+    setTimeout(() => {
+        initializeRadiographyCKEditor();
+        attachRadiographyChartEvents('.chief-of-complaint-chart-grid', CHIEF_OF_COMPLAINT_EDITOR_ID, '');
+        attachRadiographyChartEvents('.history-of-present-ilness-chart-grid', HISTORY_OF_PRESENT_MEMO_EDITOR, '');
+        $('.chief-of-complaint-chart-grid').find('.mini-tooth').removeClass('selected');
+    }, 100);
+});
 
             /**
              * Utility: Resets Treatment Form Editors and Tooth Selections
@@ -11915,92 +11944,117 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 }
             });
             // record save
-            async function appointmentSave() {
-                $('.apt-error-label').text('');
-                // 1. Identify the button and store original state
-                const $saveBtn = $('#savebutton');
-                const originalBtnHtml = $saveBtn.html();
-                $saveBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-50"></i> Saving...');
-                let form = $("#appointmentForm")[0];
-                let formData = new FormData(form);
-                const patientId = $('#patient_id').val();
-                const apptDate = $('#appointment_date').val();
-                const isConsultancy = $('#forConsultancy').is(':checked');
-                // Duplicate Check Logic
-                if (!isConsultancy && patientId && !$("#appointmentID").val()) {
-                    try {
-                        const check = await $.ajax({
-                            url: "{{ url('api/check-duplicate-appointment') }}",
-                            type: "POST",
-                            data: {
-                                patient_id: patientId,
-                                appointment_date: apptDate,
-                                _token: "{{ csrf_token() }}"
-                            }
+        async function appointmentSave() {
+            $('.apt-error-label').text('');
+
+            // 1. Identify the button and store original state
+            const $saveBtn = $('#savebutton');
+            const originalBtnHtml = $saveBtn.html();
+            $saveBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-50"></i> Saving...');
+
+            let form = $("#appointmentForm")[0];
+            let formData = new FormData(form);
+            const patientId = $('#patient_id').val();
+            const apptDate = $('#appointment_date').val();
+            const isConsultancy = $('#forConsultancy').is(':checked');
+
+            // Duplicate Check Logic
+            if (!isConsultancy && patientId && !$("#appointmentID").val()) {
+                try {
+                    const check = await $.ajax({
+                        url: "{{ url('api/check-duplicate-appointment') }}",
+                        type: "POST",
+                        data: {
+                            patient_id: patientId,
+                            appointment_date: apptDate,
+                            _token: "{{ csrf_token() }}"
+                        }
+                    });
+
+                    if (check.exists) {
+                        const confirmed = await Swal.fire({
+                            title: 'Duplicate Appointment?',
+                            text: "This patient already has an active appointment for today. Do you want to add another one?",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonText: 'Yes',
+                            cancelButtonText: 'No',
+                            cancelButtonColor: '#d33',
+                            confirmButtonColor: '#3085d6',
                         });
-                        if (check.exists) {
-                            const confirmed = await Swal.fire({
-                                title: 'Duplicate Appointment?',
-                                text: "This patient already has an active appointment for today. Do you want to add another one?",
-                                icon: 'warning',
-                                showCancelButton: true,
-                                confirmButtonText: 'Yes',
-                                cancelButtonText: 'No',
-                                cancelButtonColor: '#d33',
-                                confirmButtonColor: '#3085d6',
-                            });
-                            if (!confirmed.isConfirmed) {
-                                $saveBtn.prop('disabled', false).html(originalBtnHtml);
-                                return;
+
+                        if (!confirmed.isConfirmed) {
+                            $saveBtn.prop('disabled', false).html(originalBtnHtml);
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            // 2. Prepare Data
+            const reasonEditor = radiographyeditors['chief_complaint_editor'];
+            const encodeEditorData = (editor) => {
+                if (!editor) return '';
+                return btoa(unescape(encodeURIComponent(editor.getData())));
+            };
+            formData.append('chief_complaint', encodeEditorData(reasonEditor));
+
+            // 3. AJAX Submission
+            $.ajax({
+                type: "POST",
+                url: "{{ url('save-appointment') }}",
+                data: formData,
+                dataType: 'json',
+                processData: false,
+                contentType: false,
+                beforeSend: () => {
+                    blockUI(cardSection, 'Saving...');
+                },
+                complete: () => {
+                    unblockUI(cardSection);
+                    $saveBtn.prop('disabled', false).html(originalBtnHtml);
+                },
+                success: function(response) {
+                    if (response.success) {
+                        toastrMessage('success', 'Appointment saved successfully', 'Save!');
+                        $("#appointmentFormModal").modal('hide');
+
+                        if (typeof listAppointments !== 'undefined') {
+                            listAppointments.ajax.reload();
+                        }
+
+                        // 🌟 Date comparison check: If appointment_date < today, trigger autoExpireAppointments()
+                        if (apptDate) {
+                            const selectedDate = new Date(apptDate);
+                            const today = new Date();
+
+                            // Normalize time to midnight (00:00:00) so we only compare calendar dates
+                            selectedDate.setHours(0, 0, 0, 0);
+                            today.setHours(0, 0, 0, 0);
+
+                            if (selectedDate < today) {
+                                if (typeof autoExpireAppointments === 'function') {
+                                    autoExpireAppointments();
+                                }
                             }
                         }
-                    } catch (err) {
-                        console.error(err);
+
+                    } else {
+                        toastrMessage('error', response.error || 'Error occurred', 'Whoops');
+                    }
+                },
+                error: function(response) {
+                    let errors = response.responseJSON?.errors;
+                    if (errors) {
+                        Object.keys(errors).forEach(key => {
+                            $(`#${key}-error`).html(errors[key][0]);
+                        });
                     }
                 }
-                // 2. Prepare Data
-                const reasonEditor = radiographyeditors['chief_complaint_editor'];
-                const encodeEditorData = (editor) => {
-                    if (!editor) return '';
-                    return btoa(unescape(encodeURIComponent(editor.getData())));
-                };
-                formData.append('chief_complaint', encodeEditorData(reasonEditor));
-                // 3. AJAX Submission
-                $.ajax({
-                    type: "POST",
-                    url: "{{ url('save-appointment') }}",
-                    data: formData,
-                    dataType: 'json',
-                    processData: false,
-                    contentType: false,
-                    beforeSend: () => {
-                        blockUI(cardSection, 'Saving...');
-                        // Disable button and show loading state
-                    },
-                    complete: () => {
-                        unblockUI(cardSection);
-                        // Re-enable button and restore original icon/text
-                        $saveBtn.prop('disabled', false).html(originalBtnHtml);
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            toastrMessage('success', 'Appointment saved successfully', 'Save!');
-                            $("#appointmentFormModal").modal('hide');
-                            if (typeof listAppointments !== 'undefined') listAppointments.ajax.reload();
-                        } else {
-                            toastrMessage('error', response.error || 'Error occurred', 'Whoops');
-                        }
-                    },
-                    error: function(response) {
-                        let errors = response.responseJSON?.errors;
-                        if (errors) {
-                            Object.keys(errors).forEach(key => {
-                                $(`#${key}-error`).html(errors[key][0]);
-                            });
-                        }
-                    }
-                });
-            }
+            });
+        }
 
             /**
              * Helper function to safely highlight search matches in text strings.
