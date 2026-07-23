@@ -16,17 +16,14 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/ui-feather.css') }}">
     <link rel="stylesheet" href="{{ asset('app-assets/selectpicker/css/bootstrap-select.css') }}" />
     <link rel="stylesheet" href="{{ asset('app-assets/selectpicker/css/bootstrap-select.min.css') }}" />
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/vendors/css/forms/spinner/jquery.bootstrap-touchspin.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/forms/spinner/jquery.bootstrap-touchspin.css') }}">
     <!-- BEGIN: Vendor CSS-->
     {{--
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css"> --}}
-    <link rel="stylesheet" type="text/css"
-        href="https://cdn.datatables.net/fixedheader/3.2.2/css/fixedHeader.dataTables.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/fixedheader/3.2.2/css/fixedHeader.dataTables.min.css">
     <!-- END: Vendor CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/pickers/pickadate/pickadate.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/vendors/css/pickers/flatpickr/flatpickr.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/pickers/flatpickr/flatpickr.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/forms/select/select2.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/file-uploaders/dropzone.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/forms/form-file-uploader.css') }}">
@@ -34,6 +31,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/app-ecommerce.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/jquery-explr-1.4.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/fixedColumns.bootstrap4.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/spinkit/spinkit.css') }}">
     <!-- END: Vendor CSS-->
 
     <!-- BEGIN: Theme CSS-->
@@ -47,18 +45,16 @@
 
     <!-- BEGIN: Page CSS-->
 
-    <link rel="stylesheet" href="{{ asset('customcss/jquery.timepicker.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/jquery.timepicker.min.css') }}">
 
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/css/plugins/forms/pickers/form-flat-pickr.css') }}">
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('app-assets/css/plugins/forms/pickers/form-pickadate.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/forms/pickers/form-flat-pickr.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/forms/pickers/form-pickadate.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/fontawesome/css/fontawesome.min.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/fontawesome/css/all.min.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/toaster/toastr.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/toaster/toastr.js')  }}" />
-    <link rel="stylesheet" href="{{ asset('customcss/quill.snow.css') }}" />
-    <link rel="stylesheet" href="{{ asset('fontawesome6/pro/css/all.min.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/quill.snow.css') }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('fontawesome6/pro/css/all.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/app-invoice.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/TableExport/3.2.5/css/tableexport.min.css">
@@ -71,19 +67,12 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/dental_chart.css') }}" />
 
     <!-- END: Page CSS-->
-    {{-- css data picker --}}
-
-    {{-- end css date picker --}}
-
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/daterangepicker.css') }}" />
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('customcss/consent.css') }}?v={{ @filemtime(public_path('customcss/consent.css')) }}" />
-    <link rel="stylesheet" type="text/css"
-        href="{{ asset('customcss/client.css') }}?v={{ @filemtime(public_path('customcss/client.css')) }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/consent.css') }}?v={{ @filemtime(public_path('customcss/consent.css')) }}" />
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/client.css') }}?v={{ @filemtime(public_path('customcss/client.css')) }}" />
 
     <!-- BEGIN: Custom CSS-->
-
-    <link href="{{ asset('app-assets/css/multiselect.css') }}" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/multiselect.css') }}">
 
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-menu.css') }}">
     @yield('styles')
@@ -97,17 +86,13 @@
 <!-- END: Head-->
 
 <!-- BEGIN: Body-->
-
-<body class="vertical-layout vertical-menu-modern menu-expanded pace-done navbar-sticky" data-open="click"
-    data-menu="vertical-menu-modern" data-col="" id="page-block">
+<body class="vertical-layout vertical-menu-modern menu-expanded pace-done navbar-sticky" data-open="click" data-menu="vertical-menu-modern" data-col="" id="page-block">
     <!-- BEGIN: Header-->
-    <nav class="header-navbar navbar navbar-expand-lg align-items-center navbar-light navbar-shadow fixed-top"
-        id="navbar">
+    <nav class="header-navbar navbar navbar-expand-lg align-items-center navbar-light navbar-shadow fixed-top" id="navbar">
         <div class="navbar-container d-flex content">
             <div class="bookmark-wrapper d-flex align-items-center">
                 <ul class="nav navbar-nav d-xl-none">
-                    <li class="nav-item"><a class="nav-link menu-toggle" href="javascript:void(0);"><i class="ficon"
-                                data-feather="menu"></i></a></li>
+                    <li class="nav-item"><a class="nav-link menu-toggle" href="javascript:void(0);"><i class="ficon" data-feather="menu"></i></a></li>
                 </ul>
                 <ul class="nav navbar-nav bookmark-icons">
 
@@ -126,23 +111,19 @@
             </div>
             <ul class="nav navbar-nav align-items-center ml-auto">
                 <div id="app">
-                    <notification-component :userid="{{auth()->id()}}"
-                        :unreads="{{auth()->user()->unreadNotifications}}"
-                        :reads="{{auth()->user()->readNotifications}}"></notification-component>
+                    <notification-component :userid="{{auth()->id()}}" :unreads="{{auth()->user()->unreadNotifications}}" :reads="{{auth()->user()->readNotifications}}"></notification-component>
                 </div>
-                <a class="customizer-toggle d-flex align-items-center justify-content-center"
-                    href="javascript:void(0);"><i class="spinners" data-feather="settings"></i></a>
-                <li class="nav-item d-none d-lg-block"><a class="nav-link nav-link-style"><i class="ficon"
-                            data-feather="moon"></i></a></li>
-                <li class="nav-item dropdown dropdown-user"><a class="nav-link dropdown-toggle dropdown-user-link"
-                        id="dropdown-user" href="javascript:void(0);" data-toggle="dropdown" aria-haspopup="true"
-                        aria-expanded="false">
-                        <div class="user-nav d-sm-flex d-none"><span class="user-name font-weight-bolder">{{
-                                Auth::user()->username }}</span><span class="user-status"></span></div><span
-                            class="avatar"><img class="round"
-                                src="{{ asset('app-assets/images/portrait/small/default-profile-pic.jpg') }}"
-                                alt="avatar" height="40" width="40"><span class="avatar-status-online"></span></span>
-                    </a>
+                <a class="customizer-toggle d-flex align-items-center justify-content-center" href="javascript:void(0);"><i class="spinners" data-feather="settings"></i></a>
+                    <li class="nav-item d-none d-lg-block"><a class="nav-link nav-link-style"><i class="ficon" data-feather="moon"></i></a></li>
+                    <li class="nav-item dropdown dropdown-user"><a class="nav-link dropdown-toggle dropdown-user-link" id="dropdown-user" href="javascript:void(0);" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <div class="user-nav d-sm-flex d-none">
+                        <span class="user-name font-weight-bolder">{{Auth::user()->username }}</span><span class="user-status"></span>
+                    </div>
+                    <span class="avatar">
+                        <img class="round" src="{{ asset('app-assets/images/portrait/small/default-profile-pic.jpg') }}" alt="avatar" height="40" width="40">
+                        <span class="avatar-status-online"></span>
+                    </span>
+                </a>
                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user"><a
                             class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
                         <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
@@ -1496,28 +1477,28 @@
     <script type="text/javascript" src="{{ asset('customjs/extended-script.js') }}"></script>
 
     <script>
-    (function() {
-        // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
-        const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
+        (function() {
+            // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
+            const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
 
-        // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
-        const redirectTimeoutSec = sessionLifetime;
+            // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
+            const redirectTimeoutSec = sessionLifetime;
 
-        // 3. Start the countdown timer
-        let logoutTimer = setTimeout(function() {
-            // Log out the user by redirecting them to your login or explicit logout route
-            window.location.href = "{{ route('login') }}?expired=1";
-        }, redirectTimeoutSec);
-
-        // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
-        $(document).ajaxComplete(function() {
-            clearTimeout(logoutTimer);
-            logoutTimer = setTimeout(function() {
+            // 3. Start the countdown timer
+            let logoutTimer = setTimeout(function() {
+                // Log out the user by redirecting them to your login or explicit logout route
                 window.location.href = "{{ route('login') }}?expired=1";
             }, redirectTimeoutSec);
-        });
-    })();
-</script>
+
+            // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
+            $(document).ajaxComplete(function() {
+                clearTimeout(logoutTimer);
+                logoutTimer = setTimeout(function() {
+                    window.location.href = "{{ route('login') }}?expired=1";
+                }, redirectTimeoutSec);
+            });
+        })();
+    </script>
 
     @yield('scripts')
 </body>

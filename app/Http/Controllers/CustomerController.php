@@ -69,6 +69,16 @@ class CustomerController extends Controller
         return response()->json(['customer_data' => $customer_data]);
     }
 
+    public function fetchMRCNumber(Request $request){
+        $cus_mrc = $_POST['cus_mrc'];
+        $mrc_id = $_POST['mrc_id'];
+        $exists = DB::table('mrcs')
+            ->where('MRCNumber', $cus_mrc)
+            ->where('id', '!=', $mrc_id)  
+            ->exists();
+        return response()->json(['exists' => $exists]);
+    }
+
     function checkdataexist($id){
         $exist = Creditlogs::where('customer_id', $id)->exists();
         return Response::json(['exist' => $exist]);
@@ -76,13 +86,13 @@ class CustomerController extends Controller
 
     public function showcreditlog($id){
         $creditlog = Creditlogs::join('sales','creditlogs.sale_id','sales.id')
-        ->leftJoin('stores','sales.StoreId','stores.id')
-        ->where('customer_id',$id)
-        ->get([
-            'stores.Name','sales.VoucherType','sales.CustomerMRC','sales.VoucherNumber',
-            'sales.invoiceNo','creditlogs.salesdate','creditlogs.setlementdate',
-            'creditlogs.dayremain','creditlogs.scores','creditlogs.id','creditlogs.sale_id','sales.settlementexpiredate'
-        ]);
+            ->leftJoin('stores','sales.StoreId','stores.id')
+            ->where('customer_id',$id)
+            ->get([
+                'stores.Name','sales.VoucherType','sales.CustomerMRC','sales.VoucherNumber',
+                'sales.invoiceNo','creditlogs.salesdate','creditlogs.setlementdate',
+                'creditlogs.dayremain','creditlogs.scores','creditlogs.id','creditlogs.sale_id','sales.settlementexpiredate'
+            ]);
         return datatables()->of($creditlog)->addIndexColumn()->toJson();
     }
 
@@ -98,7 +108,6 @@ class CustomerController extends Controller
         $gohsales = customer::where('TinNumber',$tinumber)->get(['salesamount']);
         $CreditLimitPeriod = $cus->CreditLimitPeriod;
         $createddateval = $cus->created_at;
-        //$cusHeader = DB::select('SELECT customers.*,lookuprefs.LookupName AS sector_name,act_data.LookupName AS activity_name FROM customers LEFT JOIN lookuprefs ON customers.sector=lookuprefs.id LEFT JOIN lookuprefs AS act_data ON customers.activity=act_data.id WHERE customers.id='.$id);
         $cusHeader = customer::leftJoin('lookuprefs','customers.sector','=','lookuprefs.id')
         ->leftJoin('cities', 'customers.city', '=', 'cities.id')
         ->leftJoin('subcities', 'customers.subcity', '=', 'subcities.id')
@@ -170,8 +179,8 @@ class CustomerController extends Controller
             'customer_vat_data' => $customer_vat_data,
             'getCountItem' => $getCountItem,
             'getSalesCount' => $getSalesCount,
-            'creditsales'=>$creditsales,
-            'normalsales'=>$normalsales,
+            'creditsales' => $creditsales,
+            'normalsales' => $normalsales,
             'activitydata' => $activitydata,
             'rec_id' => $id
         ]);
@@ -192,24 +201,25 @@ class CustomerController extends Controller
         $exist=Creditlogs::where('customer_id', $id)->exists();
         switch ($exist) {
             case true:
-                $totalscore=Creditlogs::where('customer_id', $id)->sum('scores');
-                $count=Creditlogs::where('customer_id', $id)->count();
-                $row=$count*10;
-                $creditscore=round($totalscore*10/$row,2);
+                $totalscore = Creditlogs::where('customer_id', $id)->sum('scores');
+                $count = Creditlogs::where('customer_id', $id)->count();
+                $row = $count*10;
+                $creditscore = round($totalscore*10/$row,2);
                 break;
             default:
                 break;
         }
+
         return Response::json([
-                                'cust'=>$cust,
-                                'getCountItem'=>$getCountItem,
-                                'getSalesCount'=>$getSalesCount,
-                                'creditsales'=>$creditsales,
-                                'normalsales'=>$normalsales,
-                                'creditscore'=>$creditscore,
-                                'count'=>$count,
-                                'totalscore'=>$totalscore
-                            ]);
+            'cust'=>$cust,
+            'getCountItem'=>$getCountItem,
+            'getSalesCount'=>$getSalesCount,
+            'creditsales'=>$creditsales,
+            'normalsales'=>$normalsales,
+            'creditscore'=>$creditscore,
+            'count'=>$count,
+            'totalscore'=>$totalscore
+        ]);
     }
 
     public function checksyncustomer(){
@@ -228,19 +238,8 @@ class CustomerController extends Controller
     }
 
     public function showMrcData($id){
-        $CustomerId=$id;
-        $columnName="CustomerId";
-        $mrc=mrc::select('id','CustomerId','MRCNumber','ActiveStatus')->where($columnName,'=',$id)->get();
-        return datatables()->of($mrc)
-            ->addIndexColumn()
-            ->addColumn('action', function($data)
-            {     
-                $btn =  ' <a data-id="'.$data->id.'" data-customerid="'.$data->CustomerId.'" data-mrcnumber="'.$data->MRCNumber.'" data-status="'.$data->ActiveStatus.'" class="btn btn-icon btn-gradient-info btn-sm" data-toggle="modal" id="mediumButton" data-target="#examplemodal-mrcedit" style="color: white;" title="Edit Record"><i class="fa fa-edit"></i></a>';
-                $btn = $btn.' <a data-id="'.$data->id.'" data-toggle="modal" id="smallButton" class="btn btn-icon btn-gradient-danger btn-sm" data-target="#examplemodal-mrcdelete" data-attr="" style="color: white;" title="Delete Record"><i class="fa fa-trash"></i></a>';
-                return $btn;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+        $customer_mrc_data = DB::select('SELECT mrcs.*,(SELECT COUNT(*) FROM receivings WHERE receivings.CustomerMRC=mrcs.MRCNumber) AS mrc_count FROM mrcs WHERE mrcs.CustomerId='.$id.' ORDER BY mrcs.id ASC');
+        return Response::json(['customer_mrc_data' => $customer_mrc_data]);
     }
 
     public function showBlacklistData(){
@@ -302,7 +301,7 @@ class CustomerController extends Controller
     }
 
     public function showCusDetailData($id){
-        $detailTable=DB::select('SELECT mrcs.* FROM mrcs WHERE mrcs.CustomerId='.$id);
+        $detailTable = DB::select('SELECT mrcs.* FROM mrcs WHERE mrcs.CustomerId='.$id.' ORDER BY mrcs.id ASC');
         return datatables()->of($detailTable)
         ->addIndexColumn()
         ->make(true);
@@ -357,7 +356,7 @@ class CustomerController extends Controller
             'is_foreigner' => 'nullable|boolean',
             'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
             'name' => ['required','min:2','max:255'],
-            'Sector' => ['required'],
+            'Sector' => ['nullable'],
             'TinNumber' => ['required_without:is_foreigner'],
             'VatNumber' => ['nullable'],
             'VatDeduct' => ['nullable'],
@@ -546,22 +545,60 @@ class CustomerController extends Controller
     }
 
     public function storeMRC(Request $request){
-        $cusid=trim($request->input('customerid'));
-        $validator = Validator::make($request->all(), [
-            'MrcNumber'=>'required|min:10|max:10|unique:mrcs,MRCNumber|unique:customers,MRCNumber|unique:companymrcs,MRCNumber',
-            'status' => ['required','string','max:255','min:2'],
-        ]);
-        if ($validator->passes()) 
-        {
-            $mrc=new mrc;
-            $mrc->CustomerId=trim($request->input('customerid'));
-            $mrc->MRCNumber=trim($request->input('MrcNumber'));
-            $mrc->ActiveStatus=trim($request->input('status'));
-            $mrc->IsDeleted=1;
-            $mrc->save();
-            return Response::json(['success' => '1']);
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $findid = $request->customerid;
+
+        $rules = array(
+            'row.*.MrcNumber' => 'required',
+            'row.*.Status' => 'required',
+        );
+        $v2 = Validator::make($request->all(), $rules);
+
+        if($v2->passes() && $request->row != null){
+            DB::beginTransaction();
+            $mrc_data = [];
+            try{
+                foreach ($request->row as $key => $value){
+                    $mrc_data[] = [
+                        "CustomerId" => $findid,
+                        "MRCNumber" => $value['MrcNumber'] ?? "",
+                        "remark" => $value['Remark'] ?? "",
+                        "ActiveStatus" => $value['Status'] ?? "",
+                        "IsDeleted" => 1,
+                        "created_at" => Carbon::now(),
+                        "updated_at" => Carbon::now()
+                    ];
+                }
+
+                DB::table('mrcs')->where('CustomerId',$findid)->delete();
+                DB::table('mrcs')->insert($mrc_data);
+
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $findid,
+                    'pagename' => "customer",
+                    'action' => "MRC-Submitted",
+                    'status' => "MRC-Submitted",
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
+
+                DB::commit();
+                return Response::json(['success' => 1,'rec_id' => $findid]);
+            }
+            catch(Exception $e){
+                DB::rollBack();
+                return Response::json(['dberrors' =>  $e->getMessage()]);
+            }
         }
-        return Response::json(['errors' => $validator->errors()]);
+        else if($v2->fails()){
+            return response()->json(['errorv2' => $v2->errors()->all()]);
+        }
+        else if($request->docrow == null){
+            return response()->json(['emptyerror' => "error"]);
+        }
     }
 
     public function storeBlacklist(Request $request)
@@ -597,7 +634,7 @@ class CustomerController extends Controller
         return Response::json(['errors' => $validator->errors()]);
     }
 
-        public function updateCutomer(Request $request){
+    public function updateCutomer(Request $request){
             $recordId=$request->id;
             $validator = Validator::make($request->all(), [
                 'name'=>"required|max:255|min:2|unique:customers,Name,$recordId",
@@ -801,15 +838,15 @@ class CustomerController extends Controller
 
         DB::beginTransaction();
         try{
-            $child = DB::select('select * from mrcs where CustomerId='.$id);
             $receiving = DB::select('select * from receivings where CustomerId='.$id);
             $receivinghold = DB::select('select * from receivingholds where CustomerId='.$id);
             $sales = DB::select('select * from sales where CustomerId='.$id);
             $saleshold = DB::select('select * from sales_holds where CustomerId='.$id);
 
-            if($child == null && $receiving == null && $receivinghold == null && $sales == null && $saleshold == null){
-                $customer = customer::find($id);
-                $customer->delete();
+            if($receiving == null && $receivinghold == null && $sales == null && $saleshold == null){
+
+                DB::table('mrcs')->where('CustomerId',$id)->delete();
+                DB::table('customers')->where('id',$id)->delete();
 
                 $actions = "Delete";
                 DB::table('actions')->insert([

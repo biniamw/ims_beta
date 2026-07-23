@@ -866,6 +866,7 @@ class ItemController extends Controller
                       $documentations = $value['documents'];
                       $actual_name = $value['doc_actual_name'];
                   }
+                  
                   $document_upload_data[] = [
                       "record_id" => $findid,
                       "record_type" => "item",

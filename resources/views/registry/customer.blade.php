@@ -457,14 +457,14 @@
                                             <div class="col-xl-1 col-lg-1 col-md-1 col-sm-1 col-1">
                                                 <!-- Tab navs -->
                                                 <div class="nav flex-column nav-tabs text-left" id="v-tabs-modules" role="tablist" aria-orientation="vertical">
-                                                    <a class="nav-link mod-vertical-tab active verticalinfo info-tab-title ver-cus-tab info-active-tab-title" id="info-v-mrc-tab" data-toggle="tab" href="#info-v-mrc-view" role="tab" aria-controls="info-general-tab" aria-selected="true" title="Machine Registration Code"><i class="fas fa-receipt"></i><span class="tab-text">MRC</span></a>
+                                                    <a class="nav-link mod-vertical-tab active verticalinfo info-tab-title ver-cus-tab info-active-tab-title" id="info-mrc-tab" data-toggle="tab" href="#info-mrc-view" role="tab" aria-controls="info-general-tab" aria-selected="true" title="Machine Registration Code"><i class="fas fa-receipt"></i><span class="tab-text">MRC</span></a>
                                                     <a class="nav-link mod-vertical-tab verticalinfo mod info-tab-title ver-cus-tab" id="info-document-tab" data-mod="hr" data-toggle="tab" href="#info-document-view" role="tab" aria-controls="info-hr-tab" aria-selected="false" title="Documents"><i class="fas fa-books"></i><span class="tab-text">Documents</span></a>
                                                 </div>
                                                 <!-- Tab navs -->
                                             </div>
                                             <div class="col-xl-11 col-lg-11 col-md-11 col-sm-11 col-11" style="margin-right: -5rem;padding-right: -5rem !important;">
                                                 <div class="tab-content mb-1" id="v-tabs-tabContent" style="border: 0.1px solid #d9d7ce;">
-                                                    <div class="tab-pane active verticalviewinfo info-tab-view info-active-tab-view" id="info-v-mrc-view" role="tabpanel" aria-labelledby="info-v-mrc-view">
+                                                    <div class="tab-pane active verticalviewinfo info-tab-view info-active-tab-view" id="info-mrc-view" role="tabpanel" aria-labelledby="info-mrc-view">
                                                         <div class="row m-1">
                                                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-1 section-path">
                                                                 <div class="breadcrumb-path">
@@ -477,8 +477,9 @@
                                                                     <thead>
                                                                         <tr>
                                                                             <th style="width:3%;">#</th>
-                                                                            <th style="width:50%;">MRC Numbers</th>
-                                                                            <th style="width:47%;">Status</th>
+                                                                            <th style="width:34%;" title="MRC Number">MRC No.</th>
+                                                                            <th style="width:33%;">Remark</th>
+                                                                            <th style="width:30%;">Status</th>
                                                                         </tr>
                                                                     </thead>
                                                                     <tbody class="table table-sm"></tbody>
@@ -1396,34 +1397,6 @@
     </div>
     <!--End Registation Modal -->
 
-    <!--Start MRC Delete modal -->
-    <div class="modal fade text-left" id="examplemodal-mrcdelete" data-keyboard="false" data-backdrop="static"
-        tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel33">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="deletemrcform">
-                    <div class="modal-body">
-                        <label strong style="font-size: 16px;">Are you sure you want to delete</label>
-                        <div class="form-group">
-                            <input type="hidden" placeholder="id" class="form-control" name="cid" id="cid">
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="deleteMrcbtn" type="button" class="btn btn-info">Delete</button>
-                        <button id="closebuttonh" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End MRC Delete Modal -->
-
     <!--Start Blacklist delete modal -->
     <div class="modal fade text-left" id="examplemodal-bldelete" data-keyboard="false" data-backdrop="static" tabindex="-1"
         role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
@@ -1620,194 +1593,59 @@
         </div>
     </div>
     <!--End Registation Modal -->
-    
-    <!--Start Customer delete modal -->
-    <div class="modal fade text-left" id="examplemodal-cusdelete" data-keyboard="false" data-backdrop="static"
-        tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel33">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                        onclick="closeModalWithClearValidation()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="deletform">
-                    @csrf
-                    <div class="modal-body">
-                        <label strong style="font-size: 16px;">Are you sure you want to delete</label>
-                        <div class="form-group">
-                            <input type="hidden" placeholder="id" class="form-control" name="id" id="custid">
-                            <span class="text-danger">
-                                <strong id="uname-error"></strong>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="deletecustomerbtn" type="button" class="btn btn-info">Delete</button>
-                        <button id="closebuttonb" type="button" class="btn btn-danger"
-                            onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End Customer delete Modal -->
 
-    <!--Start MRC Registration Modal -->
-    <div class="modal fade text-left" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
-        role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
-        <div class="modal-dialog modal-lg" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="addmrcmodaltxt">Register MRC <strong id="st-name"></strong></h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                        onclick="closeModalWithClearValidation()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="MRCRegister">
-                    {{ csrf_field() }}
-                    <div class="modal-body">
-                        <div class="card-body">
-                            <!-- Accordion with margin start -->
-                            <section id="accordion-with-margin">
-                                <div class="row">
-                                    <div class="col-sm-12">
-                                        <div class="card collapse-icon">
-                                            <div class="card-body">
-                                                <div class="collapse-margin" id="accordionExample">
-                                                    <div class="card-header" id="headingOne" data-toggle="collapse"
-                                                        role="button" onclick="addMRC()" data-target="#collapseOne"
-                                                        aria-expanded="false" aria-controls="collapseOne">
-                                                        <span class="lead collapse-title" onclick="addMRC()"> Add MRC
-                                                        </span>
-                                                    </div>
-                                                    <div id="collapseOne" class="collapse"
-                                                        aria-labelledby="headingOne" data-parent="#accordionExample">
-                                                        <div class="card-body">
-                                                            <div class="row">
-                                                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                                                    <label strong style="font-size: 16px;">MRC No.</label>
-                                                                    <input type="hidden" id="customerid"
-                                                                        class="form-control" name="customerid" />
-                                                                    <input type="text" id="MrcNumber"
-                                                                        placeholder="MRC Number"
-                                                                        class="form-control AddMrcNum" name="MrcNumber"
-                                                                        onkeypress="cusNameCV()"
-                                                                        onkeyup="countAddMrcChar(this)"
-                                                                        ondrop="return false;" onpaste="return false;"
-                                                                        autofocus />
-                                                                    <span class="text-danger" style="height:10px;">
-                                                                        <strong id="mname-error"></strong>
-                                                                    </span>
-                                                                </div>
-                                                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                                                    <label strong style="font-size: 16px;">Status</label>
-                                                                    <div class="invoice-customer">
-                                                                        <select class="invoiceto form-control"
-                                                                            name="status" id="lstatus">
-                                                                            <option value="Active">Active</option>
-                                                                            <option value="Inactive">Inactive</option>
-                                                                        </select>
-                                                                        <span class="text-danger">
-                                                                            <strong id="mstatus-error"></strong>
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                                                    <label strong style="font-size: 16px;"></label>
-                                                                    <div>
-                                                                        <button id="savemrcbtn" type="button"
-                                                                            class="btn btn-info">Add MRC</button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-                            <!-- Accordion with margin end -->
-                        </div>
-                        <div class="table-responsive">
-                            <table id="customerdatatables-mrc" class="display table-bordered table-striped table-hover dt-responsive" style="width: 100%">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 0%;">Id</th>
-                                        <th style="width: 0%;">CustomerId</th>
-                                        <th style="width: 45%;">MRC Number</th>
-                                        <th style="width: 35%;">Status</th>
-                                        <th style="width: 15%;">Action</th>
-                                    </tr>
-                                </thead>
-                            </table>
-                        </div>
+    <!-- start manage mrc modal-->
+    <div class="modal modal-slide-in event-sidebar fade fit-content" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
+        <form id="MRCRegister">
+            {{ csrf_field() }}
+            <div class="modal-dialog sidebar-xl" style="width: 95%;">
+                <div class="modal-content p-0">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
+                    <div class="modal-header mb-1">
+                        <h5 class="modal-title form_title" id="manage-mrc-title">Manage MRC</h5>
+                        <div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;"></div>
                     </div>
-                    <div class="modal-footer">
-                        <button id="closebuttonc" type="button" class="btn btn-danger"
-                            onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!--End MRC Registation Modal -->
-
-    <!--- Start MRC Update Modal -->
-    <div class="modal fade text-left" id="examplemodal-mrcedit" data-keyboard="false" data-backdrop="static" tabindex="-1"
-        role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel33">Edit MRC Informatoin</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                        onclick="closeMrcEditModalWithClearValidation()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="updatemrcform">
-                    {{ csrf_field() }}
-                    <div class="modal-body">
-                        <label strong style="font-size: 16px;">MRC No.</label>
-                        <div class="form-group">
-                            <input type="hidden" placeholder="id" class="form-control" name="id" id="id">
-                            <input type="hidden" placeholder="id" class="form-control" name="cusids" id="cusids">
-                            <input type="text" placeholder="MRC Number" class="form-control" name="mrcnumber"
-                                id="mrcnumber" onkeypress="removeMrcNameValidation()" onkeyup="countAddEdMrcChar(this)"
-                                ondrop="return false;" onpaste="return false;" />
-                            <span class="text-danger">
-                                <strong id="muname-error"></strong>
-                            </span>
-                        </div>
-                        <label strong style="font-size: 16px;">Status</label>
-                        <div class="form-group">
-                            <div class="invoice-customer">
-                                <select class="select2 form-control" name="status" id="status">
-                                    <option value="" disabled selected>Select Status</option>
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                </select>
+                    <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
+                        <div class="row mr-1 ml-1">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
+                                <table id="mrcDynamicTable" class="mt-0 rtable form_dynamic_table" style="width: 100%;min-width: 900px;">
+                                    <thead>
+                                        <tr style="text-align:center;">
+                                            <th style="width:3%;">#</th>
+                                            <th style="width:34%;" title="MRC Number">MRC No.</th>
+                                            <th style="width:30%;">Remark</th>
+                                            <th style="width:30%;">Status</th>
+                                            <th style="width:3%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
+                                                <button type="button" name="mrc_btn" id="mrc_btn" class="btn btn-sm btn-light" style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i class="fa fa-plus fa-lg" aria-hidden="true" style="font-size: :14%;"></i></button>
+                                            </th>
+                                            <th colspan="5" style="background-color:#FFFFFF;border-color:#FFFFFF;"></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
                                 <span class="text-danger">
-                                    <strong id="mustatus-error"></strong>
+                                    <strong class="errordatalabel" id="mrc-mng-error"></strong>
                                 </span>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button id="updatemrcbutton" type="button" class="btn btn-info">Update</button>
-                        <button id="closebuttond" type="button" class="btn btn-danger"
-                            onclick="closemrcEditModalWithClearValidation()" data-dismiss="modal">Close</button>
+                        <div style="display: none;">
+                            <input type="hidden" id="customerid" class="form-control" name="customerid" />
+                        </div>
+                        <button id="savemrcbtn" type="button" class="btn btn-info form_btn">Submit</button>
+                        <button id="closebutton-mrc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
                     </div>
-                </form>
+                </div>
             </div>
-        </div>
+        </form>
     </div>
-    <!-- End MRC Update Modal -->
+    <!--/ end manage mrc modal-->
 
     <!--Start Info Modal -->
     <div class="modal fade text-left" id="blInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
@@ -2017,15 +1855,14 @@
     <script type="text/javascript">
         var gblIndex = 0;
         var customerlist = "";
+        var errorcolor = "#ffcccc";
+        var j = 0;
+        var i = 0;
+        var m = 0;
         $(function() {
             customerCodeSection = $('#customer_code_div');
             customerTINSection = $('#customer_tin_div');
             customerVATSection = $('#customer_vat_div');
-        });
-
-        $('#addmrcbutton').click(function(){
-            var recordId=$("#statusid").val();
-            addcustomermrc(recordId);
         });
 
         function closecredithistorymodal() {
@@ -2308,6 +2145,16 @@
             $(".info-active-tab-view").addClass("active");
         }
 
+        function cusSuppActiveMRCTabFn(){
+            $("#info-mrc-tab").addClass("active");
+            $("#info-mrc-view").addClass("active");
+        }
+
+        function cusSuppActiveDocTabFn(){
+            $("#info-document-tab").addClass("active");
+            $("#info-document-view").addClass("active");
+        }
+
         $('input[name="entity_cs"]').on('change', function() {
             $('#entity_cs_error').html("");
         });
@@ -2396,74 +2243,6 @@
                 $('#EmailAddress').removeClass('is-invalid');
             }
             $('#email-error').html("");
-        }
-
-        function addcustomermrc(id) {
-            var name=$("#customeramehidde").val();
-            var mrc=$("#mrchidde").val();
-            $('#MRCRegModal').modal('show');
-            $('#addmrcmodaltxt').text("Add New MRC or View MRC (Customer: " + name + " | MRC No.: " + mrc + ")");
-            $('#customerid').val(id);
-            $("#collapseOne").collapse('hide');
-            $('#customerdatatables-mrc').DataTable({
-                    destroy: true,
-                    processing: true,
-                    serverSide: true,
-                    "order": [
-                        [0, "desc"]
-                    ],
-                    "lengthMenu": [50,100],
-                    "pagingType": "simple",
-                    language: {
-                        search: '',
-                        searchPlaceholder: "Search here"
-                    },
-                    "dom": "<'row'<'col-sm-12 col-md-8'f><'col-sm-12 col-md-4'>>" +
-                        "<'row'<'col-sm-12'tr>>" +
-                        "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
-                    ajax: {
-                        url: '/showmrc/' + id,
-                        type: 'GET',
-                    },
-                    columns: [{
-                            data: 'id',
-                            name: 'id',
-                            'visible': false
-                        },
-                        {
-                            data: 'CustomerId',
-                            name: 'CustomerId',
-                            'visible': false
-                        },
-                        {
-                            data: 'MRCNumber',
-                            name: 'MRCNumber'
-                        },
-                        {
-                            data: 'ActiveStatus',
-                            name: 'ActiveStatus'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action'
-                        }
-                    ],
-                    "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                        if (aData.ActiveStatus == "Active") {
-                            $(nRow).find('td:eq(1)').css({
-                                "color": "#4CAF50",
-                                "font-weight": "bold",
-                                "text-shadow": "1px 1px 10px #4CAF50"
-                            });
-                        } else if (aData.ActiveStatus == "Inactive") {
-                            $(nRow).find('td:eq(1)').css({
-                                "color": "#f44336",
-                                "font-weight": "bold",
-                                "text-shadow": "1px 1px 10px #f44336"
-                            });
-                        }
-                    }
-                });
         }
 
         function deleteCustomerFn(id) {
@@ -2665,7 +2444,7 @@
             $('#subcity-dd').append(subdef);
             $('#subcity-dd').select2
             ({
-                placeholder: "Select Subcity here",
+                placeholder: "Select subcity here",
                 dropdownCssClass : 'cusprop',
             });
             $('#city-error').html("");
@@ -2683,7 +2462,7 @@
             $('#Woreda').append(sub_city == 13 ? default_woreda : default_opt);
             $('#Woreda').select2
             ({
-                placeholder: "Select Woreda here",
+                placeholder: "Select woreda here",
             });
             $('#subcity-error').html("");
         }
@@ -2764,7 +2543,6 @@
         function cusTinFn(){
             $('#tin-error').html("");
             $('#tradename_container_tin').html("");
-
         }
 
         function getTrNameTINFn(ele){
@@ -2814,7 +2592,257 @@
         function removeMrcNameValidation() {
             $('#muname-error').html("");
         }
-        //Reset Validation Ends
+        
+        //------Manage MRC Start-------
+        function addMRCFn(id) {
+            $.ajax({
+                url: '/showmrc/'+id,
+                type: 'GET',
+                beforeSend: function() {
+                    blockPage(cardSection, 'Fetching mrc numbers...');
+                },
+                error: function() {
+                    unblockPage(cardSection);
+                },
+                success:async function(data) {
+                    $("#mrcDynamicTable > tbody").empty();
+                    await getMRCNumberListFn(data);
+                    unblockPage(cardSection);
+                }
+            });
+
+            $('#savemrcbtn').text('Submit');
+            $('#savemrcbtn').prop("disabled", false);
+            $('#customerid').val(id);
+            $('#MRCRegModal').modal('show');
+        }
+
+        function getMRCNumberListFn(data){
+            $.each(data.customer_mrc_data, function(key, value) {
+                ++i;
+                ++m;
+                ++j;
+                $("#mrcDynamicTable > tbody").append(`<tr id="rowind${m}">
+                    <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
+                    <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
+                    <td style="display:none;"><input type="hidden" name="row[${m}][currentid]" id="currentid${m}" class="currentid form-control" readonly="true" style="font-weight:bold;" value="${value.id}"/></td>
+                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" onblur="checkMRCNumFn(this)" ondblclick="releaseMRCFn(this)" readonly value="${value.MRCNumber}"/></td>
+                    <td style="width:30%;"><input type="text" name="row[${m}][Remark]" placeholder="Enter remark here" id="Remark${m}" class="Remark form-control" onkeyup="remarkFn(this)" value="${(value.remark == null || value.remark == "") ? "" : value.remark}"/></td>
+                    <td style="width:30%;"><select id="Status${m}" class="select2 form-control Status" name="row[${m}][Status]" onchange="statusFn(this)"></select></td>
+                    <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF;display:none;"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+                </tr>`);
+
+                var selected_status = `<option selected value="${value.ActiveStatus}">${value.ActiveStatus}</option>`;
+                var status_option = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+                $(`#Status${m}`).append(status_option);
+                $(`#Status${m} option[value="${value.ActiveStatus}"]`).remove();
+                $(`#Status${m}`).append(selected_status).select2({minimumResultsForSearch: -1});
+
+                if(parseInt(value.mrc_count) > 0){
+                    $(`#removebtn${m}`).remove();
+                }
+                else if(parseInt(value.mrc_count) == 0){
+                    $(`#removebtn${m}`).show();
+                }
+            });
+            renumberRows();
+        }
+
+        $("#mrc_btn").click(function() {
+            ++i;
+            ++m;
+            ++j;
+            var lastrowcount = $('#mrcDynamicTable > tbody > tr:last').find('td').eq(1).find('input').val();
+            var mrc_num = $(`#MrcNumber${lastrowcount}`).val();
+
+            if(mrc_num !== undefined && mrc_num == ""){
+                $(`#MrcNumber${lastrowcount}`).css('background-color',errorcolor);
+                toastrMessage('error',"Please insert valid data on highlighted field","Error");
+            }
+            else{
+                $("#mrcDynamicTable > tbody").append(`<tr id="rowind${m}">
+                    <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
+                    <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
+                    <td style="display:none;"><input type="hidden" name="row[${m}][currentid]" id="currentid${m}" class="currentid form-control" readonly="true" style="font-weight:bold;"/></td>
+                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" onblur="checkMRCNumFn(this)"/></td>
+                    <td style="width:30%;"><input type="text" name="row[${m}][Remark]" placeholder="Enter remark here" id="Remark${m}" class="Remark form-control" onkeyup="remarkFn(this)"/></td>
+                    <td style="width:30%;"><select id="Status${m}" class="select2 form-control Status" name="row[${m}][Status]" onchange="statusFn(this)"></select></td>
+                    <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+                </tr>`);
+
+                var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+                $(`#Status${m}`).append(statusopt).select2({
+                    placeholder: "Select status here",
+                    minimumResultsForSearch: -1
+                });
+                renumberRows();
+            }
+        });
+
+        $("#savemrcbtn").click(function() {
+            var registerForm = $("#MRCRegister");
+            var formData = registerForm.serialize();
+            $.ajax({
+                url: '/savemrc',
+                type: 'POST',
+                data: formData,
+                beforeSend: function() {
+                    blockPage(cardSection, `Submitting mrc number...`);
+                    $('#savemrcbtn').text('Submitting...');
+                    $('#savemrcbtn').prop("disabled", true);
+                },
+                error: function () { 
+                    unblockPage(cardSection);
+                },
+                success:async function(data) {
+                    await submitMRCDataFn(data);
+                    unblockPage(cardSection);
+                },
+            });
+        });
+
+        function submitMRCDataFn(data){
+            if (data.errorv2) {
+                $('#mrcDynamicTable > tbody > tr').each(function(index) {
+                    let k = $(this).find('.vals').val()
+                    var status = $(`#Status${k}`).val();
+                    var mrc_number = $(`#MrcNumber${k}`).val();
+
+                    if (status == null || status == "") {
+                        $(`#select2-Status${k}-container`).parent().css('background-color', errorcolor);
+                    }
+                    if (($(`#MrcNumber${k}`).val()) != undefined) {
+                        if (mrc_number == "" || mrc_number == null) {
+                            $(`#MrcNumber${k}`).css("background", errorcolor);
+                        }
+                    }
+                });
+                $('#savemrcbtn').text('Submit');
+                $('#savemrcbtn').prop("disabled", false);
+                toastrMessage('error', "Please fill all highlighted required fields", "Error");
+                unblockPage(cardSection);
+            }
+            else if (data.dberrors) {
+                $('#savemrcbtn').text('Submit');
+                $('#savemrcbtn').prop("disabled", false);
+                toastrMessage('error', "Please contact administrator", "Error");
+                unblockPage(cardSection);
+            } 
+            else if (data.emptyerror) {
+                $('#savemrcbtn').text('Submit');
+                $('#savemrcbtn').prop("disabled", false);
+                toastrMessage('error', "You should add atleast one mrc number", "Error");
+                unblockPage(cardSection);
+            } 
+            else if (data.success) {
+                toastrMessage('success',"Successful","Success");
+                createCustomerInfoFn(data.rec_id);
+
+                $(".info-tab-title").removeClass("active");
+                $(".info-tab-view").removeClass("active");
+
+                $("#cus-sup-info-others-tab").addClass("active");
+                $("#cus-sup-info-others-view").addClass("active");
+
+                $("#info-mrc-tab").addClass("active");
+                $("#info-mrc-view").addClass("active");
+
+                //cusSuppActiveMRCTabFn();
+                $("#MRCRegModal").modal('hide');
+            }
+        }
+
+        $(document).on('click', '.remove-tr', function() {
+            $(this).parents('tr').remove();
+            renumberRows();
+            --i;
+        });
+
+        function renumberRows() {
+            $('#mrcDynamicTable > tbody > tr').each(function(index,el) {
+                $(this).children('td').first().text(index += 1);
+            });
+        }
+
+        function mrcNumberFn(ele) {
+            var cid = $(ele).closest('tr').find('.vals').val();
+            $(`#MrcNumber${cid}`).css("background", "white");
+        }
+
+        function remarkFn(ele) {
+            var cid = $(ele).closest('tr').find('.vals').val();
+            $(`#Remark${cid}`).css("background", "white");
+        }
+
+        function statusFn(ele) {
+            var cid = $(ele).closest('tr').find('.vals').val();
+            $(`#select2-Status${cid}-container`).parent().css({"background":"white","position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
+        }
+
+        function checkMRCNumFn(ele){
+            var cid = $(ele).closest('tr').find('.vals').val();
+            var mrc_no = $(`#MrcNumber${cid}`).val();
+            var current_id = $(`#currentid${cid}`).val();
+            current_id = (current_id == null || current_id == "") ? 0 : current_id;
+            var values = [];
+            var hasDuplicate = false;
+            $('input.MrcNumber').each(function() {
+                var val = $(this).val().trim().toLowerCase();
+                if (val && values.includes(val)) {
+                    hasDuplicate = true;
+                    return false; // Stop checking
+                }
+                values.push(val);
+            });
+
+            if (hasDuplicate) {
+                $(`#MrcNumber${cid}`).val("");
+                $(`#MrcNumber${cid}`).css("background",errorcolor);
+                toastrMessage('error',"MRC number already exist","Error");
+                return false;
+            }
+
+            if(mrc_no != "" && !hasDuplicate){
+                getMRCNameFn(mrc_no,current_id,cid);
+            }
+        }
+
+        function getMRCNameFn(mrc_no,current_id,cid){
+            var cus_mrc;
+            var mrc_id;
+            $.ajax({ 
+                url: '/fetchMRCNumber', 
+                type: 'POST',
+                data:{
+                    cus_mrc:mrc_no,
+                    mrc_id:current_id,
+                },
+                beforeSend: function() {
+                    blockPage(cardSection, `Checking availability...`);
+                },
+                success: async function(data) {
+                    await checkDuplicateMRCFn(data,cid);
+                    unblockPage(cardSection);
+                },
+                error: function () { 
+                    unblockPage(cardSection);
+                },
+            });
+        }
+
+        function checkDuplicateMRCFn(data,cid){
+            if(data.exists){
+                $(`#MrcNumber${cid}`).val("");
+                $(`#MrcNumber${cid}`).css('background-color',errorcolor);
+                toastrMessage('error',"MRC number already exist","Error");
+            }
+        }
+
+        function releaseMRCFn(ele){
+            var cid = $(ele).closest('tr').find('.vals').val();
+            $(`#MrcNumber${cid}`).prop('readonly', false);
+        }
+        //------Manage MRC End---------
 
         //Reset forms or modals starts
         function closeModalWithClearValidation() {
@@ -3585,8 +3613,10 @@
                 toastrMessage('success','Successful','Success');
                 if (parseInt(optype) == 1) {
                     refreshtbl();
-                } else if (parseInt(optype) == 2) {
+                } 
+                else if (parseInt(optype) == 2) {
                     createCustomerInfoFn(data.latest);
+                    cusSuppTabMgtInfoFn();
                     refreshtbl();
                 }
                 $("#inlineForm").modal('hide');
@@ -4251,6 +4281,7 @@
         //Start show customer doc info
         function customerInfo(recordId){
             createCustomerInfoFn(recordId);
+            cusSuppTabMgtInfoFn();
             $("#cusInfoModal").modal('show');
         }
         //End show customer doc info
@@ -4270,7 +4301,6 @@
                     await getCustomerDataFn(data);
                     await getMRCDataFn(recordId);
                     unblockPage(cardSection);
-                    cusSuppTabMgtInfoFn();
                 },
                 error: function() {
                     unblockPage(cardSection);
@@ -4354,15 +4384,43 @@
 
                 if(customer_category == "Customer"){
                     $('.info-sales-tab').show();
+                    $('#info-mrc-tab').hide();
+                    $('#info-mrc-view').hide();
+                    cusSuppActiveDocTabFn();
+                    mrc_link = "";
                 }
                 else if(customer_category == "Supplier"){
                     $('.info-purchase-tab').show();
+                    $('#info-mrc-tab').show();
+                    $('#info-mrc-view').show();
+                    cusSuppActiveMRCTabFn();
+                    mrc_link = `@can('Customer-MRC')
+                    <li>
+                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
+                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
+                        </a>
+                    </li>
+                    @endcan`;
                 }
                 else if(customer_category == "Customer&Supplier"){
                     $('.major-tab-info').show();
+                    $('#info-mrc-tab').show();
+                    $('#info-mrc-view').show();
+                    cusSuppActiveMRCTabFn();
+                    mrc_link = `@can('Customer-MRC')
+                    <li>
+                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
+                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
+                        </a>
+                    </li>
+                    @endcan`;
                 }
                 else{
                     $('.major-tab-info').hide();
+                    $('#info-mrc-tab').hide();
+                    $('#info-mrc-view').hide();
+                    cusSuppActiveDocTabFn();
+                    mrc_link = "";
                 }
 
                 var creditLimit = value.CreditLimit;
@@ -4390,7 +4448,6 @@
 
                 $('#totalsalesondemiss').text(isNaN(parseFloat(salesamount)) ? "" : numformat(parseFloat(salesamount).toFixed(2)));
                 
-
                 if(customercat == "Customer" || customercat == "Customer&Supplier" || customercat == "Person"){
                     $('#isallowedcrinfo').show();
                     $('#creditsalesinfodiv').show();
@@ -4492,18 +4549,12 @@
                 </li>
                 @endcan
                 <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
-                        <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
-                    </a>
-                </li>
+                ${mrc_link}
                 <li>
                     <a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
                         <span><i class="fa-regular fa-cloud-arrow-up"></i> Document Upload</span>
                     </a>
-                </li>
-                ${mrc_link}
-                ${upload_doc_link}`;
+                </li>`;
 
             $("#customer_action_ul").empty().append(action_links);
             $(".infoscl").collapse('show'); 
@@ -4517,9 +4568,8 @@
                 paging: false,
                 searching: true,
                 info: false,
-                "order": [
-                    [0, "asc"]
-                ],
+                autoWidth: false,
+			    deferRender: true,
                 "pagingType": "simple",
                 language: {
                     search: '',
@@ -4535,7 +4585,8 @@
                 },
                 columns: [
                     { data: 'DT_RowIndex',width:"3%"},
-                    { data: 'MRCNumber',name: 'MRCNumber',width:"50%"}, 
+                    { data: 'MRCNumber',name: 'MRCNumber',width:"34%"}, 
+                    { data: 'remark',name: 'remark',width:"33%"}, 
                     { data: 'ActiveStatus',name: 'ActiveStatus',
                         "render": function ( data, type, row, meta ) {
                             if(data == "Active"){
@@ -4548,7 +4599,7 @@
                                 return `<span class="badge bg-warning bg-glow">${data}</span>`;
                             }
                         },
-                        width:"47%"
+                        width:"30%"
                     }, 
                 ],
             });
@@ -4690,232 +4741,8 @@
                 infoTarget.html(summaryItem);
             }
         });
-        //------End collapsible------
+        //------End collapsible-------
 
-        //Start Save Mrc
-        $('body').on('click', '#savemrcbtn', function() {
-            var mc = document.getElementById("mname-error").innerHTML;
-            if (mc != "") {
-                $('#savemrcbtn').text('Add MRC');
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var registerForm = $("#MRCRegister");
-                var formData = registerForm.serialize();
-                $('#mname-error').html("");
-                $('#mstatus-error').html("");
-                $.ajax({
-                    url: '/savemrc',
-                    type: 'POST',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#savemrcbtn').text('Adding...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        if (data.errors) {
-                            if (data.errors.MrcNumber) {
-                                $('#mname-error').html(data.errors.MrcNumber[0]);
-                            }
-                            if (data.errors.status) {
-                                $('#mstatus-error').html(data.errors.status[0]);
-                            }
-                            $('#savemrcbtn').text('Add MRC');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#savemrcbtn').text('Add MRC');
-                            toastrMessage('success',"Successful","Success");
-                            $("#MRCRegister")[0].reset();
-                            $('#MrcNumber').focus();
-                            var oTable = $('#customerdatatables-mrc').dataTable();
-                            oTable.fnDraw(false);
-                        }
-                    },
-                });
-            }
-        });
-        //End Save MRC
-
-        //Start Open mrc update modal with value
-        $('#examplemodal-mrcedit').on('show.bs.modal', function(event) {
-            var button = $(event.relatedTarget)
-            var id = button.data('id')
-            var customerid = button.data('customerid')
-            var mrcnumber = button.data('mrcnumber')
-            var status = button.data('status')
-            var modal = $(this)
-            modal.find('.modal-body #mrcnumber').val(mrcnumber);
-            modal.find('.modal-body #cusids').val(customerid);
-            modal.find('.modal-body #paymentType').select2('destroy');
-            modal.find('.modal-body #status').val(status).select2();
-            modal.find('.modal-body #id').val(id);
-            $('#muname-error').html("");
-            $('#mustatus-error').html("");
-        });
-        //End Open mrc update modal with value
-        //Start mrc update 
-        $('body').on('click', '#updatemrcbutton', function() {
-            var mc = document.getElementById("muname-error").innerHTML;
-            if (mc != "") {
-                $('#updatemrcbutton').text('Update');
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var updateForm = $("#updatemrcform");
-                var cid = document.forms['updatemrcform'].elements['id'].value;
-                console.log(cid);
-                var formData = updateForm.serialize();
-                $('#muname-error').html("");
-                $('#mustatus-error').html("");
-                console.log('button clickbale')
-                $.ajax({
-                    url: '/mrcupdate/' + cid,
-                    type: 'GET',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#updatemrcbutton').text('Updating...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        if (data.errors) {
-                            if (data.errors.mrcnumber) {
-                                $('#muname-error').html(data.errors.mrcnumber[0]);
-                            }
-                            if (data.errors.status) {
-                                $('#mustatus-error').html(data.errors.status[0]);
-                            }
-                            $('#updatemrcbutton').text('Update');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#updatemrcbutton').text('Update');
-                            toastrMessage('success',"Successful","Success");
-                            $("#examplemodal-mrcedit").modal('hide');
-                            $("#updatemrcform")[0].reset();
-                            var oTable = $('#customerdatatables-mrc').dataTable();
-                            oTable.fnDraw(false);
-                            $('#customerdatatables-mrc').DataTable().ajax.reload();
-                        }
-                    },
-                });
-            }
-        });
-        //End mrc update
-        //Starts mrc delete Modal With Value 
-        $('#examplemodal-mrcdelete').on('show.bs.modal', function(event) {
-            console.log('d')
-            var button = $(event.relatedTarget)
-            var id = button.data('id')
-            console.log(id)
-            var modal = $(this)
-            modal.find('.modal-body #cid').val(id);
-            $('#mname-error').html("");
-            $('#mstatus-error').html("");
-        });
-        //End mrc delete Modal With Value
-        //Delete Records Starts
-        $('#deleteMrcbtn').click(function() {
-            var deleteForm = $("#deletemrcform");
-            var formData = deleteForm.serialize();
-            var cid = $('#cid').val();
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                url: '/mrcdelete/' + cid,
-                type: 'DELETE',
-                data: '',
-                beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                    $('#deleteMrcbtn').text('Deleting...');
-                },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                },
-                success: function(data) {
-                    if (data.errors) {
-                        $('#deleteMrcbtn').text('Delete');
-                        toastrMessage('error',"There is some record saved with this MRC Numbe","Error");
-                        $('#examplemodal-mrcdelete').modal('hide');
-                    }
-                    if (data.success) {
-                        $('#deleteMrcbtn').text('Delete');
-                        toastrMessage('success',"Successful","Success");
-                        $('#examplemodal-mrcdelete').modal('hide');
-                        var oTable = $('#customerdatatables-mrc').dataTable();
-                        oTable.fnDraw(false);
-                    }
-                }
-            })
-        });
-        //Delete Records Ends
         //MRC Search Customer
         function OpenSearchCustomer() {
             $('#blname').hide();

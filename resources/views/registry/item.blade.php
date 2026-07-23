@@ -3916,10 +3916,8 @@
 						dropdownCssClass: 'cusprop'
 					});
 
-					var statusdefopt =
-						`<option selected value="${value.status}">${value.status}</option>`;
-					var statusopt =
-						'<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+					var statusdefopt = `<option selected value="${value.status}">${value.status}</option>`;
+					var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
 					$(`#doc_status${z3}`).append(statusopt);
 					$(`#doc_status${z3} option[value="${value.status}"]`).remove();
 					$(`#doc_status${z3}`).append(statusdefopt).select2({
