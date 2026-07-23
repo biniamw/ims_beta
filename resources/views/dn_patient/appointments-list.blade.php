@@ -2364,7 +2364,7 @@
                                         <div class="col-md-6 col-lg-6 col-xl-4 p-0 text-md-left text-xl-right text-lg-left">
                                             <div>
                                                 <span class="form_title modaldocumnetnumber"></span>
-                                                
+
                                             </div>
                                             <div class="d-lg-none d-md-none d-xl-block">
                                                 <span class="form_title apt-queue-label-target"></span>
@@ -3451,7 +3451,7 @@
                                                 </a>
                                             </li>
                                             @can('Radiography Call(absent on call)')
-                                                
+
                                                 <li>
                                                     <a id="rdgoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                         <i class="fa-solid fa-phone mr-50"></i> Call
@@ -3467,7 +3467,7 @@
                                                         <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
                                                     </a>
                                                 </li>
-                                                
+
                                             @endcan
                                             @can('Radiography Request')
                                             <li>
@@ -3491,7 +3491,7 @@
                                                     <i class="fa-solid fa-upload mr-50"></i> Submit
                                                 </a>
                                             </li>
-                                            
+
                                             @can('Radiography Assign Physician')
                                             <li>
                                                 <a id="rdgassignphysician" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3861,7 +3861,7 @@
                                                     </li>
                                                 @endcan
 
-                                                
+
 
                                                 @can('Laboratory Complete')
                                                     <li>
@@ -3871,7 +3871,7 @@
                                                     </li>
                                                 @endcan
                                                 @can('Laboratory Request')
-                                            
+
                                                     <li>
                                                         <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
                                                             <i class="fa-sharp fa-solid fa-check mr-50"></i> Request
@@ -6396,7 +6396,7 @@
 
             const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-            // 2. Validate Case Number 
+            // 2. Validate Case Number
             // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
             if (isInactive) {
                 const rawCaseNo = $('.case-info-static-text').first().text().trim();
@@ -6411,13 +6411,13 @@
 
             // 3. Status Validation
             const ALLOWED_STATUSES = [
-                'In-chair for treatement', 
+                'In-chair for treatement',
                 'Radiography Submited',
-                'Waiting for radiograpy', 
+                'Waiting for radiograpy',
                 'In-chair for radiograpy',
-                'Waiting for Laboratory', 
+                'Waiting for Laboratory',
                 'On call for laboratory',
-                'In-chair for laboratory', 
+                'In-chair for laboratory',
                 'In complete',
                 'Out of schedule',
                 'In-chair for consultation' // Added consultation status
@@ -6665,7 +6665,7 @@ function initRemoteSelect2(selector, itemType) {
 
                 const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-                // 2. Validate Case Number 
+                // 2. Validate Case Number
                 // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
                 if (isInactive) {
                     const rawCaseNo = $('.case-info-static-text').first().text().trim();
@@ -6677,7 +6677,7 @@ function initRemoteSelect2(selector, itemType) {
                         return;
                     }
                 }
-                
+
                 // 2. Status Validation (Centralized)
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
@@ -7905,7 +7905,7 @@ function initRemoteSelect2(selector, itemType) {
 
                 const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-                // 2. Validate Case Number 
+                // 2. Validate Case Number
                 // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
                 if (isInactive) {
                     const rawCaseNo = $('.case-info-static-text').first().text().trim();
@@ -7947,7 +7947,7 @@ function initRemoteSelect2(selector, itemType) {
 
                 const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-                // 2. Validate Case Number 
+                // 2. Validate Case Number
                 // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
                 if (isInactive) {
                     const rawCaseNo = $('.case-info-static-text').first().text().trim();
@@ -11237,7 +11237,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     formData.append('priority', $('#assign_radiologist_priority').val() || '');
                     formData.append('examination_date', $('#assign_examination_date').val() || '');
                     formData.append('imcompletestatus', $('#imcompletestatus').val() || '');
-                    
+
                     // --- Examination Types ---
                     $('input[name="assign_radiologist_examination_type[]"]:checked').each(function() {
                         formData.append('assign_radiologist_examination_type[]', $(this).val());
@@ -14232,16 +14232,16 @@ $(document).on('click', '#editprescription', function() {
     const id = $('#prescription_id').val();
     const $modal = $('#prescriptionmodal');
     const $medList = $('#medication-list');
-    const $infoForm = $('.info-form'); 
+    const $infoForm = $('.info-form');
     const $mainForm = $('.main-form');
-    
+
     $('.footerbuttons').hide();
     $('#submitprescription').hide();
 
     // 1. UI Transition
     $infoForm.hide();
-    $mainForm.show(); 
-    $medList.empty().show(); 
+    $mainForm.show();
+    $medList.empty().show();
     rowIdx = 0; // Reset counter for fresh indexing
 
     $('#saveprescription')
@@ -14268,17 +14268,17 @@ $(document).on('click', '#editprescription', function() {
             );
         },
         success: function(response) {
-            $medList.empty(); 
+            $medList.empty();
             const items = response.data || response;
-            
+
             // Set Diagnosis / Notes
             $('#label-textarea').val(response.prescription ? response.prescription.dx : '');
 
             if (items && items.length > 0) {
                 items.forEach((item) => {
                     // Create a blank row shell
-                    createMedicationRow(); 
-                    
+                    createMedicationRow();
+
                     let currentRowIdx = rowIdx - 1;
                     let $row = $(`#row-${currentRowIdx}`);
                     let $medSelect = $row.find('.medication-select');
@@ -14287,7 +14287,7 @@ $(document).on('click', '#editprescription', function() {
                     if (item.item_id) {
                         const optionText = item.item_name || item.name || `Medication #${item.item_id}`;
                         const newOption = new Option(optionText, item.item_id, true, true);
-                        
+
                         // Attach metadata onto option in case fallbacks are needed
                         $(newOption).data({
                             dosage: item.dosage || '',
@@ -15187,7 +15187,7 @@ $(document).on('select2:select', '.medication-select', function (e) {
     // 3. Extract Metadata & Autofill (If not duplicate)
     const data = e.params.data;
     const $selectedOpt = $currentSelect.find(':selected');
-    
+
     const dosage = data.dosage || $selectedOpt.data('dosage') || '';
     const frequency = data.frequency || $selectedOpt.data('frequency') || '';
     const route = data.route || $selectedOpt.data('route') || '';
@@ -16016,11 +16016,11 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
             if (!buttonsToShow.includes('#labEditButton')) {
                 buttonsToShow.push('#labEditButton');
             }
-        } 
+        }
         else if (currentStatus === statusDraft) {
             $('#imcompletestatus').val('lab_submit_incomlpete');
             $('#labVerifyButton').html('<i class="fa-solid fa-paper-plane mr-25"></i> Submit');
-        } 
+        }
         else if (currentStatus === statusSubmitted) {
             buttonsToShow = buttonsToShow.filter(buttonId => !['#labassignphysician', '#labbacktorequest'].includes(buttonId));
             $('#imcompletestatus').val('edit_submit_incomlpete');
@@ -16076,7 +16076,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                 if (currentStatus === statusSubmitted) {
                     editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
                     return labPermissions.canAddNote;
-                } 
+                }
                 if (currentStatus === statusFindingAdded) {
                     editBtn.html('<i class="fas fa-sticky-note"></i> Edit Doctor Note');
                     return labPermissions.canAddNote;
@@ -16175,7 +16175,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                     $('#imcompletestatus').val('submit_incomlpete');
                     $('#rdgVerifyButton').html('<i class="fa-solid fa-paper-plane mr-50"></i> Submit');
                 }
-                
+
                 else{
                         // Reset back to original if active
                         $('#rdgVerifyButton').html('<i class="fa-solid fa-check mr-50"></i> Request');
@@ -16185,7 +16185,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktoButton');
                 }
-                
+
             }
            // Force Edit button visibility for inactive appointments or submitted-in-chair states
             // Guarded: WILL NOT push if appointment/status is completed
@@ -16584,14 +16584,14 @@ function toggleSectionContent(content, containerSelector) {
                             disableRadioRow();
                         }
                         else if (record.status == submitedStatus) {
-                            
+
                             btnText = 'Add Doctor Note';
                             btnIcon = 'fa-comment-medical';
                             $('.docctornotesubmissionrow').show();
                             $('.labcategorycard').hide();
                             disableRadioRow();
                         } else if (record.status == doctornoteStatus) {
-                            
+
                             btnText = 'Update Doctor Note';
                             btnIcon = 'fa-comment-medical';
                             $('.docctornotesubmissionrow').show();
@@ -16602,7 +16602,7 @@ function toggleSectionContent(content, containerSelector) {
                             btnIcon = 'fa-upload';
                             $('.docctornotesubmissionrow').hide();
                             $('.labcategorycard').hide();
-                            
+
                             disableRadioRow();
                         } else if (record.status == onAppointedStatus) {
                             btnText = 'Submit';
@@ -17062,7 +17062,7 @@ function editRadiographyRecord(recordId) {
                     $('#assignOrNextAppoitment').html('Update Submit');
                     disableRadioRow();
                     enableSubmission();
-                } 
+                }
                 else if (record.status == SUBMITTED || record.status == "{{ config('dn_constants.in_chair_finding_radiography_status') }}") {
                     $('.xrayclass').show();
                     $('.findingclass').show();
@@ -17597,7 +17597,7 @@ function editRadiographyRecord(recordId) {
             });
 
             $('#labbacktodraft').click(async function() {
-                
+
                 // 1. Get current status safely (Handles input controls or plain text nodes)
                     const $statusEl = $('#aptStatus');
                     const rawStatus = $statusEl.is('input, select, textarea') ? $statusEl.val() : $statusEl.text();
@@ -18138,7 +18138,7 @@ function editRadiographyRecord(recordId) {
 
                 // 3. Validation Gate
                 if (!allowedStatuses.includes(currentStatus)) {
-                    
+
                     // 1. Sanitize/Format status string cleanly
                     const formattedStatus = currentStatus?.trim() || 'Empty';
                     // 2. Standard Toastr.warning call with options override
@@ -18893,7 +18893,7 @@ function editRadiographyRecord(recordId) {
                 message = isInactive ? "Are you sure you want to directly submit this radiography request?" : "Are you sure you want to request this radiography?";
                 buttonText = "Yes";
                 if(isInactive){
-                    
+
                         $('#radioraphyInfoModal').modal('hide');
                         editRadiographyRecord(recID);
                 } else{
@@ -18957,7 +18957,7 @@ function editRadiographyRecord(recordId) {
                 }
                 else {
                     if (await showAlertConfirmationModal(actionType, message, buttonText)) {
-                        
+
                         $.ajax({
                             type: "GET",
                             url: `api/request-laboratory/${recID}`,
@@ -19001,7 +19001,7 @@ function editRadiographyRecord(recordId) {
                         });
                     }
                 }
-                
+
             });
 
             $('#externalLabVerifybutton').click(async function() {
@@ -25366,29 +25366,26 @@ $(document).on('click', '#generatecaseno', function(e) {
                     const ctx = canvas.getContext('2d');
                     if (ctx) {
                         const img = new Image();
-
                         // Fix CORS cross-origin configuration if fetching across subdomains
                         img.crossOrigin = "anonymous";
-
                         img.onload = function() {
                             ctx.clearRect(0, 0, canvas.width, canvas.height);
                             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                             $('.signature_div').show();
                             setTimeout(hideLoadingState, 500);
                         };
-
                         img.onerror = function() {
                             console.error("Failed to load signature image from path: " + img.src);
                             setTimeout(hideLoadingState, 500);
                         };
-
                         // 🌟 THE FIX: Ensure the path starts at the domain root level (/)
                         const cleanPath = consent_info.signature.startsWith('/')
                             ? consent_info.signature
                             : '/' + consent_info.signature;
-
                         img.src = cleanPath;
-                    } else {
+                    }
+                    else
+                    {
                         setTimeout(hideLoadingState, 500);
                     }
                 } else {
