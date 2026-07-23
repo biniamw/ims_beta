@@ -3690,6 +3690,7 @@
                                                                     <option value="manager_monitoring">Manager Monitoring</option>
                                                                     <option value="spa_monitoring">Spa Monitoring</option>
                                                                     <option value="salon_monitoring">Salon Monitoring</option>
+                                                                    <option value="consent">Consent Collection</option>
                                                                   </select>
                                                                 </div>
                                                               </div>
@@ -3773,6 +3774,7 @@
 
                                                   </div>
                                                   {{-- @endcan --}}
+
 
                                                     </div>
                                                   </div>

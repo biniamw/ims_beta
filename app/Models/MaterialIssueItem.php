@@ -10,6 +10,7 @@ class MaterialIssueItem extends Model
 
     protected $casts = [
         'qty_requested' => 'decimal:3',
+        'qty_issued' => 'decimal:3',
         'unit_cost_snapshot' => 'decimal:4',
     ];
 
@@ -17,6 +18,7 @@ class MaterialIssueItem extends Model
         'material_issue_request_id',
         'regitems_id',
         'qty_requested',
+        'qty_issued',
         'unit_label',
         'unit_cost_snapshot',
     ];

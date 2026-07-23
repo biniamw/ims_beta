@@ -10,17 +10,24 @@ class MaterialIssueRequest extends Model
 
     /**
      * References the shared `statuses` table (id 1 = Pending, an existing
-     * row; 32 = Issued, 33 = Rejected — new rows added alongside this
-     * column) rather than a bare string column, matching the app's
-     * statuses_id convention used elsewhere (e.g. store_devices).
+     * row; 32 = Issued, 33 = Rejected, 34 = Store Confirmed — new rows added
+     * alongside these columns) rather than a bare string column, matching
+     * the app's statuses_id convention used elsewhere (e.g. store_devices).
+     *
+     * Lifecycle: PENDING -> STORE_CONFIRMED (store officer confirmed, stock
+     * deducted) -> ISSUED (receiving therapist also confirmed — ISSUED now
+     * means "fully complete", not just "store approved"). REJECTED is only
+     * reachable from PENDING.
      */
     public const STATUS_PENDING = 1;
     public const STATUS_ISSUED = 32;
     public const STATUS_REJECTED = 33;
+    public const STATUS_STORE_CONFIRMED = 34;
 
     protected $casts = [
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime',
+        'received_at' => 'datetime',
     ];
 
     protected $fillable = [
@@ -35,6 +42,9 @@ class MaterialIssueRequest extends Model
         'rejected_by_store_device_id',
         'rejected_at',
         'reason',
+        'received_by_employees_id',
+        'received_at',
+        'received_signature_data',
     ];
 
     public function items()

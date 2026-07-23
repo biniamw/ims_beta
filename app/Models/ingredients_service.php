@@ -22,5 +22,6 @@ class ingredients_service extends Model
     'remark',
     'statuses_id',
     'users_id',
+    'is_issuable_to_therapist',
   ];
 }
