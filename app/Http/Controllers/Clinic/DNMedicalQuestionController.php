@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Broadcast;
 use Carbon\Carbon;
 use App\Traits\BroadcastsUpdates;
+use Symfony\Component\HttpFoundation\File\File;
 
 class DNMedicalQuestionController extends Controller
 {
@@ -411,32 +412,6 @@ public function triggerConsent(Request $request)
     return response()->json(['status' => 'success']);
 }
 
-// public function checkConsent($dev_id)
-// {
-//   $tab_info = DB::table('dn_medical_question_tablets')
-//     ->where('device_id', $dev_id)
-//     ->first();
-
-//   if (!$tab_info) {
-//     return response()->json(['data' => []]);
-//   }
-
-//   $client_info = DB::table('dn_medical_question_patient_lists')
-//     ->join('memberships', 'dn_medical_question_patient_lists.memberships_id', '=', 'memberships.id')
-//     ->select(
-//       'memberships.id',
-//       DB::raw("CONCAT(memberships.first_name, ' ', COALESCE(memberships.middle_name, '')) as full_name"),
-//       'dn_medical_question_patient_lists.service_type'
-//     )
-//     ->where('dn_medical_question_patient_lists.concet_tablets_id', $tab_info->id)
-//     ->where('dn_medical_question_patient_lists.statuses_id', 9) // Only get pending clients
-//     ->get();
-
-//   return response()->json([
-//     'data' => $client_info,
-//   ]);
-// }
-
 public function checkConsent($dev_id)
 {
     $tab_info = DB::table('dn_medical_question_tablets')
@@ -636,177 +611,6 @@ public function spa_settings()
     'users' => $users,
     ]);
 }
-
-/**
-    * Show the form for creating a new resource.
-    */
-// public function create(Request $request)
-// {
-//   $request->validate([
-//     'is_employee' => 'nullable|boolean',
-//     'title' => 'required|string|in:Mr.,Ms.,Mrs.,Dr.',
-//     'first_name' => 'required|string|max:255',
-//     'middle_name' => 'required|nullable|string|max:255',
-//     'last_name' => 'required|string|max:255',
-//     'gender' => 'required|string|in:Male,Female,Other',
-//     'dob' => 'required|date',
-//     'age' => 'required|integer|min:0|max:150',
-//     'blood_type' => 'required|string|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
-//     'nationality' => 'required|string|max:255',
-//     'tin' => 'nullable|string|max:50',
-//     'registration_date' => 'required|date',
-//     'status' => 'required|string|in:Active,Inactive',
-//     'primary_phone' => 'required|string|max:20',
-//     'secondary_phone' => 'nullable|string|max:20',
-//     'email' => 'nullable|email|max:255',
-//     'country' => 'required|string|max:255',
-//     'region_city' => 'required|string|max:255',
-//     'zone_subcity' => 'required|string|max:255',
-//     'kebele' => 'required|string|max:50',
-//     'house_number' => 'required|string|max:50',
-//     'street_address' => 'required|string|max:255',
-//     'occupation' => 'required|string|max:255',
-//     'marital_status' => 'required|string|in:Single,Married,Divorced,Widowed',
-//     'religion' => 'nullable|string|max:255',
-//     'medical_info' => 'nullable|string',
-//     'emergency_name' => 'nullable|string|max:255',
-//     'emergency_phone' => 'nullable|string|max:20',
-//     'emergency_street_address' => 'nullable|string|max:255',
-//     'profile_photo' => 'required|image|max:2048', // Max 2MB
-//     'identification_document' => 'required|file|max:5120', // Max 5MB
-//   ]);
-
-//   $profilePhotoPath = null;
-//   if ($request->hasFile('profile_photo')) {
-//     $file = $request->file('profile_photo');
-
-//     // Generate unique filename
-//     $fn = $file->getClientOriginalName();
-//     $name = explode('.', $fn)[0];
-//     $documentName = preg_replace('/\s+/', '-', $name);
-//     $uniqueId = 'client_' . rand(1000, 9999); // Replace with MemberId or other identifier if available
-//     $profilePhotoName =
-//       $uniqueId . '_profile_' . $documentName . '_' . rand() . '-' . time() . '.' . $file->extension();
-
-//     // Define storage path
-//     $pathProfilePhoto = public_path('clients/photos/');
-
-//     // Ensure directory exists
-//     if (!file_exists($pathProfilePhoto)) {
-//       mkdir($pathProfilePhoto, 0755, true);
-//     }
-
-//     // Move file to public/clients/photos/
-//     $file->move($pathProfilePhoto, $profilePhotoName);
-
-//     $profilePhotoPath = 'clients/photos/' . $profilePhotoName;
-//   }
-
-//   $idDocumentPath = null;
-//   if ($request->hasFile('identification_document')) {
-//     $file = $request->file('identification_document');
-
-//     // Generate unique filename for ID document
-//     $fn = $file->getClientOriginalName();
-//     $name = explode('.', $fn)[0];
-//     $documentName = preg_replace('/\s+/', '-', $name);
-//     $uniqueId = 'client_' . rand(1000, 9999); // Replace with MemberId if available
-//     $idDocumentName = $uniqueId . '_id_' . $documentName . '_' . rand() . '-' . time() . '.' . $file->extension();
-
-//     // Define storage path
-//     $pathIdDocument = public_path('clients/ids/');
-
-//     // Ensure directory exists
-//     if (!file_exists($pathIdDocument)) {
-//       mkdir($pathIdDocument, 0755, true);
-//     }
-
-//     // Move file to public/clients/ids/
-//     $file->move($pathIdDocument, $idDocumentName);
-
-//     $idDocumentPath = 'clients/ids/' . $idDocumentName;
-//   }
-
-//   // Generate a unique MemberId in the format "CLT 1234"
-//   $maxAttempts = 10; // Prevent infinite loops
-//   $attempt = 0;
-//   $newMemberId = null;
-
-//   while ($attempt < $maxAttempts) {
-//     $randomNumber = rand(1000, 9999);
-//     $newMemberId = "CLT {$randomNumber}";
-
-//     // Check if this MemberId already exists
-//     if (!Membership::where('MemberId', $newMemberId)->exists()) {
-//       break; // Unique MemberId found, exit the loop
-//     }
-
-//     $attempt++;
-//   }
-
-//   if ($attempt >= $maxAttempts) {
-//     return response()->json(['error' => 'Failed to generate a unique client number.'], 500);
-//   }
-
-//   // Create the Membership record
-//   Membership::updateOrCreate(
-//     ['id' => $request->client_id ?? null], // Use client_id if provided, otherwise create a new record
-//     [
-//       'Name' => trim("{$request->title} {$request->first_name} {$request->middle_name} {$request->last_name}"),
-//       'first_name' => $request->first_name,
-//       'middle_name' => $request->middle_name,
-//       'last_name' => $request->last_name,
-//       'TinNumber' => $request->tin,
-//       'Nationality' => $request->nationality,
-//       'Country' => $request->country,
-//       'age' => $request->age,
-//       'cities_id' => $request->region_city, // Map region_city to cities_id (adjust if separate field exists)
-//       'subcities_id' => $request->zone_subcity,
-//       'Woreda' => $request->kebele,
-//       'Location' => $request->street_address,
-//       'Mobile' => $request->primary_phone,
-//       'Phone' => $request->secondary_phone,
-//       'Email' => $request->email,
-//       'ResidanceId' => $request->house_number,
-//       'DOB' => $request->dob,
-//       'Occupation' => $request->occupation,
-//       'Gender' => $request->gender,
-//       'IdentificationId' => $idDocumentPath,
-//       'HealthStatus' => $request->blood_type, // Map blood_type to HealthStatus
-//       'Memo' => $request->medical_info,
-//       'marital_status' => $request->marital_status,
-//       'religion' => $request->religion,
-//       'Picture' => $profilePhotoPath,
-//       'Status' => $request->status ?? 'Active',
-//       'CreatedBy' => auth()->user()->id ?? null, // Assuming authenticated user
-//       'CreatedDate' => now(),
-//       'LastEditedBy' => auth()->user()->id ?? null,
-//       'LastEditedDate' => now(),
-//       'EmergencyName' => $request->emergency_name,
-//       'EmergencyMobile' => $request->emergency_phone,
-//       'EmergencyLocation' => $request->emergency_street_address,
-//       'DateOfJoining' => $request->registration_date,
-//       // Fields not in form but in fillable (set to null or handle elsewhere)
-//       'MemberId' => $newMemberId,
-//       // 'PassportNo' => null,
-//       // 'LoyalityStatus' => null,
-//       'devices_id' => null,
-//       // 'PersonUUID' => null,
-//       // 'LeftThumb' => null,
-//       // 'LeftIndex' => null,
-//       // 'LeftMiddle' => null,
-//       // 'LeftRing' => null,
-//       // 'LeftPinky' => null,
-//       // 'RightThumb' => null,
-//       // 'RightIndex' => null,
-//       // 'RightMiddle' => null,
-//       // 'RightRing' => null,
-//       // 'RightPinky' => null,
-//     ]
-//   );
-
-//   return response()->json(['success' => 'Client registered successfully.']);
-// }
 
 public function create(Request $request)
 {
@@ -2244,22 +2048,28 @@ public function consent_store(Request $request)
         }
 
         // Process the signature securely
-        $fileName = null; // 🌟 FIX 1: Initialize variable to prevent undefined errors if no signature is passed
-        if ($request->filled('signature')) {
-            $signatureData = $request->input('signature');
-            $folderPath = public_path('concet_signature/uploads/clinic/');
-            if (!file_exists($folderPath)) {
-                mkdir($folderPath, 0755, true);
+            $fileName = null; // 🌟 FIX 1: Initialize variable to prevent undefined errors if no signature is passed
+            if ($request->filled('signature')) {
+                $signatureData = $request->input('signature');
+                if (str_contains($signatureData, ';base64,')) {
+                    $image_parts = explode(';base64,', $signatureData);
+                    $image_base64 = base64_decode($image_parts[1], true);
+                    if ($image_base64 !== false) {
+                        // 1. Save base64 data to a temporary file path
+                        $tempFilePath = sys_get_temp_dir() . '/' . uniqid('temp_sig_') . '.tmp';
+                        file_put_contents($tempFilePath, $image_base64);
+                        // 2. Wrap temporary file in Symfony File object to enable move()
+                        $tempFile = new File($tempFilePath);
+                        // 3. Define target directory and new file name
+                        $folderPath = public_path('concet_signature/uploads/clinic');
+                        $fileName = 'signature_' . uniqid() . '.png';
+                        // 4. Move the file (move() creates missing folders automatically)
+                        $movedFile = $tempFile->move($folderPath, $fileName);
+                        // Relative path to store in database
+                        $signaturePath = 'concet_signature/uploads/clinic/' . $fileName;
+                    }
+                }
             }
-
-            if (str_contains($signatureData, ';base64,')) {
-                $image_parts = explode(';base64,', $signatureData);
-                $image_base64 = base64_decode($image_parts[1]);
-                $fileName = 'signature_' . uniqid() . '.png';
-                $filePath = $folderPath . $fileName;
-                file_put_contents($filePath, $image_base64);
-            }
-        }
 
         if (empty($request->pt_med_quest_id)) {
             // Create main consent record
