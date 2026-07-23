@@ -370,7 +370,7 @@ return [
         'laboratory_status' => [
             0 => 'Draft',
             1 => 'Waiting for laboratory',
-            2 => 'Submitted',
+            2 => 'Laboratory Submitted',
             3 => 'Delivered',
             4 => 'Completed',
             5 => 'Void',

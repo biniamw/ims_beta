@@ -760,12 +760,6 @@ class clientController extends Controller
       ->get()
       ->count();
 
-    $countries = DB::table('countries')
-      ->join('statuses', 'countries.statuses_id', '=', 'statuses.id')
-      ->select('countries.name', 'countries.id', 'statuses.StatusName as status')
-      ->where('statuses.id', 9)
-      ->get();
-
     $users = DB::table('users')->get();
 
     $host = request()->getHttpHost();
@@ -853,7 +847,6 @@ class clientController extends Controller
 
     return view('spa.pusher_concent_with_out', [
       'host' => $host,
-      'countries' => $countries,
       'terms' => $terms,
       'cities' => $cities,
       'concent' => $concent,

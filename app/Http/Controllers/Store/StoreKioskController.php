@@ -63,6 +63,7 @@ class StoreKioskController extends Controller
                 $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
 
                 return [
+                    'id' => $item->id,
                     'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
                     'qty' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
                     'unit' => $item->unit_label ?: '',
@@ -88,21 +89,101 @@ class StoreKioskController extends Controller
     }
 
     /**
-     * Roster for the "Who is Signing?" picker shown before the signature
-     * pad — the same opt-in list as PIN mode (employees with a store_pin
-     * set), just without needing the PIN itself since the drawn signature
-     * is the proof; this is what ties a signature approval to a specific
-     * employee instead of leaving it anonymous.
+     * Second queue: requests the store officer already confirmed (stock
+     * already deducted) and are now waiting on the receiving therapist.
+     * Items show qty_issued (what was actually handed over), not the
+     * original qty_requested — the therapist confirms against reality.
      */
-    public function officers()
+    public function pendingReceipt(Request $request)
     {
+        $requests = MaterialIssueRequest::where('statuses_id', MaterialIssueRequest::STATUS_STORE_CONFIRMED)
+            ->orderBy('id')
+            ->get();
+
+        $data = $requests->map(function (MaterialIssueRequest $issueRequest) {
+            $service = DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->first();
+            $therapist = $service && $service->therapists_id
+                ? DB::table('employees')->where('id', $service->therapists_id)->first()
+                : null;
+            $serviceName = $issueRequest->services_id
+                ? optional(DB::table('services')->where('id', $issueRequest->services_id)->first())->ServiceName
+                : null;
+
+            $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)
+                ->where(function ($query) {
+                    $query->whereNull('qty_issued')->orWhere('qty_issued', '>', 0);
+                })
+                ->get();
+            $itemRows = $items->map(function (MaterialIssueItem $item) {
+                $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+                $qty = $item->qty_issued !== null ? $item->qty_issued : $item->qty_requested;
+
+                return [
+                    'id' => $item->id,
+                    'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
+                    'qty' => rtrim(rtrim(sprintf('%.3f', (float) $qty), '0'), '.'),
+                    'unit' => $item->unit_label ?: '',
+                ];
+            })->values();
+
+            return [
+                'id' => $issueRequest->id,
+                'ticket_no' => $service->ticket_no ?? null,
+                'floor' => $service->floor ?? null,
+                'therapist_id' => $service->therapists_id ?? null,
+                'therapist_name' => $therapist->name ?? 'N/A',
+                'service_name' => $serviceName ?: 'N/A',
+                'items' => $itemRows,
+                'confirmed_at' => optional($issueRequest->approved_at)->toDateTimeString(),
+            ];
+        })->values();
+
+        return response()->json([
+            'requests' => $data,
+            'total_pending' => $data->count(),
+            'approval_method' => $this->approvalMethod(),
+        ]);
+    }
+
+    /**
+     * Shared by both the store officer's "Select Your Name" picker (called
+     * with no params, unchanged) and the receiver-confirmation picker
+     * (called with material_issue_request_id) — when scoped, narrows the
+     * roster to just the therapist actually assigned to that request so
+     * confirming receipt is a single tap instead of a full roster scroll.
+     * Falls back to the full roster (scoped: false) if that therapist has
+     * no store_pin set yet or can't be resolved — never dead-ends the kiosk.
+     */
+    public function officers(Request $request)
+    {
+        $requestId = $request->query('material_issue_request_id');
+
+        if (!empty($requestId)) {
+            $issueRequest = MaterialIssueRequest::find($requestId);
+            $service = $issueRequest
+                ? DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->first()
+                : null;
+
+            if ($service && $service->therapists_id) {
+                $therapist = DB::table('employees')
+                    ->whereNotNull('store_pin')
+                    ->where('Status', 'Active')
+                    ->where('id', $service->therapists_id)
+                    ->first(['id', 'name']);
+
+                if ($therapist) {
+                    return response()->json(['officers' => [$therapist], 'scoped' => true]);
+                }
+            }
+        }
+
         $officers = DB::table('employees')
             ->whereNotNull('store_pin')
             ->where('Status', 'Active')
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        return response()->json(['officers' => $officers]);
+        return response()->json(['officers' => $officers, 'scoped' => false]);
     }
 
     private function approvalMethod(): string
@@ -112,19 +193,23 @@ class StoreKioskController extends Controller
         return in_array($method, ['pin', 'signature', 'both'], true) ? $method : 'pin';
     }
 
-    public function approve(Request $request)
+    /**
+     * Resolves the acting employee + credential from a PIN-or-signature
+     * kiosk request, honoring the site's approval_method setting. Shared by
+     * the store officer's confirm-issue step and the receiver's
+     * confirm-receipt step (per the product decision to reuse the same
+     * approval method/UI for both) — the caller decides what to do with
+     * the resolved actor. Returns either ['error' => string, 'code' => int]
+     * or ['employee_id' => ?int, 'employee_name' => ?string, 'signature' => ?string].
+     */
+    private function resolveKioskActor(Request $request): array
     {
-        $requestId = $request->input('material_issue_request_id');
-
-        if (empty($requestId)) {
-            return response()->json(['message' => 'Request is required.'], 422);
-        }
-
         // The server decides what's actually allowed, not the client — a
         // setting change made from another tab takes effect on the very
-        // next approval, not just after the kiosk reloads. In 'both' mode
-        // either credential is accepted; in single-method mode, submitting
-        // the other one is rejected (kept from the original strict check).
+        // next confirmation, not just after the kiosk reloads. In 'both'
+        // mode either credential is accepted; in single-method mode,
+        // submitting the other one is rejected (kept from the original
+        // strict check).
         $approvalMethod = $this->approvalMethod();
         $allowSignature = in_array($approvalMethod, ['signature', 'both'], true);
         $allowPin = in_array($approvalMethod, ['pin', 'both'], true);
@@ -134,14 +219,14 @@ class StoreKioskController extends Controller
 
         if ($allowSignature && $signature !== '') {
             if (!str_starts_with($signature, 'data:image/')) {
-                return response()->json(['message' => 'A signature is required.'], 422);
+                return ['error' => 'A signature is required.', 'code' => 422];
             }
 
             // The kiosk asks "Who is Signing?" before the pad opens so a
-            // signature approval can still be tagged to a specific officer
-            // (same opt-in roster as PIN mode) — but tolerate it being
-            // omitted rather than 422ing, since it's the officer picking
-            // their own name, not a required credential.
+            // signature confirmation can still be tagged to a specific
+            // employee (same opt-in roster as PIN mode) — but tolerate it
+            // being omitted rather than 422ing, since it's the person
+            // picking their own name, not a required credential.
             $employeeId = null;
             $employeeName = null;
             $requestedEmployeeId = $request->input('employee_id');
@@ -159,14 +244,14 @@ class StoreKioskController extends Controller
                 }
             }
 
-            return $this->finalizeApproval($requestId, $employeeId, $signature, $employeeName);
+            return ['employee_id' => $employeeId, 'employee_name' => $employeeName, 'signature' => $signature];
         }
 
         if ($allowPin && $pin !== '') {
-            // The kiosk has the officer pick their own name (same "Select
+            // The kiosk has the person pick their own name (same "Select
             // Your Name" roster used before the signature pad) before the
             // PIN pad opens, so the PIN is checked against that specific
-            // employee rather than scanned against every officer's hash —
+            // employee rather than scanned against every candidate's hash —
             // closes the same PIN-collision cross-account gap fixed for
             // My Transactions. $requestedEmployeeId is still optional here
             // so this endpoint tolerates a caller that skips the picker.
@@ -180,7 +265,7 @@ class StoreKioskController extends Controller
                     ->first(['id', 'name', 'store_pin']);
 
                 if (!$employee || !Hash::check($pin, $employee->store_pin)) {
-                    return response()->json(['message' => 'Incorrect PIN.'], 401);
+                    return ['error' => 'Incorrect PIN.', 'code' => 401];
                 }
             } else {
                 $employee = DB::table('employees')
@@ -190,18 +275,78 @@ class StoreKioskController extends Controller
                     ->first(fn ($candidate) => Hash::check($pin, $candidate->store_pin));
 
                 if (!$employee) {
-                    return response()->json(['message' => 'Incorrect PIN.'], 401);
+                    return ['error' => 'Incorrect PIN.', 'code' => 401];
                 }
             }
 
-            return $this->finalizeApproval($requestId, $employee->id, null, $employee->name);
+            return ['employee_id' => $employee->id, 'employee_name' => $employee->name, 'signature' => null];
         }
 
         if ($approvalMethod === 'signature') {
-            return response()->json(['message' => 'A signature is required.'], 422);
+            return ['error' => 'A signature is required.', 'code' => 422];
         }
 
-        return response()->json(['message' => 'Request and PIN are required.'], 422);
+        return ['error' => 'Request and PIN are required.', 'code' => 422];
+    }
+
+    /**
+     * Store officer's step: validates PIN/signature, applies any item
+     * qty adjustments from the kiosk, and confirms. This used to be the
+     * single "approve" step; it's now the first of two (see
+     * finalizeStoreConfirmation()).
+     */
+    public function confirmIssue(Request $request)
+    {
+        $requestId = $request->input('material_issue_request_id');
+
+        if (empty($requestId)) {
+            return response()->json(['message' => 'Request is required.'], 422);
+        }
+
+        $actor = $this->resolveKioskActor($request);
+
+        if (isset($actor['error'])) {
+            return response()->json(['message' => $actor['error']], $actor['code']);
+        }
+
+        // {id, qty_issued} per line the officer may have reduced/removed —
+        // missing/omitted entirely (e.g. a stale kiosk tab) degrades safely
+        // to "use the full requested qty for everything".
+        $itemAdjustments = collect($request->input('items', []))
+            ->filter(fn ($row) => isset($row['id']))
+            ->keyBy(fn ($row) => (int) $row['id'])
+            ->map(fn ($row) => isset($row['qty_issued']) ? (float) $row['qty_issued'] : null)
+            ->filter(fn ($qty) => $qty !== null);
+
+        return $this->finalizeStoreConfirmation(
+            $requestId,
+            $actor['employee_id'],
+            $actor['signature'],
+            $actor['employee_name'],
+            $itemAdjustments
+        );
+    }
+
+    /**
+     * Receiving therapist's step: same PIN/signature validation as the
+     * store officer, but no stock/ledger writes — purely a second sign-off
+     * that marks the request fully complete.
+     */
+    public function confirmReceipt(Request $request)
+    {
+        $requestId = $request->input('material_issue_request_id');
+
+        if (empty($requestId)) {
+            return response()->json(['message' => 'Request is required.'], 422);
+        }
+
+        $actor = $this->resolveKioskActor($request);
+
+        if (isset($actor['error'])) {
+            return response()->json(['message' => $actor['error']], $actor['code']);
+        }
+
+        return $this->finalizeReceiptConfirmation($requestId, $actor['employee_id'], $actor['signature'], $actor['employee_name']);
     }
 
     /**
@@ -231,8 +376,12 @@ class StoreKioskController extends Controller
             return response()->json(['message' => 'Incorrect PIN.'], 401);
         }
 
+        // Reflects what THIS officer did — a just-store-confirmed handout
+        // shouldn't vanish from their own history just because the
+        // receiving therapist hasn't separately confirmed yet (which the
+        // officer has no visibility into or control over).
         $query = MaterialIssueRequest::where('approved_by_employees_id', $employee->id)
-            ->where('statuses_id', MaterialIssueRequest::STATUS_ISSUED);
+            ->whereIn('statuses_id', [MaterialIssueRequest::STATUS_STORE_CONFIRMED, MaterialIssueRequest::STATUS_ISSUED]);
 
         $dateFrom = $request->input('date_from');
         $dateTo = $request->input('date_to');
@@ -281,14 +430,18 @@ class StoreKioskController extends Controller
     }
 
     /**
-     * Shared by both approval methods: locks the request + decrements
-     * stock identically either way. Only the actor identity differs —
-     * PIN identifies a specific employee; signature has no employee id
-     * (the drawn signature itself is the proof-of-receipt on file instead).
+     * Step 1 of 2: locks the request, applies the officer's per-item
+     * adjustments, decrements stock, and moves the request to
+     * STORE_CONFIRMED (not ISSUED — that's now finalizeReceiptConfirmation()'s
+     * job). Shared by both PIN and signature confirmation — only the actor
+     * identity differs (PIN identifies a specific employee; signature has
+     * no employee id unless one was optionally picked).
      */
-    private function finalizeApproval($requestId, ?int $employeeId, ?string $signature, ?string $employeeName = null)
+    private function finalizeStoreConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName, $itemAdjustments = null)
     {
-        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName) {
+        $itemAdjustments = $itemAdjustments ?? collect();
+
+        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName, $itemAdjustments) {
             $issueRequest = MaterialIssueRequest::where('id', $requestId)->lockForUpdate()->first();
 
             if (!$issueRequest) {
@@ -303,6 +456,24 @@ class StoreKioskController extends Controller
             $summaryParts = [];
 
             foreach ($items as $item) {
+                $requestedQty = (float) $item->qty_requested;
+                // Server-side clamp — never trust the client to not exceed
+                // what was actually requested. Missing from the payload
+                // (item untouched by the officer) falls back to the full
+                // requested qty.
+                $adjusted = $itemAdjustments->has($item->id) ? (float) $itemAdjustments->get($item->id) : $requestedQty;
+                $qtyIssued = max(0.0, min($requestedQty, $adjusted));
+
+                $item->update(['qty_issued' => $qtyIssued]);
+
+                $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+                $itemName = $regitem->Name ?? ('Item #' . $item->regitems_id);
+
+                if ($qtyIssued <= 0) {
+                    $summaryParts[] = $itemName . ' (not issued — removed by officer)';
+                    continue;
+                }
+
                 $lastEntry = DB::table('stock_ledger_entries')
                     ->where('regitems_id', $item->regitems_id)
                     ->orderByDesc('id')
@@ -310,48 +481,49 @@ class StoreKioskController extends Controller
                     ->first();
 
                 $previousBalance = $lastEntry->balance_after ?? 0;
-                $newBalance = $previousBalance - (float) $item->qty_requested;
+                $newBalance = $previousBalance - $qtyIssued;
 
                 StockLedgerEntry::create([
                     'regitems_id' => $item->regitems_id,
                     'material_issue_request_id' => $issueRequest->id,
                     'material_issue_item_id' => $item->id,
                     'transaction_type' => 'material_issue',
-                    'quantity' => -1 * (float) $item->qty_requested,
+                    'quantity' => -1 * $qtyIssued,
                     'balance_after' => $newBalance,
                     'employees_id' => $employeeId,
                 ]);
 
-                $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
-                $qtyDisplay = rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.');
-                $summaryParts[] = ($regitem->Name ?? ('Item #' . $item->regitems_id)) . ' x' . $qtyDisplay;
+                $qtyDisplay = rtrim(rtrim(sprintf('%.3f', $qtyIssued), '0'), '.');
+                $summaryParts[] = $qtyIssued < $requestedQty
+                    ? $itemName . ' x' . $qtyDisplay . ' (requested ' . rtrim(rtrim(sprintf('%.3f', $requestedQty), '0'), '.') . ')'
+                    : $itemName . ' x' . $qtyDisplay;
             }
 
             $issueRequest->update([
-                'statuses_id' => MaterialIssueRequest::STATUS_ISSUED,
+                'statuses_id' => MaterialIssueRequest::STATUS_STORE_CONFIRMED,
                 'approved_by_employees_id' => $employeeId,
                 'signature_data' => $signature,
                 'approved_at' => now(),
             ]);
 
             if ($employeeName && $signature) {
-                $reason = "Approved by {$employeeName} (Store Officer) via signature. Items issued: " . implode(', ', $summaryParts) . '.';
+                $reason = "Confirmed by {$employeeName} (Store Officer) via signature. Items issued: " . implode(', ', $summaryParts) . '.';
             } elseif ($employeeName) {
-                $reason = "Approved by {$employeeName} (Store Officer). Items issued: " . implode(', ', $summaryParts) . '.';
+                $reason = "Confirmed by {$employeeName} (Store Officer). Items issued: " . implode(', ', $summaryParts) . '.';
             } else {
-                $reason = 'Approved via kiosk signature (officer not identified). Items issued: ' . implode(', ', $summaryParts) . '.';
+                $reason = 'Confirmed via kiosk signature (officer not identified). Items issued: ' . implode(', ', $summaryParts) . '.';
             }
 
             // actions.user_id is a foreign key to `users`, not `employees` —
             // a store officer's PIN/signature identifies an employees.id,
             // which has no relationship to that column (and would only
             // "work" by an id coinciding with an unrelated real user, or
-            // hard-fail the whole approval otherwise). The officer's name
-            // is already embedded in $reason above, so this stays null —
-            // matching how reject() (never has an employee) already logs.
+            // hard-fail the whole confirmation otherwise). The officer's
+            // name is already embedded in $reason above, so this stays
+            // null — matching how reject() (never has an employee) logs.
             $this->logMaterialIssueAction(
                 $issueRequest->bookings_id,
-                'Material Issue Approved',
+                'Material Issue - Store Confirmed',
                 'In Service',
                 $reason,
                 null
@@ -364,7 +536,62 @@ class StoreKioskController extends Controller
             return response()->json(['message' => $result['error']], $result['code']);
         }
 
-        return response()->json(['message' => 'Materials issued.']);
+        return response()->json(['message' => 'Materials confirmed — awaiting receiver confirmation.']);
+    }
+
+    /**
+     * Receiver's step — purely a second sign-off, no ledger writes. Only
+     * reachable while STORE_CONFIRMED (still PENDING => store hasn't acted
+     * yet; already ISSUED => already fully received).
+     */
+    private function finalizeReceiptConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName)
+    {
+        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName) {
+            $issueRequest = MaterialIssueRequest::where('id', $requestId)->lockForUpdate()->first();
+
+            if (!$issueRequest) {
+                return ['error' => 'Request not found.', 'code' => 404];
+            }
+
+            if ($issueRequest->statuses_id === MaterialIssueRequest::STATUS_PENDING) {
+                return ['error' => 'This request is still awaiting store confirmation.', 'code' => 409];
+            }
+
+            if ($issueRequest->statuses_id !== MaterialIssueRequest::STATUS_STORE_CONFIRMED) {
+                return ['error' => 'This request has already been fully received.', 'code' => 409];
+            }
+
+            $issueRequest->update([
+                'statuses_id' => MaterialIssueRequest::STATUS_ISSUED,
+                'received_by_employees_id' => $employeeId,
+                'received_at' => now(),
+                'received_signature_data' => $signature,
+            ]);
+
+            if ($employeeName && $signature) {
+                $reason = "Received by {$employeeName} via signature.";
+            } elseif ($employeeName) {
+                $reason = "Received by {$employeeName}.";
+            } else {
+                $reason = 'Received via kiosk signature (recipient not identified).';
+            }
+
+            $this->logMaterialIssueAction(
+                $issueRequest->bookings_id,
+                'Material Issue Received',
+                'In Service',
+                $reason,
+                null
+            );
+
+            return ['ok' => true];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json(['message' => $result['error']], $result['code']);
+        }
+
+        return response()->json(['message' => 'Receipt confirmed.']);
     }
 
     public function reject(Request $request)

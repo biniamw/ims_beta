@@ -67,6 +67,7 @@ class Kernel extends HttpKernel
         'permission' => \Spatie\Permission\Middlewares\PermissionMiddleware::class,
         'role_or_permission' => \Spatie\Permission\Middlewares\RoleOrPermissionMiddleware::class,
         'kiosk.token' => \App\Http\Middleware\StoreKioskDeviceAuth::class,
+        'auth.or.consent-kiosk' => \App\Http\Middleware\AuthOrConsentKioskToken::class,
 
     ];
     

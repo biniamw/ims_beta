@@ -114,7 +114,8 @@ class RoleController extends Controller
         $commissionpermission = Permission::where('Page','Commission')->get();
         $service_componetpermission = Permission::where('Page','service_componet')->get();
         $module_wellnespermission = Permission::where('Page','module_wellnes')->get();
-         
+        $storekioskpermission = Permission::where('Page','StoreKiosk')->get();
+
         
         
         if($request->ajax()) {
@@ -128,7 +129,7 @@ class RoleController extends Controller
                 'attendancepermission','otlevelpermission','payrolladdpermission','payrollpermission','commoditybegpermission','commoditystockbalancepermission','bompermission','prorderpermission',
                 'regionpermission','zonepermission','woredapermission','proformapermission','prpermission','rfqpermission', 'tevpermission','pevpermission','fevpermission','pcpermission',
                 'popermission','paymentrequestpermission','purchaseinvoicepermission','dispatchpermission','salesorderpermission','creditnotepermission','pateintPermissiom',
-                'paymentOrderPermissiom','pateintInvoicePermissiom','appointmentPermissiom','consentPermissiom','directstockin','directstockout','directstockbalance','radiographyPermission','laboratoryPermission','triagePermission','treatmentPermission','medicalQuestionaryPermission','vitalPermission','prescriptionPermission','deliveryorderpermission','spasettingpermission','concentpermission','biopermission','wellnesspermission','commissionpermission','service_componetpermission','module_wellnespermission'))->renderSections()['content'];
+                'paymentOrderPermissiom','pateintInvoicePermissiom','appointmentPermissiom','consentPermissiom','directstockin','directstockout','directstockbalance','radiographyPermission','laboratoryPermission','triagePermission','treatmentPermission','medicalQuestionaryPermission','vitalPermission','prescriptionPermission','deliveryorderpermission','spasettingpermission','concentpermission','biopermission','wellnesspermission','commissionpermission','service_componetpermission','module_wellnespermission','storekioskpermission'))->renderSections()['content'];
         }
         else{
             return view('account.role',compact('categorypermission','uompermission','itempermission','customerpermission','storerpermission','brandpermission',
@@ -141,7 +142,7 @@ class RoleController extends Controller
                 'attendancepermission','otlevelpermission','payrolladdpermission','payrollpermission','commoditybegpermission','commoditystockbalancepermission','bompermission','prorderpermission',
                 'regionpermission','zonepermission','woredapermission','proformapermission','prpermission','rfqpermission','tevpermission','pevpermission','fevpermission','popermission','pcpermission',
                 'paymentrequestpermission','purchaseinvoicepermission','dispatchpermission','salesorderpermission','creditnotepermission','pateintPermissiom','paymentOrderPermissiom',
-                                            'pateintInvoicePermissiom','appointmentPermissiom','consentPermissiom','directstockin','directstockout','directstockbalance','radiographyPermission','vitalPermission','triagePermission','treatmentPermission','medicalQuestionaryPermission','laboratoryPermission','prescriptionPermission','deliveryorderpermission','spasettingpermission','concentpermission','biopermission','wellnesspermission','commissionpermission','service_componetpermission','module_wellnespermission'));
+                                            'pateintInvoicePermissiom','appointmentPermissiom','consentPermissiom','directstockin','directstockout','directstockbalance','radiographyPermission','vitalPermission','triagePermission','treatmentPermission','medicalQuestionaryPermission','laboratoryPermission','prescriptionPermission','deliveryorderpermission','spasettingpermission','concentpermission','biopermission','wellnesspermission','commissionpermission','service_componetpermission','module_wellnespermission','storekioskpermission'));
         }
     }
 

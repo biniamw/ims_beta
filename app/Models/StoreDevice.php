@@ -10,6 +10,7 @@ class StoreDevice extends Model
     public const PURPOSE_MANAGER_MONITORING = 'manager_monitoring';
     public const PURPOSE_SPA_MONITORING = 'spa_monitoring';
     public const PURPOSE_SALON_MONITORING = 'salon_monitoring';
+    public const PURPOSE_CONSENT = 'consent';
 
     protected $table = 'store_devices';
 
@@ -50,6 +51,7 @@ class StoreDevice extends Model
             self::PURPOSE_MANAGER_MONITORING => 'Manager Monitoring',
             self::PURPOSE_SPA_MONITORING => 'Spa Monitoring',
             self::PURPOSE_SALON_MONITORING => 'Salon Monitoring',
+            self::PURPOSE_CONSENT => 'Consent Collection',
         ];
     }
 
@@ -61,11 +63,20 @@ class StoreDevice extends Model
     /**
      * Kiosk page path for this device's purpose — material_issue devices
      * approve/reject via the original Store Kiosk page; the three
-     * monitoring purposes all share the read-only monitor kiosk page,
-     * which shows Spa-only/Salon-only/both depending on purpose.
+     * monitoring purposes all share the read-only monitor kiosk page
+     * (shows Spa-only/Salon-only/both depending on purpose); consent
+     * devices show the client-facing consent form queue.
      */
     public function kioskPath(): string
     {
-        return $this->purpose === self::PURPOSE_MATERIAL_ISSUE ? '/store-kiosk' : '/monitor-kiosk';
+        if ($this->purpose === self::PURPOSE_MATERIAL_ISSUE) {
+            return '/store-kiosk';
+        }
+
+        if ($this->purpose === self::PURPOSE_CONSENT) {
+            return '/consent-kiosk';
+        }
+
+        return '/monitor-kiosk';
     }
 }

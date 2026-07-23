@@ -58,10 +58,47 @@ Route::get('/store-kiosk', [StoreKioskController::class, 'show'])->name('store-k
 
 Route::middleware('kiosk.token')->prefix('store-kiosk')->group(function () {
     Route::get('/pending', [StoreKioskController::class, 'pending'])->name('store-kiosk.pending');
+    Route::get('/pending-receipt', [StoreKioskController::class, 'pendingReceipt'])->name('store-kiosk.pending-receipt');
     Route::get('/officers', [StoreKioskController::class, 'officers'])->name('store-kiosk.officers');
-    Route::post('/approve', [StoreKioskController::class, 'approve'])->name('store-kiosk.approve');
+    Route::post('/confirm-issue', [StoreKioskController::class, 'confirmIssue'])->name('store-kiosk.confirm-issue');
+    Route::post('/confirm-receipt', [StoreKioskController::class, 'confirmReceipt'])->name('store-kiosk.confirm-receipt');
     Route::post('/reject', [StoreKioskController::class, 'reject'])->name('store-kiosk.reject');
     Route::post('/my-transactions', [StoreKioskController::class, 'myTransactions'])->name('store-kiosk.my-transactions');
+});
+
+// Consent Kiosk — paired through the same store_devices table/token as
+// Store Kiosk above (purpose = 'consent', see StoreDevice::kioskPath()),
+// not a separate device system. The page shell (the existing
+// spa_concent_pusher_index queue view, also reachable at the /consent-kiosk
+// alias) stays outside all middleware so the first ?token= load can be
+// captured by JS and persisted to localStorage; check-consent (its
+// polling endpoint) and register_device move behind the same kiosk.token
+// middleware Store Kiosk uses. send-consent/trigger-consent stay in the
+// `auth` group below — those are staff actions, not something the kiosk
+// tablet itself calls.
+Route::get('/spa_concent_pusher', [clientController::class, 'spa_concent_pusher_index'])->name('consent-kiosk.show');
+Route::get('/consent-kiosk', [clientController::class, 'spa_concent_pusher_index'])->name('consent-kiosk.show.alias');
+
+Route::middleware('kiosk.token')->group(function () {
+    Route::get('/check-consent/{dev_id}', [clientController::class, 'checkConsent'])->name('consent-kiosk.check');
+});
+
+// register_device is the older, unmanaged concet_tablets self-registration
+// flow (a client-generated browser fingerprint, distinct from the
+// admin-paired store_devices token above) — kept reachable with no gate
+// since it's how an unpaired tablet identifies itself in the first place,
+// same trust boundary as check-consent/consent_store below (physical
+// possession of the kiosk is what's actually trusted here).
+Route::post('/register_device', [clientController::class, 'register_device']);
+
+// Shared with staff pages (spa/clients.blade.php, spa/temd.blade.php) that
+// call these same endpoints from an authenticated session — this group
+// accepts either that session or a valid kiosk device token, so neither
+// caller needs a second copy of the route.
+Route::middleware('auth.or.consent-kiosk')->group(function () {
+    Route::get('/spa_client_show/{id}', [clientController::class, 'spa_client_show']);
+    Route::get('/client_module_list/{id}', [clientController::class, 'client_module_list']);
+    Route::post('/consent_store', [clientController::class, 'consent_store'])->name('consent.store');
 });
 
 Route::get('/ims', 'HomeController@index');
@@ -85,8 +122,10 @@ Route::group(['middleware' => ['auth']], function() {
     Route::post('/client_register', [clientController::class, 'create']);
     Route::get('/get_client_status', [clientController::class, 'get_client_status']);
     Route::get('/spa_show_clients', [clientController::class, 'show']);
-    Route::get('/spa_client_show/{id}', [clientController::class, 'spa_client_show']);
-    Route::get('/client_module_list/{id}', [clientController::class, 'client_module_list']);
+    // spa_client_show/client_module_list moved to the auth.or.consent-kiosk
+    // group below — they're shared between this staff session and the
+    // unauthenticated Consent Kiosk tablet (see the group near the
+    // kiosk.token routes above).
     Route::get('/get_country_list', [clientController::class, 'get_country_list']);
     Route::get('/spa_settings', [clientController::class, 'spa_settings']);
     Route::get('/spa-settings/therapist-roles', [clientController::class, 'getSpaTherapistRoleSettings']);
@@ -125,6 +164,9 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/store-devices/officers/data', [StoreDeviceController::class, 'officersData'])->name('store-devices.officers.data');
     Route::post('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'setOfficerPin'])->name('store-devices.officers.set-pin');
     Route::delete('/store-devices/officers/{employeeId}/pin', [StoreDeviceController::class, 'clearOfficerPin'])->name('store-devices.officers.clear-pin');
+    // Consent Kiosk devices are managed through these same /store-devices/*
+    // routes (purpose = 'consent', see StoreDevice::kioskPath()) — no
+    // separate device table/controller/routes.
     // service
     Route::get('/services', [service_controller::class, 'index']);
     Route::get('/service_status', [service_controller::class, 'service_status']);
@@ -137,6 +179,9 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/service_therapists/{id}', [service_controller::class, 'getTherapists']);
     Route::get('/service_info/{id}', [service_controller::class, 'service_info']);
     Route::get('/ingredients_terapist_info/{id}', [service_controller::class, 'ingredients_terapist_info']);
+    Route::get('/service_kiosk_items/{id}', [service_controller::class, 'serviceKioskItems']);
+    Route::post('/service_kiosk_items/{id}/items', [service_controller::class, 'storeServiceKioskItem']);
+    Route::put('/service_kiosk_items/{id}/items/{itemId}', [service_controller::class, 'updateServiceKioskItem']);
     Route::get('/edit_service/{id}', [service_controller::class, 'edit_service']);
     Route::get('/main_servies_terapist_ingredient_info/{id}', [
       service_controller::class,
@@ -233,19 +278,24 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/get_concent_choise/{id}', [clientController::class, 'get_concent_choise']);
     Route::post('/concent/{id}/status', [clientController::class, 'changeStatus']);
     Route::get('/get_concent_list_spa', [clientController::class, 'get_concent_list_spa']);
-    Route::post('/consent_store', [clientController::class, 'consent_store'])->name('consent.store');
+    // consent_store moved to the auth.or.consent-kiosk group below (shared
+    // with the Consent Kiosk's guest-facing form submit).
     Route::post('/consent_update', [clientController::class, 'consent_update'])->name('consent.update');
     Route::get('/client_concent/{id}', [clientController::class, 'client_concent']);
     Route::get('/client_concent_form_info/{id}/{mode}/{catagory}/{service}', [  clientController::class,'client_concent_form_info']);
-    Route::post('/register_device', [clientController::class, 'register_device']);
+    // register_device moved to its own unguarded route above — it's only
+    // ever called by the kiosk tablet itself, never a staff page.
 
         // For single question operations
     Route::post('/questions', [clientController::class, 'store_questions']);
     Route::put('/questions/{id}', [clientController::class, 'update_question'])->where('id', '[0-9]+');
     Route::get('/spa_concent/{id}/{service}', [clientController::class, 'spa_concent_index']);
-    Route::get('/spa_concent_pusher', [clientController::class, 'spa_concent_pusher_index']);
+    // spa_concent_pusher (the kiosk queue page) and check-consent (its
+    // polling endpoint) moved out of this auth group — see the
+    // kiosk.token-gated group near the Store Kiosk routes above. Both are
+    // hit by an unauthenticated tablet, not a logged-in staff session, so
+    // they can't live behind `auth`.
     Route::post('/send-consent', [clientController::class, 'sendConsent']);
-    Route::get('/check-consent/{dev_id}', [clientController::class, 'checkConsent']);
     Route::post('/trigger-consent', [clientController::class, 'triggerConsent']);
     Route::get('/parent-action', [clientController::class, 'parent_action']);
     Route::get('/get-consent-data', [ClientController::class, 'showConsentForm']);
@@ -273,10 +323,13 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/assignment-available-rooms', [booking::class, 'assignmentAvailableRooms']);
     Route::get('/booking/assignment-therapist-filter-options', [booking::class, 'assignmentTherapistFilterOptions']);
     Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
+    Route::post('/booking/assignment-add-service', [booking::class, 'addServiceToBooking']);
+    Route::post('/booking/assignment-remove-service', [booking::class, 'removeBookingService']);
     Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
     Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
     Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
     Route::post('/booking/assignment-undo-assign-therapist', [booking::class, 'undoAssignTherapistFromBookingService']);
+    Route::post('/booking/assignment-undo-start-service', [booking::class, 'undoStartBookingService']);
     Route::post('/booking/assignment-undo-finish-service', [booking::class, 'undoFinishBookingService']);
     Route::get('/booking/assignment-material-issue-status', [booking::class, 'assignmentMaterialIssueStatus']);
     Route::get('/booking/{booking}/actions', [booking::class, 'actions']);
