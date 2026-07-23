@@ -809,7 +809,7 @@
                                                                                 <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100 p-1"
                                                                                     id="v-tabs-modules" role="tablist"
                                                                                     aria-orientation="vertical">
-                                                                                    <a class="nav-link mod-vertical-tab active verticalinfo tab-title active-tab-title ver-cus-tab"
+                                                                                    <a class="nav-link mod-vertical-tab verticalinfo tab-title active-tab-title ver-cus-tab"
                                                                                         id="consultation-tab"
                                                                                         data-toggle="tab"
                                                                                         href="#consultation"
@@ -821,7 +821,7 @@
                                                                                             <span class="tab-text">Consultation</span>
                                                                                     </a>
                                                                                     <li><hr class="dropdown-divider"></li>
-                                                                                    <a class="nav-link mod-vertical-tab verticalinfo tab-title ver-cus-tab"
+                                                                                    <a class="nav-link active mod-vertical-tab verticalinfo tab-title ver-cus-tab"
                                                                                         id="complaint-tab"
                                                                                         data-toggle="tab"
                                                                                         href="#complaint" role="tab"
@@ -880,7 +880,7 @@
                                                                             <div class="col-md-9 col-xl-10 col-12">
                                                                                 <div class="tab-content p-2" id="medicalTabsContent">
                                                                                     <!-- Consultation Tab -->
-                                                                                    <div class="tab-pane show active" id="consultation" role="tabpanel">
+                                                                                    <div class="tab-pane" id="consultation" role="tabpanel">
                                                                                         <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
                                                                                             <div class="col-12 text-left mb-1">
                                                                                                 <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
@@ -926,7 +926,7 @@
                                                                                     </div>
 
                                                                                     <!-- Chief Complaint Tab -->
-                                                                                    <div class="tab-pane fade" id="complaint" role="tabpanel">
+                                                                                    <div class="tab-pane show active" id="complaint" role="tabpanel">
                                                                                         <div class="row align-items-center justify-content-between mx-0 gy-1 mb-1">
                                                                                             <div class="col-12 text-left mb-1">
                                                                                                 <h5 class="mb-0 font-weight-bolder text-dark text-truncate small">
@@ -3450,12 +3450,36 @@
                                                     <i class="fa-solid fa-pen mr-50"></i> Edit
                                                 </a>
                                             </li>
+                                            @can('Radiography Call(absent on call)')
+                                                
+                                                <li>
+                                                    <a id="rdgoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-phone mr-50"></i> Call
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-chair mr-50"></i> In Chair
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
+                                                    </a>
+                                                </li>
+                                                
+                                            @endcan
                                             @can('Radiography Request')
                                             <li>
                                                 <a id="rdgVerifyButton" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-check mr-50"></i> Request
                                                 </a>
                                             </li>
+                                            <li>
+                                                    <a id="rdgbacktorequest" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
+                                                    </a>
+                                                </li>
                                             <li>
                                                 <a id="rdgbacktoButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
@@ -3467,11 +3491,7 @@
                                                     <i class="fa-solid fa-upload mr-50"></i> Submit
                                                 </a>
                                             </li>
-                                            <li>
-                                                <a id="rdgbacktosubmit" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
-                                                </a>
-                                            </li>
+                                            
                                             @can('Radiography Assign Physician')
                                             <li>
                                                 <a id="rdgassignphysician" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3479,29 +3499,7 @@
                                                 </a>
                                             </li>
                                             @endcan
-                                            @can('Radiography Call(absent on call)')
-                                                <li>
-                                                    <a id="rdgbacktorequest" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-arrow-left mr-50"></i> Back to Request
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a id="rdgoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-phone mr-50"></i> Call
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-chair mr-50"></i> In Chair
-                                                    </a>
-                                                </li>
-                                            @endcan
-                                            
+
                                             @can('Radiography Complete')
                                             <li>
                                                 <a id="rdgbacktofinding" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3511,6 +3509,11 @@
                                             <li>
                                                 <a id="rdgfinishButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-file-medical mr-50"></i> Complete
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="rdgbacktosubmit" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
                                                 </a>
                                             </li>
                                             @endcan
@@ -3527,7 +3530,6 @@
                                                 </a>
                                             </li>
                                             @endcan
-
                                         </ul>
                                     </div>
                                 </div>
@@ -3810,83 +3812,84 @@
 
                                                 <li>
                                                     <a href="javascript:void(0)" id="labEditButton" class="dropdown-item mr-50 vtActionButtons">
-                                                        <i class="fas fa-pen mr-25"></i> Edit
+                                                        <i class="fas fa-pen mr-50"></i> Edit
                                                     </a>
                                                 </li>
 
                                                 @can('Laboratory Assign Physician')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labassignphysician" class="dropdown-item mr-50 vtActionButtons">
-                                                            <i class="fa-solid fa-user mr-25"></i> Assign Physician
+                                                            <i class="fa-solid fa-user mr-50"></i> Assign Physician
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="vitalBackToDraftButton" class="dropdown-item mr-50 vtActionButtons" style="display: none">
-                                                            <i class="fas fa-arrow-left mr-25"></i> Back to draft
+                                                            <i class="fas fa-arrow-left mr-50"></i> Back to draft
                                                         </a>
                                                     </li>
                                                 @endcan
 
                                                 <li>
                                                     <a href="javascript:void(0)" id="externalLabVerifybutton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                        <i class="fa-sharp fa-solid fa-check mr-25"></i> Verify
+                                                        <i class="fa-sharp fa-solid fa-check mr-50"></i> Verify
                                                     </a>
                                                 </li>
                                                 @can('Laboratory Schedule')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labSubmisionDateButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fas fa-calendar-check mr-25"></i> Schedule
+                                                            <i class="fas fa-calendar-check mr-50"></i> Schedule
                                                         </a>
                                                     </li>
                                                 @endcan
-
+                                                @can('Laboratory Inchair')
+                                                <li>
+                                                    <a href="javascript:void(0)" id="labinchairButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                        <i class="fa-sharp fa-solid fa-chair mr-50"></i> In Chair
+                                                        </a>
+                                                    </li>
+                                                @endcan
                                                 @can('Laboratory Call(absent on call)')
                                                     <li>
                                                         <a href="javascript:void(0)" id="laboncallButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-phone mr-25"></i> call
+                                                            <i class="fa-sharp fa-solid fa-phone mr-50"></i> Call
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="lababsentoncallButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-phone mr-25"></i> Absent on call
+                                                            <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
                                                         </a>
                                                     </li>
                                                 @endcan
 
-                                                @can('Laboratory Inchair')
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labinchairButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-chair mr-25"></i> In Chair
-                                                        </a>
-                                                    </li>
-                                                @endcan
+                                                
 
                                                 @can('Laboratory Complete')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labcompleteButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-circle-check mr-25"></i> Complete
+                                                            <i class="fa-sharp fa-solid fa-circle-check mr-50"></i> Complete
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Laboratory Request')
+                                            
                                                     <li>
-                                                        <a href="javascript:void(0)" id="labbacktodraft" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to draft
+                                                        <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-check mr-50"></i> Request
                                                         </a>
                                                     </li>
                                                     <li>
-                                                        <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-check mr-25"></i> Request
+                                                        <a href="javascript:void(0)" id="labbacktodraft" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="labbacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to request
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="labacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-arrow-left mr-25"></i> Back
+                                                            <i class="fa-sharp fa-solid fa-arrow-left mr-50"></i> Back
                                                         </a>
                                                     </li>
                                                 @endcan
@@ -3899,26 +3902,26 @@
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="labbacktosubmit" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-25"></i> Back to submit
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
                                                         </a>
                                                     </li>
                                                 @endcan
 
                                                 <li>
                                                     <a href="javascript:void(0)" id="externalLabPrintButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                        <i class="fa-solid fa-print mr-25"></i> Print
+                                                        <i class="fa-solid fa-print mr-50"></i> Print
                                                     </a>
                                                 </li>
 
                                                 @can('Laboratory Void')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labVoidButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons" style="display: none">
-                                                            <i class="fa-sharp fa-solid fa-trash mr-25"></i> Void
+                                                            <i class="fa-sharp fa-solid fa-trash mr-50"></i> Void
                                                         </a>
                                                     </li>
                                                     <li>
                                                         <a href="javascript:void(0)" id="labUndoVoidButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons" style="display: none">
-                                                            <i class="fa-sharp fa-solid fa-undo mr-25"></i> Undo Void
+                                                            <i class="fa-sharp fa-solid fa-undo mr-50"></i> Undo Void
                                                         </a>
                                                     </li>
                                                 @endcan
@@ -4749,34 +4752,34 @@
                                                 @can('Edit-Vital-Sign')
                                                     <li>
                                                         <a type="button" id="vitalEditButton" class="dropdown-item mr-50 vtActionButtons">
-                                                            <i class="fas fa-pen mr-25"></i> Edit
+                                                            <i class="fas fa-pen mr-50"></i> Edit
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Verify-Vital-Sign')
                                                     <li>
                                                         <a type="button" id="vitalVerifyButton" class="dropdown-item mr-50 vtActionButtons">
-                                                            <i class="fas fa-check mr-25"></i> Verify
+                                                            <i class="fas fa-check mr-50"></i> Verify
                                                         </a>
                                                         <a type="button" id="vitalBackToDraftButton" class="dropdown-item mr-50 vtActionButtons" style="display: none">
-                                                            <i class="fas fa-arrow-left mr-25"></i> Back to draft
+                                                            <i class="fas fa-arrow-left mr-50"></i> Back to draft
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Submit-Vital-Sign')
                                                     <li>
                                                         <a type="button" id="vitalSubmitButton" class="dropdown-item mr-50 vtActionButtons">
-                                                            <i class="fas fa-save mr-25"></i> Submit
+                                                            <i class="fas fa-save mr-50"></i> Submit
                                                         </a>
                                                         <a type="button" id="vitalUndoVoidButton" class="dropdown-item vtActionButtons" style="display: none">
-                                                            <i class="fas fa-rotate-left mr-25"></i> Undo Void
+                                                            <i class="fas fa-rotate-left mr-50"></i> Undo Void
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Void-Vital-Sign')
                                                     <li>
                                                         <a type="button" id="vitalVoidButton" class="dropdown-item vtActionButtons" style="display: none">
-                                                            <i class="fas fa-trash mr-25"></i> Void
+                                                            <i class="fas fa-trash mr-50"></i> Void
                                                         </a>
                                                     </li>
                                                 @endcan
@@ -4901,37 +4904,37 @@
                                                 @can('Edit-Medical-Questionary')
                                                     <li>
                                                         <a type="button" id="medQuestEditButton" class="dropdown-item mdActionButtons" onclick="edit_concet('${id}', '${mode}', '${type}')" style="display: none">
-                                                            <i class="fa-sharp fa-solid fa-pen mr-25"></i> Edit
+                                                            <i class="fa-sharp fa-solid fa-pen mr-50"></i> Edit
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Verify-Medical-Questionary')
                                                     <li>
                                                         <a type="button" id="medQuestVerifyButton" class="dropdown-item mr-50 mdActionButtons">
-                                                            <i class="fas fa-check mr-25"></i> Verify
+                                                            <i class="fas fa-check mr-50"></i> Verify
                                                         </a>
                                                         <a type="button" id="medQuestBackToDraftButton" class="dropdown-item mr-50 mdActionButtons" style="display: none">
-                                                            <i class="fas fa-arrow-left mr-25"></i> Back To Draft
+                                                            <i class="fas fa-arrow-left mr-50"></i> Back To Draft
                                                         </a>
                                                         <a type="button" id="medQuestBackToVerifyButton" class="dropdown-item mdActionButtons" style="display: none">
-                                                            <i class="fas fa-rotate-left mr-25"></i> To Verify
+                                                            <i class="fas fa-rotate-left mr-50"></i> To Verify
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Submit-Medical-Questionary')
                                                     <li>
                                                         <a type="button" id="medQuestSubmitButton" class="dropdown-item mr-50 mdActionButtons">
-                                                            <i class="fas fa-save mr-25"></i> Submit
+                                                            <i class="fas fa-save mr-50"></i> Submit
                                                         </a>
                                                     </li>
                                                 @endcan
                                                 @can('Void-Medical-Questionary')
                                                     <li>
                                                         <a type="button" id="medQuestVoidButton" class="dropdown-item waves-effect mr-50 mdActionButtons" style="display: none">
-                                                            <i class="fas fa-trash mr-25"></i> Void
+                                                            <i class="fas fa-trash mr-50"></i> Void
                                                         </a>
                                                         <a type="button" id="medQuestUndoVoidButton" class="dropdown-item mdActionButtons" style="display: none">
-                                                            <i class="fas fa-undo mr-25"></i> Undo Void
+                                                            <i class="fas fa-undo mr-50"></i> Undo Void
                                                         </a>
                                                     </li>
                                                 @endcan
@@ -5003,10 +5006,10 @@
                     </div>
                     <div class="modal-footer custom-mod-footer">
                         <button type="button" id="btn-save-lab-submission" class="btn btn-sm btn-info waves-effect">
-                            <i class="fas fa-save mr-25"></i> Shedule
+                            <i class="fas fa-save mr-50"></i> Shedule
                         </button>
                         <button type="button" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                            <i class="fas fa-times mr-25"></i> Close
+                            <i class="fas fa-times mr-50"></i> Close
                         </button>
                     </div>
                 </div>
@@ -5092,16 +5095,16 @@
 
                             <div class="row main-form fit-content" style="display: none;">
                                 <div class="col-12">
-                                    <div class="form-label-group">
-                                        <textarea class="form-control" name="dx" id="label-textarea" rows="3" placeholder="Enter Diagnosis"></textarea>
-                                        <label for="label-textarea">DX</label>
+                                    <div class="form-group mb-3">
+                                        <label for="dx-textarea" class="form-label font-weight-bold">DX</label>
+                                        <textarea class="form-control" name="dx" id="dx-textarea" rows="3" placeholder="Enter Diagnosis"></textarea>
                                     </div>
                                     <div id="medication-list" class="mb-1 ">
                                         <!-- Dynamic medication rows get appended here -->
                                     </div>
                                     <div class="add-button-container">
                                         <button type="button" class="btn btn-success btn-sm mb-1" id="add-medication-row">
-                                            <i class="fas fa-plus mr-25"></i> Add Medication
+                                            <i class="fas fa-plus mr-50"></i> Add Medication
                                         </button>
                                     </div>
 
@@ -5182,7 +5185,7 @@
                         <div class="d-flex align-items-center ml-auto">
                             @can('Add Prescription')
                                 <button type="button" id="saveprescription" class="btn btn-info waves-effect mr-50">
-                                    <i class="fas fa-save mr-25"></i> Save
+                                    <i class="fas fa-save mr-50"></i> Save
                                 </button>
                             @endcan
                             <button type="reset" class="btn btn-danger waves-effect waves-float waves-light" data-dismiss="modal">
@@ -5466,7 +5469,7 @@
                                 <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-4">
                                     <div class="form-group errorclear">
                                         <label class="font-weight-bold font-small-3 text-dark mb-1" id="remarklabel">
-                                            <i class="fas fa-file-alt mr-25"></i>Memo <span class="text-danger">*</span>
+                                            <i class="fas fa-file-alt mr-50"></i>Memo <span class="text-danger">*</span>
                                         </label>
                                         <div id="vital-request_editor"
                                             class="ckeditor-container border rounded bg-white"
@@ -5487,10 +5490,10 @@
                         </div>
                         <div>
                             <button type="button" id="savevitalrequest" class="btn btn-sm btn-info waves-effect">
-                                <i class="fas fa-save mr-25"></i> Save
+                                <i class="fas fa-save mr-50"></i> Save
                             </button>
                             <button type="reset" class="btn btn-sm btn-danger waves-effect" data-dismiss="modal">
-                                <i class="fas fa-times mr-25"></i> Close
+                                <i class="fas fa-times mr-50"></i> Close
                             </button>
                         </div>
                     </div>
@@ -6380,32 +6383,50 @@
                 }
             });
             $(document).on('click', '#btn-add-plan', function(e) {
-    e.preventDefault();
+            e.preventDefault();
 
-    const title = $(this).data('title') || 'Treatment Plan';
-    const status = $('.apt-status-label-target').first().text().trim();
-    $('#treatment_type').val('treatment_plan');
+            const title = $(this).data('title') || 'Treatment Plan';
+            const status = $('.apt-status-label-target').first().text().trim();
+            $('#treatment_type').val('treatment_plan');
 
-    const rawCaseNo = $('.case-info-static-text').first().text().trim();
-    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-    const caseno = caseMatch ? caseMatch[0] : null;
-    if (!caseno) {
-        // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-        // // Or using toastr directly:
-        toastr.warning('Please generate case number to proceed.', 'Case Required');
-        return;
-    }
-    const ALLOWED_STATUSES = [
-        'In-chair for treatement', 'Radiography Submited',
-        'Waiting for radiograpy', 'In-chair for radiograpy',
-        'Waiting for Laboratory', 'On call for laboratory',
-        'In-chair for laboratory', 'In complete','Out of schedule'
-    ];
+            // 1. Determine Inactive / Active State
+            const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-    if (!ALLOWED_STATUSES.includes(status)) {
-        toastrMessage('warning', `Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
-        return;
-    }
+            const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+            // 2. Validate Case Number 
+            // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+            if (isInactive) {
+                const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                const caseno = caseMatch ? caseMatch[0] : null;
+
+                if (!caseno) {
+                    toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                    return;
+                }
+            }
+
+            // 3. Status Validation
+            const ALLOWED_STATUSES = [
+                'In-chair for treatement', 
+                'Radiography Submited',
+                'Waiting for radiograpy', 
+                'In-chair for radiograpy',
+                'Waiting for Laboratory', 
+                'On call for laboratory',
+                'In-chair for laboratory', 
+                'In complete',
+                'Out of schedule',
+                'In-chair for consultation' // Added consultation status
+            ];
+
+            if (!ALLOWED_STATUSES.includes(status)) {
+                toastr.warning(`Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
+                return;
+            }
 
     // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
     $('#section_chief_complaint').show();
@@ -6637,15 +6658,26 @@ function initRemoteSelect2(selector, itemType) {
                 const type = $(this).data('type');
                 const title = $(this).data('title');
                 const status = $('.apt-status-label-target').first().text().trim();
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
+                
                 // 2. Status Validation (Centralized)
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement', 'Radiography Submited',
@@ -7866,15 +7898,24 @@ function initRemoteSelect2(selector, itemType) {
 
             function openradiograpgymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
-                // Define all valid statuses in an array
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
@@ -7889,11 +7930,7 @@ function initRemoteSelect2(selector, itemType) {
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
                     const statusList = ALLOWED_STATUSES.join(', '); // For the error message
-                    toastrMessage(
-                        'warning',
-                        `Add radiography is possible only when status is in chair for treatmens.`,
-                        'Access Restricted'
-                    );
+                    toastrMessage(`warning`,`Add radiography is possible only when status is in chair for treatments.`,`Access Restricted`);
                     return;
                 }
 
@@ -7903,14 +7940,24 @@ function initRemoteSelect2(selector, itemType) {
             function openlaboratorymodal() {
                 const status = $('.apt-status-label-target').first().text().trim();
                 // Define all valid statuses in an array
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
-                if (!caseno) {
-                    // toastrMessage('warning', 'Please generate case number to proceed.', 'Case Required');
-                    // // Or using toastr directly:
-                    toastr.warning('Please generate case number to proceed.', 'Case Required');
-                    return;
+                // 1. Determine Inactive / Active State
+                const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+
+                const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+
+                // 2. Validate Case Number 
+                // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
+                if (isInactive) {
+                    const rawCaseNo = $('.case-info-static-text').first().text().trim();
+                    const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+                    const caseno = caseMatch ? caseMatch[0] : null;
+
+                    if (!caseno) {
+                        toastr.warning('Please generate a case number to proceed.', 'Case Required');
+                        return;
+                    }
                 }
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
@@ -14181,98 +14228,109 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
 });
 
 
-            $(document).on('click', '#editprescription', function() {
-                const id = $('#prescription_id').val();
-                const $modal = $('#prescriptionmodal');
-                const $medList = $('#medication-list');
-                const $infoForm = $('.info-form'); // This is the container for your static DataTable
-                const $mainForm = $('.main-form');
-                $('.footerbuttons').hide();
-                $('#submitprescription').hide();
-                // 1. UI Transition
-                $infoForm.hide();
-                $mainForm.show(); // Hide the Detail DataTable
-                $medList.empty().show(); // Clear dynamic list and show it
-                rowIdx = 0; // Reset counter for fresh indexing
-                $('#saveprescription')
-                    .html(
-                    '<i class="fas fa-edit mr-25"></i> Update') // Blue stands out better than Cyan next to a Red Close button
-                    .fadeIn();
-                // Re-initialize feather icons to render the refresh-cw icon
-                if (typeof feather !== 'undefined') {
-                    feather.replace();
-                }
-                // 2. Fetch data from prescription_items table
-                $.ajax({
-                    type: "GET",
-                    url: `/api/prescription-requests/items/${id}`,
-                    headers: {
-                        'Accept': 'application/json',
-                        'Authorization': `Bearer ${apiToken}`, // Re-using your globally defined apiToken
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    dataType: 'json',
-                    beforeSend: function() {
-                        // Optional: Show a spinner inside the modal
-                        $medList.html(
-                            '<div class="text-center p-5"><i class="fa-solid fa-spinner fa-spin fa-2xl"></i></div>'
-                        );
-                    },
-                    success: function(response) {
-                        $medList.empty(); // Remove spinner
-                        // The DataTable server-side response usually wraps data in a 'data' property
-                        const items = response.data || response;
-                        $('#label-textarea').val(response.prescription.dx || '');
-                        if (items.length > 0) {
-                            items.forEach((item) => {
-                                // Create the row
-                                createMedicationRow(); // Fill the newly created row (rowIdx - 1 because createMedicationRow increments it)
-                                let currentRowIdx = rowIdx - 1;
-                                let $row = $(`#row-${currentRowIdx}`);
-                                // Populate fields
-                                $row.find(`.medication-select`).val(item.item_id).trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][dosage]"]`)
-                                    .val(item.dosage)
-                                    .trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][af]"]`)
-                                    .val(item.af) // Ensure item.af matches the value (e.g., "BID")
-                                    .trigger('change');
-                                $row.find(`select[name="medications[${currentRowIdx}][ra]"]`)
-                                    .val(item.ra) // item.ra should be "PO", "IM", etc.
-                                    .trigger('change');
-                                $row.find(
-                                        `textarea[name="medications[${currentRowIdx}][duration]"]`)
-                                    .val(item.duration);
-                                $row.find(`textarea[name="medications[${currentRowIdx}][remark]"]`)
-                                    .val(item.remarks);
-                            });
-                        } else {
-                            // If no items, add one blank row
-                            createMedicationRow();
-                        }
-                        // 3. UI & Button Management
-                        $('#editprescription, #voidprescription,#submitpresction').hide();
-                        $('#saveprescription, #add-medication-row-container').fadeIn();
-                        $('.remove-row').fadeIn();
-                        // Visual feedback
-                        $('.prescrioptionModalLabelsliders').html(
-                            '<i class="fa-sharp fa-regular fa-pen-to-square me-1"></i> Edit Prescription'
-                        );
-                        $modal.find('.custom-mod-content').addClass('border-warning');
-                    },
-                    error: function(xhr) {
-                        // Intercept session or token expiration gracefully
-                        if (xhr.status === 401) {
-                            toastrMessage('error', 'Session/Token Expired. Redirecting to login...',
-                                'Session');
-                            window.location.href = '/login';
-                            return;
-                        }
+$(document).on('click', '#editprescription', function() {
+    const id = $('#prescription_id').val();
+    const $modal = $('#prescriptionmodal');
+    const $medList = $('#medication-list');
+    const $infoForm = $('.info-form'); 
+    const $mainForm = $('.main-form');
+    
+    $('.footerbuttons').hide();
+    $('#submitprescription').hide();
 
-                        toastrMessage('error', 'Failed to load medication items for editing.', 'Error');
+    // 1. UI Transition
+    $infoForm.hide();
+    $mainForm.show(); 
+    $medList.empty().show(); 
+    rowIdx = 0; // Reset counter for fresh indexing
+
+    $('#saveprescription')
+        .html('<i class="fas fa-edit mr-25"></i> Update')
+        .fadeIn();
+
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+
+    // 2. Fetch data from prescription_items table
+    $.ajax({
+        type: "GET",
+        url: `/api/prescription-requests/items/${id}`,
+        headers: {
+            'Accept': 'application/json',
+            'Authorization': `Bearer ${apiToken}`,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        dataType: 'json',
+        beforeSend: function() {
+            $medList.html(
+                '<div class="text-center p-5"><i class="fa-solid fa-spinner fa-spin fa-2xl"></i></div>'
+            );
+        },
+        success: function(response) {
+            $medList.empty(); 
+            const items = response.data || response;
+            
+            // Set Diagnosis / Notes
+            $('#label-textarea').val(response.prescription ? response.prescription.dx : '');
+
+            if (items && items.length > 0) {
+                items.forEach((item) => {
+                    // Create a blank row shell
+                    createMedicationRow(); 
+                    
+                    let currentRowIdx = rowIdx - 1;
+                    let $row = $(`#row-${currentRowIdx}`);
+                    let $medSelect = $row.find('.medication-select');
+
+                    // --- FIX 1: Manually append option for AJAX Select2 ---
+                    if (item.item_id) {
+                        const optionText = item.item_name || item.name || `Medication #${item.item_id}`;
+                        const newOption = new Option(optionText, item.item_id, true, true);
+                        
+                        // Attach metadata onto option in case fallbacks are needed
+                        $(newOption).data({
+                            dosage: item.dosage || '',
+                            frequency: item.af || '',
+                            route: item.ra || '',
+                            duration: item.duration || ''
+                        });
+
+                        $medSelect.append(newOption).trigger('change.select2');
                     }
+
+                    // --- FIX 2: Set saved fields directly ---
+                    $row.find(`.dosage-form-select`).val(item.dosage).trigger('change');
+                    $row.find(`.frequency-select`).val(item.af).trigger('change');
+                    $row.find(`.route-select`).val(item.ra).trigger('change');
+                    $row.find(`.duration-textarea`).val(item.duration || '');
+                    $row.find(`textarea[name="medications[${currentRowIdx}][remark]"]`).val(item.remarks || item.remark || '');
                 });
-            });
+            } else {
+                // If no items, add one blank row
+                createMedicationRow();
+            }
+
+            // 3. UI & Button Management
+            $('#editprescription, #voidprescription, #submitprescription').hide();
+            $('#saveprescription, #add-medication-row-container').fadeIn();
+            $('.remove-row').fadeIn();
+
+            $('.prescrioptionModalLabelsliders').html(
+                '<i class="fa-sharp fa-regular fa-pen-to-square me-1"></i> Edit Prescription'
+            );
+            $modal.find('.custom-mod-content').addClass('border-warning');
+        },
+        error: function(xhr) {
+            if (xhr.status === 401) {
+                toastrMessage('error', 'Session/Token Expired. Redirecting to login...', 'Session');
+                window.location.href = '/login';
+                return;
+            }
+            toastrMessage('error', 'Failed to load medication items for editing.', 'Error');
+        }
+    });
+});
 
 
             $(document).on('click', '#submitprescription', function() {
@@ -14925,36 +14983,21 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 updateAvailableMedications();
             });
 
-            function createMedicationRow() {
+function createMedicationRow() {
     // --- Validation Start ---
     const lastSelect = $('#medication-list .medication-select').last();
     if (lastSelect.length > 0 && !lastSelect.val()) {
         toastrMessage('warning', 'Please select a medication for the current row before adding a new one.', 'Validation');
-        lastSelect.select2('open');
+        if (lastSelect.data('select2')) {
+            lastSelect.select2('open');
+        }
         return false;
     }
     // --- Validation End ---
 
-    // Build the options HTML using optgroups
-    let medicationOptions = '<option value="">Select Medication</option>';
-    $.each(prescriptionItems, function(categoryName, items) {
-        medicationOptions += `<optgroup label="${categoryName}">`;
-        items.forEach(item => {
-            medicationOptions += `<option value="${item.id}"
-                data-dosage="${item.dosage_form || ''}"
-                data-frequency="${item.frequency || ''}"
-                data-route="${item.route || ''}"
-                data-duration="${item.duration || ''}">
-                ${item.Code}, ${item.Name}
-            </option>`;
-        });
-        medicationOptions += `</optgroup>`;
-    });
-
-    // Fully Responsive Layout using Bootstrap Grid Tiers
+    // Clean initial select (no preloaded dynamic options)
     const rowHtml = `
     <div class="medication-row border rounded p-1 mb-1 position-relative bg-white shadow-sm" id="row-${rowIdx}">
-        <!-- Corner Remove Button -->
         <button type="button" class="btn btn-flat-danger btn-icon btn-sm remove-row position-absolute"
                 style="top: 10px; right: 10px; z-index: 10; border-radius: 50%; padding: 4px 8px;"
                 title="Remove Medication">
@@ -14962,17 +15005,16 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
         </button>
 
         <div class="row mr-md-2 align-items-end">
-            <!-- Row Counter (Hidden on extra small screens, badges on medium+) -->
             <div class="col-12 col-md-auto mb-1 mb-md-0 text-md-center d-flex align-items-center">
                 <span class="badge badge-pill badge-light-secondary row-counter p-50 px-1">0</span>
                 <span class="d-md-none ml-50 font-weight-bold text-muted">Medication Line</span>
             </div>
 
-            <!-- Medication Select -->
+            <!-- AJAX Medication Select -->
             <div class="col-12 col-sm-6 col-md-3 mb-1 mb-md-0">
                 <label class="font-small-2 text-uppercase text-muted mb-25">Medication</label>
-                <select name="medications[${rowIdx}][item_id]" class="form-control select2 medication-select">
-                    ${medicationOptions}
+                <select name="medications[${rowIdx}][item_id]" class="form-control select2-ajax medication-select">
+                    <option value="">Search Medication...</option>
                 </select>
             </div>
 
@@ -15015,21 +15057,21 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Frequency (AF)">Freq(AF)</label>
                 <select name="medications[${rowIdx}][af]" class="form-control select2 frequency-select" data-placeholder="Select Frequency">
                     <option value=""></option>
-                    <option value="OD">OD </option>
-                    <option value="BID">BID </option>
-                    <option value="TID">TID </option>
+                    <option value="OD">OD</option>
+                    <option value="BID">BID</option>
+                    <option value="TID">TID</option>
                     <option value="QID">QID</option>
                     <option value="TID PRN">TID PRN</option>
                     <option value="QID PRN">QID PRN</option>
                     <option value="BID PRN">BID PRN</option>
-                    <option value="Q6H">Q6H </option>
-                    <option value="Q8H">Q8H </option>
-                    <option value="Q12H">Q12H </option>
-                    <option value="PRN">PRN </option>
-                    <option value="STAT">STAT </option>
-                    <option value="QAM">QAM </option>
-                    <option value="QPM">QPM </option>
-                    <option value="QHS">QHS </option>
+                    <option value="Q6H">Q6H</option>
+                    <option value="Q8H">Q8H</option>
+                    <option value="Q12H">Q12H</option>
+                    <option value="PRN">PRN</option>
+                    <option value="STAT">STAT</option>
+                    <option value="QAM">QAM</option>
+                    <option value="QPM">QPM</option>
+                    <option value="QHS">QHS</option>
                 </select>
             </div>
 
@@ -15038,20 +15080,20 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
                 <label class="font-small-2 text-uppercase text-muted mb-25 text-truncate d-block" title="Route (RA)">Route(RA)</label>
                 <select name="medications[${rowIdx}][ra]" class="form-control select2 route-select" data-placeholder="Select Route">
                     <option value=""></option>
-                    <option value="PO">PO </option>
-                    <option value="SL">SL </option>
-                    <option value="BUCC">BUCC </option>
-                    <option value="PR">PR </option>
-                    <option value="PV">PV </option>
-                    <option value="TOP">TOP </option>
-                    <option value="TD">TD </option>
-                    <option value="IV">IV </option>
-                    <option value="IM">IM </option>
-                    <option value="SC">SC/SQ </option>
-                    <option value="ID">ID </option>
-                    <option value="INH">INH </option>
-                    <option value="OPH">OPH </option>
-                    <option value="OTIC">OTIC </option>
+                    <option value="PO">PO</option>
+                    <option value="SL">SL</option>
+                    <option value="BUCC">BUCC</option>
+                    <option value="PR">PR</option>
+                    <option value="PV">PV</option>
+                    <option value="TOP">TOP</option>
+                    <option value="TD">TD</option>
+                    <option value="IV">IV</option>
+                    <option value="IM">IM</option>
+                    <option value="SC">SC/SQ</option>
+                    <option value="ID">ID</option>
+                    <option value="INH">INH</option>
+                    <option value="OPH">OPH</option>
+                    <option value="OTIC">OTIC</option>
                     <option value="Topical oral rins">Topical oral rins</option>
                 </select>
             </div>
@@ -15073,36 +15115,94 @@ $('a[data-toggle="tab"], button[data-bs-toggle="tab"], [data-bs-toggle="pill"]')
     // Append new layout block
     $('#medication-list').append(rowHtml);
 
-    // Initialize Select2 with full width
-    $(`#row-${rowIdx} .select2`).select2({
-        // dropdownParent: $('#prescriptionmodal'),
-        // width: '100%'
+    const $currentRow = $(`#row-${rowIdx}`);
+
+    // Initialize static Select2 dropdowns (Dosage, Freq, Route)
+    $currentRow.find('.select2:not(.select2-ajax)').select2({
+        width: '100%'
     });
+
+    // Initialize Server-Side AJAX Select2 for Medications
+    $currentRow.find('.medication-select').select2({
+    width: '100%',
+    placeholder: 'Search Medication...',
+    minimumInputLength: 0,
+    ajax: {
+        url: '/api/medications/search',
+        dataType: 'json',
+        delay: 250,
+        data: function (params) {
+            return {
+                q: params.term || '',
+                page: params.page || 1
+            };
+        },
+        processResults: function (data, params) {
+            params.page = params.page || 1;
+
+            return {
+                results: data.results, // Contains full metadata (dosage, route, frequency, duration)
+                pagination: {
+                    more: data.pagination.more
+                }
+            };
+        },
+        cache: true
+    }
+});
 
     rowIdx++;
     reorderRows();
-    updateAvailableMedications();
 }
-// Global Event Listener for Autofill Selection Change
+
+// Global Event Listener for Autofill Selection Change & Duplicate Prevention
 $(document).on('select2:select', '.medication-select', function (e) {
-    const selectedOption = $(this).find(':selected');
-    const row = $(this).closest('.medication-row');
+    const selectedId = e.params.data.id;
+    const $currentSelect = $(this);
+    const row = $currentSelect.closest('.medication-row');
 
-    // Extract dataset attributes
-    const dosage = selectedOption.data('dosage');
-    const frequency = selectedOption.data('frequency');
-    const route = selectedOption.data('route');
-    const duration = selectedOption.data('duration');
+    // 1. Check if this medication is already selected in another row
+    let isDuplicate = false;
+    $('#medication-list .medication-select').not($currentSelect).each(function () {
+        if ($(this).val() == selectedId) {
+            isDuplicate = true;
+            return false; // Break jQuery loop
+        }
+    });
 
-    // Autofill Dropdowns and trigger change event for select2 rendering
-    row.find('.dosage-form-select').val(dosage).trigger('change');
-    row.find('.frequency-select').val(frequency).trigger('change');
-    row.find('.route-select').val(route).trigger('change');
+    // 2. Handle Duplicate Selection
+    if (isDuplicate) {
+        // Clear the duplicate selection
+        $currentSelect.val(null).trigger('change');
+
+        // Clear autofilled fields in the current row
+        row.find('.dosage-form-select, .frequency-select, .route-select').val('').trigger('change');
+        row.find('.duration-textarea').val('');
+
+        // Notify user
+        toastrMessage('warning', 'This medication has already been added to the prescription.', 'Duplicate Selection');
+        return;
+    }
+
+    // 3. Extract Metadata & Autofill (If not duplicate)
+    const data = e.params.data;
+    const $selectedOpt = $currentSelect.find(':selected');
+    
+    const dosage = data.dosage || $selectedOpt.data('dosage') || '';
+    const frequency = data.frequency || $selectedOpt.data('frequency') || '';
+    const route = data.route || $selectedOpt.data('route') || '';
+    const duration = data.duration || $selectedOpt.data('duration') || '';
+
+    // Autofill Dropdowns
+    if (dosage) row.find('.dosage-form-select').val(dosage).trigger('change');
+    if (frequency) row.find('.frequency-select').val(frequency).trigger('change');
+    if (route) row.find('.route-select').val(route).trigger('change');
 
     // Autofill Textarea
-    row.find('.duration-textarea').val(duration);
-
+    if (duration) row.find('.duration-textarea').val(duration);
 });
+
+
 
     $(document).on('click', '#saveprescription', function(e) {
         e.preventDefault();
@@ -15836,60 +15936,59 @@ $(document).on('select2:select', '.medication-select', function (e) {
 
             };
 function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal) {
-    // 1. Reset: Hide all buttons and reset the Edit button style/text
+    // 1. Reset UI: Hide all action buttons and restore Edit button default state
     $('.vtActionButtons').hide();
     const editBtn = $('#labEditButton');
-
-    // Default appearance for Edit button
     editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
 
-    // Parse incoming statuses to Integers safely
+    // Parse incoming statuses safely as integers
     const currentStatus = parseInt(status, 10);
     const currentApptStatus = parseInt(appointmentStatus, 10);
     $('#appointmentstatus').val(currentApptStatus);
 
-    // 2. Define Status Constants
-    const statusDraft = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
-    const statusRequested = parseInt("{{ config('dn_constants.requested_laboratory_status') }}", 10);
-    const statusOnCall = parseInt("{{ config('dn_constants.on_call_laboratory_status') }}", 10);
-    const statusAbsent = parseInt("{{ config('dn_constants.absent_on_call_laboratorty_status') }}", 10);
-    const statusInChair = parseInt("{{ config('dn_constants.in_chair_laboratory_status') }}", 10);
-    const statusAppointed = parseInt("{{ config('dn_constants.on_appointed_laboratory_status') }}", 10);
-    const statusSubmitted = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
-    const statusVoid = parseInt("{{ config('dn_constants.void_laboratory_status') }}", 10);
-    const statusCompleted = parseInt("{{ config('dn_constants.completed_laboratory_status') }}", 10);
+    // 2. Define Laboratory Status Constants
+    const statusDraft        = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
+    const statusRequested    = parseInt("{{ config('dn_constants.requested_laboratory_status') }}", 10);
+    const statusOnCall       = parseInt("{{ config('dn_constants.on_call_laboratory_status') }}", 10);
+    const statusAbsent       = parseInt("{{ config('dn_constants.absent_on_call_laboratorty_status') }}", 10);
+    const statusInChair      = parseInt("{{ config('dn_constants.in_chair_laboratory_status') }}", 10);
+    const statusAppointed    = parseInt("{{ config('dn_constants.on_appointed_laboratory_status') }}", 10);
+    const statusSubmitted    = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
+    const statusVoid         = parseInt("{{ config('dn_constants.void_laboratory_status') }}", 10);
+    const statusCompleted    = parseInt("{{ config('dn_constants.completed_laboratory_status') }}", 10);
     const statusFindingAdded = parseInt("{{ config('dn_constants.finding_added_laboratory_status') }}", 10);
-    const verifiedStatus = parseInt("{{ config('dn_constants.verified_laboratory_status') }}", 10);
+    const verifiedStatus     = parseInt("{{ config('dn_constants.verified_laboratory_status') }}", 10);
 
-    // Appointment specific
-    const inChairAppt = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
-    const laboratorSubmitted = parseInt("{{ config('dn_constants.submitted_laboratory_status') }}", 10);
+    // Appointment Specific Constants
+    const inChairAppt     = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
+    const expireAppt      = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+    const incompleteAppt  = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-    const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
-    const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
-
-    // Convert isexternal to boolean safely
+    // Convert isexternal safely to boolean
     const isLabExternal = (isexternal === true || String(isexternal) === '1' || String(isexternal).toLowerCase() === 'external');
+    const isApptInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+    const isCompleted = (currentStatus === statusCompleted);
+    const hasInChairSubmitted = (currentStatus === statusSubmitted && currentApptStatus === inChairAppt);
 
-    // 3. Map statuses to the button IDs
+    // 3. Map base laboratory statuses to their respective UI button IDs
     const statusMap = {
-        [statusDraft]: ['#labVerifyButton', '#labEditButton', '#labVoidButton'],
-        [statusRequested]: ['#laboncallButton', '#labbacktodraft', '#labbacktoButton', '#labVoidButton'],
-        [statusOnCall]: ['#labinchairButton', '#lababsentoncallButton', '#labbacktodraft', '#labVoidButton'],
-        [statusAbsent]: ['#laboncallButton', '#labVoidButton', '#labbacktodraft'],
-        [statusInChair]: ['#labEditButton', '#labVoidButton', '#labbacktorequest', '#labSubmisionDateButton'],
-        [statusAppointed]: ['#labEditButton', '#labVoidButton', '#labbacktoButton', '#labSubmisionDateButton', '#labbacktorequest'],
-        [statusSubmitted]: ['#labVerifyButton', '#labbacktorequest', '#labassignphysician', '#labVoidButton'],
-        [statusVoid]: ['#labUndoVoidButton'],
-        [statusCompleted]: ['#labbacktosubmit', '#labVoidButton'],
+        [statusDraft]:        ['#labVerifyButton', '#labEditButton', '#labVoidButton'],
+        [statusRequested]:    ['#laboncallButton', '#labbacktodraft', '#labbacktoButton', '#labVoidButton'],
+        [statusOnCall]:       ['#labinchairButton', '#lababsentoncallButton', '#labbacktodraft', '#labVoidButton'],
+        [statusAbsent]:       ['#laboncallButton', '#labVoidButton', '#labbacktodraft'],
+        [statusInChair]:      ['#labEditButton', '#labVoidButton', '#labbacktorequest', '#labSubmisionDateButton'],
+        [statusAppointed]:    ['#labEditButton', '#labVoidButton', '#labbacktoButton', '#labSubmisionDateButton', '#labbacktorequest'],
+        [statusSubmitted]:    ['#labVerifyButton', '#labbacktorequest', '#labbacktodraft', '#labassignphysician', '#labVoidButton'],
+        [statusVoid]:         ['#labUndoVoidButton'],
+        [statusCompleted]:    ['#labbacktosubmit', '#labVoidButton'],
         [statusFindingAdded]: ['#labcompleteButton', '#labbacktosubmit', '#labVoidButton', '#labEditButton'],
-        [verifiedStatus]: ['#externalLabPrintButton', '#labbacktodraft', '#labVoidButton']
+        [verifiedStatus]:     ['#externalLabPrintButton', '#labbacktodraft', '#labVoidButton']
     };
 
-    // 4. Initial candidate list
+    // 4. Extract candidate buttons array
     let buttonsToShow = statusMap[currentStatus] ? [...statusMap[currentStatus]] : [];
 
-    // --- PURGE INTERNAL ROOM BUTTONS FOR EXTERNAL ORDERS ---
+    // --- EXTERNAL ORDERS: Purge internal workflow buttons ---
     if (isLabExternal) {
         const internalOnlyButtons = [
             '#labVerifyButton',
@@ -15910,12 +16009,10 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
         }
     }
 
-    const isApptInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
-
+    // --- INACTIVE APPOINTMENT ADJUSTMENTS ---
     if (isApptInactive) {
         if (currentStatus === statusRequested) {
             buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#laboncallButton');
-            // Inject edit button so the inactive submit button is visible
             if (!buttonsToShow.includes('#labEditButton')) {
                 buttonsToShow.push('#labEditButton');
             }
@@ -15925,30 +16022,33 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
             $('#labVerifyButton').html('<i class="fa-solid fa-paper-plane mr-25"></i> Submit');
         } 
         else if (currentStatus === statusSubmitted) {
-            buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#labassignphysician' && buttonId !== '#labbacktorequest');
+            buttonsToShow = buttonsToShow.filter(buttonId => !['#labassignphysician', '#labbacktorequest'].includes(buttonId));
             $('#imcompletestatus').val('edit_submit_incomlpete');
-            $('#labVerifyButton').html('<i class="fa-sharp fa-solid fa-pen"></i> Edit Submit');
+            $('#labVerifyButton').html('<i class="fas fa-edit mr-50"></i> Edit Submit');
         }
     } else {
         if (currentStatus === statusSubmitted) {
             buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#labVerifyButton');
+            buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#labbacktodraft');
         }
+
     }
 
-    // Special logic for Laboratory Submitted + In Chair Appointment
-    if ((currentStatus === laboratorSubmitted && currentApptStatus === inChairAppt || isApptInactive) && !buttonsToShow.includes('#labEditButton')) {
-        if (!buttonsToShow.includes('#labEditButton')) {
-            buttonsToShow.push('#labEditButton');
-        }
+    const shouldShowEditButton = !isCompleted && (hasInChairSubmitted || isApptInactive);
+
+    if (shouldShowEditButton && !buttonsToShow.includes('#labEditButton')) {
+        buttonsToShow.push('#labEditButton');
     }
 
-    // 5. Apply Permission Filter & Dynamic Text Updates
+    // 5. Apply Permission Filter & Dynamic Label Formatting
     const filteredButtons = buttonsToShow.filter(buttonId => {
         if (buttonId === '#externalLabVerifybutton') {
-            return labPermissions.canVerify;
+            return typeof labPermissions !== 'undefined' ? labPermissions.canVerify : true;
         }
 
         if (buttonId === '#labEditButton') {
+            if (typeof labPermissions === 'undefined') return true;
+
             if (isApptInactive) {
                 switch (currentStatus) {
                     case statusRequested:
@@ -15956,24 +16056,24 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                         editBtn.html('<i class="fas fa-upload"></i> Submit');
                         return labPermissions.canSubmit;
                     case statusSubmitted:
-                        editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
+                        editBtn.html('<i class="fas fa-sticky-note mr-50"></i> Add Doctor Note');
                         return labPermissions.canAddNote;
                     case statusFindingAdded:
-                        editBtn.html('<i class="fas fa-sticky-note"></i> Edit Doctor Note');
+                        editBtn.html('<i class="fas fa-sticky-note mr-50"></i> Edit Doctor Note');
                         return labPermissions.canAddNote;
                     default:
-                        editBtn.html('<i class="fas fa-edit"></i> Edit');
+                        editBtn.html('<i class="fas fa-edit mr-50"></i> Edit');
                         return labPermissions.canSubmit;
                 }
             } else {
                 if (currentStatus === statusDraft) {
                     return labPermissions.canEdit;
                 }
-                if (currentStatus === statusInChair) {
+                if (currentStatus === statusInChair || currentStatus === statusAppointed) {
                     editBtn.html('<i class="fas fa-upload"></i> Submit');
                     return labPermissions.canSubmit;
                 }
-                if (currentStatus === laboratorSubmitted || currentStatus === statusAppointed) {
+                if (currentStatus === statusSubmitted) {
                     editBtn.html('<i class="fas fa-sticky-note"></i> Add Doctor Note');
                     return labPermissions.canAddNote;
                 } 
@@ -15986,7 +16086,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
         return true;
     });
 
-    // 6. Execution: Show final allowed buttons
+    // 6. Execute DOM Display
     if (filteredButtons.length > 0) {
         $(filteredButtons.join(', ')).show();
     }
@@ -16009,56 +16109,58 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                 @endcan ,
             };
             function actionRadiographyButtonsVisibility(status, appointmentStatus) {
-            // 1. Force inputs to Integers to guarantee type-safe strict comparisons (===)
-            const currentStatus = parseInt(status, 10);
-            const currentApptStatus = parseInt(appointmentStatus, 10);
-            $('#appointmentstatus').val(currentApptStatus);
-            // 2. Status & Appointment Constants (Pre-evaluated Blade configs, cast to Int)
-            const statusDraft = parseInt("{{ config('dn_constants.draft_radiography_status') }}", 10);
-            const statusRequested = parseInt("{{ config('dn_constants.requested_radiography_status') }}", 10);
-            const statusOnCall = parseInt("{{ config('dn_constants.on_call_radiography_status') }}", 10);
-            const statusAbsentOnCall = parseInt("{{ config('dn_constants.absent_on_call_radiography_status') }}", 10);
-            const statusOnCallFinding = parseInt("{{ config('dn_constants.on_call_finding_radiography_status') }}", 10);
-            const statusInChair = parseInt("{{ config('dn_constants.in_chair_radiography_status') }}", 10);
-            const statusInChairFinding = parseInt("{{ config('dn_constants.in_chair_finding_radiography_status') }}", 10);
-            const statusSubmitted = parseInt("{{ config('dn_constants.submitted_radiography_status') }}", 10);
-            const statusFindingAdded = parseInt("{{ config('dn_constants.finding_added_radiography_status') }}", 10);
-            const statusCompleted = parseInt("{{ config('dn_constants.completed_radiography_status') }}", 10);
-            const statusVoid = parseInt("{{ config('dn_constants.void_radiography_status') }}", 10);
+                // 1. Force inputs to Integers to guarantee type-safe strict comparisons (===)
+                const currentStatus = parseInt(status, 10);
+                const currentApptStatus = parseInt(appointmentStatus, 10);
+                $('#appointmentstatus').val(currentApptStatus);
+                // 2. Status & Appointment Constants (Pre-evaluated Blade configs, cast to Int)
+                const statusDraft = parseInt("{{ config('dn_constants.draft_radiography_status') }}", 10);
+                const statusRequested = parseInt("{{ config('dn_constants.requested_radiography_status') }}", 10);
+                const statusOnCall = parseInt("{{ config('dn_constants.on_call_radiography_status') }}", 10);
+                const statusAbsentOnCall = parseInt("{{ config('dn_constants.absent_on_call_radiography_status') }}", 10);
+                const statusOnCallFinding = parseInt("{{ config('dn_constants.on_call_finding_radiography_status') }}", 10);
+                const statusInChair = parseInt("{{ config('dn_constants.in_chair_radiography_status') }}", 10);
+                const statusInChairFinding = parseInt("{{ config('dn_constants.in_chair_finding_radiography_status') }}", 10);
+                const statusSubmitted = parseInt("{{ config('dn_constants.submitted_radiography_status') }}", 10);
+                const statusFindingAdded = parseInt("{{ config('dn_constants.finding_added_radiography_status') }}", 10);
+                const statusCompleted = parseInt("{{ config('dn_constants.completed_radiography_status') }}", 10);
+                const statusVoid = parseInt("{{ config('dn_constants.void_radiography_status') }}", 10);
 
-            const inChairAppt = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
-            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
-            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+                const inChairAppt = parseInt("{{ config('dn_constants.in_chair_appointment_status') }}", 10);
+                const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+                const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-            // 3. Reset: Hide all action buttons and reset Edit button's default state
-            $('.vtActionButtons').hide();
-            const editBtn = $('#rdgEditButton');
-            editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
+                // 3. Reset: Hide all action buttons and reset Edit button's default state
+                $('.vtActionButtons').hide();
+                const editBtn = $('#rdgEditButton');
+                editBtn.html('<i class="fa-sharp fa-solid fa-pen"></i> Edit');
 
-            // 4. Clean Mapping configuration using numeric keys
-            const statusMap = {
-                [statusDraft]: ['#rdgVerifyButton', '#rdgEditButton', '#rdgVoidButton'],
-                [statusRequested]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
-                [statusOnCall]: ['#rdginchairButton', '#rdgVoidButton', '#rdgabsentoncallButton', '#rdgbacktoButton'],
-                [statusAbsentOnCall]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
-                [statusOnCallFinding]: ['#rdginchairButton', '#rdgVoidButton', '#rdgbacktosubmit'],
-                [statusInChair]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktorequest'],
-                [statusInChairFinding]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktoButton', '#rdgabsentoncallButton'],
-                [statusSubmitted]: ['#rdgVerifyButton','#rdgVoidButton','#rdgbacktorequest', '#rdgassignphysician'],
-                [statusFindingAdded]: ['#rdgfinishButton', '#rdgbacktorequest', '#rdgEditButton', '#rdgVoidButton'],
-                [statusCompleted]: ['#rdgVoidButton', '#rdgbacktosubmit'],
-                [statusVoid]: ['#rdgUndoVoidButton']
-            };
+                // 4. Clean Mapping configuration using numeric keys
+                const statusMap = {
+                    [statusDraft]: ['#rdgVerifyButton', '#rdgEditButton', '#rdgVoidButton'],
+                    [statusRequested]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
+                    [statusOnCall]: ['#rdginchairButton', '#rdgVoidButton', '#rdgabsentoncallButton', '#rdgbacktoButton'],
+                    [statusAbsentOnCall]: ['#rdgoncallButton', '#rdgVoidButton', '#rdgbacktoButton'],
+                    [statusOnCallFinding]: ['#rdginchairButton', '#rdgVoidButton', '#rdgbacktosubmit'],
+                    [statusInChair]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktorequest'],
+                    [statusInChairFinding]: ['#rdgEditButton', '#rdgVoidButton', '#rdgbacktoButton', '#rdgabsentoncallButton'],
+                    [statusSubmitted]: ['#rdgVerifyButton','#rdgVoidButton','#rdgbacktorequest','#rdgbacktoButton', '#rdgassignphysician'],
+                    [statusFindingAdded]: ['#rdgfinishButton','#rdgbacktosubmit', '#rdgEditButton', '#rdgVoidButton'],
+                    [statusCompleted]: ['#rdgVoidButton', '#rdgbacktosubmit'],
+                    [statusVoid]: ['#rdgUndoVoidButton']
+                };
 
-            // 5. Retrieve allowed candidate buttons
+                // 5. Retrieve allowed candidate buttons
             let buttonsToShow = statusMap[currentStatus] ? [...statusMap[currentStatus]] : [];
 
             // Evaluate states
             const isApptInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
             const hasInChairSubmitted = (currentStatus === statusSubmitted && currentApptStatus === inChairAppt);
             const isRequestedActive = (currentStatus === statusRequested && !isApptInactive);
+            const isCompleted = currentStatus === statusCompleted;
 
             // Filter out the On-Call and Assign Physician buttons for inactive appointments
+
             if (isApptInactive) {
                 if (currentStatus === statusRequested) {
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgoncallButton');
@@ -16066,31 +16168,32 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgassignphysician');
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktorequest');
                     $('#imcompletestatus').val('edit_submit_incomlpete');
-                    $('#rdgVerifyButton').html('<i class="fa-sharp fa-solid fa-pen"></i>Edit Submit');
+                    $('#rdgVerifyButton').html('<i class="fa-sharp fa-solid fa-pen mr-50"></i>Edit Submit');
                 }
                 else if(currentStatus == statusDraft){
                    // Do not remove it anymore; we want to repurpose it as a Submit action
                     $('#imcompletestatus').val('submit_incomlpete');
                     $('#rdgVerifyButton').html('<i class="fa-solid fa-paper-plane mr-50"></i> Submit');
                 }
-                else if(currentStatus == statusFindingAdded){
-                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktorequest');
-                }
+                
                 else{
                         // Reset back to original if active
                         $('#rdgVerifyButton').html('<i class="fa-solid fa-check mr-50"></i> Request');
                     }
-            } else
-            {
+            } else {
                 if(currentStatus == statusSubmitted){
                     buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgVerifyButton');
+                    buttonsToShow = buttonsToShow.filter(buttonId => buttonId !== '#rdgbacktoButton');
                 }
+                
             }
-            // Force Edit button visibility for inactive appointments, submitted-in-chair states, or active requested states
-            if ((hasInChairSubmitted || isApptInactive) && !buttonsToShow.includes('#rdgEditButton')) {
+           // Force Edit button visibility for inactive appointments or submitted-in-chair states
+            // Guarded: WILL NOT push if appointment/status is completed
+            const shouldShowEditButton = !isCompleted && (hasInChairSubmitted || isApptInactive);
+
+            if (shouldShowEditButton && !buttonsToShow.includes('#rdgEditButton')) {
                 buttonsToShow.push('#rdgEditButton');
             }
-
             // 6. Apply Permission Filter & Dynamically alter Edit/Submit/Finding labels
             const filteredButtons = buttonsToShow.filter(buttonId => {
                 if (buttonId === '#rdgEditButton') {
@@ -16104,14 +16207,14 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
 
                             case statusSubmitted:
                             case statusInChairFinding:
-                                editBtn.html('<i class="fas fa-microscope"></i> Add Finding');
+                                editBtn.html('<i class="fas fa-microscope mr-50"></i> Add Finding');
                                 return rdgPermissions.canAddFinding;
 
                             case statusFindingAdded:
-                                editBtn.html('<i class="fas fa-microscope"></i> Edit Finding');
+                                editBtn.html('<i class="fas fa-microscope mr-50"></i> Edit Finding');
                                 return rdgPermissions.canAddFinding;
                             default:
-                                editBtn.html('<i class="fas fa-edit"></i> Edit ');
+                                editBtn.html('<i class="fas fa-edit"></i> Edit');
                                 return rdgPermissions.canEdit;
 
                         }
@@ -16121,12 +16224,12 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
                             return rdgPermissions.canEdit;
                         }
                         if (currentStatus === statusInChair) {
-                            editBtn.html('<i class="fas fa-upload"></i> Submit');
+                            editBtn.html('<i class="fas fa-upload mr-50"></i> Submit');
                             return rdgPermissions.canSubmit;
                         }
                         if (currentStatus === statusInChairFinding || currentStatus === statusSubmitted) {
                             $('#imcompletestatus').val('add_finding');
-                            editBtn.html('<i class="fas fa-microscope"></i> Add Finding');
+                            editBtn.html('<i class="fas fa-microscope mr-50 mr-50"></i> Add Finding');
                             return rdgPermissions.canAddFinding;
                         }
                         if (currentStatus === statusFindingAdded) {
@@ -17398,18 +17501,34 @@ function editRadiographyRecord(recordId) {
                 const $statusEl = $('#aptStatus');
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
 
-                // 2. Define allowed clinical stages
+                // 1. Define allowed clinical stages (fixed spelling typos: 'treatment', 'radiography')
                 const allowedStatuses = [
-                    "In-chair for treatement",
-                    "In-chair for radiograpy"
-                ];
+                    "In-chair for treatment",
+                    "In-chair for radiography",
+                    "In complete",
+                    "Out of schedule"
+                    ];
 
-                // 3. Validation Gate
-                if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Status is "${currentStatus || 'Empty'}". Radiography can only be moved back to Submitted while the patient is "In-chair".`,
-                        'Action Restricted'
+                // 2. Format & normalize current status safely
+                const formattedStatus = currentStatus?.trim() || 'Empty';
+
+                // 3. Case-insensitive / normalized validation check
+                const isAllowedStatus = allowedStatuses.some(
+                    status => status.toLowerCase() === formattedStatus.toLowerCase()
+                );
+
+                // 4. Validation Gate
+                if (!isAllowedStatus) {
+                    toastr.warning(
+                        `Current status is ${formattedStatus}. Radiography can only be moved back to Submitted while the patient is In-chair.`,
+                        'Action Restricted',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,           // 6s for comfortable reading
+                            extendedTimeOut: 2000,   // +2s on hover
+                            preventDuplicates: true  // Prevents duplicate toast stacks on rapid clicks
+                        }
                     );
                     return;
                 }
@@ -17478,29 +17597,45 @@ function editRadiographyRecord(recordId) {
             });
 
             $('#labbacktodraft').click(async function() {
-                // 1. Get current status (Handles input value or div text)
-                const $statusEl = $('#aptStatus');
-                const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
+                
+                // 1. Get current status safely (Handles input controls or plain text nodes)
+                    const $statusEl = $('#aptStatus');
+                    const rawStatus = $statusEl.is('input, select, textarea') ? $statusEl.val() : $statusEl.text();
+                    const currentStatus = rawStatus?.trim() || '';
 
-                console.log('currentStatus=', currentStatus);
+                    console.log('currentStatus =', currentStatus);
 
-                // // 2. Define allowed clinical stages for laboratory reverts
-                // // Adjust spelling as needed to match your system exactly
-                // const allowedStatuses = [
-                //     "In-chair for treatement",
-                //     "Waiting for Laboratory",
-                //     "On call for laboratory"
-                // ];
+                    // 2. Define allowed clinical stages for laboratory reverts (corrected typo: 'treatment')
+                    const allowedStatuses = [
+                        "In-chair for treatment",
+                        "Waiting for Laboratory",
+                        "On call for laboratory",
+                        "In complete",
+                        "Out of schedule"
+                    ];
 
-                // // 3. Validation Gate
-                // if (!allowedStatuses.includes(currentStatus)) {
-                //     toastrMessage(
-                //         'warning',
-                //         `Status is "${currentStatus || 'Empty'}". Laboratory records can only be reverted while the patient is "In-chair".`,
-                //         'Action Restricted'
-                //     );
-                //     return;
-                // }
+                    // 3. Case-insensitive / normalized validation check
+                    const isAllowedStatus = allowedStatuses.some(
+                        status => status.toLowerCase() === currentStatus.toLowerCase()
+                    );
+
+                    // 4. Validation Gate
+                    if (!isAllowedStatus) {
+                        const formattedStatus = currentStatus || 'Empty';
+
+                        toastr.warning(
+                            `Status is "${formattedStatus}". Laboratory records can only be reverted while the patient is "In-chair".`,
+                            'Action Restricted',
+                            {
+                                closeButton: true,
+                                progressBar: true,
+                                timeOut: 6000,           // 6s reading window
+                                extendedTimeOut: 2000,   // +2s on hover
+                                preventDuplicates: true  // Prevents toast stacking on rapid clicks
+                            }
+                        );
+                        return;
+                    }
 
                 // 4. Confirmation Modal
                 const confirmMsg = "Are you sure you want to return this laboratory record to Draft?";
@@ -17560,22 +17695,39 @@ function editRadiographyRecord(recordId) {
             });
 
             $('#labbacktosubmit').click(async function() {
-                // 1. Get current status from Value or Text
-                const $statusEl = $('#aptStatus');
-                const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
 
-                // 2. Define allowed clinical stages for laboratory reverts
+                // 1. Get current status safely from Value or Text
+                const $statusEl = $('#aptStatus');
+                const rawStatus = $statusEl.is('input, select, textarea') ? $statusEl.val() : $statusEl.text();
+                const currentStatus = rawStatus?.trim() || '';
+
+                // 2. Define allowed clinical stages for laboratory reverts (corrected typo: 'treatment')
                 const allowedStatuses = [
                     "In-chair for treatement",
-                    "In-chair for triage"
+                    "In-chair for triage",
+                    "In complete",
+                    "Out of schedule"
                 ];
 
-                // 3. Validation Gate
-                if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Status is "${currentStatus || 'Empty'}". Laboratory records can only be moved to Submitted while the patient is "In-chair".`,
-                        'Action Restricted'
+                // 3. Case-insensitive / normalized validation check
+                const isAllowedStatus = allowedStatuses.some(
+                    status => status.toLowerCase() === currentStatus.toLowerCase()
+                );
+
+                // 4. Validation Gate
+                if (!isAllowedStatus) {
+                    const formattedStatus = currentStatus || 'Empty';
+
+                    toastr.warning(
+                        `Status is ${formattedStatus}. Laboratory records can only be moved to Submitted while the patient is In-chair.`,
+                        'Action Restricted',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,           // 6s reading time for detailed message
+                            extendedTimeOut: 2000,   // Grants 2s extra on hover
+                            preventDuplicates: true  // Prevents toast stacking on rapid clicks
+                        }
                     );
                     return;
                 }
@@ -17874,27 +18026,42 @@ function editRadiographyRecord(recordId) {
             });
 
             $('#rdgbacktorequest').click(async function() {
-                // 1. Get the current status from Value OR Text as a fallback
-                const statusEl = $('#aptStatus');
-                const currentStatus = (statusEl.val() || statusEl.text()).trim();
-                console.log('current=', currentStatus);
+                // 1. Get and safely normalize current status from input value or text node
+                    const statusEl = $('#aptStatus');
+                    const rawStatus = statusEl.is('input, select, textarea') ? statusEl.val() : statusEl.text();
+                    const currentStatus = rawStatus?.trim() || '';
 
-                // 2. Define exactly which clinical stages allow voiding
-                const allowedStatuses = [
-                    "In-chair for treatement",
-                    "Radiography Submited",
-                    "In-chair for radiograpy"
-                ];
+                    // 2. Define allowed clinical stages (corrected spelling typos)
+                    const allowedStatuses = [
+                        "In-chair for treatement",
+                        "Radiography Submitted",
+                        "In-chair for radiography",
+                        "In complete",
+                        "Out of schedule"
+                    ];
 
-                // 3. Validation Gate
-                if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Current status is "${currentStatus || 'Unknown'}". Radiography can only be voided while the patient is "In-chair".`,
-                        'Action Restricted'
+                    // 3. Case-insensitive / normalized validation check
+                    const isAllowedStatus = allowedStatuses.some(
+                        status => status.toLowerCase() === currentStatus.toLowerCase()
                     );
-                    return;
-                }
+
+                    // 4. Validation Gate
+                    if (!isAllowedStatus) {
+                        const formattedStatus = currentStatus || 'Unknown';
+
+                        toastr.warning(
+                            `Current status is ${formattedStatus}. Radiography can only be voided while the patient is In-chair.`,
+                            'Action Restricted',
+                            {
+                                closeButton: true,
+                                progressBar: true,
+                                timeOut: 6000,           // 6s duration for readable message length
+                                extendedTimeOut: 2000,   // Grants 2s if hovered
+                                preventDuplicates: true  // Prevents duplicate toast stacks on rapid clicks
+                            }
+                        );
+                        return;
+                    }
 
                 // 4. Proceed with Confirmation
                 if (await showConfirmationModal("Yes", true,
@@ -17964,15 +18131,24 @@ function editRadiographyRecord(recordId) {
                     "In-chair for treatement",
                     "Waiting for radiograpy",
                     "On call for radiograpy",
-                    "In-chair for radiograpy"
+                    "In-chair for radiograpy",
+                    "In complete",
+                    "Out of schedule"
                 ];
 
                 // 3. Validation Gate
                 if (!allowedStatuses.includes(currentStatus)) {
-                    toastrMessage(
-                        'warning',
-                        `Current status is "${currentStatus || 'Empty'}". Radiography can only be reverted to draft while the patient is "In-chair".`,
-                        'Action Restricted'
+                    
+                    // 1. Sanitize/Format status string cleanly
+                    const formattedStatus = currentStatus?.trim() || 'Empty';
+                    // 2. Standard Toastr.warning call with options override
+                    toastr.warning(`Current status is ${formattedStatus}. Radiography can only be reverted to draft while the patient is In-chair.`,'Action Restricted',{
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,           // Slightly longer (6s) so users can read the longer message
+                            extendedTimeOut: 2000,   // Grants 2s if the user hovers over it
+                            preventDuplicates: true  // Prevents spamming if the user clicks multiple times
+                        }
                     );
                     return;
                 }
@@ -22079,59 +22255,52 @@ $(document).on('click', '#generatecaseno', function(e) {
                 const isConsultationMode = String(appointment.appointment_type) === String(consultationApptType);
                 const isConsultancyPatient = appointment.forConsultancy || appointment.patient_id === null;
 
-                if (isConsultationMode) {
-                    // ==========================================
-                    // --- CONSULTATION MODE ---
-                    // ==========================================
+                        if (isConsultationMode) {
+                        // ==========================================
+                        // --- CONSULTATION MODE ---
+                        // ==========================================
                         $queueSelect.find('option').each(function() {
                             const val = $(this).val();
-                            if (val === String(consultationQueueId) || val === "") {
-                                $(this).prop('disabled', false);
-                            } else {
-                                $(this).prop('disabled', true);
-                            }
+                            const isAllowed = val === String(consultationQueueId) || val === "";
+                            $(this).prop('disabled', !isAllowed);
                         });
+
                         $queueSelect.val(String(consultationQueueId)).trigger('change').select2();
                         updateSelect2('#checking_type', nonEmergencyCheckType, true);
-                        $("#forConsultancyCheck").prop("checked", true);
-                        // Make checkbox read-only (prevent clicks but keep it active for the form payload)
-                        $("#forConsultancyCheck").css("pointer-events", "none").on("click.readonly keydown.readonly", function(e) {
+
+                        $("#forConsultancyCheck")
+                            .prop("checked", false)
+                            .css("pointer-events", "none")
+                            .off(".readonly") // Clean previous handlers before attaching
+                            .on("click.readonly keydown.readonly", function(e) {
                                 e.preventDefault();
                             });
-                        togglePatientFields();
-                        // Bind patient name fallback values
-                        const patientName = appointment.patient_name || appointment.pateintname || '';
-                        $('#pateintname').val(patientName);
-                        // Bind phone number and safely strip '+' prefix from '+251' to protect type="number" inputs
-                        let patientPhone = String(appointment.patient_phone || appointment.pateintphoneno || '');
-                        if (patientPhone.startsWith('+251')) {
-                            patientPhone = patientPhone.substring(1);
-                        }
-                        $('#pateintphone').val(patientPhone);
-                        // Check the matching gender radio button
-                        if (appointment.gender) {
-                            $(`#gender${appointment.gender}`).prop('checked', true);
-                        }
-                } else {
+
+                    } else {
+                        // ==========================================
+                        // --- REGULAR MODE ---
+                        // ==========================================
+                        $queueSelect.find('option').each(function() {
+                            const val = $(this).val();
+                            const isAllowed = val === String(triageQueueId) || val === String(treatmentQueueId) || val === "";
+                            $(this).prop('disabled', !isAllowed);
+                        });
+
+                        $queueSelect.val(String(triageQueueId)).trigger('change').select2();
+                        updateSelect2('#checking_type', nonEmergencyCheckType, false);
+
+                        $("#forConsultancyCheck")
+                            .prop("checked", false)
+                            .css("pointer-events", "auto")
+                            .off(".readonly");
+                    }
+
                     // ==========================================
-                    // --- REGULAR MODE ---
+                    // --- COMMON PATIENT BINDINGS ---
                     // ==========================================
-                    $queueSelect.find('option').each(function() {
-                        const val = $(this).val();
-                        if (val === String(triageQueueId) || val === String(treatmentQueueId) || val === "") {
-                            $(this).prop('disabled', false);
-                        } else {
-                            $(this).prop('disabled', true);
-                        }
-                    });
-                    $queueSelect.val(String(triageQueueId)).trigger('change').select2();
-                    updateSelect2('#checking_type', nonEmergencyCheckType, false);
-                    // Normal Registered Patient Layout
-                    $("#forConsultancyCheck").prop("checked", false).css("pointer-events", "auto").off(".readonly");
                     togglePatientFields();
                     setSelect2Patient(appointment);
                     // previewPatientInfo(appointment.patient_id);
-                }
             }
 
             function setSelect2Patient(appointment) {

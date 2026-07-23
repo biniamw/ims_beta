@@ -38,6 +38,7 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
     $inchairStatus = config('dn_constants.in_chair_laboratory_status');
     $requestStatus = config('dn_constants.requested_laboratory_status');
     $findingaddedStatus = config('dn_constants.finding_added_laboratory_status');
+    $appointedStatus = config('dn_constants.on_appointed_laboratory_status');
 
 
     DB::beginTransaction();
@@ -150,23 +151,31 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
                                 }
                         }
             }
-            elseif ($labRequest->status === $submitstatus) {
-                $imcompletestatus= $request->input('imcompletestatus');
-                switch ($imcompletestatus) {
-                    case 'edit_submit_incomlpete':
-                        $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
-                        $labRequest->submission_chart = $request->submission_chart;
-                        $labRequest->status           = $submitstatus;
-                        break;
-                    
-                    default:
-                            $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
-                            $labRequest->doctor_chart = $request->doctor_chart;
-                            $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
-                        break;
+            elseif ($labRequest->status === $submitstatus || $labRequest->status === $appointedStatus) {
+                    $imcompletestatus = $request->input('imcompletestatus');
+
+                    switch ($imcompletestatus) {
+                        case 'edit_submit_incomlpete':
+                            $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                            $labRequest->submission_chart = $request->submission_chart;
+                            $labRequest->status           = $submitstatus;
+                            break;
+
+                        default:
+                            // Handle Appointed status explicitly when no specific incomplete action is matched
+                            if ($labRequest->status === $appointedStatus) {
+                                $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                                $labRequest->submission_chart = $request->submission_chart;
+                                $labRequest->status           = $submitstatus;
+                            } else {
+                                // Default path for Submitted status (Adding Doctor Note)
+                                $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
+                                $labRequest->doctor_chart = $request->doctor_chart;
+                                $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
+                            }
+                            break;
+                    }
                 }
-                
-            } 
 
             else if($labRequest->status === $findingaddedStatus){
                 $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
@@ -894,11 +903,22 @@ public function BackToSubmit(Request $request, $id)
             $labRequest->save();
             $reason = $request->query('reason', null);
             $appointment = $labRequest->appointment;
-            if ($appointment)
-                {
-                    $appointment->update([ 'status' => config('dn_constants.waiting_appointment_status')]);
+            if ($appointment) {
+                $inactiveStatuses = [
+                    config('dn_constants.expired_appointment_status'),
+                    config('dn_constants.incompleted_appointment_status'),
+                ];
+
+                // Check if appointment status is active before updating
+                if (!in_array($appointment->status, array_filter($inactiveStatuses), true)) {
+                    $appointment->update([
+                        'status' => config('dn_constants.waiting_appointment_status')
+                    ]);
+
+                    // Log action only when status is actually updated
                     $this->logAction($appointment->id, "appointment", "Back to request laboratory", "Requested", $reason);
                 }
+            }
                 $todayDate = now()->toDateString(); // '2026-05-23'
                     DN_QueueSequence::where('date', $todayDate)
                     ->where('doctor_id', $labRequest->laboratory_id)
@@ -974,9 +994,16 @@ public function BackToRequest(Request $request, $id)
 
         // 2. Update associated Appointment status
         if ($appointment) {
-            $appointment->update([
-                'status' => config('dn_constants.in_chair_appointment_status')
-            ]);
+            $inactiveStatuses = [
+                config('dn_constants.expired_appointment_status'),
+                config('dn_constants.incompleted_appointment_status')
+            ];
+            if (!in_array($appointment->status, array_filter($inactiveStatuses), true)) {
+                $appointment->update([
+                    'status' => config('dn_constants.in_chair_appointment_status')
+                ]);
+            }
+            
 
             // Log the action for the Appointment
             $this->logAction($appointment->id, "appointment", "Back to draft laboratory", "Draft", $reason);

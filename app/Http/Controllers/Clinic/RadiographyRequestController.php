@@ -746,10 +746,18 @@ public function requestRadiography(Request $request, $id)
             return response()->json(['success' => false, 'error' => 'RadiographyRequest not found'], 404);
         }
         $appointment = $radiography->appointment;
+        
         if ($appointment) {
-            $appointment->update([
-                'status' => config('dn_constants.submited_radiography_status')
-            ]);
+            $inactiveStatuses = [
+                config('dn_constants.expired_appointment_status'),
+                config('dn_constants.incompleted_appointment_status')
+            ];
+            if (!in_array($appointment->status, array_filter($inactiveStatuses), true)) {
+                    $appointment->update([
+                    'status' => config('dn_constants.submited_radiography_status')
+                ]);
+                }
+            
             $this->logAction($appointment->id, "appointment", "Back To Submit Radiography", "Back", $reason);
         }
         $radiography->status=config('dn_constants.submitted_radiography_status');

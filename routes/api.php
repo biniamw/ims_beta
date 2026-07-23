@@ -121,8 +121,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::get('spa-settings/questions/{appointmentId}/{membershipId}', [DNMedicalQuestionController::class, 'getMedicalQuestionnaireApi']);
 
-Route::get('/laboratories/schema', [LabRequestController::class, 'getInvestigationsSchema'])
-         ->name('api.laboratories.schema');
+Route::get('/laboratories/schema', [LabRequestController::class, 'getInvestigationsSchema'])->name('api.laboratories.schema');
 
 
 Route::get('/laboratories/print/{id}', [LabRequestController::class, 'Labprint'])->name('api.laboratories.print');
@@ -130,3 +129,4 @@ Route::get('prescription-requests/print/{id}', [PrescriptionController::class, '
 Route::get('/patient-queue-history', [DNQueueController::class, 'getPatientQueueHistoryData'])->name('api.patient-queue.history');
 Route::get('/regitems/search', [DNAppointmentController::class, 'searchRegitems'])->name('api.regitems.search');
 Route::post('/appointments/generate-case', [DNAppointmentController::class, 'generateCase'])->name('appointments.generate-case');
+Route::get('/medications/search', [DNAppointmentController::class, 'searchMedications']);
