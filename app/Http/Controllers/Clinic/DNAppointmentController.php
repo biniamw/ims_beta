@@ -261,7 +261,7 @@ public function searchMedications(Request $request)
     $perPage = 20;
 
     $query = Regitem::join('categories', 'regitems.CategoryId', '=', 'categories.id')
-        ->whereIn('categories.type', ['clinic', 'prescription', 'common_medication', 'medication'])
+        ->whereIn('categories.type', ['prescription', 'common_medication', 'medication'])
         ->when($search, function ($q) use ($search) {
             $q->where(function ($sub) use ($search) {
                 $sub->where('regitems.Name', 'LIKE', "%{$search}%")
@@ -1334,64 +1334,83 @@ public function undoCheckinAppointment(Request $request, $id)
 public function inchairAppointment(Request $request, $id)
 {
     return DB::transaction(function () use ($id) {
-        // 1. Fetch Queue Item First
+        // 1. Fetch Queue Item & Appointment
         $queueItem = DN_Queue::findOrFail($id);
-        $queueFor = (int) $queueItem->queue_for;
+        $queueFor  = (int) $queueItem->queue_for;
 
-        // 2. Fetch and process Appointment to determine true treatment path context
         $appointment = DN_Appointment::with('radiography')->findOrFail($queueItem->appointment_id);
 
-        if (in_array($appointment->istreatment, [config('dn_constants.send-to-treatment'), config('dn_constants.initiate-treatment')])) {
+        // Check if treatment status overrides the current queue context
+        if (in_array($appointment->istreatment, [
+            config('dn_constants.send-to-treatment'), 
+            config('dn_constants.initiate-treatment')
+        ])) {
             $queueFor = (int) config('dn_constants.queue_for_treatment');
         }
 
-        // 🌟 Determine Dynamic Queue and Appointment Statuses based on queueFor context
-        $dynamicQueueStatus = null;
+        // 2. Determine Dynamic Queue, Appointment, and Sequence Log Statuses
+        $dynamicQueueStatus   = null;
+        $lookupSequenceStatus = null;
+        $logstatus            = null;
 
-        if ((bool) $appointment->forConsultancy) {
+        $isConsultancy = (bool) $appointment->forConsultancy 
+            || $queueFor === (int) config('dn_constants.queue_for_consultation');
+
+        if ($isConsultancy) {
+            $queueFor = (int) config('dn_constants.queue_for_consultation');
+
+            // Appointment & Queue Statuses for Consultation
             $appointment->status = config('dn_constants.consult_in_chair_appointment_status');
-            // Assuming you have a dedicated queue status constant for consult in-chair, otherwise fallback
-            $dynamicQueueStatus  = config('dn_constants.consult_in_chair_queue_status') ?? config('dn_constants.in_chair_queue_status');
+            $dynamicQueueStatus  = config('dn_constants.consult_in_chair_queue_status') 
+                ?? config('dn_constants.in_chair_queue_status');
+            
+            // Sequence Lookup & Log Statuses for Consultation
+            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_consult_status') 
+                ?? config('dn_constants.queue_checkin_for_triage_status');
+            $logstatus            = config('dn_constants.queue_inchair_for_consult_status') 
+                ?? config('dn_constants.queue_inchair_for_triage_status');
+
         } elseif ($queueFor === (int) config('dn_constants.queue_for_treatment')) {
             $appointment->status = config('dn_constants.in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.in_chair_queue_for_treatment_status'); // Standard Treatment In-Chair
+            $dynamicQueueStatus  = config('dn_constants.in_chair_queue_for_treatment_status');
+            
+            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_treatment_queue_status');
+            $logstatus            = config('dn_constants.queue_inchair_for_treatment_status');
+
         } elseif ($queueFor === (int) config('dn_constants.queue_for_triage')) {
             $appointment->status = config('dn_constants.triage_in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.triage_in_chair_queue_status') ?? config('dn_constants.in_chair_queue_status');
+            $dynamicQueueStatus  = config('dn_constants.triage_in_chair_queue_status') 
+                ?? config('dn_constants.in_chair_queue_status');
+            
+            $lookupSequenceStatus = config('dn_constants.queue_checkin_for_triage_status');
+            $logstatus            = config('dn_constants.queue_inchair_for_triage_status');
         }
 
-        // Fallback to avoid null status values if constants aren't fully populated
+        // Fallback for queue status if constants aren't fully configured
         $dynamicQueueStatus = $dynamicQueueStatus ?? config('dn_constants.in_chair_queue_status');
 
-        // 🌟 Update Queue Record with the correct dynamic status
-        $queueItem->status = $dynamicQueueStatus;
+        // 3. Update Queue Record
+        $queueItem->status        = $dynamicQueueStatus;
         $queueItem->in_chair_time = now();
         $queueItem->save();
 
-        $queueForWord = config('dn_options.queue_for.' . $queueFor);
-        $memo = '';
+        // 4. Log Actions
+        $queueForWord = config('dn_options.queue_for.' . $queueFor, 'Consultation');
+        $memo         = '';
+
         $this->logAction($queueItem->id, "queue", "In-chair, for " . $queueForWord, "Inchair", $memo);
 
         $appointment->save();
         $this->logAction($appointment->id, "appointment", "In-chair, for " . $queueForWord, "In-chair, for " . $queueForWord, $memo);
 
-        // 3. FETCH EXISTING SEQUENCE ROW AND COPY TO HISTORY
+        // 5. Sequence Audit & History Tracking
         $todayDate = now()->toDateString();
 
-        // Resolve the lookup key used to find their original active sequence row
-        $lookupSequenceStatus = null;
-        if ($queueFor === (int) config('dn_constants.queue_for_triage')) {
-            $lookupSequenceStatus = config('dn_constants.queue_checkin_for_triage_status');
-            $logstatus = config('dn_constants.queue_inchair_for_triage_status');
-        } elseif ($queueFor === (int) config('dn_constants.queue_for_treatment')) {
-            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_treatment_queue_status');
-            $logstatus = config('dn_constants.queue_inchair_for_treatment_status');
-        }
-
         if ($lookupSequenceStatus !== null) {
-            $doctorId = ($queueFor !== (int) config('dn_constants.queue_for_triage')) ? $appointment->assigned_doctor : 10;
+            $doctorId = $appointment->assigned_doctor 
+                ?? config('dn_constants.default_consult_doctor_id', 10);
 
-            // Look up the existing active sequence token for this patient/doctor/status combination
+            // Look up existing active sequence token
             $existingSequence = DN_QueueSequence::where('date', $todayDate)
                 ->where('queue_for', $queueFor)
                 ->where('status', $lookupSequenceStatus)
@@ -1399,12 +1418,12 @@ public function inchairAppointment(Request $request, $id)
                 ->where('doctor_id', $doctorId)
                 ->first();
 
-            // Fallback token extraction strategy
+            // Extract sequence token or parse numeric tail from queue_no as fallback
             $tokenNumber = $existingSequence
                 ? $existingSequence->last_number
                 : (int) preg_replace('/[^0-9]/', '', $queueItem->queue_no);
 
-            // 🌟 Write the copied token metrics directly into your history audit table using the updated status
+            // Record history step
             DN_QueueSequenceHistory::create([
                 'appointment_id' => $appointment->id,
                 'date'           => $todayDate,
@@ -1412,14 +1431,14 @@ public function inchairAppointment(Request $request, $id)
                 'queue_for'      => $queueFor,
                 'doctor_id'      => $doctorId,
                 'assign_to'      => $doctorId,
-                'status'         => $logstatus, // 🌟 Now correctly logs the custom operational status variable
+                'status'         => $logstatus,
                 'last_number'    => $tokenNumber,
                 'is_priority'    => $appointment->is_priority ?? 0,
                 'action_by'      => auth()->id(),
             ]);
         }
 
-        // 4. Global Broadcast Notification
+        // 6. Global Real-time Broadcast
         $this->broadcastUpdate($appointment, "inchair", 'appointment');
 
         return response()->json([
@@ -1428,7 +1447,6 @@ public function inchairAppointment(Request $request, $id)
         ]);
     });
 }
-
 public function absentOnCallAppointment(Request $request, $id)
 {
     // 1. Pre-fetch Auth and Time (Safe side)

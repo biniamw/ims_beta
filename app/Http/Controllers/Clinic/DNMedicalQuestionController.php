@@ -2436,8 +2436,9 @@ public function getMedicalQuestionnaireApi(Request $request, $appointmentId, $me
 {
     // 1. Fetch the related Vital Sign record directly using appointmentId first
     $vitalSign = DN_VitalSign::where('appointment_id', $appointmentId)
-        ->latest('id')
-        ->first();
+    ->where('status', config('dn_constants.submitted_vital_sign_status', 3))
+    ->latest('id')
+    ->first();
 
     // Map vital signs data to an array if the row is found
     $vitalsPayload = null;
