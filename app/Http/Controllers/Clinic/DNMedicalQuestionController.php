@@ -2046,31 +2046,19 @@ public function consent_store(Request $request)
         } else {
             $concentId = $request->client_id_concent;
         }
-
         // Process the signature securely
-            $fileName = null; // 🌟 FIX 1: Initialize variable to prevent undefined errors if no signature is passed
-            if ($request->filled('signature')) {
-                $signatureData = $request->input('signature');
-                if (str_contains($signatureData, ';base64,')) {
-                    $image_parts = explode(';base64,', $signatureData);
-                    $image_base64 = base64_decode($image_parts[1], true);
-                    if ($image_base64 !== false) {
-                        // 1. Save base64 data to a temporary file path
-                        $tempFilePath = sys_get_temp_dir() . '/' . uniqid('temp_sig_') . '.tmp';
-                        file_put_contents($tempFilePath, $image_base64);
-                        // 2. Wrap temporary file in Symfony File object to enable move()
-                        $tempFile = new File($tempFilePath);
-                        // 3. Define target directory and new file name
-                        $folderPath = public_path('concet_signature/uploads/clinic');
-                        $fileName = 'signature_' . uniqid() . '.png';
-                        // 4. Move the file (move() creates missing folders automatically)
-                        $movedFile = $tempFile->move($folderPath, $fileName);
-                        // Relative path to store in database
-                        $signaturePath = 'concet_signature/uploads/clinic/' . $fileName;
-                    }
+            $signaturePath = null;
+            if ($request->hasFile('signature')) {
+                $file = $request->file('signature');
+                if ($file->isValid()) {
+                    $folderPath = public_path('concet_signature/uploads/clinic');
+                    $fileName = 'signature_' . uniqid() . '.png';
+                    // move() creates the destination folder automatically if it doesn't exist
+                    $file->move($folderPath, $fileName);
+                    // Relative path to store in database
+                    $signaturePath = 'concet_signature/uploads/clinic/' . $fileName;
                 }
             }
-
         if (empty($request->pt_med_quest_id)) {
             // Create main consent record
             $clientConcentId = DB::table('dn_patient_medical_questions')->insertGetId([

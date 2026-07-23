@@ -9746,7 +9746,6 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 });
                 //
                 flatpickr("#appointment_date", {
-                    minDate: "today", // Disables all dates before today
                     dateFormat: "Y-m-d",
                 });
 
@@ -10391,10 +10390,6 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 });
             });
             $('#appointmentRescheduleConfirmButton').click(async function() {
-                // if ($('#appointment_date').val() < "{{ date('Y-m-d') }}") {
-                //     $('#appointment_date-error').html("<b>You can not schedule appointment for past dates!</b>");
-                //     return false;
-                // }
                 if (await showAlertConfirmationModal("Confirmation",
                         "Are you sure you want to confirm the appointment schedule?", "")) {
                     let form = $("#appointmentForm")[0];
@@ -10930,11 +10925,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     placeholder: "Select Room No",
                     allowClear: true
                 });
-                // Queue information
-                //$('#queue_for').select2('destroy').val(appointment.queue_for || {{ config('dn_constants.queue_for_treatment') }}).select2();
-                // Additional fields
-                // $('#remark').val(appointment.remark || '');
-                // $('#is_priority').prop('checked', appointment.is_priority || false);
+
             }
 
             function setPhysicianAssignmentFieldStates() {
@@ -23415,30 +23406,10 @@ $(document).on('click', '#generatecaseno', function(e) {
                 $.ajax({
                     type: "PUT",
                     url: "{{ url('auto-expire-appointments') }}",
-                    beforeSend: function() {
-                        cardSection.block({
-                            message: '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                                backgroundColor: 'transparent',
-                                color: '#fff',
-                                border: '0'
-                            },
-                            overlayCSS: {
-                                opacity: 0.5
-                            }
-                        });
-                    },
-                    complete: function() {
-                        cardSection.block({
-                            message: '',
-                            timeout: 1,
-                            css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                            },
-                        });
-                    },
+                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+                        complete: () => {
+                            unblockUI(cardSection);
+                        },
                     success: function(response) {
                         console.log("Past appointments are set expired!");
                     }
@@ -24517,85 +24488,93 @@ $(document).on('click', '#generatecaseno', function(e) {
             }
 
             function medQuestSave() {
-                // enable validateFormLoader only if create mode
-                if (!$('#pt_med_quest_id').val()) {
-                    let error = validateFormLoader(
-                        $('#md_mode').val(),
-                        $('#type_sc').val(),
-                        $('#md_service').val(),
-                        $('#md_category').val()
-                    );
-                    if (error) return;
-                }
-                const $form = $('#consent-form');
-                if (!validateDynamicForm($form)) {
-                    return false;
-                }
-                // check for Agreement on term and
-                if (!$('#spaConsentCheck').is(':checked')) {
-                    //Swal.fire('Error', 'You must agree to the terms and conditions before submitting!', 'error');
-                    toastrMessage('error', 'You must agree to the terms and conditions before submitting!', 'Error');
-                    return false;
-                }
-                // check if signature is provided or manualSignatureCheck is checked, if not show error
-                const isManualSignature = $('#manualSignatureCheck').is(':checked');
-                const spaConsentCheck = $('#spaConsentCheck').is(':checked');
-                const signatureCanvas = document.getElementById('signatureCanvas');
-                const isSignatureEmpty = isCanvasBlank(signatureCanvas);
-                console.log('spaConsentCheck=', spaConsentCheck);
-                console.log('isManualSignature=', isManualSignature);
-                console.log('isSignatureEmpty=', isSignatureEmpty);
+    // 1. Enable validateFormLoader only if create mode
+    if (!$('#pt_med_quest_id').val()) {
+        let error = validateFormLoader(
+            $('#md_mode').val(),
+            $('#type_sc').val(),
+            $('#md_service').val(),
+            $('#md_category').val()
+        );
+        if (error) return;
+    }
 
-                if (spaConsentCheck && isSignatureEmpty && !isManualSignature) {
-                    toastrMessage('error', 'Please provide your signature before submitting!', 'Error');
-                    $('#signature-error').html('Please provide your signature before submitting!');
-                    return false;
+    const $form = $('#consent-form');
+    if (!validateDynamicForm($form)) {
+        return false;
+    }
+
+    // 2. Check for Agreement on terms
+    if (!$('#spaConsentCheck').is(':checked')) {
+        toastrMessage('error', 'You must agree to the terms and conditions before submitting!', 'Error');
+        return false;
+    }
+
+    // 3. Check if signature is provided or manualSignatureCheck is checked
+    const isManualSignature = $('#manualSignatureCheck').is(':checked');
+    const spaConsentCheck = $('#spaConsentCheck').is(':checked');
+    const signatureCanvas = document.getElementById('signatureCanvas');
+    const isSignatureEmpty = isCanvasBlank(signatureCanvas);
+
+    if (spaConsentCheck && isSignatureEmpty && !isManualSignature) {
+        toastrMessage('error', 'Please provide your signature before submitting!', 'Error');
+        $('#signature-error').html('Please provide your signature before submitting!');
+        return false;
+    }
+
+    // 4. Show loading indicator
+    const $submitBtn = $form.find('button[type="submit"]');
+    $submitBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+
+    // 5. Helper function to send the AJAX request with FormData
+    const sendAjaxRequest = (formData) => {
+        $.ajax({
+            url: '/patient_med-questionaire_store',
+            type: 'POST',
+            data: formData,
+            processData: false, // 🌟 Required for sending binary FormData/Files
+            contentType: false, // 🌟 Required for multipart/form-data
+            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+            complete: () => {
+                unblockUI(cardSection);
+                $submitBtn.prop('disabled', false).text('Submit Consent');
+            },
+            success: function(response) {
+                if (response.success) {
+                    toastrMessage('success', 'Consent saved successfully!', 'Success');
+                    $('#concet_form_modal').modal('hide');
+                    showAppointmentInfo($('#aptID').val(), false);
+                } else {
+                    alert('Error: ' + response.message);
                 }
-                // Show loading indicator
-                const $submitBtn = $form.find('button[type="submit"]');
-                $submitBtn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving...');
-                // Get signature from canvas
-                const signatureData = signatureCanvas.toDataURL('image/png');
-                // Serialize form data and append signature
-                let formData = $form.serializeArray();
-                formData.push({
-                    name: 'signature',
-                    value: signatureData
-                });
-                // AJAX POST request
-                $.ajax({
-                    url: '/patient_med-questionaire_store',
-                    type: 'POST',
-                    data: formData,
-                    dataType: 'json',
-                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                    complete: () => {
-                        unblockUI(cardSection);
-                        $submitBtn.prop('disabled', false).text('Submit Consent');
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            // Success message
-                            toastrMessage('success', 'Consent saved successfully!', 'Success');
-                            $('#concet_form_modal').modal('hide');
-                            // reload info panel
-                            showAppointmentInfo($('#aptID').val(), false);
-                            // Optionally reset form or redirect
-                            // window.location.href = '/success-page';
-                            // var concent_info = $('#concent_info').DataTable().ajax.reload();
-                        } else {
-                            alert('Error: ' + response.message);
-                        }
-                    },
-                    error: function(xhr) {
-                        let errorMsg = 'An error occurred while saving. Please try again.';
-                        if (xhr.responseJSON && xhr.responseJSON.message) {
-                            errorMsg = xhr.responseJSON.message;
-                        }
-                        alert(errorMsg);
-                    },
-                });
+            },
+            error: function(xhr) {
+                let errorMsg = 'An error occurred while saving. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                alert(errorMsg);
             }
+        });
+    };
+
+    // 6. Build FormData object directly from the HTML form
+    let formData = new FormData($form[0]);
+
+    // 7. Convert canvas to Blob binary file if drawn, then execute submit
+    if (!isSignatureEmpty) {
+        signatureCanvas.toBlob(function(blob) {
+            if (blob) {
+                // Appends signature as a real uploaded file input named 'signature'
+                formData.append('signature', blob, 'signature.png');
+            }
+            sendAjaxRequest(formData);
+        }, 'image/png');
+    } else {
+        // Submit immediately if canvas is empty (e.g. manual signature)
+        sendAjaxRequest(formData);
+    }
+}
             let isSignatureDrawn = false; // global flag to track if signature is drawn
             function initSignatureCanvas(preloadedDataUrl = null) {
                 const canvas = document.getElementById('signatureCanvas');
