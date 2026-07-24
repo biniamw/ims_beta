@@ -3102,7 +3102,7 @@
 
     /* Add Client modal — match the near-edge-to-edge treatment already applied
        to #bookingModal / #booking_info_modal on medium screens and below. */
-       to #bookingModal / #assignment_booking_info_modal on medium screens and below. */
+ /* #bookingModal / #assignment_booking_info_modal on medium screens and below. */ */
     #clientaddmoal .modal-dialog {
         margin: .5rem;
         max-width: calc(100vw - 1rem);
