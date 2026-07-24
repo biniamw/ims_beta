@@ -119,6 +119,7 @@
                                                             <li><a href="#" onclick="showCard('Brand')"><i data-feather="circle"></i>   Brand & Model</a></li>
                                                             <li><a href="#" onclick="showCard('Bank')"><i data-feather="circle"></i>   Bank</a></li>
                                                             <li><a href="#" onclick="showCard('Devices')"><i data-feather="circle"></i>   Device</a></li>
+                                                            <li><a href="#" onclick="showCard('StoreKiosk')"><i data-feather="circle"></i>   Store Kiosk</a></li>
                                                             <li><a href="#" onclick="showCard('Period')"><i data-feather="circle"></i>   Period</a></li>
                                                             <li><a href="#" onclick="showCard('Branch')"><i data-feather="circle"></i>   Branch</a></li>
                                                             <li><a href="#" onclick="showCard('Department')"><i data-feather="circle"></i>   Department</a></li>
@@ -818,11 +819,35 @@
                                                         @foreach ($spasettingpermission as $data)
                                                         <div class="custom-control custom-control-primary custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input userpermission" id="colorCheck{{ $data->id }}" name="permission[]" value="{{ $data->id }}"/>
-                                                            <label class="custom-control-label" for="colorCheck{{ $data->id }}">{{ $data->name }}</label>                                                
+                                                            <label class="custom-control-label" for="colorCheck{{ $data->id }}">{{ $data->name }}</label>
                                                         </div>
                                                         @endforeach
                                                     </div>
-                                                </div>  
+                                                    <div class="card-header">
+                                                        <h6 class="card-title">Store Kiosk Permission</h6>
+                                                    </div>
+                                                    <div class="card-body">
+                                                        @foreach ($storekioskpermission as $data)
+                                                        <div class="custom-control custom-control-primary custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input userpermission" id="colorCheck{{ $data->id }}" name="permission[]" value="{{ $data->id }}"/>
+                                                            <label class="custom-control-label" for="colorCheck{{ $data->id }}">{{ $data->name }}</label>
+                                                        </div>
+                                                        @endforeach
+                                                    </div>                                                    
+                                                </div>
+                                                <div class="card cardpermission" id="StoreKiosk">
+                                                    <div class="card-header">
+                                                        <h6 class="card-title">Store Kiosk Permission</h6>
+                                                    </div>
+                                                    <div class="card-body">
+                                                        {{-- @foreach ($storekioskpermission as $data)
+                                                        <div class="custom-control custom-control-primary custom-checkbox">
+                                                            <input type="checkbox" class="custom-control-input userpermission" id="colorCheck{{ $data->id }}" name="permission[]" value="{{ $data->id }}"/>
+                                                            <label class="custom-control-label" for="colorCheck{{ $data->id }}">{{ $data->name }}</label>
+                                                        </div>
+                                                        @endforeach --}}
+                                                    </div>
+                                                </div>
                                                 <div class="card cardpermission" id="Commission">
                                                     <div class="card-header">
                                                         <h6 class="card-title">Commission</h6>

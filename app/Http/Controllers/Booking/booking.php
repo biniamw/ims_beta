@@ -1919,22 +1919,37 @@ class booking extends Controller
    */
   public function assignmentAvailableTherapists(Request $request)
   {
-    $service = DB::table('booking_services')
-      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
-      ->where('booking_services.id', $request->query('booking_service_id'))
-      ->select('booking_services.*', 'bookings.booking_date')
-      ->first();
+    // category_id (+ booking_type, + date) is the fallback for a row the
+    // Assign modal's own "Add Service" (+) just built client-side — it
+    // doesn't have a real booking_services row yet to look up, only the
+    // category/type/date the user just picked (same fallback pattern
+    // assignmentAvailableRooms() already uses for the same reason).
+    $categoryId = $request->query('category_id');
 
-    if (!$service) {
-      return response()->json(['message' => 'Booking service not found.'], 404);
+    if ($categoryId) {
+      $date = $request->query('date')
+        ? Carbon::parse($request->query('date'))->toDateString()
+        : Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'))->toDateString();
+      $group = strtolower((string) $request->query('booking_type')) === 'salon' ? 53 : 54;
+    } else {
+      $service = DB::table('booking_services')
+        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+        ->where('booking_services.id', $request->query('booking_service_id'))
+        ->select('booking_services.*', 'bookings.booking_date')
+        ->first();
+
+      if (!$service) {
+        return response()->json(['message' => 'Booking service not found.'], 404);
+      }
+
+      $date = Carbon::parse($service->booking_date)->toDateString();
+      $group = strtolower((string) $service->booking_type) === 'salon' ? 53 : 54;
+      $categoryId = $service->categories_id;
     }
 
-    $date = Carbon::parse($service->booking_date)->toDateString();
-    $group = strtolower((string) $service->booking_type) === 'salon' ? 53 : 54;
+    $therapists = $this->punchedInTherapists($date, $group, $categoryId);
 
-    $therapists = $this->punchedInTherapists($date, $group, $service->categories_id);
-
-    if ($therapists->isEmpty() && $service->categories_id) {
+    if ($therapists->isEmpty() && $categoryId) {
       // No punched-in therapist skilled in the exact category — offer the
       // wider Spa/Salon group instead of an empty list.
       $therapists = $this->punchedInTherapists($date, $group, null);

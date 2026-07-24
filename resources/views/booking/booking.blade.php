@@ -7486,15 +7486,12 @@ $useEthiopianBookingCalendar = !(
         // here since the Assign modal's rows are built client-side, after
         // page load, not from a Blade loop directive.
         const assignmentStartTimeSlots = @json($timelineMinutes ?? []);
-        // A row the Assign modal's own "+ Add Service" just built has no
-        // real booking_services id yet, so its Therapist select can't use
-        // the punched-in/skill-filtered lookup the other rows use (that
-        // needs an existing row to look up date/category from) — every
-        // active employee, same list the full booking form's own
-        // Therapist select already offers.
-        const assignmentAllTherapists = @json(($employees ?? [])->map(fn ($e) => ['id' => $e->id, 'name' => $e->fullname])->values());
-        // Same reason as assignmentAllTherapists above — a new row's own
-        // Category select is built client-side, not from a Blade loop directive.
+        // A new row's own Category select is built client-side, not from a
+        // Blade loop directive — its Therapist select is loaded per-category
+        // instead (loadAssignmentTherapistOptionsByCategoryInto(), fed by
+        // assignmentAvailableTherapists()'s own category_id/booking_type/
+        // date fallback — same idea as Room's category_id fallback), so
+        // it's punched-in/skill-filtered just like every other row's.
         const assignmentAllCategories = @json($assignmentAllCategories ?? []);
 
         function setBookingModalMode(mode, bookingCode = '', statusName = '') {
@@ -10406,6 +10403,47 @@ $useEthiopianBookingCalendar = !(
                     });
             }
 
+            // Same endpoint as the existing/pending-row Therapist loader in
+            // openAssignTherapistPicker() below, but scoped by category_id/
+            // booking_type/date instead of a real booking_services id — a
+            // brand-new "+ Add Service" row has no such row yet to look
+            // that up from (same category_id fallback
+            // assignmentAvailableRooms()/loadAssignmentRoomOptionsInto()
+            // already use for the exact same reason). Punched-in/skill-
+            // filtered and earliest-punch-in-first, same as every other
+            // row's Therapist select — not the unfiltered full roster this
+            // used to show.
+            function loadAssignmentTherapistOptionsByCategoryInto(categoryId, bookingType, $select) {
+                const bookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
+
+                return $.get("{{ url('/booking/assignment-available-therapists') }}", {
+                    category_id: categoryId,
+                    booking_type: bookingType,
+                    date: bookingDate
+                })
+                    .done(function (response) {
+                        const therapists = response.therapists || [];
+
+                        if (!therapists.length) {
+                            $select.html('<option value="">No punched-in therapist available</option>').prop('disabled', true);
+                            refreshSelectpicker($select);
+                            return;
+                        }
+
+                        const options = therapists.map(function (t) {
+                            const punchIn = t.punch_in_display && t.punch_in_display !== '-' ? ' (' + t.punch_in_display + ')' : '';
+                            return '<option value="' + t.id + '">' + bookingInfoEscape(t.name) + punchIn + '</option>';
+                        }).join('');
+
+                        $select.html('<option value="">Select therapist</option>' + options).prop('disabled', false);
+                        refreshSelectpicker($select);
+                    })
+                    .fail(function () {
+                        $select.html('<option value="">Failed to load therapists</option>').prop('disabled', true);
+                        refreshSelectpicker($select);
+                    });
+            }
+
             // ---- Therapist assignment (every pending service on the booking) ----
             // A booking with two clients (or one client with two services)
             // can need a therapist for each. This builds one independent
@@ -10977,10 +11015,6 @@ $useEthiopianBookingCalendar = !(
                 const bookingModeTextForNewRow = groupRootItem && groupRootItem.direct_booking ? 'Direct' : 'Booking';
                 const checkInTimeTextForNewRow = bookingInfoEscape(formatAssignmentDateTime(groupRootItem && groupRootItem.checked_in_at, 'time'));
 
-                const therapistOptions = '<option value="">Select therapist</option>' + assignmentAllTherapists.map(function (t) {
-                    return '<option value="' + t.id + '">' + bookingInfoEscape(t.name) + '</option>';
-                }).join('');
-
                 // Same "not before now" + "not before this client's own
                 // check-in" filtering as the pending-row Start Time picker
                 // uses — invalid slots are left out of the list entirely
@@ -11060,7 +11094,7 @@ $useEthiopianBookingCalendar = !(
                                 // later, at real Assign time, once this
                                 // shows up as a normal pending card.
                                 assignmentTherapistField('Therapist',
-                                    '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + therapistOptions + '</select>' +
+                                    '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
                                     '<small class="text-danger d-block font-weight-bold assignment-therapist-item-select-error"></small>'
                                 ) +
                             '</div>' +
@@ -11187,9 +11221,12 @@ $useEthiopianBookingCalendar = !(
                 const type = $type.val();
                 const $category = $row.find('select.assignment-therapist-item-new-category');
                 const $service = $row.find('select.assignment-therapist-item-new-service');
+                const $therapist = $row.find('select.assignment-therapist-item-select');
 
                 $service.html('<option value="">Select category first</option>').prop('disabled', true);
                 refreshSelectpicker($service);
+                $therapist.html('<option value="">Select category first</option>').prop('disabled', true);
+                refreshSelectpicker($therapist);
 
                 if (!type) {
                     $category.html('<option value="">Select type first</option>').prop('disabled', true);
@@ -11205,26 +11242,33 @@ $useEthiopianBookingCalendar = !(
                 refreshSelectpicker($category);
             });
 
-            // New row's own Category -> Service cascade — separate from
-            // the existing-row Category display (plain text, not editable)
-            // since only a new row actually has one of these to pick from.
-            // No Room here (unlike a pending row's own Category-driven
-            // cascade) — Room is an Assign-time field this row doesn't
-            // have (see addNewAssignmentTherapistRow()'s own comment).
+            // New row's own Category -> Service/Therapist cascade — separate
+            // from the existing-row Category display (plain text, not
+            // editable) since only a new row actually has one of these to
+            // pick from. No Room here (unlike a pending row's own
+            // Category-driven cascade) — Room is an Assign-time field this
+            // row doesn't have (see addNewAssignmentTherapistRow()'s own
+            // comment).
             $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-new-category', function () {
                 const $category = $(this);
                 const $row = $category.closest('.assignment-therapist-item-block');
                 const categoryId = $category.val();
                 const $service = $row.find('select.assignment-therapist-item-new-service');
+                const $therapist = $row.find('select.assignment-therapist-item-select');
+                const bookingType = $row.find('select.assignment-therapist-item-new-type').val();
 
                 if (!categoryId) {
                     $service.html('<option value="">Select category first</option>').prop('disabled', true);
                     refreshSelectpicker($service);
+                    $therapist.html('<option value="">Select category first</option>').prop('disabled', true);
+                    refreshSelectpicker($therapist);
                     return;
                 }
 
                 $service.html('<option value="">Loading...</option>').prop('disabled', true);
                 refreshSelectpicker($service);
+                $therapist.html('<option value="">Loading...</option>').prop('disabled', true);
+                refreshSelectpicker($therapist);
 
                 $.get("{{ url('/booking/services-by-category') }}/" + encodeURIComponent(categoryId))
                     .done(function (response) {
@@ -11247,6 +11291,8 @@ $useEthiopianBookingCalendar = !(
                         $service.html('<option value="">Failed to load services</option>').prop('disabled', true);
                         refreshSelectpicker($service);
                     });
+
+                loadAssignmentTherapistOptionsByCategoryInto(categoryId, bookingType, $therapist);
             });
 
             $('#assignment_booking_assign_therapist_action').on('click', function (e) {
