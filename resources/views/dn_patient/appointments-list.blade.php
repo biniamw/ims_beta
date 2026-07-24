@@ -2388,14 +2388,14 @@
                     <div class="modal-body custom-mod-body flex-grow-1">
                         <form id="assign-phyiscan-form">
                             @csrf
-                            <input type="hidden" name="phyiscianapptointid" id="phyiscianapptointid"
-                                value="0">
+                            <input type="hidden" name="phyiscianapptointid" id="phyiscianapptointid" value="0">
                             <input type="hidden" name="assigmentflag" id="assigmentflag" value="0">
                             <input type="hidden" name="assign_queue_for" id="assign_queue_for" value="0">
                             <input type="hidden" name="radiography_id" id="radiography_id" value=''>
                             <input type="hidden" name="laboratory_id" id="laboratory_id" value=''>
                             <input type="hidden" name="rdg_doctor_id" id="rdg_doctor_id" value=''>
                             <input type="hidden" name="imcompletestatus" id="imcompletestatus">
+                            <input type="hidden" name="currentstatus" id="currentstatus">
                             <section class="basicinformtionforall">
                                 <div class="row">
                                     @include('layout.patientbasicinfo')
@@ -5557,6 +5557,7 @@
                                     <!-- Right Side: Status, Appt No, & Queue Info -->
                                     <div class="col-6 p-0 text-right">
                                         <div class="">
+                                            <span class="form_title apt-no-label-target"></span>
                                             <span class="form_title apt-queue-label-target"></span>
                                         </div>
                                     </div>
@@ -5579,11 +5580,18 @@
                                                 <span class="form_title"></span>
                                             </div>
                                             <div class="d-lg-none d-md-none d-xl-block">
-                                                <span class="form_title apt-queue-label-target"></span>
+                                                <div>
+                                                    <span class="form_title apt-no-label-target"></span>
+                                                    <span class="form_title apt-status-label-target"></span>
+                                                </div>
+                                                <div>
+                                                    <span class="form_title apt-queue-label-target"></span>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="col-md-6 col-lg-6 col-xl-4 p-0 d-xl-none text-md-right text-xl-right text-lg-right">
                                             <div>
+                                                <span class="form_title apt-no-label-target"></span>
                                                 <span class="form_title apt-queue-label-target"></span>
                                             </div>
                                         </div>
@@ -6704,9 +6712,8 @@ $(document).on('click', '#btn-add-consult, #btn-add-complaint, #btn-add-finding,
 }
 
 if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult')) {
-    toastr.warning(
-        'You can only add a consultation note while the patient is in consultation.',
-        'Action Restricted', // 🌟 Added missing comma here
+    toastr.warning('You can only add a consultation note while the patient is in consultation.',
+        'Action Restricted',
         {
             closeButton: true,
             progressBar: true,
@@ -8149,7 +8156,7 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
             }
 
             function addLaboratoryRequest() {
-                enablelaboratoryType('.labtypeclass');
+
                 let appointmentid = $('#aptID').val() || 0;
                 $('#phyiscianapptointid').val(appointmentid);
                 radiographytoothSelections[RADIOGRAPHY_NOTES_EDITOR_ID] = new Set();
@@ -8183,6 +8190,7 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
                             $('.exampleModalLabelsliders').html('Add Laboratory');
                             $('#assigmentflag').val('labatoryrequest');
                             $('#laboratory_id').val('');
+                            $('#currentstatus').val('');
                             $('#modaldocumnetnumber').html('');
                             $('#labInvestigationsContent').html('');
 
@@ -9511,6 +9519,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 [`lab_${ {{ config('dn_constants.on_call_laboratory_status') }} }`]: 'text-warning',
                 [`lab_${ {{ config('dn_constants.void_laboratory_status') }} }`]: 'text-danger',
                 [`lab_${ {{ config('dn_constants.absent_on_call_laboratorty_status') }} }`]: 'text-danger',
+                [`lab_${ {{ config('dn_constants.verified_laboratory_status') }} }`]: 'text-success',
 
 
                 // --- RADIOGRAPHY (radio_) ---
@@ -9536,6 +9545,9 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 [`treatment_${ {{ config('dn_constants.draft_treatment_status') }} }`]: 'text-secondary',
                 [`treatment_${ {{ config('dn_constants.submitted_treatment_status') }} }`]: 'text-success',
                 [`treatment_${ {{ config('dn_constants.void_treatment_status') }} }`]: 'text-danger',
+
+                [`medq_${ {{ config('dn_constants.draft_med_quest_status') }} }`]: 'text-secondary',
+                [`medq_${ {{ config('dn_constants.submitted_med_quest_status') }} }`]: 'text-success',
                 // --- STATIC STRINGS ---
                 "Active": 'text-success',
             };
@@ -10624,8 +10636,18 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     let details = [];
                     if (labCount > 0) details.push(`• Laboratory (${labCount} records)`);
                     if (radioCount > 0) details.push(`• Radiography (${radioCount} records)`);
-                    toastrMessage('warning', `Please complete critical data before proceeding:\n${details.join('\n')}`,
-                        'Action Required');
+                    toastr.warning(
+                    `Please complete critical data before proceeding:<br>${details.join('<br>')}`,
+                    'Action Required',
+                    {
+                        closeButton: true,
+                        progressBar: true,
+                        timeOut: 6000,
+                        extendedTimeOut: 2000,
+                        preventDuplicates: true,
+                        escapeHtml: false // 🌟 Allows HTML line breaks (<br>) to render properly in Toastr
+                    }
+                );
                     return;
                 }
                 // 2. Soft Warning for Prescription (Ask for confirmation)
@@ -11478,14 +11500,41 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
             }
 
             function handleLabTypeChange(radioInput) {
-                const selectedValue = String($(radioInput).val());
+                const $radio = $(radioInput);
+
+                // Parse integer status values safely
+                const rawStatus = $('#currentstatus').val();
+                const currentStatus = rawStatus !== undefined && rawStatus !== '' ? parseInt(rawStatus, 10) : null;
+                const DRAFT_STATUS = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
+
+                // If currentStatus exists and is NOT equal to the draft status integer, block changes
+                if (currentStatus !== null && currentStatus !== DRAFT_STATUS) {
+                    // Revert radio button to previous state
+                    const previousValue = $radio.data('previous-value');
+                    if (previousValue !== undefined) {
+                        $(`input[name="${$radio.attr('name')}"][value="${previousValue}"]`).prop('checked', true);
+                    } else {
+                        $radio.prop('checked', false);
+                    }
+
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning("Laboratory type cannot be modified once processed past draft status.");
+                    } else {
+                        alert("Laboratory type cannot be modified once processed past draft status.");
+                    }
+                    return false;
+                }
+
+                // Save active state to allow smooth reverts on unauthorized click attempts
+                $(`input[name="${$radio.attr('name')}"]`).data('previous-value', $radio.val());
+
+                const selectedValue = String($radio.val());
                 const internalWrapper = $('#internalLabWrapper');
                 const contentContainer = $('#labInvestigationsContent');
 
                 if (selectedValue === '1' || selectedValue.toLowerCase() === 'external') {
                     internalWrapper.hide();
                     laodLaborotySchema(contentContainer);
-
                 } else {
                     contentContainer.empty();
                     internalWrapper.show();
@@ -11811,7 +11860,17 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
 
                         handleFileArrayErrors(errors, 'laboratory_file_upload', 'laboratory_file_upload_summary_error');
 
-                        toastr.error("'Please correct the highlighted validation adjustments.");
+                        toastr.error(
+                        'Please correct the highlighted fields before submitting.',
+                        'Validation Error',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,
+                            extendedTimeOut: 2000,
+                            preventDuplicates: true
+                        }
+                    );
                     } else {
                         const message = xhr.responseJSON?.message || 'A critical server-side error occurred.';
                         toastrMessage('error', message, 'System Error');
@@ -12144,7 +12203,7 @@ function loadAppointmentsCardView(selectedId = null) {
                 const innerContainerBg = isSelected ? 'bg-light border-primary' : 'bg-light border-light';
                 const queueBadgeColor = isSelected ? 'badge-primary' : 'badge-light-dark text-dark';
 
-                // 🔥 FIXED: Converted from a vertical side bar to a clean 5px high top horizontal alignment bar
+                // Selected indicator line
                 const selectedIndicatorLine = isSelected ?
                     '<div class="selected-indicator-line position-absolute w-100 bg-primary rounded-top p-0 top-0 left-0" style="height: 5px; z-index: 10;"></div>' : '';
 
@@ -12168,90 +12227,94 @@ function loadAppointmentsCardView(selectedId = null) {
                 const highlightedCaseNo = highlightSearchMatch(item.case_no, searchTerm);
                 const highlightedApptNo = highlightSearchMatch(item.appointment_no, searchTerm);
 
-                // Standardized classes applied below (.card-content) to align with cleanup event target lookups
                 let cardHTML = `<div class="card ecommerce-card mb-1 position-relative rounded ${cardActiveClasses}" data-id="${item.id}">
-                                        ${selectedIndicatorLine}
-                                        <div class="card-header p-1 border-bottom">
-                                            <table class="infotbl w-100">
-                                                <tbody>
-                                                    <tr>
-                                                        <td class="p-0" style="vertical-align: middle;">
-                                                            <a href="javascript:void(0);"
-                                                            class="appointmentInfoButton text-info font-small-3"
-                                                            data-id="${item.id}"
-                                                            title="Click to view details"
-                                                            style="display: inline-block; text-decoration: underline;">
-                                                                <i class="fa-solid fa-hashtag"></i>${highlightedApptNo || '—'}
-                                                            </a>
-                                                            <div class="mb-1 d-flex align-items-center">
-                                                            ${statusLabelHTML}
-                                                            </div>
-                                                        </td>
-
-                                                        <td class="p-0 text-right">
-                                                            <span class="text-secondary font-weight-bold font-small-2"
-                                                                title="${item.case_type_text || 'GENERAL CLINIC'} case"
-                                                                style="display: block; margin-bottom: 2px;">
-                                                                <i class="fa-regular fa-folder-open mr-25 text-primary"></i> ${item.case_type_text || 'GENERAL CLINIC'} Case
-                                                            </span>
-                                                            <span class="text-muted font-weight-bold font-small-2"
-                                                                title="Case ID: ${highlightedCaseNo || '—'}">
-                                                                ID: ${highlightedCaseNo || '—'}
-                                                            </span>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
+                    ${selectedIndicatorLine}
+                    <div class="card-header p-1 border-bottom">
+                        <table class="infotbl w-100">
+                            <tbody>
+                                <!-- Row 1: Primary Identifiers & Status -->
+                                <tr>
+                                    <td class="p-0" style="vertical-align: middle;">
+                                        <a href="javascript:void(0);"
+                                        class="appointmentInfoButton text-info font-small-3"
+                                        data-id="${item.id}"
+                                        title="Click to view details"
+                                        style="display: inline-block; text-decoration: underline;">
+                                            <i class="fa-solid fa-hashtag"></i>${highlightedApptNo || '—'}
+                                        </a>
+                                        <div class="mt-25 d-flex align-items-center flex-wrap gap-25">
+                                            ${statusLabelHTML}
                                         </div>
-                                        <div class="card-body p-1 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div class="mb-50">
-                                                    <h6 class="font-weight-bolder text-dark mb-25" title="${item.patient_name}">
-                                                        ${highlightedPatientName}
-                                                    </h6>
-                                                    <span class="text-muted font-small-2 d-block">
-                                                        <i class="fa-solid fa-phone mr-25 font-small-1"></i>
-                                                        ${item.patient ? [item.patient.phone_no1, item.patient.phone_no2].filter(Boolean).join(' / ') || '—' : '—'}
-                                                    </span>
-                                                </div>
+                                    </td>
+                                    <td class="p-0 text-right" style="vertical-align: middle;">
+                                        <span class="text-secondary font-weight-bold font-small-2"
+                                            title="${item.case_type_text || 'GENERAL CLINIC'} case"
+                                            style="display: block; margin-bottom: 2px;">
+                                            <i class="fa-regular fa-folder-open mr-50 text-primary"></i> ${item.case_type_text || 'GENERAL CLINIC'} Case
+                                        </span>
+                                        <span class="text-muted font-weight-bold font-small-2"
+                                            title="Case ID: ${highlightedCaseNo || '—'}">
+                                            ID: ${highlightedCaseNo || '—'}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <!-- Row 2: Dependent TR for Appointment Type -->
+                                ${item.appointment_type_text ? `
+                                <tr>
+                                    <td colspan="2" class="p-0 text-center" style="vertical-align: middle;">
+                                        <span class="text-secondary font-weight-bolder font-small-3" title="Appt Type">
+                                            <i class="fa-solid fa-stethoscope mr-50"></i>Appointment Type: ${item.appointment_type_text}
+                                        </span>
+                                    </td>
+                                </tr>
+                                ` : ''}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="mb-50">
+                                <h6 class="font-weight-bolder text-dark mb-25" title="${item.patient_name}">
+                                    ${highlightedPatientName}
+                                </h6>
+                                <span class="text-muted font-small-2 d-block">
+                                    <i class="fa-solid fa-phone mr-25 font-small-1"></i>
+                                    ${item.patient ? [item.patient.phone_no1, item.patient.phone_no2].filter(Boolean).join(' / ') || '—' : '—'}
+                                </span>
+                            </div>
 
-                                                <div class="card-content p-50 rounded border mb-75 ${innerContainerBg}">
-                                                    <table class="infotbl w-100">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td class="pr-1">Appt Date:</td>
-                                                            <td><span class="text-dark font-weight-bolder">
-                                                            <i class="fa-regular fa-calendar-days mr-25 text-primary"></i> ${item.appointment_date || '—'}
-                                                            </span>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="pr-1">Queue For:</td>
-                                                            <td><span class="font-weight-bold">${item.queue_for_text || '—'} </span>
-                                                            <span class="badge queue-badge ${queueBadgeColor} px-50 font-small-1 ml-25">#${item.queue_no || '—'}</span></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="pr-1">Appt Mode:</td>
-                                                            <td>${item.appointment_mode_text || '—'}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="pr-1">Appt Type:</td>
-                                                            <td> ${item.appointment_type_text || '—'}</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="pr-1">Priority:</td>
-                                                            <td><span class="badge ${priorityBadgeColor}">${item.priority_text || 'LOW'}</span></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td class="pr-1">Assigned Physician:</td>
-                                                            <td>${item.physician_name}</td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>`;
+                            <div class="card-content p-50 rounded border mb-75 ${innerContainerBg}">
+                                <table class="infotbl w-100">
+                                    <tbody>
+                                        <tr>
+                                            <td class="pr-1">Appt Date:</td>
+                                            <td><span class="text-dark font-weight-bolder">
+                                                <i class="fa-regular fa-calendar-days mr-25 text-primary"></i> ${item.appointment_date || '—'}
+                                            </span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pr-1">Queue For:</td>
+                                            <td><span class="font-weight-bold">${item.queue_for_text || '—'} </span>
+                                            <span class="badge queue-badge ${queueBadgeColor} px-50 font-small-1 ml-25">#${item.queue_no || '—'}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pr-1">Appt Mode:</td>
+                                            <td>${item.appointment_mode_text || '—'}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pr-1">Priority:</td>
+                                            <td><span class="badge ${priorityBadgeColor}">${item.priority_text || 'LOW'}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="pr-1">Assigned Physician:</td>
+                                            <td>${item.physician_name}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
 
                 container.append(cardHTML);
             });
@@ -15990,6 +16053,7 @@ function actionlaboratoryButtonsVisibility(status, appointmentStatus, isexternal
     const currentStatus = parseInt(status, 10);
     const currentApptStatus = parseInt(appointmentStatus, 10);
     $('#appointmentstatus').val(currentApptStatus);
+    $('#currentstatus').val(status);
 
     // 2. Define Laboratory Status Constants
     const statusDraft        = parseInt("{{ config('dn_constants.draft_laboratory_status') }}", 10);
@@ -16494,7 +16558,6 @@ function toggleSectionContent(content, containerSelector) {
 }
 
             function editlaboratoryRecord(labRequestId) {
-                disablelaboratoryType('.labtypeclass');
                 $('.basicinfo ').collapse('hide');
                 $.ajax({
                     url: `api/lab-requests/${labRequestId}/details`,
@@ -16532,6 +16595,7 @@ function toggleSectionContent(content, containerSelector) {
                         $('.exampleModalLabelsliders').html('Edit Laboratory');
                         $('#assigmentflag').val('labatoryrequest');
                         $('#laboratory_id').val(labRequestId);
+
                         $('.laboratorysection').show();
                         radiographyeditors = {};
                         $('#dynamicContainer').empty();
@@ -17519,28 +17583,12 @@ function editRadiographyRecord(recordId) {
                     'opacity': '0.7'
                 });
             }
-
             function enableRadioRow() {
                 $(targetClasses).css({
                     'pointer-events': 'auto',
                     'opacity': '1'
                 });
             }
-
-            function disablelaboratoryType(tagetclass) {
-                $(tagetclass).css({
-                    'pointer-events': 'none',
-                    'opacity': '0.7'
-                });
-            }
-
-            function enablelaboratoryType(tagetclass) {
-                $(tagetclass).css({
-                    'pointer-events': 'auto',
-                    'opacity': '1'
-                });
-            }
-
             $('#rdgbacktosubmit').click(async function() {
                 // 1. Get current status from Value or Text
                 const $statusEl = $('#aptStatus');
@@ -17844,9 +17892,6 @@ function editRadiographyRecord(recordId) {
                 // 1. Get current status from Value or Text
                 const $statusEl = $('#aptStatus');
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
-
-                console.log('currentstatus=', currentStatus);
-
                 // 2. Define allowed clinical stages for laboratory reverts
                 // Note: Verify spellings like "treatement" match your specific UI/Database
                 const allowedStatuses = [
