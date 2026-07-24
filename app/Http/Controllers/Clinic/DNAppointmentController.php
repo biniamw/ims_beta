@@ -269,12 +269,12 @@ public function searchMedications(Request $request)
             });
         })
         ->select(
-            'regitems.id', 
-            'regitems.Name', 
-            'regitems.Code', 
-            'dosage_form', 
-            'route', 
-            'frequency', 
+            'regitems.id',
+            'regitems.Name',
+            'regitems.Code',
+            'dosage_form',
+            'route',
+            'frequency',
             'duration',
             'categories.name as category_name',
             'categories.type as cat_type'
@@ -782,23 +782,22 @@ public function getAppointment(Request $request, $id)
             $query->select([
                 'id', 'first_name', 'middle_name', 'last_name',
                 'patient_id', 'drn_no', 'phone_no1', 'phone_no2',
-                'blood_type', 'gender', 'birth_date', 'card_status', 'loyalty_status','age'
+                'blood_type', 'gender', 'birth_date', 'card_status', 'loyalty_status', 'age'
             ]);
         },
 
-        // 2. 🔥 FIXED: Load relationships cleanly using standard inline notation now that keys are present
+        // 2. Load relationships cleanly
         'doctor:id,Name',
         'nurse:id,Name',
 
-        // 3. Normal entity models verified by your class file mappings
+        // 3. Normal entity models
         'queue',
         'vital_signs',
         'treatments',
         'radiography',
         'actions',
-        'cases' // pivot constraints are handled implicitly by your model's cases() definition!
+        'cases'
     ])
-    // Ensure the main query selects the target linkage columns!
     ->select('dn_appointments.*')
     ->find($id);
 
@@ -812,9 +811,9 @@ public function getAppointment(Request $request, $id)
     // =========================================================================
     // FILTER ACTIONS: Find the latest action matching specified statuses
     // =========================================================================
-    $targetStatuses = ['assign', 'Transferred', 'Send','CheckIn'];
+    $targetStatuses = ['assign', 'Transferred', 'Send', 'CheckIn'];
 
-    $latestAction = \App\Models\actions::where([['pageid', $id],['pagename','appointment']])
+    $latestAction = \App\Models\actions::where([['pageid', $id], ['pagename', 'appointment']])
         ->whereIn('status', $targetStatuses)
         ->latest('id')
         ->first();
@@ -844,10 +843,40 @@ public function getAppointment(Request $request, $id)
     $triagexcludedStatuses = [config('dn_constants.submitted_vital_sign_status'), config('dn_constants.void_vital_sign_status'), config('dn_constants.expired_vital_sign_status')];
     $prescrptionExludeStatuses = [config('dn_constants.verified_med_quest_status'), config('dn_constants.void_prescription_status')];
 
-    $unfinishedRadiography = RadiographyRequest::whereIn('dn_appointment_id', $targetAppointmentIds)->whereNotIn('status', $excludedStatuses)->count();
-    $unfinishedLaboratory = LabRequest::whereIn('dn_appointment_id', $targetAppointmentIds)->whereNotIn('status', $laboratoryexcludedStatuses)->count();
-    $unfinishedTriage = DN_VitalSign::whereIn('appointment_id', $targetAppointmentIds)->whereNotIn('status', $triagexcludedStatuses)->count();
-    $unfinishedprescrption = Prescription::whereIn('dn_appointment_id', $targetAppointmentIds)->whereNotIn('status', $prescrptionExludeStatuses)->count();
+    // Dynamic config checks for laboratory type & verified status
+    $labTypes = config('dn_options.laboratory_type', []);
+    $externalKey = array_search('External', $labTypes) !== false ? array_search('External', $labTypes) : 1;
+    $internalKey = array_search('Internal', $labTypes) !== false ? array_search('Internal', $labTypes) : 0;
+    $verifiedLabStatus = config('dn_constants.verified_laboratory_status');
+
+    $unfinishedRadiography = RadiographyRequest::whereIn('dn_appointment_id', $targetAppointmentIds)
+        ->whereNotIn('status', $excludedStatuses)
+        ->count();
+
+    // 🌟 INTEGRATED: Config-driven Laboratory query for Internal vs External types
+    $unfinishedLaboratory = LabRequest::whereIn('dn_appointment_id', $targetAppointmentIds)
+        ->where(function ($query) use ($laboratoryexcludedStatuses, $verifiedLabStatus, $internalKey, $externalKey) {
+            $query->where(function ($q) use ($laboratoryexcludedStatuses, $internalKey) {
+                // Internal lab requests: Exclude completed & void
+                $q->where('laboratory_type', $internalKey)
+                  ->whereNotIn('status', $laboratoryexcludedStatuses);
+            })->orWhere(function ($q) use ($laboratoryexcludedStatuses, $verifiedLabStatus, $externalKey) {
+                // External lab requests: Exclude completed, void, AND verified status
+                $externalExcluded = array_filter(array_merge($laboratoryexcludedStatuses, [$verifiedLabStatus]));
+
+                $q->where('laboratory_type', $externalKey)
+                  ->whereNotIn('status', $externalExcluded);
+            });
+        })
+        ->count();
+
+    $unfinishedTriage = DN_VitalSign::whereIn('appointment_id', $targetAppointmentIds)
+        ->whereNotIn('status', $triagexcludedStatuses)
+        ->count();
+
+    $unfinishedprescrption = Prescription::whereIn('dn_appointment_id', $targetAppointmentIds)
+        ->whereNotIn('status', $prescrptionExludeStatuses)
+        ->count();
 
     // =========================================================================
     // VITAL SIGNS PERMISSIONS
@@ -885,7 +914,6 @@ public function getAppointment(Request $request, $id)
                 'ref_no' => $mdQuest->concent_id,
                 'collection_date' => $mdQuest->created_at,
                 'type' => [2 => 'Med. Question'],
-                // Static call safety check
                 'encoded_by' => DN_patient_medical_question::encoder($mdQuest->users_id),
                 'expires_on' => $mdQuest->expires_on,
                 'status' => $mdQuest->status,
@@ -907,7 +935,7 @@ public function getAppointment(Request $request, $id)
         'unfinishedTriage' => $unfinishedTriage,
         'unfinishedPrescription' => $unfinishedprescrption,
         'appointment' => $record,
-        'vitMed' => $vitMed, // Added missing vitMed context payload back into response stream
+        'vitMed' => $vitMed,
 
         'latest_action' => $latestAction ? [
             'id' => $latestAction->id,
@@ -1342,7 +1370,7 @@ public function inchairAppointment(Request $request, $id)
 
         // Check if treatment status overrides the current queue context
         if (in_array($appointment->istreatment, [
-            config('dn_constants.send-to-treatment'), 
+            config('dn_constants.send-to-treatment'),
             config('dn_constants.initiate-treatment')
         ])) {
             $queueFor = (int) config('dn_constants.queue_for_treatment');
@@ -1353,7 +1381,7 @@ public function inchairAppointment(Request $request, $id)
         $lookupSequenceStatus = null;
         $logstatus            = null;
 
-        $isConsultancy = (bool) $appointment->forConsultancy 
+        $isConsultancy = (bool) $appointment->forConsultancy
             || $queueFor === (int) config('dn_constants.queue_for_consultation');
 
         if ($isConsultancy) {
@@ -1361,27 +1389,27 @@ public function inchairAppointment(Request $request, $id)
 
             // Appointment & Queue Statuses for Consultation
             $appointment->status = config('dn_constants.consult_in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.consult_in_chair_queue_status') 
+            $dynamicQueueStatus  = config('dn_constants.consult_in_chair_queue_status')
                 ?? config('dn_constants.in_chair_queue_status');
-            
+
             // Sequence Lookup & Log Statuses for Consultation
-            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_consult_status') 
+            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_consult_status')
                 ?? config('dn_constants.queue_checkin_for_triage_status');
-            $logstatus            = config('dn_constants.queue_inchair_for_consult_status') 
+            $logstatus            = config('dn_constants.queue_inchair_for_consult_status')
                 ?? config('dn_constants.queue_inchair_for_triage_status');
 
         } elseif ($queueFor === (int) config('dn_constants.queue_for_treatment')) {
             $appointment->status = config('dn_constants.in_chair_appointment_status');
             $dynamicQueueStatus  = config('dn_constants.in_chair_queue_for_treatment_status');
-            
+
             $lookupSequenceStatus = config('dn_constants.queue_waiting_for_treatment_queue_status');
             $logstatus            = config('dn_constants.queue_inchair_for_treatment_status');
 
         } elseif ($queueFor === (int) config('dn_constants.queue_for_triage')) {
             $appointment->status = config('dn_constants.triage_in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.triage_in_chair_queue_status') 
+            $dynamicQueueStatus  = config('dn_constants.triage_in_chair_queue_status')
                 ?? config('dn_constants.in_chair_queue_status');
-            
+
             $lookupSequenceStatus = config('dn_constants.queue_checkin_for_triage_status');
             $logstatus            = config('dn_constants.queue_inchair_for_triage_status');
         }
@@ -1407,7 +1435,7 @@ public function inchairAppointment(Request $request, $id)
         $todayDate = now()->toDateString();
 
         if ($lookupSequenceStatus !== null) {
-            $doctorId = $appointment->assigned_doctor 
+            $doctorId = $appointment->assigned_doctor
                 ?? config('dn_constants.default_consult_doctor_id', 10);
 
             // Look up existing active sequence token
