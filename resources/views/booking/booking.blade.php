@@ -68,14 +68,68 @@
     flex-shrink: 0;
 }
 
-/* Every other table in this file overrides the theme's default
-   ".table thead th { text-transform: uppercase; }" back down to normal
-   Title Case (see the Booking Information modal's own ".booking-info-
-   details-table th { text-transform: capitalize; }" a bit further down) —
-   this table never had that override, so its headers were the only ones
-   still rendering in all caps. */
-.assignment-therapist-table thead th {
-    text-transform: capitalize;
+/* Assign modal's Therapist & Placement — one card per client/service
+   instead of a many-column table (13+ columns, one of them frozen at the
+   right edge) that had to scroll horizontally to read; this list only
+   ever holds 1-3 items at a time, so a stacked card per row fits without
+   scrolling either way, and its fields just wrap onto more lines on a
+   narrow screen instead of needing their own scrollbar. */
+.assignment-therapist-cards {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.assignment-therapist-card-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.assignment-therapist-card-client {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.assignment-therapist-card-status,
+.assignment-therapist-card-action {
+    flex-shrink: 0;
+}
+
+/* Read-only cards (already through Assign) are visually softer than the
+   still-actionable pending ones, so it's obvious at a glance which card(s)
+   still need attention without having to read every Status badge. */
+.assignment-therapist-existing-row {
+    background-color: #f8f9fa;
+}
+
+.assignment-therapist-card-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.5rem;
+}
+
+/* flex-grow: 0 — a field that wraps onto a row by itself (Start Time,
+   being last, is the one this usually happens to) would otherwise stretch
+   to fill the whole remaining row width instead of staying the same
+   compact size as every other field. */
+.assignment-therapist-field {
+    flex: 0 1 160px;
+    min-width: 140px;
+}
+
+.assignment-therapist-field-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+    color: #6c757d;
+    margin-bottom: .15rem;
+}
+
+.assignment-therapist-field-value {
+    font-size: .9rem;
 }
 
 /* With ~700+ one-minute options (or a long service/therapist list), the
@@ -83,9 +137,9 @@
    inside .dropdown-menu, which is what actually scrolls (not a separate
    inner pane), so without this it scrolls up and out of view along with
    the list instead of staying usable. Applies to every searchable select
-   in the Assign modal's table, not just Start Time, since they all share
+   in the Assign modal's cards, not just Start Time, since they all share
    the same dropdown-menu scrolling behavior. */
-.assignment-therapist-table .bootstrap-select .bs-searchbox {
+.assignment-therapist-cards .bootstrap-select .bs-searchbox {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -93,55 +147,34 @@
 }
 
 /* Assign modal's Therapist/Floor/Room selects — same searchable selectpicker
-   widget as the Client Assignment filters, sized to fit a table cell. */
-.assignment-therapist-table .bootstrap-select {
+   widget as the Client Assignment filters, sized to fill its field. */
+.assignment-therapist-cards .bootstrap-select {
     width: 100% !important;
-    min-width: 150px;
 }
 
-.assignment-therapist-table .bootstrap-select > .dropdown-toggle {
+.assignment-therapist-cards .bootstrap-select > .dropdown-toggle {
     padding-top: .25rem;
     padding-bottom: .25rem;
     font-size: .8rem;
 }
 
-/* Start Time's own column, not the input inside it — in 12h format (the
-   default; see bookingTimeFormat) the input actually visible to the user
-   is flatpickr's altInput, which deliberately doesn't carry the
-   .assignment-therapist-item-start-time class (so value-reading code can't
-   accidentally match it too), so a width rule scoped to that class alone
-   would miss it entirely in 12h mode and leave this column collapsed to
-   almost nothing, same as the other select-driven columns above needing
-   .bootstrap-select's own min-width rather than relying on their <select>'s
-   intrinsic width. */
-.assignment-therapist-table .assignment-therapist-start-time-cell {
-    min-width: 120px;
-}
-
-.assignment-therapist-table .assignment-therapist-start-time-cell .form-control {
+/* Start Time — in 12h format (the default; see bookingTimeFormat) the
+   input actually visible to the user is flatpickr's altInput, which
+   deliberately doesn't carry the .assignment-therapist-item-start-time
+   class (so value-reading code can't accidentally match it too); scoping
+   by .assignment-therapist-field .form-control instead of that class
+   catches either input regardless of format. */
+.assignment-therapist-field .form-control {
     width: 100%;
 }
 
-/* Without container:'body' (broken inside this fixed-position modal — see
-   the JS comment in openAssignTherapistPicker()), the dropdown menu needs
-   this table's own overflow to not clip/collapse it inline. Only one table
-   lives in this modal, so scoping by modal id is safe.
-   The table has grown too wide (13 columns) for overflow-x to stay off,
-   so it needs its own horizontal scrollbar back — but per the CSS overflow
-   spec, setting overflow-x to anything but visible forces overflow-y to
-   compute as auto too (never truly "visible"), which would clip any
-   dropdown that opens below the last row. */
-#assignment_therapist_modal .table-responsive {
-    overflow-x: auto;
-    overflow-y: visible;
-}
-
-/* The padding-bottom reserve that keeps an open dropdown from being clipped
-   (see above) only needs to exist WHILE something is actually open — added
-   permanently it just pushes the "+ Add Service" button and modal footer
-   further down every time, for no visible reason, whenever nothing is
-   open. show.bs.dropdown/hide.bs.dropdown (below) toggle this class. */
-#assignment_therapist_modal .table-responsive.assignment-dropdown-open {
+/* The padding-bottom reserve that keeps an open dropdown from being
+   clipped by .modal-body's own overflow-y:auto only needs to exist WHILE
+   something is actually open — added permanently it just pushes the "Add
+   Service" button and modal footer further down every time, for no
+   visible reason, whenever nothing is open. show.bs.dropdown/
+   hide.bs.dropdown (below) toggle this class. */
+#assignment_therapist_modal .assignment-table-wrapper.assignment-dropdown-open {
     padding-bottom: 320px;
 }
 
@@ -3785,26 +3818,6 @@
     display: none !important;
 }
 
-@media (max-width: 991.98px) {
-.assignment-therapist-table {
-    table-layout: fixed;
-    width: 100%;
-}
-
-.assignment-therapist-table td,
-.assignment-therapist-table th {
-    overflow: hidden;
-}
-#assignment_therapist_modal .assignment-table-wrapper {
-    overflow-x: auto;
-    overflow-y: visible;
-    width: 100%;
-}
-
-#assignment_therapist_modal .modal-body {
-    overflow-x: auto;
-}
-}
 
 /* A later, separate pass at this same dropdown-clipping/dropup problem
    used to live here — a stack of !important overrides (forcing
@@ -3857,6 +3870,16 @@
 #assignment_therapist_modal .modal-footer {
     flex: 0 0 auto !important;
     min-height: 0 !important;
+}
+
+/* The Assign modal's footer buttons space themselves via the footer's own
+   flex `gap` (set inline on the element) — Bootstrap's default
+   .modal-footer > :not(:first/last-child) margin would otherwise stack on
+   top of that gap, making the space between e.g. Assign and Close nearly
+   double what the gap alone specifies. */
+#assignment_therapist_modal .modal-footer > * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
 }
 
 #assignment_booking_info_modal .modal-body,
@@ -3950,32 +3973,6 @@
     z-index: 2;
 }
 
-/* #assignmentTherapistTable uses explicit .assignment-sticky-status/-action
-   classes (on the <th> and every row template's own <td>) instead of
-   :last-child/:nth-last-child(2) — this table's rows come from three
-   different JS templates (pending/existing/new-row), and a positional
-   selector silently stops freezing the right column the moment any one of
-   them drifts out of sync on cell count, with nothing to catch it. */
-#assignmentTherapistTable th.assignment-sticky-status,
-#assignmentTherapistTable tbody td.assignment-sticky-status,
-#assignmentTherapistTable th.assignment-sticky-action,
-#assignmentTherapistTable tbody td.assignment-sticky-action {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    background-color: #fff;
-}
-
-#assignmentTherapistTable th.assignment-sticky-status,
-#assignmentTherapistTable tbody td.assignment-sticky-status {
-    right: 90px;
-}
-
-#assignmentTherapistTable thead th.assignment-sticky-status,
-#assignmentTherapistTable thead th.assignment-sticky-action {
-    z-index: 2;
-}
-
 .assignment-row-status-badge {
     white-space: nowrap;
 }
@@ -4034,8 +4031,19 @@ $bookingModeDisplaySpa = function ($mode, $directBooking = false) {
     return $directBooking ? 'Direct Check-in' : 'Boooking';
 };
 
-$bookingStatusDisplay = function ($statusName) {
-    return $statusName ?: 'Booked';
+// Display-only relabeling — "In Service" reads as "Started" and "Service
+// Completed" reads as "Finished" on the Frontdesk cards, same as the
+// Assignment tab's own badges (assignmentStatusBadgeLabels in the script
+// block below), without touching the underlying status value itself
+// (still "In Service" / "Service Completed" in the DB, filters, and the
+// actions log — so nothing that matches/filters/logs on that exact
+// string breaks).
+$bookingStatusDisplayLabels = [
+    'In Service' => 'Started',
+    'Service Completed' => 'Finished',
+];
+$bookingStatusDisplay = function ($statusName) use ($bookingStatusDisplayLabels) {
+    return $bookingStatusDisplayLabels[$statusName] ?? ($statusName ?: 'Booked');
 };
 
 $bookingCalendarSettingValue = $bookingTimeSetting->use_ethiopian_calendar ?? true;
@@ -5996,11 +6004,10 @@ $useEthiopianBookingCalendar = !(
                         </li>
                         <li><div class="dropdown-divider"></div></li>
                         <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_add_service_action">
-                                <i class="fa-solid fa-plus"></i> Add Service
-                            </a>
-                        </li>
-                        <li>
+                            <!-- Add Service now lives as its own button below
+                                 the Assign modal's Therapist & Placement table
+                                 (opened by Manage Assignment below), so it no
+                                 longer needs a separate entry point here. -->
                             <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_assign_therapist_action">
                                 <i class="fa-solid fa-user-plus"></i> Manage Assignment
                             </a>
@@ -6236,7 +6243,7 @@ $useEthiopianBookingCalendar = !(
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header booking-info-modal-header">
-                <h4 class="modal-title font-weight-bold mb-0" id="assignment_therapist_modal_title">Assignment</h4>
+                <h4 class="modal-title font-weight-bold mb-0" id="assignment_therapist_modal_title">Manage Assignment</h4>
                 <div class="d-flex align-items-center">
                     <h4 id="assignment_therapist_modal_booking_code" class="font-weight-bold"></h4>
                     <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
@@ -6275,99 +6282,58 @@ $useEthiopianBookingCalendar = !(
                                 <span>Therapist &amp; Placement</span>
                             </div>
                             <div class="card-body assignment-table-wrapper">
-                                <!-- One row per client/service in the booking that
-                                     still needs a therapist — same row-per-client,
-                                     dropdown-per-column table layout as the booking
-                                     form's check-in table, populated by
-                                     renderAssignmentTherapistItems(). A booking with
-                                     two clients (or one client with two services)
-                                     gets two rows here, each assigned independently
-                                     and submitted together by "Assign All". -->
-                                <div class="table-responsive ">
-                                    <table id="assignmentTherapistTable" class="table table-sm table-bordered mb-0 assignment-therapist-table assignment-attendance-table">
-                                        <thead>
-                                            <tr>
-                                                <th class="text-center">Select</th>
-                                                <th>Client</th>
-                                                <th>Service Type</th>
-                                                <th>Booking Mode</th>
-                                                <th>Category</th>
-                                                <th>Service</th>
-                                                <th>Booked Time</th>
-                                                <th>Check-In Time</th>
-                                                <th>Selection Mode</th>
-                                                <th>Therapist</th>
-                                                <th>Floor</th>
-                                                <th>Room</th>
-                                                <th>Start Time</th>
-                                                <th class="assignment-sticky-status">Status</th>
-                                                <th class="assignment-sticky-action">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="assignment_therapist_items_container"></tbody>
-                                    </table>
+                                <!-- One card per client/service in the booking that
+                                     still needs a therapist (plus already-processed
+                                     ones, read-only, so Start/Finish/Undo below have
+                                     something to act on) — a stacked card per row
+                                     instead of the old wide table (13+ columns, one
+                                     of them frozen at the right edge), since this
+                                     list only ever holds 1-3 items at a time.
+                                     Populated by renderAssignmentTherapistItems(). A
+                                     booking with two clients (or one client with two
+                                     services) gets two cards here, each assigned
+                                     independently and submitted together by "Assign". -->
+                                <div id="assignment_therapist_items_container" class="assignment-therapist-cards"></div>
+                                <div id="assignment_therapist_add_row_wrapper">
+                                    <button type="button" class="btn btn-success btn-sm waves-effect waves-float waves-light" id="assignment_therapist_add_row_btn">
+                                        <i class="fa fa-plus" aria-hidden="true"></i> Add Service
+                                    </button>
                                 </div>
-                                <table style="width: 100%">
-                                    <tbody>
-                                        <tr id="assignment_therapist_add_row_wrapper">
-                                            <td colspan="2">
-                                                <button type="button" class="btn btn-success btn-sm waves-effect waves-float waves-light" id="assignment_therapist_add_row_btn">
-                                                    <i class="fa fa-plus" aria-hidden="true"></i> Add Service
-                                                </button>
-                                            </td>
-                                            <td></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer d-flex justify-content-between align-items-center">
-                <!-- Undo Assignment / Start Service / Finish Service — moved
-                     here from the Assignment Information modal's own footer
-                     dropdown. Each operates on whichever row(s) are checked
-                     in the Therapist & Placement table above (any state, not
-                     just pending ones); a row not eligible for the chosen
-                     action is skipped rather than blocking the others. -->
-                <div id="assignmentTherapistActionsDropdownGroup" class="btn-group dropup mr-1">
-                    <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_therapist_view_log_action">
-                                <i class="fa-solid fa-history"></i> View User Log
-                            </a>
-                        </li>
-                        <li><div class="dropdown-divider"></div></li>
-                        <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_therapist_start_service_action">
-                                <i class="fa-solid fa-play"></i> Start Service
-                            </a>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_therapist_finish_service_action">
-                                <i class="fa-solid fa-flag-checkered"></i> Finish Service
-                            </a>
-                        </li>
-                        <li><div class="dropdown-divider"></div></li>
-                        <li>
-                            <a href="javascript:void(0)" class="dropdown-item text-danger" id="assignment_therapist_undo_assign_action">
-                                <i class="fa-solid fa-rotate-left"></i> Undo Assignment
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-info" id="assignment_therapist_confirm_btn">
-                        <i class="fa-solid fa-user-check mr-50"></i> Assign All
-                    </button>
-                    <button type="button" class="btn btn-danger ml-1" data-dismiss="modal">
-                        <i class="fas fa-times mr-50"></i> Close
-                    </button>
-                </div>
+            <div class="modal-footer d-flex justify-content-end align-items-center flex-wrap" style="gap: .5rem;">
+                <!-- Undo Assignment / Start Service / Finish Service — plain
+                     buttons, not an Actions dropdown menu (per client
+                     request: no dropdowns on this modal; View User Log
+                     removed, still available from the Assignment
+                     Information modal underneath), grouped beside Assign
+                     and Close rather than off on their own. Each operates
+                     on whichever row is checked in the Therapist &
+                     Placement table above (any state, not just pending
+                     ones); a button not eligible for that row's state is
+                     hidden rather than left to error out. None of the
+                     three close this modal on success (see
+                     runAssignmentTherapistBatchAction) — it stays open,
+                     refreshed in place, so staff can keep working through
+                     the rest of the table. -->
+                <button type="button" class="btn btn-info waves-effect" id="assignment_therapist_start_service_action">
+                    <i class="fa-solid fa-play mr-50"></i> Start Service
+                </button>
+                <button type="button" class="btn btn-info waves-effect" id="assignment_therapist_finish_service_action">
+                    <i class="fa-solid fa-flag-checkered mr-50"></i> Finish Service
+                </button>
+                <button type="button" class="btn btn-info waves-effect" id="assignment_therapist_undo_assign_action">
+                    <i class="fa-solid fa-rotate-left mr-50"></i> Undo
+                </button>
+                <button type="button" class="btn btn-info" id="assignment_therapist_confirm_btn">
+                    <i class="fa-solid fa-user-check mr-50"></i> Assign
+                </button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">
+                    <i class="fas fa-times mr-50"></i> Close
+                </button>
             </div>
         </div>
     </div>
@@ -9461,16 +9427,18 @@ $useEthiopianBookingCalendar = !(
                 return `<span class="status-badge ${statusClass}">${bookingInfoEscape(status || 'N/A')}</span>`;
             }
 
-            // Display-only relabeling for this badge — "In Service" reads
-            // as "Started Service" wherever this badge is used (Client
-            // Assignment table, Assignment Information modal, Assign
-            // modal), without touching the underlying status value itself
-            // (still "In Service" everywhere else — Frontdesk cards,
+            // Display-only relabeling for this badge — "In Service" reads as
+            // "Started" and "Service Completed" reads as "Finished"
+            // wherever this badge is used (Client Assignment table,
+            // Assignment Information modal, Assign modal), without touching
+            // the underlying status value itself (still "In Service" /
+            // "Service Completed" everywhere else — Frontdesk cards,
             // Booking Information modal, filters, the actions log, etc. —
             // so nothing that matches/filters/logs on that exact string
             // breaks).
             const assignmentStatusBadgeLabels = {
-                'In Service': 'Started Service'
+                'In Service': 'Started',
+                'Service Completed': 'Finished'
             };
 
             function assignmentCustomerStatusBadge(status) {
@@ -10027,10 +9995,9 @@ $useEthiopianBookingCalendar = !(
             let activeAssignmentBookingInfo = null;
 
             // Start Service / Finish Service / Undo Assignment moved into
-            // the Assign modal's own footer (see
-            // #assignmentTherapistActionsDropdownGroup), operating on
-            // whichever row(s) are checked there rather than a single
-            // "active service" here — so "Manage Assignment" (which opens
+            // the Assign modal's own footer buttons, operating on whichever
+            // row(s) are checked there rather than a single "active
+            // service" here — so "Manage Assignment" (which opens
             // that modal) is always available, not conditionally hidden
             // per-state the way the old single-action "Assign" item was.
             function syncAssignmentBookingInfoActions() {
@@ -10097,7 +10064,7 @@ $useEthiopianBookingCalendar = !(
                             <td>${bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'))}</td>
                             <td>${bookingInfoEscape(item.floor || 'N/A')}</td>
                             <td>${bookingInfoEscape(item.room_name || 'N/A')}</td>
-                            <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'))}</td>
+                            <td>${assignmentStartTimeCell(item)}</td>
                             <td>${bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))}</td>
                             <td class="text-center">${statusCell}</td>
                             <td class="text-center">${actionsCell}</td>
@@ -10145,6 +10112,45 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
+            }
+
+            // planned_start_time is a bare "HH:MM:SS" TIME column (the time
+            // staff picked at Assign), not a full datetime — formatAssignmentDateTime()
+            // above can't parse that (new Date("14:30:00") is invalid), so
+            // this reads the hour/minute directly instead of going through
+            // Date at all.
+            function formatAssignmentPlannedTime(value) {
+                const match = /^(\d{2}):(\d{2})/.exec(String(value || ''));
+
+                if (!match) {
+                    return null;
+                }
+
+                const hour24 = parseInt(match[1], 10);
+                const period = hour24 >= 12 ? 'PM' : 'AM';
+                const hour12 = ((hour24 + 11) % 12) + 1;
+
+                return hour12 + ':' + match[2] + ' ' + period;
+            }
+
+            // service_start_time is only set once Start Service actually
+            // runs — before that, an already-Assigned/read-only row has a
+            // planned_start_time (the time staff picked at Assign) instead,
+            // so a "Start Time" cell doesn't sit at "N/A" for the entire
+            // Assigned/In-Service-pending window even though a time was in
+            // fact chosen. "(planned)" distinguishes it from an actual
+            // start so it doesn't read as the service already being under
+            // way.
+            function assignmentStartTimeCell(item) {
+                if (item.service_start_time) {
+                    return bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'));
+                }
+
+                const planned = formatAssignmentPlannedTime(item.planned_start_time);
+
+                return planned
+                    ? bookingInfoEscape(planned) + ' <span class="text-muted small">(planned)</span>'
+                    : 'N/A';
             }
 
 
@@ -10195,7 +10201,7 @@ $useEthiopianBookingCalendar = !(
                             return String(item.id) === String(activeAssignmentServiceId);
                         });
 
-                        $('#assignment_booking_info_title').text('Assignment Information ');
+                        $('#assignment_booking_info_title').text('Manage Assignment');
                         // The status pill this used to be concatenated into
                         // is hidden for now (see CSS) — shown as its own
                         // span instead, so the booking code stays visible
@@ -10394,68 +10400,18 @@ $useEthiopianBookingCalendar = !(
                 block.$block.find('.assignment-therapist-item-select-row').prop('checked', false).prop('disabled', true);
             }
 
-            // assignmentTherapistTable is rebuilt from scratch (via
-            // renderAssignmentTherapistItems, below) every time the modal
-            // opens, so this always runs with destroy:true — tear down
-            // whatever instance is already there (if any) and re-init fresh
-            // against the current DOM rows, rather than trying to diff/patch
-            // an existing instance. paging/searching/ordering/info are all
-            // off: this table only ever holds 1-3 rows (one per client/
-            // service still needing a therapist on the booking), and
-            // ordering specifically has to stay off since row order must
-            // match the booking's own order (enforced elsewhere too).
-            // autoWidth:false so DataTables doesn't fight the column widths
-            // already set by .assignment-therapist-table's own CSS. Not
-            // using scrollX here — the existing .table-responsive wrapper's
-            // plain overflow-x:auto already handles horizontal scroll, and
-            // scrollX's header/body table-splitting is what caused the
-            // dropdown-menu misalignment bugs on the sibling
-            // assignmentCustomersTable, which this table's selectpickers
-            // don't need to risk repeating.
-            function initAssignmentTherapistTable() {
-                if (!$.fn.DataTable) {
-                    return;
-                }
 
-                // Wrapped defensively: rows themselves are already appended
-                // to the DOM via plain jQuery before this runs, so a failure
-                // here (paging/sort chrome stays off — ordering: false, rows
-                // are pre-sorted oldest-first in renderAssignmentTherapistItems()
-                // — only the search box, same "booking-info-dt-search-wrap"
-                // treatment as the Assignment Information modal's own table,
-                // is DataTables-driven) must never stop them from being
-                // visible.
-                try {
-                    $('#assignmentTherapistTable').DataTable({
-                        destroy: true,
-                        paging: false,
-                        searching: true,
-                        ordering: false,
-                        info: false,
-                        autoWidth: false,
-                        dom: '<"booking-info-dt-search-wrap"f>t',
-                        language: {
-                            emptyTable: 'No assignable services on this booking.',
-                            search: '',
-                            searchPlaceholder: 'Search...'
-                        }
-                    });
-                } catch (err) {
-                    console.error('assignmentTherapistTable DataTable init failed:', err);
-                }
-            }
-
-            // Read-only row for a service that's already been through Assign
-            // (floor set) — Checked In rows use the editable form built
-            // below instead. Therapist/Floor/Room/Start Time show as plain
-            // text (re-editing an in-progress/finished service through the
-            // same select+submit flow "Assign All" uses isn't offered —
-            // that's what Undo Assignment, in the new footer Actions
-            // dropdown, is for); Status and Action Info (material issue)
-            // are the two new columns from here. Selectable via the same
-            // checkbox column as pending rows so Start/Finish/Undo can
-            // target it, tagged with its own state so those actions know
-            // which rows they're actually allowed to touch.
+            // Read-only card for a service that's already been through
+            // Assign (floor set) — Checked In cards use the editable form
+            // built below instead. Therapist/Floor/Room/Start Time show as
+            // plain text (re-editing an in-progress/finished service
+            // through the same select+submit flow "Assign" uses isn't
+            // offered — that's what the footer's Back to.../Undo buttons
+            // are for); Status and the material issue info icon are the
+            // two things only this card has. Selectable via the same
+            // checkbox as pending cards so Start/Finish/Undo can target
+            // it, tagged with its own state so those actions know which
+            // cards they're actually allowed to touch.
             function renderAssignmentTherapistExistingRow(item) {
                 const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
                 const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
@@ -10466,23 +10422,29 @@ $useEthiopianBookingCalendar = !(
                     </a>`;
 
                 return $(
-                    '<tr class="assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '">' +
-                        '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row"></td>' +
-                        '<td>' + bookingInfoClientText(item) + '</td>' +
-                        '<td>' + typeLabel + '</td>' +
-                        '<td>' + bookingModeText + '</td>' +
-                        '<td>' + bookingInfoEscape(item.category_name || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(item.service_name || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(item.display_time || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time')) + '</td>' +
-                        '<td>' + bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment')) + '</td>' +
-                        '<td>' + bookingInfoEscape(item.therapist_name || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(item.floor || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(item.room_name || 'N/A') + '</td>' +
-                        '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time')) + '</td>' +
-                        '<td class="text-center assignment-sticky-status">' + assignmentCustomerStatusBadge(statusLabel) + '</td>' +
-                        '<td class="text-center assignment-sticky-action">' + actionsCell + '</td>' +
-                    '</tr>'
+                    '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '">' +
+                        '<div class="card-body">' +
+                            '<div class="assignment-therapist-card-header">' +
+                                '<input type="checkbox" class="assignment-therapist-item-select-row">' +
+                                '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
+                                '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge(statusLabel) + '</div>' +
+                                '<div class="assignment-therapist-card-action">' + actionsCell + '</div>' +
+                            '</div>' +
+                            '<div class="assignment-therapist-card-fields">' +
+                                assignmentTherapistField('Service Type', typeLabel) +
+                                assignmentTherapistField('Booking Mode', bookingModeText) +
+                                assignmentTherapistField('Category', bookingInfoEscape(item.category_name || 'N/A')) +
+                                assignmentTherapistField('Service', bookingInfoEscape(item.service_name || 'N/A')) +
+                                assignmentTherapistField('Booked Time', bookingInfoEscape(item.display_time || 'N/A')) +
+                                assignmentTherapistField('Check-In Time', bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'))) +
+                                assignmentTherapistField('Selection Mode', bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment'))) +
+                                assignmentTherapistField('Therapist', bookingInfoEscape(item.therapist_name || 'N/A')) +
+                                assignmentTherapistField('Floor', bookingInfoEscape(item.floor || 'N/A')) +
+                                assignmentTherapistField('Room', bookingInfoEscape(item.room_name || 'N/A')) +
+                                assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
+                            '</div>' +
+                        '</div>' +
+                    '</div>'
                 );
             }
 
@@ -10490,17 +10452,36 @@ $useEthiopianBookingCalendar = !(
             // (single-selection — see the change handler below) is
             // actually eligible for that specific action: Start Service
             // only once a row is Assigned but not yet started, Finish
-            // Service only once it's In Service (started, not finished),
-            // Undo Assignment for either of those two states.
+            // Service only once it's In Service (started, not finished).
+            // Undo is eligible for assigned/started/finished rows (not
+            // pending/Checked In — undoing check-in is a whole-booking
+            // action, already available from the Frontdesk tab, so it's
+            // deliberately not duplicated here) and always steps back
+            // exactly one stage from wherever it currently is — Assigned ->
+            // Started -> Finished — labeling and acting accordingly instead
+            // of always jumping straight back to fully unassigned (see
+            // runAssignmentTherapistBatchAction's url resolution below for
+            // what each label actually does). Named after the state each
+            // one lands on (one step earlier), not the state it's leaving —
+            // "Back to Assigned" reads more clearly than "Undo Start" for
+            // what actually happens.
+            const assignmentUndoLabels = {
+                assigned: 'Back to Checked In',
+                started: 'Back to Assigned',
+                finished: 'Back to Started'
+            };
+
             function syncAssignmentTherapistActionsVisibility() {
                 const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
                 const $checkedBlock = $checked.length ? $checked.closest('.assignment-therapist-item-block') : null;
                 const state = $checkedBlock ? $checkedBlock.data('state') : null;
                 const isNewRow = !!$checkedBlock && $checkedBlock.hasClass('assignment-therapist-new-row');
 
-                $('#assignment_therapist_start_service_action').closest('li').toggle(state === 'assigned');
-                $('#assignment_therapist_finish_service_action').closest('li').toggle(state === 'started');
-                $('#assignment_therapist_undo_assign_action').closest('li').toggle(state === 'assigned' || state === 'started');
+                $('#assignment_therapist_start_service_action').toggle(state === 'assigned');
+                $('#assignment_therapist_finish_service_action').toggle(state === 'started');
+                $('#assignment_therapist_undo_assign_action')
+                    .toggle(!!assignmentUndoLabels[state])
+                    .html('<i class="fa-solid fa-rotate-left mr-50"></i> ' + (assignmentUndoLabels[state] || 'Undo'));
 
                 // Same rule as Start/Finish/Undo above — Assign only ever acts
                 // on the single checked row (see the change handler below), so
@@ -10600,6 +10581,18 @@ $useEthiopianBookingCalendar = !(
                 });
             });
 
+            // One labeled field within a card (see renderAssignmentTherapistItems,
+            // renderAssignmentTherapistExistingRow, addNewAssignmentTherapistRow)
+            // — valueHtml can be plain text or a full select/input + its own
+            // error <small>, same content each field held in its own <td>
+            // back when this was a table.
+            function assignmentTherapistField(label, valueHtml) {
+                return '<div class="assignment-therapist-field">' +
+                    '<div class="assignment-therapist-field-label">' + label + '</div>' +
+                    '<div class="assignment-therapist-field-value">' + valueHtml + '</div>' +
+                '</div>';
+            }
+
             function renderAssignmentTherapistItems(items) {
                 const $container = $('#assignment_therapist_items_container');
                 $container.empty();
@@ -10633,10 +10626,10 @@ $useEthiopianBookingCalendar = !(
                 }).sort(byOldestCheckIn);
                 // Already through Assign — shown read-only (see
                 // renderAssignmentTherapistExistingRow above) purely so
-                // Start Service / Finish Service / Undo Assignment (in the
-                // footer Actions dropdown) have rows to select, and so
-                // Status is visible for the whole booking in one place, not
-                // just the still-pending rows.
+                // Start Service / Finish Service / Undo Assignment (the
+                // footer buttons) have rows to select, and so Status is
+                // visible for the whole booking in one place, not just the
+                // still-pending rows.
                 const existing = (items || []).filter(function (item) {
                     return !item.without_service && !!item.floor;
                 }).sort(byOldestCheckIn);
@@ -10677,40 +10670,50 @@ $useEthiopianBookingCalendar = !(
                             : null;
 
                         const $block = $(
-                            '<tr class="assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending">' +
-                                '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row"></td>' +
-                                '<td>' + bookingInfoClientText(item) + '</td>' +
-                                '<td>' + typeLabel + '</td>' +
-                                '<td>' + bookingModeText + '</td>' +
-                                '<td>' + bookingInfoEscape(item.category_name || 'N/A') + '</td>' +
-                                '<td>' + bookingInfoEscape(item.service_name || 'N/A') + '</td>' +
-                                '<td>' + bookingInfoEscape(item.display_time || 'N/A') + '</td>' +
-                                '<td>' + bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time')) + '</td>' +
-                                '<td>' +
-                                    '<select class="selectpicker assignment-therapist-item-selection-mode" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
-                                        '<option value="assignment"' + (String(item.selection_mode || 'assignment').toLowerCase() !== 'request' ? ' selected' : '') + '>Assignment</option>' +
-                                        '<option value="request"' + (String(item.selection_mode || '').toLowerCase() === 'request' ? ' selected' : '') + '>Request</option>' +
-                                    '</select>' +
-                                '</td>' +
-                                '<td>' +
-                                    '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" title="Earliest punched-in therapist is preselected"><option value="">Loading...</option></select>' +
-                                    '<small class="text-danger d-block assignment-therapist-item-select-error"></small>' +
-                                '</td>' +
-                                '<td>' +
-                                    '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
-                                    '<small class="text-danger d-block assignment-therapist-item-floor-error"></small>' +
-                                '</td>' +
-                                '<td>' +
-                                    '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select room</option></select>' +
-                                    '<small class="text-danger d-block assignment-therapist-item-room-error"></small>' +
-                                '</td>' +
-                                '<td class="assignment-therapist-start-time-cell">' +
-                                    '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-item-start-time" placeholder="Select time" autocomplete="off">' +
-                                    '<small class="text-danger d-block assignment-therapist-item-start-time-error"></small>' +
-                                '</td>' +
-                                '<td class="text-center assignment-sticky-status">' + assignmentCustomerStatusBadge('Checked In') + '</td>' +
-                                '<td class="text-center assignment-sticky-action"><span class="text-muted">—</span></td>' +
-                            '</tr>'
+                            '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending">' +
+                                '<div class="card-body">' +
+                                    '<div class="assignment-therapist-card-header">' +
+                                        '<input type="checkbox" class="assignment-therapist-item-select-row">' +
+                                        '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
+                                        '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge('Checked In') + '</div>' +
+                                        '<div class="assignment-therapist-card-action">' +
+                                            '<button type="button" class="btn btn-icon btn-flat-danger btn-sm assignment-therapist-remove-row-btn" data-service-id="' + item.id + '" title="Remove Service">' +
+                                                '<i class="fa-sharp fa-solid fa-x"></i>' +
+                                            '</button>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<div class="assignment-therapist-card-fields">' +
+                                        assignmentTherapistField('Service Type', typeLabel) +
+                                        assignmentTherapistField('Booking Mode', bookingModeText) +
+                                        assignmentTherapistField('Category', bookingInfoEscape(item.category_name || 'N/A')) +
+                                        assignmentTherapistField('Service', bookingInfoEscape(item.service_name || 'N/A')) +
+                                        assignmentTherapistField('Booked Time', bookingInfoEscape(item.display_time || 'N/A')) +
+                                        assignmentTherapistField('Check-In Time', bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'))) +
+                                        assignmentTherapistField('Selection Mode',
+                                            '<select class="selectpicker assignment-therapist-item-selection-mode" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
+                                                '<option value="assignment"' + (String(item.selection_mode || 'assignment').toLowerCase() !== 'request' ? ' selected' : '') + '>Assignment</option>' +
+                                                '<option value="request"' + (String(item.selection_mode || '').toLowerCase() === 'request' ? ' selected' : '') + '>Request</option>' +
+                                            '</select>'
+                                        ) +
+                                        assignmentTherapistField('Therapist',
+                                            '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" title="Earliest punched-in therapist is preselected"><option value="">Loading...</option></select>' +
+                                            '<small class="text-danger d-block font-weight-bold assignment-therapist-item-select-error"></small>'
+                                        ) +
+                                        assignmentTherapistField('Floor',
+                                            '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
+                                            '<small class="text-danger d-block font-weight-bold assignment-therapist-item-floor-error"></small>'
+                                        ) +
+                                        assignmentTherapistField('Room',
+                                            '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select room</option></select>' +
+                                            '<small class="text-danger d-block font-weight-bold assignment-therapist-item-room-error"></small>'
+                                        ) +
+                                        assignmentTherapistField('Start Time',
+                                            '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-item-start-time" placeholder="Select time" autocomplete="off">' +
+                                            '<small class="text-danger d-block font-weight-bold assignment-therapist-item-start-time-error"></small>'
+                                        ) +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>'
                         );
 
                         $container.append($block);
@@ -10722,10 +10725,11 @@ $useEthiopianBookingCalendar = !(
                         // No container override — inside a fixed-position Bootstrap
                         // modal, bootstrap-select's container:'body' positioning
                         // math comes out wrong (menu renders offset from its
-                        // button). Keeping the menu local avoids that; the
-                        // #assignment_therapist_modal .table-responsive CSS
-                        // override (below) is what stops it from being clipped/
-                        // pushed inline instead of floating.
+                        // button). Keeping the menu local avoids that; cards
+                        // stack in normal flow now (no horizontal-scroll table
+                        // to clip against), so the menu just needs room below
+                        // within .modal-body's own vertical scroll, which
+                        // dropupAuto:false (below) takes care of.
                         //
                         // size: false turns off bootstrap-select's default
                         // size: 'auto', which sizes the menu to a fraction of
@@ -10738,7 +10742,7 @@ $useEthiopianBookingCalendar = !(
                         // dropupAuto: false — otherwise bootstrap-select flips a
                         // row's dropdown to open upward as soon as there isn't
                         // room below within the modal (rows near the bottom of
-                        // a long pending list, or right above the "+ Add
+                        // a long pending list, or right above the "Add
                         // Service" button), which reads as broken since it
                         // opens on top of the row itself instead of below it.
                         $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false, dropupAuto: false });
@@ -10749,31 +10753,28 @@ $useEthiopianBookingCalendar = !(
                 // appended after the pending ones so the rows that actually
                 // need action stay at the top. Not part of the returned
                 // `blocks` array: only pending rows go through the
-                // therapist/floor/room AJAX loaders and "Assign All"
-                // submit below — these are selectable (for Start/Finish/
-                // Undo in the footer Actions dropdown) but not submitted
-                // the same way.
+                // therapist/floor/room AJAX loaders and "Assign" submit
+                // below — these are selectable (for the footer's Start/
+                // Finish/Undo buttons) but not submitted the same way.
                 existing.forEach(function (item) {
                     $container.append(renderAssignmentTherapistExistingRow(item));
                 });
 
+                if (!pending.length && !existing.length) {
+                    $container.html('<div class="text-muted text-center p-3">No assignable services on this booking.</div>');
+                }
+
                 // Only one row can ever be checked at a time (see the
-                // single-selection change handler below) — rows default to
+                // single-selection change handler below) — cards default to
                 // unchecked when there's more than one, since staff pick
-                // the specific row to act on rather than the modal
-                // assuming one for them. With exactly one row (pending or
-                // already-processed) across the whole table there's
-                // nothing to choose between, so that row starts pre-checked
+                // the specific one to act on rather than the modal assuming
+                // one for them. With exactly one card (pending or
+                // already-processed) across the whole list there's nothing
+                // to choose between, so that one starts pre-checked
                 // instead.
                 const preCheck = (pending.length + existing.length) === 1;
                 $container.find('.assignment-therapist-item-select-row').prop('checked', preCheck);
                 syncAssignmentTherapistActionsVisibility();
-
-                // DataTable re-init happens after the DOM rows above are in
-                // their final state either way — including the empty case,
-                // where DataTables shows language.emptyTable itself instead
-                // of a manually-inserted message row.
-                initAssignmentTherapistTable();
 
                 return blocks;
             }
@@ -10784,10 +10785,11 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 // "Assign" only assigns therapists to services that already
-                // exist on this booking — "+ Add Service" (for creating a
-                // brand-new one) belongs to the dedicated "Add Service"
-                // action only, so it's hidden here unless that's what
-                // opened the modal.
+                // exist on this booking — "Add Service" (the button below
+                // the table, for creating a brand-new one) is hidden only
+                // for callers that explicitly pass false (none currently
+                // do; kept for callers that may need an Add-Service-less
+                // view later).
                 $('#assignment_therapist_add_row_wrapper').toggle(allowAddService !== false);
 
                 const info = activeAssignmentBookingInfo || {};
@@ -10970,92 +10972,80 @@ $useEthiopianBookingCalendar = !(
                 const startTimeMinForNewRow = defaultTimeSlotForNewRow ? defaultTimeSlotForNewRow.key : null;
 
                 const $row = $(
-                    '<tr class="assignment-therapist-item-block assignment-therapist-new-row">' +
-                        '<td class="text-center"><input type="checkbox" class="assignment-therapist-item-select-row" checked></td>' +
-                        '<td>' + clientText + '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-new-type" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
-                                '<option value="">Select type</option>' +
-                                '<option value="spa">Spa</option>' +
-                                '<option value="salon">Salon</option>' +
-                            '</select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-new-type-error"></small>' +
-                        '</td>' +
-                        '<td>' + bookingModeTextForNewRow + '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-new-category" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select type first</option></select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-new-category-error"></small>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-new-service" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-new-service-error"></small>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-new-booked-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + timeOptions + '</select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-new-booked-time-error"></small>' +
-                        '</td>' +
-                        '<td>' + checkInTimeTextForNewRow + '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-new-selection-mode" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
-                                '<option value="request">Request</option>' +
-                                '<option value="assignment" selected>Assignment</option>' +
-                            '</select>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + therapistOptions + '</select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-select-error"></small>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-floor-error"></small>' +
-                        '</td>' +
-                        '<td>' +
-                            '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
-                            '<small class="text-danger d-block assignment-therapist-item-room-error"></small>' +
-                        '</td>' +
-                        '<td class="assignment-therapist-start-time-cell">' +
-                            '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-item-start-time" placeholder="Select time" autocomplete="off">' +
-                            '<small class="text-danger d-block assignment-therapist-item-start-time-error"></small>' +
-                        '</td>' +
-                        // Doesn't exist as a real booking_services row yet
-                        // (won't until this is submitted), so — same as a
-                        // pending row — it's always "Checked In" with no
-                        // material issue possible yet.
-                        '<td class="text-center assignment-sticky-status">' + assignmentCustomerStatusBadge('Checked In') + '</td>' +
-                        '<td class="text-center assignment-sticky-action"><span class="text-muted">—</span></td>' +
-                    '</tr>'
+                    '<div class="card assignment-therapist-item-block assignment-therapist-new-row">' +
+                        '<div class="card-body">' +
+                            '<div class="assignment-therapist-card-header">' +
+                                '<input type="checkbox" class="assignment-therapist-item-select-row" checked>' +
+                                '<div class="assignment-therapist-card-client">' + clientText + '</div>' +
+                                // Doesn't exist as a real booking_services row
+                                // yet (won't until this is submitted), so —
+                                // same as a pending card — it's always
+                                // "Checked In" with no material issue possible
+                                // yet.
+                                '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge('Checked In') + '</div>' +
+                                '<div class="assignment-therapist-card-action">' +
+                                    '<button type="button" class="btn btn-icon btn-flat-danger btn-sm assignment-therapist-remove-row-btn" title="Remove Service">' +
+                                        '<i class="fa-solid fa-trash"></i>' +
+                                    '</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="assignment-therapist-card-fields">' +
+                                assignmentTherapistField('Service Type',
+                                    '<select class="selectpicker assignment-therapist-item-new-type" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
+                                        '<option value="">Select type</option>' +
+                                        '<option value="spa">Spa</option>' +
+                                        '<option value="salon">Salon</option>' +
+                                    '</select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-new-type-error"></small>'
+                                ) +
+                                assignmentTherapistField('Booking Mode', bookingModeTextForNewRow) +
+                                assignmentTherapistField('Category',
+                                    '<select class="selectpicker assignment-therapist-item-new-category" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select type first</option></select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-new-category-error"></small>'
+                                ) +
+                                assignmentTherapistField('Service',
+                                    '<select class="selectpicker assignment-therapist-item-new-service" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-new-service-error"></small>'
+                                ) +
+                                assignmentTherapistField('Booked Time',
+                                    '<select class="selectpicker assignment-therapist-item-new-booked-time" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + timeOptions + '</select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-new-booked-time-error"></small>'
+                                ) +
+                                assignmentTherapistField('Check-In Time', checkInTimeTextForNewRow) +
+                                assignmentTherapistField('Selection Mode',
+                                    '<select class="selectpicker assignment-therapist-item-new-selection-mode" data-style="btn btn-outline-secondary btn-sm" data-width="100%">' +
+                                        '<option value="request">Request</option>' +
+                                        '<option value="assignment" selected>Assignment</option>' +
+                                    '</select>'
+                                ) +
+                                assignmentTherapistField('Therapist',
+                                    '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true">' + therapistOptions + '</select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-select-error"></small>'
+                                ) +
+                                assignmentTherapistField('Floor',
+                                    '<select class="selectpicker assignment-therapist-item-floor" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true"><option value="">Select floor</option></select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-floor-error"></small>'
+                                ) +
+                                assignmentTherapistField('Room',
+                                    '<select class="selectpicker assignment-therapist-item-room" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-room-error"></small>'
+                                ) +
+                                assignmentTherapistField('Start Time',
+                                    '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-item-start-time" placeholder="Select time" autocomplete="off">' +
+                                    '<small class="text-danger d-block font-weight-bold assignment-therapist-item-start-time-error"></small>'
+                                ) +
+                            '</div>' +
+                        '</div>' +
+                    '</div>'
                 );
 
-                // DataTable.destroy() (initAssignmentTherapistTable(),
-                // called every time renderAssignmentTherapistItems() runs)
-                // reverts the table to whatever HTML it captured at its
-                // *first* init, discarding any row appended by plain jQuery
-                // outside its own API in between — row.add() is what keeps
-                // this new row from vanishing the next time that happens.
-                // Falls back to a plain append if row.add() throws (e.g. a
-                // future column added to the thead without a matching <td>
-                // here) instead of leaving the row silently un-added and
-                // the rest of this function's setup below un-run.
-                let addedViaDataTable = false;
-
-                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentTherapistTable')) {
-                    try {
-                        $('#assignmentTherapistTable').DataTable().row.add($row).draw(false);
-                        addedViaDataTable = true;
-                    } catch (err) {
-                        console.error('assignmentTherapistTable row.add() failed, falling back to plain append:', err);
-                    }
-                }
-
-                if (!addedViaDataTable) {
-                    $('#assignment_therapist_items_container').append($row);
-                }
+                $('#assignment_therapist_items_container').append($row);
 
                 if ($.fn.selectpicker) {
                     // dropupAuto: false — see renderAssignmentTherapistItems()
                     // for why (bootstrap-select would otherwise flip this new
-                    // row's dropdowns upward, since it's added right above the
-                    // "+ Add Service" button near the bottom of the card).
+                    // card's dropdowns upward, since it's added right above the
+                    // "Add Service" button near the bottom of the card list).
                     $row.find('.selectpicker').selectpicker({ liveSearch: true, size: false, dropupAuto: false });
                 }
 
@@ -11080,16 +11070,73 @@ $useEthiopianBookingCalendar = !(
                 addNewAssignmentTherapistRow();
             });
 
-            // Reserves room below the table (see the .assignment-dropdown-open
-            // CSS rule) only while one of this table's own dropdowns is
-            // actually open, instead of permanently — otherwise the "+ Add
-            // Service" button and modal footer get pushed down for no
-            // visible reason every time nothing is even open.
-            $(document).on('show.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-table .bootstrap-select', function () {
-                $(this).closest('.table-responsive').addClass('assignment-dropdown-open');
+            // Per-card "Remove Service" — only on pending (not yet Assigned)
+            // cards and brand-new "+ Add Service" ones (see the card
+            // header templates above); already-assigned/started/finished
+            // cards keep their material issue info icon there instead, same
+            // as before, since deleting one of those would throw away real
+            // assignment history rather than just reverting a status.
+            $(document).on('click', '#assignment_therapist_items_container .assignment-therapist-remove-row-btn', function (e) {
+                e.preventDefault();
+
+                const $block = $(this).closest('.assignment-therapist-item-block');
+                const isNewRow = $block.hasClass('assignment-therapist-new-row');
+
+                if (isNewRow) {
+                    // Nothing saved yet — just drop the card, no real
+                    // delete call.
+                    $block.remove();
+                    syncAssignmentTherapistActionsVisibility();
+                    return;
+                }
+
+                const serviceId = $block.data('service-id');
+
+                showBookingActionConfirmation({
+                    title: 'Remove Service',
+                    message: 'This removes the service from the booking entirely — not just its assignment. This can\'t be undone from here.',
+                    confirmText: 'Remove Service',
+                    requireReason: true,
+                    reasonPlaceholder: 'Enter reason',
+                    reasonError: 'A reason is required.',
+                    actionSelector: '.assignment-therapist-remove-row-btn[data-service-id="' + serviceId + '"]',
+                    onConfirm: function ($action, confirmationMethod, reason) {
+                        blockUI(assignmentModalBlockTarget(), 'Removing service Please Wait...');
+
+                        $.post("{{ url('/booking/assignment-remove-service') }}", {
+                            _token: $('input[name="_token"]').first().val(),
+                            booking_service_id: serviceId,
+                            reason: reason
+                        }).done(function (response) {
+                            if (typeof toastr !== 'undefined') {
+                                toastr.success(response.message || 'Service removed from the booking.');
+                            }
+
+                            refreshAfterAssignmentServiceAction();
+                        }).fail(function (xhr) {
+                            if (typeof toastr !== 'undefined') {
+                                toastr.error(xhr.responseJSON?.message || 'Failed to remove service.');
+                            }
+                        }).always(function () {
+                            unblockUI(assignmentModalBlockTarget());
+                        });
+                    }
+                });
             });
-            $(document).on('hide.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-table .bootstrap-select', function () {
-                $(this).closest('.table-responsive').removeClass('assignment-dropdown-open');
+
+            // Reserves room below the card list (see the .assignment-dropdown-open
+            // CSS rule) only while one of its own bootstrap-select dropdowns
+            // is actually open, instead of permanently — otherwise the "+
+            // Add Service" button and modal footer get pushed down for no
+            // visible reason every time nothing is even open. Still needed
+            // with cards, same as it was with the old table: .modal-body's
+            // own overflow-y:auto still clips a dropdown that opens near the
+            // bottom of the visible scroll area without this.
+            $(document).on('show.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-cards .bootstrap-select', function () {
+                $(this).closest('.assignment-table-wrapper').addClass('assignment-dropdown-open');
+            });
+            $(document).on('hide.bs.dropdown', '#assignment_therapist_modal .assignment-therapist-cards .bootstrap-select', function () {
+                $(this).closest('.assignment-table-wrapper').removeClass('assignment-dropdown-open');
             });
 
             // Safety net for the class above: closing the whole modal while a
@@ -11097,25 +11144,11 @@ $useEthiopianBookingCalendar = !(
             // doesn't reliably fire that dropdown's own hide.bs.dropdown
             // first, which would otherwise leave assignment-dropdown-open
             // (and its padding-bottom) stuck on for every future open of
-            // this same modal instance.
+            // this same modal instance. Also empties the card container so
+            // a stale card from this booking can't flash before the next
+            // booking's own renderAssignmentTherapistItems() call rebuilds it.
             $('#assignment_therapist_modal').on('hidden.bs.modal', function () {
-                $(this).find('.table-responsive').removeClass('assignment-dropdown-open');
-
-                // DataTable.destroy() reverts #assignmentTherapistTable to
-                // the snapshot it captured at ITS OWN first init — which is
-                // exactly why addNewAssignmentTherapistRow() uses row.add()
-                // instead of plain .append(), so a "+ Add Service" row
-                // survives a re-render that happens WHILE the modal stays
-                // open. But that same preservation means it would also
-                // survive a full close/reopen unless the table is properly
-                // torn down here first — otherwise the next
-                // initAssignmentTherapistTable() call resurrects it even
-                // though renderAssignmentTherapistItems() already emptied
-                // the container for the (possibly different) booking about
-                // to be shown.
-                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#assignmentTherapistTable')) {
-                    $('#assignmentTherapistTable').DataTable().destroy();
-                }
+                $(this).find('.assignment-table-wrapper').removeClass('assignment-dropdown-open');
                 $('#assignment_therapist_items_container').empty();
             });
 
@@ -11196,11 +11229,6 @@ $useEthiopianBookingCalendar = !(
                 loadAssignmentRoomOptionsByCategoryInto(categoryId, $room);
             });
 
-            $('#assignment_booking_add_service_action').on('click', function (e) {
-                e.preventDefault();
-                openAssignTherapistPicker(true);
-            });
-
             $('#assignment_booking_assign_therapist_action').on('click', function (e) {
                 e.preventDefault();
 
@@ -11208,7 +11236,10 @@ $useEthiopianBookingCalendar = !(
                     return;
                 }
 
-                openAssignTherapistPicker(false);
+                // true — Add Service now lives as its own button inside the
+                // Assign modal instead of behind a separate top-level entry,
+                // so every open of that modal needs it available.
+                openAssignTherapistPicker(true);
             });
 
 
@@ -11403,8 +11434,8 @@ $useEthiopianBookingCalendar = !(
 
             // Single selection only — checking one row unchecks every
             // other one, so Assign, and Start Service/Finish Service/Undo
-            // Assignment in the footer Actions dropdown, always act on
-            // exactly one unambiguous row.
+            // Assignment in the footer buttons, always act on exactly one
+            // unambiguous row.
             $(document).on('change', '#assignment_therapist_items_container .assignment-therapist-item-select-row', function () {
                 if ($(this).is(':checked')) {
                     $('#assignment_therapist_items_container .assignment-therapist-item-select-row')
@@ -11674,17 +11705,15 @@ $useEthiopianBookingCalendar = !(
                         toastr.success(submissions.length > 1 ? 'Therapists assigned.' : 'Therapist assigned.');
                     }
 
-                    if (assignmentCustomersTable) {
-                        assignmentCustomersTable.ajax.reload(null, false);
-                    }
-                    // Employee Timetable reflects the new Assignment/Request
-                    // status immediately.
-                    refreshAssignmentAttendanceForDate(currentAssignmentDate);
-                    $('#assignment_therapist_modal').modal('hide');
-                    // Refresh the Assignment Information modal in place instead of
-                    // closing it, so the newly-assigned therapist/status show
-                    // immediately.
-                    openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
+                    // Stays open — per client request, same as Start/Finish/
+                    // Undo — so staff can keep assigning the rest of the
+                    // table instead of it closing and having to be reopened
+                    // for the next row. Reuses their shared refresh helper,
+                    // which reloads the Therapist & Placement table live
+                    // along with every other place a service's status shows
+                    // (Client Assignment table, Therapist Timing, Frontdesk
+                    // grid, Booking Information modal).
+                    refreshAfterAssignmentServiceAction();
                 }).fail(function (xhr) {
                     if (typeof toastr !== 'undefined') {
                         toastr.error(xhr.responseJSON?.message || 'Failed to assign one or more therapists.');
@@ -11717,16 +11746,14 @@ $useEthiopianBookingCalendar = !(
             }
 
             // Refreshes every other place a service's status shows after
-            // Start/Finish/Undo runs from here: the Assignment tab's
+            // Assign/Start/Finish/Undo runs from here: the Assignment tab's
             // Client Assignment table and Therapist Timing, the Frontdesk
             // grid/status dashboard (and its own Booking Information
             // modal, if that's open for this same booking) — then, last,
             // since it depends on the just-refreshed item list, this
             // modal's own Basic Information/table and the Assignment
             // Information modal underneath it.
-            function refreshAfterAssignmentServiceAction(options) {
-                const reopenAssignModal = !options || options.reopenAssignModal !== false;
-
+            function refreshAfterAssignmentServiceAction() {
                 if (assignmentCustomersTable) {
                     assignmentCustomersTable.ajax.reload(null, false);
                 }
@@ -11743,21 +11770,44 @@ $useEthiopianBookingCalendar = !(
 
                 const wasAddServiceVisible = $('#assignment_therapist_add_row_wrapper').is(':visible');
 
-                // Start/Finish/Undo now close the Assign modal on success (see
-                // its click handler below) instead of leaving it open — so
-                // the chain that used to reopen/rebuild it right afterward
-                // would just make it flash back open again. The Assignment
+                // Whichever row was checked when Assign/Start/Finish/Undo
+                // fired is still checked right now (this runs before the
+                // table rebuild below) — re-check that same row afterward
+                // so the very next action (e.g. Finish Service right after
+                // Start Service) can just run, instead of staff having to
+                // re-find and re-check the row every single time.
+                const $checkedNow = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
+                const lastCheckedServiceId = $checkedNow.length
+                    ? $checkedNow.closest('.assignment-therapist-item-block').data('service-id')
+                    : null;
+
+                // Assign/Start/Finish/Undo all keep the Assign modal open
+                // on success instead of closing it, so this always rebuilds
+                // it in place with fresh rows/status. The Assignment
                 // Information modal underneath still needs its own refresh
                 // either way.
                 openAssignmentBookingInfoModal(
                     activeAssignmentBookingId,
                     activeAssignmentTypeLabel,
                     activeAssignmentServiceId,
-                    reopenAssignModal
-                        ? function () {
-                            openAssignTherapistPicker(wasAddServiceVisible);
+                    function () {
+                        openAssignTherapistPicker(wasAddServiceVisible);
+
+                        if (lastCheckedServiceId == null) {
+                            return;
                         }
-                        : null
+
+                        const $match = $('#assignment_therapist_items_container .assignment-therapist-item-block')
+                            .filter(function () {
+                                return String($(this).data('service-id')) === String(lastCheckedServiceId);
+                            });
+
+                        if ($match.length) {
+                            $('#assignment_therapist_items_container .assignment-therapist-item-select-row').prop('checked', false);
+                            $match.find('.assignment-therapist-item-select-row').prop('checked', true);
+                            syncAssignmentTherapistActionsVisibility();
+                        }
+                    }
                 );
             }
 
@@ -11785,7 +11835,15 @@ $useEthiopianBookingCalendar = !(
                     const failMessages = [];
 
                     eligibleRows.forEach(function (row) {
-                        $.post(options.url, Object.assign({
+                        // Undo Assignment needs a different endpoint for a
+                        // finished row (undo the finish, keep the
+                        // therapist) than an assigned/started one (clear
+                        // the therapist entirely) — url can be a function
+                        // of the row's state for that case, or a plain
+                        // string when every eligible state shares one URL.
+                        const url = typeof options.url === 'function' ? options.url(row) : options.url;
+
+                        $.post(url, Object.assign({
                             _token: $('input[name="_token"]').first().val(),
                             booking_service_id: row.serviceId
                         }, extraData || {}))
@@ -11818,83 +11876,39 @@ $useEthiopianBookingCalendar = !(
                                         }
 
                                         toastr.success(message);
-                                        // Job's done — close the Assign modal
-                                        // instead of leaving staff staring at
-                                        // it; the Assignment Information
-                                        // modal underneath still gets its own
-                                        // refresh below either way.
-                                        $('#assignment_therapist_modal').modal('hide');
                                     }
                                     failMessages.forEach(function (msg) {
                                         toastr.error(msg);
                                     });
                                 }
 
-                                refreshAfterAssignmentServiceAction({ reopenAssignModal: !successCount });
+                                // Stays open either way (success or fail) —
+                                // per client request, so staff can keep
+                                // working through the rest of the table
+                                // instead of it closing and having to be
+                                // reopened for the next row.
+                                refreshAfterAssignmentServiceAction();
                             });
                     });
                 }
 
-                if (options.requireReason) {
+                if (options.confirmTitle) {
                     showBookingActionConfirmation({
                         title: options.confirmTitle,
                         message: options.confirmMessage,
                         confirmText: options.confirmText,
-                        requireReason: true,
-                        reasonPlaceholder: 'Enter undo reason',
-                        reasonError: 'Undo reason is required.',
+                        requireReason: !!options.requireReason,
+                        reasonPlaceholder: options.reasonPlaceholder || 'Enter reason',
+                        reasonError: options.reasonError || 'Reason is required.',
                         actionSelector: '#' + options.triggerId,
                         onConfirm: function ($action, confirmationMethod, reason) {
-                            fire({ reason: reason });
+                            fire(options.requireReason ? { reason: reason } : undefined);
                         }
                     });
                 } else {
                     fire();
                 }
             }
-
-            // Same "who did what" timeline as the Assignment Information
-            // modal's own View User Log item — added here too so staff
-            // don't have to close the Assign modal to check it while
-            // managing a booking's therapist assignments.
-            $('#assignment_therapist_view_log_action').on('click', function (e) {
-                e.preventDefault();
-
-                if (!activeAssignmentBookingId) {
-                    return;
-                }
-
-                const $action = $(this);
-                $action.addClass('disabled').attr('aria-disabled', 'true');
-
-                $.ajax({
-                    url: "{{ url('/booking') }}/" + encodeURIComponent(activeAssignmentBookingId) + "/actions",
-                    type: 'GET',
-                    success: function (response) {
-                        const actions = response.actions || [];
-                        $("#action-log-title").html('<i class="fa-solid fa-history mr-2"></i> User Log Information');
-                        $("#action-log-status-lbl").attr('class', 'slide_form_title info_modal_title_lbl').text('');
-                        $("#action-log-universal-modal").modal('show');
-
-                        if (!actions.length) {
-                            $("#universal-action-log-canvas").html(
-                                '<div class="text-center p-3 text-muted">No activity data found.</div>'
-                            );
-                            return;
-                        }
-
-                        setminilog(actions, '#universal-action-log-canvas');
-                    },
-                    error: function (xhr) {
-                        if (typeof toastr !== 'undefined') {
-                            toastr.error(xhr.responseJSON?.message || 'Failed to load booking user log.');
-                        }
-                    },
-                    complete: function () {
-                        $action.removeClass('disabled').removeAttr('aria-disabled');
-                    }
-                });
-            });
 
             $('#assignment_therapist_start_service_action').on('click', function (e) {
                 e.preventDefault();
@@ -11903,7 +11917,11 @@ $useEthiopianBookingCalendar = !(
                     url: "{{ url('/booking/assignment-start-service') }}",
                     progressMessage: 'Starting service(s) Please Wait...',
                     pastTenseLabel: 'started',
-                    label: 'Start Service'
+                    label: 'Start Service',
+                    triggerId: 'assignment_therapist_start_service_action',
+                    confirmTitle: 'Start Service',
+                    confirmMessage: 'Start every selected, eligible service now?',
+                    confirmText: 'Start Service'
                 });
             });
 
@@ -11914,23 +11932,77 @@ $useEthiopianBookingCalendar = !(
                     url: "{{ url('/booking/assignment-finish-service') }}",
                     progressMessage: 'Finishing service(s) Please Wait...',
                     pastTenseLabel: 'marked completed',
-                    label: 'Finish Service'
+                    label: 'Finish Service',
+                    triggerId: 'assignment_therapist_finish_service_action',
+                    confirmTitle: 'Finish Service',
+                    confirmMessage: 'Mark every selected, eligible service as finished?',
+                    confirmText: 'Finish Service'
                 });
             });
 
+            // One entry per real (non-new) state — the message/label for
+            // whichever single step back Undo is about to take. "pending"
+            // isn't here: Undo isn't offered at all for a Checked In row
+            // (see assignmentUndoLabels above) — undoing check-in is a
+            // whole-booking action already available from the Frontdesk
+            // tab, deliberately not duplicated here.
+            const assignmentUndoStepCopy = {
+                assigned: {
+                    message: 'This clears the assigned therapist, ticket, floor, and room for the selected service, reverting it back to Checked In.'
+                },
+                started: {
+                    message: 'This clears the start time for the selected service, reverting it back to Assigned — the therapist, floor, and room stay intact.'
+                },
+                finished: {
+                    message: 'This clears the finish time for the selected service, reverting it back to Started.'
+                }
+            };
+
             $('#assignment_therapist_undo_assign_action').on('click', function (e) {
                 e.preventDefault();
+
+                const checkedRows = getCheckedAssignmentTherapistRows();
+
+                if (!checkedRows.length) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning('Select a row first.');
+                    }
+                    return;
+                }
+
+                const state = checkedRows[0].state;
+                const label = assignmentUndoLabels[state] || 'Undo';
+                const stepCopy = assignmentUndoStepCopy[state] || { message: 'This reverts the selected, eligible service back one step.' };
+
                 runAssignmentTherapistBatchAction({
-                    eligibleStates: ['assigned', 'started'],
-                    url: "{{ url('/booking/assignment-undo-assign-therapist') }}",
-                    progressMessage: 'Undoing assignment(s) Please Wait...',
-                    pastTenseLabel: 'reverted to unassigned',
-                    label: 'Undo Assignment',
+                    eligibleStates: ['assigned', 'started', 'finished'],
+                    // Each state steps back to the endpoint for exactly one
+                    // stage earlier — finished -> undo-finish (back to
+                    // Started), started -> undo-start (back to Assigned),
+                    // assigned -> undo-assign-therapist (back to Checked
+                    // In). A finished row can't go through undo-assign
+                    // directly (the backend rejects it — finish has to be
+                    // undone first) and a started row can't either (undo
+                    // start first) — routing per-state here is what keeps
+                    // each click a single step instead of a multi-stage
+                    // jump.
+                    url: function (row) {
+                        if (row.state === 'finished') {
+                            return "{{ url('/booking/assignment-undo-finish-service') }}";
+                        }
+                        if (row.state === 'started') {
+                            return "{{ url('/booking/assignment-undo-start-service') }}";
+                        }
+                        return "{{ url('/booking/assignment-undo-assign-therapist') }}";
+                    },
+                    progressMessage: 'Undoing Please Wait...',
+                    pastTenseLabel: 'reverted',
+                    label: label,
                     requireReason: true,
                     triggerId: 'assignment_therapist_undo_assign_action',
-                    confirmTitle: 'Undo Assignment',
-                    confirmMessage: 'This clears the assigned therapist, ticket, and start time for every selected, eligible service.',
-                    confirmText: 'Undo Assignment'
+                    confirmTitle: label,
+                    confirmMessage: stepCopy.message,
+                    confirmText: label
                 });
             });
 
@@ -12860,8 +12932,19 @@ $useEthiopianBookingCalendar = !(
                 return bookingStatusNamesById[Number(statusId)] || '';
             }
 
+            // Display-only relabeling — matches assignmentStatusBadgeLabels
+            // (the Assignment tab's own badges) and $bookingStatusDisplay
+            // (this same relabeling for server-rendered Frontdesk cards)
+            // above, so live-updated cards read the same way instead of
+            // flashing back to "In Service"/"Service Completed" the next
+            // time this runs.
+            const bookingStatusDisplayLabels = {
+                'In Service': 'Started',
+                'Service Completed': 'Finished'
+            };
+
             function bookingStatusDisplayName(statusName) {
-                return statusName || 'Booked';
+                return bookingStatusDisplayLabels[statusName] || statusName || 'Booked';
             }
 
             function bookingStatusClass(statusName) {
@@ -13855,10 +13938,11 @@ $useEthiopianBookingCalendar = !(
                 });
             }
 
-            // "Add Service" (Assignment Information's Actions dropdown) now
-            // opens the Assign modal directly — see openAssignTherapistPicker()
-            // and its "+ Add Service" row inside the Therapist & Placement
-            // table — rather than the full booking form.
+            // "Add Service" — reached via Manage Assignment (Assignment
+            // Information's Actions dropdown) — opens the Assign modal
+            // directly, see openAssignTherapistPicker() and its "Add
+            // Service" button below the Therapist & Placement table,
+            // rather than the full booking form.
 
             $('#booking_edit_action').on('click', function (e) {
                 e.preventDefault();

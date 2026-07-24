@@ -1720,6 +1720,7 @@ class booking extends Controller
         'booking_services.therapists_id',
         'booking_services.ticket_no',
         'booking_services.floor',
+        'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'checkin_log.checked_in_at',
@@ -1852,7 +1853,22 @@ class booking extends Controller
       ->editColumn('floor', fn ($row) => $row->floor ?: 'N/A')
       ->editColumn('room_name', fn ($row) => $row->room_name ?: 'N/A')
       ->editColumn('selection_mode', fn ($row) => ucfirst(strtolower($row->selection_mode ?: 'assignment')))
-      ->editColumn('service_start_time', fn ($row) => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A')
+      // service_start_time is only set once Start Service actually runs —
+      // before that, a service that's already through Assign has a
+      // planned_start_time (the time staff picked at Assign) instead, so
+      // this column doesn't sit at "N/A" for the entire Assigned/In
+      // Service-pending window even though a time was in fact chosen.
+      ->editColumn('service_start_time', function ($row) {
+        if ($row->service_start_time) {
+          return Carbon::parse($row->service_start_time)->format('g:i A');
+        }
+
+        if ($row->planned_start_time) {
+          return Carbon::parse($row->planned_start_time)->format('g:i A') . ' <span class="text-muted small">(planned)</span>';
+        }
+
+        return 'N/A';
+      })
       ->editColumn('service_finish_time', fn ($row) => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A')
       // Ticket card: the code on top, Floor + assigned Start Time
       // underneath — the same info a coat-check-style ticket stub would
@@ -1890,7 +1906,7 @@ class booking extends Controller
           . ' title="View Booking Info">'
           . '<i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
       })
-      ->rawColumns(['booking_code_display', 'booking_code_only', 'ticket_no', 'action'])
+      ->rawColumns(['booking_code_display', 'booking_code_only', 'ticket_no', 'service_start_time', 'action'])
       ->make(true);
   }
 
@@ -2303,6 +2319,72 @@ class booking extends Controller
   }
 
   /**
+   * Removes one still-pending booking_services row entirely — a client
+   * decided not to take that service after all, before it ever went
+   * through Assign. Not available once it's already been assigned a
+   * therapist/floor/room (undo the assignment first, same order
+   * undoAssignTherapistFromBookingService/undoStartBookingService/
+   * undoFinishBookingService already enforce for stepping back), if
+   * another service is chained under it as a child (remove those first),
+   * or if it's the only service left on the booking (cancel the whole
+   * booking instead of leaving it with zero services).
+   */
+  public function removeBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'A reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.id', $serviceRowId)
+      ->select('booking_services.*', 'bookings.booking_code', 'bookings.booking_status_label')
+      ->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (!empty($service->floor)) {
+      return response()->json(['message' => 'This service has already been assigned — undo the assignment first.'], 422);
+    }
+
+    $hasChildren = DB::table('booking_services')
+      ->where('parent_booking_services_id', $serviceRowId)
+      ->exists();
+
+    if ($hasChildren) {
+      return response()->json(['message' => 'Remove this client\'s other services first.'], 422);
+    }
+
+    $siblingCount = DB::table('booking_services')
+      ->where('bookings_id', $service->bookings_id)
+      ->count();
+
+    if ($siblingCount <= 1) {
+      return response()->json(['message' => 'This is the only service on the booking — cancel the booking instead of removing it.'], 422);
+    }
+
+    $serviceName = DB::table('services')->where('id', $service->services_id)->value('ServiceName') ?: 'Service';
+
+    DB::table('booking_services')->where('id', $serviceRowId)->delete();
+
+    $this->logBookingAction(
+      $service->bookings_id,
+      'Removed Service',
+      $service->booking_status_label ?: 'Checked In',
+      "Removed {$serviceName} from booking {$service->booking_code}. Reason: {$reason}"
+    );
+
+    return response()->json([
+      'message' => "{$serviceName} removed from the booking.",
+    ]);
+  }
+
+  /**
    * Assigns a therapist to a single booking_services row. Selection Mode is
    * now an explicit choice on the Assign modal's own row (Assignment vs
    * Request — the latter meaning the client asked for this specific
@@ -2552,8 +2634,10 @@ class booking extends Controller
    * Reverts a therapist assignment on one booking_services row (clears the
    * therapist, ticket, and start time). If no other service on the same
    * booking is still assigned to a therapist, the booking drops back to
-   * Checked In; otherwise it stays In Service. Not available once the
-   * service has already been marked finished — undo the finish first.
+   * Checked In; otherwise it stays In Service. One step back only — not
+   * available once the service has already been started (undo the start
+   * first, via undoStartBookingService) or finished (undo the finish
+   * first, via undoFinishBookingService).
    */
   public function undoAssignTherapistFromBookingService(Request $request)
   {
@@ -2576,6 +2660,10 @@ class booking extends Controller
 
     if ($service->service_finish_time) {
       return response()->json(['message' => 'This service has already been completed and can no longer be undone.'], 422);
+    }
+
+    if ($service->service_start_time) {
+      return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
     }
 
     $therapistName = optional(DB::table('employees')->where('id', $service->therapists_id)->first())->name;
@@ -2735,6 +2823,71 @@ class booking extends Controller
       'message' => 'Service completion undone.',
       'status_id' => 19,
       'status_name' => 'In Service',
+    ]);
+  }
+
+  /**
+   * Reverts a started service back to Assigned (clears service_start_time
+   * only — the therapist, ticket, floor, and room are left intact). Not
+   * available once the service has already been marked finished — undo
+   * the finish first, same rule undoAssignTherapistFromBookingService()
+   * applies for undoing the assignment itself.
+   */
+  public function undoStartBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Undo reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (empty($service->service_start_time)) {
+      return response()->json(['message' => 'This service has not been started.'], 422);
+    }
+
+    if ($service->service_finish_time) {
+      return response()->json(['message' => 'This service has already been completed — undo the finish first.'], 422);
+    }
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'service_start_time' => null,
+        'updated_at' => now(),
+      ]);
+
+    // Same idea as undoAssignTherapistFromBookingService()'s $anyStarted
+    // check — the booking's shared status only drops from In Service to
+    // Assigned once every one of its services has stopped being started,
+    // not just this one.
+    $anyOtherStarted = DB::table('booking_services')
+      ->where('bookings_id', $service->bookings_id)
+      ->where('id', '!=', $serviceRowId)
+      ->whereNotNull('service_start_time')
+      ->exists();
+
+    $statusId = $anyOtherStarted ? 19 : 28;
+    $statusName = $anyOtherStarted ? 'In Service' : 'Assigned';
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      $statusId,
+      $statusName,
+      'Undo Start Service',
+      "Service start undone. Reason: {$reason}"
+    );
+
+    return response()->json([
+      'message' => 'Service start undone.',
+      'status_id' => $statusId,
+      'status_name' => $statusName,
     ]);
   }
 
@@ -2922,6 +3075,7 @@ class booking extends Controller
         'booking_services.selection_mode',
         'booking_services.therapists_id',
         'booking_services.service_time',
+        'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'booking_services.floor',
@@ -3013,6 +3167,7 @@ class booking extends Controller
           'without_service' => (bool) $row->without_service,
           'is_child' => !empty($row->parent_booking_services_id),
           'remark' => $row->remark,
+          'planned_start_time' => $row->planned_start_time,
           'service_start_time' => $row->service_start_time,
           'service_finish_time' => $row->service_finish_time,
           'floor' => $row->floor,

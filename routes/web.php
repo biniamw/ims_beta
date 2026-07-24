@@ -324,10 +324,12 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/assignment-therapist-filter-options', [booking::class, 'assignmentTherapistFilterOptions']);
     Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
     Route::post('/booking/assignment-add-service', [booking::class, 'addServiceToBooking']);
+    Route::post('/booking/assignment-remove-service', [booking::class, 'removeBookingService']);
     Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
     Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
     Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
     Route::post('/booking/assignment-undo-assign-therapist', [booking::class, 'undoAssignTherapistFromBookingService']);
+    Route::post('/booking/assignment-undo-start-service', [booking::class, 'undoStartBookingService']);
     Route::post('/booking/assignment-undo-finish-service', [booking::class, 'undoFinishBookingService']);
     Route::get('/booking/assignment-material-issue-status', [booking::class, 'assignmentMaterialIssueStatus']);
     Route::get('/booking/{booking}/actions', [booking::class, 'actions']);
