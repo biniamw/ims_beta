@@ -69,8 +69,15 @@ class service_controller extends Controller
       ->get();
     $employes = DB::table('employees')->get();
 
+    // Was filtered by categories.type = 'spa' — that column is NULL on
+    // almost every real category row (Massage service, Nail, Barbershop,
+    // etc. are all grouped by categories_id, e.g. 54/53 for spa/salon, the
+    // same convention booking.php's own category queries use — not by
+    // this string column), so only the one stray row that happened to
+    // have type='spa' set ever showed up in the Add Service dropdown.
+    // Fetching every category instead, same as the client asked for.
     $spa_catagories = DB::table('categories')
-      ->where('categories.type', 'spa')
+      ->orderBy('Name')
       ->get();
     $modules = DB::table('modules')->get();
 
