@@ -189,7 +189,11 @@ class service_controller extends Controller
     $validator = Validator::make(
       $request->all(),
       [
-        'service_type' => 'required|in:Salon & Spa,gym,clinic',
+        // Matches the actual <select id="service_type"> option values
+        // (services.blade.php) — "Salon & Spa" was never one of them, so
+        // submitting Salon or Spa (the two real, selectable options) always
+        // failed this rule with "The selected service type is invalid."
+        'service_type' => 'required|in:salon,spa,gym,clinic',
         'categories_id' => 'required|exists:categories,id',
         'ServiceName' => 'required|string|max:255',
         'statuses_id' => 'required|exists:statuses,id',
