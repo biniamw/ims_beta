@@ -97,9 +97,49 @@
       position: fixed;
       inset: 0;
       background: rgba(10, 12, 20, .92);
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 2rem;
+      gap: 1rem;
+    }
+
+    /* Stage tabs — "To Issue" (store officer's queue) vs "To Receive"
+       (waiting on the therapist's own confirmation). Sits above #kiosk-card
+       so it stays reachable regardless of which queue's card is showing. */
+    .kiosk-stage-tabs {
+      display: flex;
+      gap: .6rem;
+    }
+
+    .kiosk-stage-tab {
+      border: 0;
+      background: #2c3044;
+      color: rgba(255, 255, 255, .7);
+      font-weight: 700;
+      font-size: .95rem;
+      padding: .6rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .kiosk-stage-tab.active {
+      background: #00cfe8;
+      color: #10121a;
+    }
+
+    .kiosk-stage-tab-badge {
+      background: rgba(0, 0, 0, .25);
+      border-radius: 999px;
+      padding: .1rem .5rem;
+      font-size: .8rem;
+    }
+
+    .kiosk-stage-tab.active .kiosk-stage-tab-badge {
+      background: rgba(0, 0, 0, .15);
     }
 
     #kiosk-card {
@@ -278,6 +318,51 @@
     #kiosk-items li span:last-child {
       font-weight: 700;
       color: #00cfe8;
+    }
+
+    /* Store officer's editable qty/remove controls — only rendered for
+       the "To Issue" stage; the "To Receive" stage keeps the plain
+       read-only span:last-child above. */
+    .kiosk-item-qty-control {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .kiosk-item-qty-input {
+      width: 4.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: right;
+      padding: .3rem .4rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      background: #2c3044;
+      color: #fff;
+    }
+
+    .kiosk-item-unit {
+      color: rgba(255, 255, 255, .55);
+      font-size: .95rem;
+      font-weight: 400;
+    }
+
+    .kiosk-item-remove-btn {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: 0;
+      background: #ea5455;
+      color: #fff;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .kiosk-item-removed {
+      opacity: .45;
+      text-decoration: line-through;
     }
 
     .kiosk-actions {
@@ -674,6 +759,10 @@
       #kiosk-items { max-height: 26vh; margin-bottom: 1.25rem; }
       #kiosk-items li { font-size: 1rem; padding: .5rem 0; }
 
+      .kiosk-stage-tab { font-size: .8rem; padding: .5rem .85rem; }
+      .kiosk-item-qty-input { width: 3.5rem; font-size: 1rem; }
+      .kiosk-item-remove-btn { width: 1.7rem; height: 1.7rem; font-size: 1rem; }
+
       .kiosk-actions { gap: .6rem; }
       .kiosk-btn { padding: 1rem; font-size: 1.05rem; border-radius: 12px; }
 
@@ -737,6 +826,10 @@
   </div>
 
   <div id="kiosk-pending-overlay">
+    <div class="kiosk-stage-tabs" id="kiosk-stage-tabs">
+      <button type="button" class="kiosk-stage-tab active" id="kiosk-stage-issue-tab">To Issue <span class="kiosk-stage-tab-badge" id="kiosk-stage-issue-badge">0</span></button>
+      <button type="button" class="kiosk-stage-tab" id="kiosk-stage-receive-tab">To Receive <span class="kiosk-stage-tab-badge" id="kiosk-stage-receive-badge">0</span></button>
+    </div>
     <div id="kiosk-card">
       @if($logoUrl)
       <img src="{{ $logoUrl }}" alt="" class="kiosk-card-logo">
@@ -762,6 +855,7 @@
       <div class="kiosk-actions">
         <button type="button" class="kiosk-btn kiosk-btn-issue" id="kiosk-issue-btn">Issue</button>
         <button type="button" class="kiosk-btn kiosk-btn-reject" id="kiosk-reject-btn">Decline</button>
+        <button type="button" class="kiosk-btn kiosk-btn-issue" id="kiosk-receive-btn" style="display:none;">Confirm Receipt</button>
       </div>
     </div>
   </div>
@@ -776,7 +870,7 @@
 
   <div id="kiosk-issued-overlay">
     <div class="kiosk-issued-icon">&#10003;</div>
-    <div class="kiosk-issued-text">Materials Issued</div>
+    <div class="kiosk-issued-text" id="kiosk-issued-text-label">Materials Issued</div>
     <div class="kiosk-issued-sub" id="kiosk-issued-sub"></div>
   </div>
 
@@ -940,6 +1034,13 @@
       var slideshowTimer = null;
       var slideshowIndex = 0;
       var currentQueue = [];
+      var currentReceiveQueue = [];
+      // Which queue/card is currently being acted on — 'issue' (store
+      // officer confirming + adjusting items) or 'receive' (therapist
+      // confirming they got what was handed over). Drives both what
+      // renderCard() shows and which endpoint the PIN/signature submit
+      // handlers post to.
+      var activeStage = 'issue';
       var activeRequestId = null;
       var pinBuffer = '';
       var currentApprovalMethod = 'pin';
@@ -947,8 +1048,25 @@
       var selectedSignatureEmployeeName = '';
       var selectedPinEmployeeId = null;
       var selectedPinEmployeeName = '';
+      // Officer's per-item qty edits for the currently open "issue" stage
+      // card — keyed by material_issue_item_id. Reset on every renderCard().
+      var itemAdjustments = {};
 
       function $(id) { return document.getElementById(id); }
+
+      function getActiveQueue() {
+        return activeStage === 'receive' ? currentReceiveQueue : currentQueue;
+      }
+
+      function findQueueItem(stage, requestId) {
+        var queue = stage === 'receive' ? currentReceiveQueue : currentQueue;
+        return queue.find(function (r) { return r.id === requestId; });
+      }
+
+      function updateStageTabBadges() {
+        $('kiosk-stage-issue-badge').textContent = currentQueue.length;
+        $('kiosk-stage-receive-badge').textContent = currentReceiveQueue.length;
+      }
 
       // Disables a button and swaps in a spinner + label while its request
       // is in flight — otherwise a slow network makes a tap look ignored
@@ -1028,20 +1146,21 @@
       function updateQueueNav() {
         var nav = $('kiosk-queue-nav');
         var moreBadge = $('kiosk-more-badge');
+        var queue = getActiveQueue();
 
-        if (currentQueue.length <= 1) {
+        if (queue.length <= 1) {
           nav.style.display = 'none';
           moreBadge.style.display = 'none';
           return;
         }
 
-        var index = currentQueue.findIndex(function (r) { return r.id === activeRequestId; });
+        var index = queue.findIndex(function (r) { return r.id === activeRequestId; });
         if (index < 0) index = 0;
 
         nav.style.display = 'flex';
-        $('kiosk-queue-count').textContent = (index + 1) + ' of ' + currentQueue.length;
+        $('kiosk-queue-count').textContent = (index + 1) + ' of ' + queue.length;
 
-        var remaining = currentQueue.length - (index + 1);
+        var remaining = queue.length - (index + 1);
         if (remaining > 0) {
           moreBadge.style.display = 'inline-block';
           moreBadge.textContent = '+' + remaining + ' more waiting';
@@ -1050,11 +1169,19 @@
         }
 
         $('kiosk-queue-prev').disabled = index <= 0;
-        $('kiosk-queue-next').disabled = index >= currentQueue.length - 1;
+        $('kiosk-queue-next').disabled = index >= queue.length - 1;
       }
 
-      function renderCard(item) {
+      // stage: 'issue' (store officer — items are editable, Issue/Decline
+      // shown) or 'receive' (therapist — items read-only as actually
+      // issued, single Confirm Receipt button shown).
+      function renderCard(item, stage) {
+        activeStage = stage;
         activeRequestId = item.id;
+        itemAdjustments = {};
+
+        $('kiosk-stage-issue-tab').classList.toggle('active', stage === 'issue');
+        $('kiosk-stage-receive-tab').classList.toggle('active', stage === 'receive');
 
         var initial = (item.therapist_name || '?').trim().charAt(0).toUpperCase();
         $('kiosk-therapist-avatar').textContent = initial || '?';
@@ -1069,12 +1196,59 @@
           var li = document.createElement('li');
           var nameSpan = document.createElement('span');
           nameSpan.textContent = line.name;
-          var qtySpan = document.createElement('span');
-          qtySpan.textContent = line.qty + (line.unit ? ' ' + line.unit : '');
           li.appendChild(nameSpan);
-          li.appendChild(qtySpan);
+
+          if (stage === 'issue') {
+            itemAdjustments[line.id] = parseFloat(line.qty) || 0;
+
+            var control = document.createElement('span');
+            control.className = 'kiosk-item-qty-control';
+
+            var qtyInput = document.createElement('input');
+            qtyInput.type = 'number';
+            qtyInput.min = '0';
+            qtyInput.max = String(line.qty);
+            qtyInput.step = 'any';
+            qtyInput.value = line.qty;
+            qtyInput.className = 'kiosk-item-qty-input';
+            qtyInput.addEventListener('input', function () {
+              var requested = parseFloat(line.qty) || 0;
+              var val = Math.max(0, Math.min(requested, parseFloat(qtyInput.value) || 0));
+              itemAdjustments[line.id] = val;
+              li.classList.toggle('kiosk-item-removed', val <= 0);
+            });
+
+            var unitSpan = document.createElement('span');
+            unitSpan.className = 'kiosk-item-unit';
+            unitSpan.textContent = line.unit || '';
+
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'kiosk-item-remove-btn';
+            removeBtn.textContent = '×';
+            removeBtn.setAttribute('aria-label', 'Remove ' + line.name);
+            removeBtn.addEventListener('click', function () {
+              qtyInput.value = '0';
+              itemAdjustments[line.id] = 0;
+              li.classList.add('kiosk-item-removed');
+            });
+
+            control.appendChild(qtyInput);
+            control.appendChild(unitSpan);
+            control.appendChild(removeBtn);
+            li.appendChild(control);
+          } else {
+            var qtySpan = document.createElement('span');
+            qtySpan.textContent = line.qty + (line.unit ? ' ' + line.unit : '');
+            li.appendChild(qtySpan);
+          }
+
           list.appendChild(li);
         });
+
+        $('kiosk-issue-btn').style.display = stage === 'issue' ? '' : 'none';
+        $('kiosk-reject-btn').style.display = stage === 'issue' ? '' : 'none';
+        $('kiosk-receive-btn').style.display = stage === 'receive' ? '' : 'none';
 
         updateQueueNav();
 
@@ -1086,21 +1260,39 @@
         activeRequestId = null;
       }
 
-      function showNextOrIdle() {
-        if (currentQueue.length) {
-          renderCard(currentQueue[0]);
+      // Switches which queue's card is showing (tab tap, or poll() falling
+      // back to whichever queue still has something once the active one
+      // runs dry). Renders that queue's first item, or hides the card
+      // entirely if it's empty too — poll() only calls this when it already
+      // knows at least one of the two queues has items.
+      function switchStage(stage) {
+        var queue = stage === 'receive' ? currentReceiveQueue : currentQueue;
+
+        activeStage = stage;
+        $('kiosk-stage-issue-tab').classList.toggle('active', stage === 'issue');
+        $('kiosk-stage-receive-tab').classList.toggle('active', stage === 'receive');
+
+        if (queue.length) {
+          renderCard(queue[0], stage);
         } else {
           hideCard();
         }
       }
 
-      // Big, hard-to-miss confirmation the officer just handed over real
-      // items — shown for a beat before the UI moves on to the next request
-      // (or back to the slideshow), instead of the card just vanishing.
-      function showIssuedConfirmation(item, onDone) {
+      $('kiosk-stage-issue-tab').addEventListener('click', function () { switchStage('issue'); });
+      $('kiosk-stage-receive-tab').addEventListener('click', function () { switchStage('receive'); });
+
+      // Big, hard-to-miss confirmation shown for a beat before the UI moves
+      // on to the next request (or back to the slideshow), instead of the
+      // card just vanishing. heading distinguishes the store officer's
+      // "Materials Issued" step from the therapist's "Receipt Confirmed"
+      // step — same overlay markup for both (see showIssuedConfirmation()/
+      // showReceivedConfirmation() below).
+      function showConfirmationOverlay(item, heading, onDone) {
         var sub = item
           ? (item.therapist_name || 'N/A') + ' — ' + (item.service_name || 'N/A')
           : '';
+        $('kiosk-issued-text-label').textContent = heading;
         $('kiosk-issued-sub').textContent = sub;
         $('kiosk-issued-overlay').style.display = 'flex';
 
@@ -1110,22 +1302,33 @@
         }, 1800);
       }
 
+      function showIssuedConfirmation(item, onDone) {
+        showConfirmationOverlay(item, 'Materials Issued', onDone);
+      }
+
+      function showReceivedConfirmation(item, onDone) {
+        showConfirmationOverlay(item, 'Receipt Confirmed', onDone);
+      }
+
       // ---- Queue navigation (prev/next arrows + "View All" expanded list) ----
       $('kiosk-queue-prev').addEventListener('click', function () {
-        var index = currentQueue.findIndex(function (r) { return r.id === activeRequestId; });
-        if (index > 0) renderCard(currentQueue[index - 1]);
+        var queue = getActiveQueue();
+        var index = queue.findIndex(function (r) { return r.id === activeRequestId; });
+        if (index > 0) renderCard(queue[index - 1], activeStage);
       });
 
       $('kiosk-queue-next').addEventListener('click', function () {
-        var index = currentQueue.findIndex(function (r) { return r.id === activeRequestId; });
-        if (index >= 0 && index < currentQueue.length - 1) renderCard(currentQueue[index + 1]);
+        var queue = getActiveQueue();
+        var index = queue.findIndex(function (r) { return r.id === activeRequestId; });
+        if (index >= 0 && index < queue.length - 1) renderCard(queue[index + 1], activeStage);
       });
 
       function renderQueueList() {
         var container = $('kiosk-queue-list');
         container.innerHTML = '';
+        var stage = activeStage;
 
-        currentQueue.forEach(function (item) {
+        getActiveQueue().forEach(function (item) {
           var row = document.createElement('div');
           row.className = 'kiosk-queue-item' + (item.id === activeRequestId ? ' active' : '');
 
@@ -1147,7 +1350,7 @@
           row.appendChild(count);
 
           row.addEventListener('click', function () {
-            renderCard(item);
+            renderCard(item, stage);
             $('kiosk-queue-overlay').style.display = 'none';
           });
 
@@ -1165,36 +1368,56 @@
       });
 
       function poll() {
-        apiFetch('/store-kiosk/pending').then(function (res) {
-          if (res.status === 401) {
-            handleKioskUnauthorized(res.body);
+        Promise.all([
+          apiFetch('/store-kiosk/pending'),
+          apiFetch('/store-kiosk/pending-receipt')
+        ]).then(function (results) {
+          var issueRes = results[0];
+          var receiveRes = results[1];
+
+          if (issueRes.status === 401) {
+            handleKioskUnauthorized(issueRes.body);
             return;
           }
 
-          if (!res.ok) {
+          if (receiveRes.status === 401) {
+            handleKioskUnauthorized(receiveRes.body);
             return;
           }
 
-          currentQueue = res.body.requests || [];
-          currentApprovalMethod = res.body.approval_method === 'signature' ? 'signature' : 'pin';
+          if (!issueRes.ok || !receiveRes.ok) {
+            return;
+          }
 
-          if (!currentQueue.length) {
+          currentQueue = issueRes.body.requests || [];
+          currentReceiveQueue = receiveRes.body.requests || [];
+          currentApprovalMethod = issueRes.body.approval_method === 'signature' ? 'signature' : 'pin';
+          updateStageTabBadges();
+
+          if (!currentQueue.length && !currentReceiveQueue.length) {
             hideCard();
             return;
           }
 
-          // Keep showing the currently open card if it is still in the
-          // queue; otherwise show the oldest pending one.
-          var stillActive = activeRequestId && currentQueue.some(function (r) { return r.id === activeRequestId; });
+          // Keep showing the currently open card if it is still in its
+          // stage's queue; otherwise fall back to whichever stage actually
+          // has something, preferring to stay on the currently active tab.
+          var activeQueue = getActiveQueue();
+          var stillActive = activeRequestId && activeQueue.some(function (r) { return r.id === activeRequestId; });
 
-          if (!stillActive) {
-            renderCard(currentQueue[0]);
-          } else {
+          if (stillActive) {
             updateQueueNav();
 
             if ($('kiosk-queue-overlay').style.display === 'flex') {
               renderQueueList();
             }
+            return;
+          }
+
+          if (getActiveQueue().length) {
+            renderCard(getActiveQueue()[0], activeStage);
+          } else {
+            switchStage(activeStage === 'issue' ? 'receive' : 'issue');
           }
         }).catch(function () {
           // Network hiccup — the next poll tick will retry silently.
@@ -1281,6 +1504,15 @@
 
       $('kiosk-pin-cancel').addEventListener('click', closePinPad);
 
+      // Builds the {id, qty_issued} payload from the officer's edits —
+      // only meaningful for the 'issue' stage (the 'receive' stage sends
+      // no items; it's purely a second sign-off, see confirmReceipt()).
+      function buildItemAdjustmentsPayload() {
+        return Object.keys(itemAdjustments).map(function (id) {
+          return { id: Number(id), qty_issued: itemAdjustments[id] };
+        });
+      }
+
       $('kiosk-pin-submit').addEventListener('click', function () {
         if (!activeRequestId) {
           return;
@@ -1299,10 +1531,17 @@
         var btn = $('kiosk-pin-submit');
         setButtonLoading(btn, true, 'Submitting…');
 
-        apiFetch('/store-kiosk/approve', {
+        var stage = activeStage;
+        var endpoint = stage === 'receive' ? '/store-kiosk/confirm-receipt' : '/store-kiosk/confirm-issue';
+        var payload = { material_issue_request_id: activeRequestId, pin: pinBuffer, employee_id: selectedPinEmployeeId };
+        if (stage === 'issue') {
+          payload.items = buildItemAdjustmentsPayload();
+        }
+
+        apiFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ material_issue_request_id: activeRequestId, pin: pinBuffer, employee_id: selectedPinEmployeeId })
+          body: JSON.stringify(payload)
         }).then(function (res) {
           setButtonLoading(btn, false);
 
@@ -1319,12 +1558,15 @@
             return;
           }
 
-          var issuedItem = currentQueue.find(function (r) { return r.id === activeRequestId; });
+          var confirmedRequestId = activeRequestId;
+          var confirmedItem = findQueueItem(stage, confirmedRequestId);
 
           closePinPad();
           hideCard();
-          showIssuedConfirmation(issuedItem, function () {
-            // Fresh check rather than trusting the pre-approval snapshot —
+
+          var onConfirmed = stage === 'receive' ? showReceivedConfirmation : showIssuedConfirmation;
+          onConfirmed(confirmedItem, function () {
+            // Fresh check rather than trusting the pre-confirmation snapshot —
             // a new request may have arrived during the confirmation.
             poll();
           });
@@ -1352,13 +1594,35 @@
         }
       });
 
+      // Same flow as Issue, but scoped to the request's own assigned
+      // therapist (officers() narrows the roster when passed
+      // material_issue_request_id) — per the product decision to reuse the
+      // same approval method/UI for the receiver's confirmation.
+      $('kiosk-receive-btn').addEventListener('click', function () {
+        if (currentApprovalMethod === 'both') {
+          $('kiosk-method-choice-overlay').style.display = 'flex';
+        } else if (currentApprovalMethod === 'signature') {
+          openApproveOfficerPicker(function (officer) {
+            selectedSignatureEmployeeId = officer.id;
+            selectedSignatureEmployeeName = officer.name;
+            openSignaturePad();
+          }, activeRequestId);
+        } else {
+          openApproveOfficerPicker(function (officer) {
+            selectedPinEmployeeId = officer.id;
+            selectedPinEmployeeName = officer.name;
+            openPinPad();
+          }, activeRequestId);
+        }
+      });
+
       $('kiosk-choose-pin').addEventListener('click', function () {
         $('kiosk-method-choice-overlay').style.display = 'none';
         openApproveOfficerPicker(function (officer) {
           selectedPinEmployeeId = officer.id;
           selectedPinEmployeeName = officer.name;
           openPinPad();
-        });
+        }, activeStage === 'receive' ? activeRequestId : undefined);
       });
 
       $('kiosk-choose-signature').addEventListener('click', function () {
@@ -1367,7 +1631,7 @@
           selectedSignatureEmployeeId = officer.id;
           selectedSignatureEmployeeName = officer.name;
           openSignaturePad();
-        });
+        }, activeStage === 'receive' ? activeRequestId : undefined);
       });
 
       $('kiosk-method-choice-cancel').addEventListener('click', function () {
@@ -1378,14 +1642,22 @@
       // the signature pad, so both approval paths tag a specific officer
       // (same roster as My Transactions). onSelect(officer) runs after a
       // name is tapped; the caller decides what happens next.
-      function openApproveOfficerPicker(onSelect) {
+      //
+      // scopeToRequestId (the receiver-confirmation flow) narrows the
+      // roster server-side to just the therapist assigned to that request.
+      // When exactly one scoped candidate comes back, skip the tap-a-name
+      // step entirely — there's only one possible identity, and the actual
+      // confirmation is the PIN/signature step that follows regardless.
+      function openApproveOfficerPicker(onSelect, scopeToRequestId) {
         var list = $('kiosk-approve-officer-list');
         var empty = $('kiosk-approve-officer-empty');
         list.innerHTML = '';
         list.style.display = 'flex';
         empty.style.display = 'none';
 
-        apiFetch('/store-kiosk/officers').then(function (res) {
+        var url = '/store-kiosk/officers' + (scopeToRequestId ? ('?material_issue_request_id=' + encodeURIComponent(scopeToRequestId)) : '');
+
+        apiFetch(url).then(function (res) {
           if (isDeviceLevelError(res.body)) {
             handleKioskUnauthorized(res.body);
             return;
@@ -1397,6 +1669,12 @@
             list.style.display = 'none';
             empty.textContent = 'No officers configured. Contact your administrator.';
             empty.style.display = 'block';
+            return;
+          }
+
+          if (res.body.scoped && officers.length === 1) {
+            $('kiosk-approve-officer-overlay').style.display = 'none';
+            onSelect(officers[0]);
             return;
           }
 
@@ -1513,10 +1791,17 @@
         var btn = $('kiosk-signature-submit');
         setButtonLoading(btn, true, 'Submitting…');
 
-        apiFetch('/store-kiosk/approve', {
+        var stage = activeStage;
+        var endpoint = stage === 'receive' ? '/store-kiosk/confirm-receipt' : '/store-kiosk/confirm-issue';
+        var payload = { material_issue_request_id: activeRequestId, signature: dataUrl, employee_id: selectedSignatureEmployeeId };
+        if (stage === 'issue') {
+          payload.items = buildItemAdjustmentsPayload();
+        }
+
+        apiFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ material_issue_request_id: activeRequestId, signature: dataUrl, employee_id: selectedSignatureEmployeeId })
+          body: JSON.stringify(payload)
         }).then(function (res) {
           setButtonLoading(btn, false);
 
@@ -1531,11 +1816,14 @@
             return;
           }
 
-          var issuedItem = currentQueue.find(function (r) { return r.id === activeRequestId; });
+          var confirmedRequestId = activeRequestId;
+          var confirmedItem = findQueueItem(stage, confirmedRequestId);
 
           closeSignaturePad();
           hideCard();
-          showIssuedConfirmation(issuedItem, function () {
+
+          var onConfirmed = stage === 'receive' ? showReceivedConfirmation : showIssuedConfirmation;
+          onConfirmed(confirmedItem, function () {
             poll();
           });
         }).catch(function () {

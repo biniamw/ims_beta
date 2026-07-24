@@ -7,6 +7,84 @@
 {{-- <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"> --}}
 
 <style>
+      /* Kiosk Items — its own right-slide implementation (transform/
+         transition only, reusing Bootstrap's .modal/.fade show-hide and
+         backdrop machinery), same recipe as booking.blade.php's
+         .assignment-material-issue-slide-modal. Wider than that one since
+         this carries a multi-column items table, not a short field list. */
+      .service-kiosk-items-slide-modal .modal-dialog {
+          position: fixed;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          margin: 0;
+          width: 640px;
+          max-width: 100vw;
+          height: 100vh;
+          transform: translateX(100%);
+          transition: transform 0.3s ease-out;
+      }
+
+      .service-kiosk-items-slide-modal.show .modal-dialog {
+          transform: translateX(0);
+      }
+
+      .service-kiosk-items-slide-modal .modal-content {
+          height: 100%;
+          border-radius: 0;
+          display: flex;
+          flex-direction: column;
+      }
+
+      .service-kiosk-items-slide-modal .modal-body {
+          flex: 1 1 auto;
+          overflow-y: auto;
+      }
+
+      @media (max-width: 767.98px) {
+          .service-kiosk-items-slide-modal .modal-dialog {
+              width: 100vw;
+          }
+      }
+
+      /* Add/Edit Kiosk Item — same right-slide recipe, narrower since it's
+         just a short form, stacked on top of the wider Kiosk Items panel
+         (both stay open; Bootstrap layers the modal + its own backdrop). */
+      .service-kiosk-item-form-slide-modal .modal-dialog {
+          position: fixed;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          margin: 0;
+          width: 420px;
+          max-width: 100vw;
+          height: 100vh;
+          transform: translateX(100%);
+          transition: transform 0.3s ease-out;
+      }
+
+      .service-kiosk-item-form-slide-modal.show .modal-dialog {
+          transform: translateX(0);
+      }
+
+      .service-kiosk-item-form-slide-modal .modal-content {
+          height: 100%;
+          border-radius: 0;
+          display: flex;
+          flex-direction: column;
+      }
+
+      .service-kiosk-item-form-slide-modal .modal-body {
+          flex: 1 1 auto;
+          overflow-y: auto;
+      }
+
+      @media (max-width: 767.98px) {
+          .service-kiosk-item-form-slide-modal .modal-dialog {
+              width: 100vw;
+          }
+      }
+
       .mr-half{
           margin-right: 0.250rem !important;
       }
@@ -2518,6 +2596,11 @@
                       <i class="fa-solid fa-pen"></i> Edit
                     </a>
                   </li>
+                  <li>
+                    <a href="javascript:void(0)" class="dropdown-item" onclick="openServiceKioskItemsModal()" title="Choose which items are handed to the therapist">
+                      <i class="fa-solid fa-box-open"></i> Kiosk Items
+                    </a>
+                  </li>
                 @endcan
               </ul>
             </div>
@@ -2531,6 +2614,151 @@
       </div>
     </div>
   </div>
+
+  <!-- "Kiosk Items" — a lighter-weight sibling to the full Edit/recipe
+       modal below, matching the same Basic Information + table + Add
+       convention as the Spa Settings Room/Floor/Range management screens
+       (breadcrumb-style header info, a bordered table, a top-right "Add"
+       button). Lets staff both mark which recipe lines are physically
+       handed to the therapist at the kiosk (vs. purely internal mixing
+       components) and add a brand-new recipe line directly from this
+       table — a real cost-bearing ingredients_services row, same as
+       adding one via the full Edit form, just defaulted to issuable. -->
+  <div class="modal fade service-kiosk-items-slide-modal" id="service_kiosk_items_modal" tabindex="-1" aria-labelledby="service_kiosk_items_modal_title" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="service_kiosk_items_modal_title">Kiosk Items</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="service_kiosk_items_none" class="text-muted" style="display:none;">
+            This service has no active recipe. Add its first ingredient via Edit, then come back here to manage kiosk items.
+          </div>
+          <div id="service_kiosk_items_content" style="display:none;">
+            <div class="card mb-1">
+              <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                   data-toggle="collapse"
+                   data-target="#ServiceKioskItemsBasicInfoCollapse"
+                   aria-expanded="true"
+                   aria-controls="ServiceKioskItemsBasicInfoCollapse">
+                <span>Basic Information</span>
+                <span id="serviceKioskItemsBasicInfoToggle" class="text-uppercase font-weight-bold tab-text">
+                  Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                </span>
+              </div>
+              <div id="ServiceKioskItemsBasicInfoCollapse" class="collapse show">
+                <div class="card-body">
+                  <div class="row mb-0">
+                    <div class="col-6"><strong>Service:</strong> <span id="service_kiosk_items_service_name" class="text-secondary"></span></div>
+                    <div class="col-6"><strong>Category:</strong> <span id="service_kiosk_items_category" class="text-secondary"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-muted small mb-1">
+              Click a row to mark it as an internal mixing component — it stays part of this
+              service's recipe/cost but is never handed to the therapist or shown at the kiosk.
+            </p>
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="font-weight-bold">Items</span>
+              <button type="button" class="btn btn-gradient-info btn-sm header-prop" id="service_kiosk_items_add_btn">
+                <i class="fas fa-plus"></i><span class="header-text">&nbsp; Add</span>
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover table-sm mb-0">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Unit Cost</th>
+                    <th class="text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="service_kiosk_items_table_body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between align-items-center">
+          <div id="serviceKioskItemsActionsDropdownGroup" class="btn-group dropup mr-1">
+            <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn waves-effect" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+              <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i><span class="btn-text">&nbsp; Actions</span>
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a href="javascript:void(0)" class="dropdown-item" id="service_kiosk_items_edit_action">
+                  <i class="fa-solid fa-pen"></i> Edit
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a href="javascript:void(0)" class="dropdown-item" id="service_kiosk_items_view_log_action">
+                  <i class="fa-solid fa-history"></i> View User Log
+                </a>
+              </li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-danger" data-dismiss="modal">
+            <i class="fa-regular fa-xmark mr-50"></i> Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit sub-modal for a single Kiosk Items row — opens on top of
+       the still-visible Kiosk Items table (stacked, not hidden-and-
+       reopened); closing it just refreshes that table's data in place. -->
+  <div class="modal fade service-kiosk-item-form-slide-modal" id="service_kiosk_item_form_modal" tabindex="-1" aria-labelledby="service_kiosk_item_form_title" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="service_kiosk_item_form_title">Add Item</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="service_kiosk_item_form_item_id" value="">
+          <div class="form-group">
+            <label for="service_kiosk_item_form_regitem">Item</label>
+            <select class="form-control" id="service_kiosk_item_form_regitem"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="service_kiosk_item_form_qty">Qty</label>
+              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_qty">
+            </div>
+            <div class="form-group col-6">
+              <label for="service_kiosk_item_form_unit_cost">Unit Cost</label>
+              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_unit_cost">
+            </div>
+          </div>
+          <div class="custom-control custom-checkbox mb-1">
+            <input type="checkbox" class="custom-control-input" id="service_kiosk_item_form_issuable" checked>
+            <label class="custom-control-label" for="service_kiosk_item_form_issuable">Issue to therapist at the kiosk</label>
+          </div>
+          <div class="text-danger small" id="service_kiosk_item_form_error"></div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between align-items-center">
+          <button type="button" class="btn btn-info" id="service_kiosk_item_form_save_btn">
+            <i class="fa-solid fa-check mr-50"></i> Save
+          </button>
+          <button type="button" class="btn btn-danger" data-dismiss="modal">
+            <i class="fa-regular fa-xmark mr-50"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <form id="frm_add_service_information" method="POST" action="{{ route('services.store_service') }}">
       @csrf
     <div class="modal fade" id="service_ingridents_terapist" tabindex="-1" aria-labelledby="xlModalLabel" aria-hidden="true">
@@ -5365,6 +5593,259 @@ $('#frm_add_service_information').on('submit', function(e) {
           reopenServiceInfoAfterServiceUpdate = false;
           serviceInfoReturnId = null;
           service_ingridents_terapist(serviceInfoIdToReopen);
+      });
+
+      // ---- "Kiosk Items" table (Actions > Kiosk Items) ----
+      // Opens ON TOP of the Service and Components Information modal
+      // (stacked, not hidden-and-reopened) — same stacking approach the
+      // Add/Edit item form uses on top of this one, one level further out.
+      // Which service's Kiosk Items table is currently open — needed by
+      // the inline issuable-checkbox toggle and the Add/Edit item form,
+      // both of which fire after the initial open.
+      var currentKioskItemsServiceId = null;
+      var currentKioskItemsRegitemsList = [];
+
+      // The Add/Edit item form likewise opens on top of the Kiosk Items
+      // table (both stay visible) rather than hiding it, so closing the
+      // form just needs to refresh the table in place, not reopen anything.
+      $('#service_kiosk_item_form_modal').on('hidden.bs.modal', function () {
+          if (!currentKioskItemsServiceId) {
+              return;
+          }
+
+          fetchAndRenderServiceKioskItems(currentKioskItemsServiceId);
+      });
+
+      $('#ServiceKioskItemsBasicInfoCollapse')
+          .on('show.bs.collapse', function () {
+              $('#serviceKioskItemsBasicInfoToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
+          })
+          .on('hide.bs.collapse', function () {
+              $('#serviceKioskItemsBasicInfoToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
+          });
+
+      function kioskItemStatusBadge(isIssuable) {
+          return isIssuable
+              ? '<span class="badge badge-success">Issuable</span>'
+              : '<span class="badge badge-secondary">Mixing Only</span>';
+      }
+
+      // Which row is currently selected — same click-to-select/then-act-via-
+      // footer-Actions pattern the main services table uses
+      // (setActiveServiceMainRow + its own Actions dropdown), rather than a
+      // per-row action control. Reset on every re-render since row data is
+      // rebuilt from scratch each fetch.
+      var selectedKioskItem = null;
+
+      // Rows are clickable (selects the row — see the delegated handler
+      // below; Edit/View User Log act on the selection from the modal's
+      // own footer Actions dropdown) instead of carrying their own per-row
+      // action control. Status shows the issuable/mixing-only state
+      // read-only, toggled from the Edit form itself.
+      function renderServiceKioskItemsTable(items) {
+          const $body = $('#service_kiosk_items_table_body');
+          $body.empty();
+          selectedKioskItem = null;
+
+          if (!items.length) {
+              $body.html('<tr><td colspan="6" class="text-center text-muted">No items on file.</td></tr>');
+              return;
+          }
+
+          items.forEach(function (item, index) {
+              const $row = $(
+                  '<tr class="service-kiosk-item-row" style="cursor:pointer;">' +
+                      '<td class="kiosk-item-row-number"></td>' +
+                      '<td class="kiosk-item-row-name"></td>' +
+                      '<td class="kiosk-item-row-qty"></td>' +
+                      '<td class="kiosk-item-row-unit"></td>' +
+                      '<td class="kiosk-item-row-unit-cost"></td>' +
+                      '<td class="text-center kiosk-item-row-status"></td>' +
+                  '</tr>'
+              );
+
+              $row.find('.kiosk-item-row-number').text(index + 1);
+              $row.find('.kiosk-item-row-name').text(item.name);
+              $row.find('.kiosk-item-row-qty').text(item.qty);
+              $row.find('.kiosk-item-row-unit').text(item.unit || '');
+              $row.find('.kiosk-item-row-unit-cost').text(item.unit_cost);
+              $row.find('.kiosk-item-row-status').html(kioskItemStatusBadge(!!item.is_issuable_to_therapist));
+              $row.data('item', item);
+
+              $body.append($row);
+          });
+      }
+
+      // Fetches and (re)renders the Kiosk Items table content for a
+      // service, without touching the modal's own show/hide state — used
+      // both by the initial open below and to refresh in place after the
+      // Add/Edit item form closes (it no longer hides this modal, so
+      // there's nothing to "reopen", just data to refresh).
+      function fetchAndRenderServiceKioskItems(serviceId) {
+          $('#service_kiosk_items_none').hide();
+          $('#service_kiosk_items_content').hide();
+
+          $.ajax({
+              url: `/service_kiosk_items/${serviceId}`,
+              method: 'GET',
+              success: function (response) {
+                  currentKioskItemsRegitemsList = response.regitems_list || [];
+
+                  const service = response.service || {};
+                  $('#service_kiosk_items_service_name').text(service.service_name || 'N/A');
+                  $('#service_kiosk_items_category').text(service.category_name || 'N/A');
+
+                  if (!response.has_active_recipe) {
+                      $('#service_kiosk_items_none').show();
+                  } else {
+                      renderServiceKioskItemsTable(response.items || []);
+                      $('#service_kiosk_items_content').show();
+                  }
+              },
+              error: function () {
+                  if (typeof toastr !== 'undefined') {
+                      toastr.error('Failed to load kiosk items.');
+                  }
+              }
+          });
+      }
+
+      function openServiceKioskItemsModal() {
+          const serviceId = $('#service_id_info').val();
+
+          if (!serviceId) {
+              return;
+          }
+
+          currentKioskItemsServiceId = serviceId;
+
+          $('#ServiceKioskItemsBasicInfoCollapse').collapse('show');
+          $('#serviceKioskItemsBasicInfoToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
+
+          fetchAndRenderServiceKioskItems(serviceId);
+          $('#service_kiosk_items_modal').modal('show');
+      }
+
+      // View User Log now lives on the modal's own footer Actions dropdown
+      // (matching the info modal's convention) rather than per row — reuses
+      // the same whole-service log stream/viewer (window.serviceInfoActions
+      // + the universal log modal); there's no separate per-item log today.
+      $('#service_kiosk_items_edit_action').on('click', function (e) {
+          e.preventDefault();
+
+          if (!selectedKioskItem) {
+              if (typeof toastr !== 'undefined') {
+                  toastr.warning('Select an item from the table first.');
+              }
+              return;
+          }
+
+          openServiceKioskItemFormModal(selectedKioskItem);
+      });
+
+      $('#service_kiosk_items_view_log_action').on('click', function (e) {
+          e.preventDefault();
+          viewActionServiceInformatoin();
+      });
+
+      function populateServiceKioskItemRegitemSelect(selectedRegitemId) {
+          const $select = $('#service_kiosk_item_form_regitem');
+          $select.empty();
+
+          currentKioskItemsRegitemsList.forEach(function (regitem) {
+              const $option = $('<option></option>').val(regitem.id).text(regitem.name);
+              $select.append($option);
+          });
+
+          if (selectedRegitemId) {
+              $select.val(selectedRegitemId);
+          }
+      }
+
+      function openServiceKioskItemFormModal(item) {
+          // Opens on top of the still-visible Kiosk Items table (Bootstrap
+          // stacks the modal + its own backdrop) rather than hiding it.
+          $('#service_kiosk_item_form_error').text('');
+
+          if (item) {
+              $('#service_kiosk_item_form_title').text('Edit Item');
+              $('#service_kiosk_item_form_item_id').val(item.id);
+              $('#service_kiosk_item_form_qty').val(item.qty);
+              $('#service_kiosk_item_form_unit_cost').val(item.unit_cost);
+              $('#service_kiosk_item_form_issuable').prop('checked', !!item.is_issuable_to_therapist);
+              populateServiceKioskItemRegitemSelect(item.regitems_id);
+          } else {
+              $('#service_kiosk_item_form_title').text('Add Item');
+              $('#service_kiosk_item_form_item_id').val('');
+              $('#service_kiosk_item_form_qty').val('');
+              $('#service_kiosk_item_form_unit_cost').val('');
+              $('#service_kiosk_item_form_issuable').prop('checked', true);
+              populateServiceKioskItemRegitemSelect(null);
+          }
+
+          $('#service_kiosk_item_form_modal').modal('show');
+      }
+
+      $('#service_kiosk_items_add_btn').on('click', function () {
+          openServiceKioskItemFormModal(null);
+      });
+
+      // Click a row to select it (same convention as the main services
+      // table's setActiveServiceMainRow) — Edit/View User Log then act on
+      // the selection via the modal's own footer Actions dropdown below.
+      $(document).on('click', '#service_kiosk_items_table_body .service-kiosk-item-row', function () {
+          const item = $(this).data('item');
+          if (!item) {
+              return;
+          }
+
+          $('#service_kiosk_items_table_body tr').removeClass('active-row table-active');
+          $(this).addClass('active-row table-active');
+          selectedKioskItem = item;
+      });
+
+      $('#service_kiosk_item_form_save_btn').on('click', function () {
+          const itemId = $('#service_kiosk_item_form_item_id').val();
+          const regitemsId = $('#service_kiosk_item_form_regitem').val();
+          const qty = $('#service_kiosk_item_form_qty').val();
+          const unitCost = $('#service_kiosk_item_form_unit_cost').val();
+          const isIssuable = $('#service_kiosk_item_form_issuable').is(':checked');
+
+          if (!regitemsId || qty === '' || unitCost === '') {
+              $('#service_kiosk_item_form_error').text('Item, qty, and unit cost are required.');
+              return;
+          }
+
+          const $btn = $(this);
+          $btn.prop('disabled', true);
+
+          $.ajax({
+              url: itemId
+                  ? `/service_kiosk_items/${currentKioskItemsServiceId}/items/${itemId}`
+                  : `/service_kiosk_items/${currentKioskItemsServiceId}/items`,
+              method: itemId ? 'PUT' : 'POST',
+              data: {
+                  _token: '{{ csrf_token() }}',
+                  regitems_id: regitemsId,
+                  qty: qty,
+                  unit_cost: unitCost,
+                  is_issuable_to_therapist: isIssuable
+              },
+              success: function () {
+                  if (typeof toastr !== 'undefined') {
+                      toastr.success(itemId ? 'Item updated.' : 'Item added.');
+                  }
+                  $('#service_kiosk_item_form_modal').modal('hide');
+              },
+              error: function (xhr) {
+                  $('#service_kiosk_item_form_error').text(
+                      (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to save item.'
+                  );
+              },
+              complete: function () {
+                  $btn.prop('disabled', false);
+              }
+          });
       });
 
       function setActiveServiceMainRow(id, triggerEl = null) {

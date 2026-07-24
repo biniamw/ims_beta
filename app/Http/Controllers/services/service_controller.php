@@ -26,6 +26,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Gate;
 
 class service_controller extends Controller
 {
@@ -1587,6 +1588,205 @@ class service_controller extends Controller
       ],
     ]);
   }
+
+  /**
+   * "Kiosk Items" checklist behind the Service Components info modal's
+   * Actions dropdown — a lighter-weight sibling to the full Edit/recipe
+   * form, letting staff toggle which recipe lines are actually handed to
+   * the therapist (vs. purely internal mixing components) without going
+   * through quantity/cost editing. $id is a services_id — same value
+   * $('#service_id_info').val() holds and edit_service() already uses —
+   * not an ingredients_terapists.id; the active recipe header is looked
+   * up the same way service_info()/autoCreateMaterialIssueRequest() do.
+   */
+  public function serviceKioskItems($id)
+  {
+    $service = DB::table('services')
+      ->leftJoin('categories', 'services.categories_id', '=', 'categories.id')
+      ->where('services.id', $id)
+      ->first(['services.id', 'services.ServiceName as service_name', 'categories.name as category_name']);
+
+    $header = DB::table('ingredients_terapists')
+      ->where('services_id', $id)
+      ->where('statuses_id', 9)
+      ->first();
+
+    if (!$header) {
+      return response()->json([
+        'has_active_recipe' => false,
+        'items' => [],
+        'service' => $service,
+        'regitems_list' => [],
+      ]);
+    }
+
+    $items = DB::table('ingredients_services')
+      ->leftJoin('regitems', 'ingredients_services.regitems_id', '=', 'regitems.id')
+      ->select(
+        'ingredients_services.id',
+        'ingredients_services.regitems_id',
+        'regitems.Name as name',
+        'ingredients_services.qty',
+        'ingredients_services.units',
+        'ingredients_services.unit_cost',
+        'ingredients_services.is_issuable_to_therapist'
+      )
+      ->where('ingredients_services.ingredients_terapists_id', $header->id)
+      ->whereIn('ingredients_services.statuses_id', [9, 'active'])
+      ->orderBy('ingredients_services.id')
+      ->get()
+      ->map(function ($row) {
+        return [
+          'id' => $row->id,
+          'regitems_id' => $row->regitems_id,
+          'name' => $row->name ?? ('Item #' . $row->id),
+          'qty' => $row->qty,
+          'unit' => $row->units,
+          'unit_cost' => $row->unit_cost,
+          'is_issuable_to_therapist' => (bool) ($row->is_issuable_to_therapist ?? true),
+        ];
+      });
+
+    // Same shape as service_info()'s regitems_list — feeds the Add/Edit
+    // item form's picker so it doesn't need its own round trip.
+    $regitemsList = DB::table('regitems')
+      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
+      ->select('regitems.id', 'regitems.Name as name', 'regitems.MeasurementId', 'uoms.Name as uom_name')
+      ->get();
+
+    return response()->json([
+      'has_active_recipe' => true,
+      'items' => $items,
+      'service' => $service,
+      'regitems_list' => $regitemsList,
+    ]);
+  }
+
+  /**
+   * Adds a brand-new recipe line directly from the Kiosk Items table's Add
+   * button — a real cost-bearing ingredients_services row (same fields
+   * store_service() writes for a new ingredient). Requires an existing
+   * active recipe header (created via the full Edit form) — this
+   * lightweight endpoint doesn't duplicate that header-creation logic.
+   */
+  public function storeServiceKioskItem(Request $request, $id)
+  {
+    abort_unless(Gate::allows('Service-Edit'), 403);
+
+    $validated = $request->validate([
+      'regitems_id' => 'required|integer|exists:regitems,id',
+      'qty' => 'required|numeric|min:0',
+      'unit_cost' => 'required|numeric|min:0',
+      'is_issuable_to_therapist' => 'nullable|boolean',
+    ]);
+
+    $header = DB::table('ingredients_terapists')
+      ->where('services_id', $id)
+      ->where('statuses_id', 9)
+      ->first();
+
+    if (!$header) {
+      return response()->json(['message' => 'This service has no active recipe. Add its first ingredient via Edit.'], 422);
+    }
+
+    $regitem = DB::table('regitems')
+      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
+      ->where('regitems.id', $validated['regitems_id'])
+      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+
+    $isIssuable = $request->boolean('is_issuable_to_therapist', true);
+
+    $item = \App\Models\ingredients_service::create([
+      'services_id' => $id,
+      'ingredients_terapists_id' => $header->id,
+      'regitems_id' => $validated['regitems_id'],
+      'qty' => $validated['qty'],
+      'unit_cost' => $validated['unit_cost'],
+      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'units' => $regitem->uom_name ?? null,
+      'statuses_id' => 9,
+      'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
+      'users_id' => Auth::id(),
+    ]);
+
+    return response()->json([
+      'message' => 'Item added.',
+      'item' => [
+        'id' => $item->id,
+        'name' => $regitem->name ?? ('Item #' . $item->id),
+        'qty' => $item->qty,
+        'unit' => $item->units,
+        'unit_cost' => $item->unit_cost,
+        'is_issuable_to_therapist' => $isIssuable,
+      ],
+    ]);
+  }
+
+  /**
+   * Edits an existing recipe line's item/qty/cost/issuable flag — Kiosk
+   * Items rows are clickable and open this same form for editing (no more
+   * separate inline toggle). Validates the line actually belongs to this
+   * service's active recipe header before writing, so a tampered payload
+   * can't touch another service's ingredients.
+   */
+  public function updateServiceKioskItem(Request $request, $id, $itemId)
+  {
+    abort_unless(Gate::allows('Service-Edit'), 403);
+
+    $validated = $request->validate([
+      'regitems_id' => 'required|integer|exists:regitems,id',
+      'qty' => 'required|numeric|min:0',
+      'unit_cost' => 'required|numeric|min:0',
+      'is_issuable_to_therapist' => 'nullable|boolean',
+    ]);
+
+    $header = DB::table('ingredients_terapists')
+      ->where('services_id', $id)
+      ->where('statuses_id', 9)
+      ->first();
+
+    $line = $header
+      ? DB::table('ingredients_services')
+        ->where('id', $itemId)
+        ->where('ingredients_terapists_id', $header->id)
+        ->first()
+      : null;
+
+    if (!$line) {
+      return response()->json(['message' => 'Item not found for this service.'], 404);
+    }
+
+    $regitem = DB::table('regitems')
+      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
+      ->where('regitems.id', $validated['regitems_id'])
+      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+
+    $isIssuable = $request->boolean('is_issuable_to_therapist', true);
+
+    DB::table('ingredients_services')->where('id', $itemId)->update([
+      'regitems_id' => $validated['regitems_id'],
+      'qty' => $validated['qty'],
+      'unit_cost' => $validated['unit_cost'],
+      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'units' => $regitem->uom_name ?? null,
+      'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
+      'updated_at' => now(),
+    ]);
+
+    return response()->json([
+      'message' => 'Item updated.',
+      'item' => [
+        'id' => (int) $itemId,
+        'name' => $regitem->name ?? ('Item #' . $itemId),
+        'qty' => $validated['qty'],
+        'unit' => $regitem->uom_name ?? null,
+        'unit_cost' => $validated['unit_cost'],
+        'is_issuable_to_therapist' => $isIssuable,
+      ],
+    ]);
+  }
+
+
   function edit_service($id)
   {
     $service = service::find($id);
