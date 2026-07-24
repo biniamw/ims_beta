@@ -120,11 +120,14 @@
     min-width: 140px;
 }
 
+/* Title Case, bold — not the small uppercase-gray "form label" look this
+   started with, which read as washed out; the label text itself is
+   already Title Case ('Service Type' etc. — see assignmentTherapistField()
+   call sites), so this is just no longer overriding it to uppercase. */
 .assignment-therapist-field-label {
-    font-size: .72rem;
-    text-transform: uppercase;
-    letter-spacing: .02em;
-    color: #6c757d;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #495057;
     margin-bottom: .15rem;
 }
 
@@ -559,8 +562,13 @@
 }
 
 /* Assignment tab attendance status pills — matches services.blade.php's
-   .status-badge convention (not shared globally, so redefined here). */
-.assignment-attendance-table .status-badge {
+   .status-badge convention (not shared globally, so redefined here).
+   .assignment-therapist-cards is the Assign modal's own Therapist &
+   Placement list (cards, not a table — see assignmentCustomerStatusBadge())
+   — it needs the exact same rules as .assignment-attendance-table since it
+   used to just be a table sharing that class, before the card rewrite. */
+.assignment-attendance-table .status-badge,
+.assignment-therapist-cards .status-badge {
     padding: 3px 10px;
     border-radius: 6px;
     font-size: 11px;
@@ -569,29 +577,34 @@
     white-space: nowrap;
 }
 
-.assignment-attendance-table .status-active {
+.assignment-attendance-table .status-active,
+.assignment-therapist-cards .status-active {
     background: #28c76f;
     color: #fff;
 }
 
-.assignment-attendance-table .status-confirmed {
+.assignment-attendance-table .status-confirmed,
+.assignment-therapist-cards .status-confirmed {
     background: #198754;
     color: #fff;
 }
 
-.assignment-attendance-table .status-draft {
+.assignment-attendance-table .status-draft,
+.assignment-therapist-cards .status-draft {
     background: #6c757d;
     color: #fff;
 }
 
 /* Therapist Timing "R"/"A" selection-mode badges — distinct colors so
    Request and Assignment are easy to tell apart at a glance. */
-.assignment-attendance-table .status-request {
+.assignment-attendance-table .status-request,
+.assignment-therapist-cards .status-request {
     background: #FD7E14;
     color: #fff;
 }
 
-.assignment-attendance-table .status-assignment {
+.assignment-attendance-table .status-assignment,
+.assignment-therapist-cards .status-assignment {
     background: #20C997;
     color: #212529;
 }
@@ -599,20 +612,20 @@
 /* Customer Assignment status badges — same colors as the Frontdesk
    booking-card status text (.booking-card-status.<slug>), so "Checked In"
    etc. read the same way in both places. */
-.assignment-attendance-table .status-booked { background: #6c757d; color: #fff; }
-.assignment-attendance-table .status-checked-in { background: #6F42C1; color: #fff; }
-.assignment-attendance-table .status-confirmed-booking { background: #FFC107; color: #212529; }
-.assignment-attendance-table .status-waiting-therapist { background: #FFC107; color: #212529; }
-.assignment-attendance-table .status-assigned { background: #17A2B8; color: #fff; }
-.assignment-attendance-table .status-in-service { background: #2196F3; color: #fff; }
-.assignment-attendance-table .status-service-completed { background: #20C997; color: #212529; }
-.assignment-attendance-table .status-ready-payment { background: #FD7E14; color: #fff; }
-.assignment-attendance-table .status-invoice-generated { background: #495057; color: #fff; }
-.assignment-attendance-table .status-partially-paid { background: #E0A800; color: #212529; }
-.assignment-attendance-table .status-paid { background: #198754; color: #fff; }
-.assignment-attendance-table .status-closed { background: #6C757D; color: #fff; }
-.assignment-attendance-table .status-cancelled { background: #DC3545; color: #fff; }
-.assignment-attendance-table .status-no-show { background: #842029; color: #fff; }
+.assignment-attendance-table .status-booked, .assignment-therapist-cards .status-booked { background: #6c757d; color: #fff; }
+.assignment-attendance-table .status-checked-in, .assignment-therapist-cards .status-checked-in { background: #6F42C1; color: #fff; }
+.assignment-attendance-table .status-confirmed-booking, .assignment-therapist-cards .status-confirmed-booking { background: #FFC107; color: #212529; }
+.assignment-attendance-table .status-waiting-therapist, .assignment-therapist-cards .status-waiting-therapist { background: #FFC107; color: #212529; }
+.assignment-attendance-table .status-assigned, .assignment-therapist-cards .status-assigned { background: #17A2B8; color: #fff; }
+.assignment-attendance-table .status-in-service, .assignment-therapist-cards .status-in-service { background: #2196F3; color: #fff; }
+.assignment-attendance-table .status-service-completed, .assignment-therapist-cards .status-service-completed { background: #20C997; color: #212529; }
+.assignment-attendance-table .status-ready-payment, .assignment-therapist-cards .status-ready-payment { background: #FD7E14; color: #fff; }
+.assignment-attendance-table .status-invoice-generated, .assignment-therapist-cards .status-invoice-generated { background: #495057; color: #fff; }
+.assignment-attendance-table .status-partially-paid, .assignment-therapist-cards .status-partially-paid { background: #E0A800; color: #212529; }
+.assignment-attendance-table .status-paid, .assignment-therapist-cards .status-paid { background: #198754; color: #fff; }
+.assignment-attendance-table .status-closed, .assignment-therapist-cards .status-closed { background: #6C757D; color: #fff; }
+.assignment-attendance-table .status-cancelled, .assignment-therapist-cards .status-cancelled { background: #DC3545; color: #fff; }
+.assignment-attendance-table .status-no-show, .assignment-therapist-cards .status-no-show { background: #842029; color: #fff; }
 
 /* Booking Info modal DataTable search */
 #booking_info_modal .booking-info-dt-search-wrap,
@@ -10201,7 +10214,7 @@ $useEthiopianBookingCalendar = !(
                             return String(item.id) === String(activeAssignmentServiceId);
                         });
 
-                        $('#assignment_booking_info_title').text('Manage Assignment');
+                        $('#assignment_booking_info_title').text('Assinment Information');
                         // The status pill this used to be concatenated into
                         // is hidden for now (see CSS) — shown as its own
                         // span instead, so the booking code stays visible
@@ -10493,6 +10506,16 @@ $useEthiopianBookingCalendar = !(
                 $('#assignment_therapist_confirm_btn')
                     .toggle(state === 'pending' || isNewRow)
                     .html('<i class="fa-solid fa-user-check mr-50"></i> ' + (isNewRow ? 'Save' : 'Assign'));
+
+                // Only one card in the whole list (the same "nothing to
+                // choose between" case the pre-check above cares about) —
+                // hide its Remove Service button too, since removing the
+                // only service left on the booking isn't something to
+                // offer one click away (the backend's own remove-service
+                // endpoint blocks it outright anyway; this just keeps the
+                // button from being visible when it can never actually work).
+                const totalCards = $('#assignment_therapist_items_container .assignment-therapist-item-block').length;
+                $('#assignment_therapist_items_container .assignment-therapist-remove-row-btn').closest('.assignment-therapist-card-action').toggle(totalCards > 1);
             }
 
             // Start Time is a free time picker (same flatpickr-time pattern
@@ -10919,6 +10942,60 @@ $useEthiopianBookingCalendar = !(
             // Therapist lists every active employee (not the punched-in/
             // skill-filtered list the other rows use) since there's no
             // existing booking_services row yet to look that up from.
+
+            // Same fields "Assign"/"Save" itself requires at submit time
+            // (see the confirm_btn handler below) — checked again here,
+            // before a "+ Add Service" click, against every pending row
+            // AND new row already on screen (not just the most recent new
+            // one), so staff can't pile up another half-filled row on top
+            // of ones — old or new — that still need Therapist/Floor/Room/
+            // Start Time. Marks whichever fields are missing with the same
+            // inline errors the submit path uses, rather than a separate
+            // validation story.
+            function validateAssignmentRowComplete($block) {
+                const $therapistSelect = $block.find('select.assignment-therapist-item-select');
+
+                if ($therapistSelect.prop('disabled')) {
+                    // No punched-in therapist available for this one —
+                    // already flagged inline (see openAssignTherapistPicker's
+                    // loaders) and not something staff can fix here, so it
+                    // shouldn't block adding another service.
+                    return true;
+                }
+
+                let isComplete = true;
+
+                function check($field, $error, message) {
+                    if (!$field.val()) {
+                        $error.text(message);
+                        $field.addClass('is-invalid');
+                        isComplete = false;
+                    } else {
+                        $error.text('');
+                        $field.removeClass('is-invalid');
+                    }
+                }
+
+                if ($block.hasClass('assignment-therapist-new-row')) {
+                    check($block.find('select.assignment-therapist-item-new-type'), $block.find('.assignment-therapist-item-new-type-error'), 'Service type is required.');
+                    check($block.find('select.assignment-therapist-item-new-category'), $block.find('.assignment-therapist-item-new-category-error'), 'Category is required.');
+                    check($block.find('select.assignment-therapist-item-new-service'), $block.find('.assignment-therapist-item-new-service-error'), 'Service is required.');
+                    check($block.find('select.assignment-therapist-item-new-booked-time'), $block.find('.assignment-therapist-item-new-booked-time-error'), 'Booked time is required.');
+                }
+
+                check($therapistSelect, $block.find('.assignment-therapist-item-select-error'), 'Select a therapist.');
+                check($block.find('select.assignment-therapist-item-floor'), $block.find('.assignment-therapist-item-floor-error'), 'Floor is required.');
+
+                const $room = $block.find('select.assignment-therapist-item-room');
+                if (!$room.prop('disabled')) {
+                    check($room, $block.find('.assignment-therapist-item-room-error'), 'Room is required.');
+                }
+
+                check($block.find('.assignment-therapist-item-start-time'), $block.find('.assignment-therapist-item-start-time-error'), 'Start time is required.');
+
+                return isComplete;
+            }
+
             function addNewAssignmentTherapistRow() {
                 if (!activeAssignmentBookingId) {
                     return;
@@ -10985,7 +11062,7 @@ $useEthiopianBookingCalendar = !(
                                 '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge('Checked In') + '</div>' +
                                 '<div class="assignment-therapist-card-action">' +
                                     '<button type="button" class="btn btn-icon btn-flat-danger btn-sm assignment-therapist-remove-row-btn" title="Remove Service">' +
-                                        '<i class="fa-solid fa-trash"></i>' +
+                                        '<i class="fa-sharp fa-solid fa-x"></i>' +
                                     '</button>' +
                                 '</div>' +
                             '</div>' +
@@ -11067,6 +11144,27 @@ $useEthiopianBookingCalendar = !(
             }
 
             $('#assignment_therapist_add_row_btn').on('click', function () {
+                // Don't let another row pile up while any pending row (not
+                // just a brand-new one) is still missing Therapist/Floor/
+                // Room/Start Time — every card that isn't already-assigned/
+                // started/finished (those are read-only and don't need
+                // checking) gets validated, not just the most recent
+                // "+ Add Service" one.
+                let hasIncompleteRow = false;
+
+                $('#assignment_therapist_items_container .assignment-therapist-item-block:not(.assignment-therapist-existing-row)').each(function () {
+                    if (!validateAssignmentRowComplete($(this))) {
+                        hasIncompleteRow = true;
+                    }
+                });
+
+                if (hasIncompleteRow) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning('Finish filling in the existing service(s) before adding another.');
+                    }
+                    return;
+                }
+
                 addNewAssignmentTherapistRow();
             });
 
