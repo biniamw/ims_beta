@@ -4044,13 +4044,6 @@ $bookingModeDisplaySpa = function ($mode, $directBooking = false) {
     return $directBooking ? 'Direct Check-in' : 'Boooking';
 };
 
-// Display-only relabeling — "In Service" reads as "Started" and "Service
-// Completed" reads as "Finished" on the Frontdesk cards, same as the
-// Assignment tab's own badges (assignmentStatusBadgeLabels in the script
-// block below), without touching the underlying status value itself
-// (still "In Service" / "Service Completed" in the DB, filters, and the
-// actions log — so nothing that matches/filters/logs on that exact
-// string breaks).
 $bookingStatusDisplayLabels = [
     'In Service' => 'Started',
     'Service Completed' => 'Finished',
