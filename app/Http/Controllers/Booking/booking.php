@@ -244,6 +244,10 @@ class booking extends Controller
         ->where('ingredients_terapists_id', $recipeHeader->id)
         ->whereNotNull('regitems_id')
         ->whereNotNull('qty')
+        // Most recipe lines are just internal mixing components — only
+        // the ones flagged issuable are actually handed to the therapist,
+        // so only those should ever generate a kiosk ticket.
+        ->where('is_issuable_to_therapist', 1)
         ->get();
 
       if ($lines->isEmpty()) {
@@ -475,6 +479,64 @@ class booking extends Controller
     foreach ($bookingIds as $bookingId) {
       $this->logBookingAction($bookingId, $logAction, $statusLabel, $logReason);
     }
+
+    if ($statusLabel === 'Checked In') {
+      $this->queueConsentForCheckIn($bookingIds);
+    }
+  }
+
+  /**
+   * Auto-queues one Consent Kiosk entry per service on a just-checked-in
+   * booking — one row per booking_services row, so a combined Spa+Salon
+   * booking (multiple bookings sharing a booking_code) or a booking with
+   * several services queues once per service. Mirrors clientController@
+   * sendConsent's insert shape exactly (same table/columns, service takes
+   * priority over category when a row has both) so the Consent Kiosk's
+   * existing queue/polling UI needs no changes to show these alongside
+   * manually-sent entries. Idempotent per (memberships_id,
+   * booking_services_id) — re-saving/re-checking-in the same booking never
+   * duplicates a still-pending entry.
+   */
+  private function queueConsentForCheckIn(array $bookingIds): void
+  {
+    if (!Schema::hasTable('concet_client_lists')) {
+      return;
+    }
+
+    $services = DB::table('booking_services')
+      ->whereIn('bookings_id', $bookingIds)
+      ->where('without_service', false)
+      ->get(['id', 'clients_id', 'services_id', 'categories_id']);
+
+    foreach ($services as $service) {
+      if (empty($service->clients_id) || (empty($service->services_id) && empty($service->categories_id))) {
+        continue;
+      }
+
+      $type = !empty($service->services_id) ? 'service' : 'category';
+
+      $alreadyQueued = DB::table('concet_client_lists')
+        ->where('memberships_id', $service->clients_id)
+        ->where('booking_services_id', $service->id)
+        ->where('statuses_id', 9)
+        ->exists();
+
+      if ($alreadyQueued) {
+        continue;
+      }
+
+      DB::table('concet_client_lists')->insert([
+        'memberships_id' => $service->clients_id,
+        'statuses_id' => 9,
+        'timer' => 5,
+        'service_type' => $type,
+        'services_id' => $type === 'service' ? $service->services_id : null,
+        'categories_id' => $type === 'category' ? $service->categories_id : null,
+        'booking_services_id' => $service->id,
+        'created_at' => now(),
+        'updated_at' => now(),
+      ]);
+    }
   }
 
   private function logBookingAction($bookingId, string $action, string $status, string $reason): void
@@ -529,6 +591,16 @@ class booking extends Controller
         ->orderBy('Name')
         ->get()
     );
+
+    // The Assign modal's own "+ Add Service" (+) row builds its Category
+    // select client-side, not from a Blade loop directive — computed here
+    // rather than inline in the view since a multi-line @json(...) call
+    // with chained ->map()/->concat() confuses Blade's directive-argument
+    // parser (silent "Unclosed '[' " compile error).
+    $assignmentAllCategories = $catagories_spa
+      ->map(fn ($c) => ['id' => $c->id, 'name' => $c->Name, 'type' => 'spa'])
+      ->concat($catagories_salon->map(fn ($c) => ['id' => $c->id, 'name' => $c->Name, 'type' => 'salon']))
+      ->values();
 
     $employees = DB::table('employees')
       ->join('employee_skill_sets', 'employees.id', '=', 'employee_skill_sets.employees_id')
@@ -682,6 +754,7 @@ class booking extends Controller
       'host' => $host,
       'catagories_spa' => $catagories_spa,
       'catagories_salon' => $catagories_salon,
+      'assignmentAllCategories' => $assignmentAllCategories,
       'employees' => $employees,
       'employeesGridOrder' => $employeesGridOrder,
       'spa_employess' => $spa_employess,
@@ -1457,9 +1530,9 @@ class booking extends Controller
       ->rawColumns(['fullname', 'action'])
       ->addIndexColumn()
       ->make(true);
-  }
+}
 
-  /**
+/**
    * Shapes one assignmentEmployeesByType() row for the Assignment tab's
    * attendance table: formatted Punch In/Out times plus a derived status
    * (Checked In / Checked Out / Absent) based on which punches exist.
@@ -1481,7 +1554,7 @@ class booking extends Controller
       'id' => $employee->id,
       'fullname' => $employee->fullname,
       'employee_id' => $employee->employee_id,
-      'attendance_time' => $employee->attendance_time,
+'attendance_time' => $employee->attendance_time,
       'display_time' => $employee->attendance_time
         ? Carbon::parse($employee->attendance_time)->format('g:i A')
         : '-',
@@ -1647,6 +1720,7 @@ class booking extends Controller
         'booking_services.therapists_id',
         'booking_services.ticket_no',
         'booking_services.floor',
+        'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'checkin_log.checked_in_at',
@@ -1779,7 +1853,22 @@ class booking extends Controller
       ->editColumn('floor', fn ($row) => $row->floor ?: 'N/A')
       ->editColumn('room_name', fn ($row) => $row->room_name ?: 'N/A')
       ->editColumn('selection_mode', fn ($row) => ucfirst(strtolower($row->selection_mode ?: 'assignment')))
-      ->editColumn('service_start_time', fn ($row) => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A')
+      // service_start_time is only set once Start Service actually runs —
+      // before that, a service that's already through Assign has a
+      // planned_start_time (the time staff picked at Assign) instead, so
+      // this column doesn't sit at "N/A" for the entire Assigned/In
+      // Service-pending window even though a time was in fact chosen.
+      ->editColumn('service_start_time', function ($row) {
+        if ($row->service_start_time) {
+          return Carbon::parse($row->service_start_time)->format('g:i A');
+        }
+
+        if ($row->planned_start_time) {
+          return Carbon::parse($row->planned_start_time)->format('g:i A') . ' <span class="text-muted small">(planned)</span>';
+        }
+
+        return 'N/A';
+      })
       ->editColumn('service_finish_time', fn ($row) => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A')
       // Ticket card: the code on top, Floor + assigned Start Time
       // underneath — the same info a coat-check-style ticket stub would
@@ -1817,7 +1906,7 @@ class booking extends Controller
           . ' title="View Booking Info">'
           . '<i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
       })
-      ->rawColumns(['booking_code_display', 'booking_code_only', 'ticket_no', 'action'])
+      ->rawColumns(['booking_code_display', 'booking_code_only', 'ticket_no', 'service_start_time', 'action'])
       ->make(true);
   }
 
@@ -1908,16 +1997,26 @@ class booking extends Controller
    */
   public function assignmentAvailableRooms(Request $request)
   {
-    $service = DB::table('booking_services')->where('id', $request->query('booking_service_id'))->first();
+    // category_id is the fallback for a row the Assign modal's own "Add
+    // Service" (+) just built client-side — it doesn't have a real
+    // booking_services row yet to look up, only the category the user
+    // just picked.
+    $categoryId = $request->query('category_id');
 
-    if (!$service) {
-      return response()->json(['message' => 'Booking service not found.'], 404);
+    if (!$categoryId) {
+      $service = DB::table('booking_services')->where('id', $request->query('booking_service_id'))->first();
+
+      if (!$service) {
+        return response()->json(['message' => 'Booking service not found.'], 404);
+      }
+
+      $categoryId = $service->categories_id;
     }
 
     $rooms = Schema::hasTable('spa_rooms')
       ? DB::table('spa_rooms')
         ->where('status', 'Active')
-        ->where('categories_id', $service->categories_id)
+        ->where('categories_id', $categoryId)
         ->orderBy('name')
         ->get(['id', 'name', 'room_code'])
       : collect();
@@ -2108,10 +2207,189 @@ class booking extends Controller
   }
 
   /**
-   * Assigns a therapist to a single booking_services row (system-driven
-   * flow — Selection Mode becomes "assignment"; customer-requested
-   * therapists arrive with selection_mode "request" at booking time and
-   * never pass through here).
+   * Adds an extra service for the same client under an EXISTING booking
+   * (same booking code) — e.g. a customer already checked in for a
+   * Massage decides they also want a Nail service. Always chained as a
+   * child under the group's own root row, the same way "two services,
+   * one visit" already works everywhere else in this module, rather than
+   * starting a brand new booking for the same visit. Same field set as
+   * the Add Booking form's own "add service" row (Category/Service/
+   * Selection Mode/Therapist/Time) but submitted through this narrow,
+   * additive endpoint rather than the booking form's edit-save — that
+   * save deletes and re-inserts every booking_services row for the
+   * booking from what's on the form, which doesn't carry floor/therapist/
+   * ticket/start-finish time at all, so reusing it here would wipe out
+   * any service in this booking that's already been assigned or started.
+   */
+  public function addServiceToBooking(Request $request)
+  {
+    $validated = $request->validate([
+      'reference_service_id' => ['required', 'integer', 'exists:booking_services,id'],
+      'category_id' => ['required', 'integer', 'exists:categories,id'],
+      'service_id' => ['required', 'integer', 'exists:services,id'],
+      'selection_mode' => ['nullable', 'in:assignment,request'],
+      'therapist_id' => ['nullable', 'integer'],
+      'service_time' => ['required', 'date_format:H:i'],
+    ]);
+
+    $reference = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.id', $validated['reference_service_id'])
+      ->select(
+        'booking_services.*',
+        'bookings.statuses_id as booking_status_id',
+        'bookings.booking_code',
+        'bookings.booking_status_label'
+      )
+      ->first();
+
+    if (!$reference) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if ((int) $reference->booking_status_id === 26) {
+      return response()->json(['message' => 'This booking has been cancelled.'], 422);
+    }
+
+    $category = DB::table('categories')->where('id', $validated['category_id'])->first();
+
+    if (!$category) {
+      return response()->json(['message' => 'Category not found.'], 404);
+    }
+
+    $service = DB::table('services')
+      ->where('id', $validated['service_id'])
+      ->where('categories_id', $validated['category_id'])
+      ->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Service not found for that category.'], 404);
+    }
+
+    $selectionMode = $validated['selection_mode'] ?? 'assignment';
+    $therapistId = null;
+
+    if ($selectionMode === 'request') {
+      $therapist = DB::table('employees')->where('id', $validated['therapist_id'] ?? null)->where('Status', 'Active')->first();
+
+      if (!$therapist) {
+        return response()->json(['message' => 'Select a therapist for Request mode.'], 422);
+      }
+
+      $therapistId = $therapist->id;
+    }
+
+    // Chain under the group's own root row (not necessarily the reference
+    // row itself, which can already be a child) so every service for this
+    // client ends up under one parent regardless of which existing row
+    // "Add Service" was opened from.
+    $parentId = $reference->parent_booking_services_id ?: $reference->id;
+    $bookingType = (int) $category->categories_id === 53 ? 'salon' : 'spa';
+    $now = now();
+
+    $newServiceId = DB::table('booking_services')->insertGetId([
+      'bookings_id' => $reference->bookings_id,
+      'booking_type' => $bookingType,
+      'booking_mode' => $reference->booking_mode,
+      'direct_booking' => 0,
+      'clients_id' => $reference->clients_id,
+      'parent_booking_services_id' => $parentId,
+      'categories_id' => $category->id,
+      'services_id' => $service->id,
+      'selection_mode' => $selectionMode,
+      'therapists_id' => $therapistId,
+      'service_time' => $validated['service_time'],
+      'is_marked_for_booking' => 0,
+      'without_service' => 0,
+      'created_at' => $now,
+      'updated_at' => $now,
+    ]);
+
+    $this->logBookingAction(
+      $reference->bookings_id,
+      'Added Service',
+      $reference->booking_status_label ?: 'Checked In',
+      "Added {$service->ServiceName} to booking {$reference->booking_code} after check-in."
+    );
+
+    return response()->json([
+      'message' => "{$service->ServiceName} added.",
+      'booking_service_id' => $newServiceId,
+    ]);
+  }
+
+  /**
+   * Removes one still-pending booking_services row entirely — a client
+   * decided not to take that service after all, before it ever went
+   * through Assign. Not available once it's already been assigned a
+   * therapist/floor/room (undo the assignment first, same order
+   * undoAssignTherapistFromBookingService/undoStartBookingService/
+   * undoFinishBookingService already enforce for stepping back), if
+   * another service is chained under it as a child (remove those first),
+   * or if it's the only service left on the booking (cancel the whole
+   * booking instead of leaving it with zero services).
+   */
+  public function removeBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'A reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.id', $serviceRowId)
+      ->select('booking_services.*', 'bookings.booking_code', 'bookings.booking_status_label')
+      ->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (!empty($service->floor)) {
+      return response()->json(['message' => 'This service has already been assigned — undo the assignment first.'], 422);
+    }
+
+    $hasChildren = DB::table('booking_services')
+      ->where('parent_booking_services_id', $serviceRowId)
+      ->exists();
+
+    if ($hasChildren) {
+      return response()->json(['message' => 'Remove this client\'s other services first.'], 422);
+    }
+
+    $siblingCount = DB::table('booking_services')
+      ->where('bookings_id', $service->bookings_id)
+      ->count();
+
+    if ($siblingCount <= 1) {
+      return response()->json(['message' => 'This is the only service on the booking — cancel the booking instead of removing it.'], 422);
+    }
+
+    $serviceName = DB::table('services')->where('id', $service->services_id)->value('ServiceName') ?: 'Service';
+
+    DB::table('booking_services')->where('id', $serviceRowId)->delete();
+
+    $this->logBookingAction(
+      $service->bookings_id,
+      'Removed Service',
+      $service->booking_status_label ?: 'Checked In',
+      "Removed {$serviceName} from booking {$service->booking_code}. Reason: {$reason}"
+    );
+
+    return response()->json([
+      'message' => "{$serviceName} removed from the booking.",
+    ]);
+  }
+
+  /**
+   * Assigns a therapist to a single booking_services row. Selection Mode is
+   * now an explicit choice on the Assign modal's own row (Assignment vs
+   * Request — the latter meaning the client asked for this specific
+   * therapist) rather than always being forced to "assignment" here;
+   * defaults to "assignment" when the caller doesn't send one.
    */
   public function assignTherapistToBookingService(Request $request)
   {
@@ -2121,6 +2399,8 @@ class booking extends Controller
     $floor = trim((string) $request->input('floor', ''));
     $roomId = $request->input('spa_rooms_id');
     $startTime = trim((string) $request->input('start_time', ''));
+    $selectionMode = $request->input('selection_mode', 'assignment');
+    $selectionMode = in_array($selectionMode, ['assignment', 'request'], true) ? $selectionMode : 'assignment';
     $validFloors = DB::table('floors')->where('status', 'Active')->pluck('name')->all();
 
     if (!in_array($floor, $validFloors, true)) {
@@ -2202,7 +2482,7 @@ class booking extends Controller
       ->where('id', $serviceRowId)
       ->update([
         'therapists_id' => $therapist->id,
-        'selection_mode' => 'assignment',
+        'selection_mode' => $selectionMode,
         'ticket_no' => $ticketNo,
         'assignment_remark' => $remark,
         'floor' => $floor,
@@ -2235,6 +2515,7 @@ class booking extends Controller
       'floor' => $floor,
       'room_name' => $room->name ?? null,
       'planned_start_time' => $startTime,
+      'selection_mode' => $selectionMode,
       'status_id' => 28,
       'status_name' => 'Assigned',
     ]);
@@ -2261,6 +2542,10 @@ class booking extends Controller
     // actually run through Assign, so checking therapists_id alone would
     // let Start Service skip straight past Floor/Room entirely.
     if (empty($service->therapists_id) || empty($service->floor)) {
+      // The booking number itself is prepended on the frontend (see
+      // runAssignmentTherapistBatchAction() in booking.blade.php) for every
+      // failure toast from this modal, not just this one message — no need
+      // to duplicate it here too.
       return response()->json(['message' => 'Assign a therapist, floor, and room before starting the service.'], 422);
     }
 
@@ -2349,8 +2634,10 @@ class booking extends Controller
    * Reverts a therapist assignment on one booking_services row (clears the
    * therapist, ticket, and start time). If no other service on the same
    * booking is still assigned to a therapist, the booking drops back to
-   * Checked In; otherwise it stays In Service. Not available once the
-   * service has already been marked finished — undo the finish first.
+   * Checked In; otherwise it stays In Service. One step back only — not
+   * available once the service has already been started (undo the start
+   * first, via undoStartBookingService) or finished (undo the finish
+   * first, via undoFinishBookingService).
    */
   public function undoAssignTherapistFromBookingService(Request $request)
   {
@@ -2373,6 +2660,10 @@ class booking extends Controller
 
     if ($service->service_finish_time) {
       return response()->json(['message' => 'This service has already been completed and can no longer be undone.'], 422);
+    }
+
+    if ($service->service_start_time) {
+      return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
     }
 
     $therapistName = optional(DB::table('employees')->where('id', $service->therapists_id)->first())->name;
@@ -2444,10 +2735,15 @@ class booking extends Controller
     $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
     $itemRows = $items->map(function (MaterialIssueItem $item) {
       $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+      // qty_issued (what actually happened) is authoritative once known;
+      // qty_requested (what was asked for) is always included too so the
+      // front end can show "(requested X)" only when they differ.
+      $qty = $item->qty_issued !== null ? $item->qty_issued : $item->qty_requested;
 
       return [
         'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
-        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
+        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $qty), '0'), '.'),
+        'qty_requested' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
         'unit' => $item->unit_label ?: '',
       ];
     })->values();
@@ -2457,10 +2753,16 @@ class booking extends Controller
       $approvedByName = optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name;
     }
 
+    $receivedByName = null;
+    if ($issueRequest->received_by_employees_id) {
+      $receivedByName = optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name;
+    }
+
     $statusSlugs = [
       MaterialIssueRequest::STATUS_PENDING => 'pending',
       MaterialIssueRequest::STATUS_ISSUED => 'issued',
       MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+      MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'store_confirmed',
     ];
 
     return response()->json([
@@ -2471,6 +2773,9 @@ class booking extends Controller
       'approved_by' => $approvedByName,
       'approved_via' => $issueRequest->signature_data ? 'signature' : ($approvedByName ? 'pin' : null),
       'approved_at' => optional($issueRequest->approved_at)->format('M d, Y g:i A'),
+      'received_by' => $receivedByName,
+      'received_via' => $issueRequest->received_signature_data ? 'signature' : ($receivedByName ? 'pin' : null),
+      'received_at' => optional($issueRequest->received_at)->format('M d, Y g:i A'),
       'rejected_reason' => $issueRequest->reason,
       'rejected_at' => optional($issueRequest->rejected_at)->format('M d, Y g:i A'),
     ]);
@@ -2518,6 +2823,71 @@ class booking extends Controller
       'message' => 'Service completion undone.',
       'status_id' => 19,
       'status_name' => 'In Service',
+    ]);
+  }
+
+  /**
+   * Reverts a started service back to Assigned (clears service_start_time
+   * only — the therapist, ticket, floor, and room are left intact). Not
+   * available once the service has already been marked finished — undo
+   * the finish first, same rule undoAssignTherapistFromBookingService()
+   * applies for undoing the assignment itself.
+   */
+  public function undoStartBookingService(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Undo reason is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')->where('id', $serviceRowId)->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if (empty($service->service_start_time)) {
+      return response()->json(['message' => 'This service has not been started.'], 422);
+    }
+
+    if ($service->service_finish_time) {
+      return response()->json(['message' => 'This service has already been completed — undo the finish first.'], 422);
+    }
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'service_start_time' => null,
+        'updated_at' => now(),
+      ]);
+
+    // Same idea as undoAssignTherapistFromBookingService()'s $anyStarted
+    // check — the booking's shared status only drops from In Service to
+    // Assigned once every one of its services has stopped being started,
+    // not just this one.
+    $anyOtherStarted = DB::table('booking_services')
+      ->where('bookings_id', $service->bookings_id)
+      ->where('id', '!=', $serviceRowId)
+      ->whereNotNull('service_start_time')
+      ->exists();
+
+    $statusId = $anyOtherStarted ? 19 : 28;
+    $statusName = $anyOtherStarted ? 'In Service' : 'Assigned';
+
+    $this->applyBookingStatusChange(
+      [$service->bookings_id],
+      $statusId,
+      $statusName,
+      'Undo Start Service',
+      "Service start undone. Reason: {$reason}"
+    );
+
+    return response()->json([
+      'message' => 'Service start undone.',
+      'status_id' => $statusId,
+      'status_name' => $statusName,
     ]);
   }
 
@@ -2705,6 +3075,7 @@ class booking extends Controller
         'booking_services.selection_mode',
         'booking_services.therapists_id',
         'booking_services.service_time',
+        'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'booking_services.floor',
@@ -2796,6 +3167,7 @@ class booking extends Controller
           'without_service' => (bool) $row->without_service,
           'is_child' => !empty($row->parent_booking_services_id),
           'remark' => $row->remark,
+          'planned_start_time' => $row->planned_start_time,
           'service_start_time' => $row->service_start_time,
           'service_finish_time' => $row->service_finish_time,
           'floor' => $row->floor,
@@ -3152,6 +3524,10 @@ class booking extends Controller
         if (!$isChild) {
           $lastParentIds[$bookingType] = $serviceRowId;
         }
+      }
+
+      if ($marksCheckedIn) {
+        $this->queueConsentForCheckIn([$bookingId]);
       }
 
       return $bookingId;

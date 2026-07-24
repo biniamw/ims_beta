@@ -1,17 +1,37 @@
-@isset($pageConfigs)
-{!! Helper::updatePageConfig($pageConfigs) !!}
-@endisset
-@php
-$configData = Helper::appClasses();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Consent Kiosk</title>
+  <link rel="apple-touch-icon" href="{{ asset('app-assets/images/ico/apple-icon-120.png') }}">
+  <link rel="shortcut icon" type="image/x-icon" href="{{ asset('app-assets/images/ico/favicon.ico') }}">
 
-/* Display elements */
-$customizerHidden = ($customizerHidden ?? '');
-
-@endphp
-
-@extends('layouts/app_concet' )
-
-@section('content')
+  <!-- Standalone shell: this page has no Laravel session (the Consent
+  Kiosk tablet is paired by bearer token, not a login), so unlike every
+  other view here it cannot extend the shared authenticated layout — that
+  layout assumes an authenticated user everywhere for the nav/header. This
+  mirrors resources/views/store/kiosk.blade.php's approach for the same
+  reason. Only the CSS/JS this page's own markup below actually uses is
+  loaded. -->
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/fonts.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/bootstrap-extended.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/colors.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/components.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/forms/select/select2.min.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('customcss/sweetalert2.min.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/fontawesome/css/fontawesome.min.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/fontawesome/css/all.min.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/toaster/toastr.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('customcss/consent.css') }}?v={{ @filemtime(public_path('customcss/consent.css')) }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('customcss/client.css') }}?v={{ @filemtime(public_path('customcss/client.css')) }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('customcss/extended-style.css') }}">
+</head>
+<body id="page-block">
 <div id="screen-saver">
   <img id="screen-saver-image" src="" alt="Screen Saver Image">
   <div id="screen-saver-message">Tap or click to view the form</div>
@@ -1058,14 +1078,37 @@ $customizerHidden = ($customizerHidden ?? '');
   </div>
 </form>
 
+  <script src="{{ asset('app-assets/vendors/js/jquery/jquery.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendors/js/extensions/toastr.min.js') }}"></script>
+  <script src="{{ asset('customjs/sweetalert2.all.min.js') }}"></script>
 
+<script>
+  // Kiosk pairing: capture ?token=... from the first load (the URL an
+  // admin's QR code / bookmark link encodes) into localStorage, then send
+  // it as X-Kiosk-Token on every request below — mirrors
+  // resources/views/store/kiosk.blade.php's captureToken() pattern.
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token');
+    if (urlToken) {
+      localStorage.setItem('consent_kiosk_token', urlToken);
+      params.delete('token');
+      const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+  })();
 
-
-
-@endsection
-
-@section('scripts')
-
+  $.ajaxSetup({
+    beforeSend: function (xhr) {
+      const kioskToken = localStorage.getItem('consent_kiosk_token');
+      if (kioskToken) {
+        xhr.setRequestHeader('X-Kiosk-Token', kioskToken);
+      }
+    }
+  });
+</script>
 
 <script>
 
@@ -2155,4 +2198,5 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
-@endsection
+</body>
+</html>
