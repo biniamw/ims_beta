@@ -101,7 +101,7 @@
         <tr>
             <td style="vertical-align: bottom; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 0;">
                 <span style="font-size: 16px; font-weight: bold; color: #333333; margin-right: 8px;">Dx:</span>
-                <span style="font-size: 24px; font-weight: 500; color: #4A90E2; line-height: 1;">
+                <span style="font-size: 12px; font-weight: 500; color: #0707070a; line-height: 1;">
                     {{ $prescription->dx ?? '' }}
                 </span>
             </td>

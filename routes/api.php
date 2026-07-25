@@ -106,24 +106,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/delete/{id}', [PrescriptionController::class, 'destroy'])->name('prescription.delete');
         // 3. NEW: Get all specific medication items for a prescription (for the Detail DataTable)
         Route::get('/items/{prescriptionId}', [PrescriptionController::class, 'getItemsByPrescription'])->name('prescription.items');
-
     });
     Route::post('/request-triage/{id}', [DNAppointmentController::class, 'requestTriage'])->name('requesttriage');
     Route::get('/request-medquestionary/{id}', [DNAppointmentController::class, 'requestMedicalQuestionnaire'])->name('requestmedquestionary');
     // routes/api.php
     Route::get('/queue-data', [DNQueueController::class, 'getQueueData'])->name('api.queue.data');
     Route::get('/list-queue-data', [DNQueueController::class, 'getListQueueData'])->name('api.list-queue.data');
-
     Route::get('/patients/search', [DNAppointmentController::class, 'searchAjax'])->name('api.patients.search');
-    // This results in the route: /api/spa-settings/questions/{spaId}
-
 });
 
 Route::get('spa-settings/questions/{appointmentId}/{membershipId}', [DNMedicalQuestionController::class, 'getMedicalQuestionnaireApi']);
-
 Route::get('/laboratories/schema', [LabRequestController::class, 'getInvestigationsSchema'])->name('api.laboratories.schema');
-
-
 Route::get('/laboratories/print/{id}', [LabRequestController::class, 'Labprint'])->name('api.laboratories.print');
 Route::get('prescription-requests/print/{id}', [PrescriptionController::class, 'print'])->name('prescription.print');
 Route::get('/patient-queue-history', [DNQueueController::class, 'getPatientQueueHistoryData'])->name('api.patient-queue.history');
