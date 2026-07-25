@@ -3,7 +3,10 @@ namespace App\Http\Controllers\Clinic;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLabRequest;
-use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue};
+use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,
+PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue,
+DentalCase
+};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -92,12 +95,12 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
                     $labRequest->submission_chart = $request->submission_chart;
                     $labRequest->status           = $submitstatus;
                         break;
-                    
+
                     default:
                         $labRequest->status = $draftstatus;
                         break;
                 }
-            
+
             }
             else if($labRequest->status == $inchairStatus){
                     $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
@@ -278,7 +281,7 @@ private function handleFileUpload($files, $existingImages)
 
 public function getByAppointment($appointmentId)
 {
-    $appointment = \App\Models\Clinic\DN_Appointment::find($appointmentId);
+    $appointment = DN_Appointment::find($appointmentId);
     if (!$appointment) {
         return datatables()->of(collect([]))->toJson();
     }
@@ -289,7 +292,7 @@ public function getByAppointment($appointmentId)
 $targetAppointmentIds = [$appointmentId];
         if ($appointment->havecase) {
             // 2. Fetch linked IDs from the Case table
-            $caseAppointmentIds = \App\Models\Clinic\DentalCase::where('dn_patient_id', $appointment->patient_id)
+            $caseAppointmentIds = DentalCase::where('dn_patient_id', $appointment->patient_id)
                 ->pluck('dn_appointment_id')
                 ->toArray();
             // 3. Merge both arrays and remove duplicates
@@ -1003,7 +1006,7 @@ public function BackToRequest(Request $request, $id)
                     'status' => config('dn_constants.in_chair_appointment_status')
                 ]);
             }
-            
+
 
             // Log the action for the Appointment
             $this->logAction($appointment->id, "appointment", "Back to draft laboratory", "Draft", $reason);
@@ -1124,50 +1127,55 @@ public function undoVoidLaboratory($id)
     if (!$labRequest) {
         return response()->json(['success' => false, 'error' => 'Laboratory Request not found'], 404);
     }
-    // 2. Check if there is actually a status to restore to
-    if (is_null($labRequest->tempstatus)) {
+
+    // 2. Prevent re-restoring: Check if tempstatus is null, 0, or empty
+    if (empty($labRequest->tempstatus) || (int) $labRequest->tempstatus === 0) {
         return response()->json(['success' => false, 'error' => 'No previous status found to restore'], 422);
     }
+
     try {
-        DB::transaction(function () use ($labRequest, $id) {
+        DB::transaction(function () use ($labRequest) {
             $appointment = $labRequest->appointment;
-            $oldStatus = $labRequest->tempstatus;
-            // 3. Restore status and CLEAR tempstatus (to prevent re-restoring)
+            $oldStatus   = $labRequest->tempstatus;
+
+            // 3. Restore status and CLEAR tempstatus (set to 0 / null)
             $labRequest->update([
-                'status' => $oldStatus,
+                'status'     => $oldStatus,
                 'tempstatus' => 0
             ]);
+
             // 4. Update Appointment Status based on the restored Lab status
             if ($appointment) {
-                    switch ($oldStatus) {
-                        case config('dn_constants.requested_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.lab_requested_laboratory_status')]);
-                            break;
-                        case config('dn_constants.on_call_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.on_call_for_laboratory_status')]);
-                            break;
-                        case config('dn_constants.absent_on_call_laboratorty_status'):
-                            $appointment->update(['status' => config('dn_constants.absent_on_call_for_laboratory_appointment_status')]);
+                switch ($oldStatus) {
+                    case config('dn_constants.requested_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.lab_requested_laboratory_status')]);
                         break;
-                        case config('dn_constants.in_chair_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
+                    case config('dn_constants.on_call_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.on_call_for_laboratory_status')]);
                         break;
-                        case config('dn_constants.submitted_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                    case config('dn_constants.absent_on_call_laboratorty_status'):
+                        $appointment->update(['status' => config('dn_constants.absent_on_call_for_laboratory_appointment_status')]);
                         break;
-                        case config('dn_constants.on_appointed_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                    case config('dn_constants.in_chair_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
                         break;
-                        default:
-                            $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
-                            break;
-                    }
+                    case config('dn_constants.submitted_laboratory_status'):
+                    case config('dn_constants.on_appointed_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                        break;
+                    default:
+                        $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
+                        break;
+                }
+
                 $this->logAction($appointment->id, "appointment", "Undo void laboratory", "Undo", "Restored from $oldStatus");
             }
+
             // 5. Logging and Broadcasting
             $this->logAction($labRequest->id, "LabRequest", "Undo void laboratory", "Undo", "Status restored to $oldStatus");
             $this->broadcastUpdate($labRequest, 'UndoVoid', 'laboratory_request');
         });
+
         return response()->json([
             'success' => true,
             'message' => "Laboratory Request restored successfully"
@@ -1176,7 +1184,7 @@ public function undoVoidLaboratory($id)
         \Log::error("Undo Void Lab Error: " . $e->getMessage());
         return response()->json([
             'success' => false,
-            'error' => 'Failed to undo void: ' . $e->getMessage()
+            'error'   => 'Failed to undo void: ' . $e->getMessage()
         ], 500);
     }
 }

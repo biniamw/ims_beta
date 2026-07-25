@@ -30,7 +30,8 @@ protected $fillable = [
         'submission_memo',
         'doctor_chart',
         'doctor_note',
-        'status'
+        'status',
+        'tempstatus'
     ];
     protected $casts = [
         'lab_items'   => 'array',

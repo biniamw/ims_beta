@@ -9810,8 +9810,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 $('.apt-error-label').html('');
                 // text fields
                 $(".apt-text-field").val('');
-                $(".case-info-static-text").html('New Case');
-                $(".apt-no-label-target, .apt-status-label-target,apt-status-label-target,.apt-queue-label-target").html('');
+
                 // select boxes
                 $('.apt-select-box').select2('destroy').val(null).select2({
                     allowClear: true
@@ -9871,6 +9870,8 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 setvaluestoemptyAPT();
                 $('#appointmentFormModal').modal('show');
                 $("#forConsultancyCheck").prop("checked", false).css("pointer-events", "auto").off(".readonly");
+                $(".case-info-static-text").html('New Case');
+                $(".apt-no-label-target, .apt-status-label-target,apt-status-label-target,.apt-queue-label-target").html('');
                 togglePatientFields();
                 clearSelect2Patient();
             });
@@ -14245,7 +14246,7 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
                     columnDefs: [{
                             targets: [4, 5, 6, 7],
                             render: function(data, type) {
-                                if (!data || data === '---') return '<span class="text-muted">None</span>';
+                                if (!data || data === '---') return '<span class="text-muted"></span>';
                                 if (type === 'display' && data.length > 20) {
                                     return `<span class="cursor-pointer" data-bs-toggle="tooltip" title="${data}">${data.substring(0, 20)}...</span>`;
                                 }
@@ -18190,6 +18191,7 @@ function editRadiographyRecord(recordId) {
                         "In-chair for radiography",
                         "In complete",
                         "Out of schedule"
+
                     ];
 
                     // 3. Case-insensitive / normalized validation check
