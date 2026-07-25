@@ -10522,7 +10522,7 @@ $useEthiopianBookingCalendar = !(
                     </a>`;
 
                 return $(
-                    '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '">' +
+                    '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '" data-clients-id="' + (item.clients_id || '') + '">' +
                         '<div class="card-body">' +
                             '<div class="assignment-therapist-card-header">' +
                                 '<span class="assignment-therapist-card-row-number">' + rowNumber + '</span>' +
@@ -10817,7 +10817,7 @@ $useEthiopianBookingCalendar = !(
                             : null;
 
                         const $block = $(
-                            '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending">' +
+                            '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending" data-clients-id="' + (item.clients_id || '') + '">' +
                                 '<div class="card-body">' +
                                     '<div class="assignment-therapist-card-header">' +
                                         '<span class="assignment-therapist-card-row-number">' + (++rowNumber) + '</span>' +
@@ -12001,7 +12001,8 @@ $useEthiopianBookingCalendar = !(
                         return {
                             $block: $block,
                             serviceId: $block.data('service-id'),
-                            state: $block.data('state')
+                            state: $block.data('state'),
+                            clientsId: $block.data('clients-id')
                         };
                     }).get();
             }
@@ -12031,16 +12032,18 @@ $useEthiopianBookingCalendar = !(
 
                 const wasAddServiceVisible = $('#assignment_therapist_add_row_wrapper').is(':visible');
 
-                // Whichever row was checked when Assign/Start/Finish/Undo
-                // fired is still checked right now (this runs before the
-                // table rebuild below) — re-check that same row afterward
-                // so the very next action (e.g. Finish Service right after
-                // Start Service) can just run, instead of staff having to
-                // re-find and re-check the row every single time.
-                const $checkedNow = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
-                const lastCheckedServiceId = $checkedNow.length
-                    ? $checkedNow.closest('.assignment-therapist-item-block').data('service-id')
-                    : null;
+                // Whichever row(s) were checked when Assign/Start/Finish/
+                // Undo fired are still checked right now (this runs before
+                // the table rebuild below) — re-check every one of them
+                // afterward (same-status multi-select means there can be
+                // more than one) so the very next action (e.g. Finish
+                // Service right after Start Service) can just run, instead
+                // of staff having to re-find and re-check the rows every
+                // single time.
+                const lastCheckedServiceIds = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
+                    .map(function () {
+                        return String($(this).closest('.assignment-therapist-item-block').data('service-id'));
+                    }).get();
 
                 // Assign/Start/Finish/Undo all keep the Assign modal open
                 // on success instead of closing it, so this always rebuilds
@@ -12054,18 +12057,18 @@ $useEthiopianBookingCalendar = !(
                     function () {
                         openAssignTherapistPicker(wasAddServiceVisible);
 
-                        if (lastCheckedServiceId == null) {
+                        if (!lastCheckedServiceIds.length) {
                             return;
                         }
 
-                        const $match = $('#assignment_therapist_items_container .assignment-therapist-item-block')
+                        const $matches = $('#assignment_therapist_items_container .assignment-therapist-item-block')
                             .filter(function () {
-                                return String($(this).data('service-id')) === String(lastCheckedServiceId);
+                                return lastCheckedServiceIds.indexOf(String($(this).data('service-id'))) !== -1;
                             });
 
-                        if ($match.length) {
+                        if ($matches.length) {
                             $('#assignment_therapist_items_container .assignment-therapist-item-select-row').prop('checked', false);
-                            $match.find('.assignment-therapist-item-select-row').prop('checked', true);
+                            $matches.find('.assignment-therapist-item-select-row').prop('checked', true);
                             syncAssignmentTherapistActionsVisibility();
                         }
                     }
@@ -12086,6 +12089,34 @@ $useEthiopianBookingCalendar = !(
                             : 'Select at least one row first.');
                     }
                     return;
+                }
+
+                // Start Service only — a single customer can only actually
+                // be receiving one service at a time, so two checked rows
+                // for the SAME customer can't both start together (two
+                // different customers starting at once is fine, and every
+                // other action here — Assign/Finish/Undo — has no such
+                // conflict, so this only ever runs when the caller opts in).
+                if (options.preventSameClient) {
+                    const seenClientIds = new Set();
+                    const duplicateRow = eligibleRows.find(function (row) {
+                        const clientId = row.clientsId ? String(row.clientsId) : null;
+                        if (!clientId) {
+                            return false;
+                        }
+                        if (seenClientIds.has(clientId)) {
+                            return true;
+                        }
+                        seenClientIds.add(clientId);
+                        return false;
+                    });
+
+                    if (duplicateRow) {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.warning('A customer can only be in one service at a time — check only one service per customer to start together.');
+                        }
+                        return;
+                    }
                 }
 
                 function fire(extraData) {
@@ -12194,7 +12225,8 @@ $useEthiopianBookingCalendar = !(
                     triggerId: 'assignment_therapist_start_service_action',
                     confirmTitle: 'Start Service',
                     confirmMessage: 'Start every selected, eligible service now?',
-                    confirmText: 'Start Service'
+                    confirmText: 'Start Service',
+                    preventSameClient: true
                 });
             });
 
