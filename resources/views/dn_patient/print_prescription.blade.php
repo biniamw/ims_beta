@@ -99,6 +99,18 @@
 <div style="margin: 20px 0; width: 100%;">
     <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
         <tr>
+            <td style="vertical-align: bottom; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 0;">
+                <span style="font-size: 16px; font-weight: bold; color: #333333; margin-right: 8px;">Dx:</span>
+                <span style="font-size: 24px; font-weight: 500; color: #4A90E2; line-height: 1;">
+                    {{ $prescription->dx ?? '' }}
+                </span>
+            </td>
+        </tr>
+    </table>
+</div>
+<div style="margin: 20px 0; width: 100%;">
+    <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+        <tr>
             <td style="width: 55px; vertical-align: bottom; font-size: 48px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 500; color: #4A90E2; line-height: 0.9; padding: 0;">
                 &#8478;___________________________________
             </td>

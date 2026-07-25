@@ -2477,7 +2477,7 @@
                                         <b class="text-danger apt-error-label" id="assign_appointment_time-error"></b>
                                     </div>
                                 </div>
-                                <div class="col-12 nextapptointmet"
+                                <div class="col-12 col-xl-6 col-lg-6 nextapptointmet"
                                     id="memoBoxslider">
                                     <div class="form-group errorclear">
                                         <label class="font-weight-bold font-small-3 text-dark mb-1" id="remarklabel">
@@ -6390,58 +6390,89 @@
                         return;
                 }
             });
-            $(document).on('click', '#btn-add-plan', function(e) {
-            e.preventDefault();
+$(document).on('click', '#btn-add-plan', function(e) {
+    e.preventDefault();
 
-            const title = $(this).data('title') || 'Treatment Plan';
-            const status = $('.apt-status-label-target').first().text().trim();
-            $('#treatment_type').val('treatment_plan');
+    const title = $(this).data('title') || 'Treatment Plan';
+    const status = $('.apt-status-label-target').first().text().trim();
+    $('#treatment_type').val('treatment_plan');
 
-            // 1. Determine Inactive / Active State
-            const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
-            const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
-            const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
+    // Check specifically for consultation status first
+    if (status === 'In-chair for consultation') {
+        toastr.warning(
+            'Treatment plan creation is not allowed during a consultation.',
+            'Action Not Allowed',
+            {
+                closeButton: true,
+                progressBar: true,
+                timeOut: 6000,
+                preventDuplicates: true
+            }
+        );
+        return;
+    }
 
-            const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+    // 1. Determine Inactive / Active State
+    const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
+    const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
+    const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
 
-            // 2. Validate Case Number
-            // If the appointment is NOT inactive (or if your business logic requires a case for active treatments), check for case number
-            if (isInactive) {
-                const rawCaseNo = $('.case-info-static-text').first().text().trim();
-                const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
-                const caseno = caseMatch ? caseMatch[0] : null;
+    const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
 
-                if (!caseno) {
-                    toastr.warning('Please generate a case number to proceed.', 'Case Required');
-                    return;
+    // 2. Validate Case Number
+    if (isInactive) {
+        const rawCaseNo = $('.case-info-static-text').first().text().trim();
+        const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
+        const caseno = caseMatch ? caseMatch[0] : null;
+
+        if (!caseno) {
+            toastr.warning(
+                'Are you Sure you want to generate a new case number for this appointment?',
+                'Case Required',
+                {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 6000,
+                    preventDuplicates: true
                 }
+            );
+            return;
+        }
+    }
+
+    // 3. Status Validation
+    const ALLOWED_STATUSES = [
+        'In-chair for treatement',
+        'Radiography Submited',
+        'Waiting for radiograpy',
+        'In-chair for radiograpy',
+        'Waiting for Laboratory',
+        'On call for laboratory',
+        'In-chair for laboratory',
+        'In complete',
+        'Out of schedule'
+    ];
+
+    if (!ALLOWED_STATUSES.includes(status)) {
+        toastr.warning(
+            `Adding a ${title} requires the patient to be in-chair for treatment.`,
+            'Access Restricted',
+            {
+                closeButton: true,
+                progressBar: true,
+                timeOut: 6000,
+                preventDuplicates: true
             }
+        );
+        return;
+    }
 
-            // 3. Status Validation
-            const ALLOWED_STATUSES = [
-                'In-chair for treatement',
-                'Radiography Submited',
-                'Waiting for radiograpy',
-                'In-chair for radiograpy',
-                'Waiting for Laboratory',
-                'On call for laboratory',
-                'In-chair for laboratory',
-                'In complete',
-                'Out of schedule',
-                'In-chair for consultation' // Added consultation status
-            ];
-
-            if (!ALLOWED_STATUSES.includes(status)) {
-                toastr.warning(`Adding a ${title} requires the patient to be in-chair.`, 'Access Restricted');
-                return;
-            }
-
-    // Performance Optimization: Cache DOM mutations before triggering layout rendering engine
+    // Modal preparation and display
     $('#section_chief_complaint').show();
     $('#treatment-modals-slide-in').modal('show');
     $('.historyrow').hide();
     $('.mainrowfirst').hide();
-    $('#agreedtreatementrow').empty(); // Clears out old elements safely
+    $('#agreedtreatementrow').empty();
     $('.treatmenttitle').text(`Add ${title}`);
     $('#treatment-title-text').text(title);
     $('#savetreatment').text('Save');
@@ -9901,9 +9932,16 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
-                    const statusList = ALLOWED_STATUSES.join(', '); // For the error message
-                    toastrMessage('warning', `Add Vital is possible only when status is in  chair for triage.`,
-                        'Access Restricted');
+                    toastr.warning(
+                        'Add Vital is possible only when the Appointment Type is Treatment',
+                        'Access Restricted',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,
+                            preventDuplicates: true
+                        }
+                    );
                     return;
                 }
                 $('#vitalSignFormModal').modal('show');
@@ -10615,15 +10653,20 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
                     'In complete',
-                    'Out of schedule'
+                    'Out of schedule',
+                    'In-chair for consultation'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
-                    const statusList = ALLOWED_STATUSES.join(', '); // For the error message
-                    toastrMessage(
-                        'warning',
-                        `Assign physician is possible only when status is in  chair for treatment.`,
-                        'Access Restricted'
+                    toastr.warning(
+                        'Assigning a physician is possible only when the status is in chair for treatment.',
+                        'Access Restricted',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,
+                            preventDuplicates: true
+                        }
                     );
                     return;
                 }
@@ -11001,15 +11044,22 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 const ALLOWED_STATUSES = [
                     'In-chair for treatement',
                     'Out of schedule',
-                    'In complete'
+                    'In complete',
+                    'In-chair for consultation'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
                     const statusList = ALLOWED_STATUSES.join(', '); // For the error message
-                    toastrMessage(
-                        'warning',
-                        `Case close is possible only when status is in  chair for treatment.`,
-                        'Access Restricted'
+                    toastr.error(
+                        'Case close is possible only when status is in chair for treatment.',
+                        'Access Restricted',
+                        {
+                            closeButton: true,
+                            progressBar: true,
+                            timeOut: 6000,
+                            extendedTimeOut: 2000,
+                            preventDuplicates: true
+                        }
                     );
                     return;
                 }
@@ -11023,11 +11073,22 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     let details = [];
                     if (labCount > 0) details.push(`• Laboratory (${labCount})`);
                     if (radioCount > 0) details.push(`• Radiography (${radioCount})`);
-                    toastrMessage(
-                        'warning',
-                        `Action Blocked: Please complete these records before closing the case:\n${details.join('\n')}`,
-                        'Incomplete Records'
-                    );
+
+                    const detailsList = details.length
+                    ? `<ul class="mb-0 pl-1 mt-50">${details.map(d => `<li>${d}</li>`).join('')}</ul>`
+                    : '';
+
+                toastr.warning(
+                    `Action Blocked: Please complete these records before closing the case:${detailsList}`,
+                    'Incomplete Records',
+                    {
+                        closeButton: true,
+                        progressBar: true,
+                        timeOut: 7000,
+                        enableHtml: true, // Allows rendering HTML tags in the toast message
+                        preventDuplicates: true
+                    }
+                );
                     return;
                 }
                 // 3. Prepare Swal Configuration for the Case Close action
@@ -11534,6 +11595,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
 
                 if (selectedValue === '1' || selectedValue.toLowerCase() === 'external') {
                     internalWrapper.hide();
+                    $('#dynamicContainer').empty();
                     laodLaborotySchema(contentContainer);
                 } else {
                     contentContainer.empty();
