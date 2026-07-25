@@ -87,6 +87,12 @@
     margin-bottom: .75rem;
 }
 
+.assignment-therapist-card-row-number {
+    flex-shrink: 0;
+    font-weight: 700;
+    color: #6c757d;
+}
+
 .assignment-therapist-card-client {
     flex: 1 1 auto;
     min-width: 0;
@@ -105,20 +111,26 @@
     background-color: #f8f9fa;
 }
 
-/* Four even columns per row (per client request) instead of packing as
+/* Six even columns per row (per client request) instead of packing as
    many compact fields as fit — CSS grid rather than flex-wrap, so every
-   field is exactly a quarter of the row width regardless of how many end
+   field is exactly a sixth of the row width regardless of how many end
    up on the last row, with no "lone item stretches to fill the row" quirk
    to work around. Steps down a column at a time on narrower screens
-   instead of jumping straight from 4 to 1. */
+   instead of jumping straight from 6 to 1. */
 .assignment-therapist-card-fields {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: .75rem 1.5rem;
 }
 
 .assignment-therapist-field {
     min-width: 0;
+}
+
+@media (max-width: 1199.98px) {
+    .assignment-therapist-card-fields {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }
 
 @media (max-width: 991.98px) {
@@ -10472,7 +10484,7 @@ $useEthiopianBookingCalendar = !(
             // checkbox as pending cards so Start/Finish/Undo can target
             // it, tagged with its own state so those actions know which
             // cards they're actually allowed to touch.
-            function renderAssignmentTherapistExistingRow(item) {
+            function renderAssignmentTherapistExistingRow(item, rowNumber) {
                 const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
                 const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
                 const statusLabel = assignmentServiceStatusLabel(item);
@@ -10485,6 +10497,7 @@ $useEthiopianBookingCalendar = !(
                     '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '">' +
                         '<div class="card-body">' +
                             '<div class="assignment-therapist-card-header">' +
+                                '<span class="assignment-therapist-card-row-number">' + rowNumber + '</span>' +
                                 '<input type="checkbox" class="assignment-therapist-item-select-row">' +
                                 '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
                                 '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge(statusLabel) + '</div>' +
@@ -10706,6 +10719,11 @@ $useEthiopianBookingCalendar = !(
                 }).sort(byOldestCheckIn);
 
                 const blocks = [];
+                // Shared across both loops below (pending first, then
+                // existing — same order they're actually appended in) so
+                // the row number reflects each card's on-screen position,
+                // not which of the two groups it happens to belong to.
+                let rowNumber = 0;
 
                 if (pending.length) {
                     // Same "no past times today" rule as applyPastTimeMaskToSelect()
@@ -10744,6 +10762,7 @@ $useEthiopianBookingCalendar = !(
                             '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending">' +
                                 '<div class="card-body">' +
                                     '<div class="assignment-therapist-card-header">' +
+                                        '<span class="assignment-therapist-card-row-number">' + (++rowNumber) + '</span>' +
                                         '<input type="checkbox" class="assignment-therapist-item-select-row">' +
                                         '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
                                         '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge('Checked In') + '</div>' +
@@ -10830,7 +10849,7 @@ $useEthiopianBookingCalendar = !(
                 // below — these are selectable (for the footer's Start/
                 // Finish/Undo buttons) but not submitted the same way.
                 existing.forEach(function (item) {
-                    $container.append(renderAssignmentTherapistExistingRow(item));
+                    $container.append(renderAssignmentTherapistExistingRow(item, ++rowNumber));
                 });
 
                 if (!pending.length && !existing.length) {
@@ -11041,10 +11060,15 @@ $useEthiopianBookingCalendar = !(
                     return '<option value="' + slot.key + '"' + selectedAttr + '>' + bookingInfoEscape(slot.time) + '</option>';
                 }).join('');
 
+                // Appended at the end (below), so its row number is just
+                // one past however many cards are already on screen.
+                const rowNumberForNewRow = $('#assignment_therapist_items_container .assignment-therapist-item-block').length + 1;
+
                 const $row = $(
                     '<div class="card assignment-therapist-item-block assignment-therapist-new-row">' +
                         '<div class="card-body">' +
                             '<div class="assignment-therapist-card-header">' +
+                                '<span class="assignment-therapist-card-row-number">' + rowNumberForNewRow + '</span>' +
                                 '<input type="checkbox" class="assignment-therapist-item-select-row" checked>' +
                                 '<div class="assignment-therapist-card-client">' + clientText + '</div>' +
                                 // Doesn't exist as a real booking_services row
