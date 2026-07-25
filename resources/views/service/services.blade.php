@@ -2745,6 +2745,15 @@
             <input type="checkbox" class="custom-control-input" id="service_kiosk_item_form_issuable" checked>
             <label class="custom-control-label" for="service_kiosk_item_form_issuable">Issue to therapist at the kiosk</label>
           </div>
+          <!-- Edit-only — a brand-new item is always Active on creation, so
+               there's nothing to choose on Add (see openServiceKioskItemFormModal). -->
+          <div class="form-group" id="service_kiosk_item_form_status_group">
+            <label for="service_kiosk_item_form_status">Status</label>
+            <select class="form-control" id="service_kiosk_item_form_status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
           <div class="text-danger small" id="service_kiosk_item_form_error"></div>
         </div>
         <div class="modal-footer d-flex justify-content-between align-items-center">
@@ -4369,8 +4378,8 @@ $(document).ready(function () {
                 responsive: true,
                 scrollX: true,
                 scrollCollapse: false,
-                pageLength: 50,
-                lengthMenu: [[50, 100, 300], ['50', '100', '300']],
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100], ['10', '25', '50', '100']],
                 fixedHeader: { header: true, headerOffset: 0 },
                 scrollY: dynamicHeight,
                 order: [[1, 'desc']],
@@ -5624,10 +5633,12 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#serviceKioskItemsBasicInfoToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
           });
 
-      function kioskItemStatusBadge(isIssuable) {
-          return isIssuable
-              ? '<span class="badge badge-success">Issuable</span>'
-              : '<span class="badge badge-secondary">Mixing Only</span>';
+      // Same status-badge/status-active/status-inactive classes the main
+      // Services table's own Status column uses, for a consistent look.
+      function kioskItemActiveBadge(isActive) {
+          return isActive
+              ? '<span class="status-badge status-active">Active</span>'
+              : '<span class="status-badge status-inactive">Inactive</span>';
       }
 
       // Which row is currently selected — same click-to-select/then-act-via-
@@ -5640,8 +5651,8 @@ $('#frm_add_service_information').on('submit', function(e) {
       // Rows are clickable (selects the row — see the delegated handler
       // below; Edit/View User Log act on the selection from the modal's
       // own footer Actions dropdown) instead of carrying their own per-row
-      // action control. Status shows the issuable/mixing-only state
-      // read-only, toggled from the Edit form itself.
+      // action control. Status shows the Active/Inactive state read-only,
+      // toggled from the Edit form itself.
       function renderServiceKioskItemsTable(items) {
           const $body = $('#service_kiosk_items_table_body');
           $body.empty();
@@ -5669,7 +5680,7 @@ $('#frm_add_service_information').on('submit', function(e) {
               $row.find('.kiosk-item-row-qty').text(item.qty);
               $row.find('.kiosk-item-row-unit').text(item.unit || '');
               $row.find('.kiosk-item-row-unit-cost').text(item.unit_cost);
-              $row.find('.kiosk-item-row-status').html(kioskItemStatusBadge(!!item.is_issuable_to_therapist));
+              $row.find('.kiosk-item-row-status').html(kioskItemActiveBadge(item.is_active !== false));
               $row.data('item', item);
 
               $body.append($row);
@@ -5752,14 +5763,18 @@ $('#frm_add_service_information').on('submit', function(e) {
           const $select = $('#service_kiosk_item_form_regitem');
           $select.empty();
 
+          // Blank placeholder first and always left selected on Add (no
+          // selectedRegitemId) — without it, the browser defaults a plain
+          // <select> to its first real <option> the instant options are
+          // appended, silently "choosing" an item nobody picked.
+          $select.append($('<option></option>').val('').text('Select item'));
+
           currentKioskItemsRegitemsList.forEach(function (regitem) {
               const $option = $('<option></option>').val(regitem.id).text(regitem.name);
               $select.append($option);
           });
 
-          if (selectedRegitemId) {
-              $select.val(selectedRegitemId);
-          }
+          $select.val(selectedRegitemId || '');
       }
 
       function openServiceKioskItemFormModal(item) {
@@ -5773,6 +5788,8 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_qty').val(item.qty);
               $('#service_kiosk_item_form_unit_cost').val(item.unit_cost);
               $('#service_kiosk_item_form_issuable').prop('checked', !!item.is_issuable_to_therapist);
+              $('#service_kiosk_item_form_status').val(item.is_active === false ? 'inactive' : 'active');
+              $('#service_kiosk_item_form_status_group').show();
               populateServiceKioskItemRegitemSelect(item.regitems_id);
           } else {
               $('#service_kiosk_item_form_title').text('Add Item');
@@ -5780,6 +5797,9 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_qty').val('');
               $('#service_kiosk_item_form_unit_cost').val('');
               $('#service_kiosk_item_form_issuable').prop('checked', true);
+              $('#service_kiosk_item_form_status').val('active');
+              // Nothing to choose yet — a brand-new item is always Active.
+              $('#service_kiosk_item_form_status_group').hide();
               populateServiceKioskItemRegitemSelect(null);
           }
 
@@ -5810,6 +5830,7 @@ $('#frm_add_service_information').on('submit', function(e) {
           const qty = $('#service_kiosk_item_form_qty').val();
           const unitCost = $('#service_kiosk_item_form_unit_cost').val();
           const isIssuable = $('#service_kiosk_item_form_issuable').is(':checked');
+          const status = $('#service_kiosk_item_form_status').val() || 'active';
 
           if (!regitemsId || qty === '' || unitCost === '') {
               $('#service_kiosk_item_form_error').text('Item, qty, and unit cost are required.');
@@ -5829,7 +5850,14 @@ $('#frm_add_service_information').on('submit', function(e) {
                   regitems_id: regitemsId,
                   qty: qty,
                   unit_cost: unitCost,
-                  is_issuable_to_therapist: isIssuable
+                  // jQuery serializes a JS boolean as the literal string
+                  // "true"/"false" over the wire — Laravel's `boolean`
+                  // validation rule only accepts true/false/0/1/'0'/'1'
+                  // (strict in_array check), so "true"/"false" always
+                  // failed validation ("The given data was invalid.") no
+                  // matter what else was filled in. 1/0 round-trip clean.
+                  is_issuable_to_therapist: isIssuable ? 1 : 0,
+                  status: status
               },
               success: function () {
                   if (typeof toastr !== 'undefined') {

@@ -2683,10 +2683,19 @@ class booking extends Controller
 
     $therapistName = optional(DB::table('employees')->where('id', $service->therapists_id)->first())->name;
 
+    // therapists_id is deliberately left intact — a Request-mode row can
+    // already carry one while still "pending" (see the Therapist &
+    // Placement table's own !floor check), and re-showing the same
+    // therapist preselected means staff don't have to look them up again
+    // just to redo an assignment mistake. floor/room/start time do have to
+    // clear — a service can't go back to being editable in the Therapist &
+    // Placement table (which decides pending vs. already-assigned purely
+    // from floor being set) otherwise — their previous values are handed
+    // back below instead, purely so the reopened row can be pre-filled
+    // with what was there before.
     DB::table('booking_services')
       ->where('id', $serviceRowId)
       ->update([
-        'therapists_id' => null,
         'ticket_no' => null,
         'service_start_time' => null,
         'floor' => null,
@@ -2726,6 +2735,9 @@ class booking extends Controller
       'message' => 'Therapist assignment undone.',
       'status_id' => $statusId,
       'status_name' => $statusName,
+      'previous_floor' => $service->floor,
+      'previous_spa_rooms_id' => $service->spa_rooms_id,
+      'previous_planned_start_time' => $service->planned_start_time,
     ]);
   }
 
@@ -3094,6 +3106,7 @@ class booking extends Controller
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'booking_services.floor',
+        'booking_services.spa_rooms_id',
         DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
         'checkin_log.checked_in_at',
         'booking_services.is_marked_for_booking',
@@ -3145,12 +3158,41 @@ class booking extends Controller
           ? (int) $plannedClientCount
           : $bookingClientCount;
 
+        // Per-service status for the Frontdesk card badge — status_name
+        // above is bookings.statuses_id, shared by every service on the
+        // booking and only ever set to whichever stage the LAST changed
+        // service reached, so a booking with two services would otherwise
+        // show both cards as e.g. "In Service" the moment either one
+        // starts. Mirrors assignmentServiceStatusLabel() in the JS
+        // Therapist & Placement table, gated to only the "checked in and
+        // still progressing" statuses (17 Checked In, 19 In Service, 20
+        // Service Completed, 28 Assigned) — Booked/Confirmed (still
+        // shared pre-check-in) and terminal ones like Cancelled are left
+        // showing their real status_name untouched. Booking Information's
+        // own Confirmed-vs-Checked-In text-label check (both share
+        // statuses_id 17) still works here too: floor/start/finish can
+        // only ever be set after a real check-in, so this can't fire while
+        // the true label is still "Confirmed".
+        $serviceStatusName = $row->status_name;
+        if (in_array((int) $row->statuses_id, [17, 19, 20, 28], true)) {
+          if ($row->service_finish_time) {
+            $serviceStatusName = 'Service Completed';
+          } elseif ($row->service_start_time) {
+            $serviceStatusName = 'In Service';
+          } elseif ($row->floor) {
+            $serviceStatusName = 'Assigned';
+          } else {
+            $serviceStatusName = 'Checked In';
+          }
+        }
+
         return [
           'id' => $row->id,
           'booking_id' => $row->bookings_id,
           'booking_code' => $row->booking_code,
           'status_id' => $row->statuses_id,
           'status_name' => $row->status_name,
+          'service_status_name' => $serviceStatusName,
           'booking_type' => $row->booking_type,
           'booking_mode' => $row->booking_mode,
           'direct_booking' => (bool) $row->direct_booking,
@@ -3186,6 +3228,7 @@ class booking extends Controller
           'service_start_time' => $row->service_start_time,
           'service_finish_time' => $row->service_finish_time,
           'floor' => $row->floor,
+          'spa_rooms_id' => $row->spa_rooms_id,
           'room_name' => $row->room_name,
           'checked_in_at' => $row->checked_in_at,
         ];

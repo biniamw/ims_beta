@@ -1113,11 +1113,15 @@ class service_controller extends Controller
 
   public function service_list()
   {
+    // No join to ingredients_terapists/ingredients_services here on purpose
+    // — neither table's columns are selected below (the counts are their
+    // own correlated subqueries), so joining them (both one-to-many per
+    // service) was exploding every service into a cross-product of rows
+    // that the groupBy below then had to collapse back down — the main
+    // cost behind this page loading slowly.
     $query = DB::table('services')
       ->leftJoin('users', 'services.users_id', '=', 'users.id')
       ->leftJoin('categories', 'services.categories_id', '=', 'categories.id')
-      ->leftJoin('ingredients_terapists', 'services.id', '=', 'ingredients_terapists.services_id')
-      ->leftJoin('ingredients_services', 'services.id', '=', 'ingredients_services.services_id')
       ->join('statuses', 'services.statuses_id', '=', 'statuses.id')
       ->select(
         'categories.name as category_name',
@@ -1640,10 +1644,15 @@ class service_controller extends Controller
         'ingredients_services.qty',
         'ingredients_services.units',
         'ingredients_services.unit_cost',
-        'ingredients_services.is_issuable_to_therapist'
+        'ingredients_services.is_issuable_to_therapist',
+        'ingredients_services.statuses_id'
       )
       ->where('ingredients_services.ingredients_terapists_id', $header->id)
-      ->whereIn('ingredients_services.statuses_id', [9, 'active'])
+      // Active AND inactive both list here (not just [9, 'active']) — an
+      // item toggled Inactive via the Edit form still needs to show up so
+      // it can be switched back, same as any other soft-deactivate in this
+      // app rather than the row just disappearing with no way back.
+      ->whereIn('ingredients_services.statuses_id', [9, 10, 'active', 'inactive'])
       ->orderBy('ingredients_services.id')
       ->get()
       ->map(function ($row) {
@@ -1655,6 +1664,7 @@ class service_controller extends Controller
           'unit' => $row->units,
           'unit_cost' => $row->unit_cost,
           'is_issuable_to_therapist' => (bool) ($row->is_issuable_to_therapist ?? true),
+          'is_active' => in_array($row->statuses_id, [9, 'active'], true),
         ];
       });
 
@@ -1676,9 +1686,10 @@ class service_controller extends Controller
   /**
    * Adds a brand-new recipe line directly from the Kiosk Items table's Add
    * button — a real cost-bearing ingredients_services row (same fields
-   * store_service() writes for a new ingredient). Requires an existing
-   * active recipe header (created via the full Edit form) — this
-   * lightweight endpoint doesn't duplicate that header-creation logic.
+   * store_service() writes for a new ingredient). Auto-creates a minimal
+   * Flat-type active recipe header the first time this runs for a service
+   * that's never had one made via the full Edit form, so Kiosk Items works
+   * standalone instead of requiring that older flow first.
    */
   public function storeServiceKioskItem(Request $request, $id)
   {
@@ -1689,6 +1700,7 @@ class service_controller extends Controller
       'qty' => 'required|numeric|min:0',
       'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
+      'status' => 'nullable|in:active,inactive',
     ]);
 
     $header = DB::table('ingredients_terapists')
@@ -1697,7 +1709,23 @@ class service_controller extends Controller
       ->first();
 
     if (!$header) {
-      return response()->json(['message' => 'This service has no active recipe. Add its first ingredient via Edit.'], 422);
+      $nextRefNumber =
+        config('dn_constants.service_id_prefix') .
+        ingredients_terapist::formatID(ingredients_terapist::count() + 1) .
+        '/' .
+        config('dn_constants.curr_fiscal_year_code');
+
+      $headerId = ingredients_terapist::create([
+        'services_id' => $id,
+        'range_services_id' => null,
+        'statuses_id' => 9,
+        'is_range' => 0,
+        'users_id' => Auth::id(),
+        'remark' => 'Initial entry',
+        'ref_number' => $nextRefNumber,
+      ])->id;
+
+      $header = DB::table('ingredients_terapists')->where('id', $headerId)->first();
     }
 
     $regitem = DB::table('regitems')
@@ -1706,6 +1734,7 @@ class service_controller extends Controller
       ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
+    $isActive = ($validated['status'] ?? 'active') !== 'inactive';
 
     $item = \App\Models\ingredients_service::create([
       'services_id' => $id,
@@ -1715,7 +1744,7 @@ class service_controller extends Controller
       'unit_cost' => $validated['unit_cost'],
       'total_cost' => $validated['qty'] * $validated['unit_cost'],
       'units' => $regitem->uom_name ?? null,
-      'statuses_id' => 9,
+      'statuses_id' => $isActive ? 9 : 10,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
       'users_id' => Auth::id(),
     ]);
@@ -1729,6 +1758,7 @@ class service_controller extends Controller
         'unit' => $item->units,
         'unit_cost' => $item->unit_cost,
         'is_issuable_to_therapist' => $isIssuable,
+        'is_active' => $isActive,
       ],
     ]);
   }
@@ -1749,6 +1779,7 @@ class service_controller extends Controller
       'qty' => 'required|numeric|min:0',
       'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
+      'status' => 'nullable|in:active,inactive',
     ]);
 
     $header = DB::table('ingredients_terapists')
@@ -1773,6 +1804,7 @@ class service_controller extends Controller
       ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
+    $isActive = ($validated['status'] ?? 'active') !== 'inactive';
 
     DB::table('ingredients_services')->where('id', $itemId)->update([
       'regitems_id' => $validated['regitems_id'],
@@ -1781,6 +1813,7 @@ class service_controller extends Controller
       'total_cost' => $validated['qty'] * $validated['unit_cost'],
       'units' => $regitem->uom_name ?? null,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
+      'statuses_id' => $isActive ? 9 : 10,
       'updated_at' => now(),
     ]);
 
@@ -1793,6 +1826,7 @@ class service_controller extends Controller
         'unit' => $regitem->uom_name ?? null,
         'unit_cost' => $validated['unit_cost'],
         'is_issuable_to_therapist' => $isIssuable,
+        'is_active' => $isActive,
       ],
     ]);
   }
