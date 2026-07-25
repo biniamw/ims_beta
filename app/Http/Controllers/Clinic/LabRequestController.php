@@ -61,17 +61,17 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
                 $count = DB::table('lab_requests')->sharedLock()->count();
 
                 // Direct integer matching based on config keys (0 => Internal, 1 => External)
-                $typeKey = (int)$request->laboratory_type;
+                $typeKey = (int) $request->laboratory_type;
 
-                $typePrefix = match ($typeKey) {
+                $typeSegment = match ($typeKey) {
                     0       => 'INT',
                     1       => 'EXT',
                     default => '',
                 };
 
-                // Placed $typePrefix BEFORE the laboratory_prefix
-                $labRequest->labno = $typePrefix .
-                    config('dn_constants.laboratory_prefix') .
+                // Formats as: LAB-INT0001/2026 (or LAB-EXT0001/2026)
+                $labRequest->labno = config('dn_constants.laboratory_prefix') .
+                    ($typeSegment ? '-' . $typeSegment : '') .
                     LabRequest::formatID($count + 1) . '/' .
                     config('dn_constants.curr_fiscal_year_code');
             }
@@ -413,19 +413,26 @@ public function getDetails($id)
 
 public function Labprint($id)
 {
+    // 1. Efficient Eager Loading to avoid N+1 issues in Blade
     $labRequest = LabRequest::with([
         'details',
-        'appointment:id,appointment_no,patient_id,status',
+        'appointment' => function ($query) {
+            $query->select('id', 'appointment_no', 'patient_id', 'status' );
+        },
+        'appointment.patient' => function ($query) {
+            $query->select('id', 'drn_no', 'patient_id', 'first_name', 'middle_name', 'last_name', 'age', 'gender', 'phone_no1', 'phone_no2');
+        },
+        'appointment.dentalcases',
         'doctor:id,name',
         'laboratorist:id,name',
-        'appointment.dentalcases'
+    ])->findOrFail($id);
 
-    ])->find($id);
-
+    // 2. Extract ordered investigation IDs efficiently
     $labItems = PatientLabOrder::where('lab_request_id', $labRequest->id)
         ->pluck('investigation_id')
         ->toArray();
 
+    // 3. Fetch Category Schema filtered only to ordered investigations
     $orderedSchema = LabCategory::whereHas('investigations', function ($query) use ($labItems) {
             $query->whereIn('id', $labItems);
         })
@@ -435,6 +442,7 @@ public function Labprint($id)
         ->get();
 
     $due_date = \Carbon\Carbon::now()->addDays(7)->format('Y-m-d');
+
     $data = [
         'labRequest'    => $labRequest,
         'orderedSchema' => $orderedSchema,
@@ -446,27 +454,47 @@ public function Labprint($id)
         return view('dn_patient.print-laboratory', $data);
     }
 
-    // Standard mPDF configuration
+    // 4. Memory & Execution Time Guards for High-Resolution PDF Rendering
+    ini_set('memory_limit', '256M');
+    ini_set('max_execution_time', '120');
+
+    // 5. Initialize mPDF configured to match CSS print margins (10mm left/right, 40mm top, 20mm bottom)
     $mpdf = new \Mpdf\Mpdf([
-        'margin_left'         => 0,
-        'margin_right'        => 0,
-        'margin_top'          => 32,
-        'margin_bottom'       => 0,
+        'mode'                => 'utf-8',
+        'format'              => 'A4',
+        'orientation'         => 'P',
+        'margin_left'         => 10,
+        'margin_right'        => 10,
+        'margin_top'          => 40,
+        'margin_bottom'       => 20,
         'margin_header'       => 0,
         'margin_footer'       => 0,
+        'setAutoTopMargin'    => 'stretch',
         'setAutoBottomMargin' => 'pad',
-        'orientation'         => 'P',
+        'packTableData'       => true, // Memory optimization for dense HTML tables
     ]);
 
-    $html = \View::make('dn_patient.print-laboratory')->with($data)->render();
+    // Render Blade view
+    $html = view('dn_patient.print-laboratory', $data)->render();
 
+    // 6. Set Document Metadata & Watermark Styling
     $mpdf->SetTitle("Lab Request - {$labRequest->labno}");
     $mpdf->SetAuthor("Designed By RAK Computer Technology");
-    $mpdf->SetWatermarkText('Lab Request verified');
+    $mpdf->SetCreator("Laravel Lab Module");
+
+    // Light watermark config to prevent background obscuring text
+    $mpdf->SetWatermarkText('Lab Request Verified');
     $mpdf->showWatermarkText = true;
+    $mpdf->watermark_font = 'Helvetica';
+    $mpdf->watermarkTextAlpha = 0.08;
 
     $mpdf->WriteHTML($html);
-    $mpdf->Output('lab_request.pdf', 'I');
+
+    // Stream inline PDF output directly to browser
+    return response($mpdf->Output("Lab_Request_{$labRequest->labno}.pdf", 'I'), 200, [
+        'Content-Type'        => 'application/pdf',
+        'Content-Disposition' => "inline; filename=\"Lab_Request_{$labRequest->labno}.pdf\"",
+    ]);
 }
 
 public function hLabprint($id)

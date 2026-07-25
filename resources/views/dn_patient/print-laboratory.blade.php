@@ -462,7 +462,7 @@
                 <table style="width: 100%; line-height: 1.4; table-layout: fixed;">
                     <tr>
                         <td style="width: 25%; color: #333333;">Name:</td>
-                        <td style="width: 75%;"><u><b>{{ $labRequest->laboratorist->name ?? '____________________' }}</b></u></td>
+                        <td style="width: 75%;"><u><b>{{ $labRequest->doctor->name ?? '____________________' }}</b></u></td>
                     </tr>
                     <tr>
                         <td style="color: #333333;">Date:</td>
