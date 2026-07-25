@@ -10788,90 +10788,105 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 });
             }
 
-            function populatePhysicianAssignmentTreatementForm(appointment, quue, flag) {
-                let today = new Date().toISOString().split('T')[0];
+        function populatePhysicianAssignmentTreatementForm(appointment, quue, flag) {
+            let today = new Date().toISOString().split('T')[0];
 
-                if (quue && appointment.status != {{ config('dn_constants.rescheduled_appointment_status') }}) {
-                        const serviceName = queueForOptions[quue.queue_for] || 'Unknown';
+            // Initialize default empty output outside to prevent ReferenceError
+            let queueText = '';
 
-                        // 1. Determine the color class based on priority type
-                        let priorityClass = 'text-dark'; // Default
+            // Safely cast blade configs to JS types
+            const rescheduledStatus = @json(config('dn_constants.rescheduled_appointment_status'));
+            const emergencyType = parseInt(@json(config('dn_constants.emergency_checking_type')), 10);
+            const priorityType = parseInt(@json(config('dn_constants.priority_checking_type')), 10);
 
-                        const emergencyType = {{ config('dn_constants.emergency_checking_type') }};
-                        const priorityType = {{ config('dn_constants.priority_checking_type') }};
+            if (quue && quue.queue_no && appointment && appointment.status != rescheduledStatus) {
+                const serviceName = queueForOptions[quue.queue_for] || 'Unknown';
 
-                        if (parseInt(appointment.is_priority) === emergencyType) {
-                            priorityClass = 'text-danger'; // Red for Emergency
-                        } else if (parseInt(appointment.is_priority) === priorityType) {
-                            priorityClass = 'text-warning'; // Yellow/Orange for Priority
-                        }
+                // 1. Determine priority color class
+                let priorityClass = 'text-dark';
+                const isPriority = parseInt(appointment.is_priority, 10);
 
-                        // 2. Apply the class to the queue number bold tag
-                        queueText = `
-                        <span class="">
-                            Queue for ${serviceName}:
-                            <b class="${priorityClass}">${quue.queue_no}</b>
-                        </span>`;
-                    }
-                    $('.apt-queue-label-target').html(`${queueText}`);
-
-
-                $('#phyiscianapptointid').val(appointment.id || 0);
-                $('#assign_queue_for').val(quue.queue_for || 0);
-                $('#assigmentflag').val(flag);
-                $('#assign_assigned_nurse').val(appointment.assigned_nurse || '');
-                $('#assign_assign_nurse_room_no').val(appointment.nurse_room_no || '');
-                $('#assign_chief_complaint').val(appointment.chief_complaint || '');
-                $('#assign_remark').val('');
-                $('#modaldocumnetnumber').html(`<b>${appointment.appointment_no}-${setColoredStatus(appointment.status, appointment_status[appointment.status],'appt')}</b>`);
-                $('.apt-no-label-target').html(`<b>${appointment.appointment_no}</b>`);
-                $('.apt-status-label-target').html(
-                    `<b>${setColoredStatus(appointment.status, appointment_status[appointment.status], 'appt')}</b>`);
-                let doctorId = appointment.assigned_doctor;
-                flatpickr("#assign_appointment_date", {
-                    // Sets minDate to today
-                    minDate: "today",
-                    dateFormat: "Y-m-d",
-                });
-                switch (flag) {
-                    case 'transfer':
-                        $('#assign_assigned_doctor, #assign_doctor_room_no').val(null).trigger('change');
-                        $('#assign_assigned_doctor option').each(function() {
-                            if ($(this).val() == doctorId) {
-                                $(this).prop('disabled', true); // Ensure it's enabled
-                                $('#assign_assigned_doctor').val(null); // Auto-select it
-                            } else {
-                                $(this).prop('disabled', false); // Disable others
-                            }
-                        });
-                        $('#assignOrNextAppoitment').html('<i class="fa-duotone fa-thin fa-user-doctor"></i> Assign');
-                        $('#remarklabel').html('Memo');
-                        $('.basicinformtionforall').hide();
-                        $('.laboratorysection').hide();
-                        break;
-                    case 'sendtreatment':
-                        $('#assign_assigned_doctor option').prop('disabled', false);
-                        //$('#assign_assigned_doctor').val(appointment.assigned_doctor || '');
-                        $('#assign_assigned_doctor').val(null).trigger('change');
-                        $('#assign_doctor_room_no').val(appointment.doctor_room_no || '');
-                        $('#assign_is_priority_0').val(appointment.is_priority || 0);
-                        $('#assignOrNextAppoitment').html('<i class="fa-sharp fa-regular fa-paper-plane-top"></i> Send');
-                        $('#remarklabel').html('Memo');
-                        $('.basicinformtionforall').hide();
-                        $('.laboratorysection').hide();
-                        break;
-                    default:
-                        $('#assign_assigned_doctor option').prop('disabled', false);
-                        $('#assignOrNextAppoitment').html('<i class="fa-duotone fa-solid fa-check-double"></i> Check-Out');
-                        $('#remarklabel').html('Appointment given for <span class="text-danger">*</span>');
-                        $('#assign_assigned_doctor').val(appointment.assigned_doctor || '');
-                        $('#assign_doctor_room_no').val(appointment.doctor_room_no || '');
-                        $('.basicinformtionforall').hide();
-                        $('.laboratorysection').hide();
-                        break;
+                if (isPriority === emergencyType) {
+                    priorityClass = 'text-danger';  // Emergency
+                } else if (isPriority === priorityType) {
+                    priorityClass = 'text-warning'; // Priority
                 }
 
+                // 2. Build template
+                queueText = `
+                    <span>
+                        Queue for ${serviceName}:
+                        <b class="${priorityClass}">${quue.queue_no}</b>
+                    </span>`;
             }
+
+            // 3. Target update (safely renders string or clears target)
+            $('.apt-queue-label-target').html(queueText);
+
+            $('#phyiscianapptointid').val(appointment.id || 0);
+
+            // Default queue_for to 0 if quue or quue.queue_for is empty/undefined
+            const queueForVal = (quue && quue.queue_for) ? quue.queue_for : 0;
+            $('#assign_queue_for').val(queueForVal);
+
+            $('#assigmentflag').val(flag);
+            $('#assign_assigned_nurse').val(appointment.assigned_nurse || '');
+            $('#assign_assign_nurse_room_no').val(appointment.nurse_room_no || '');
+            $('#assign_chief_complaint').val(appointment.chief_complaint || '');
+            $('#assign_remark').val('');
+
+            $('#modaldocumnetnumber').html(`<b>${appointment.appointment_no}-${setColoredStatus(appointment.status, appointment_status[appointment.status], 'appt')}</b>`);
+            $('.apt-no-label-target').html(`<b>${appointment.appointment_no}</b>`);
+            $('.apt-status-label-target').html(
+                `<b>${setColoredStatus(appointment.status, appointment_status[appointment.status], 'appt')}</b>`
+            );
+
+            let doctorId = appointment.assigned_doctor;
+
+            flatpickr("#assign_appointment_date", {
+                minDate: "today",
+                dateFormat: "Y-m-d",
+            });
+
+            switch (flag) {
+                case 'transfer':
+                    $('#assign_assigned_doctor, #assign_doctor_room_no').val(null).trigger('change');
+                    $('#assign_assigned_doctor option').each(function() {
+                        if ($(this).val() == doctorId) {
+                            $(this).prop('disabled', true);
+                            $('#assign_assigned_doctor').val(null);
+                        } else {
+                            $(this).prop('disabled', false);
+                        }
+                    });
+                    $('#assignOrNextAppoitment').html('<i class="fa-duotone fa-thin fa-user-doctor"></i> Assign');
+                    $('#remarklabel').html('Memo');
+                    $('.basicinformtionforall').hide();
+                    $('.laboratorysection').hide();
+                    break;
+
+                case 'sendtreatment':
+                    $('#assign_assigned_doctor option').prop('disabled', false);
+                    $('#assign_assigned_doctor').val(null).trigger('change');
+                    $('#assign_doctor_room_no').val(appointment.doctor_room_no || '');
+                    $('#assign_is_priority_0').val(appointment.is_priority || 0);
+                    $('#assignOrNextAppoitment').html('<i class="fa-sharp fa-regular fa-paper-plane-top"></i> Send');
+                    $('#remarklabel').html('Memo');
+                    $('.basicinformtionforall').hide();
+                    $('.laboratorysection').hide();
+                    break;
+
+                default:
+                    $('#assign_assigned_doctor option').prop('disabled', false);
+                    $('#assignOrNextAppoitment').html('<i class="fa-duotone fa-solid fa-check-double"></i> Check-Out');
+                    $('#remarklabel').html('Appointment given for <span class="text-danger">*</span>');
+                    $('#assign_assigned_doctor').val(appointment.assigned_doctor || '');
+                    $('#assign_doctor_room_no').val(appointment.doctor_room_no || '');
+                    $('.basicinformtionforall').hide();
+                    $('.laboratorysection').hide();
+                    break;
+            }
+        }
 
             function initializetratemtPhysicianAssignmentForm() {
                 $(".appointmentFormTitle").text("Add Treatment");
