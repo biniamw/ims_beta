@@ -529,7 +529,6 @@ public function gridAppointments(Request $request)
     }
 }
 
-
 public function listAppointments(Request $request)
 {
     $user = auth()->user();
@@ -553,7 +552,6 @@ public function listAppointments(Request $request)
     }
 
     try {
-        // Direct DB Query Execution Pool
         $query = DN_Appointment::with([
             'patient' => function($q) {
                 $q->select('id', 'first_name', 'middle_name', 'last_name', 'phone_no1', 'phone_no2');
@@ -563,7 +561,6 @@ public function listAppointments(Request $request)
             'queues' => function($q) { $q->select('id', 'appointment_id', 'queue_for', 'queue_no'); },
             'cases'  => function($q) { $q->select('cases.id', 'cases.dn_appointment_id', 'case_no'); }
         ])
-        // Added 'pateintname' and 'pateintphoneno' to the main select statement
         ->select(
             'id', 'appointment_no', 'case_type', 'appointment_mode', 'appointment_type',
             'appointment_date', 'status', 'is_priority', 'patient_id', 'assigned_doctor',
@@ -582,10 +579,23 @@ public function listAppointments(Request $request)
                 });
             });
         }
+// Fetch records ordered by status (descending) and newest created records first
+$rawCollection = $query->orderBy('status', 'desc')
+    ->orderBy('created_at', 'desc') // Ensure newest records are on top
+    ->orderBy('id', 'desc')
+    ->get();
 
-        $appointmentsData = $query->orderBy('id', 'ASC')->get()->map(function ($item) use (
+// Group by status & map data
+$appointmentsData = $rawCollection
+    ->groupBy('status')
+    ->flatMap(function ($statusGroup) use (
+        $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
+    ) {
+        // Sort each status group by newest created_at / id descending
+        return $statusGroup->sortByDesc('id')->map(function ($item) use (
             $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
         ) {
+            // ... (Your mapping logic remains unchanged)
             $case = $item->cases->first();
             $item->case_no = $case ? $case->case_no : 'N/A';
 
@@ -620,19 +630,14 @@ public function listAppointments(Request $request)
             $item->priority_text         = $priority[$item->is_priority] ?? 'N/A';
             $item->appointment_type_text = $appointmentTypes[$item->appointment_type] ?? 'N/A';
 
-            // DYNAMIC PATIENT MAPPING
             if ($item->forConsultancy) {
-                // If it's consultancy, pull directly from the appointment record
                 $item->patientName = $item->pateintname ?: 'N/A';
-
-                // Keep consistency with how you process/clean up phones
                 $phoneNo = $item->pateintphoneno;
                 if ($phoneNo && str_starts_with($phoneNo, '+251')) {
-                    $phoneNo = substr($phoneNo, 1); // Clean '+' to match input type="number" on frontend
+                    $phoneNo = substr($phoneNo, 1);
                 }
                 $item->phones = $phoneNo ?: 'N/A';
             } else {
-                // If regular appointment, fallback to related patient record
                 $p = $item->patient;
                 if ($p) {
                     $item->patientName = trim("{$p->first_name} {$p->middle_name} {$p->last_name}") ?: 'N/A';
@@ -645,7 +650,10 @@ public function listAppointments(Request $request)
             }
 
             return $item;
-        })->toArray();
+        });
+    })
+    ->values()
+    ->toArray();
 
         return datatables()->of($appointmentsData)->addIndexColumn()->toJson();
 

@@ -913,7 +913,7 @@
                                                                                                         data-type="consultation"
                                                                                                         id="btn-add-consult">
                                                                                                         <i class="fa-solid fa-plus mr-25"></i>
-                                                                                                        <span>Add consult</span>
+                                                                                                        <span>Add Consultation Note</span>
                                                                                                     </button>
                                                                                                 @endcan
                                                                                             </div>
@@ -12956,9 +12956,10 @@ function appointmentsList() {
             searchPlaceholder: "Search here"
         },
         orderFixed: [
-            [9, 'asc'],
-            [11, 'asc']
+            [11, 'desc'], // 1st: Fixed grouping by status (descending)
+            [0, 'desc']   // 2nd: Show latest record on top within that status group
         ],
+        order: [[0, 'desc']], // Default sorting fallback for newest records
         dom: `
             <'row'
                 <'col-sm-3 col-md-2 col-6'f>
@@ -13076,43 +13077,19 @@ function appointmentsList() {
             var api = this.api();
             var rows = api.rows({ page: 'current' }).nodes();
 
-            // Fallback safely to a high column count if visibility arrays haven't fully initialized
+            // Fallback safely if visibility arrays haven't fully initialized
             var visibleColumnsCount = api.columns(':visible').count() || 13;
-
-            var lastDate = null;
             var lastStatus = null;
 
             api.rows({ page: 'current' }).data().each(function(row, i) {
-                var date = row.appointment_date;
                 var status = row.status;
                 var rowElement = $(rows).eq(i);
 
                 if (!rowElement.length) return;
 
-                // LEVEL 1: Primary Date Group Header
-                if (lastDate !== date) {
-                    const displayDate = moment(date).format('dddd, MMM Do, YYYY');
-                    const dateCount = api.rows({ page: 'current' }).data().filter(r => r.appointment_date === date).length;
-
-                    rowElement.before(`
-                        <tr class="group date-group-row font-weight-bolder">
-                            <td colspan="${visibleColumnsCount}" class="bg-light border-top px-1 py-75 text-left" style="vertical-align: middle;">
-                                <div class="d-flex align-items-center justify-content-start text-primary" style="font-size: 0.95rem; gap: 8px;">
-                                    <i class="fa-regular fa-calendar-check text-primary"></i>
-                                    <span>${displayDate}</span>
-                                    <span class="badge badge-pill badge-light-primary px-75 font-small-3" style="font-weight: 600;">
-                                        <span>${dateCount} ${dateCount > 1 ? 'Appointments' : 'Appointment'}</span>
-                                    </span>
-                                </div>
-                            </td>
-                        </tr>
-                    `);
-                    lastStatus = null;
-                }
-
-                // LEVEL 2: Secondary Status Sub-Header
+                // Group Header: Render ONLY when status changes
                 if (lastStatus !== status) {
-                    const count = api.rows({ page: 'current' }).data().filter(r => r.appointment_date === date && r.status === status).length;
+                    const count = api.rows({ page: 'current' }).data().filter(r => r.status === status).length;
                     let displayStatus = status;
 
                     if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
@@ -13121,19 +13098,20 @@ function appointmentsList() {
 
                     rowElement.before(`
                         <tr class="group status-group-row">
-                            <td colspan="${visibleColumnsCount}" class="bg-white pl-2 pr-1 py-50 border-bottom-0 text-left" style="vertical-align: middle;">
+                            <td colspan="${visibleColumnsCount}" class="bg-light px-1 py-75 border-top border-bottom text-left" style="vertical-align: middle;">
                                 <div class="d-flex align-items-center justify-content-start flex-wrap" style="gap: 8px;">
-                                    <span class="text-muted font-small-3">Status:</span>
+                                    <span class="text-muted font-small-3 font-weight-bold">Status:</span>
                                     ${displayStatus}
-                                    <span class="text-dark font-small-3 font-weight-bold">(${count})</span>
+                                    <span class="badge badge-pill badge-light-secondary px-75 font-small-3" style="font-weight: 600;">
+                                        ${count} ${count > 1 ? 'Records' : 'Record'}
+                                    </span>
                                 </div>
                             </td>
                         </tr>
                     `);
-                }
 
-                lastDate = date;
-                lastStatus = status;
+                    lastStatus = status;
+                }
             });
 
             if (typeof feather !== 'undefined' && typeof feather.replace === 'function') {
@@ -13758,19 +13736,16 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
     const doctorsTarget = $('#queueDoctorsContainer');
     doctorsTarget.empty();
 
-    // Pull current dynamic keys directly from the container markup attributes and parse to Integers
+    // Pull dynamic keys directly from container dataset
     const triageStatusConfig = parseInt(doctorsTarget.data('status-triage'), 10);
     const triageCallStatusConfig = parseInt(doctorsTarget.data('status-on-call-triage'), 10);
     const triageInchairStatusConfig = parseInt(doctorsTarget.data('status-in-chair-triage'), 10);
     const treatmentStatusConfig = parseInt(doctorsTarget.data('status-treatment'), 10);
     const scheduledStatusConfig = parseInt(doctorsTarget.data('status-scheduled'), 10);
 
-    // Extract appointment status as an integer safely
     const appointmentStatus = appointment && appointment.status !== undefined ? parseInt(appointment.status, 10) : null;
 
-    // ==========================================
-    // SPECIAL CONDITION: SCHEDULED / UNASSIGNED
-    // ==========================================
+    // Special condition: Scheduled / Unassigned
     if (appointmentStatus === scheduledStatusConfig) {
         doctorsTarget.html(`
             <div class="p-1 bg-light rounded border border-light text-center">
@@ -13782,7 +13757,6 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
         return;
     }
 
-    // 1. Fallback layout if no valid action payload and no triage response payload exists
     if (!latestAction && (!responsePayload || !responsePayload.nrsMemo)) {
         doctorsTarget.html(`
             <div class="p-75 bg-light rounded border border-light text-center">
@@ -13792,74 +13766,86 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
         return;
     }
 
-    // 2. Extract context values with explicit fallbacks
     const actionStatus = latestAction ? (latestAction.status || '—') : '—';
     const actionText = latestAction ? (latestAction.action || '—') : '—';
     const actionTime = latestAction ? (latestAction.created_at || '') : '';
 
-    // Resolve actionRemarks using nrsMemo as a fallback when dealing with triage state payloads
     let actionRemarks = (latestAction && latestAction.remarks)
         ? latestAction.remarks
         : (responsePayload && responsePayload.nrsMemo ? responsePayload.nrsMemo : '');
 
-    // Extract physician details safely
-    const assignedDoctorName = (appointment && appointment.doctor) ? appointment.doctor.Name : '—';
+    // --- 1. DYNAMIC DOCTOR NAME EXTRACTION ---
+    let assignedDoctorName = '';
+    if (actionRemarks) {
+        const docMatch = actionRemarks.match(/<b>Assigned:<\/b>\s*([^<]+)/i);
+        if (docMatch && docMatch[1]) {
+            assignedDoctorName = docMatch[1].trim();
+        }
+    }
+
+    if (!assignedDoctorName && appointment && appointment.doctor) {
+        assignedDoctorName = appointment.doctor.name || appointment.doctor.Name || '';
+    }
+
+    if (assignedDoctorName) {
+        if (!/^dr\.?/i.test(assignedDoctorName)) {
+            assignedDoctorName = `Dr. ${assignedDoctorName}`;
+        }
+    } else {
+        assignedDoctorName = '—';
+    }
+
     const assignedNurseName = (appointment && appointment.nurse)
-        ? appointment.nurse.Name
+        ? (appointment.nurse.name || appointment.nurse.Name || '—')
         : (responsePayload && responsePayload.nurseName ? responsePayload.nurseName : '—');
 
-    // 3. Status configurations and default assignments
+    // --- 2. RELIABLE MEMO EXTRACTION ---
+    let memoContent = '';
+
+    if (actionRemarks) {
+        // Direct regex match for Memo value (supports <b>Memo:</b> or <b><u>Memo:</u></b>)
+        const memoMatch = actionRemarks.match(/<b>(?:<u>)?Memo:(?:<\/u>)?<\/b>\s*([\s\S]*)/i);
+        if (memoMatch && memoMatch[1]) {
+            memoContent = memoMatch[1].replace(/<\/?p>/gi, '').trim();
+        } else if (!actionRemarks.includes('<b>')) {
+            // Fallback if raw text was passed in without HTML tags
+            memoContent = actionRemarks.trim();
+        }
+    }
+
+    // Standardized Memo HTML block
+    const standardMemoHtml = memoContent ? `
+        <div class="action-remarks-content font-small-2 text-secondary mb-0 mt-25" style="line-height: 1.45;">
+            <span class="font-weight-bold text-muted">Memo:</span> ${memoContent}
+        </div>` : '';
+
     const remarkStatuses = ['assign', 'Transferred', 'CheckIn', 'Send'];
     const statusBadgeClass = 'badge-light-info';
     let primaryDetailsHtml = '';
     let memoContainerHtml = '';
 
-    // Isolate remarks strings processing paths cleanly
-    let transferLine = '';
-    let memoContent = '—';
-
-    if (actionRemarks) {
-        // Standardize replacement patterns across both assignment and triage formats
-        actionRemarks = actionRemarks.replace(/<b><u>(?:Doctor\s+)?Assignment\s*\(.*?\):<\/u><\/b>/gi, '<b><u>From:</u></b>');
-
-        // Remove 'Assigned:' line if present to isolate room/assignment text and memo cleanly
-        actionRemarks = actionRemarks.replace(/<b>Assigned:<\/b>\s*([^<]+)<br>/i, '$1<br>');
-        actionRemarks = actionRemarks.replace(/^<br>/i, '');
-
-        // Splitting memo block cleanly using flexible regex
-        actionRemarks = actionRemarks
-            .replace(/<br\s*\/?>\s*<b><u>Memo:<\/u><\/b>/gi, '||MEMO_SPLIT||')
-            .replace(/<br\s*\/?>\s*<b>Memo:<\/b>/gi, '||MEMO_SPLIT||');
-
-        const parts = actionRemarks.split('||MEMO_SPLIT||');
-        transferLine = parts[0] ? parts[0].replace(/<br\s*\/?>/gi, ' ').trim() : '';
-        memoContent = parts[1] ? parts[1].replace(/<\/?p>/gi, '').trim() : '—';
-    }
-
-    const standardMemoHtml = `
-        <div class="action-remarks-content font-small-2 text-secondary mb-0" style="line-height: 1.45;">
-            <span class="font-weight-bold text-muted">Memo:</span> ${memoContent}
-        </div>`;
-
-    // 4. Determine structural layout strategies based on active Integer comparisons
-    if (appointmentStatus === triageStatusConfig) {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> ${actionText || 'Check-in for triage'}</div>`;
+    // ==========================================
+    // DYNAMIC ACTION RENDERING STRATEGIES
+    // ==========================================
+    if (appointmentStatus === triageStatusConfig || actionText.toLowerCase().includes('triage')) {
+        // 1. CHECK-IN FOR TRIAGE
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> ${actionText || 'Check-In for Triage'}</div>`;
         memoContainerHtml = standardMemoHtml;
-    } else if (appointmentStatus === treatmentStatusConfig) {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25 text-primary"></i> Checkin for treatment: ${assignedDoctorName}</div>`;
+
+    } else if (appointmentStatus === treatmentStatusConfig || actionText.toLowerCase().includes('treatment')) {
+        // 2. CHECK-IN FOR TREATMENT
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25 text-primary"></i> ${actionText}: ${assignedDoctorName}</div>`;
         memoContainerHtml = standardMemoHtml;
+
     } else if (appointmentStatus === triageCallStatusConfig || appointmentStatus === triageInchairStatusConfig) {
         primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-nurse mr-25 text-info"></i> ${assignedNurseName}</div>`;
-        memoContainerHtml = '';
-    } else if (remarkStatuses.includes(actionStatus)) {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25">${transferLine || actionText}</div>`;
         memoContainerHtml = standardMemoHtml;
+
     } else {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-0 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25"></i> ${actionText}</div>`;
-        memoContainerHtml = '';
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25"></i> ${actionText}</div>`;
+        memoContainerHtml = standardMemoHtml;
     }
 
-    // 5. Render finalized markup components for standard assignment contexts
     const actionHtml = `
         <div class="p-75 bg-light rounded border border-light">
             <div class="d-flex align-items-center justify-content-between mb-50 flex-wrap" style="gap: 6px;">
