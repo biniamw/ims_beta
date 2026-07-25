@@ -36,9 +36,7 @@
 
 					<div class="card-datatable fit-content">
 						<div style="width:99%; margin-left:0.5%;" id="table-block">
-							<table id="itemdataables"
-								class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 mobile-dt"
-								style="width: 100%">
+							<table id="itemdataables" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 mobile-dt" style="width: 100%">
 								<thead>
 									<tr>
 										<th style="display: none;"></th>

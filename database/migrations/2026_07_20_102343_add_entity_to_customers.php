@@ -29,6 +29,7 @@ class AddEntityToCustomers extends Migration
             $table->bigInteger('assigned_sales_person')->nullable()->default(0)->after('activity');
             $table->string('old_code')->nullable()->default("")->after('IsWholesaleBefore');
             $table->string('code_mode')->nullable()->default("")->after('old_code');
+            $table->boolean('is_contract_expired')->nullable()->default(false)->after('code_mode');
         });
     }
 
@@ -55,6 +56,7 @@ class AddEntityToCustomers extends Migration
             $table->dropColumn("assigned_sales_person");
             $table->dropColumn("old_code");
             $table->dropColumn("code_mode");
+            $table->dropColumn("is_contract_expired");
         });
     }
 }

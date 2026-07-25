@@ -18,6 +18,6 @@ class customer extends Model
         'purchase_payment_term','activity','assigned_sales_person','IsDeleted','CreditLimitPeriod','CreditLimit',
         'salesamount','IsAllowedCreditSales','CreditSalesLimitStart','CreditSalesLimitEnd','CreditSalesLimitFlag',
         'CreditSalesLimitDay','CreditSalesAdditionPercentage','SettleAllOutstanding','MinimumPurchaseAmount',
-        'IsWholesaleBefore','old_code','code_mode','CreatedBy','CreatedDate','LastEditedBy','LastEditedDate'
+        'IsWholesaleBefore','old_code','code_mode','is_contract_expired','CreatedBy','CreatedDate','LastEditedBy','LastEditedDate'
     ];
 }

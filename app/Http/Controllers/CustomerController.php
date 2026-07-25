@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Yajra\Datatables\Datatables;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Cache;
 use Response;
 use Carbon\Carbon;
 
@@ -20,9 +21,13 @@ class CustomerController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
-    {
+
+    const CACHE_KEY = 'customer_supplier_all';
+    const CACHE_TTL = 3600; // 1 hour
+
+    public function index(Request $request){
         $setting = DB::table('settings')->latest()->first();
+        $curdate = Carbon::today()->toDateString();
         //$updatecustomer=DB::select('UPDATE customers INNER JOIN sales ON customers.id=sales.CustomerId SET customers.salesamount=(SELECT TRUNCATE(COALESCE(SUM(sales.SubTotal),0),2) FROM sales WHERE sales.Status="Confirmed" AND sales.CustomerId=customers.id AND sales.CreatedDate>=(CURRENT_DATE()-INTERVAL (customers.CreditLimitPeriod) day)) WHERE customers.id=sales.CustomerId AND customers.DefaultPrice="Wholeseller"');
         $sector_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=91 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
         $vats = DB::select('SELECT * FROM vat');
@@ -31,9 +36,10 @@ class CustomerController extends Controller
         $payment_term_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=1000 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
         $activity_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=92 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC');
         $uses_data = DB::select('SELECT id,FullName,username FROM users WHERE id>1 ORDER BY users.username ASC');
-        $customerval = DB::select('select * from customers where customers.id>1 order by Name asc');
+        $customerval = DB::select('SELECT * FROM customers WHERE customers.id>1 ORDER BY customers.Name ASC');
         $city = City::get(["city_name", "id"]);
         $subcity = Subcity::orderBy("subcity_name","ASC")->get(["city_id","subcity_name", "id"]);
+        $doc_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=93 AND lookuprefs.Status=1 ORDER BY lookuprefs.id ASC');
 
         $customer_properties = [
           'setting' => $setting,
@@ -46,7 +52,9 @@ class CustomerController extends Controller
           'uses_data' => $uses_data,
           'customerval' => $customerval,
           'city' => $city,
-          'subcity' => $subcity
+          'subcity' => $subcity,
+          'doc_type_data' => $doc_type_data,
+          'curdate' => $curdate
         ];
 
         if($request->ajax()) {
@@ -55,6 +63,109 @@ class CustomerController extends Controller
         else{
             return view('registry.customer',$customer_properties);
         }    
+    }
+
+    public function showCustomerData(Request $request){
+        try{
+            // Get request params
+            $draw = (int) $request->get('draw', 1);
+            $start = (int) $request->get('start', 0);
+            $length = (int) $request->get('length', 10);
+            $search = $request->get('search')['value'] ?? '';
+
+            // Get order parameters
+            $orderColumn = $request->get('order')[0]['column'] ?? 0;
+            $orderDirection = $request->get('order')[0]['dir'] ?? 'desc';
+            $columns = $request->get('columns', []);
+
+            // $itemGroup = json_decode($request->get('item_group', '[]'), true);
+            // $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+
+            // Cache key - include filters
+            $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
+                'start' => $start,
+                'length' => $length,
+                'search' => $search,
+                'order_column' => $orderColumn,
+                'order_direction' => $orderDirection,
+                'draw' => $draw // Include draw to ensure uniqueness
+            ]));
+
+            // Check cache
+            if ($cached = Cache::get($cacheKey)) {
+                return response()->json($cached);
+            }
+
+            // Build query
+            $query = DB::table('customers')
+            ->select([
+                'customers.*',
+                DB::raw("(SELECT GROUP_CONCAT(NULLIF(mrcs.MRCNumber,'') SEPARATOR ', ') FROM mrcs WHERE mrcs.CustomerId=customers.id) AS mrc_numbers"),
+            ])
+            ->where('customers.id','>',1)
+            ->where('customers.IsDeleted',1)
+            ->orderBy('customers.id','DESC');
+
+            // Apply search
+            if (!empty($search)) {
+                $query->where(function($q) use ($search) {
+                    $q->where('customers.Code', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.Name', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.CustomerCategory', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.TinNumber', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.PhoneNumber', 'LIKE', "%{$search}%")
+                    // ✅ Repeat the subquery for searching
+                    ->orWhereExists(function($subquery) use ($search) {
+                        $subquery->select(DB::raw(1))
+                            ->from('mrcs')
+                            ->whereColumn('mrcs.CustomerId', 'customers.id')
+                            ->where('mrcs.MRCNumber', 'LIKE', "%{$search}%");
+                    });
+                });
+            }
+
+            // Get filtered total BEFORE pagination
+            $filteredTotal = $query->count();
+
+            // Get total count (unfiltered) - consider caching this
+            $total = DB::table('customers')->count();
+
+            // Get paginated results
+            $customers = $query->skip($start)->take($length)->get();
+
+            // Format data with index
+            $data = $customers->map(function($customer, $key) use ($start) {
+                // Convert to array
+                $customerArray = (array) $customer;
+                $customerArray['DT_RowIndex'] = $start + $key + 1;
+                return $customerArray;
+            })->toArray();
+
+            // Prepare response
+            $response = [
+                'draw' => $draw,
+                'recordsTotal' => $filteredTotal,
+                'recordsFiltered' => $filteredTotal,
+                'data' => $data
+            ];
+
+            // Cache response (with TTL)
+            Cache::put(self::CACHE_KEY, $response, self::CACHE_TTL);
+
+            return response()->json($response);
+        }
+        catch (\Exception $e) {
+            \Log::error('DataTable Error: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return response()->json([
+                'error' => true,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     public function fetchTradeName(Request $request){
@@ -232,11 +343,6 @@ class CustomerController extends Controller
         return Response::json(['success' => '1']);
     }
 
-    public function showCustomerData(){
-        $cus = DB::select('SELECT id, Name, Code, CustomerCategory, DefaultPrice, TinNumber, VatNumber, IFNULL(MRCNumber,"") AS MRCNumber, VatType, Witholding, PhoneNumber, OfficePhone, EmailAddress, Address, Website, Country, Memo, ActiveStatus, Reason, IsDeleted, CreditLimitPeriod, CreditLimit, created_at, updated_at,salesamount,MinimumPurchaseAmount,IsWholesaleBefore FROM customers AS cus WHERE cus.id>1 AND cus.IsDeleted=1 ORDER BY id DESC');
-        return datatables()->of($cus)->addIndexColumn()->toJson();
-    }
-
     public function showMrcData($id){
         $customer_mrc_data = DB::select('SELECT mrcs.*,(SELECT COUNT(*) FROM receivings WHERE receivings.CustomerMRC=mrcs.MRCNumber) AS mrc_count FROM mrcs WHERE mrcs.CustomerId='.$id.' ORDER BY mrcs.id ASC');
         return Response::json(['customer_mrc_data' => $customer_mrc_data]);
@@ -387,7 +493,7 @@ class CustomerController extends Controller
 
             'IsAllowedCreditSales' => ['required'],
             'CreditSalesLimitStart' => ['required_if:IsAllowedCreditSales,Allow'],
-            'CreditSalesLimitEnd' => ['nullable','gt:CreditSalesLimitStart'],
+            'CreditSalesLimitEnd' => ['nullable','gte:CreditSalesLimitStart'],
             'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allow'],
             'CreditSalesAdditionPercentage' => ['required_if:IsAllowedCreditSales,Allow'],
             'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allow'],
@@ -782,6 +888,107 @@ class CustomerController extends Controller
         return Response::json(['errors' => $validator->errors()]);
     }
 
+    public function fetchCustomerDoc(){
+        $customer_id = $_POST['customer_id'];
+        $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$customer_id.' AND documents.record_type="customer" ORDER BY documents.id ASC');
+
+        return response()->json(['document_data' => $document_data]);
+    }
+
+    public function uploadCustomerDocument(Request $request){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $findid = $request->uploadRecDoc;
+        $document_upload_data = [];
+
+        $rules = array(
+            'docrow.*.document_type' => 'required',
+            'docrow.*.doc_upload_hidden' => 'required',
+            'docrow.*.upload_date' => 'required',
+            'docrow.*.expiry_date' => 'required_if:docrow.*.document_type,250,251,252',
+            'docrow.*.require_valid_status' => 'required_if:docrow.*.document_type,250,251,252',
+            'docrow.*.doc_status' => 'required',
+        );
+        $v2 = Validator::make($request->all(), $rules);
+
+        if($v2->passes() && $request->docrow != null){
+            DB::beginTransaction();
+            $expiry_flag = 0;
+            try{
+                foreach ($request->docrow as $key => $value){
+                    $doc = $value['doc_upload'] ?? "";
+                    if($doc != null) {
+                        $doc_file = $value['doc_upload'];
+                        $actual_name = $doc_file->getClientOriginalName();
+                        $documentations = $this->randNumber().$findid.'_'.'doc.' . $value['doc_upload']->extension();
+                        $docPathIdentification = public_path() . '/storage/uploads/Customer/Documents';
+                        $docpathnameIdentification = '/storage/uploads/Customer/Documents/'.$documentations;
+                        $doc_file->move($docPathIdentification, $documentations);
+                    }
+                    if($doc == null) {
+                        $documentations = $value['documents'];
+                        $actual_name = $value['doc_actual_name'];
+                    }
+                    
+                    $document_upload_data[] = [
+                        "record_id" => $findid,
+                        "record_type" => "customer",
+                        "document_type" => $value['document_type'],
+                        "date" => $value['upload_date'],
+                        "expiry_date" => $value['expiry_date'],
+                        "doc_name" => $documentations,
+                        "actual_file_name" => $actual_name,
+                        "remark" => $value['doc_remark'],
+                        "allow_trade_with_expiry" => $value['require_valid_status'],
+                        "status" => $value['doc_status'],
+                        "created_at" => Carbon::now(),
+                        "updated_at" => Carbon::now()
+                    ];
+
+                    if($value['require_valid_status'] == "Yes" && $value['doc_status'] == "Expired"){
+                        $expiry_flag = 1;
+                    }
+                }
+
+                DB::table('documents')->where('record_id',$findid)->where('record_type',"customer")->delete();
+                DB::table('documents')->insert($document_upload_data);
+
+                DB::table('customers')->where('customers.id',$findid)->update(['customers.is_contract_expired' => $expiry_flag]);
+
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $findid,
+                    'pagename' => "customer",
+                    'action' => "Document-Uploaded",
+                    'status' => "Document-Uploaded",
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'created_at' => Carbon::now(),
+                    'updated_at'=>Carbon::now()
+                ]);
+
+                DB::commit();
+                return Response::json(['success' => 1,'rec_id' => $findid]);
+            }
+            catch(Exception $e){
+                DB::rollBack();
+                return Response::json(['dberrors' =>  $e->getMessage()]);
+            }
+        }
+        else if($v2->fails()){
+            return response()->json(['errorv2' => $v2->errors()->all()]);
+        }
+        else if($request->docrow == null){
+            return response()->json(['emptyerror' => "error"]);
+        }
+    }
+
+    public function showCustomerDocumentData($id){
+        $document_data = DB::select('SELECT lookuprefs.LookupName AS doc_type,documents.* FROM documents LEFT JOIN lookuprefs ON documents.document_type=lookuprefs.id WHERE documents.record_id='.$id.' AND documents.record_type="customer" ORDER BY documents.id ASC');
+        return datatables()->of($document_data)
+        ->addIndexColumn()
+        ->make(true);
+    }
+
     public function getAllCustomerCon()
     {
         $cus=DB::select('select * from customers where customers.id>1 and customers.CustomerCategory IN("Supplier","Customer&Supplier") order by customers.Name asc');
@@ -894,6 +1101,11 @@ class CustomerController extends Controller
         $blacklist->delete();
         return Response::json(['success' => 'Blacklist Record Deleted success fully',$cname]);
     }
+
+    public function randNumber(): int{
+        return random_int(100000, 999999);
+    }
+
     /**
      * Remove the specified resource from storage.
      *

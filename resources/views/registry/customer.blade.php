@@ -2,100 +2,64 @@
 @section('title')
 @endsection
 @section('content')
-    <div class="app-content content">
-        <section id="responsive-datatable">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header border-bottom">
-                            <h3 class="card-title">Customer/Supplier</h3>
-                            <ul class="nav nav-tabs" role="tablist">
-                                @can('Customer-View')
-                                    <li class="nav-item">
-                                        <a class="nav-link active" id="customer-tab" data-toggle="tab" href="#customer"
-                                            onclick="showcusbtn()" aria-controls="customer" role="tab"
-                                            aria-selected="true">Customer</a>
-                                    </li>
-                                @endcan
-                                @can('Blacklist-View')
-                                    <li class="nav-item">
-                                        <a class="nav-link" id="blacklist-tab" data-toggle="tab" href="#blacklist"
-                                            onclick="showblbtn()" aria-controls="blacklist" role="tab"
-                                            aria-selected="false">Blacklist</a>
-                                    </li>
-                                @endcan
-                            </ul>
-                            <div>
-                                <div id="addbldiv" style="display: none;">
-                                    @can('Blacklist-Add')
-                                        <button id="blacklistaddbtn" type="button"
-                                            class="btn btn-gradient-info btn-sm openBlForm" data-toggle="modal">Add</button>
-                                    @endcan
+    @can('Customer-View')
+        <div class="app-content content">
+            <section id="responsive-datatable">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header border-bottom fit-content mb-0 pb-0">
+                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                    <div class="row">
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: left !important;align-items: center;padding: 10px 5px;">
+                                            <h3 class="card-title form_title">Customer & Supplier</h3>
+                                        </div>
+                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: right !important;align-items: center;padding: 10px 5px;">
+                                            <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="refreshMainDatatbleFn()"><i class="fas fa-sync-alt"></i></button>
+                                            <div class="btn-group">
+                                                @can('Customer-Add')
+                                                <button type="button" class="btn btn-gradient-info btn-sm header-prop addcustomer" id="addcustomer"><i class="fas fa-plus"></i><span class="header-text">&nbsp Add</span></button>
+                                                @endcan
+                                               
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                
                             </div>
-                        </div>
-                        <div class="card-datatable">
-                            <div class="tab-content">
-                                @can('Customer-View')
-                                    <div class="tab-pane active" id="customer" aria-labelledby="customer-tab" role="tabpanel">
-                                        <div style="width:98%; margin-left:1%;">
-                                            <div>
-                                                <table id="customerdatatables" class="display table-bordered table-striped table-hover dt-responsive" style="width:100%;">
-                                                    <thead>
-                                                        <tr>
-                                                            <th style="display: none;">Id</th>
-                                                            <th>#</th>
-                                                            <th>ID</th>
-                                                            <th>Category</th>
-                                                            <th>Name</th>
-                                                            <th>TIN</th>
-                                                            <th>MRC Number</th>
-                                                            <th>VAT Number</th>
-                                                            <th>Price Type</th>
-                                                            <th>Phone Number</th>
-                                                            <th>Status</th>
-                                                            <th></th>
-                                                            <th>Action</th>
-                                                            <th></th>
-                                                            <th></th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody></tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endcan
-                                @can('Blacklist-View')
-                                    <div class="tab-pane" id="blacklist" aria-labelledby="blacklist-tab" role="tabpanel">
-                                        <div style="width:98%; margin-left:1%;">
-                                            <div>
-                                                <table id="datatable-crud-bl" class="display table-bordered table-striped table-hover dt-responsive" style="width:100%;">
-                                                    <thead>
-                                                        <tr>
-                                                            <th style="display: none;">Id</th>
-                                                            <th>ID</th>
-                                                            <th>Name</th>
-                                                            <th>Tin Number</th>
-                                                            <th>Vat Number</th>
-                                                            <th>Phone Number</th>
-                                                            <th style="width:7%;">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody></tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endcan
+
+                            <div class="card-datatable fit-content">
+                                <div style="width:99%; margin-left:0.5%;" id="table-block">
+                                    <table id="customerdatatables" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 mobile-dt" style="width: 100%">
+                                        <thead>
+                                            <tr>
+                                                <th style="display: none;"></th>
+                                                <th style="width:3%;">#</th>
+                                                <th style="width:9%">ID</th>
+                                                <th style="width:9%">Category</th>
+                                                <th style="width:14%">Name</th>
+                                                <th style="width:9%">TIN</th>
+                                                <th style="width:9%" title="MRC Number">MRC No.</th>
+                                                <th style="width:9%" title="VAT Number">VAT No.</th>
+                                                <th style="width:9%">Price Type</th>
+                                                <th style="width:9%" title="Is Credit Sales Allowed">Is Credit Sales Allow.</th>
+                                                <th style="width:9%" title="Phone Number">Phone No.</th>
+                                                <th style="width:8%;">Status</th>
+                                                <th style="width:4%;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="table table-sm"></tbody>
+                                    </table>
+                                </div>
+                                <div style="display: none;">
+                                    <input type="hidden" class="form-control" name="currentdateval" id="currentdateval" value="{{ $curdate }}" readonly />
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
-    </div>
+            </section>
+        </div>
+    @endcan
 
     <!--Start Info Modal -->
     <div class="modal fade text-left fit-content" id="cusInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleNew" aria-hidden="true">
@@ -502,9 +466,11 @@
                                                                             <th style="display: none;"></th>
                                                                             <th style="width:3%;">#</th>
                                                                             <th style="width:13%;">Type</th>
-                                                                            <th style="width:10%;">Date</th>
-                                                                            <th style="width:40%;">Document</th>
-                                                                            <th style="width:24%;">Remark</th>
+                                                                            <th style="width:13%;">Contract/ Sign Date</th>
+                                                                            <th style="width:13%;">Expiry Date</th>
+                                                                            <th style="width:22%;">Document</th>
+                                                                            <th style="width:13%;">Require Valid Contract</th>
+                                                                            <th style="width:13%;">Remark</th>
                                                                             <th style="width:10%;">Status</th>
                                                                         </tr>
                                                                     </thead>
@@ -1595,7 +1561,7 @@
     <!--End Registation Modal -->
 
     <!-- start manage mrc modal-->
-    <div class="modal modal-slide-in event-sidebar fade fit-content" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
+    <div class="modal modal-slide-in event-sidebar fade fit-content" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="MRCRegModal" aria-hidden="true">
         <form id="MRCRegister">
             {{ csrf_field() }}
             <div class="modal-dialog sidebar-xl" style="width: 95%;">
@@ -1612,9 +1578,9 @@
                                     <thead>
                                         <tr style="text-align:center;">
                                             <th style="width:3%;">#</th>
-                                            <th style="width:34%;" title="MRC Number">MRC No.</th>
+                                            <th style="width:34%;" title="MRC Number">MRC No.<b style="color: red; font-size:16px;">*</b></th>
                                             <th style="width:30%;">Remark</th>
-                                            <th style="width:30%;">Status</th>
+                                            <th style="width:30%;">Status<b style="color: red; font-size:16px;">*</b></th>
                                             <th style="width:3%;"></th>
                                         </tr>
                                     </thead>
@@ -1646,6 +1612,68 @@
         </form>
     </div>
     <!--/ end manage mrc modal-->
+
+    <!-- start manage document modal-->
+    <div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
+        <form id="ManageDocumentForm">
+            <div class="modal-dialog sidebar-xl" style="width: 95%;">
+                <div class="modal-content p-0">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
+                    <div class="modal-header mb-1">
+                        <h5 class="modal-title form_title" id="manage-document-title">Manage Documents</h5>
+                        <div class="info_modal_title_lbl info_modal_title_lbl" style="text-align: center;padding-right:30px;"></div>
+                    </div>
+                    <div class="modal-body flex-grow-1 pb-sm-0 pb-3 scrdivhor scrollhor" style="overflow-y:auto;height:100vh;">
+                        <div class="row mr-1 ml-1">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 -1rem;padding: 0 1rem;">
+                                <table id="documentDynamicTable" class="mt-0 rtable form_dynamic_table" style="width: 100%;min-width: 900px;">
+                                    <thead>
+                                        <tr style="text-align:center;">
+                                            <th style="width:3%;">#</th>
+                                            <th style="width:13%;">Type<b style="color: red; font-size:16px;">*</b></th>
+                                            <th style="width:13%;">Contract/ Sign Date<b style="color: red; font-size:16px;">*</b></th>
+                                            <th style="width:13%;">Expiry Date</th>
+                                            <th style="width:16%;">Document<b style="color: red; font-size:16px;">*</b></th>
+                                            <th style="width:16%;">Require Valid Contract<i class="fas fa-info-circle" aria-hidden="true" title="If set to 'Yes', the customer/supplier must have a valid contract to transact. If 'No', contract status is ignored."></i></th>
+                                            <th style="width:13%;">Remark</th>
+                                            <th style="width:10%;">Status<b style="color: red; font-size:16px;">*</b></th>
+                                            <th style="width:3%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th style="background-color:#FFFFFF;padding: 0px 0px 0px 0px">
+                                                <button type="button" name="docmnt_btn" id="docmnt_btn" class="btn btn-sm btn-light" style="color:#28c76f;background-color:#FFFFFF;border-color:#FFFFFF;padding: 4px 5px;font-weight:bold;"><i class="fa fa-plus fa-lg" aria-hidden="true" style="font-size: :14%;"></i></button>
+                                            </th>
+                                            <th colspan="6" style="background-color:#FFFFFF;border-color:#FFFFFF;"></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                                <span class="text-danger">
+                                    <strong class="errordatalabel" id="docmnt-doc-error"></strong>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div style="display: none;">
+                            <select class="select2 form-control" name="DocumentTypeDefault" id="DocumentTypeDefault">
+                                <option selected disabled value=""></option>
+                                @foreach ($doc_type_data as $doc_type)
+                                <option value="{{ $doc_type->id }}">{{ $doc_type->LookupName }}</option>
+                                @endforeach
+                            </select>
+                            <input type="hidden" class="form-control" name="uploadRecDoc" id="uploadRecDoc" readonly="true">
+                        </div>
+                        <button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
+                        <button id="closebutton-doc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <!--/ end manage document modal-->
 
     <!--Start Info Modal -->
     <div class="modal fade text-left" id="blInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
@@ -1856,9 +1884,14 @@
         var gblIndex = 0;
         var customerlist = "";
         var errorcolor = "#ffcccc";
+        var currentdate = $('#currentdateval').val();
+        var contract_ids = [250,251,252];
         var j = 0;
         var i = 0;
         var m = 0;
+        var x3 = 0;
+        var y3 = 0;
+        var z3 = 0;
         $(function() {
             customerCodeSection = $('#customer_code_div');
             customerTINSection = $('#customer_tin_div');
@@ -2737,6 +2770,7 @@
             else if (data.success) {
                 toastrMessage('success',"Successful","Success");
                 createCustomerInfoFn(data.rec_id);
+                refreshtbl();
 
                 $(".info-tab-title").removeClass("active");
                 $(".info-tab-view").removeClass("active");
@@ -2747,7 +2781,6 @@
                 $("#info-mrc-tab").addClass("active");
                 $("#info-mrc-view").addClass("active");
 
-                //cusSuppActiveMRCTabFn();
                 $("#MRCRegModal").modal('hide');
             }
         }
@@ -2843,6 +2876,482 @@
             $(`#MrcNumber${cid}`).prop('readonly', false);
         }
         //------Manage MRC End---------
+
+        //------Manage documentation start------
+        function openDocumentUploadFn(rec_id) {
+            var customer_id = null;
+            var default_date = "1900-01-01";
+            $.ajax({
+                url: '/fetchCustomerDoc',
+                type: 'POST',
+                data: {
+                    customer_id: rec_id,
+                },
+                beforeSend: function() {
+                    blockPage(cardSection, 'Fetching documents...');
+                },
+                complete: function() {
+                    unblockPage(cardSection);
+                },
+                success: function(data) {
+                    $("#documentDynamicTable > tbody").empty();
+                    $.each(data.document_data, function(key, value) {
+                        ++y3;
+                        ++z3;
+                        ++x3;
+                        $("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
+                            <td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
+                            <td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
+                            <td style="width:13%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
+                            <td style="width:13%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" value="${value.date}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
+                            <td style="width:13%;"><input type="text" id="expiry_date${z3}" name="docrow[${z3}][expiry_date]" class="form-control expiry_date${z3}" value="${value.date}" placeholder="YYYY-MM-DD" onchange="expiryDateFn(this)"/></td>
+                            <td style="width:16%;">
+                                <div class="input-group">
+                                    <input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
+                                    <button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view view-doc" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
+                                    <input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][documents]" id="documents${z3}"/>
+                                    <input type="hidden" class="form-control" value="${value.doc_name}" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
+                                    <input type="hidden" class="form-control" value="${value.actual_file_name}" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
+                                <div>
+                            </td>
+                            <td style="width:16%;"><select id="require_valid_status${z3}" class="select2 form-control require_valid_status" name="docrow[${z3}][require_valid_status]" onchange="reqValidContractFn(this)"></select></td>
+                            <td style="width:13%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" value="${value.remark == "" || value.remark == null ? "" : value.remark}" placeholder="Enter remark here"/></td>
+                            <td style="width:10%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
+                            <td style="width:3%;text-align:center;"></td>
+                        </tr>`);
+
+                        var default_document_type = `<option selected value="${value.document_type}">${value.doc_type}</option>`;
+                        var default_allow_expiry = `<option selected value="${value.allow_trade_with_expiry}">${value.allow_trade_with_expiry}</option>`;
+                        var req_valid_contract = '<option value="Yes">Yes</option><option value="No">No</option>';
+
+                        var doc_type_opt = $("#DocumentTypeDefault > option").clone();
+                        $(`#document_type${z3}`).append(doc_type_opt);
+                        $(`#document_type${z3} option[value="${value.document_type}"]`).remove();
+                        $(`#document_type${z3}`).append(default_document_type);
+                        $(`#document_type${z3}`).select2({dropdownCssClass:'cusprop'});
+
+                        var statusdefopt = `<option selected value="${value.status}">${value.status}</option>`;
+                        var current_date = new Date(currentdate);
+                        var expiry_date = new Date(value.expiry_date);
+
+                        var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+                        if(current_date > expiry_date && (contract_ids.includes(Number(value.document_type)))){
+                            statusopt = '<option value="Expired">Expired</option>';
+                        }
+                        $(`#doc_status${z3}`).append(statusopt);
+                        $(`#doc_status${z3} option[value="${value.status}"]`).remove();
+                        $(`#doc_status${z3}`).append(statusdefopt).select2({minimumResultsForSearch: -1});
+
+                        if (contract_ids.includes(Number(value.document_type))){
+                            $(`#require_valid_status${z3}`).append(req_valid_contract);
+                            $(`#require_valid_status${z3} option[value="${value.allow_trade_with_expiry}"]`).remove();
+
+                            flatpickr(`#expiry_date${z3}`, {
+                                dateFormat: 'Y-m-d',
+                                allowInput: true,
+                                clickOpens: true,
+                                minDate: value.date
+                            });
+                        }
+                        else{
+                            flatpickr(`#expiry_date${z3}`, {
+                                dateFormat: 'Y-m-d',
+                                allowInput: false,
+                                clickOpens: false
+                            });
+                        }
+
+                        $(`#require_valid_status${z3}`).append(default_allow_expiry).select2({
+                            placeholder: "Select option here",
+                            minimumResultsForSearch: -1
+                        });
+
+                        flatpickr(`#upload_date${z3}`,{
+                            dateFormat: 'Y-m-d',
+                            allowInput: true,
+                            clickOpens: true,
+                            minDate: default_date,
+                            maxDate: currentdate
+                        });
+
+                        $(`#select2-document_type${z3}-container`).parent().css({
+                            "position": "relative",
+                            "z-index": "2",
+                            "display": "grid",
+                            "table-layout": "fixed",
+                            "width": "100%"
+                        });
+
+                        $(`#select2-doc_status${z3}-container`).parent().css({
+                            "position": "relative",
+                            "z-index": "2",
+                            "display": "grid",
+                            "table-layout": "fixed",
+                            "width": "100%"
+                        });
+                    });
+                    renumberDocRows();
+                }
+            });
+
+            $('#uploadRecDoc').val(rec_id);
+            $('#uploadDocButton').text('Upload');
+            $('#uploadDocButton').prop("disabled", false);
+            $('#manageDocumentModal').modal('show');
+        }
+
+        $("#docmnt_btn").click(function() {
+            var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
+            var default_date = "1900-01-01";
+            ++y3;
+            ++z3;
+            ++x3;
+
+            $("#documentDynamicTable > tbody").append(`<tr id="docrowtr${z3}">
+                <td style="font-weight:bold;width:3%;text-align:center;">${x3}</td>
+                <td style="display:none;"><input type="hidden" name="docrow[${z3}][docvals]" id="docvals${z3}" class="docvals form-control" readonly="true" style="font-weight:bold;" value="${z3}"/></td>
+                <td style="width:13%;"><select id="document_type${z3}" class="select2 form-control document_type" onchange="docTypeFn(this)" name="docrow[${z3}][document_type]"></select></td>
+                <td style="width:13%;"><input type="text" id="upload_date${z3}" name="docrow[${z3}][upload_date]" class="form-control upload_date${z3}" placeholder="YYYY-MM-DD" readonly onchange="uploadDateFn(this)"/></td>
+                <td style="width:13%;"><input type="text" id="expiry_date${z3}" name="docrow[${z3}][expiry_date]" class="form-control expiry_date${z3}" placeholder="YYYY-MM-DD" readonly onchange="expiryDateFn(this)"/></td>
+                <td style="width:16%;">
+                    <div class="input-group">
+                        <input class="form-control fileuploads" type="file" id="doc_upload${z3}" name="docrow[${z3}][doc_upload]" onchange="docmntUploadFn(this)" accept=".jpg, .jpeg, .png,.pdf" style="width:85%;">
+                        <button type="button" id="doc_view${z3}" class="btn btn-light btn-sm doc_view" onclick="previewDocFn(this,'doc')" style="color:#00cfe8;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px;width:9%;display:none;" title="Open uploaded document"><i class="fas fa-eye fa-lg" aria-hidden="true"></i></button>
+                        <input type="hidden" class="form-control" name="docrow[${z3}][documents]" id="documents${z3}"/>
+                        <input type="hidden" class="form-control" name="docrow[${z3}][doc_upload_hidden]" id="doc_upload_hidden${z3}"/>
+                        <input type="hidden" class="form-control" name="docrow[${z3}][doc_actual_name]" id="doc_actual_name${z3}"/>
+                    <div>
+                </td>
+                <td style="width:16%;"><select id="require_valid_status${z3}" class="select2 form-control require_valid_status" name="docrow[${z3}][require_valid_status]" onchange="reqValidContractFn(this)"></select></td>
+                <td style="width:13%;"><input type="text" name="docrow[${z3}][doc_remark]" id="cont_remark${z3}" class="cont_remark form-control" placeholder="Enter remark here"/></td>
+                <td style="width:10%;"><select id="doc_status${z3}" class="select2 form-control doc_status" name="docrow[${z3}][doc_status]"></select></td>
+                <td style="width:3%;text-align:center;"><button type="button" id="remove_doc_btn${z3}" class="btn btn-light btn-sm remove_doc_btn" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF;padding: 1px 1px"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
+            </tr>`);
+
+            var default_option = `<option selected disabled value=""></option>`;
+            var doc_type_opt = $("#DocumentTypeDefault > option").clone();
+            $(`#document_type${z3}`).append(doc_type_opt);
+            $(`#document_type${z3}`).append(default_option);
+            $(`#document_type${z3}`).val(null).select2({
+                placeholder: "Select type here...",
+                dropdownCssClass: 'cusprop',
+            });
+
+            $(`#require_valid_status${z3}`).empty().select2({
+                placeholder: "Select type & date first",
+                minimumResultsForSearch: -1
+            });
+
+            var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+            $(`#doc_status${z3}`).append(statusopt).select2({
+                placeholder: "Select status here",
+                minimumResultsForSearch: -1
+            });
+
+            flatpickr(`#upload_date${z3}`, {
+                dateFormat: 'Y-m-d',
+                allowInput: true,
+                clickOpens: true,
+                minDate: default_date,
+                maxDate: currentdate
+            });
+
+            flatpickr(`#expiry_date${z3}`, {
+                dateFormat: 'Y-m-d',
+                allowInput: true,
+                clickOpens: false
+            });
+
+            $(`#select2-document_type${z3}-container`).parent().css({
+                "position": "relative",
+                "z-index": "2",
+                "display": "grid",
+                "table-layout": "fixed",
+                "width": "100%"
+            });
+
+            $(`#select2-doc_status${z3}-container`).parent().css({
+                "position": "relative",
+                "z-index": "2",
+                "display": "grid",
+                "table-layout": "fixed",
+                "width": "100%"
+            });
+
+            renumberDocRows();
+            $("#docmnt-doc-error").html("");
+        });
+
+        $(document).on('click', '.remove_doc_btn', function() {
+            $(this).parents('tr').remove();
+            var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
+            renumberDocRows();
+            --x3;
+        });
+
+        function docmntUploadFn(ele) {
+            var cont_val = $(ele).closest('tr').find('.docvals').val();
+            $(`#doc_view${cont_val}`).show();
+            $(`#doc_upload${cont_val}`).css("background", "white");
+            $(`#doc_upload_hidden${cont_val}`).val(cont_val);
+        }
+
+        function uploadDateFn(ele) {
+            var cont_val = $(ele).closest('tr').find('.docvals').val();
+            $(`#upload_date${cont_val}`).css("background", "white");
+            validateExpiryDateFn(cont_val);
+        }
+
+        function validateExpiryDateFn(doc_indx){
+            var default_date = "1900-01-01";
+            var doc_type = $(`#document_type${doc_indx}`).val();
+            var start_date = $(`#upload_date${doc_indx}`).val();
+
+            if (contract_ids.includes(Number(doc_type)) && (start_date !== "")) {
+                flatpickr(`#expiry_date${doc_indx}`, {
+                    dateFormat: 'Y-m-d',
+                    allowInput: true,
+                    clickOpens: true,
+                    minDate: start_date
+                });
+            }
+            else {
+                $(`#expiry_date${doc_indx}`).val("");
+                flatpickr(`#expiry_date${doc_indx}`, {
+                    dateFormat: 'Y-m-d',
+                    allowInput: false,
+                    clickOpens: false
+                });
+            }
+        }
+
+        function validateReqValidContractFn(doc_indx){
+            var req_valid_contract = "";
+            var doc_type = $(`#document_type${doc_indx}`).val();
+
+            if (contract_ids.includes(Number(doc_type))) {
+                req_valid_contract = '<option value="Yes">Yes</option><option value="No">No</option>';
+            }
+
+            $(`#require_valid_status${doc_indx}`).append(req_valid_contract).val(null).select2({
+                placeholder: "Select option here",
+                minimumResultsForSearch: -1
+            });
+        }
+
+        function expiryDateFn(ele) {
+            var cont_val = $(ele).closest('tr').find('.docvals').val();
+            var expiry_date = $(`#expiry_date${cont_val}`).val();
+            var doc_type = $(`#document_type${cont_val}`).val();
+            var current_date = new Date(currentdate);
+            var expiry_date = new Date(expiry_date);
+            var statusopt = "";
+
+            if(current_date > expiry_date && (contract_ids.includes(Number(doc_type)))){
+                statusopt = '<option value="Expired">Expired</option>';
+            }
+            else{
+                statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+            }
+            $(`#doc_status${z3}`).empty().append(statusopt).select2({
+                placeholder: "Select status here",
+                minimumResultsForSearch: -1
+            });
+            $(`#expiry_date${cont_val}`).css("background", "white");
+        }
+
+        function reqValidContractFn(ele) {
+            var cont_val = $(ele).closest('tr').find('.docvals').val();
+            $(`#select2-require_valid_status${cont_val}-container`).parent().css('background-color','white');
+        }
+
+        function docTypeFn(ele) {
+            var doc_indx = $(ele).closest('tr').find('.docvals').val();
+
+            $(`#select2-document_type${doc_indx}-container`).parent().css({
+                "background-color": "white",
+                "position": "relative",
+                "z-index": "2",
+                "display": "grid",
+                "table-layout": "fixed",
+                "width": "100%"
+            });
+
+            validateExpiryDateFn(doc_indx);
+            validateReqValidContractFn(doc_indx);
+        }
+
+        function previewDocFn(ele, type) {
+            var indx = "";
+            var rec_id = "";
+            var file_name = "";
+            var file_inp = "";
+            var document_folder = "";
+            if (type == "doc") {
+                indx = $(ele).closest('tr').find('.docvals').val();
+                rec_id = $(`#documents${indx}`).val();
+                file_name = $(`#documents${indx}`).val();
+                file_inp = `doc_upload${indx}`;
+                document_folder = "Documents";
+            }
+            if (type == "con") {
+                indx = $(ele).closest('tr').find('.contvals').val();
+                rec_id = $(`#contracts${indx}`).val();
+                file_name = $(`#contracts${indx}`).val();
+                file_inp = `cont_document${indx}`;
+                document_folder = "Contracts";
+            }
+
+            const features = 'width=1000,height=700,scrollbars=yes,resizable=yes,location=yes,toolbar=yes,menubar=yes';
+
+            // =========================
+            // ADD / CREATE MODE
+            // =========================
+            if (!rec_id) {
+
+                const fileInput = $(`#${file_inp}`)[0];
+
+                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                    toastrMessage('error', 'Please select a file first!', 'Error');
+                    return;
+                }
+
+                const file = fileInput.files[0];
+
+                const isImage = file.type.startsWith('image/');
+                const isPDF = file.type === 'application/pdf';
+
+                if (!isImage && !isPDF) {
+                    toastrMessage('error', 'Only PDF and Image files can be opened in new window!', 'Error');
+                    return;
+                }
+
+                const blobUrl = URL.createObjectURL(file);
+                window.open(blobUrl, '_blank', features);
+
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+                return;
+            }
+
+            // =========================
+            // EDIT MODE
+            // =========================
+            if (!file_name) {
+                toastrMessage('error', 'No file found!', 'Error');
+                return;
+            }
+
+            const filePath = `/storage/uploads/Customer/${document_folder}/${file_name}`;
+            window.open(filePath, '_blank', features);
+        }
+
+        function openDocFn(row_id, doc_name, doc_type) {
+            var link = `../../../storage/uploads/Customer/Documents/${doc_name}`;
+            window.open(link, '', 'width=1200,height=800,scrollbars=yes');
+        }
+
+        function renumberDocRows() {
+            $('#documentDynamicTable tr').each(function(index, el) {
+                $(this).children('td').first().text(index++);
+            });
+        }
+
+        $('#ManageDocumentForm').submit(function(e) {
+            e.preventDefault();
+            let formData = new FormData(this);
+            $.ajax({
+                url: '/uploadCustomerDocument',
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                beforeSend: function() {
+                    blockPage(cardSection, 'Uploading documents...');
+
+                    $('#uploadDocButton').text('Uploading...');
+                    $('#uploadDocButton').prop("disabled", true);
+                },
+                success: async function(data) {
+                    await uploadDocumentFn(data);
+                    unblockPage(cardSection);
+                },
+                error: function() {
+                    unblockPage(cardSection);
+                }
+            });
+        });
+
+        function uploadDocumentFn(data) {
+            if (data.errorv2) {
+                $('#documentDynamicTable > tbody > tr').each(function(index) {
+                    let k = $(this).find('.docvals').val()
+                    var doc_type = $(`#document_type${k}`).val();
+                    var doc_date = $(`#upload_date${k}`).val();
+                    var docuplaod = $(`#doc_upload${k}`).val();
+                    var doc_upload = $(`#doc_upload_hidden${k}`).val();
+                    var expiry_date = $(`#expiry_date${k}`).val();
+                    var req_valid_contract = $(`#require_valid_status${k}`).val();
+
+                    if (isNaN(parseFloat(doc_type)) || parseFloat(doc_type) == 0) {
+                        $(`#select2-document_type${k}-container`).parent().css('background-color', errorcolor);
+                    }
+                    if (($(`#upload_date${k}`).val()) != undefined) {
+                        if (doc_date == "" || doc_date == null) {
+                            $(`#upload_date${k}`).css("background", errorcolor);
+                        }
+                    }
+                    if (doc_upload == null || doc_upload == "") {
+                        $(`#doc_upload${k}`).css("background", errorcolor);
+                    }
+                    if (contract_ids.includes(Number(doc_type)) && (expiry_date == "" || expiry_date == null)) {
+                        $(`#expiry_date${k}`).css("background", errorcolor);
+                    }
+                    if (contract_ids.includes(Number(doc_type)) && (req_valid_contract == "" || req_valid_contract == null)) {
+                        $(`#select2-require_valid_status${k}-container`).parent().css('background-color', errorcolor);
+                    }
+                });
+                $('#uploadDocButton').text('Upload');
+                $('#uploadDocButton').prop("disabled", false);
+                toastrMessage('error', "Please fill all highlighted required fields", "Error");
+                unblockPage(cardSection);
+            } 
+            else if (data.dberrors) {
+                $('#uploadDocButton').text('Upload');
+                $('#uploadDocButton').prop("disabled", false);
+                toastrMessage('error', "Please contact administrator", "Error");
+                unblockPage(cardSection);
+            } 
+            else if (data.emptyerror) {
+                $('#uploadDocButton').text('Upload');
+                $('#uploadDocButton').prop("disabled", false);
+                toastrMessage('error', "You should add atleast one document", "Error");
+                unblockPage(cardSection);
+            } 
+            else if (data.success) {
+                toastrMessage('success', "Successful", "Success");
+                //createCustomerInfoFn(data.rec_id);
+
+                $(".info-tab-title").removeClass("active");
+                $(".info-tab-view").removeClass("active");
+
+                $("#cus-sup-info-others-tab").addClass("active");
+                $("#cus-sup-info-others-view").addClass("active");
+
+                $("#info-mrc-tab").removeClass("active");
+                $("#info-mrc-view").removeClass("active");
+
+                $("#info-document-tab").addClass("active");
+                $("#info-document-view").addClass("active");
+
+                $("#manageDocumentModal").modal('hide');
+            }
+        }
+
+        function openDocFn(row_id, doc_name, doc_type) {
+            var link = `../../../storage/uploads/Customer/Documents/${doc_name}`;
+            window.open(link, '', 'width=1200,height=800,scrollbars=yes');
+        }
+        //------Manage documentation ends------
 
         //Reset forms or modals starts
         function closeModalWithClearValidation() {
@@ -3179,41 +3688,36 @@
         //dropdown events ends
 
         //page load event starts
-        $(document).ready(function() {
-            customerdatalist();
-            blacklistcustomer();
+        $(document).ready(async function() {
+            await customerdatalist();
+            //blacklistcustomer();
         });
 
         //page load events ends
         function customerdatalist() {
             customerlist = $('#customerdatatables').DataTable({
-                responsive: true,
+                destroy: true,
                 processing: true,
                 serverSide: true,
                 searchHighlight: true,
-                scrollY:'55vh',
+                "order": [
+                    [0, "desc"]
+                ],
+                "lengthMenu": [25, 50, 100, 250, 500],
+                "pagingType": "simple",
+                language: {
+                    search: '',
+                    searchPlaceholder: "Search here",
+                },
+                //scrollY:'100%',
+                scrollY: '65vh',
                 scrollX: true,
                 scrollCollapse: true,
-                order: [[ 0, "desc" ]],
-                lengthMenu: [[50, 100], [50, 100]],
-                language: { search: '', searchPlaceholder: "Search here"},
-                dom:'<"row mt-75"' +
-                '<"col-lg-12 col-xl-6" f>' +
-                '<"col-lg-12 col-xl-6 pl-xl-75 pl-0"<"dt-action-buttons text-xl-right text-lg-left text-md-right text-left d-flex align-items-center justify-content-lg-end align-items-center flex-sm-nowrap flex-wrap mr-1 mt-2"<"mr-1">B>>' +
-                '>t' +
-                '<"d-flex justify-content-between mx-2 row mb-1"' +
-                '<"col-sm-12 col-md-3"i>' +'<"col-sm-12 col-md-6">' +
-                '<"col-sm-12 col-md-3"p>' +
-                '>',
-                buttons: [
-                    {
-                    text:'<i data-feather="plus"></i>Add',
-                    className: 'btn btn-gradient-info btn-sm addcustomer',
-                    init: function (api, node, config) {
-                        $(node).removeClass('btn-secondary');
-                    }
-                    }
-                ],
+                deferRender: true,
+                fixedHeader: true,
+                dom: "<'row'<'col-sm-3 col-md-2 col-4'f><'col-sm-3 col-md-2 col-4 mt-1 product-filter-1'><'col-sm-3 col-md-2 col-4 mt-1 product-filter-2'>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
                 ajax: {
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -3222,94 +3726,135 @@
                     type: 'DELETE',
                     dataType: "json",
                     beforeSend: function () { 
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
+                        blockPage(cardSection, 'Loading customer and/or supplier...');
                     },
                     complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });
-                        setFocus();     
+                        setFocus();
+                        $('#customerdatatables').DataTable().columns.adjust();  
+                    },
+                    error: function() {
+                        unblockPage(cardSection);
                     },
                 },
-                columns: [
-                    {data: 'id',name: 'id','visible': false},
-                    { data: 'DT_RowIndex'},
-                    {data: 'Code',name: 'Code'},
-                    {data: 'CustomerCategory',name: 'CustomerCategory' },
-                    {data: 'Name',name: 'Name'},
-                    {data: 'TinNumber',name: 'TinNumber'},
-                    {data: 'MRCNumber',name: 'MRCNumber'},
-                    {data: 'VatNumber',name: 'VatNumber'},
-                    {data: 'DefaultPrice',name: 'DefaultPrice'},
-                    {data: 'PhoneNumber',name: 'PhoneNumber','visible': false},
-                    {data: 'ActiveStatus',name: 'ActiveStatus'},
-                    {data: 'salesamount',name: 'salesamount','visible': false}, 
-                    {data:'id',name:'id'},
-                    {data: 'CreditLimit',name: 'CreditLimit','visible': false}, 
-                    {data: 'IsWholesaleBefore',name: 'IsWholesaleBefore','visible': false},
-                ],
-                columnDefs: [
-                {
-                    targets:8,
-                    render:function(data,type,row,meta){
-                        var wholesaleexpire="Wholesale Expire";
-                        switch(row.DefaultPrice){
-                            case 'Wholeseller':
-                                if(parseFloat(row.IsWholesaleBefore)==0){
-                                    return "<span style='color:#F6C23E;font-weight:bold'>New Wholesale</span>";
-                                }
-                                else if(parseFloat(row.CreditLimit)>parseFloat(row.salesamount) && parseFloat(row.IsWholesaleBefore)>=1){
-                                    return "<span style='color:#f44336;font-weight:bold'>"+wholesaleexpire+"</span>";
-                                }
-                                else{
-                                    return 'Wholesale';
-                                }    
-                            break;
-                            case 'Retailer':
+                columns: [{
+                        data: 'id',
+                        name: 'id',
+                        'visible': false
+                    },
+                    {
+                        data: 'DT_RowIndex',
+                        width: "3%"
+                    },
+                    {
+                        data: 'Code',
+                        name: 'Code',
+                        width: "9%"
+                    },
+                    {
+                        data: 'CustomerCategory',
+                        name: 'CustomerCategory',
+                        width: "9%"
+                    },
+                    {
+                        data: 'Name',
+                        name: 'Name',
+                        width: "14%"
+                    },
+                    {
+                        data: 'TinNumber',
+                        name: 'TinNumber',
+                        width: "9%"
+                    },
+                    {
+                        data: 'mrc_numbers',
+                        name: 'mrc_numbers',
+                        width: "9%"
+                    },
+                    {
+                        data: 'VatNumber',
+                        name: 'VatNumber',
+                        width: "9%"
+                    },
+                    {
+                        data: 'DefaultPrice',
+                        name: 'DefaultPrice',
+                        "render": function(data, type, row, meta) {
+                            var wholesaleexpire = "Wholesale Expire";
+                            switch(row.DefaultPrice){
+                                case 'Wholeseller':
+                                    if(parseFloat(row.IsWholesaleBefore) == 0){
+                                        return "<span style='color:#F6C23E;font-weight:bold'>New Wholesale</span>";
+                                    }
+                                    else if(parseFloat(row.CreditLimit) > parseFloat(row.salesamount) && parseFloat(row.IsWholesaleBefore) >= 1){
+                                        return `<span style='color:#f44336;font-weight:bold'>${wholesaleexpire}</span>`;
+                                    }
+                                    else{
+                                        return 'Wholesale';
+                                    }    
+                                break;
+                                case 'Retailer':
                                     return 'Retail';
-                            break;
-                        default:
-                            return data;    
-                        }
-                    }
-                },
-                {
-                    targets:10,
-                    render:function(data,type,row,meta){
-                        switch(data){
-                            case 'Active':
-                                return "<span style='color:#4CAF50;font-weight:bold;text-shadow:1px 1px 10px #4CAF50'>"+data+ "</span>";
                                 break;
                             default:
-                                return "<span style='color:#f44336;font-weight:bold;text-shadow:1px 1px 10px #f44336'>"+data+ "</span>";
-                        }
+                                return data;    
+                            }
+                        },
+                        width: "9%"
+                    },
+                    {
+                        data: 'IsAllowedCreditSales',
+                        name: 'IsAllowedCreditSales',
+                        width: "9%"
+                    },
+                    {
+                        data: 'PhoneNumber',
+                        name: 'PhoneNumber',
+                        width: "9%"
+                    },
+                    {
+                        data: 'ActiveStatus',
+                        name: 'ActiveStatus',
+                        "render": function(data, type, row, meta) {
+                            if (data == "Active") {
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            } 
+                            else if (data == "Inactive") {
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            } 
+                            else {
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                        },
+                        width: "7%"
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        "render": function ( data, type, row, meta ) {
+                            return `<div class="text-center"><a class="customerInfo" href="javascript:void(0)" onclick="customerInfo(${row.id})" data-id="rec_${row.id}" id="rec_${row.id}" title="Open customer and/or supplier information page"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>`;
+                        },
+                        width: "4%"
                     }
+                ],
+                "initComplete": function(settings, json) {
+                    unblockPage(cardSection);
                 },
-                {
-                    targets: 12,
-                    render: function ( data, type, row, meta ) {
-                        var anchor='<a class="customerInfo" href="javascript:void(0)" onclick="customerInfo('+data+')" data-id='+data+' title="View customers"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
-                        return anchor;
-                    }
-                }],
+                drawCallback: function() {
+                    this.api().columns().every(function() {
+                        var column = this;
+                        var header = $(column.header()).text().trim();
+
+                        $(column.nodes()).each(function() {
+                            $(this).attr('data-title', header);
+                        });
+                    });
+                    $(customerlist).DataTable().columns.adjust();
+                    unblockPage(cardSection);
+                },
+                fixedHeader: {
+                    header: true,
+                    headerOffset: $('.header-navbar').outerHeight(),
+                },
             });
         }
 
@@ -3648,6 +4193,11 @@
             customerlist.ajax.reload(function() {
                 unblockPage(cardSection);
             }, false);
+        }
+
+        function refreshMainDatatbleFn() {
+            var oTable = $('#customerdatatables').dataTable();
+            oTable.fnDraw(false);
         }
 
         function editCustomerFn(recordId) {
@@ -4300,6 +4850,7 @@
                     $("#statusid").val(recordId);
                     await getCustomerDataFn(data);
                     await getMRCDataFn(recordId);
+                    await getDocumentDataFn(recordId);
                     unblockPage(cardSection);
                 },
                 error: function() {
@@ -4601,6 +5152,93 @@
                         },
                         width:"30%"
                     }, 
+                ],
+            });
+        }
+
+        function getDocumentDataFn(recordId){
+            $('#info-document-datatable').DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: true,
+                paging: false,
+                info: false,
+                searchHighlight: true,
+                "order": [
+                    [0, "asc"]
+                ],
+                language: {
+                    search: '',
+                    searchPlaceholder: "Search here"
+                },
+                autoWidth: false,
+                deferRender: true,
+                dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+                ajax: {
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    url: '/showCustomerDocumentData/' + recordId,
+                    type: 'POST',
+                },
+                columns: [{
+                        data: 'id',
+                        name: 'id',
+                        'visible': false
+                    },
+                    {
+                        data: 'DT_RowIndex',
+                        width: '3%',
+                    },
+                    {
+                        data: 'doc_type',
+                        name: 'doc_type',
+                        width: '13%',
+                    },
+                    {
+                        data: 'date',
+                        name: 'date',
+                        width: '13%',
+                    },
+                    {
+                        data: 'expiry_date',
+                        name: 'expiry_date',
+                        width: '13%',
+                    },
+                    {
+                        data: 'actual_file_name',
+                        name: 'actual_file_name',
+                        width: '22%',
+                        "render": function(data, type, row, meta) {
+                            return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
+                        }
+                    },
+                    {
+                        data: 'allow_trade_with_expiry',
+                        name: 'allow_trade_with_expiry',
+                        width: '13%',
+                    },
+                    {
+                        data: 'remark',
+                        name: 'remark',
+                        width: '13%',
+                    },
+                    {
+                        data: 'status',
+                        name: 'status',
+                        "render": function(data, type, row, meta) {
+                            if (data == "Active") {
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            } else if (data == "Inactive") {
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            } else {
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                        },
+                        width: "10%"
+                    },
                 ],
             });
         }
