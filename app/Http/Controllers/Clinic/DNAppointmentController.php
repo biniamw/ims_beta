@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers\Clinic;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\AppointmentSaveRequest;
@@ -161,14 +159,18 @@ public function generateCase(Request $request)
         ], 422);
     }
 
+    // Capture doctor ID from either request format ('doctor_id' from Swal or fallback)
+    $doctorId = $request->input('doctor_id')
+                ?? $request->input('assign_assigned_doctor')
+                ?? $appt->assigned_doctor
+                ?? auth()->id();
+
     DB::beginTransaction();
     try {
         $dentalCase = new DentalCase();
         $dentalCase->dn_appointment_id = $appt->id;
         $dentalCase->dn_patient_id     = $appt->patient_id;
-
-        // Fallback to current authenticated user if no doctor is passed in request
-        $dentalCase->doctor_id         = $request->input('assign_assigned_doctor') ?? auth()->id();
+        $dentalCase->doctor_id         = $doctorId;
 
         // Generate Case Number Safely
         $count = DentalCase::count();
@@ -186,18 +188,21 @@ public function generateCase(Request $request)
             'description' => 'Automatically created from Appointment: ' . $appt->appointment_no
         ]);
 
-        // Synchronize state markers
-        $appt->havecase = 1;
-        $appt->case_id  = $dentalCase->id;
+        // Synchronize appointment state markers AND update assigned doctor
+        $appt->havecase        = 1;
+        $appt->case_id        = $dentalCase->id;
+        $appt->assigned_doctor = $doctorId; // Updated doctor on appointment record
         $appt->save();
+
         $this->broadcastUpdate($appt, 'send', 'appointment');
         DB::commit();
 
         return response()->json([
-            'success' => true,
-            'message' => 'Dental case generated successfully!',
-            'case_no' => $dentalCase->case_no,
-            'case_id' => $dentalCase->id
+            'success'   => true,
+            'message'   => 'Dental case generated successfully!',
+            'case_no'   => $dentalCase->case_no,
+            'case_id'   => $dentalCase->id,
+            'doctor_id' => $doctorId
         ], 200);
 
     } catch (\Exception $e) {
