@@ -473,10 +473,5 @@
             <td style="width: 50%;"></td>
         </tr>
     </table>
-
-    <div class="drug-alert">
-        <strong>* Drug screen 10 include:</strong> COC, MOR, AM, THC, mAMP, BZO, PCP, BAR, MTD, MDMA
-    </div>
-
 </body>
 </html>

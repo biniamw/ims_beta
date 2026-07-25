@@ -616,7 +616,6 @@
                                                                     data-status-in-chair-triage="{{ config('dn_constants.triage_in_chair_appointment_status') }}"
                                                                     data-status-scheduled="{{ config('dn_constants.scheduled_appointment_status') }}"
                                                                     data-status-treatment="{{ config('dn_constants.checked_in_appointment_status') }}">
-
                                                                 </div>
 
                                                         </div>
@@ -13740,12 +13739,6 @@ const generateSelectElement = (id, title, options) => `
                 });
             }
 
-            /**
- * Processes and renders the latest action log card context dynamically.
- * Handles integer-based status comparisons and empty state scheduled views.
- * * @param {Object|null} latestAction - The latest action log payload data.
- * @param {Object|null} appointment  - The contextual active appointment wrapper state.
- */
 function handleLatestActionRendering(latestAction, appointment, responsePayload = null) {
     const doctorsTarget = $('#queueDoctorsContainer');
     doctorsTarget.empty();
@@ -13811,13 +13804,20 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
     let memoContent = '—';
 
     if (actionRemarks) {
+        // Standardize replacement patterns across both assignment and triage formats
         actionRemarks = actionRemarks.replace(/<b><u>(?:Doctor\s+)?Assignment\s*\(.*?\):<\/u><\/b>/gi, '<b><u>From:</u></b>');
-        // Handle alternative bolding structure that might appear in nrsMemo
-        actionRemarks = actionRemarks.replace(/<b>Assigned:<\/b>\s*.*?<br>/i, '');
-        actionRemarks = actionRemarks.replace(/^<br>/i, '').replace(/<br>\s*<b><u>Memo:<\/u><\/b>/i, '||MEMO_SPLIT||').replace(/<br>\s*<b>Memo:<\/b>/i, '||MEMO_SPLIT||');
+
+        // Remove 'Assigned:' line if present to isolate room/assignment text and memo cleanly
+        actionRemarks = actionRemarks.replace(/<b>Assigned:<\/b>\s*([^<]+)<br>/i, '$1<br>');
+        actionRemarks = actionRemarks.replace(/^<br>/i, '');
+
+        // Splitting memo block cleanly using flexible regex
+        actionRemarks = actionRemarks
+            .replace(/<br\s*\/?>\s*<b><u>Memo:<\/u><\/b>/gi, '||MEMO_SPLIT||')
+            .replace(/<br\s*\/?>\s*<b>Memo:<\/b>/gi, '||MEMO_SPLIT||');
 
         const parts = actionRemarks.split('||MEMO_SPLIT||');
-        transferLine = parts[0] ? parts[0].replace(/<br>/gi, ' ').trim() : '';
+        transferLine = parts[0] ? parts[0].replace(/<br\s*\/?>/gi, ' ').trim() : '';
         memoContent = parts[1] ? parts[1].replace(/<\/?p>/gi, '').trim() : '—';
     }
 
@@ -13828,7 +13828,7 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
 
     // 4. Determine structural layout strategies based on active Integer comparisons
     if (appointmentStatus === triageStatusConfig) {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> Check-in for triage</div>`;
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-clipboard-list mr-25 text-warning"></i> ${actionText || 'Check-in for triage'}</div>`;
         memoContainerHtml = standardMemoHtml;
     } else if (appointmentStatus === treatmentStatusConfig) {
         primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25 text-primary"></i> Checkin for treatment: ${assignedDoctorName}</div>`;
@@ -13859,7 +13859,6 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
     `;
     doctorsTarget.append(actionHtml);
 }
-
 
             function loadSubmittedTriageData(appointmentId, membershipId) {
                 $('.medqclass').html(`
@@ -14242,9 +14241,6 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
                 scrollX: true,
                 scrollCollapse: true,
                     // Standard sort by Lab No
-                    order: [
-                        [1, 'desc']
-                    ],
                     searchHighlight: true,
                     lengthMenu: [
                         [25, 50, 100],
@@ -21680,11 +21676,11 @@ function editRadiographyRecord(recordId) {
     const addDropdownHtml = generateDropdownItems(addActions);
 
     const buttonContentHtml = (canRequestTriage || canAddTriage) ? `
-        <div class="row w-100 mx-0 justify-content-start justify-content-md-end match-height">
+        <div class="row">
             ${canRequestTriage ? `
             <div class="${canAddTriage ? 'col-6 col-sm-6' : 'col-12 col-sm-12'} col-lg-6 px-12">
-                <div class="btn-group w-100">
-                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="fa-solid fa-paper-plane mr-10"></i>
                         <span class="header-text">Request Triage</span>
                     </button>
@@ -21696,8 +21692,8 @@ function editRadiographyRecord(recordId) {
 
             ${canAddTriage ? `
             <div class="${canRequestTriage ? 'col-6 col-sm-6' : 'col-12 col-sm-12'} col-lg-6 px-12">
-                <div class="btn-group w-100">
-                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn d-flex align-items-center justify-content-center w-100" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-gradient-info btn-sm dropdown-toggle form_btn" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                         <i class="fa-solid fa-plus mr-10"></i>
                         <span class="header-text">Add Triage</span>
                     </button>
