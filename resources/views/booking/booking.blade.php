@@ -4534,8 +4534,8 @@ $useEthiopianBookingCalendar = !(
                                                     </div>
 
                                                     <div class="collapse mt-50" id="{{ $collapseId }}">
-                                                        @foreach ($datedEvents->unique('booking_id') as $event)
-                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                        @foreach ($datedEvents as $event)
+                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                 draggable="{{ in_array((int) ($event['status_id'] ?? 0), [16, 17], true) ? 'true' : 'false' }}"
                                                                 data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                 data-booking-date="{{ $event['booking_date'] }}"
@@ -4543,7 +4543,7 @@ $useEthiopianBookingCalendar = !(
                                                                 data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                 data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                 data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                 data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                 data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                 data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -4560,7 +4560,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                 <div class="booking-card-header-line">
                                                                     <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                 </div>
                                                                 <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                 <div class="booking-card-meta">
@@ -4586,9 +4586,9 @@ $useEthiopianBookingCalendar = !(
                                                         $availableTherapists = max($totalTherapists - $bookedTherapists, 0);
                                                     @endphp
 
-                                                    @foreach ($datedEvents->unique('booking_id') as $event)
+                                                    @foreach ($datedEvents as $event)
                                                         <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
-                                                        <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                        <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                             draggable="{{ in_array((int) ($event['status_id'] ?? 0), [16, 17], true) ? 'true' : 'false' }}"
                                                             data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                             data-booking-date="{{ $event['booking_date'] }}"
@@ -4596,7 +4596,7 @@ $useEthiopianBookingCalendar = !(
                                                             data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                             data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                             data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                            data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                            data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                             data-client-name="{{ $event['client_name'] ?? '' }}"
                                                             data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                             data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -4613,7 +4613,7 @@ $useEthiopianBookingCalendar = !(
 
                                                             <div class="booking-card-header-line">
                                                                 <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                             </div>
                                                             <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                             <div class="booking-card-meta">
@@ -4882,8 +4882,8 @@ $useEthiopianBookingCalendar = !(
                                                     </div>
 
                                                     <div class="collapse mt-50" id="{{ $collapseId }}">
-                                                        @foreach ($datedEvents->unique('booking_id') as $event)
-                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                        @foreach ($datedEvents as $event)
+                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                 draggable="{{ in_array((int) ($event['status_id'] ?? 0), [16, 17], true) ? 'true' : 'false' }}"
                                                                 data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                 data-booking-date="{{ $event['booking_date'] }}"
@@ -4891,7 +4891,7 @@ $useEthiopianBookingCalendar = !(
                                                                 data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                 data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                 data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                 data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                 data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                 data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -4908,7 +4908,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                 <div class="booking-card-header-line">
                                                                     <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                 </div>
                                                                 <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                 <div class="booking-card-meta">
@@ -4934,9 +4934,9 @@ $useEthiopianBookingCalendar = !(
                                                         $availableTherapists = max($totalTherapists - $bookedTherapists, 0);
                                                     @endphp
 
-                                                    @foreach ($datedEvents->unique('booking_id') as $event)
+                                                    @foreach ($datedEvents as $event)
                                                         <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
-                                                        <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                        <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                             draggable="{{ in_array((int) ($event['status_id'] ?? 0), [16, 17], true) ? 'true' : 'false' }}"
                                                             data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                             data-booking-date="{{ $event['booking_date'] }}"
@@ -4944,7 +4944,7 @@ $useEthiopianBookingCalendar = !(
                                                             data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                             data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                             data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                            data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                            data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                             data-client-name="{{ $event['client_name'] ?? '' }}"
                                                             data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                             data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -4961,7 +4961,7 @@ $useEthiopianBookingCalendar = !(
 
                                                             <div class="booking-card-header-line">
                                                                 <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                             </div>
                                                             <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                             <div class="booking-card-meta">
@@ -5372,15 +5372,15 @@ $useEthiopianBookingCalendar = !(
                                                             </div>
 
                                                             <div class="collapse mt-50" id="{{ $collapseId }}">
-                                                                @foreach ($datedEvents->unique('booking_id') as $event)
-                                                                    <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                @foreach ($datedEvents as $event)
+                                                                    <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                         data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                         data-booking-date="{{ $event['booking_date'] }}"
                                                                         data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
                                                                         data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                         data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                         data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                        data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                        data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                         data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                         data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                         data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -5398,7 +5398,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                         <div class="booking-card-header-line">
                                                                             <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                            <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                            <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                         </div>
                                                                         <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                         <div class="booking-card-meta">
@@ -5413,16 +5413,16 @@ $useEthiopianBookingCalendar = !(
 
                                                         @else
 
-                                                            @foreach ($datedEvents->unique('booking_id') as $event)
+                                                            @foreach ($datedEvents as $event)
                                                                 <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
-                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                     data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                     data-booking-date="{{ $event['booking_date'] }}"
                                                                     data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
                                                                     data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                     data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                     data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                    data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                    data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                     data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                     data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                     data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -5440,7 +5440,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                     <div class="booking-card-header-line">
                                                                         <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                     </div>
                                                                     <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                     <div class="booking-card-meta">
@@ -5620,15 +5620,15 @@ $useEthiopianBookingCalendar = !(
                                                         </div>
 
                                                         <div class="collapse mt-50" id="{{ $collapseId }}">
-                                                            @foreach ($datedEvents->unique('booking_id') as $event)
-                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                            @foreach ($datedEvents as $event)
+                                                                <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                     data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                     data-booking-date="{{ $event['booking_date'] }}"
                                                                     data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
                                                                     data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                     data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                     data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                    data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                    data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                     data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                     data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                     data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -5646,7 +5646,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                     <div class="booking-card-header-line">
                                                                         <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                        <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                     </div>
                                                                     <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                     <div class="booking-card-meta">
@@ -5661,16 +5661,16 @@ $useEthiopianBookingCalendar = !(
 
                                                     @else
 
-                                                        @foreach ($datedEvents->unique('booking_id') as $event)
+                                                        @foreach ($datedEvents as $event)
                                                             <div class="booking-card-wrap" data-booking-date="{{ $event['booking_date'] }}">
-                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}"
+                                                            <div class="booking-card frontdesk-booking-card {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}"
                                                                 data-booking-service-id="{{ $event['id'] ?? '' }}"
                                                                 data-booking-date="{{ $event['booking_date'] }}"
                                                                 data-booking-display-date="{{ $useEthiopianBookingCalendar ? ($event['booking_date_ethiopian'] ?? '') : ($event['booking_date'] ?? '') }}"
                                                                 data-booking-id="{{ $event['booking_id'] ?? '' }}"
                                                                 data-booking-code="{{ $event['booking_code'] ?? '' }}"
                                                                 data-status-id="{{ $event['status_id'] ?? '' }}"
-                                                                data-status-name="{{ $event['status_name'] ?? 'Booked' }}"
+                                                                data-status-name="{{ $event['service_status_name'] ?? $event['status_name'] ?? 'Booked' }}"
                                                                 data-client-name="{{ $event['client_name'] ?? '' }}"
                                                                 data-client-phone="{{ $event['client_phone'] ?? '' }}"
                                                                 data-booking-client-count="{{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}"
@@ -5688,7 +5688,7 @@ $useEthiopianBookingCalendar = !(
 
                                                                 <div class="booking-card-header-line">
                                                                     <span class="booking-card-code">{{ $event['booking_code'] ?? 'Booking' }}</span>
-                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['status_name'] ?? 'Booked') }}</span>
+                                                                    <span class="booking-card-status {{ $bookingStatusClass($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}">{{ $bookingStatusDisplay($event['service_status_name'] ?? $event['status_name'] ?? 'Booked') }}</span>
                                                                 </div>
                                                                 <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                 <div class="booking-card-meta">
@@ -6317,21 +6317,30 @@ $useEthiopianBookingCalendar = !(
                 <div class="row mt-0">
                     <div class="col-md-12">
                         <div class="card booking-info-summary-card mb-1">
-                            <div class="card-header booking-info-details-header">
+                            <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
+                                 data-toggle="collapse"
+                                 data-target="#AssignmentTherapistDetailsCollapse_booking_info"
+                                 aria-expanded="true"
+                                 aria-controls="AssignmentTherapistDetailsCollapse_booking_info">
                                 <span>Basic Information</span>
+                                <span id="assignmentTherapistBookingInfoAccordionToggle" class="text-uppercase font-weight-bold tab-text">
+                                    Collapse <i class="fas fa-minus-circle text-secondary"></i>
+                                </span>
                             </div>
-                            <div class="card-body">
-                                <!-- Booking # stays in the header span above (next to
-                                     Close) and Status is hidden app-wide for now (see
-                                     Assignment Information modal) — this card mirrors
-                                     that modal's own Basic Information exactly:
-                                     Booking Date / Service Date / Booked By / Remark,
-                                     one row, evenly split, Remark truncated not wrapped. -->
-                                <div class="assignment-basic-info-row">
-                                    <div><strong>Booking Date:</strong> <span id="assignment_therapist_info_date" class="assignment-basic-info-value text-secondary"></span></div>
-                                    <div><strong>Service Date:</strong> <span id="assignment_therapist_info_service_date" class="assignment-basic-info-value text-secondary"></span></div>
-                                    <div><strong>Booked By:</strong> <span id="assignment_therapist_info_booked_by" class="assignment-basic-info-value text-secondary"></span></div>
-                                    <div><strong>Remark:</strong> <span id="assignment_therapist_info_remark" class="assignment-basic-info-value text-secondary"></span></div>
+                            <div id="AssignmentTherapistDetailsCollapse_booking_info" class="collapse show">
+                                <div class="card-body">
+                                    <!-- Booking # stays in the header span above (next to
+                                         Close) and Status is hidden app-wide for now (see
+                                         Assignment Information modal) — this card mirrors
+                                         that modal's own Basic Information exactly:
+                                         Booking Date / Service Date / Booked By / Remark,
+                                         one row, evenly split, Remark truncated not wrapped. -->
+                                    <div class="assignment-basic-info-row">
+                                        <div><strong>Booking Date:</strong> <span id="assignment_therapist_info_date" class="assignment-basic-info-value text-secondary"></span></div>
+                                        <div><strong>Service Date:</strong> <span id="assignment_therapist_info_service_date" class="assignment-basic-info-value text-secondary"></span></div>
+                                        <div><strong>Booked By:</strong> <span id="assignment_therapist_info_booked_by" class="assignment-basic-info-value text-secondary"></span></div>
+                                        <div><strong>Remark:</strong> <span id="assignment_therapist_info_remark" class="assignment-basic-info-value text-secondary"></span></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -10052,6 +10061,15 @@ $useEthiopianBookingCalendar = !(
             // Information card can show Booking #/Date/Status/Remark
             // without a second round-trip to /booking/{id}/details.
             let activeAssignmentBookingInfo = null;
+            // "Back to Checked In" (undo-assign-therapist) clears floor/
+            // room/start time from the row so it can render as pending
+            // (editable) again — see the backend for why that can't be
+            // avoided — but the values it clears are stashed here (keyed by
+            // booking_service_id, from the undo endpoint's own response) so
+            // the reopened pending row can be pre-filled with what was
+            // there before instead of starting blank. One-shot: consumed
+            // and deleted the moment that row's pending card is built.
+            let assignmentUndoPreservedValues = {};
 
             // Start Service / Finish Service / Undo Assignment moved into
             // the Assign modal's own footer buttons, operating on whichever
@@ -10365,7 +10383,7 @@ $useEthiopianBookingCalendar = !(
             // without a code change. Shared across every item block in the
             // Assign modal — unlike therapists/rooms, floor choices aren't
             // scoped to a category.
-            function loadAssignmentFloorOptionsInto($select) {
+            function loadAssignmentFloorOptionsInto($select, presetValue) {
                 return $.get("{{ url('/spa-settings/floors') }}")
                     .done(function (response) {
                         const floors = (response.floors || []).filter(function (f) {
@@ -10377,6 +10395,11 @@ $useEthiopianBookingCalendar = !(
                         }).join('');
 
                         $select.html('<option value="">Select floor</option>' + options);
+
+                        if (presetValue) {
+                            $select.val(presetValue);
+                        }
+
                         refreshSelectpicker($select);
                     })
                     .fail(function () {
@@ -10391,7 +10414,7 @@ $useEthiopianBookingCalendar = !(
             // select is disabled with a placeholder rather than demanding a
             // pick that doesn't exist (disabled, not hidden, so every row
             // keeps the same columns in the table).
-            function loadAssignmentRoomOptionsInto(serviceId, $select) {
+            function loadAssignmentRoomOptionsInto(serviceId, $select, presetValue) {
                 return $.get("{{ url('/booking/assignment-available-rooms') }}", { booking_service_id: serviceId })
                     .done(function (response) {
                         const rooms = response.rooms || [];
@@ -10407,6 +10430,11 @@ $useEthiopianBookingCalendar = !(
                         }).join('');
 
                         $select.html('<option value="">Select room</option>' + options).prop('disabled', false);
+
+                        if (presetValue) {
+                            $select.val(String(presetValue));
+                        }
+
                         refreshSelectpicker($select);
                     })
                     .fail(function () {
@@ -10499,7 +10527,7 @@ $useEthiopianBookingCalendar = !(
                             '<div class="assignment-therapist-card-header">' +
                                 '<span class="assignment-therapist-card-row-number">' + rowNumber + '</span>' +
                                 '<input type="checkbox" class="assignment-therapist-item-select-row">' +
-                                '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
+                                '<div class="assignment-therapist-card-client">' + bookingInfoClientTextWithName(item) + '</div>' +
                                 '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge(statusLabel) + '</div>' +
                                 '<div class="assignment-therapist-card-action">' + actionsCell + '</div>' +
                             '</div>' +
@@ -10522,8 +10550,9 @@ $useEthiopianBookingCalendar = !(
                 );
             }
 
-            // Hidden by default, only shown when the currently-checked row
-            // (single-selection — see the change handler below) is
+            // Hidden by default, only shown when the currently-checked
+            // row(s) (same-status multi-select — see the change handler
+            // below, which keeps every checked row in the same state) are
             // actually eligible for that specific action: Start Service
             // only once a row is Assigned but not yet started, Finish
             // Service only once it's In Service (started, not finished).
@@ -10545,6 +10574,20 @@ $useEthiopianBookingCalendar = !(
                 finished: 'Back to Started'
             };
 
+            // Which "bucket" a card's checkbox belongs to for same-status
+            // multi-select (see the change handler below) — a brand-new
+            // "+ Add Service" row has no data-state of its own yet (isn't a
+            // real service until saved) but goes through the same Assign
+            // button a still-pending/Checked In row does, so the two group
+            // together instead of being treated as different states.
+            function assignmentRowGroupKey($block) {
+                if ($block.hasClass('assignment-therapist-new-row')) {
+                    return 'pending';
+                }
+
+                return $block.data('state') || 'pending';
+            }
+
             function syncAssignmentTherapistActionsVisibility() {
                 const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
                 const $checkedBlock = $checked.length ? $checked.closest('.assignment-therapist-item-block') : null;
@@ -10558,11 +10601,12 @@ $useEthiopianBookingCalendar = !(
                     .html('<i class="fa-solid fa-rotate-left mr-50"></i> ' + (assignmentUndoLabels[state] || 'Undo'));
 
                 // Same rule as Start/Finish/Undo above — Assign only ever acts
-                // on the single checked row (see the change handler below), so
-                // it only makes sense to show it once that row is actually
-                // checked (or there's just the one row, pre-checked for you)
-                // and that row is something Assign can act on: still-pending,
-                // or a brand-new "+ Add Service" row (which has no data-state
+                // on checked rows sharing one state (see the change handler
+                // below), so it only makes sense to show it once at least
+                // one is actually checked (or there's just the one row,
+                // pre-checked for you) and that state is something Assign
+                // can act on: still-pending, or a brand-new "+ Add Service"
+                // row (which has no data-state
                 // of its own yet since it isn't a real service until saved).
                 $('#assignment_therapist_confirm_btn')
                     .toggle(state === 'pending' || isNewRow)
@@ -10607,7 +10651,7 @@ $useEthiopianBookingCalendar = !(
             // this input's own class, so .find('.assignment-therapist-item-
             // start-time') can't accidentally match the alt one too) stays
             // a clean 24-hour "HH:MM" for minutesOf()/the backend either way.
-            function initAssignmentStartTimeFlatpickr($input, minTime) {
+            function initAssignmentStartTimeFlatpickr($input, minTime, presetValue) {
                 if (!$.fn.flatpickr) {
                     return;
                 }
@@ -10624,7 +10668,7 @@ $useEthiopianBookingCalendar = !(
                     altFormat: 'h:i K',
                     altInputClass: 'form-control form-control-sm',
                     minTime: minTime || undefined,
-                    defaultDate: minTime || undefined,
+                    defaultDate: presetValue || minTime || undefined,
                     onChange: function () {
                         // flatpickr's own native change dispatch isn't
                         // reliable enough inside a table that gets rebuilt
@@ -10685,13 +10729,15 @@ $useEthiopianBookingCalendar = !(
                 // item already has therapists_id set from booking time but
                 // still needs Floor/Room assignment, so it must still show
                 // up here rather than being treated as already handled.
-                // Oldest check-in first in both groups — whoever's been
-                // waiting longest shows at the top, so staff work the queue
-                // in the order clients actually arrived instead of whatever
-                // order the API happened to return. Missing checked_in_at
-                // (shouldn't normally happen — every row here came from a
-                // checked-in client) sorts last rather than throwing the
-                // whole order off.
+                // Oldest check-in first across the WHOLE list, pending and
+                // already-assigned rows interleaved together — whoever's
+                // been waiting longest shows at the top regardless of
+                // status, so a service just added to an older booking
+                // doesn't jump ahead of one that's already assigned/
+                // started/finished just because it still needs action.
+                // Missing checked_in_at (shouldn't normally happen — every
+                // row here came from a checked-in client) sorts last rather
+                // than throwing the whole order off.
                 const byOldestCheckIn = function (a, b) {
                     const aTime = a.checked_in_at ? new Date(String(a.checked_in_at).replace(' ', 'T')).getTime() : NaN;
                     const bTime = b.checked_in_at ? new Date(String(b.checked_in_at).replace(' ', 'T')).getTime() : NaN;
@@ -10705,27 +10751,17 @@ $useEthiopianBookingCalendar = !(
                     return aTime - bTime;
                 };
 
-                const pending = (items || []).filter(function (item) {
-                    return !item.without_service && !item.floor;
+                const combined = (items || []).filter(function (item) {
+                    return !item.without_service;
                 }).sort(byOldestCheckIn);
-                // Already through Assign — shown read-only (see
-                // renderAssignmentTherapistExistingRow above) purely so
-                // Start Service / Finish Service / Undo Assignment (the
-                // footer buttons) have rows to select, and so Status is
-                // visible for the whole booking in one place, not just the
-                // still-pending rows.
-                const existing = (items || []).filter(function (item) {
-                    return !item.without_service && !!item.floor;
-                }).sort(byOldestCheckIn);
+                const pendingCount = combined.filter(function (item) { return !item.floor; }).length;
 
                 const blocks = [];
-                // Shared across both loops below (pending first, then
-                // existing — same order they're actually appended in) so
-                // the row number reflects each card's on-screen position,
-                // not which of the two groups it happens to belong to.
+                // Shared across the merged loop below so the row number
+                // reflects each card's actual on-screen position.
                 let rowNumber = 0;
 
-                if (pending.length) {
+                if (combined.length) {
                     // Same "no past times today" rule as applyPastTimeMaskToSelect()
                     // on the booking form, just checked against this booking's
                     // own date instead of the #booking_date field (which isn't
@@ -10734,7 +10770,19 @@ $useEthiopianBookingCalendar = !(
                     const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
                     const nowHHMMForAssign = getCurrentTimeHHMM();
 
-                    pending.forEach(function (item) {
+                    // Already-assigned/started/finished rows render read-only
+                    // (see renderAssignmentTherapistExistingRow above) and
+                    // aren't added to the returned `blocks` array: only
+                    // pending rows go through the therapist/floor/room AJAX
+                    // loaders and "Assign" submit below — these are
+                    // selectable (for the footer's Start/Finish/Undo
+                    // buttons) but not submitted the same way.
+                    combined.forEach(function (item) {
+                        if (item.floor) {
+                            $container.append(renderAssignmentTherapistExistingRow(item, ++rowNumber));
+                            return;
+                        }
+
                         const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
                         const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
                         // Built per row (not once for the whole modal) — a
@@ -10758,13 +10806,23 @@ $useEthiopianBookingCalendar = !(
                             ? startTimeFloorCandidates.sort().slice(-1)[0]
                             : null;
 
+                        // Just undone via "Back to Checked In" — pre-fill
+                        // Start Time (and, below, Floor/Room) with what was
+                        // there before instead of blank. One-shot: cleared
+                        // right after reading so it doesn't leak into a
+                        // later, unrelated re-render of the same row.
+                        const preservedValues = assignmentUndoPreservedValues[item.id] || null;
+                        const startTimePreset = preservedValues && preservedValues.planned_start_time
+                            ? String(preservedValues.planned_start_time).slice(0, 5)
+                            : null;
+
                         const $block = $(
                             '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending">' +
                                 '<div class="card-body">' +
                                     '<div class="assignment-therapist-card-header">' +
                                         '<span class="assignment-therapist-card-row-number">' + (++rowNumber) + '</span>' +
                                         '<input type="checkbox" class="assignment-therapist-item-select-row">' +
-                                        '<div class="assignment-therapist-card-client">' + bookingInfoClientText(item) + '</div>' +
+                                        '<div class="assignment-therapist-card-client">' + bookingInfoClientTextWithName(item) + '</div>' +
                                         '<div class="assignment-therapist-card-status">' + assignmentCustomerStatusBadge('Checked In') + '</div>' +
                                         '<div class="assignment-therapist-card-action">' +
                                             '<button type="button" class="btn btn-icon btn-flat-danger btn-sm assignment-therapist-remove-row-btn" data-service-id="' + item.id + '" title="Remove Service">' +
@@ -10809,11 +10867,12 @@ $useEthiopianBookingCalendar = !(
                         );
 
                         $container.append($block);
-                        initAssignmentStartTimeFlatpickr($block.find('.assignment-therapist-item-start-time'), startTimeMin);
-                        blocks.push({ item: item, $block: $block, unavailable: false });
+                        initAssignmentStartTimeFlatpickr($block.find('.assignment-therapist-item-start-time'), startTimeMin, startTimePreset);
+                        blocks.push({ item: item, $block: $block, unavailable: false, preservedValues: preservedValues });
+                        delete assignmentUndoPreservedValues[item.id];
                     });
 
-                    if ($.fn.selectpicker) {
+                    if (pendingCount && $.fn.selectpicker) {
                         // No container override — inside a fixed-position Bootstrap
                         // modal, bootstrap-select's container:'body' positioning
                         // math comes out wrong (menu renders offset from its
@@ -10839,32 +10898,18 @@ $useEthiopianBookingCalendar = !(
                         // opens on top of the row itself instead of below it.
                         $container.find('.selectpicker').selectpicker({ liveSearch: true, size: false, dropupAuto: false });
                     }
-                }
-
-                // Already-assigned/started/finished rows — read-only,
-                // appended after the pending ones so the rows that actually
-                // need action stay at the top. Not part of the returned
-                // `blocks` array: only pending rows go through the
-                // therapist/floor/room AJAX loaders and "Assign" submit
-                // below — these are selectable (for the footer's Start/
-                // Finish/Undo buttons) but not submitted the same way.
-                existing.forEach(function (item) {
-                    $container.append(renderAssignmentTherapistExistingRow(item, ++rowNumber));
-                });
-
-                if (!pending.length && !existing.length) {
+                } else {
                     $container.html('<div class="text-muted text-center p-3">No assignable services on this booking.</div>');
                 }
 
-                // Only one row can ever be checked at a time (see the
-                // single-selection change handler below) — cards default to
-                // unchecked when there's more than one, since staff pick
-                // the specific one to act on rather than the modal assuming
-                // one for them. With exactly one card (pending or
-                // already-processed) across the whole list there's nothing
-                // to choose between, so that one starts pre-checked
-                // instead.
-                const preCheck = (pending.length + existing.length) === 1;
+                // Cards default to unchecked when there's more than one,
+                // since staff pick which one(s) to act on rather than the
+                // modal assuming for them (same-status multi-select is
+                // still opt-in via the checkboxes — see the change handler
+                // below). With exactly one card (pending or already-
+                // processed) across the whole list there's nothing to
+                // choose between, so that one starts pre-checked instead.
+                const preCheck = combined.length === 1;
                 $container.find('.assignment-therapist-item-select-row').prop('checked', preCheck);
                 syncAssignmentTherapistActionsVisibility();
 
@@ -10883,6 +10928,13 @@ $useEthiopianBookingCalendar = !(
                 // do; kept for callers that may need an Add-Service-less
                 // view later).
                 $('#assignment_therapist_add_row_wrapper').toggle(allowAddService !== false);
+
+                // Reset to expanded on every open — same as the Assignment
+                // Information/Booking Information modals' own Basic
+                // Information card — rather than remembering whatever
+                // collapsed/expanded state was left over from last time.
+                $('#AssignmentTherapistDetailsCollapse_booking_info').collapse('show');
+                $('#assignmentTherapistBookingInfoAccordionToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
 
                 const info = activeAssignmentBookingInfo || {};
                 // Booking # lives in the header span (next to Close) only —
@@ -10984,10 +11036,16 @@ $useEthiopianBookingCalendar = !(
                             refreshSelectpicker($select);
                         });
 
+                    // Just undone via "Back to Checked In" — preselect
+                    // Floor/Room with what was there before instead of
+                    // leaving them on their blank defaults (see
+                    // assignmentUndoPreservedValues above).
+                    const preserved = block.preservedValues || null;
+
                     return $.when(
                         therapistsPromise,
-                        loadAssignmentRoomOptionsInto(serviceId, $room),
-                        loadAssignmentFloorOptionsInto($floor)
+                        loadAssignmentRoomOptionsInto(serviceId, $room, preserved ? preserved.spa_rooms_id : null),
+                        loadAssignmentFloorOptionsInto($floor, preserved ? preserved.floor : null)
                     );
                 });
 
@@ -11137,15 +11195,20 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 // This new row starts pre-checked (see its template above)
-                // — single-selection only allows one row checked at a
-                // time, so every other row has to yield to it.
-                $('#assignment_therapist_items_container .assignment-therapist-item-select-row')
+                // — same-status multi-select (see the change handler
+                // below) groups it with any other still-pending/Checked In
+                // rows already checked (both submit through the same
+                // Assign button), so only rows in a different state have
+                // to yield to it.
+                $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
                     .not($row.find('.assignment-therapist-item-select-row'))
-                    .prop('checked', false);
-                // A brand-new row has no data-state (isn't pending/
-                // assigned/started/finished — it doesn't exist as a real
-                // service yet), so this always ends up hiding Start/
-                // Finish/Undo, same as checking nothing at all.
+                    .each(function () {
+                        const $otherBlock = $(this).closest('.assignment-therapist-item-block');
+
+                        if (assignmentRowGroupKey($otherBlock) !== 'pending') {
+                            $(this).prop('checked', false);
+                        }
+                    });
                 syncAssignmentTherapistActionsVisibility();
             }
 
@@ -11482,6 +11545,14 @@ $useEthiopianBookingCalendar = !(
                     $('#assignmentMaterialIssueBasicInfoToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
                 });
 
+            $('#AssignmentTherapistDetailsCollapse_booking_info')
+                .on('show.bs.collapse', function () {
+                    $('#assignmentTherapistBookingInfoAccordionToggle').html('Collapse <i class="fas fa-minus-circle text-secondary"></i>');
+                })
+                .on('hide.bs.collapse', function () {
+                    $('#assignmentTherapistBookingInfoAccordionToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
+                });
+
             // Clear a row's validation error as soon as the user fixes it,
             // instead of leaving the red text/border up until the next
             // "Assign All" click re-validates. changed.bs.select is what
@@ -11526,11 +11597,26 @@ $useEthiopianBookingCalendar = !(
             // other one, so Assign, and Start Service/Finish Service/Undo
             // Assignment in the footer buttons, always act on exactly one
             // unambiguous row.
+            // Same-status multi-select — checking a row alongside others
+            // already checked in the same state (Checked In/pending,
+            // Assigned, In Service, Service Completed) leaves them all
+            // checked, so one Start/Finish/Undo/Assign click can batch-act
+            // on every one of them; checking a row in a different state
+            // clears whatever was checked before, since a batch action can
+            // only ever run against rows sharing one state at a time.
             $(document).on('change', '#assignment_therapist_items_container .assignment-therapist-item-select-row', function () {
                 if ($(this).is(':checked')) {
-                    $('#assignment_therapist_items_container .assignment-therapist-item-select-row')
+                    const groupKey = assignmentRowGroupKey($(this).closest('.assignment-therapist-item-block'));
+
+                    $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
                         .not(this)
-                        .prop('checked', false);
+                        .each(function () {
+                            const $otherBlock = $(this).closest('.assignment-therapist-item-block');
+
+                            if (assignmentRowGroupKey($otherBlock) !== groupKey) {
+                                $(this).prop('checked', false);
+                            }
+                        });
                 }
 
                 syncAssignmentTherapistActionsVisibility();
@@ -11788,92 +11874,114 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 const $action = $(this);
-                $action.addClass('disabled').attr('aria-disabled', 'true');
                 const anyNewRow = submissions.some(function (s) { return s.isNewRow; });
-                blockUI(assignmentModalBlockTarget(), anyNewRow
-                    ? 'Adding service Please Wait...'
-                    : (submissions.length > 1 ? 'Assigning therapists Please Wait...' : 'Assigning therapist Please Wait...'));
 
-                const token = $('input[name="_token"]').first().val();
-                const requests = submissions.map(function (s) {
-                    // A new row only ever creates the service here — no
-                    // chained assign call, no Floor/Room/Start Time to send
-                    // (see addNewAssignmentTherapistRow()'s own comment for
-                    // why). It lands as a normal Checked In / pending card
-                    // once this refreshes, to be assigned separately later
-                    // exactly like any other already-checked-in client.
-                    const request = s.isNewRow
-                        ? $.post("{{ url('/booking/assignment-add-service') }}", {
-                            _token: token,
-                            reference_service_id: groupRootItem.id,
-                            category_id: s.categoryId,
-                            service_id: s.newServiceId,
-                            selection_mode: s.selectionMode,
-                            therapist_id: s.selectionMode === 'request' ? s.therapistId : null,
-                            service_time: s.bookedTime
-                        })
-                        : $.post("{{ url('/booking/assignment-assign-therapist') }}", {
-                            _token: token,
-                            booking_service_id: s.serviceId,
-                            therapist_id: s.therapistId,
-                            selection_mode: s.selectionMode,
-                            floor: s.floor,
-                            spa_rooms_id: s.roomId,
-                            start_time: s.startTime
-                        });
+                // Actually posts the batch — split out so it can run only
+                // after the confirmation modal below is accepted, instead
+                // of firing the moment Assign is clicked.
+                function proceedWithAssignmentSubmit() {
+                    $action.addClass('disabled').attr('aria-disabled', 'true');
+                    blockUI(assignmentModalBlockTarget(), anyNewRow
+                        ? 'Adding service Please Wait...'
+                        : (submissions.length > 1 ? 'Assigning therapists Please Wait...' : 'Assigning therapist Please Wait...'));
 
-                    if (s.isNewRow) {
-                        return request;
-                    }
+                    const token = $('input[name="_token"]').first().val();
+                    const requests = submissions.map(function (s) {
+                        // A new row only ever creates the service here — no
+                        // chained assign call, no Floor/Room/Start Time to send
+                        // (see addNewAssignmentTherapistRow()'s own comment for
+                        // why). It lands as a normal Checked In / pending card
+                        // once this refreshes, to be assigned separately later
+                        // exactly like any other already-checked-in client.
+                        const request = s.isNewRow
+                            ? $.post("{{ url('/booking/assignment-add-service') }}", {
+                                _token: token,
+                                reference_service_id: groupRootItem.id,
+                                category_id: s.categoryId,
+                                service_id: s.newServiceId,
+                                selection_mode: s.selectionMode,
+                                therapist_id: s.selectionMode === 'request' ? s.therapistId : null,
+                                service_time: s.bookedTime
+                            })
+                            : $.post("{{ url('/booking/assignment-assign-therapist') }}", {
+                                _token: token,
+                                booking_service_id: s.serviceId,
+                                therapist_id: s.therapistId,
+                                selection_mode: s.selectionMode,
+                                floor: s.floor,
+                                spa_rooms_id: s.roomId,
+                                start_time: s.startTime
+                            });
 
-                    // On top of the one generic toast below for the whole
-                    // batch, highlight this row's own Start Time the same
-                    // way a client-side time conflict already does — the
-                    // "cannot be in the past" check only really becomes
-                    // stale between opening the picker and submitting (the
-                    // clock moves on), so the server is the only thing that
-                    // catches it reliably, but staff still deserve to see
-                    // *which* field it's complaining about, not just a toast.
-                    return request.fail(function (xhr) {
-                        const message = xhr.responseJSON?.message || '';
-
-                        if (/past/i.test(message)) {
-                            s.$block.find('.assignment-therapist-item-start-time-error').text(message);
-                            s.$block.find('.assignment-therapist-item-start-time').addClass('is-invalid');
+                        if (s.isNewRow) {
+                            return request;
                         }
+
+                        // On top of the one generic toast below for the whole
+                        // batch, highlight this row's own Start Time the same
+                        // way a client-side time conflict already does — the
+                        // "cannot be in the past" check only really becomes
+                        // stale between opening the picker and submitting (the
+                        // clock moves on), so the server is the only thing that
+                        // catches it reliably, but staff still deserve to see
+                        // *which* field it's complaining about, not just a toast.
+                        return request.fail(function (xhr) {
+                            const message = xhr.responseJSON?.message || '';
+
+                            if (/past/i.test(message)) {
+                                s.$block.find('.assignment-therapist-item-start-time-error').text(message);
+                                s.$block.find('.assignment-therapist-item-start-time').addClass('is-invalid');
+                            }
+                        });
                     });
-                });
 
-                $.when.apply($, requests).done(function () {
-                    if (typeof toastr !== 'undefined') {
-                        toastr.success(anyNewRow
-                            ? (submissions.length > 1 ? 'Services added.' : 'Service added.')
-                            : (submissions.length > 1 ? 'Therapists assigned.' : 'Therapist assigned.'));
+                    $.when.apply($, requests).done(function () {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success(anyNewRow
+                                ? (submissions.length > 1 ? 'Services added.' : 'Service added.')
+                                : (submissions.length > 1 ? 'Therapists assigned.' : 'Therapist assigned.'));
+                        }
+
+                        // Stays open — per client request, same as Start/Finish/
+                        // Undo — so staff can keep assigning the rest of the
+                        // table instead of it closing and having to be reopened
+                        // for the next row. Reuses their shared refresh helper,
+                        // which reloads the Therapist & Placement table live
+                        // along with every other place a service's status shows
+                        // (Client Assignment table, Therapist Timing, Frontdesk
+                        // grid, Booking Information modal).
+                        refreshAfterAssignmentServiceAction();
+                    }).fail(function (xhr) {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.error(xhr.responseJSON?.message || 'Failed to assign one or more therapists.');
+                        }
+
+                        // No full refresh happens on failure (see .done()
+                        // above) — re-sync button labels/visibility against
+                        // whatever's still checked, in case anything here
+                        // changed (a row skipped for a disabled therapist
+                        // select, etc.) rather than leaving stale ones showing.
+                        syncAssignmentTherapistActionsVisibility();
+                    }).always(function () {
+                        $action.removeClass('disabled').removeAttr('aria-disabled');
+                        unblockUI(assignmentModalBlockTarget());
+                    });
+                }
+
+                showBookingActionConfirmation({
+                    title: anyNewRow
+                        ? (submissions.length > 1 ? 'Add Services' : 'Add Service')
+                        : (submissions.length > 1 ? 'Assign Therapists' : 'Assign Therapist'),
+                    message: anyNewRow
+                        ? 'Add the new service(s) now? They will show as Checked In and can be assigned a therapist separately afterward.'
+                        : (submissions.length > 1
+                            ? 'Assign the selected therapist(s) to ' + submissions.length + ' service(s) now?'
+                            : 'Assign the selected therapist to this service now?'),
+                    confirmText: anyNewRow ? 'Add Service' : 'Assign',
+                    actionSelector: '#assignment_therapist_confirm_btn',
+                    onConfirm: function () {
+                        proceedWithAssignmentSubmit();
                     }
-
-                    // Stays open — per client request, same as Start/Finish/
-                    // Undo — so staff can keep assigning the rest of the
-                    // table instead of it closing and having to be reopened
-                    // for the next row. Reuses their shared refresh helper,
-                    // which reloads the Therapist & Placement table live
-                    // along with every other place a service's status shows
-                    // (Client Assignment table, Therapist Timing, Frontdesk
-                    // grid, Booking Information modal).
-                    refreshAfterAssignmentServiceAction();
-                }).fail(function (xhr) {
-                    if (typeof toastr !== 'undefined') {
-                        toastr.error(xhr.responseJSON?.message || 'Failed to assign one or more therapists.');
-                    }
-
-                    // No full refresh happens on failure (see .done()
-                    // above) — re-sync button labels/visibility against
-                    // whatever's still checked, in case anything here
-                    // changed (a row skipped for a disabled therapist
-                    // select, etc.) rather than leaving stale ones showing.
-                    syncAssignmentTherapistActionsVisibility();
-                }).always(function () {
-                    $action.removeClass('disabled').removeAttr('aria-disabled');
-                    unblockUI(assignmentModalBlockTarget());
                 });
             });
 
@@ -12000,8 +12108,20 @@ $useEthiopianBookingCalendar = !(
                             _token: $('input[name="_token"]').first().val(),
                             booking_service_id: row.serviceId
                         }, extraData || {}))
-                            .done(function () {
+                            .done(function (response) {
                                 successCount++;
+
+                                // Only assignment-undo-therapist's response
+                                // carries these — stash them so the row's
+                                // reopened pending card can restore floor/
+                                // room/start time instead of starting blank.
+                                if (response && 'previous_floor' in response) {
+                                    assignmentUndoPreservedValues[row.serviceId] = {
+                                        floor: response.previous_floor,
+                                        spa_rooms_id: response.previous_spa_rooms_id,
+                                        planned_start_time: response.previous_planned_start_time
+                                    };
+                                }
                             })
                             .fail(function (xhr) {
                                 // The booking number, not row.serviceId (an
@@ -12101,7 +12221,7 @@ $useEthiopianBookingCalendar = !(
             // tab, deliberately not duplicated here.
             const assignmentUndoStepCopy = {
                 assigned: {
-                    message: 'This clears the assigned therapist, ticket, floor, and room for the selected service, reverting it back to Checked In.'
+                    message: 'This reverts the selected service back to Checked In so it can be reassigned — the therapist, floor, and room are kept as defaults for the next assignment instead of being cleared.'
                 },
                 started: {
                     message: 'This clears the start time for the selected service, reverting it back to Assigned — the therapist, floor, and room stay intact.'
@@ -13138,6 +13258,14 @@ $useEthiopianBookingCalendar = !(
                     return '<span class="text-muted font-italic">Same client</span>';
                 }
 
+                return bookingInfoClientTextWithName(item);
+            }
+
+            // Therapist & Placement cards show the client's actual name on
+            // every row (even child services sharing a booking with a
+            // parent service) instead of "Same client" — unlike the Client
+            // Assignment table above, where that placeholder is still used.
+            function bookingInfoClientTextWithName(item) {
                 const name = item.client_name ? bookingInfoEscape(item.client_name) : '—';
                 const phone = item.client_phone ? bookingInfoEscape(item.client_phone) : '';
 
