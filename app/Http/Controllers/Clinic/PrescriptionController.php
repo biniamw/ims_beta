@@ -340,7 +340,6 @@ public function getItemsByPrescription($prescriptionId)
 
 public function print($id)
 {
-
     $prescription = Prescription::with([
         'items.regitem',
         'appointment.patient',
@@ -349,23 +348,33 @@ public function print($id)
     ])->findOrFail($id);
 
     $due_date = Carbon::now()->addDays(7)->format('Y-m-d');
-    $data = [
-        'prescription' => $prescription,
 
-        'due_date'     => $due_date,
+    // Safe fallbacks mapping
+    $formattedData = [
+        'patient_name' => $prescription->appointment?->patient?->name ?? 'N/A',
+        'doctor_name'  => $prescription->appointment?->doctor?->name ?? 'N/A',
+        // Get the case_no from the first DentalCase in the collection safely
+        'case_no'      => $prescription->appointment?->dentalcases?->first()?->case_no ?? 'N/A',
+    ];
+
+    $data = [
+        'prescription'  => $prescription,
+        'formattedData' => $formattedData,
+        'due_date'      => $due_date,
     ];
 
     $mpdf = new \Mpdf\Mpdf([
-    'margin_left'   => 0,
-    'margin_right'  => 0,
-    'margin_top'    => 32,
-    'margin_bottom' => 0,  // Let the image define the bottom
-    'margin_header' => 0,
-    'margin_footer' => 0,
-    'setAutoBottomMargin' => 'pad', // This reserves space for the footer image
-    'orientation'   => 'P',
-]);
-    $html = \View::make('dn_patient.print_prescription')->with($data)->render();
+        'margin_left'          => 0,
+        'margin_right'         => 0,
+        'margin_top'           => 32,
+        'margin_bottom'        => 0,
+        'margin_header'        => 0,
+        'margin_footer'        => 0,
+        'setAutoBottomMargin'  => 'pad',
+        'orientation'          => 'P',
+    ]);
+
+    $html = \View::make('dn_patient.print_prescription', $data)->render();
 
     $mpdf->SetTitle("Prescription - {$prescription->docno}");
     $mpdf->SetAuthor("Designed By RAK Computer Technology");
@@ -373,7 +382,7 @@ public function print($id)
     $mpdf->showWatermarkText = true;
 
     $mpdf->WriteHTML($html);
-    $mpdf->Output('prescription.pdf', 'I');
+    return $mpdf->Output("Prescription-{$prescription->docno}.pdf", 'I');
 }
 
     public function logAction($pageid, $pagename, $action, $status, $reason = null)

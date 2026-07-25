@@ -140,12 +140,18 @@ class DN_Appointment extends Model
 
     public function patient()
     {
-        return $this->belongsTo(DN_Patient::class, 'patient_id', 'id');
+
+        return $this->belongsTo(DN_Patient::class)->withDefault([
+            'name' => 'N/A',
+        ]);
     }
 
     public function doctor()
     {
-        return $this->belongsTo(employe::class, 'assigned_doctor', 'id');
+
+        return $this->belongsTo(employe::class)->withDefault([
+            'name' => 'N/A',
+        ]);
     }
 
     public function nurse()
@@ -196,6 +202,14 @@ class DN_Appointment extends Model
     public function dentalcases()
     {
         return $this->hasMany(DentalCase::class, 'dn_appointment_id', 'id')->orderBy('updated_at', 'DESC');
+    }
+
+    /**
+     * Accessor for the latest case number (returns 'N/A' if missing)
+     */
+    public function getLatestCaseNoAttribute()
+    {
+        return $this->dentalcases->first()?->case_no ?? 'N/A';
     }
 
     public function cases()
