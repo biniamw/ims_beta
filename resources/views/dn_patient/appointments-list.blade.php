@@ -4,8 +4,7 @@
     @endsection --}}
     @section('styles')
         <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/extensions/swiper.min.css') }}">
-        <link rel="stylesheet" type="text/css"
-            href="{{ asset('app-assets/css/plugins/extensions/ext-component-swiper.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/plugins/extensions/ext-component-swiper.css') }}">
         <link rel="stylesheet" href="{{ asset('fontawesome6/pro/css/all.min.css') }}">
         <style>
             @media (max-width: 768px) {
@@ -1331,11 +1330,12 @@
                                                 </li>
                                             @endcan
 
-                                            <li>
-                                                <a id="generatecaseno" class="dropdown-item flActionButtons" style="display: none;">
-                                                    <i class="fas fa-cogs" aria-hidden="true"></i> Generate Case
-                                                </a>
-                                            </li>
+                                                <li>
+                                                    <a id="generatecaseno" class="dropdown-item flActionButtons" style="display: none;">
+                                                        <i class="fas fa-folder-plus text-secondary fs-5 mr-50" aria-hidden="true"></i>
+                                                        <span>Generate Case</span>
+                                                    </a>
+                                                </li>
 
                                             <li>
                                                 <a id="queueCallButton"
@@ -6020,9 +6020,16 @@
         <script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/magnific-popup.js/1.1.0/jquery.magnific-popup.min.js"></script>
         <script src={{ asset('app-assets/vendors/js/extensions/swiper.min.js') }}></script>
-        <script src={{ asset('app-assets/js/scripts/extensions/ext-component-swiper.js') }}></script>
         <script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
         <script type="text/javascript">
+
+            window.addEventListener('error', function(e) {
+                if (e.filename && e.filename.includes('ext-component-swiper.js')) {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+                }
+            }, true);
+
             const pusherKey = "{{ config('broadcasting.connections.pusher.key') }}";
             const pusherCluster = "{{ config('broadcasting.connections.pusher.options.cluster') }}";
             const csrfToken = "{{ csrf_token() }}";
@@ -6198,65 +6205,93 @@
                     });
                 });
 
-                $('#patient_id').select2({
-                    placeholder: "Type to search patients (Name, ID, Phone)...",
-                    allowClear: true,
-                    minimumInputLength: 0,
-                    width: '100%',
-                    dropdownParent: $('#patient_id').parent(), // Ensures rendering safety inside modals
-                    ajax: {
-                        url: "/api/patients/search",
-                        dataType: 'json',
-                        delay: 300,
-                        transport: function(params, success, failure) {
-                            console.log("Select2 background request to URL:", params.url);
+$('#patient_id').select2({
+    placeholder: "Type to search patients (Name, ID, Phone)...",
+    allowClear: true,
+    minimumInputLength: 0,
+    width: '100%',
+    dropdownParent: $('#patient_id').parent(),
+    ajax: {
+        url: "/api/patients/search",
+        dataType: 'json',
+        delay: 300,
+        transport: function(params, success, failure) {
+            console.log("Select2 background request to URL:", params.url);
 
-                            // Safety check for token availability
-                            const currentToken = typeof apiToken !== 'undefined' ? apiToken : $('meta[name="sanctum-token"]').attr('content');
-                            if (!currentToken) {
-                                console.error("CRITICAL ERROR: API Authorization Token is missing!");
-                            }
+            const currentToken = typeof apiToken !== 'undefined' ? apiToken : $('meta[name="sanctum-token"]').attr('content');
+            if (!currentToken) {
+                console.error("CRITICAL ERROR: API Authorization Token is missing!");
+            }
 
-                            // Cleanly pass headers to the underlying jQuery AJAX executor
-                            params.headers = {
-                                'Accept': 'application/json',
-                                'Authorization': `Bearer ${currentToken || ''}`,
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                                'X-Requested-With': 'XMLHttpRequest'
-                            };
+            params.headers = {
+                'Accept': 'application/json',
+                'Authorization': `Bearer ${currentToken || ''}`,
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest'
+            };
 
-                            return $.ajax(params)
-                                .then(function(response) {
-                                    console.log("API successfully returned data:", response);
-                                    success(response);
-                                })
-                                .fail(function(xhr) {
-                                    console.error("API request failed. Status:", xhr.status, xhr.responseText);
-                                    failure(xhr);
-                                });
-                        },
-                        data: function(params) {
-                            return {
-                                q: params.term || '',
-                                page: params.page || 1
-                            };
-                        },
-                        processResults: function(data, params) {
-                            params.page = params.page || 1;
-
-                            // Double-check if your API uses data.pagination.more or data.has_more
-                            const hasMore = data.pagination ? data.pagination.more : !!data.has_more;
-
-                            return {
-                                results: data.results,
-                                pagination: {
-                                    more: hasMore
-                                }
-                            };
-                        },
-                        cache: false // Prevents DOM mismatch states on updates
-                    }
+            return $.ajax(params)
+                .then(function(response) {
+                    console.log("API successfully returned data:", response);
+                    success(response);
+                })
+                .fail(function(xhr) {
+                    console.error("API request failed. Status:", xhr.status, xhr.responseText);
+                    failure(xhr);
                 });
+        },
+        data: function(params) {
+            return {
+                q: params.term || '',
+                page: params.page || 1
+            };
+        },
+        processResults: function(data, params) {
+            params.page = params.page || 1;
+            const hasMore = data.pagination ? data.pagination.more : !!data.has_more;
+
+            return {
+                results: data.results,
+                pagination: {
+                    more: hasMore
+                }
+            };
+        },
+        cache: false
+    },
+
+    // --- SEARCH HIGHLIGHTING LOGIC ---
+    templateResult: function(item) {
+        if (item.loading) return item.text;
+        if (!item.text) return '';
+
+        // Get current search term from Select2's input
+        const searchTerm = $('.select2-search__field').val();
+        if (!searchTerm || searchTerm.trim() === '') {
+            return item.text;
+        }
+
+        // Case-insensitive regex match & replacement
+        const regex = new RegExp(`(${escapeRegExp(searchTerm.trim())})`, 'gi');
+        const highlightedText = item.text.replace(regex, '<mark class="select2-highlight">$1</mark>');
+
+        // Must return a jQuery object so Select2 renders the HTML safely
+        return $('<span>' + highlightedText + '</span>');
+    },
+    templateSelection: function(item) {
+        // Keeps selected item as plain text (no highlighting tags in the input box)
+        return item.text;
+    },
+    escapeMarkup: function(markup) {
+        // Allows custom HTML rendered inside templateResult
+        return markup;
+    }
+});
+
+// Helper function to escape special Regex characters safely
+function escapeRegExp(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
             });
 
             function getComplaintFormHtml(uniqueId) {
@@ -12178,19 +12213,14 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
             });
         }
 
-            /**
-             * Helper function to safely highlight search matches in text strings.
-             */
-            function highlightSearchMatch(text, search) {
-                if (!text) return '—';
-                if (!search || search.trim() === '') return text;
+function highlightSearchMatch(text, query) {
+    if (!text) return '—';
+    if (!query) return escapeHTML(String(text));
 
-                const escapedSearch = search.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-                const regex = new RegExp(`(${escapedSearch})`, 'gi');
-
-                return text.toString().replace(regex, '<mark class="p-0 bg-warning text-dark font-weight-bold">$1</mark>');
-            }
-
+    const safeText = String(text);
+    const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+    return safeText.replace(regex, '<mark class="search-highlight bg-warning text-dark p-0">$1</mark>');
+}
             // Initialize selectpicker options on components when page is processing
             if ($.fn.selectpicker) {
                 $('.selectpicker').selectpicker();
@@ -12481,16 +12511,81 @@ $(document).on('click', '.ecommerce-card', function (e) {
                     loadAppointmentsCardView();
                 }
             });
+let searchTimeout;
+$(document).on('input', '#searchFilter', function() {
+    clearTimeout(searchTimeout);
+    const searchTerm = $(this).val().trim();
+    searchTimeout = setTimeout(function() {
+        const query = searchTerm.toLowerCase();
+        let visibleCount = 0;
+        $('#wishlist .ecommerce-card').each(function() {
+            const $card = $(this);
+            const cardText = $card.text().toLowerCase();
+            if (!query || cardText.includes(query)) {
+                $card.removeClass('d-none').show();
+                visibleCount++;
+                // Highlight matches inside textual elements
+                highlightDOMNode($card[0], searchTerm);
+            } else {
+                $card.addClass('d-none').hide();
+            }
+        });
+        // Toggle "No records found" state dynamically
+        if (visibleCount === 0 && query !== '') {
+            if ($('#noResultsMsg').length === 0) {
+                $('#wishlist').append(
+                    '<div id="noResultsMsg" class="w-100 text-center my-4">' +
+                        '<p class="text-muted font-medium-1">No records found matching "' + escapeHTML(searchTerm) + '".</p>' +
+                    '</div>'
+                );
+            }
+        } else {
+            $('#noResultsMsg').remove();
+        }
+    }, 250); // Fast 250ms debounce
+});
 
-            // 3. Debounced Live-typing layout tracking
-            let searchTimeout;
-            $(document).on('input', '#searchFilter', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(function() {
-                    loadAppointmentsCardView();
-                }, 400);
-            });
+// Utility to safely highlight matching text inside DOM nodes without breaking HTML tags/attributes
+function highlightDOMNode(node, query) {
+    // Remove previous highlights
+    $(node).find('mark.search-highlight').each(function() {
+        $(this).replaceWith($(this).text());
+    });
 
+    // Normalize text nodes after removal
+    node.normalize();
+
+    if (!query) return;
+
+    const regex = new RegExp(`(${escapeRegExp(query)})`, 'gi');
+
+    function walk(currentNode) {
+        if (currentNode.nodeType === 3) { // Text node
+            const val = currentNode.nodeValue;
+            if (regex.test(val)) {
+                const span = document.createElement('span');
+                span.innerHTML = val.replace(regex, '<mark class="search-highlight bg-warning text-dark p-0">$1</mark>');
+                currentNode.parentNode.replaceChild(span, currentNode);
+            }
+        } else if (
+            currentNode.nodeType === 1 &&
+            !['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(currentNode.tagName) &&
+            !currentNode.classList.contains('search-highlight')
+        ) {
+            Array.from(currentNode.childNodes).forEach(walk);
+        }
+    }
+
+    walk(node);
+}
+
+function escapeRegExp(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function escapeHTML(str) {
+    return $('<div>').text(str).html();
+}
             // 4. Handle card configuration reset interface logic
             $(document).on('click', '#btnResetFilters', function() {
                 $('#searchFilter, #dateRangeFilter').val('');
@@ -15905,76 +16000,104 @@ $(document).on('select2:select', '.medication-select', function (e) {
                 return foundAny ? htmlContent : '<span class="text-muted font-small-2 fst-italic">No options.</span>';
             }
 
-            function displayRadiographyFiles(xRayImagesString, containerId) {
-                const $container = $(`#${containerId}`);
-                $container.empty();
-                if (!xRayImagesString || xRayImagesString.trim() === "") {
-                    $container.html('<p class="text-muted text-center py-2">No images found.</p>');
-                    return;
-                }
-                const images = xRayImagesString.split(',').map(img => img.trim());
-                const assetBaseUrl = "{{ asset('') }}";
-                let mainSlides = '';
-                let thumbSlides = '';
-                images.forEach(path => {
-                    const fileUrl = path.startsWith('http') ? path : assetBaseUrl + path;
-                    mainSlides += `
-                        <div class="swiper-slide">
-                            <img class="img-fluid rounded" src="${fileUrl}" alt="Radiography" style="width:100%; height:400px; object-fit: contain; background:#000;" />
-                        </div>`;
-                    thumbSlides += `
-                        <div class="swiper-slide" style="cursor:pointer">
-                            <img class="img-fluid rounded" src="${fileUrl}" alt="Thumbnail" style="height:80px; width:100%; object-fit: cover;" />
-                        </div>`;
-                });
-                // Use unique IDs based on the containerId to prevent conflicts
-                const topId = `top-${containerId}`;
-                const thumbId = `thumb-${containerId}`;
-                let swiperHtml = `
-                    <section class="swiper-gallery-wrapper">
-                        <div class="card shadow-none border">
-                            <div class="card-body p-1">
-                                <div id="${topId}" class="swiper-container border rounded">
-                                    <div class="swiper-wrapper">${mainSlides}</div>
-                                    <div class="swiper-button-next"></div>
-                                    <div class="swiper-button-prev"></div>
-                                </div>
-                                <div id="${thumbId}" class="swiper-container mt-1">
-                                    <div class="swiper-wrapper">${thumbSlides}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </section>`;
-                $container.html(swiperHtml);
-                // Use a slightly longer timeout if this is inside a modal
-                setTimeout(() => {
-                    const thumbElem = document.getElementById(thumbId);
-                    const topElem = document.getElementById(topId);
-                    if (thumbElem && topElem) {
-                        // 1. Initialize Thumbs first
-                        var galleryThumbs = new Swiper(`#${thumbId}`, {
-                            spaceBetween: 10,
-                            slidesPerView: 4,
-                            freeMode: true,
-                            watchSlidesProgress: true,
-                            slideToClickedSlide: true
-                        });
-                        // 2. Initialize Top and link thumbs
-                        var galleryTop = new Swiper(`#${topId}`, {
-                            spaceBetween: 10,
-                            navigation: {
-                                nextEl: '.swiper-button-next',
-                                prevEl: '.swiper-button-prev',
-                            },
-                            thumbs: {
-                                swiper: galleryThumbs
-                            }
-                        });
-                        // Force update to handle hidden containers/modals
-                        galleryTop.update();
-                    }
-                }, 300);
+function displayRadiographyFiles(xRayImagesString, containerId) {
+    const $container = $(`#${containerId}`);
+    $container.empty();
+
+    if (!xRayImagesString || xRayImagesString.trim() === "") {
+        $container.html('<p class="text-muted text-center py-2">No images found.</p>');
+        return;
+    }
+
+    const images = xRayImagesString.split(',').map(img => img.trim());
+    const assetBaseUrl = "{{ asset('') }}";
+
+    let mainSlides = '';
+    let thumbSlides = '';
+
+    images.forEach(path => {
+        const fileUrl = path.startsWith('http') ? path : assetBaseUrl + path;
+        mainSlides += `
+            <div class="swiper-slide">
+                <img class="img-fluid rounded" src="${fileUrl}" alt="Radiography" style="width:100%; height:400px; object-fit: contain; background:#000;" />
+            </div>`;
+        thumbSlides += `
+            <div class="swiper-slide" style="cursor:pointer">
+                <img class="img-fluid rounded thumb-img" src="${fileUrl}" alt="Thumbnail" style="height:80px; width:100%; object-fit: cover; opacity: 0.6; transition: all 0.2s ease;" />
+            </div>`;
+    });
+
+    const topId = `top-${containerId}`;
+    const thumbId = `thumb-${containerId}`;
+
+    // Replaced 'swiper-container' with 'custom-swiper' to prevent theme auto-binding crashes
+    let swiperHtml = `
+        <style>
+            #${thumbId} .swiper-slide-thumb-active .thumb-img {
+                border: 2px solid #7367f0 !important;
+                opacity: 1 !important;
+                transform: scale(1.02);
             }
+        </style>
+        <section class="swiper-gallery-wrapper">
+            <div class="card shadow-none border">
+                <div class="card-body p-1">
+                    <div id="${topId}" class="swiper custom-swiper border rounded">
+                        <div class="swiper-wrapper">${mainSlides}</div>
+                        <div class="swiper-button-next"></div>
+                        <div class="swiper-button-prev"></div>
+                    </div>
+                    <div id="${thumbId}" class="swiper custom-swiper mt-1">
+                        <div class="swiper-wrapper">${thumbSlides}</div>
+                    </div>
+                </div>
+            </div>
+        </section>`;
+
+    $container.html(swiperHtml);
+
+    setTimeout(() => {
+        const thumbElem = document.getElementById(thumbId);
+        const topElem = document.getElementById(topId);
+
+        if (thumbElem && topElem) {
+            // Destroy existing instances if re-initializing on the same container
+            if (thumbElem.swiper) thumbElem.swiper.destroy(true, true);
+            if (topElem.swiper) topElem.swiper.destroy(true, true);
+
+            // 1. Initialize Thumbs Carousel
+            const galleryThumbs = new Swiper(`#${thumbId}`, {
+                spaceBetween: 10,
+                slidesPerView: 4,
+                freeMode: true,
+                watchSlidesProgress: true,
+                slideToClickedSlide: true,
+                centerInsufficientSlides: true
+            });
+
+            // 2. Initialize Main Gallery with Active Slide Focus
+            const galleryTop = new Swiper(`#${topId}`, {
+                spaceBetween: 10,
+                centeredSlides: true,
+                navigation: {
+                    nextEl: `#${topId} .swiper-button-next`,
+                    prevEl: `#${topId} .swiper-button-prev`,
+                },
+                thumbs: {
+                    swiper: galleryThumbs,
+                    slideThumbOnClick: true
+                }
+            });
+
+            // Keep active thumbnail centered in the thumbnail row on change
+            galleryTop.on('slideChange', function () {
+                galleryThumbs.slideTo(galleryTop.activeIndex);
+            });
+
+            galleryTop.update();
+        }
+    }, 300);
+}
 
             function viewRadiographyRecord(recordId) {
                 // If your route parameter is named 'id', use ':id' as placeholder
@@ -22012,7 +22135,7 @@ function editRadiographyRecord(recordId) {
 $(document).on('click', '#generatecaseno', function(e) {
     e.preventDefault();
 
-    // 1. Force extraction of the value
+    // 1. Force extraction of the Appointment ID
     let rawAptID = $('#aptID').val();
 
     if (!rawAptID && typeof aptID !== 'undefined') {
@@ -22023,11 +22146,9 @@ $(document).on('click', '#generatecaseno', function(e) {
         rawAptID = rawAptID.id;
     }
 
-    // Convert string inputs to base-10 integers cleanly
     const cleanedAptID = parseInt(rawAptID, 10);
 
     if (isNaN(cleanedAptID)) {
-        // Explicit Toastr overrides with close button and automatic timeout duration
         toastr.error('Unable to resolve a valid numerical Appointment ID.', 'Error', {
             closeButton: true,
             timeOut: 5000,
@@ -22036,12 +22157,24 @@ $(document).on('click', '#generatecaseno', function(e) {
         return;
     }
 
+    // Clone or capture options from your existing Blade template dropdown
+    const doctorOptionsHtml = $('#assign_assigned_doctor').html();
+
     Swal.fire({
-        title: 'Generate Case?',
-        text: 'This will instantly instantiate a new case number for this record.',
+        title: 'Generate Case',
+        html: `
+            <p class="text-muted mb-3">This will instantiate a new case number and assign a primary physician.</p>
+            <div class="form-group text-start text-left mb-2">
+                <label for="swal_assigned_doctor" class="form-label font-weight-bold fw-bold">Assign Physician <span class="text-danger">*</span></label>
+                <select id="swal_assigned_doctor" class="form-control custom-select select2 w-100">
+                    <option value="">-- Select Physician --</option>
+                    ${doctorOptionsHtml}
+                </select>
+            </div>
+        `,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Generate',
+        confirmButtonText: 'Generate Case',
         cancelButtonText: 'Cancel',
         customClass: {
             confirmButton: 'btn btn-info mx-2',
@@ -22050,18 +22183,42 @@ $(document).on('click', '#generatecaseno', function(e) {
         buttonsStyling: false,
         showLoaderOnConfirm: true,
         allowOutsideClick: false,
+        didOpen: () => {
+            // Re-initialize Select2 inside the Swal container for search/styling support
+            const $swalSelect = $('#swal_assigned_doctor');
+            $swalSelect.select2({
+                dropdownParent: $('.swal2-container'),
+                placeholder: "Select Physician",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Pre-select current value if the original select already has a chosen doctor
+            const currentSelectedDoctor = $('#assign_assigned_doctor').val();
+            if (currentSelectedDoctor) {
+                $swalSelect.val(currentSelectedDoctor).trigger('change');
+            }
+        },
         preConfirm: () => {
+            const selectedDoctorId = $('#swal_assigned_doctor').val();
+
+            if (!selectedDoctorId) {
+                Swal.showValidationMessage('Please select a physician before generating the case.');
+                return false;
+            }
+
             return $.ajax({
                 url: '/api/appointments/generate-case',
                 type: 'POST',
                 headers: {
                     'Accept': 'application/json',
-                    'Authorization': `Bearer ${apiToken}`,
+                    'Authorization': `Bearer ${typeof apiToken !== 'undefined' ? apiToken : ''}`,
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
                     'X-Requested-With': 'XMLHttpRequest'
                 },
                 data: {
-                    appointment_id: cleanedAptID
+                    appointment_id: cleanedAptID,
+                    doctor_id: selectedDoctorId
                 }
             })
             .then(response => {
@@ -22087,14 +22244,19 @@ $(document).on('click', '#generatecaseno', function(e) {
 
             $('#generatecaseno').fadeOut(300);
 
-            // Reload DataTables data source seamlessly without broken table structures
+            // Sync the selected doctor back to the main hidden/visible dropdown on page
+            if ($('#assign_assigned_doctor').length) {
+                $('#assign_assigned_doctor').val($('#swal_assigned_doctor').val()).trigger('change');
+            }
+
+            // Reload DataTables data source seamlessly
             if ($.fn.DataTable.isDataTable('#listAppointments')) {
                 $('#listAppointments').DataTable().ajax.reload(null, false);
-            } else {
+            } else if ($('#listAppointments').length) {
                 $('#listAppointments').DataTable().draw(false);
             }
 
-            // Refresh the Card layout layout elements
+            // Refresh Card Layout elements
             if (typeof loadAppointmentsCardView === 'function') {
                 loadAppointmentsCardView();
             }
