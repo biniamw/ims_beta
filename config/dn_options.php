@@ -255,7 +255,7 @@ return [
         23 => 'Waiting for consultation',
         24 => 'Waiting for radiograpy',
         25 => 'On call for radiograpy',
-        26 => 'In-chair for radiograpy',
+        26 => 'In-chair for radiography',
         27 => 'Radiography Submited',
         28 => 'Laboratory Requested',
         28 => 'Waiting for Laboratory',

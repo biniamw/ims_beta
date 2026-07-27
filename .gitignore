@@ -15,3 +15,15 @@ npm-debug.log
 yarn-error.log
 bootstrap/cache/
 app/Providers/AppServiceProvider.php
+public/uploads/*
+!public/uploads/.gitkeep
+public/radiography_uploads/*
+!public/radiography_uploads/.gitkeep
+public/laboratory_uploads/*
+!public/laboratory_uploads/.gitkeep
+public/concet_signature/*
+!public/concet_signature/.gitkeep
+public/spa/*
+!public/spa/.gitkeep
+public/itemimage/*
+!public/itemimage/.gitkeep
