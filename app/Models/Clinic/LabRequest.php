@@ -30,37 +30,17 @@ protected $fillable = [
         'submission_memo',
         'doctor_chart',
         'doctor_note',
-        'status'
+        'status',
+        'tempstatus'
     ];
     protected $casts = [
         'lab_items'   => 'array',
         'result_date' => 'date:Y-m-d',
     ];
-    public static function formatID($idVal) {
-        $zeros = '';
-        $len = strlen($idVal);
-        switch ($len) {
-            case 1:
-                $zeros = '00000';
-                break;
-            case 2:
-                $zeros = '0000';
-                break;
-            case 3:
-                $zeros = '000';
-                break;
-            case 4:
-                $zeros = '00';
-                break;
-            case 5:
-                $zeros = '0';
-                break;
-            default:
-                $zeros = '';
-                break;
-        }
-        return $zeros . $idVal;
-    }
+
+public static function formatID($idVal) {
+    return str_pad($idVal, 3, '0', STR_PAD_LEFT);
+}
 
     public function appointment()
     {

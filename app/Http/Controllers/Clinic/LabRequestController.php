@@ -3,7 +3,10 @@ namespace App\Http\Controllers\Clinic;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLabRequest;
-use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue};
+use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,
+PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue,
+DentalCase
+};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -33,232 +36,237 @@ public function storeOrUpdate(StoreLabRequest $request, $id = null)
         config('dn_constants.in_chair_laboratory_status'),
         config('dn_constants.draft_laboratory_status')
     ];
-    $draftstatus = config('dn_constants.draft_laboratory_status');
-    $submitstatus = config('dn_constants.submitted_laboratory_status');
-    $inchairStatus = config('dn_constants.in_chair_laboratory_status');
-    $requestStatus = config('dn_constants.requested_laboratory_status');
-    $findingaddedStatus = config('dn_constants.finding_added_laboratory_status');
-    $appointedStatus = config('dn_constants.on_appointed_laboratory_status');
+        $draftstatus = config('dn_constants.draft_laboratory_status');
+        $submitstatus = config('dn_constants.submitted_laboratory_status');
+        $inchairStatus = config('dn_constants.in_chair_laboratory_status');
+        $requestStatus = config('dn_constants.requested_laboratory_status');
+        $findingaddedStatus = config('dn_constants.finding_added_laboratory_status');
+        $appointedStatus = config('dn_constants.on_appointed_laboratory_status');
+        DB::beginTransaction();
+        try {
+            $isUpdate   = !empty($id);
+            $statusType = $isUpdate ? 'Edited' : 'Created';
 
+            // 1. Fetch or Instantiate Model
+            $labRequest = $isUpdate
+                ? LabRequest::with(['appointment', 'details'])->find($id)
+                : new LabRequest();
 
-    DB::beginTransaction();
-    try {
-        $isUpdate   = !empty($id);
-        $statusType = $isUpdate ? 'Edited' : 'Created';
-
-        // 1. Fetch or Instantiate Model
-        $labRequest = $isUpdate
-            ? LabRequest::with(['appointment', 'details'])->find($id)
-            : new LabRequest();
-
-        if (!$labRequest) {
-            DB::rollBack();
-            return response()->json(['success' => false, 'message' => 'Lab Request not found'], 404);
-        }
-
-        // 2. Thread-safe Lab Number Generation
-        if (!$isUpdate) {
-            $count = DB::table('lab_requests')->sharedLock()->count();
-            $labRequest->labno = config('dn_constants.laboratory_prefix') .
-                                LabRequest::formatID($count + 1) . '/' .
-                                config('dn_constants.curr_fiscal_year_code');
-        }
-
-        // 0 is internal, 1 is external
-        $isInternal = (int)$request->laboratory_type === 0;
-
-        // 3. Populate Parent Fields
-        $labRequest->fill([
-            'dn_appointment_id'     => $request->dn_appointment_id,
-            'laboratory_type'       => $request->laboratory_type,
-            'laboratory_id'         => $request->laboratory_id,
-            'doctor_id'             => $request->doctor_id,
-            'room_number'           => $request->room_number,
-            'priority'              => $request->priority,
-            'result_date'           => $request->result_date,
-            'cross_match_units'     => $request->input('cross_match_units'),
-            'histopathology_notes'  => $request->input('histopathology_notes'),
-            'microbiology_notes'    => $request->input('microbiology_notes'),
-            'external_other_notes'  => $request->input('other_notes'),
-        ]);
-
-        // 4. Handle State-Machine Submission Queue Transitions
-        if ($isUpdate) {
-            if($labRequest->status == $draftstatus){
-                $imcompletestatus= $request->input('imcompletestatus');
-                switch ($imcompletestatus) {
-                    case 'lab_submit_incomlpete':
-                    $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
-                    $labRequest->submission_chart = $request->submission_chart;
-                    $labRequest->status           = $submitstatus;
-                        break;
-                    
-                    default:
-                        $labRequest->status = $draftstatus;
-                        break;
-                }
-            
+            if (!$labRequest) {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Lab Request not found'], 404);
             }
-            else if($labRequest->status == $inchairStatus){
-                    $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
-                    $labRequest->submission_chart = $request->submission_chart;
-                    $labRequest->status           = $submitstatus;
-                    $appointment = $labRequest->appointment;
-                    if($appointment){
-                        $inactiveStatuses = [config('dn_constants.expired_appointment_status'), config('dn_constants.incompleted_appointment_status')];
-                                if (!in_array($appointment->status, $inactiveStatuses, true)) {
-                                    if ($isInternal) {
-                                        $today = now()->toDateString();
-                                        $treatmentQueueType = config('dn_constants.queue_for_treatment');
 
-                                        $prevSequence = DN_QueueSequence::where('date', $today)
-                                            ->where('doctor_id', $appointment->assigned_doctor)
-                                            ->where('patient_id', $appointment->patient_id)
-                                            ->where('queue_for', $treatmentQueueType)
-                                            ->first();
+            if (!$isUpdate) {
+                $count = DB::table('lab_requests')->sharedLock()->count();
 
-                                        DN_QueueSequence::where('date', $today)
-                                            ->where('doctor_id', $appointment->assigned_doctor)
-                                            ->where('patient_id', $appointment->patient_id)
-                                            ->where('queue_for', $treatmentQueueType)
-                                            ->update(['status' => config('dn_constants.queue_waiting_for_treatment_queue_status')]);
+                // Direct integer matching based on config keys (0 => Internal, 1 => External)
+                $typeKey = (int) $request->laboratory_type;
 
-                                        DN_QueueSequence::where('date', $today)
-                                            ->where('doctor_id', $labRequest->laboratory_id)
-                                            ->where('patient_id', $appointment->patient_id)
-                                            ->where('queue_for', config('dn_constants.queue_for_laboratory'))
-                                            ->update(['status' => config('dn_constants.submitted_lab_queue_status')]);
+                $typeSegment = match ($typeKey) {
+                    0       => 'INT',
+                    1       => 'EXT',
+                    default => '',
+                };
 
-                                        $originalNo = $prevSequence ? $prevSequence->last_number : 0;
-                                        $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNo : $originalNo;
-
-                                        $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
-
-                                        DN_Queue::where('appointment_id', $appointment->id)
-                                            ->whereDate('created_at', $today)
-                                            ->update([
-                                                'queue_for'       => $treatmentQueueType,
-                                                'assigned_doctor' => $appointment->assigned_doctor,
-                                                'doctor_room_no'  => $appointment->doctor_room_no,
-                                                'queue_no'        => $formattedQueueNo,
-                                                'status'          => config('dn_constants.queue_waiting_for_treatment_queue_status'),
-                                            ]);
-                                    } else {
-                                        $appointment->update([
-                                            'status' => config('dn_constants.external_referred_appointment_status', $appointment->status)
-                                        ]);
-                                    }
-                                }
-                        }
+                // Formats as: LAB-INT0001/2026 (or LAB-EXT0001/2026)
+                $labRequest->labno = config('dn_constants.laboratory_prefix') .
+                    ($typeSegment ? '-' . $typeSegment : '') .
+                    LabRequest::formatID($count + 1) . '/' .
+                    config('dn_constants.curr_fiscal_year_code');
             }
-            elseif ($labRequest->status === $submitstatus || $labRequest->status === $appointedStatus) {
-                    $imcompletestatus = $request->input('imcompletestatus');
+            // 0 is internal, 1 is external
+            $isInternal = (int)$request->laboratory_type === 0;
+            // 3. Populate Parent Fields
+            $labRequest->fill([
+                'dn_appointment_id'     => $request->dn_appointment_id,
+                'laboratory_type'       => $request->laboratory_type,
+                'laboratory_id'         => $request->laboratory_id,
+                'doctor_id'             => $request->doctor_id,
+                'room_number'           => $request->room_number,
+                'priority'              => $request->priority,
+                'result_date'           => $request->result_date,
+                'cross_match_units'     => $request->input('cross_match_units'),
+                'histopathology_notes'  => $request->input('histopathology_notes'),
+                'microbiology_notes'    => $request->input('microbiology_notes'),
+                'external_other_notes'  => $request->input('other_notes'),
+            ]);
 
+            // 4. Handle State-Machine Submission Queue Transitions
+            if ($isUpdate) {
+                if($labRequest->status == $draftstatus){
+                    $imcompletestatus= $request->input('imcompletestatus');
                     switch ($imcompletestatus) {
-                        case 'edit_submit_incomlpete':
-                            $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
-                            $labRequest->submission_chart = $request->submission_chart;
-                            $labRequest->status           = $submitstatus;
+                        case 'lab_submit_incomlpete':
+                        $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                        $labRequest->submission_chart = $request->submission_chart;
+                        $labRequest->status           = $submitstatus;
                             break;
-
                         default:
-                            // Handle Appointed status explicitly when no specific incomplete action is matched
-                            if ($labRequest->status === $appointedStatus) {
-                                $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
-                                $labRequest->submission_chart = $request->submission_chart;
-                                $labRequest->status           = $submitstatus;
-                            } else {
-                                // Default path for Submitted status (Adding Doctor Note)
-                                $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
-                                $labRequest->doctor_chart = $request->doctor_chart;
-                                $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
-                            }
+                            $labRequest->status = $draftstatus;
                             break;
                     }
                 }
+                else if($labRequest->status == $inchairStatus){
+                        $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                        $labRequest->submission_chart = $request->submission_chart;
+                        $labRequest->status           = $submitstatus;
+                        $appointment = $labRequest->appointment;
+                        if($appointment){
+                            $inactiveStatuses = [config('dn_constants.expired_appointment_status'), config('dn_constants.incompleted_appointment_status')];
+                                    if (!in_array($appointment->status, $inactiveStatuses, true)) {
+                                        if ($isInternal) {
+                                            $today = now()->toDateString();
+                                            $treatmentQueueType = config('dn_constants.queue_for_treatment');
 
-            else if($labRequest->status === $findingaddedStatus){
-                $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
-                $labRequest->doctor_chart = $request->doctor_chart;
-                $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
+                                            $prevSequence = DN_QueueSequence::where('date', $today)
+                                                ->where('doctor_id', $appointment->assigned_doctor)
+                                                ->where('patient_id', $appointment->patient_id)
+                                                ->where('queue_for', $treatmentQueueType)
+                                                ->first();
+
+                                            DN_QueueSequence::where('date', $today)
+                                                ->where('doctor_id', $appointment->assigned_doctor)
+                                                ->where('patient_id', $appointment->patient_id)
+                                                ->where('queue_for', $treatmentQueueType)
+                                                ->update(['status' => config('dn_constants.queue_waiting_for_treatment_queue_status')]);
+
+                                            DN_QueueSequence::where('date', $today)
+                                                ->where('doctor_id', $labRequest->laboratory_id)
+                                                ->where('patient_id', $appointment->patient_id)
+                                                ->where('queue_for', config('dn_constants.queue_for_laboratory'))
+                                                ->update(['status' => config('dn_constants.submitted_lab_queue_status')]);
+
+                                            $originalNo = $prevSequence ? $prevSequence->last_number : 0;
+                                            $formattedQueueNo = $appointment->is_priority ? 'P' . $originalNo : $originalNo;
+
+                                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+
+                                            DN_Queue::where('appointment_id', $appointment->id)
+                                                ->whereDate('created_at', $today)
+                                                ->update([
+                                                    'queue_for'       => $treatmentQueueType,
+                                                    'assigned_doctor' => $appointment->assigned_doctor,
+                                                    'doctor_room_no'  => $appointment->doctor_room_no,
+                                                    'queue_no'        => $formattedQueueNo,
+                                                    'status'          => config('dn_constants.queue_waiting_for_treatment_queue_status'),
+                                                ]);
+                                        } else {
+                                            $appointment->update([
+                                                'status' => config('dn_constants.external_referred_appointment_status', $appointment->status)
+                                            ]);
+                                        }
+                                    }
+                            }
+                }
+                elseif ($labRequest->status === $submitstatus || $labRequest->status === $appointedStatus) {
+                        $imcompletestatus = $request->input('imcompletestatus');
+
+                        switch ($imcompletestatus) {
+                            case 'edit_submit_incomlpete':
+                                $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                                $labRequest->submission_chart = $request->submission_chart;
+                                $labRequest->status           = $submitstatus;
+                                break;
+
+                            default:
+                                // Handle Appointed status explicitly when no specific incomplete action is matched
+                                if ($labRequest->status === $appointedStatus) {
+                                    $labRequest->submission_memo  = $request->submission_memo ? base64_decode($request->submission_memo) : null;
+                                    $labRequest->submission_chart = $request->submission_chart;
+                                    $labRequest->status           = $submitstatus;
+                                } else {
+                                    // Default path for Submitted status (Adding Doctor Note)
+                                    $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
+                                    $labRequest->doctor_chart = $request->doctor_chart;
+                                    $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
+                                }
+                                break;
+                        }
+                    }
+
+                else if($labRequest->status === $findingaddedStatus){
+                    $labRequest->doctor_note  = $request->filled('doctor_note') ? base64_decode($request->doctor_note) : null;
+                    $labRequest->doctor_chart = $request->doctor_chart;
+                    $labRequest->status       = config('dn_constants.finding_added_laboratory_status');
+                }
             }
-        }
 
-        // 5. Handling File Attachments
-        if ($request->hasFile('laboratory_file_upload')) {
-            $labRequest->images = $this->handleFileUpload($request->file('laboratory_file_upload'), $labRequest->images);
-        }
-
-        $labRequest->save();
-
-        // 6. Purge and Refresh Child-detail selections
-        if ($isUpdate) {
-            $labRequest->details()->delete();
-            PatientLabOrder::where('lab_request_id', $labRequest->id)->delete();
-        }
-
-       // 7. Specialized Prosthodontics Processing
-        $categoryConfig = [
-            'fixed'     => ['items' => 'fixed_rosthodontics', 'memo' => 'fixed_memo', 'chart' => 'fixed_rosthodontics_chart'],
-            'removable' => ['items' => 'removable_prostodontics', 'memo' => 'removal_memo', 'chart' => 'removable_prostodontics_chart'],
-            'implant'   => ['items' => 'implant_prosthodontics', 'memo' => 'implant_memo', 'chart' => 'implant_prosthodontics_chart'],
-        ];
-
-        foreach ($categoryConfig as $type => $fields) {
-            if ($request->filled($fields['memo']) || $request->has($fields['items'])) {
-                $labRequest->details()->create([
-                    'category_type'    => $type,
-                    'selected_items'   => $request->input($fields['items']) ?? [],
-                    'clinical_memo'    => $request->input($fields['memo']) ? base64_decode($request->input($fields['memo'])) : null,
-                    'tooth_selections' => $request->input($fields['chart']),
-                ]);
-            }
-        }
-
-        // 8. Separated Lab Investigation Syncing
-    if ($request->has('lab_items')) {
-            $uniqueLabItems = array_unique($request->input('lab_items'));
-            $customValues   = $request->input('custom_values', []); // Capture textual meta details (Units, Count, etc.)
-            $ordersToInsert = [];
-
-            // Protect integrity using precise Primary ID matches matching client elements
-            $investigations = LabInvestigation::whereIn('id', $uniqueLabItems)->get();
-
-            foreach ($investigations as $investigation) {
-                // Read custom value input text string if passed, fallback to slug
-                $metaValue = isset($customValues[$investigation->id]) ? $customValues[$investigation->id] : $investigation->slug;
-                $ordersToInsert[] = [
-                    'lab_request_id'   => $labRequest->id,
-                    'investigation_id' => $investigation->id,
-                    'custom_value'     => $metaValue,
-                    // 'created_at'       => now(),
-                    // 'updated_at'       => now(),
-                ];
+            // 5. Handling File Attachments
+            if ($request->hasFile('laboratory_file_upload')) {
+                $labRequest->images = $this->handleFileUpload($request->file('laboratory_file_upload'), $labRequest->images);
             }
 
-            if (count($ordersToInsert) > 0) {
-                PatientLabOrder::insert($ordersToInsert);
+            $labRequest->save();
+
+            // 6. Purge and Refresh Child-detail selections
+            if ($isUpdate) {
+                $labRequest->details()->delete();
+                PatientLabOrder::where('lab_request_id', $labRequest->id)->delete();
             }
+
+        // 7. Specialized Prosthodontics Processing
+            $categoryConfig = [
+                'fixed'     => ['items' => 'fixed_rosthodontics', 'memo' => 'fixed_memo', 'chart' => 'fixed_rosthodontics_chart'],
+                'removable' => ['items' => 'removable_prostodontics', 'memo' => 'removal_memo', 'chart' => 'removable_prostodontics_chart'],
+                'implant'   => ['items' => 'implant_prosthodontics', 'memo' => 'implant_memo', 'chart' => 'implant_prosthodontics_chart'],
+            ];
+
+            foreach ($categoryConfig as $type => $fields) {
+                if ($request->filled($fields['memo']) || $request->has($fields['items'])) {
+                    $labRequest->details()->create([
+                        'category_type'    => $type,
+                        'selected_items'   => $request->input($fields['items']) ?? [],
+                        'clinical_memo'    => $request->input($fields['memo']) ? base64_decode($request->input($fields['memo'])) : null,
+                        'tooth_selections' => $request->input($fields['chart']),
+                    ]);
+                }
+            }
+
+            // 8. Separated Lab Investigation Syncing
+        if ($request->has('lab_items')) {
+                $uniqueLabItems = array_unique($request->input('lab_items'));
+                $customValues   = $request->input('custom_values', []); // Capture textual meta details (Units, Count, etc.)
+                $ordersToInsert = [];
+
+                // Protect integrity using precise Primary ID matches matching client elements
+                $investigations = LabInvestigation::whereIn('id', $uniqueLabItems)->get();
+
+                foreach ($investigations as $investigation) {
+                    // Read custom value input text string if passed, fallback to slug
+                    $metaValue = isset($customValues[$investigation->id]) ? $customValues[$investigation->id] : $investigation->slug;
+                    $ordersToInsert[] = [
+                        'lab_request_id'   => $labRequest->id,
+                        'investigation_id' => $investigation->id,
+                        'custom_value'     => $metaValue,
+                        // 'created_at'       => now(),
+                        // 'updated_at'       => now(),
+                    ];
+                }
+
+                if (count($ordersToInsert) > 0) {
+                    PatientLabOrder::insert($ordersToInsert);
+                }
+            }
+
+            DB::commit();
+
+            $this->broadcastUpdate($labRequest, $isUpdate ? 'Edited' : 'Created', 'laboratory_request');
+            $this->logAction($labRequest->id, 'LabRequest', $isUpdate ? 'Edited Laboratory' : 'Created Laboratory', $statusType);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Lab Request saved successfully",
+                'labno'   => $labRequest->labno
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("LabRequest Exception at File: " . $e->getFile() . " Line: " . $e->getLine() . " -> " . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json(['success' => false, 'message' => 'An unexpected database error occurred.'], 500);
         }
-
-        DB::commit();
-
-        $this->broadcastUpdate($labRequest, $isUpdate ? 'Edited' : 'Created', 'laboratory_request');
-        $this->logAction($labRequest->id, 'LabRequest', $isUpdate ? 'Edited Laboratory' : 'Created Laboratory', $statusType);
-
-        return response()->json([
-            'success' => true,
-            'message' => "Lab Request saved successfully",
-            'labno'   => $labRequest->labno
-        ]);
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-        Log::error("LabRequest Exception at File: " . $e->getFile() . " Line: " . $e->getLine() . " -> " . $e->getMessage(), [
-            'trace' => $e->getTraceAsString()
-        ]);
-        return response()->json(['success' => false, 'message' => 'An unexpected database error occurred.'], 500);
-    }
 }
 private function handleFileUpload($files, $existingImages)
 {
@@ -278,7 +286,7 @@ private function handleFileUpload($files, $existingImages)
 
 public function getByAppointment($appointmentId)
 {
-    $appointment = \App\Models\Clinic\DN_Appointment::find($appointmentId);
+    $appointment = DN_Appointment::find($appointmentId);
     if (!$appointment) {
         return datatables()->of(collect([]))->toJson();
     }
@@ -289,7 +297,7 @@ public function getByAppointment($appointmentId)
 $targetAppointmentIds = [$appointmentId];
         if ($appointment->havecase) {
             // 2. Fetch linked IDs from the Case table
-            $caseAppointmentIds = \App\Models\Clinic\DentalCase::where('dn_patient_id', $appointment->patient_id)
+            $caseAppointmentIds = DentalCase::where('dn_patient_id', $appointment->patient_id)
                 ->pluck('dn_appointment_id')
                 ->toArray();
             // 3. Merge both arrays and remove duplicates
@@ -405,19 +413,26 @@ public function getDetails($id)
 
 public function Labprint($id)
 {
+    // 1. Efficient Eager Loading to avoid N+1 issues in Blade
     $labRequest = LabRequest::with([
         'details',
-        'appointment:id,appointment_no,patient_id,status',
+        'appointment' => function ($query) {
+            $query->select('id', 'appointment_no', 'patient_id', 'status' );
+        },
+        'appointment.patient' => function ($query) {
+            $query->select('id', 'drn_no', 'patient_id', 'first_name', 'middle_name', 'last_name', 'age', 'gender', 'phone_no1', 'phone_no2');
+        },
+        'appointment.dentalcases',
         'doctor:id,name',
         'laboratorist:id,name',
-        'appointment.dentalcases'
+    ])->findOrFail($id);
 
-    ])->find($id);
-
+    // 2. Extract ordered investigation IDs efficiently
     $labItems = PatientLabOrder::where('lab_request_id', $labRequest->id)
         ->pluck('investigation_id')
         ->toArray();
 
+    // 3. Fetch Category Schema filtered only to ordered investigations
     $orderedSchema = LabCategory::whereHas('investigations', function ($query) use ($labItems) {
             $query->whereIn('id', $labItems);
         })
@@ -427,6 +442,7 @@ public function Labprint($id)
         ->get();
 
     $due_date = \Carbon\Carbon::now()->addDays(7)->format('Y-m-d');
+
     $data = [
         'labRequest'    => $labRequest,
         'orderedSchema' => $orderedSchema,
@@ -438,27 +454,47 @@ public function Labprint($id)
         return view('dn_patient.print-laboratory', $data);
     }
 
-    // Standard mPDF configuration
+    // 4. Memory & Execution Time Guards for High-Resolution PDF Rendering
+    ini_set('memory_limit', '256M');
+    ini_set('max_execution_time', '120');
+
+    // 5. Initialize mPDF configured to match CSS print margins (10mm left/right, 40mm top, 20mm bottom)
     $mpdf = new \Mpdf\Mpdf([
-        'margin_left'         => 0,
-        'margin_right'        => 0,
-        'margin_top'          => 32,
-        'margin_bottom'       => 0,
+        'mode'                => 'utf-8',
+        'format'              => 'A4',
+        'orientation'         => 'P',
+        'margin_left'         => 10,
+        'margin_right'        => 10,
+        'margin_top'          => 40,
+        'margin_bottom'       => 20,
         'margin_header'       => 0,
         'margin_footer'       => 0,
+        'setAutoTopMargin'    => 'stretch',
         'setAutoBottomMargin' => 'pad',
-        'orientation'         => 'P',
+        'packTableData'       => true, // Memory optimization for dense HTML tables
     ]);
 
-    $html = \View::make('dn_patient.print-laboratory')->with($data)->render();
+    // Render Blade view
+    $html = view('dn_patient.print-laboratory', $data)->render();
 
+    // 6. Set Document Metadata & Watermark Styling
     $mpdf->SetTitle("Lab Request - {$labRequest->labno}");
     $mpdf->SetAuthor("Designed By RAK Computer Technology");
-    $mpdf->SetWatermarkText('Lab Request verified');
+    $mpdf->SetCreator("Laravel Lab Module");
+
+    // Light watermark config to prevent background obscuring text
+    $mpdf->SetWatermarkText('Lab Request Verified');
     $mpdf->showWatermarkText = true;
+    $mpdf->watermark_font = 'Helvetica';
+    $mpdf->watermarkTextAlpha = 0.08;
 
     $mpdf->WriteHTML($html);
-    $mpdf->Output('lab_request.pdf', 'I');
+
+    // Stream inline PDF output directly to browser
+    return response($mpdf->Output("Lab_Request_{$labRequest->labno}.pdf", 'I'), 200, [
+        'Content-Type'        => 'application/pdf',
+        'Content-Disposition' => "inline; filename=\"Lab_Request_{$labRequest->labno}.pdf\"",
+    ]);
 }
 
 public function hLabprint($id)
@@ -1003,7 +1039,7 @@ public function BackToRequest(Request $request, $id)
                     'status' => config('dn_constants.in_chair_appointment_status')
                 ]);
             }
-            
+
 
             // Log the action for the Appointment
             $this->logAction($appointment->id, "appointment", "Back to draft laboratory", "Draft", $reason);
@@ -1124,50 +1160,55 @@ public function undoVoidLaboratory($id)
     if (!$labRequest) {
         return response()->json(['success' => false, 'error' => 'Laboratory Request not found'], 404);
     }
-    // 2. Check if there is actually a status to restore to
-    if (is_null($labRequest->tempstatus)) {
+
+    // 2. Prevent re-restoring: Check if tempstatus is null, 0, or empty
+    if (empty($labRequest->tempstatus) || (int) $labRequest->tempstatus === 0) {
         return response()->json(['success' => false, 'error' => 'No previous status found to restore'], 422);
     }
+
     try {
-        DB::transaction(function () use ($labRequest, $id) {
+        DB::transaction(function () use ($labRequest) {
             $appointment = $labRequest->appointment;
-            $oldStatus = $labRequest->tempstatus;
-            // 3. Restore status and CLEAR tempstatus (to prevent re-restoring)
+            $oldStatus   = $labRequest->tempstatus;
+
+            // 3. Restore status and CLEAR tempstatus (set to 0 / null)
             $labRequest->update([
-                'status' => $oldStatus,
+                'status'     => $oldStatus,
                 'tempstatus' => 0
             ]);
+
             // 4. Update Appointment Status based on the restored Lab status
             if ($appointment) {
-                    switch ($oldStatus) {
-                        case config('dn_constants.requested_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.lab_requested_laboratory_status')]);
-                            break;
-                        case config('dn_constants.on_call_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.on_call_for_laboratory_status')]);
-                            break;
-                        case config('dn_constants.absent_on_call_laboratorty_status'):
-                            $appointment->update(['status' => config('dn_constants.absent_on_call_for_laboratory_appointment_status')]);
+                switch ($oldStatus) {
+                    case config('dn_constants.requested_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.lab_requested_laboratory_status')]);
                         break;
-                        case config('dn_constants.in_chair_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
+                    case config('dn_constants.on_call_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.on_call_for_laboratory_status')]);
                         break;
-                        case config('dn_constants.submitted_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                    case config('dn_constants.absent_on_call_laboratorty_status'):
+                        $appointment->update(['status' => config('dn_constants.absent_on_call_for_laboratory_appointment_status')]);
                         break;
-                        case config('dn_constants.on_appointed_laboratory_status'):
-                            $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                    case config('dn_constants.in_chair_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
                         break;
-                        default:
-                            $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
-                            break;
-                    }
+                    case config('dn_constants.submitted_laboratory_status'):
+                    case config('dn_constants.on_appointed_laboratory_status'):
+                        $appointment->update(['status' => config('dn_constants.waiting_appointment_status')]);
+                        break;
+                    default:
+                        $appointment->update(['status' => config('dn_constants.in_chair_appointment_status')]);
+                        break;
+                }
+
                 $this->logAction($appointment->id, "appointment", "Undo void laboratory", "Undo", "Restored from $oldStatus");
             }
+
             // 5. Logging and Broadcasting
             $this->logAction($labRequest->id, "LabRequest", "Undo void laboratory", "Undo", "Status restored to $oldStatus");
             $this->broadcastUpdate($labRequest, 'UndoVoid', 'laboratory_request');
         });
+
         return response()->json([
             'success' => true,
             'message' => "Laboratory Request restored successfully"
@@ -1176,7 +1217,7 @@ public function undoVoidLaboratory($id)
         \Log::error("Undo Void Lab Error: " . $e->getMessage());
         return response()->json([
             'success' => false,
-            'error' => 'Failed to undo void: ' . $e->getMessage()
+            'error'   => 'Failed to undo void: ' . $e->getMessage()
         ], 500);
     }
 }
