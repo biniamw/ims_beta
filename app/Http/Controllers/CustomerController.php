@@ -509,11 +509,11 @@ class CustomerController extends Controller
             'CreditLimitPeriod' => ['nullable','required_if:DefaultPayment,Wholeseller'],
             'CreditLimit' => ['required_if:DefaultPayment,Wholeseller'],
 
-            'CreditSalesLimitStart' => ['required_if:IsAllowedCreditSales,Allow'],
+            'CreditSalesLimitStart' => ['required_if:IsAllowedCreditSales,Allowed'],
             'CreditSalesLimitEnd' => ['nullable','gte:CreditSalesLimitStart'],
-            'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allow'],
-            'CreditSalesAdditionPercentage' => ['required_if:IsAllowedCreditSales,Allow'],
-            'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allow'],
+            'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allowed'],
+            'CreditSalesAdditionPercentage' => ['required_if:IsAllowedCreditSales,Allowed'],
+            'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allowed'],
         ]);
 
         $validator->after(function ($validator) use ($request, $findid) {
@@ -577,7 +577,7 @@ class CustomerController extends Controller
         });
 
         $validator->sometimes('CreditSalesLimitEnd', 'required', function($request) {
-            return ($request->IsAllowedCreditSales == 'Allow' && $request->unlimitflag == 0);
+            return ($request->IsAllowedCreditSales == 'Allowed' && $request->unlimitflag == 0);
         });
         $validator->sometimes('MinimumPurchaseAmount', 'gt:0', function($request) {
             return ($request->DefaultPayment == 'Wholeseller');
