@@ -193,6 +193,7 @@ class CustomerController extends Controller
     public function fetchTradeNameVAT(Request $request){
         $cus_vat = $_POST['cus_vat'];
         $cus_id = $_POST['cus_id'];
+        $cus_id = ($cus_id == "" || $cus_id == null) ? 0 : $cus_id;
         $customer_data = DB::select('SELECT CONCAT_WS(", ", NULLIF(customers.Name, ""), NULLIF(CONCAT("[",customers.CustomerCategory,"]"), "")) AS customer FROM customers WHERE customers.id!='.$cus_id.' AND customers.VatNumber='.$cus_vat);
         return response()->json(['customer_data' => $customer_data]);
     }
