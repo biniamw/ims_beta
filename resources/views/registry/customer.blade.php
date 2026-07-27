@@ -2519,11 +2519,13 @@
 
         function getTradeNameFn(tin){
             var cus_tin;
+            var cus_id;
             $.ajax({ 
                 url: '/fetchTradeName', 
                 type: 'POST',
                 data:{
                     cus_tin:tin,
+                    cus_id:$('#recordId').val(),
                 },
                 beforeSend: function() {
                     blockPage(customerTINSection, `Fetching trade name data...`);
@@ -2561,11 +2563,13 @@
 
         function getTradeNameVATFn(vat){
             var cus_vat;
+            var cus_id;
             $.ajax({ 
                 url: '/fetchTradeNameVAT', 
                 type: 'POST',
                 data:{
                     cus_vat:vat,
+                    cus_id:$('#recordId').val(),
                 },
                 beforeSend: function() {
                     blockPage(customerVATSection, `Fetching trade name data...`);
