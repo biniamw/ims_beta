@@ -231,23 +231,19 @@ class booking extends Controller
         return;
       }
 
-      $recipeHeader = DB::table('ingredients_terapists')
+      // Sourced from service_kiosk_items (the service's own Treatment
+      // Package item list — see services.blade.php's Kiosk Items modal),
+      // not the recipe/cost-ingredients tables — those are a separate
+      // concept entirely and no longer share any storage with this. Most
+      // items are just internal mixing components — only the ones
+      // flagged issuable are actually handed to the therapist, so only
+      // those should ever generate a kiosk ticket.
+      $lines = DB::table('service_kiosk_items')
         ->where('services_id', $servicesId)
-        ->where('statuses_id', 9)
-        ->first();
-
-      if (!$recipeHeader) {
-        return;
-      }
-
-      $lines = DB::table('ingredients_services')
-        ->where('ingredients_terapists_id', $recipeHeader->id)
         ->whereNotNull('regitems_id')
         ->whereNotNull('qty')
-        // Most recipe lines are just internal mixing components — only
-        // the ones flagged issuable are actually handed to the therapist,
-        // so only those should ever generate a kiosk ticket.
         ->where('is_issuable_to_therapist', 1)
+        ->where('statuses_id', 9)
         ->get();
 
       if ($lines->isEmpty()) {
@@ -1010,6 +1006,13 @@ class booking extends Controller
       $targetStatusId === 16 &&
       (($currentStatusId === 17 && in_array($currentStatusLabel, ['', 'confirmed', 'checked in'], true)) ||
         ($currentStatusId === 26 && in_array($currentStatusLabel, ['', 'cancelled'], true)));
+    // Manage Assignment's own Cancel Booking action allows cancelling once
+    // a therapist is Assigned (28) too, not just Booked/Checked In — but
+    // only up to that point: once a service has actually started (19) or
+    // finished (20), it's no longer reachable through this endpoint at
+    // all (falls through to the generic block below), matching "not
+    // started/finished" being the cutoff for cancellability.
+    $isCancelFromAssigned = $currentStatusId === 28 && $targetStatusId === 26;
 
     if ($currentStatusId === 16 && !in_array($targetStatusId, [17, 26], true)) {
       return response()->json(
@@ -1029,7 +1032,7 @@ class booking extends Controller
       );
     }
 
-    if (!in_array($currentStatusId, [16, 17, 26], true)) {
+    if (!in_array($currentStatusId, [16, 17, 26], true) && !$isCancelFromAssigned) {
       return response()->json(
         [
           'message' => 'This booking status cannot be updated from this action.',
@@ -1567,31 +1570,26 @@ class booking extends Controller
   }
 
   /**
-   * Powers the Booking page's top stat-card row (Scheduled/ReScheduled/
-   * Expired/Checked-in/Completed/Incomplete), shared across the Frontdesk,
+   * Powers the Booking page's top stat-card row — one card per real
+   * booking status (Booked/Confirmed/Checked In/Assigned/Started/
+   * Finished/Cancelled/Rescheduled), shared across the Frontdesk,
    * Assignment and Therapist tabs. Buckets are mutually exclusive and,
    * deliberately, read-only — nothing here writes to bookings/
    * booking_services/booking_status_label, so it can't affect what those
    * fields display elsewhere (the Frontdesk card badges, the Client
-   * Assignment table's Status column, etc.). "ReScheduled" and "Expired"
-   * in particular are detected purely from the existing `actions` audit
-   * log (logged by store()'s reschedule branch and
-   * autoCancelStaleBookings() respectively) rather than by repurposing
-   * booking_status_label, which those other views already render as-is.
+   * Assignment table's Status column, etc.). Mirrors the same statuses_id
+   * values those other views already key off (16 Booked, 17 Confirmed/
+   * Checked In — disambiguated by booking_status_label same as
+   * syncBookingInfoActions() does client-side, 19 In Service/Started, 20
+   * Service Completed/Finished, 26 Cancelled, 28 Assigned). "Rescheduled"
+   * isn't a real statuses_id — it's a Booked/Confirmed booking with at
+   * least one "Rescheduled Booking" entry in the `actions` audit log
+   * (logged by store()'s reschedule branch), shown instead of Booked/
+   * Confirmed rather than alongside it, same as before.
    */
   public function bookingStatusSummary(Request $request)
   {
     $date = $request->query('date') ?: Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'))->toDateString();
-
-    $serviceAgg = DB::table('booking_services')
-      ->where('without_service', 0)
-      ->groupBy('bookings_id')
-      ->select(
-        'bookings_id',
-        DB::raw('COUNT(*) as total_services'),
-        DB::raw('SUM(CASE WHEN service_finish_time IS NOT NULL THEN 1 ELSE 0 END) as finished_services'),
-        DB::raw('SUM(CASE WHEN floor IS NOT NULL OR service_start_time IS NOT NULL THEN 1 ELSE 0 END) as started_services')
-      );
 
     $rescheduleLog = DB::table('actions')
       ->where('pagename', 'booking')
@@ -1599,52 +1597,46 @@ class booking extends Controller
       ->groupBy('pageid')
       ->select('pageid', DB::raw('COUNT(*) as reschedule_count'));
 
-    $expiredLog = DB::table('actions')
-      ->where('pagename', 'booking')
-      ->where('action', 'like', 'Auto-Cancelled%')
-      ->groupBy('pageid')
-      ->select('pageid', DB::raw('COUNT(*) as expired_count'));
-
     $rows = DB::table('bookings')
-      ->leftJoinSub($serviceAgg, 'svc', 'svc.bookings_id', '=', 'bookings.id')
       ->leftJoinSub($rescheduleLog, 'resch', 'resch.pageid', '=', 'bookings.id')
-      ->leftJoinSub($expiredLog, 'exp', 'exp.pageid', '=', 'bookings.id')
       ->whereDate('bookings.booking_date', $date)
       ->select(
         'bookings.statuses_id',
-        DB::raw('COALESCE(svc.total_services, 0) as total_services'),
-        DB::raw('COALESCE(svc.finished_services, 0) as finished_services'),
-        DB::raw('COALESCE(svc.started_services, 0) as started_services'),
-        DB::raw('COALESCE(resch.reschedule_count, 0) as reschedule_count'),
-        DB::raw('COALESCE(exp.expired_count, 0) as expired_count')
+        'bookings.booking_status_label',
+        DB::raw('COALESCE(resch.reschedule_count, 0) as reschedule_count')
       )
       ->get();
 
     $counts = [
-      'scheduled' => 0,
-      'rescheduled' => 0,
-      'expired' => 0,
+      'booked' => 0,
+      'confirmed' => 0,
       'checked_in' => 0,
-      'completed' => 0,
-      'incomplete' => 0,
+      'assigned' => 0,
+      'started' => 0,
+      'finished' => 0,
+      'cancelled' => 0,
+      'rescheduled' => 0,
     ];
 
     foreach ($rows as $row) {
       $statusId = (int) $row->statuses_id;
-      $hasServices = (int) $row->total_services > 0;
+      $label = strtolower(trim($row->booking_status_label ?? ''));
+      $hasRescheduled = (int) $row->reschedule_count > 0;
 
-      if ($hasServices && (int) $row->finished_services >= (int) $row->total_services) {
-        $counts['completed']++;
-      } elseif ((int) $row->started_services > 0) {
-        $counts['incomplete']++;
+      if ($statusId === 26) {
+        $counts['cancelled']++;
+      } elseif ($statusId === 20) {
+        $counts['finished']++;
+      } elseif ($statusId === 19) {
+        $counts['started']++;
+      } elseif ($statusId === 28) {
+        $counts['assigned']++;
+      } elseif ($statusId === 17 && $label === 'confirmed') {
+        $counts[$hasRescheduled ? 'rescheduled' : 'confirmed']++;
       } elseif ($statusId === 17) {
         $counts['checked_in']++;
-      } elseif ($statusId === 26 && (int) $row->expired_count > 0) {
-        $counts['expired']++;
-      } elseif ($statusId === 16 && (int) $row->reschedule_count > 0) {
-        $counts['rescheduled']++;
       } elseif ($statusId === 16) {
-        $counts['scheduled']++;
+        $counts[$hasRescheduled ? 'rescheduled' : 'booked']++;
       }
     }
 
@@ -1955,13 +1947,28 @@ class booking extends Controller
       $therapists = $this->punchedInTherapists($date, $group, null);
     }
 
+    // "Mini previous work" — how many services each of these therapists
+    // is already assigned to today, so staff can see at a glance who's
+    // already busy before picking one, same spirit as the repeat-
+    // assignment warning assignTherapistToBookingService() itself returns
+    // after the fact, just visible up front here instead.
+    $todaysServiceCounts = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->whereIn('booking_services.therapists_id', $therapists->pluck('id'))
+      ->where('bookings.statuses_id', '!=', 26)
+      ->whereDate('bookings.booking_date', $date)
+      ->select('booking_services.therapists_id', DB::raw('COUNT(*) as cnt'))
+      ->groupBy('booking_services.therapists_id')
+      ->pluck('cnt', 'therapists_id');
+
     return response()->json([
       'date' => $date,
-      'therapists' => $therapists->map(function ($t) {
+      'therapists' => $therapists->map(function ($t) use ($todaysServiceCounts) {
         return [
           'id' => $t->id,
           'name' => $t->name,
           'punch_in_display' => $t->punch_in_time ? Carbon::parse($t->punch_in_time)->format('g:i A') : '-',
+          'services_today' => (int) ($todaysServiceCounts[$t->id] ?? 0),
         ];
       })->values(),
     ]);
@@ -2306,7 +2313,12 @@ class booking extends Controller
       'bookings_id' => $reference->bookings_id,
       'booking_type' => $bookingType,
       'booking_mode' => $reference->booking_mode,
-      'direct_booking' => 0,
+      // Inherited, not hardcoded 0 — a service added after a Direct
+      // check-in is still part of that same Direct visit, not a fresh
+      // ahead-of-time Booking (addNewAssignmentTherapistRow() already
+      // displays it this way client-side; this is what makes it stick
+      // once the row is actually saved).
+      'direct_booking' => $reference->direct_booking ?? 0,
       'clients_id' => $reference->clients_id,
       'parent_booking_services_id' => $parentId,
       'categories_id' => $category->id,
@@ -2365,6 +2377,23 @@ class booking extends Controller
 
     if (!empty($service->floor)) {
       return response()->json(['message' => 'This service has already been assigned — undo the assignment first.'], 422);
+    }
+
+    // Only services added via "+ Add Service" after check-in are
+    // removable this way — the services that were already on the booking
+    // at check-in time stay put (undo the check-in itself from Frontdesk
+    // if one of those was wrong). Distinguished by comparing this row's
+    // own created_at against the booking's own "Checked In" log entry,
+    // since parent/child chaining alone doesn't tell "added later" apart
+    // from "part of the original multi-service booking".
+    $checkedInAt = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('pageid', $service->bookings_id)
+      ->where('status', 'Checked In')
+      ->min('created_at');
+
+    if ($checkedInAt && $service->created_at <= $checkedInAt) {
+      return response()->json(['message' => 'Only services added after check-in can be removed this way.'], 422);
     }
 
     $hasChildren = DB::table('booking_services')
@@ -2453,11 +2482,40 @@ class booking extends Controller
       return response()->json(['message' => 'Therapist not found or inactive.'], 422);
     }
 
-    // Same therapist can't be double-booked within 30 minutes of another
+    // "Proper assignment" check — the Therapist dropdown is already
+    // skill/category-scoped (see punchedInTherapists()), but that's only
+    // ever a client-side filter; without this, a stale dropdown or a
+    // directly-crafted request could assign a therapist with no matching
+    // skill for this service's category at all. Mirrors the same
+    // group-or-category match punchedInTherapists() uses, minus the
+    // punch-in requirement (a scheduling nicety, not an eligibility rule).
+    // Skipped for a client Request, same exception every other assignment
+    // rule here makes — they asked for this therapist specifically.
+    if ($selectionMode !== 'request') {
+      $categoryGroup = strtolower((string) $service->booking_type) === 'salon' ? 53 : 54;
+      $hasMatchingSkill = DB::table('employee_skill_sets')
+        ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
+        ->where('employee_skill_sets.employees_id', $therapist->id)
+        ->where(function ($query) use ($categoryGroup) {
+          $query->where('categories.categories_id', $categoryGroup)->orWhere('employee_skill_sets.type', $categoryGroup);
+        })
+        ->where('employee_skill_sets.categories_id', $service->categories_id)
+        ->exists();
+
+      if (!$hasMatchingSkill) {
+        return response()->json(['message' => "{$therapist->name} isn't skilled for this service's category."], 422);
+      }
+    }
+
+    // Same therapist can't be double-booked within a minimum gap of another
     // service on the same day — planned_start_time (not service_start_time,
     // which only exists once Start Service actually runs) is what's
     // compared here, since this check has to work at Assign time, before
-    // any service has actually started.
+    // any service has actually started. Gap comes from Booking Time
+    // Setting's own interval (segment_minutes — 30 by default, whatever an
+    // admin configured otherwise) instead of a fixed 30, and is skipped
+    // entirely for a client Request — they specifically asked for this
+    // therapist, so the usual spacing rule doesn't apply.
     $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
     $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
 
@@ -2469,26 +2527,43 @@ class booking extends Controller
       return response()->json(['message' => 'Start time cannot be in the past.'], 422);
     }
 
-    $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
+    $isRequest = $selectionMode === 'request';
 
-    $otherStartTimes = DB::table('booking_services')
+    $otherAssignedToday = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->where('booking_services.therapists_id', $therapist->id)
       ->where('booking_services.id', '!=', $serviceRowId)
       ->where('bookings.statuses_id', '!=', 26)
-      ->whereNotNull('booking_services.planned_start_time')
       ->whereDate('bookings.booking_date', $bookingDate)
       ->pluck('booking_services.planned_start_time');
 
-    foreach ($otherStartTimes as $otherStartTime) {
-      $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+    if (!$isRequest) {
+      $bookingTimeSetting = $this->getBookingTimeSetting();
+      $gapMinutes = (int) $bookingTimeSetting->segment_minutes;
+      $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
 
-      if (abs($otherMinutes - $requestedMinutes) < 30) {
-        return response()->json([
-          'message' => "{$therapist->name} already has another service starting within 30 minutes of {$startTime}.",
-        ], 422);
+      foreach ($otherAssignedToday as $otherStartTime) {
+        if (!$otherStartTime) {
+          continue;
+        }
+
+        $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+
+        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
+          return response()->json([
+            'message' => "{$therapist->name} already has another service starting within {$gapMinutes} minutes of {$startTime}.",
+          ], 422);
+        }
       }
     }
+
+    // Soft nudge, not a block (unlike the gap check above) — a client
+    // Request is exempt here too, same reasoning: they asked for this
+    // therapist specifically, so reusing them isn't something to steer
+    // staff away from.
+    $repeatAssignmentWarning = (!$isRequest && $otherAssignedToday->isNotEmpty())
+      ? "{$therapist->name} is already assigned to another service today — consider giving another therapist a chance."
+      : null;
 
     $ticketNo = $service->ticket_no ?: $this->generateAssignmentTicketNo($service->booking_type);
     $assignedAt = now();
@@ -2533,6 +2608,7 @@ class booking extends Controller
       'selection_mode' => $selectionMode,
       'status_id' => 28,
       'status_name' => 'Assigned',
+      'warning' => $repeatAssignmentWarning,
     ]);
   }
 
@@ -2566,6 +2642,23 @@ class booking extends Controller
 
     if ($service->service_start_time) {
       return response()->json(['message' => 'This service has already been started.'], 422);
+    }
+
+    // The Assign-time gap check only ever compares planned_start_time
+    // (a scheduled slot) — it can't stop the same therapist from actually
+    // being walked into two services back to back right now. This is that
+    // same "one at a time" rule enforced at the moment it actually
+    // matters: a therapist already mid-service elsewhere can't start
+    // another until that one's finished.
+    $alreadyInService = DB::table('booking_services')
+      ->where('therapists_id', $service->therapists_id)
+      ->where('id', '!=', $serviceRowId)
+      ->whereNotNull('service_start_time')
+      ->whereNull('service_finish_time')
+      ->first();
+
+    if ($alreadyInService) {
+      return response()->json(['message' => 'This therapist is already in another service — finish it before starting this one.'], 422);
     }
 
     $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
@@ -3093,6 +3186,7 @@ class booking extends Controller
         'booking_services.bookings_id',
         'booking_services.clients_id',
         'booking_services.parent_booking_services_id',
+        'booking_services.created_at',
         'booking_services.booking_type',
         'booking_services.booking_mode',
         $directBookingSelect,
@@ -3186,8 +3280,17 @@ class booking extends Controller
           }
         }
 
+        // Mirrors removeBookingService()'s own "added after check-in"
+        // guard exactly, so the Remove Service button only ever shows
+        // where clicking it would actually work — a service already on
+        // the booking at check-in time isn't removable this way regardless
+        // of this flag; floor/children/sibling-count are still enforced
+        // server-side too.
+        $isAddedAfterCheckIn = $row->checked_in_at && $row->created_at > $row->checked_in_at;
+
         return [
           'id' => $row->id,
+          'is_removable' => (bool) $isAddedAfterCheckIn,
           'booking_id' => $row->bookings_id,
           'booking_code' => $row->booking_code,
           'status_id' => $row->statuses_id,

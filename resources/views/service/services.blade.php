@@ -2615,15 +2615,15 @@
     </div>
   </div>
 
-  <!-- "Kiosk Items" — a lighter-weight sibling to the full Edit/recipe
-       modal below, matching the same Basic Information + table + Add
-       convention as the Spa Settings Room/Floor/Range management screens
-       (breadcrumb-style header info, a bordered table, a top-right "Add"
-       button). Lets staff both mark which recipe lines are physically
-       handed to the therapist at the kiosk (vs. purely internal mixing
-       components) and add a brand-new recipe line directly from this
-       table — a real cost-bearing ingredients_services row, same as
-       adding one via the full Edit form, just defaulted to issuable. -->
+  <!-- "Kiosk Items" — a treatment package's own item list (service_kiosk_items),
+       entirely separate from the service's recipe/cost-ingredients edited
+       via the full Edit modal below (ingredients_services/ingredients_terapists).
+       Matches the same Basic Information + table + Add convention as the
+       Spa Settings Room/Floor/Range management screens (breadcrumb-style
+       header info, a bordered table, a top-right "Add" button). Lets staff
+       mark which items are physically handed to the therapist at the
+       kiosk (vs. purely internal mixing components) and add/edit items
+       directly from this table. -->
   <div class="modal fade service-kiosk-items-slide-modal" id="service_kiosk_items_modal" tabindex="-1" aria-labelledby="service_kiosk_items_modal_title" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
@@ -2634,9 +2634,6 @@
           </button>
         </div>
         <div class="modal-body">
-          <div id="service_kiosk_items_none" class="text-muted" style="display:none;">
-            This service has no active recipe. Add its first ingredient via Edit, then come back here to manage kiosk items.
-          </div>
           <div id="service_kiosk_items_content" style="display:none;">
             <div class="card mb-1">
               <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
@@ -2660,8 +2657,8 @@
             </div>
 
             <p class="text-muted small mb-1">
-              Click a row to mark it as an internal mixing component — it stays part of this
-              service's recipe/cost but is never handed to the therapist or shown at the kiosk.
+              Edit a row to mark it as an internal mixing component — it stays on this
+              service's Kiosk Items list but is never handed to the therapist at the kiosk.
             </p>
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="font-weight-bold">Items</span>
@@ -5693,9 +5690,6 @@ $('#frm_add_service_information').on('submit', function(e) {
       // Add/Edit item form closes (it no longer hides this modal, so
       // there's nothing to "reopen", just data to refresh).
       function fetchAndRenderServiceKioskItems(serviceId) {
-          $('#service_kiosk_items_none').hide();
-          $('#service_kiosk_items_content').hide();
-
           $.ajax({
               url: `/service_kiosk_items/${serviceId}`,
               method: 'GET',
@@ -5706,12 +5700,12 @@ $('#frm_add_service_information').on('submit', function(e) {
                   $('#service_kiosk_items_service_name').text(service.service_name || 'N/A');
                   $('#service_kiosk_items_category').text(service.category_name || 'N/A');
 
-                  if (!response.has_active_recipe) {
-                      $('#service_kiosk_items_none').show();
-                  } else {
-                      renderServiceKioskItemsTable(response.items || []);
-                      $('#service_kiosk_items_content').show();
-                  }
+                  // Kiosk Items is its own list now (service_kiosk_items),
+                  // independent of the service's recipe — nothing to gate
+                  // on, so this always renders (an empty list just shows
+                  // the "No items on file." row, same as before).
+                  renderServiceKioskItemsTable(response.items || []);
+                  $('#service_kiosk_items_content').show();
               },
               error: function () {
                   if (typeof toastr !== 'undefined') {

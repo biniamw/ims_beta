@@ -1606,13 +1606,12 @@ class service_controller extends Controller
 
   /**
    * "Kiosk Items" checklist behind the Service Components info modal's
-   * Actions dropdown — a lighter-weight sibling to the full Edit/recipe
-   * form, letting staff toggle which recipe lines are actually handed to
-   * the therapist (vs. purely internal mixing components) without going
-   * through quantity/cost editing. $id is a services_id — same value
-   * $('#service_id_info').val() holds and edit_service() already uses —
-   * not an ingredients_terapists.id; the active recipe header is looked
-   * up the same way service_info()/autoCreateMaterialIssueRequest() do.
+   * Actions dropdown — a treatment package's own item list, entirely
+   * separate from the service's recipe/cost-ingredients (ingredients_services/
+   * ingredients_terapists, written by store_service()): a service_kiosk_items
+   * row belongs directly to a services_id, no recipe header involved. $id
+   * is a services_id — same value $('#service_id_info').val() holds and
+   * edit_service() already uses.
    */
   public function serviceKioskItems($id)
   {
@@ -1621,39 +1620,25 @@ class service_controller extends Controller
       ->where('services.id', $id)
       ->first(['services.id', 'services.ServiceName as service_name', 'categories.name as category_name']);
 
-    $header = DB::table('ingredients_terapists')
-      ->where('services_id', $id)
-      ->where('statuses_id', 9)
-      ->first();
-
-    if (!$header) {
-      return response()->json([
-        'has_active_recipe' => false,
-        'items' => [],
-        'service' => $service,
-        'regitems_list' => [],
-      ]);
-    }
-
-    $items = DB::table('ingredients_services')
-      ->leftJoin('regitems', 'ingredients_services.regitems_id', '=', 'regitems.id')
+    $items = DB::table('service_kiosk_items')
+      ->leftJoin('regitems', 'service_kiosk_items.regitems_id', '=', 'regitems.id')
       ->select(
-        'ingredients_services.id',
-        'ingredients_services.regitems_id',
+        'service_kiosk_items.id',
+        'service_kiosk_items.regitems_id',
         'regitems.Name as name',
-        'ingredients_services.qty',
-        'ingredients_services.units',
-        'ingredients_services.unit_cost',
-        'ingredients_services.is_issuable_to_therapist',
-        'ingredients_services.statuses_id'
+        'service_kiosk_items.qty',
+        'service_kiosk_items.units',
+        'service_kiosk_items.unit_cost',
+        'service_kiosk_items.is_issuable_to_therapist',
+        'service_kiosk_items.statuses_id'
       )
-      ->where('ingredients_services.ingredients_terapists_id', $header->id)
-      // Active AND inactive both list here (not just [9, 'active']) — an
-      // item toggled Inactive via the Edit form still needs to show up so
-      // it can be switched back, same as any other soft-deactivate in this
+      ->where('service_kiosk_items.services_id', $id)
+      // Active AND inactive both list here (not just active) — an item
+      // toggled Inactive via the Edit form still needs to show up so it
+      // can be switched back, same as any other soft-deactivate in this
       // app rather than the row just disappearing with no way back.
-      ->whereIn('ingredients_services.statuses_id', [9, 10, 'active', 'inactive'])
-      ->orderBy('ingredients_services.id')
+      ->whereIn('service_kiosk_items.statuses_id', [9, 10])
+      ->orderBy('service_kiosk_items.id')
       ->get()
       ->map(function ($row) {
         return [
@@ -1664,7 +1649,7 @@ class service_controller extends Controller
           'unit' => $row->units,
           'unit_cost' => $row->unit_cost,
           'is_issuable_to_therapist' => (bool) ($row->is_issuable_to_therapist ?? true),
-          'is_active' => in_array($row->statuses_id, [9, 'active'], true),
+          'is_active' => (int) $row->statuses_id === 9,
         ];
       });
 
@@ -1676,7 +1661,6 @@ class service_controller extends Controller
       ->get();
 
     return response()->json([
-      'has_active_recipe' => true,
       'items' => $items,
       'service' => $service,
       'regitems_list' => $regitemsList,
@@ -1684,12 +1668,9 @@ class service_controller extends Controller
   }
 
   /**
-   * Adds a brand-new recipe line directly from the Kiosk Items table's Add
-   * button — a real cost-bearing ingredients_services row (same fields
-   * store_service() writes for a new ingredient). Auto-creates a minimal
-   * Flat-type active recipe header the first time this runs for a service
-   * that's never had one made via the full Edit form, so Kiosk Items works
-   * standalone instead of requiring that older flow first.
+   * Adds a brand-new item to a service's Kiosk Items list — a standalone
+   * service_kiosk_items row, independent of that service's recipe/
+   * ingredients_terapists header (see serviceKioskItems() above).
    */
   public function storeServiceKioskItem(Request $request, $id)
   {
@@ -1703,31 +1684,6 @@ class service_controller extends Controller
       'status' => 'nullable|in:active,inactive',
     ]);
 
-    $header = DB::table('ingredients_terapists')
-      ->where('services_id', $id)
-      ->where('statuses_id', 9)
-      ->first();
-
-    if (!$header) {
-      $nextRefNumber =
-        config('dn_constants.service_id_prefix') .
-        ingredients_terapist::formatID(ingredients_terapist::count() + 1) .
-        '/' .
-        config('dn_constants.curr_fiscal_year_code');
-
-      $headerId = ingredients_terapist::create([
-        'services_id' => $id,
-        'range_services_id' => null,
-        'statuses_id' => 9,
-        'is_range' => 0,
-        'users_id' => Auth::id(),
-        'remark' => 'Initial entry',
-        'ref_number' => $nextRefNumber,
-      ])->id;
-
-      $header = DB::table('ingredients_terapists')->where('id', $headerId)->first();
-    }
-
     $regitem = DB::table('regitems')
       ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
       ->where('regitems.id', $validated['regitems_id'])
@@ -1736,9 +1692,8 @@ class service_controller extends Controller
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
 
-    $item = \App\Models\ingredients_service::create([
+    $item = \App\Models\service_kiosk_item::create([
       'services_id' => $id,
-      'ingredients_terapists_id' => $header->id,
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
       'unit_cost' => $validated['unit_cost'],
@@ -1764,11 +1719,9 @@ class service_controller extends Controller
   }
 
   /**
-   * Edits an existing recipe line's item/qty/cost/issuable flag — Kiosk
-   * Items rows are clickable and open this same form for editing (no more
-   * separate inline toggle). Validates the line actually belongs to this
-   * service's active recipe header before writing, so a tampered payload
-   * can't touch another service's ingredients.
+   * Edits an existing Kiosk Items row's item/qty/cost/issuable/status.
+   * Scoped to this service's own services_id so a tampered payload can't
+   * touch another service's items.
    */
   public function updateServiceKioskItem(Request $request, $id, $itemId)
   {
@@ -1782,17 +1735,10 @@ class service_controller extends Controller
       'status' => 'nullable|in:active,inactive',
     ]);
 
-    $header = DB::table('ingredients_terapists')
+    $line = DB::table('service_kiosk_items')
+      ->where('id', $itemId)
       ->where('services_id', $id)
-      ->where('statuses_id', 9)
       ->first();
-
-    $line = $header
-      ? DB::table('ingredients_services')
-        ->where('id', $itemId)
-        ->where('ingredients_terapists_id', $header->id)
-        ->first()
-      : null;
 
     if (!$line) {
       return response()->json(['message' => 'Item not found for this service.'], 404);
@@ -1806,7 +1752,7 @@ class service_controller extends Controller
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
 
-    DB::table('ingredients_services')->where('id', $itemId)->update([
+    DB::table('service_kiosk_items')->where('id', $itemId)->update([
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
       'unit_cost' => $validated['unit_cost'],
