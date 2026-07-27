@@ -64,7 +64,7 @@
                                         <option selected value="N/A">N/A</option>
                                     </select>
                                     <select class="selectpicker form-control dropdownclass" id="credit_sales_filter" name="credit_sales_filter" title="Select credit sales here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Credit Sales ({0})">
-                                        <option selected value="Allow">Allowed</option>
+                                        <option selected value="Allowed">Allowed</option>
                                         <option selected value="Not-Allowed">Not-Allowed</option>
                                         <option selected value="N/A">N/A</option>
                                     </select>
@@ -1244,8 +1244,8 @@
                                                     <div class="col-xl-2 col-lg-3 col-md-6 col-sm-6 col-12 mb-1">
                                                         <label class="form_lbl">Credit Sales</label>
                                                         <select class="select2 form-control" name="IsAllowedCreditSales" id="IsAllowedCreditSales">
-                                                            <option selected value="Not-Allowed">Not-Allowed</option>
-                                                            @can('Change-Credit-Sales-Option')<option value="Allow">Allow</option>@endcan
+                                                            <option selected value="Not-Allowed">Not-Allow</option>
+                                                            @can('Change-Credit-Sales-Option')<option value="Allowed">Allow</option>@endcan
                                                         </select>
                                                         <span class="text-danger">
                                                             <strong id="allowedcreditsales-error" class="errordatalabel sales_error"></strong>
@@ -3518,7 +3518,7 @@
             var totalcreditsales = $('#totalcreditsales').val();
             totalcreditsales = (isNaN(parseFloat(totalcreditsales)) || parseFloat(totalcreditsales) == 0) ? 0 : totalcreditsales;
             switch (isallowedval) {
-                case 'Allow':
+                case 'Allowed':
                     generatecreditfromsetting();
                     break;
                 default:
@@ -3543,7 +3543,7 @@
                 var settleoutst = data.setting.SettleAllOutstanding;
                 var isallowedval = $('#IsAllowedCreditSales').val();
                 switch (isallowedval) {
-                    case 'Allow':
+                    case 'Allowed':
                         switch (unlimitflagvar) {
                             case 0:
                                 $("#unlimitcreditslcbx").prop("checked", false);
@@ -3642,7 +3642,7 @@
                         generatecreditfromsetting();
                     } else if (result.dismiss === Swal.DismissReason.cancel) {
                         $('#IsAllowedCreditSales').select2('destroy');
-                        $('#IsAllowedCreditSales').val('Allow').select2();
+                        $('#IsAllowedCreditSales').val('Allowed').select2();
                     }
                 });
         }
@@ -3985,7 +3985,7 @@
 
             var credit_sales_options = $(`
                 <select class="selectpicker form-control dropdownclass" id="credit_sales_filter" name="credit_sales_filter[]" title="Select credit sales here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Credit Sales ({0})">
-                    <option selected value="Allow">Allowed</option>
+                    <option selected value="Allowed">Allowed</option>
                     <option selected value="Not-Allowed">Not-Allowed</option>
                     <option selected value="N/A">N/A</option>
                 </select>
@@ -4518,7 +4518,7 @@
 
                 value.purchase_payment_type == "Credit" ? $('.payment_term_div').show() : $('.payment_term_div').hide();
                 value.DefaultPrice == "Wholeseller" ? $('.price_type_rule_div').show() : $('.price_type_rule_div').hide();
-                value.IsAllowedCreditSales == "Allow" ? $('.credit_sales_config_div').show() : $('.credit_sales_config_div').hide();
+                value.IsAllowedCreditSales == "Allowed" ? $('.credit_sales_config_div').show() : $('.credit_sales_config_div').hide();
 
                 $('#recordId').val(data.rec_id);
                 $('#CustomerCodeMode').val(value.code_mode);
@@ -4699,10 +4699,10 @@
                             $("#CreditSalesLimitEnd").val("");
                             break;
                     }
-                    if(isallowed=="Allow"){
+                    if(isallowed=="Allowed"){
                     $('.creditprop').show();
                     }
-                    if(isallowed!="Allow"){
+                    if(isallowed!="Allowed"){
                         $('.creditprop').hide();
                     }
                     $(".crdprop").prop("readonly",true);
@@ -5122,7 +5122,7 @@
                 $('#settleoutstandinginfo').text(value.SettleAllOutstanding == 1 ? "Yes" : "No");
 
                 value.purchase_payment_type == "Credit" ? $('#payment-term-tr').show() : $('#payment-term-tr').hide();
-                value.IsAllowedCreditSales == "Allow" ? $('#credit-sales-tr').show() : $('#credit-sales-tr').hide();
+                value.IsAllowedCreditSales == "Allowed" ? $('#credit-sales-tr').show() : $('#credit-sales-tr').hide();
                 value.DefaultPrice == "Wholeseller" ? $('#price-type-tr').show() : $('#price-type-tr').hide();
                 value.SettleAllOutstanding == 1 ? $('#remainingcreditbalancetr').hide() : $('#remainingcreditbalancetr').hide();
 
