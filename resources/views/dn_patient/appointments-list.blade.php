@@ -1232,6 +1232,7 @@
                         <input type="hidden" name="unfinishedLaboratoryflag" id="unfinishedLaboratoryflag">
                         <input type="hidden" name="unfinishedtriageflag" id="unfinishedtriageflag">
                         <input type="hidden" name="unfinishedPrescriptionflag" id="unfinishedPrescriptionflag">
+                        <input type="hidden" name="appointment_type_info" id="appointment_type_info">
                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                             <div class="row">
                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:left">
@@ -6476,14 +6477,14 @@ $(document).on('click', '#btn-add-plan', function(e) {
 
     // 3. Status Validation
     const ALLOWED_STATUSES = [
-        'In-chair for treatement',
+        'In-chair for treatment',
         'Radiography Submited',
         'Waiting for radiograpy',
         'In-chair for radiograpy',
         'Waiting for Laboratory',
         'On call for laboratory',
         'In-chair for laboratory',
-        'In complete',
+        'Incomplete',
         'Out of schedule'
     ];
 
@@ -6732,65 +6733,78 @@ $(document).on('click', '#btn-add-consult, #btn-add-complaint, #btn-add-finding,
     const type = $clickedBtn.data('type');
     const title = $clickedBtn.data('title');
     const status = $('.apt-status-label-target').first().text().trim();
-
+    const current_appointment_type = parseInt($('#appointment_type_info').val(), 10) || 0;
+    const consultationappoitmentype = parseInt("{{ config('dn_constants.consultation_appointment_type') }}", 10);
     // 2. Determine Inactive / Active State
     const currentApptStatus = parseInt($('#appointmentstatus').val(), 10) || 0;
     const expireAppt = parseInt("{{ config('dn_constants.expired_appointment_status') }}", 10);
     const incompleteAppt = parseInt("{{ config('dn_constants.incompleted_appointment_status') }}", 10);
-
     const isInactive = (currentApptStatus === expireAppt || currentApptStatus === incompleteAppt);
+    // 3. Validate Case Number & Consultation Rules for Inactive Appointments
 
-    // 3. Validate Case Number
-    if (isInactive) {
+if (!$clickedBtn.is('#btn-add-consult')) {
+    if (current_appointment_type === consultationappoitmentype) {
+        toastr.warning(
+            'Only consultation details can be added for consultation appointments.',
+            'Action Restricted',
+            {
+                closeButton: true,
+                progressBar: true,
+                timeOut: 6000,
+                extendedTimeOut: 2000,
+                preventDuplicates: true,
+                preventOpenDuplicates: true
+            }
+        );
+        return;
+    }
+}
+    if(isInactive){
+        // Validate Case Number
         const rawCaseNo = $('.case-info-static-text').first().text().trim();
         const caseMatch = rawCaseNo.match(/CASE\d+\/\d+-\d+/i);
         const caseno = caseMatch ? caseMatch[0] : null;
-
         if (!caseno) {
-            toastr.warning('Please generate a case number to proceed.', 'Case Required');
+            toastr.warning(
+                'A case number is required to perform this action. Please generate a case number first.',
+                'Case Number Required',
+                {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 5000,
+                    extendedTimeOut: 1000,
+                    preventDuplicates: true,
+                    preventOpenDuplicates: true
+                }
+            );
             return;
         }
     }
-
     // 4. Status Validation (Centralized & Specific Checks)
     const ALLOWED_STATUSES = [
-        'In-chair for treatement', 'Radiography Submited',
+        'In-chair for treatment', 'Radiography Submited',
         'Waiting for radiograpy', 'In-chair for radiograpy',
         'Waiting for Laboratory', 'On call for laboratory',
-        'In-chair for laboratory', 'In complete', 'Out of schedule',
+        'In-chair for laboratory', 'Incomplete', 'Out of schedule',
         'In-chair for consultation'
     ];
-
     if (!ALLOWED_STATUSES.includes(status)) {
-    toastr.warning(
-        `Cannot add ${title ? title.toLowerCase() : 'treatment details'} while the appointment is in its current status.`,
-        'Access Restricted',
-        {
-            closeButton: true,
-            progressBar: true,
-            timeOut: 6000,
-            extendedTimeOut: 2000,
-            preventDuplicates: true
-        }
-    );
-    return;
-}
+        toastr.warning(
+            `Cannot add ${title ? title.toLowerCase() : 'treatment details'} while the appointment is in its current status.`,
+            'Access Restricted',
+            {
+                closeButton: true,
+                progressBar: true,
+                timeOut: 6000,
+                extendedTimeOut: 2000,
+                preventDuplicates: true,
+                preventOpenDuplicates: true
+            }
+        );
+        return;
+    }
 
-if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult')) {
-    toastr.warning('You can only add a consultation note while the patient is in consultation.',
-        'Action Restricted',
-        {
-            closeButton: true,
-            progressBar: true,
-            timeOut: 6000,           // 6s for comfortable reading
-            extendedTimeOut: 2000,   // +2s on hover
-            preventDuplicates: true  // Prevents duplicate toast stacks on rapid clicks
-        }
-    );
-    return;
-}
-
-    // 5. Reset UI & Modal setup
+     // 5. Reset UI & Modal setup
     $('#agreedtreatementrow').html('');
     $('#treatmentAddBasicCollapseInformation').collapse('hide');
 
@@ -6824,6 +6838,7 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
         attachRadiographyChartEvents('.history-of-present-ilness-chart-grid', HISTORY_OF_PRESENT_MEMO_EDITOR, '');
         $('.chief-of-complaint-chart-grid').find('.mini-tooth').removeClass('selected');
     }, 100);
+
 });
 
             /**
@@ -8019,14 +8034,14 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
                     }
                 }
                 const ALLOWED_STATUSES = [
-                    'In-chair for treatement',
+                    'In-chair for treatment',
                     'Radiography Submited',
                     'Waiting for radiograpy',
                     'In-chair for radiograpy',
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete','Out of schedule'
+                    'Incomplete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -8061,14 +8076,14 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
                     }
                 }
                 const ALLOWED_STATUSES = [
-                    'In-chair for treatement',
+                    'In-chair for treatment',
                     'Waiting for radiograpy',
                     'In-chair for radiograpy',
                     'Radiography Submited',
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete','Out of schedule'
+                    'Incomplete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -8095,14 +8110,14 @@ if (status === 'In-chair for consultation' && !$clickedBtn.is('#btn-add-consult'
                 const status = $('.apt-status-label-target').first().text().trim();
                 // Define all valid statuses in an array
                 const ALLOWED_STATUSES = [
-                    'In-chair for treatement',
+                    'In-chair for treatment',
                     'Waiting for radiograpy',
                     'In-chair for radiograpy',
                     'Radiography Submited',
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete','Out of schedule',
+                    'Incomplete','Out of schedule',
                     'In-chair for triage'
                 ];
                 // Check if the current status exists in our allowed list
@@ -9575,6 +9590,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 [`appt_${ {{ config('dn_constants.absent_on_call_for_treatment_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.incompleted_appointment_status') }} }`]: 'text-danger',
                 [`appt_${ {{ config('dn_constants.consult_checked_in_appointment_status') }} }`]: 'text-warning',
+                [`appt_${ {{ config('dn_constants.consult_called_appointment_status') }} }`]: 'text-warning',
 
                 // --- LABORATORY (lab_) ---
                 [`lab_${ {{ config('dn_constants.requested_laboratory_status') }} }`]: 'text-warning',
@@ -9953,7 +9969,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 console.log('status=',status);
                 const ALLOWED_STATUSES = [
                     'In-chair for triage',
-                    'In-chair for treatement',
+                    'In-chair for treatment',
                     'Waiting for treatement',
                     'On call for treatement',
                     'Waiting for radiograpy',
@@ -9963,7 +9979,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                     'Waiting for Laboratory',
                     'On call for laboratory',
                     'In-chair for laboratory',
-                    'In complete','Out of schedule'
+                    'Incomplete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -9989,7 +10005,7 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 const TRIAGE_IN_CHAIR_STATUS = @json(config('dn_constants.triage_in_chair_appointment_status'));
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-                    'In-chair for triage', 'In complete','Out of schedule'
+                    'In-chair for triage', 'Incomplete','Out of schedule'
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -10010,8 +10026,8 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
                     'In-chair for triage',
-                    'In complete','Out of schedule',
-                    'In-chair for treatement',
+                    'Incomplete','Out of schedule',
+                    'In-chair for treatment',
                 ];
                 // Check if the current status exists in our allowed list
                 if (!ALLOWED_STATUSES.includes(status)) {
@@ -10036,8 +10052,8 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
                 const allowedStatuses = [
                     "In-chair for triage",
-                    "In-chair for treatement",
-                    "In complete",
+                    "In-chair for treatment",
+                    "Incomplete",
                     "Out of schedule"
                 ];
                 // If the current status is NOT in the allowed list, prevent the action
@@ -10686,8 +10702,8 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 }
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-                    'In-chair for treatement',
-                    'In complete',
+                    'In-chair for treatment',
+                    'Incomplete',
                     'Out of schedule',
                     'In-chair for consultation'
                 ];
@@ -11092,9 +11108,9 @@ function addSelectedValueCore(type, sectionId, containerId, selectedValue, displ
                 }
                 const status = $('.apt-status-label-target').first().text().trim();
                 const ALLOWED_STATUSES = [
-                    'In-chair for treatement',
+                    'In-chair for treatment',
                     'Out of schedule',
-                    'In complete',
+                    'Incomplete',
                     'In-chair for consultation'
                 ];
                 // Check if the current status exists in our allowed list
@@ -12518,13 +12534,35 @@ $(document).on('click', '.ecommerce-card', function (e) {
                 loadAppointmentsCardView();
             });
 
-            // 2. Datepicker event stream changes
-            $(document).on('change', '#dateRangeFilter', function() {
-                const value = $(this).val();
-                if (value === '' || value.includes(' to ')) {
-                    loadAppointmentsCardView();
-                }
-            });
+            // 2. Handle changes from #dateRangeFilter
+$(document).on('change', '#dateRangeFilter', function() {
+    const value = $(this).val();
+
+    // Sync to #reportrange
+    if ($('#reportrange').length) {
+        $('#reportrange').val(value);
+        if ($('#reportrange')[0]._flatpickr) {
+            $('#reportrange')[0]._flatpickr.setDate(value, false);
+        }
+    }
+
+    // Trigger reload when range selection is complete or cleared
+    if (value === '' || value.includes(' to ')) {
+        triggerAppointmentsReload();
+    }
+});
+// 3. Centralized reload handler for DataTable & Card View
+function triggerAppointmentsReload() {
+    // Reload DataTable if active
+    if (typeof listAppointments !== 'undefined' && listAppointments) {
+        listAppointments.ajax.reload();
+    }
+
+    // Reload Card View if active function exists
+    if (typeof loadAppointmentsCardView === 'function') {
+        loadAppointmentsCardView();
+    }
+}
 let searchTimeout;
 $(document).on('input', '#searchFilter', function() {
     clearTimeout(searchTimeout);
@@ -12945,7 +12983,7 @@ function appointmentsList() {
         fixedHeader: true,
         searchHighlight: true,
         destroy: true,
-        autoWidth: false, // Keeps DataTables from dynamically ballooning column sizes
+        autoWidth: false, // Prevents dynamic ballooning of columns
         lengthMenu: [
             [50, 100, 150, 200],
             [50, 100, 150, 200]
@@ -12956,10 +12994,10 @@ function appointmentsList() {
             searchPlaceholder: "Search here"
         },
         orderFixed: [
-            [11, 'desc'], // 1st: Fixed grouping by status (descending)
-            [0, 'desc']   // 2nd: Show latest record on top within that status group
+            [11, 'asc'], // 1st: Fixed grouping by status (descending)
+            [0, 'desc']   // 2nd: Latest record on top within status group
         ],
-        order: [[0, 'desc']], // Default sorting fallback for newest records
+        order: [[0, 'desc']], // Default fallback sorting
         dom: `
             <'row'
                 <'col-sm-3 col-md-2 col-6'f>
@@ -12980,21 +13018,23 @@ function appointmentsList() {
         ajax: {
             url: "{{ url('list-appointments') }}",
             type: 'GET',
-            beforeSend: () => {
-                if (typeof cardSection !== 'undefined') {
+            beforeSend: function () {
+                if (typeof cardSection !== 'undefined' && typeof blockUI === 'function') {
                     blockUI(cardSection, 'Loading Please Wait...');
                 }
             },
-            complete: () => {
-                if (typeof cardSection !== 'undefined') {
+            complete: function () {
+                if (typeof cardSection !== 'undefined' && typeof unblockUI === 'function') {
                     unblockUI(cardSection);
                 }
-                setFocus('#listAppointments');
+                if (typeof setFocus === 'function') {
+                    setFocus('#listAppointments');
+                }
                 if (typeof listAppointments !== 'undefined' && listAppointments) {
                     listAppointments.columns.adjust();
                 }
             },
-            data: function(d) {
+            data: function (d) {
                 const rawDateRange = $('#reportrange').val() || '';
                 let fromDate = '';
                 let toDate = '';
@@ -13003,22 +13043,23 @@ function appointmentsList() {
                     const splitDates = rawDateRange.split(' to ');
                     fromDate = splitDates[0].trim();
                     toDate = splitDates[1].trim();
-                } else if (rawDateRange !== '') {
+                } else if (rawDateRange.trim() !== '') {
                     fromDate = rawDateRange.trim();
                     toDate = rawDateRange.trim();
                 }
 
-                d.dateFromFilter = fromDate;
-                d.dateToFilter   = toDate;
-
+                d.dateFromFilter        = fromDate;
+                d.dateToFilter          = toDate;
                 d.visitingTypeFilter    = $('#listVisitingTypeFilter').val() || [];
                 d.appointmentTypeFilter = $('#listAppointmentTypeFilter').val() || [];
                 d.statusFilter          = $('#listStatusFilter').val() || [];
                 d.queueStatusFilter     = $('#queStatusFilter').val() || [];
             },
+            error: function (xhr, error, thrown) {
+                console.error("DataTables Ajax Error:", error, thrown);
+            }
         },
         columns: [
-            // LOCK 1: Explicitly define a fixed width for the index column to prevent stretching
             { data: null, name: 'row_index', orderable: false, searchable: false, width: '50px' },
             { data: 'appointment_no', name: 'appointment_no' },
             { data: 'case_type_text', name: 'case_type_text' },
@@ -13031,7 +13072,7 @@ function appointmentsList() {
             { data: 'appointment_date', name: 'appointment_date' },
             { data: 'queue_combined', name: 'queue_combined' },
             { data: 'status', name: 'status' },
-            { data: 'id', name: 'id', orderable: false, searchable: false },
+            { data: 'id', name: 'id', orderable: false, searchable: false }
         ],
         columnDefs: [
             {
@@ -13042,9 +13083,9 @@ function appointmentsList() {
             },
             {
                 targets: 10,
-                render: function(data, type, row) {
+                render: function (data, type, row) {
                     if (!data || data === 'N/A') {
-                        return `<span class="text-muted">${data}</span>`;
+                        return `<span class="text-muted">${data || 'N/A'}</span>`;
                     }
                     let badgeClass = 'badge-light-secondary';
                     if (row.priority_text === 'Emergency') {
@@ -13057,39 +13098,48 @@ function appointmentsList() {
             },
             {
                 targets: 11,
-                render: (data) => {
+                render: function (data) {
                     if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
                         return `<b>${setColoredStatus(data, appointment_status[data], 'appt')}</b>`;
                     }
-                    return `<b>${data}</b>`;
+                    return `<b>${data || ''}</b>`;
                 }
             },
             {
                 targets: 12,
-                render: (data) => `
-                    <a class="appointmentInfoButton d-inline-block p-25" href="javascript:void(0)" data-id="${data}" title="View Record Info">
-                        <i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
-                    </a>
-                `
+                render: function (data) {
+                    return `
+                        <a class="appointmentInfoButton d-inline-block p-25" href="javascript:void(0)" data-id="${data}" title="View Record Info">
+                            <i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+                        </a>
+                    `;
+                }
             }
         ],
-        drawCallback: function(settings) {
-            var api = this.api();
-            var rows = api.rows({ page: 'current' }).nodes();
+        drawCallback: function (settings) {
+            const api = this.api();
+            const rows = api.rows({ page: 'current' }).nodes();
+            const pageData = api.rows({ page: 'current' }).data();
 
-            // Fallback safely if visibility arrays haven't fully initialized
-            var visibleColumnsCount = api.columns(':visible').count() || 13;
-            var lastStatus = null;
+            // Dynamic column count check
+            const visibleColumnsCount = api.columns(':visible').count() || 13;
+            let lastStatus = null;
 
-            api.rows({ page: 'current' }).data().each(function(row, i) {
-                var status = row.status;
-                var rowElement = $(rows).eq(i);
+            // Pre-calculate status frequencies for current page to improve execution speed
+            const statusCounts = {};
+            pageData.each(function (row) {
+                statusCounts[row.status] = (statusCounts[row.status] || 0) + 1;
+            });
+
+            pageData.each(function (row, i) {
+                const status = row.status;
+                const rowElement = $(rows).eq(i);
 
                 if (!rowElement.length) return;
 
-                // Group Header: Render ONLY when status changes
+                // Group Header Insertion on status change
                 if (lastStatus !== status) {
-                    const count = api.rows({ page: 'current' }).data().filter(r => r.status === status).length;
+                    const count = statusCounts[status] || 0;
                     let displayStatus = status;
 
                     if (typeof setColoredStatus === 'function' && typeof appointment_status !== 'undefined') {
@@ -13114,28 +13164,34 @@ function appointmentsList() {
                 }
             });
 
+            // Feather icons re-rendering safely
             if (typeof feather !== 'undefined' && typeof feather.replace === 'function') {
                 feather.replace();
             }
 
-            api.columns().every(function() {
-                var header = $(this.header()).text().trim();
-                $(this.nodes()).attr('data-title', header);
+            // Set responsive dataset attributes on cells for mobile card view mode
+            api.columns().every(function () {
+                const headerText = $(this.header()).text().trim();
+                $(this.nodes()).attr('data-title', headerText);
             });
         },
-        initComplete: function() {
-            var api = this.api();
+        initComplete: function () {
+            const api = this.api();
 
+            // Debounced custom keyup listener scoped to search input
             $('.dataTables_filter input')
-                .off()
-                .on('keyup', function(e) {
+                .off('keyup.dtSearch')
+                .on('keyup.dtSearch', function () {
+                    const searchVal = $(this).val();
                     clearTimeout(window.searchTimeout);
-                    window.searchTimeout = setTimeout(function() {
-                        api.search($('.dataTables_filter input').val()).draw();
-                    }, 1000);
+                    window.searchTimeout = setTimeout(function () {
+                        api.search(searchVal).draw();
+                    }, 800);
                 });
 
-            setupTableFilters();
+            if (typeof setupTableFilters === 'function') {
+                setupTableFilters();
+            }
         }
     });
 }
@@ -13149,16 +13205,21 @@ function setupTableFilters() {
 
         // 1. Initialize Flatpickr using its native operational callback logic
         if (typeof flatpickr === 'function') {
-            flatpickr("#reportrange", {
+            const reportRangePicker = flatpickr("#reportrange", {
                 mode: "range",
                 dateFormat: "Y-m-d",
-                defaultDate: [new Date()], // Sets the initial default range to today
+                defaultDate: [new Date()],
                 onChange: function(selectedDates, dateStr, instance) {
-                    // Triggers DataTables reload only when full range parameters are populated or cleared completely
-                    if (dateStr === '' || dateStr.includes(' to ')) {
-                        if (typeof listAppointments !== 'undefined' && listAppointments) {
-                            listAppointments.ajax.reload();
+                    // Sync to #dateRangeFilter without triggering an infinite change loop
+                    if ($('#dateRangeFilter').length) {
+                        $('#dateRangeFilter').val(dateStr);
+                        if ($('#dateRangeFilter')[0]._flatpickr) {
+                            $('#dateRangeFilter')[0]._flatpickr.setDate(selectedDates, false);
                         }
+                    }
+                    // Trigger reload when range selection is complete or cleared
+                    if (dateStr === '' || dateStr.includes(' to ')) {
+                        triggerAppointmentsReload();
                     }
                 }
             });
@@ -13705,7 +13766,7 @@ const generateSelectElement = (id, title, options) => `
                         $('#unfinishedLaboratoryflag').val(response.unfinishedLaboratory);
                         $('#unfinishedtriageflag').val(response.unfinishedTriage);
                         $('#unfinishedPrescriptionflag').val(response.unfinishedPrescription);
-
+                        $('#appointment_type_info').val(appointment.appointment_type);
                         initializeAppointmentBasicInfo(appointment, queue);
                         initializePatientInfo(patient, appointment);
                         handleLatestActionRendering(response.latest_action,appointment);
@@ -13774,19 +13835,31 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
         ? latestAction.remarks
         : (responsePayload && responsePayload.nrsMemo ? responsePayload.nrsMemo : '');
 
-    // --- 1. DYNAMIC DOCTOR NAME EXTRACTION ---
+    // --- 1. ENHANCED DOCTOR NAME EXTRACTION FROM REMARKS ---
     let assignedDoctorName = '';
+
     if (actionRemarks) {
+        // Pattern 1: Check for HTML structure -> <b>Assigned:</b> Dr. John
         const docMatch = actionRemarks.match(/<b>Assigned:<\/b>\s*([^<]+)/i);
         if (docMatch && docMatch[1]) {
             assignedDoctorName = docMatch[1].trim();
         }
+
+        // Pattern 2: Fallback regex to capture "Dr. Name" or "Doctor Name" directly inside remarks
+        if (!assignedDoctorName) {
+            const drPatternMatch = actionRemarks.match(/(?:Dr\.|Doctor)\s+([A-Za-z\s]+?)(?=<|<br|[\.,;\n]|$)/i);
+            if (drPatternMatch && drPatternMatch[0]) {
+                assignedDoctorName = drPatternMatch[0].trim();
+            }
+        }
     }
 
+    // Fallback: Check appointment relation
     if (!assignedDoctorName && appointment && appointment.doctor) {
         assignedDoctorName = appointment.doctor.name || appointment.doctor.Name || '';
     }
 
+    // Format prefix standard
     if (assignedDoctorName) {
         if (!/^dr\.?/i.test(assignedDoctorName)) {
             assignedDoctorName = `Dr. ${assignedDoctorName}`;
@@ -13819,7 +13892,6 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
             <span class="font-weight-bold text-muted">Memo:</span> ${memoContent}
         </div>` : '';
 
-    const remarkStatuses = ['assign', 'Transferred', 'CheckIn', 'Send'];
     const statusBadgeClass = 'badge-light-info';
     let primaryDetailsHtml = '';
     let memoContainerHtml = '';
@@ -13842,7 +13914,7 @@ function handleLatestActionRendering(latestAction, appointment, responsePayload 
         memoContainerHtml = standardMemoHtml;
 
     } else {
-        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25"></i> ${actionText}</div>`;
+        primaryDetailsHtml = `<div class="font-small-2 text-dark mb-25 border-bottom pb-25 font-weight-bold"><i class="fa-solid fa-user-doctor mr-25"></i> ${assignedDoctorName !== '—' ? assignedDoctorName : actionText}</div>`;
         memoContainerHtml = standardMemoHtml;
     }
 
@@ -17781,7 +17853,7 @@ function editRadiographyRecord(recordId) {
                 const allowedStatuses = [
                     "In-chair for treatment",
                     "In-chair for radiography",
-                    "In complete",
+                    "Incomplete",
                     "Out of schedule"
                     ];
 
@@ -17886,7 +17958,7 @@ function editRadiographyRecord(recordId) {
                         "In-chair for treatment",
                         "Waiting for Laboratory",
                         "On call for laboratory",
-                        "In complete",
+                        "Incomplete",
                         "Out of schedule"
                     ];
 
@@ -17979,9 +18051,9 @@ function editRadiographyRecord(recordId) {
 
                 // 2. Define allowed clinical stages for laboratory reverts (corrected typo: 'treatment')
                 const allowedStatuses = [
-                    "In-chair for treatement",
+                    "In-chair for treatment",
                     "In-chair for triage",
-                    "In complete",
+                    "Incomplete",
                     "Out of schedule"
                 ];
 
@@ -18078,7 +18150,7 @@ function editRadiographyRecord(recordId) {
                 // 2. Define allowed clinical stages for laboratory reverts
                 // Note: Verify spellings like "treatement" match your specific UI/Database
                 const allowedStatuses = [
-                    "In-chair for treatement",
+                    "In-chair for treatment",
                     "In-chair for laboratory",
                     "Waiting for treatement"
                 ];
@@ -18306,10 +18378,10 @@ function editRadiographyRecord(recordId) {
 
                     // 2. Define allowed clinical stages (corrected spelling typos)
                     const allowedStatuses = [
-                        "In-chair for treatement",
+                        "In-chair for treatment",
                         "Radiography Submitted",
                         "In-chair for radiography",
-                        "In complete",
+                        "Incomplete",
                         "Out of schedule"
 
                     ];
@@ -18402,11 +18474,11 @@ function editRadiographyRecord(recordId) {
 
                 // 2. Define allowed clinical stages
                 const allowedStatuses = [
-                    "In-chair for treatement",
+                    "In-chair for treatment",
                     "Waiting for radiograpy",
                     "On call for radiograpy",
                     "In-chair for radiograpy",
-                    "In complete",
+                    "Incomplete",
                     "Out of schedule"
                 ];
 
@@ -18570,7 +18642,7 @@ function editRadiographyRecord(recordId) {
                 const currentStatus = (statusEl.val() || statusEl.text()).trim();
                 // The area to block during loading
                 // 1. Validation Logic
-                const allowedStatuses = ["In-chair for treatement", "In-chair for radiograpy"];
+                const allowedStatuses = ["In-chair for treatment", "In-chair for radiograpy"];
                 if (!allowedStatuses.includes(currentStatus)) {
                     toastrMessage('warning', `Action Restricted: Patient is currently "${currentStatus}".`,
                         'Notice');
@@ -18661,7 +18733,7 @@ function editRadiographyRecord(recordId) {
 
                 // // 2. Define exactly which clinical stages allow voiding
                 // const allowedStatuses = [
-                //     "In-chair for treatement",
+                //     "In-chair for treatment",
                 //     "In-chair for radiograpy"
                 // ];
 
@@ -18735,7 +18807,7 @@ function editRadiographyRecord(recordId) {
                 console.log('currentStatus:', currentStatus); // Debugging line to check what status is being read
 
                 // const allowedStatuses = [
-                //     "In-chair for treatement",
+                //     "In-chair for treatment",
                 //     "In-chair for laboratory"
                 // ];
                 // // 3. Validation Gate
@@ -22868,12 +22940,12 @@ $(document).on('click', '#generatecaseno', function(e) {
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
 
                 // 3. HARD BLOCK: If status matches restricted categories, do not work
-                const restrictedStatuses = ["In complete", "Out of date","Out of schedule"];
+                const restrictedStatuses = ["Incomplete", "Out of date","Out of schedule"];
 
                 if (restrictedStatuses.some(status => status.toLowerCase() === currentStatus.toLowerCase())) {
                     toastrMessage(
                         'warning',
-                        "Action Restricted: Actions cannot be performed on 'In complete' or 'Out of date' appointments.",
+                        "Action Restricted: Actions cannot be performed on 'Incomplete' or 'Out of date' appointments.",
                         'Access Restricted'
                     );
                     return; // STOP execution immediately
@@ -22950,9 +23022,9 @@ $(document).on('click', '#generatecaseno', function(e) {
                 const $statusEl = $('#aptStatus');
                 const currentStatus = ($statusEl.val() || $statusEl.text()).trim();
                 const allowedStatuses = [
-                    "Waiting for treatement",
+                    "Waiting for treatment",
                     "Check-in for triage",
-                    "Check-in for treatement",
+                    "Check-in for treatment",
                     "Waiting for triage",
                     "Absent on call",
                     "Radiography Submited",

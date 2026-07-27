@@ -409,7 +409,7 @@ public function gridAppointments(Request $request)
             'assigned_nurse', 'forConsultancy', 'pateintname', 'pateintphoneno', 'checking_type', 'created_at'
         )
         ->whereBetween('appointment_date', [$fromDate, $toDate])
-        ->orderBy('id', 'asc'); // Database-level fallback sorting (Newest first)
+        ->orderBy('status', 'asc'); // Database-level fallback sorting (Newest first)
 
         // Apply filters
         if (!empty($statusFilters) && is_array($statusFilters)) {
@@ -528,17 +528,16 @@ public function gridAppointments(Request $request)
         return response()->json(["success" => false, "error" => 'An internal server error occurred.'], 500);
     }
 }
-
 public function listAppointments(Request $request)
 {
     $user = auth()->user();
 
     $appointmentModes = config('dn_options.appointment_mode');
     $checkInModes      = config('dn_options.checking_type');
-    $caseTypes        = config('dn_options.case_type');
-    $priority         = config('dn_options.radio_graphy_priority');
+    $caseTypes         = config('dn_options.case_type');
+    $priority          = config('dn_options.radio_graphy_priority');
     $appointmentTypes = config('dn_options.appointment_type');
-    $queueForOptions  = config('dn_options.queue_for');
+    $queueForOptions   = config('dn_options.queue_for');
 
     $hasfrontviewaccess = (bool) $user->front_view_access;
     $currentAssignments = $user->assignedTasks()->pluck('employe_id')->toArray();
@@ -579,81 +578,82 @@ public function listAppointments(Request $request)
                 });
             });
         }
-// Fetch records ordered by status (descending) and newest created records first
-$rawCollection = $query->orderBy('status', 'desc')
-    ->orderBy('created_at', 'desc') // Ensure newest records are on top
-    ->orderBy('id', 'desc')
-    ->get();
 
-// Group by status & map data
-$appointmentsData = $rawCollection
-    ->groupBy('status')
-    ->flatMap(function ($statusGroup) use (
-        $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
-    ) {
-        // Sort each status group by newest created_at / id descending
-        return $statusGroup->sortByDesc('id')->map(function ($item) use (
-            $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
-        ) {
-            // ... (Your mapping logic remains unchanged)
-            $case = $item->cases->first();
-            $item->case_no = $case ? $case->case_no : 'N/A';
+        // Fetch records ordered by status ASC and newest records first within each status
+        $rawCollection = $query->orderBy('status', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
 
-            $qRecord = $item->queues->first();
-            if ($qRecord) {
-                $queueFor = (int)$qRecord->queue_for;
-                $item->physician_name = match ($queueFor) {
-                    (int)config('dn_constants.queue_for_triage')      => $item->nurse->name ?? 'Nurse N/A',
-                    (int)config('dn_constants.queue_for_treatment')   => $item->doctor->name ?? 'Doctor N/A',
-                    (int)config('dn_constants.queue_for_radiography') => 'Radiography Room',
-                    (int)config('dn_constants.queue_for_laboratory')  => 'Laboratory Room',
-                    (int)config('dn_constants.queue_for_consultation')  => $item->doctor->name ?? 'Doctor N/A',
-                    default                                           => 'Pending assignment',
-                };
+        // Group by status & sort status groups ASC
+        $appointmentsData = $rawCollection
+            ->groupBy('status')
+            ->sortKeys() // Ensures status keys (1, 2, 3...) are ordered ASC
+            ->flatMap(function ($statusGroup) use (
+                $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
+            ) {
+                // Sort each status group by newest created_at / id descending
+                return $statusGroup->sortByDesc('id')->map(function ($item) use (
+                    $appointmentModes, $checkInModes, $caseTypes, $priority, $appointmentTypes, $queueForOptions
+                ) {
+                    $case = $item->cases->first();
+                    $item->case_no = $case ? $case->case_no : 'N/A';
 
-                $queueNoText = $qRecord->queue_no;
-                $queueForText = $queueForOptions[$qRecord->queue_for] ?? 'N/A';
+                    $qRecord = $item->queues->first();
+                    if ($qRecord) {
+                        $queueFor = (int)$qRecord->queue_for;
+                        $item->physician_name = match ($queueFor) {
+                            (int)config('dn_constants.queue_for_triage')      => $item->nurse->name ?? 'Nurse N/A',
+                            (int)config('dn_constants.queue_for_treatment')   => $item->doctor->name ?? 'Doctor N/A',
+                            (int)config('dn_constants.queue_for_radiography') => 'Radiography Room',
+                            (int)config('dn_constants.queue_for_laboratory')  => 'Laboratory Room',
+                            (int)config('dn_constants.queue_for_consultation')  => $item->doctor->name ?? 'Doctor N/A',
+                            default                                           => 'Pending assignment',
+                        };
 
-                $item->queue_no = $queueNoText;
-                $item->queueForText = $queueForText;
-                $item->queue_combined = "{$queueForText} - {$queueNoText}";
-            } else {
-                $item->physician_name = 'N/A';
-                $item->queue_no = 'N/A';
-                $item->queueForText = 'N/A';
-                $item->queue_combined = 'N/A';
-            }
+                        $queueNoText = $qRecord->queue_no;
+                        $queueForText = $queueForOptions[$qRecord->queue_for] ?? 'N/A';
 
-            $item->appointment_mode_text = $appointmentModes[$item->appointment_mode] ?? 'N/A';
-            $item->chekin_mode_text      = $checkInModes[$item->checking_type] ?? 'N/A';
-            $item->case_type_text        = $caseTypes[$item->case_type] ?? 'N/A';
-            $item->priority_text         = $priority[$item->is_priority] ?? 'N/A';
-            $item->appointment_type_text = $appointmentTypes[$item->appointment_type] ?? 'N/A';
+                        $item->queue_no = $queueNoText;
+                        $item->queueForText = $queueForText;
+                        $item->queue_combined = "{$queueForText} - {$queueNoText}";
+                    } else {
+                        $item->physician_name = 'N/A';
+                        $item->queue_no = 'N/A';
+                        $item->queueForText = 'N/A';
+                        $item->queue_combined = 'N/A';
+                    }
 
-            if ($item->forConsultancy) {
-                $item->patientName = $item->pateintname ?: 'N/A';
-                $phoneNo = $item->pateintphoneno;
-                if ($phoneNo && str_starts_with($phoneNo, '+251')) {
-                    $phoneNo = substr($phoneNo, 1);
-                }
-                $item->phones = $phoneNo ?: 'N/A';
-            } else {
-                $p = $item->patient;
-                if ($p) {
-                    $item->patientName = trim("{$p->first_name} {$p->middle_name} {$p->last_name}") ?: 'N/A';
-                    $phoneArr = array_filter([$p->phone_no1, $p->phone_no2]);
-                    $item->phones = !empty($phoneArr) ? implode(' ', $phoneArr) : 'N/A';
-                } else {
-                    $item->patientName = 'N/A';
-                    $item->phones = 'N/A';
-                }
-            }
+                    $item->appointment_mode_text = $appointmentModes[$item->appointment_mode] ?? 'N/A';
+                    $item->chekin_mode_text      = $checkInModes[$item->checking_type] ?? 'N/A';
+                    $item->case_type_text        = $caseTypes[$item->case_type] ?? 'N/A';
+                    $item->priority_text         = $priority[$item->is_priority] ?? 'N/A';
+                    $item->appointment_type_text = $appointmentTypes[$item->appointment_type] ?? 'N/A';
 
-            return $item;
-        });
-    })
-    ->values()
-    ->toArray();
+                    if ($item->forConsultancy) {
+                        $item->patientName = $item->pateintname ?: 'N/A';
+                        $phoneNo = $item->pateintphoneno;
+                        if ($phoneNo && str_starts_with($phoneNo, '+251')) {
+                            $phoneNo = substr($phoneNo, 1);
+                        }
+                        $item->phones = $phoneNo ?: 'N/A';
+                    } else {
+                        $p = $item->patient;
+                        if ($p) {
+                            $item->patientName = trim("{$p->first_name} {$p->middle_name} {$p->last_name}") ?: 'N/A';
+                            $phoneArr = array_filter([$p->phone_no1, $p->phone_no2]);
+                            $item->phones = !empty($phoneArr) ? implode(' ', $phoneArr) : 'N/A';
+                        } else {
+                            $item->patientName = 'N/A';
+                            $item->phones = 'N/A';
+                        }
+                    }
+
+                    return $item;
+                });
+            })
+            ->values()
+            ->toArray();
 
         return datatables()->of($appointmentsData)->addIndexColumn()->toJson();
 
@@ -1232,11 +1232,13 @@ public function undoCheckinAppointment(Request $request, $id)
         return response()->json(['success' => false, 'status' => 'Queue record not found'], 404);
     }
     $appointment = $queueRec->appointment;
-    $queueFor = (int)$queueRec->queue_for;
+    $queueFor = (int) $queueRec->queue_for;
     $today = $queueRec->created_at->toDateString();
 
     // Determine the "In-Chair" status based on Triage vs. Treatment
-    $isTriage = ($queueFor === (int)config('dn_constants.queue_for_triage'));
+    $isTriage = ($queueFor === (int) config('dn_constants.queue_for_triage'));
+    $isConsultation = ($queueFor === (int) config('dn_constants.queue_for_consultation'));
+
     $inChairStatus = $isTriage
         ? config('dn_constants.triage_in_chair_appointment_status')
         : config('dn_constants.in_chair_appointment_status');
@@ -1244,7 +1246,7 @@ public function undoCheckinAppointment(Request $request, $id)
     if (!$request->skip_queue) {
         /**
          * 2. CHECK FOR PRECEDING WAITING PATIENTS
-         * Logic: In Triage, check the whole room. In Treatment, check ONLY this doctor's list.
+         * Logic: In Triage, check the whole room. In Treatment/Consultation, check ONLY this doctor's list.
          */
         $precedingQuery = DN_Queue::where('id', '!=', $id)
             ->where('queue_for', $queueFor)
@@ -1255,57 +1257,57 @@ public function undoCheckinAppointment(Request $request, $id)
             ->where('status', config('dn_constants.checked_in_queue_status'))
             ->whereHas('appointment', fn($q) => $q->where('is_priority', $appointment->is_priority));
 
-            // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
-            if (!$isTriage) {
-                $precedingQuery->where('assigned_doctor', $queueRec->assigned_doctor);
-            }
+        // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
+        if (!$isTriage) {
+            $precedingQuery->where('assigned_doctor', $queueRec->assigned_doctor);
+        }
 
-            $precedingWaiting = $precedingQuery->with('appointment:id,appointment_no')->get();
-            if ($precedingWaiting->isNotEmpty()) {
-                $nos = $precedingWaiting->pluck('appointment.appointment_no')->implode(',');
-                return response()->json([
-                    'errors' => [
-                        'call_error' => "There are {$precedingWaiting->count()} patients in the queue before this patient! Are you sure you want to call this patient?",
-                        'nos' => $nos,
-                        'inChairStatus' => $inChairStatus,
-                        'queueFor' => $queueFor
-                    ]
-                ], 401);
-            }
+        $precedingWaiting = $precedingQuery->with('appointment:id,appointment_no')->get();
+        if ($precedingWaiting->isNotEmpty()) {
+            $nos = $precedingWaiting->pluck('appointment.appointment_no')->implode(',');
+            return response()->json([
+                'errors' => [
+                    'call_error' => "There are {$precedingWaiting->count()} patients in the queue before this patient! Are you sure you want to call this patient?",
+                    'nos' => $nos,
+                    'inChairStatus' => $inChairStatus,
+                    'queueFor' => $queueFor
+                ]
+            ], 401);
+        }
 
-            /**
-             * 3. CHECK FOR PATIENTS CURRENTLY "IN-CHAIR"
-             */
-            $inChairQuery = DN_Queue::where('id', '!=', $id)
-                ->where('queue_for', $queueFor)
-                ->whereDate('created_at', $today)
-                ->whereHas('appointment', function ($query) use ($inChairStatus) {
-                    $query->where('status', $inChairStatus);
-                });
+        /**
+         * 3. CHECK FOR PATIENTS CURRENTLY "IN-CHAIR"
+         */
+        $inChairQuery = DN_Queue::where('id', '!=', $id)
+            ->where('queue_for', $queueFor)
+            ->whereDate('created_at', $today)
+            ->whereHas('appointment', function ($query) use ($inChairStatus) {
+                $query->where('status', $inChairStatus);
+            });
 
-            // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
-            if (!$isTriage) {
-                $inChairQuery->where('assigned_doctor', $queueRec->assigned_doctor);
-            }
+        // APPLY DOCTOR CONSTRAINT ONLY IF NOT TRIAGE
+        if (!$isTriage) {
+            $inChairQuery->where('assigned_doctor', $queueRec->assigned_doctor);
+        }
 
-            $activeInChair = $inChairQuery->with('appointment:id,appointment_no')->get();
-            if ($activeInChair->isNotEmpty()) {
-                $nos = $activeInChair->pluck('appointment.appointment_no')->implode(',');
-                $inChairCount = $activeInChair->count();
-                $queueName = config('dn_options.queue_for.' . $queueFor);
-                return response()->json([
-                    'errors' => [
-                        'call_error' => "There are ($inChairCount) in chair for $queueName patients. Are you sure you want to call this new patient?",
-                        'nos' => $nos,
-                        'inChairStatus' => $inChairStatus,
-                        'queueFor' => $queueFor
-                    ]
-                ], 401);
-            }
+        $activeInChair = $inChairQuery->with('appointment:id,appointment_no')->get();
+        if ($activeInChair->isNotEmpty()) {
+            $nos = $activeInChair->pluck('appointment.appointment_no')->implode(',');
+            $inChairCount = $activeInChair->count();
+            $queueName = config('dn_options.queue_for.' . $queueFor);
+            return response()->json([
+                'errors' => [
+                    'call_error' => "There are ($inChairCount) in chair for $queueName patients. Are you sure you want to call this new patient?",
+                    'nos' => $nos,
+                    'inChairStatus' => $inChairStatus,
+                    'queueFor' => $queueFor
+                ]
+            ], 401);
+        }
     }
 
     // --- 4. PROCESSING THE CALL (Atomic Update) ---
-    return \DB::transaction(function () use ($queueRec, $appointment, $queueFor, $isTriage) {
+    return \DB::transaction(function () use ($queueRec, $appointment, $queueFor, $isTriage, $isConsultation) {
 
         // Match the correct queue log target status string
         $newQueueStatus = match ($queueFor) {
@@ -1321,12 +1323,14 @@ public function undoCheckinAppointment(Request $request, $id)
         ]);
 
         // Determine new Appointment Status
-        $newStatus = config('dn_constants.called_appointment_status'); // Default
-        if ($appointment->forConsultancy) {
+        if ($isConsultation) {
             $newStatus = config('dn_constants.consult_called_appointment_status');
         } elseif ($isTriage) {
             $newStatus = config('dn_constants.triage_called_appointment_status');
+        } else {
+            $newStatus = config('dn_constants.called_appointment_status');
         }
+
         $appointment->update(['status' => $newStatus]);
 
         // Extract raw trailing sequence integer from composite alpha prefix (e.g., 'P3' -> 3)
@@ -2378,7 +2382,7 @@ private function createFollowUpAppointment(Request $request, DN_Appointment $ori
         'appointment_time' => $request->assign_appointment_time,
         'chief_complaint'  => $decode($request->appointment_given_for),
         'dental_chart'     => $request->dental_chart_data,
-        'appointment_type' => $originalAppt->appointment_type,
+        'appointment_type' => config('dn_constants.'),
         'appointment_mode' => $originalAppt->appointment_mode,
         'visiting_type'    => $originalAppt->visiting_type,
         'case_type'        => config('dn_constants.existing_case_type'),
