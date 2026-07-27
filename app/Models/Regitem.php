@@ -109,5 +109,4 @@ class Regitem extends Model
         // Cache is automatically cleared via model events
         return $result;
     }
-
 }

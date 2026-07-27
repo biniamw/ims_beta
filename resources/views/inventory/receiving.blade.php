@@ -2627,7 +2627,8 @@
             var uomdefval = $(ele).closest('tr').find('.DefaultUOMId').val();
             if (parseFloat(uomnewval) == parseFloat(uomdefval)) {
                 $(ele).closest('tr').find('.ConversionAmount').val("1");
-            } else if (parseFloat(uomnewval) != parseFloat(uomdefval)) {
+            } 
+            else if (parseFloat(uomnewval) != parseFloat(uomdefval)) {
                 var registerForm = $("#RegisterRec");
                 var formData = registerForm.serialize();
                 $.ajax({
