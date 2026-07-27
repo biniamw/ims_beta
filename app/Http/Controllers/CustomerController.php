@@ -473,6 +473,7 @@ class CustomerController extends Controller
         $cnumber = $settings->CustomerCodeNumber;
         $rnumberPadding = sprintf("%06d",$cnumber);
         $customerids = $cprefix.$rnumberPadding;
+        $category_data = implode('&', array_filter($request->CustomerCategory ?? []));
 
         $validator = Validator::make($request->all(), [
             'entity_cs' => ['required'],
@@ -504,12 +505,10 @@ class CustomerController extends Controller
             'Activity' => ['nullable'],
             
             'AssignedSalesPerson' => ['nullable'],
-            'DefaultPayment' => ['required'],
             'MinimumPurchaseAmount' => ['required_if:DefaultPayment,Wholeseller'],
             'CreditLimitPeriod' => ['nullable','required_if:DefaultPayment,Wholeseller'],
             'CreditLimit' => ['required_if:DefaultPayment,Wholeseller'],
 
-            'IsAllowedCreditSales' => ['required'],
             'CreditSalesLimitStart' => ['required_if:IsAllowedCreditSales,Allow'],
             'CreditSalesLimitEnd' => ['nullable','gte:CreditSalesLimitStart'],
             'CreditSalesLimitDay' => ['required_if:IsAllowedCreditSales,Allow'],
@@ -567,6 +566,14 @@ class CustomerController extends Controller
             if($exists){
                 $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
             }
+        });
+
+        $validator->sometimes('DefaultPayment', 'required', function($request) use($category_data) {
+            return ($category_data == 'Customer' || $category_data == 'Customer&Supplier');
+        });
+
+        $validator->sometimes('IsAllowedCreditSales', 'required', function($request) use($category_data) {
+            return ($category_data == 'Customer' || $category_data == 'Customer&Supplier');
         });
 
         $validator->sometimes('CreditSalesLimitEnd', 'required', function($request) {
@@ -635,9 +642,9 @@ class CustomerController extends Controller
                     'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->CustomerId : $request->CustomerOldCode,
                     'code_mode' => $customercode_mode,
 
-                    'Reason' => $request->Reason,
                     'IsWholesaleBefore' => 0,
-                    'IsDeleted' => 1
+                    'IsDeleted' => 1,
+                    'Reason' => "N/A"
                 ]);
 
                 if($old_code == null && $customercode_mode == "Generated" && $settings->CustomerCodeType == 1){
