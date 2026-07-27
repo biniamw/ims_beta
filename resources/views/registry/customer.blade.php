@@ -328,7 +328,7 @@
                                                         <td colspan="2">
                                                             <div class="col-xl-12 col-lg-7 col-md-12 col-sm-12 col-12 p-0">
                                                                 <fieldset class="fset">
-                                                                    <legend class="mb-0 form_lbl info_lbl">Wholesaler Rule</legend>
+                                                                    <legend class="mb-0 form_lbl info_lbl">Wholesale Rule</legend>
                                                                     <div class="row">
                                                                         <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                                                             <table class="infotbl" style="width:100%;font-size:12px;">
@@ -3432,13 +3432,11 @@
             $('#defaultpayment-error').html("");
             var totalcreditsales = $('#normalsales').val();
             totalcreditsales = totalcreditsales == '' || totalcreditsales == null ? 0 : totalcreditsales;
-            switch (totalcreditsales) {
-                case 0:
-                    chagepricetype();
-                    break;
-                default:
-                    chagepricetypewithmessages();
-                    break;
+            if(parseFloat(totalcreditsales) == 0 || isNaN(parseFloat(totalcreditsales))){
+                chagepricetype();
+            }
+            else{
+                chagepricetypewithmessages();
             }
         }
 
@@ -4520,7 +4518,7 @@
                 $('#settleoutstanding').val(value.SettleAllOutstanding).select2();
 
                 value.purchase_payment_type == "Credit" ? $('.payment_term_div').show() : $('.payment_term_div').hide();
-                value.DefaultPrice == "Retailer" ? $('.price_type_rule_div').hide() : $('.price_type_rule_div').show();
+                value.DefaultPrice == "Wholeseller" ? $('.price_type_rule_div').show() : $('.price_type_rule_div').hide();
                 value.IsAllowedCreditSales == "Allow" ? $('.credit_sales_config_div').show() : $('.credit_sales_config_div').hide();
 
                 $('#recordId').val(data.rec_id);
@@ -5126,7 +5124,7 @@
 
                 value.purchase_payment_type == "Credit" ? $('#payment-term-tr').show() : $('#payment-term-tr').hide();
                 value.IsAllowedCreditSales == "Allow" ? $('#credit-sales-tr').show() : $('#credit-sales-tr').hide();
-                value.DefaultPrice == "Retailer" ? $('#price-type-tr').hide() : $('#price-type-tr').show();
+                value.DefaultPrice == "Wholeseller" ? $('#price-type-tr').show() : $('#price-type-tr').hide();
                 value.SettleAllOutstanding == 1 ? $('#remainingcreditbalancetr').hide() : $('#remainingcreditbalancetr').hide();
 
                 if(customer_category == "Customer"){
