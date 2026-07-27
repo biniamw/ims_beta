@@ -493,7 +493,7 @@
 																<div class="crumb active"><a>Documents</a></div>
 															</div>
 														</div>
-														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive scroll scrdiv">
 															<table id="info-document-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable mr-1" style="width: 100%;">
 																<thead>
 																	<tr>

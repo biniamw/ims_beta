@@ -773,8 +773,7 @@
 
 
                 @if(auth()->user()->can('Category-View') ||auth()->user()->can('UOM-View')||
-                auth()->user()->can('Conversion-view')||auth()->user()->can('Item-View')||auth()->user()->can('Customer-View')
-                ||
+                auth()->user()->can('Conversion-view') || auth()->user()->can('Item-View')||auth()->user()->can('Customer-View')||
                 auth()->user()->can('Blacklist-View')||auth()->user()->can('Store-View')||auth()->user()->can('Brand-View')
                 ||auth()->user()->can('Bank-View') ||auth()->user()->can('Region-View')
                 ||auth()->user()->can('Zone-View') ||auth()->user()->can('Woreda-View'))
@@ -817,7 +816,7 @@
                         <li>
                             <a class="d-flex align-items-center" href="{{ url('customer') }}"><i
                                     data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Customer/Supplier">Customer/Supplier</span></a>
+                                    data-i18n="Customer & Supplier">Customer & Supplier</span></a>
                         </li>
                         @endif
                         @can('Store-View')

@@ -78,8 +78,11 @@ class CustomerController extends Controller
             $orderDirection = $request->get('order')[0]['dir'] ?? 'desc';
             $columns = $request->get('columns', []);
 
-            // $itemGroup = json_decode($request->get('item_group', '[]'), true);
-            // $itemCategory = json_decode($request->get('category_filter', '[]'), true);
+            $entity_filter = json_decode($request->get('entity_filter', '[]'), true);
+            $category_filter = json_decode($request->get('category_filter', '[]'), true);
+            $price_type_filter = json_decode($request->get('price_type_filter', '[]'), true);
+            $credit_sales_filter = json_decode($request->get('credit_sales_filter', '[]'), true);
+            $status_filter = json_decode($request->get('status_filter', '[]'), true);
 
             // Cache key - include filters
             $cacheKey = self::CACHE_KEY . '_' . md5(json_encode([
@@ -100,11 +103,18 @@ class CustomerController extends Controller
             $query = DB::table('customers')
             ->select([
                 'customers.*',
+                DB::raw('CASE WHEN customers.CustomerCategory="Customer&Supplier" THEN "Both" ELSE customers.CustomerCategory END AS CustomCategory'),
                 DB::raw("(SELECT GROUP_CONCAT(NULLIF(mrcs.MRCNumber,'') SEPARATOR ', ') FROM mrcs WHERE mrcs.CustomerId=customers.id) AS mrc_numbers"),
             ])
             ->where('customers.id','>',1)
             ->where('customers.IsDeleted',1)
             ->orderBy('customers.id','DESC');
+
+            $query->whereIn('customers.entity', $entity_filter);
+            $query->whereIn('customers.DefaultPrice', $price_type_filter);
+            $query->whereIn('customers.IsAllowedCreditSales', $credit_sales_filter);
+            $query->whereIn('customers.CustomerCategory', $category_filter);
+            $query->whereIn('customers.ActiveStatus', $status_filter);
 
             // Apply search
             if (!empty($search)) {
@@ -113,7 +123,11 @@ class CustomerController extends Controller
                     ->orWhere('customers.Name', 'LIKE', "%{$search}%")
                     ->orWhere('customers.CustomerCategory', 'LIKE', "%{$search}%")
                     ->orWhere('customers.TinNumber', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.VatNumber', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.DefaultPrice', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.IsAllowedCreditSales', 'LIKE', "%{$search}%")
                     ->orWhere('customers.PhoneNumber', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.ActiveStatus', 'LIKE', "%{$search}%")
                     // ✅ Repeat the subquery for searching
                     ->orWhereExists(function($subquery) use ($search) {
                         $subquery->select(DB::raw(1))
@@ -568,7 +582,6 @@ class CustomerController extends Controller
             return Response::json(['errors' => $validator->errors()]);
         }
         else{
-
             DB::beginTransaction();
             try{
                 $cus = customer::updateOrCreate(['id' => $findid], [
@@ -602,12 +615,12 @@ class CustomerController extends Controller
                     'activity' => $request->Activity,
 
                     'assigned_sales_person' => $request->AssignedSalesPerson,
-                    'DefaultPrice' => $request->DefaultPayment,
+                    'DefaultPrice' => $request->CustomerCategory === ["Supplier"] ? "N/A" : $request->DefaultPayment,
                     'MinimumPurchaseAmount' => $request->MinimumPurchaseAmount,
                     'CreditLimitPeriod' => $request->CreditLimitPeriod,
                     'CreditLimit' => $request->CreditLimit,
 
-                    'IsAllowedCreditSales' => $request->IsAllowedCreditSales,
+                    'IsAllowedCreditSales' => $request->CustomerCategory === ["Supplier"] ? "N/A" : $request->IsAllowedCreditSales,
                     'CreditSalesLimitStart' => $request->CreditSalesLimitStart,
                     'CreditSalesLimitEnd' => $request->CreditSalesLimitEnd,
                     'CreditSalesLimitFlag' => $request->unlimitflag == null ? 0 : 1,
