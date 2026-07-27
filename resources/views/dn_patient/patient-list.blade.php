@@ -2776,6 +2776,7 @@
                 </div>
             @endsection
             @section('scripts')
+                <script src="https://js.pusher.com/8.4.0/pusher.min.js"></script>
                 <script type="text/javascript">
                     // ui list of options
                     var taxRate = 0; // 15%
@@ -2792,97 +2793,113 @@
                     });
 
                     function initializePusher() {
-                        const pusher = new Pusher(pusherKey, {
-                            cluster: pusherCluster,
-                            forceTLS: true,
-                            enabledTransports: ['ws', 'wss']
-                        });
-                        // Debugging connection
-                        pusher.connection.bind('state_change', function(states) {
-                            console.log('Pusher connection state changed:', states.current);
-                        });
-                        pusher.connection.bind('connected', function() {
-                            console.log('Connected to Pusher with socket ID:', pusher.connection.socket_id);
-                        });
-                        pusher.connection.bind('error', function(err) {
-                            // console.error('Pusher connection error:', err);
-                            showNotification('Connection to real-time updates failed. Will retry...', 'error');
-                        });
-                        // Subscribe to channel
-                        // Make sure the channel name matches what you broadcast from Laravel (public: 'payment-orders-update', private: 'private-payment-orders-update')
-                        let channel = pusher.subscribe('patient-updates');
-                        let channel2 = pusher.subscribe('card-updates');
-                        let channel3 = pusher.subscribe('invoice-updates');
-                        let channel4 = pusher.subscribe('payment-order-updates');
-                        channel.bind('pusher:subscription_succeeded', function() {
-                            console.log('Successfully subscribed to patient-updates channel');
-                        });
-                        channel.bind('pusher:subscription_error', function(status) {
-                            console.error('Subscription error:', status);
-                        });
-                        let paymentOrderEvents = {
-                            'payment.order.send to invoice': 'send to invoice',
-                            'payment.order.back to draft': 'back to draft',
-                            'payment.order.void': 'void',
-                            'payment.order.undovoid': 'undovoid',
-                            'payment.order.undobackpo': 'undobackpo',
-                            'payment.order.update': 'update',
-                            'payment.order.create': 'create',
-                        };
-                        let patiientEvents = {
-                            'patient.update': 'update',
-                            'patient.create': 'create',
-                        };
-                        let cardEvents = {
-                            'card.create': 'create',
-                            'card.update': 'update',
-                            'card.confirm': 'confirm',
-                            'card.expired': 'expired',
-                            'card.back to draft': 'back to draft',
-                            'card.void': 'void',
-                            'card.undovoid': 'undovoid',
-                        };
-                        const invoiceEvents = {
-                            'invoice.create': 'create',
-                            'invoice.change to pending': 'change to pending',
-                            'invoice.verify': 'verify',
-                            'invoice.confirm': 'confirm',
-                            'invoice.refund': 'refund',
-                            'invoice.undorefund': 'undorefund',
-                            'invoice.void': 'void',
-                            'invoice.undovoid': 'undovoid',
-                            'invoice.back to verify': 'back to verify',
-                            'invoice.back to pending': 'back to pending'
-                        };
-                        Object.entries(paymentOrderEvents).forEach(([eventName, action]) => {
-                            channel4.bind(eventName, (data) => {
-                                console.log(`Received patien-update.${action} event:`, data);
-                                paymentOrderRealTimeUpdate(data, action);
-                            });
-                        });
-                        Object.entries(patiientEvents).forEach(([eventName, action]) => {
-                            channel.bind(eventName, (data) => {
-                                console.log(`Received patient-update.${action} event:`, data);
-                                handleRealTimeUpdate(data, action);
-                            });
-                        });
-                        Object.entries(cardEvents).forEach(([eventName, action]) => {
-                            channel2.bind(eventName, (data) => {
-                                console.log(`Received card-update.${action} event:`, data);
-                                patientcardhandleRealTimeUpdate(data, action);
-                            });
-                        });
-                        Object.entries(invoiceEvents).forEach(([eventName, action]) => {
-                            channel3.bind(eventName, (data) => {
-                                console.log(`Received invoice-update.${action} event:`, data);
-                                patientinvoicehandleRealTimeUpdate(data, action);
-                            });
-                        });
-                        // For debugging - log all events
-                        channel.bind_global(function(event, data) {
-                            console.log(`Global event: ${event}`, data);
-                        });
-                    }
+    const pusher = new Pusher(pusherKey, {
+        cluster: pusherCluster,
+        forceTLS: true,
+        enabledTransports: ['ws', 'wss']
+    });
+
+    // Connection lifecycle logging
+    pusher.connection.bind('state_change', function(states) {
+        console.log('Pusher connection state changed:', states.current);
+    });
+
+    pusher.connection.bind('connected', function() {
+        console.log('Connected to Pusher with socket ID:', pusher.connection.socket_id);
+    });
+
+    pusher.connection.bind('error', function(err) {
+        showNotification('Connection to real-time updates failed. Will retry...', 'error');
+    });
+
+    // Subscribe to channels
+    const patientChannel = pusher.subscribe('patient-updates');
+    const cardChannel = pusher.subscribe('card-updates');
+    const invoiceChannel = pusher.subscribe('invoice-updates');
+    const paymentOrderChannel = pusher.subscribe('payment-order-updates');
+
+    // Generic helper for subscription feedback
+    [patientChannel, cardChannel, invoiceChannel, paymentOrderChannel].forEach(ch => {
+        ch.bind('pusher:subscription_succeeded', () => console.log(`Subscribed to ${ch.name}`));
+        ch.bind('pusher:subscription_error', (status) => console.error(`Error subscribing to ${ch.name}:`, status));
+    });
+
+    // Event Maps
+    const paymentOrderEvents = {
+        'payment.order.send to invoice': 'send to invoice', // Ensure backend matches this exact string
+        'payment.order.back to draft': 'back to draft',
+        'payment.order.void': 'void',
+        'payment.order.undovoid': 'undovoid',
+        'payment.order.undobackpo': 'undobackpo',
+        'payment.order.update': 'update',
+        'payment.order.create': 'create',
+    };
+
+    const patientEvents = {
+        'patient.update': 'update',
+        'patient.create': 'create',
+    };
+
+    const cardEvents = {
+        'card.create': 'create',
+        'card.update': 'update',
+        'card.confirm': 'confirm',
+        'card.expired': 'expired',
+        'card.back to draft': 'back to draft',
+        'card.void': 'void',
+        'card.undovoid': 'undovoid',
+    };
+
+    const invoiceEvents = {
+        'invoice.create': 'create',
+        'invoice.change to pending': 'change to pending',
+        'invoice.verify': 'verify',
+        'invoice.confirm': 'confirm',
+        'invoice.refund': 'refund',
+        'invoice.undorefund': 'undorefund',
+        'invoice.void': 'void',
+        'invoice.undovoid': 'undovoid',
+        'invoice.back to verify': 'back to verify',
+        'invoice.back to pending': 'back to pending'
+    };
+
+    // Bind Payment Order Events
+    Object.entries(paymentOrderEvents).forEach(([eventName, action]) => {
+        paymentOrderChannel.bind(eventName, (data) => {
+            console.log(`Received payment-order.${action} event:`, data);
+            paymentOrderRealTimeUpdate(data, action);
+        });
+    });
+
+    // Bind Patient Events
+    Object.entries(patientEvents).forEach(([eventName, action]) => {
+        patientChannel.bind(eventName, (data) => {
+            console.log(`Received patient.${action} event:`, data);
+            handleRealTimeUpdate(data, action);
+        });
+    });
+
+    // Bind Card Events
+    Object.entries(cardEvents).forEach(([eventName, action]) => {
+        cardChannel.bind(eventName, (data) => {
+            console.log(`Received card.${action} event:`, data);
+            patientcardhandleRealTimeUpdate(data, action);
+        });
+    });
+
+    // Bind Invoice Events
+    Object.entries(invoiceEvents).forEach(([eventName, action]) => {
+        invoiceChannel.bind(eventName, (data) => {
+            console.log(`Received invoice.${action} event:`, data);
+            patientinvoicehandleRealTimeUpdate(data, action);
+        });
+    });
+
+    // Global Debugger
+    patientChannel.bind_global(function(event, data) {
+        console.log(`Global event on patientChannel: ${event}`, data);
+    });
+}
                     function handleInvoiceTypeChange() {
                         const invoiceType = $(this).val();
                         $('#percentamount').val('0');
@@ -3378,7 +3395,7 @@
                             {{ $item->id }}: {
                                 name: "{{ $item->Name }}",
                                 code: "{{ $item->Code }}",
-                                
+
                             },
                         @endforeach
                     };

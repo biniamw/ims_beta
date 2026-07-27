@@ -12,7 +12,9 @@ use App\Models\Clinic\{
     DN_medical_question_option,
     DN_Patient,
     DN_patient_medical_question,
-    DN_patient_medical_question_answer
+    DN_patient_medical_question_answer,
+    DN_Appointment,
+    DentalCase
 };
 
 use App\Models\{Membership, Module, actions};
@@ -2242,11 +2244,25 @@ private function getQuestionId($spaTitle, $questionIndex)
 }
 public function getMedicalQuestionnaireApi(Request $request, $appointmentId, $membershipId): JsonResponse
 {
-    // 1. Fetch the related Vital Sign record directly using appointmentId first
-    $vitalSign = DN_VitalSign::where('appointment_id', $appointmentId)
-    ->where('status', config('dn_constants.submitted_vital_sign_status', 3))
-    ->latest('id')
-    ->first();
+    // 0. Resolve Patient & Target Appointment IDs
+    $appointment = DN_Appointment::find($appointmentId);
+
+    if (!$appointment) {
+        $targetAppointmentIds = [(int)$appointmentId];
+    } else {
+        $patientCases = DentalCase::where('dn_patient_id', $appointment->patient_id)->get();
+        $targetAppointmentIds = $patientCases->pluck('dn_appointment_id')
+            ->push((int)$appointmentId)
+            ->unique()
+            ->values()
+            ->toArray();
+    }
+
+    // 1. Fetch the related Vital Sign record using whereIn across targetAppointmentIds
+    $vitalSign = DN_VitalSign::whereIn('appointment_id', $targetAppointmentIds)
+        ->where('status', config('dn_constants.submitted_vital_sign_status', 3))
+        ->latest('id')
+        ->first();
 
     // Map vital signs data to an array if the row is found
     $vitalsPayload = null;
@@ -2267,20 +2283,20 @@ public function getMedicalQuestionnaireApi(Request $request, $appointmentId, $me
 
     // 2. Fetch the latest questionnaire header record using membershipId
     $latestQuestionnaire = DN_patient_medical_question::where('memberships_id', $membershipId)
-        ->latest('id')
         ->where('status', config('dn_constants.submitted_med_quest_status'))
+        ->latest('id')
         ->first();
 
     // 🌟 ONE UNIFIED JSON RETURN: If questionnaire is missing but vitals exist
     if (!$latestQuestionnaire) {
         return response()->json([
-            'success'                 => true, // Kept true so your JavaScript success block catches it safely
+            'success'                 => true, // Kept true so JavaScript success block catches it safely
             'questionnaire_found'     => false,
             'message'                 => 'No medical questionnaires recorded',
             'latest_questionnaire_id' => null,
             'concent_id'              => null,
             'appointment_id'          => $appointmentId,
-            'vitals'                  => $vitalsPayload, // Vitals are returned cleanly here!
+            'vitals'                  => $vitalsPayload, // Vitals returned cleanly here!
             'data'                    => []              // Empty answer list payload array
         ], 200);
     }
