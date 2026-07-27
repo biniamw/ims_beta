@@ -3522,16 +3522,15 @@
                     generatecreditfromsetting();
                     break;
                 default:
-                    switch (totalcreditsales) {
-                        case 0:
-                            generatecreditfromsetting();
-                            break;
-                        default:
-                            customerhavecreditsales();
-                            break;
+                    if(parseFloat(totalcreditsales) == 0 || isNaN(parseFloat(totalcreditsales))){
+                        generatecreditfromsetting();
                     }
-                    break;
+                    else{
+                        customerhavecreditsales();
+                    }
+                break;
             }
+            $('#allowedcreditsales-error').html("");
         });
 
         function generatecreditfromsetting(){
