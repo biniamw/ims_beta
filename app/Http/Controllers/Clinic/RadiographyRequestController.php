@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers\Clinic;
 use App\Http\Controllers\Controller;
-use App\Models\Clinic\{RadiographyRequest,DN_Appointment,DN_QueueSequence,DN_Queue};
+use App\Models\Clinic\{RadiographyRequest,DN_Appointment,DN_QueueSequence,DN_Queue,DN_QueueSequenceHistory};
 use App\Models\{actions};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -203,14 +203,14 @@ public function storeOrUpdate(Request $request)
                         $action = 'Radiography Submitted';
                         $message = 'Radiography request submitted successfully incomplete data.';
                         break;
-                    
+
                     default:
                         $data['status'] = $draftStatus;
                         $action = 'Edited';
                         $message = 'Radiography updated successfully incompleted data.';
                         break;
                 }
-                
+
             }
             else if($currentStatus == $submittedStatus){
                 $imcompletestatus= $request->input('imcompletestatus');
@@ -222,7 +222,7 @@ public function storeOrUpdate(Request $request)
                             $action = 'Radiography Submitted';
                             $message = 'Radiography request submitted successfully incomplete data.';
                         break;
-                    
+
                     default:
                             $data['status'] = $findindStatus;
                             $data['finding_chart'] = $request->input('finding_chart');
@@ -573,9 +573,10 @@ public function requestRadiography(Request $request, $id)
     $today = now()->toDateString();
     $queueForRadiography = config('dn_constants.queue_for_radiography');
     $radiologistId = $radiography->radiologist_id;
+    $currentUserId = auth()->id();
 
     try {
-        return DB::transaction(function () use ($radiography, $appointment, $reason, $id, $today, $queueForRadiography, $radiologistId) {
+        return DB::transaction(function () use ($radiography, $appointment, $reason, $id, $today, $queueForRadiography, $radiologistId, $currentUserId) {
 
             // 2. CHECK IF QUEUE RECORD ALREADY EXISTS FOR THIS SERVICE TODAY
             $existingQueue = DN_Queue::where('appointment_id', $appointment->id)
@@ -591,29 +592,48 @@ public function requestRadiography(Request $request, $id)
                 $sequence = DN_QueueSequence::where('date', $today)
                     ->where('patient_id', $appointment->patient_id)
                     ->where('queue_for', $queueForRadiography)
+                    ->lockForUpdate()
                     ->first();
+
                 if ($sequence) {
                     $nextNo = $sequence->last_number;
                 } else {
                     $currentMax = DN_QueueSequence::where('date', $today)
                         ->where('queue_for', $queueForRadiography)
                         ->max('last_number');
+
                     $nextNo = ($currentMax ?? 0) + 1;
-                    // Create sequence record including is_emergency
-                    DN_QueueSequence::create([
-                        'date'         => $today,
-                        'doctor_id'    => $radiologistId,
-                        'patient_id'   => $appointment->patient_id,
-                        'queue_for'    => $queueForRadiography,
-                        'status'         => config('dn_constants.requested_rad_queue_status'),
-                        'is_priority'  => (bool)$radiography->priority,
-                        'last_number'  => $nextNo
+
+                    // Create sequence record including priority status
+                    $sequence = DN_QueueSequence::create([
+                        'date'        => $today,
+                        'doctor_id'   => $radiologistId,
+                        'patient_id'  => $appointment->patient_id,
+                        'queue_for'   => $queueForRadiography,
+                        'status'      => config('dn_constants.requested_rad_queue_status'),
+                        'is_priority' => (int) $radiography->priority,
+                        'last_number' => $nextNo
                     ]);
                 }
-                // 4. APPLY PREFIX (E for Emergency, P for Priority)
-                    $todayDate = now()->toDateString(); // '2026-05-23'
 
-                    DN_QueueSequence::where('date', $todayDate)
+                // =======================================================================
+                // RECORD QUEUE SEQUENCE HISTORY
+                // =======================================================================
+                DN_QueueSequenceHistory::create([
+                    'appointment_id' => $appointment->id,
+                    'date'           => $today,
+                    'patient_id'     => $appointment->patient_id,
+                    'queue_for'      => $queueForRadiography,
+                    'doctor_id'      => $radiologistId,
+                    'assign_to'      => $radiologistId,
+                    'status'         => config('dn_constants.requested_rad_queue_status'),
+                    'last_number'    => $nextNo,
+                    'is_priority'    => (int) $radiography->priority,
+                    'action_by'      => $currentUserId,
+                ]);
+
+                // Update operational status for treatment sequence
+                DN_QueueSequence::where('date', $today)
                     ->where('doctor_id', $appointment->assigned_doctor)
                     ->where('patient_id', $appointment->patient_id)
                     ->where('queue_for', config('dn_constants.queue_for_treatment'))
@@ -621,39 +641,41 @@ public function requestRadiography(Request $request, $id)
                         'status' => config('dn_constants.requested_rad_queue_status'),
                     ]);
 
+                // 4. APPLY PREFIX (E for Emergency, P for Priority)
                 $prefix = '';
-                if ($radiography->priority==config('dn_constants.emergency_checking_type')) {
+                if ($radiography->priority == config('dn_constants.emergency_checking_type')) {
                     $prefix = 'E';
-                } elseif ($radiography->priority==config('dn_constants.priority_checking_type')) {
+                } elseif ($radiography->priority == config('dn_constants.priority_checking_type')) {
                     $prefix = 'P';
                 }
                 $newQueueNo = $prefix . $nextNo;
+
                 // 5. CREATE THE DN_QUEUE RECORD
                 DN_Queue::create([
                     'appointment_id'  => $appointment->id,
                     'queue_for'       => $queueForRadiography,
                     'assigned_doctor' => $radiologistId,
                     'queue_no'        => $newQueueNo,
-                    'status'          => config('dn_constants.checked_in_queue_status'),
+                    'status'          => config('dn_constants.checked_in_for_radiogrpahy_status'),
                     'check_in_time'   => now(),
                 ]);
             }
+
             // 6. Update Statuses
             $radiography->update([
                 'status' => config('dn_constants.requested_radiography_status')
             ]);
 
             $inactiveStatuses = [
-                    config('dn_constants.expired_appointment_status'),
-                    config('dn_constants.incompleted_appointment_status')
-                ];
+                config('dn_constants.expired_appointment_status'),
+                config('dn_constants.incompleted_appointment_status')
+            ];
 
-                if (!in_array($appointment->status, $inactiveStatuses, true)) {
-                    $appointment->update([
-                        'status' => config('dn_constants.waiting_for_radiography_status')
-                    ]);
-                }
-
+            if (!in_array($appointment->status, $inactiveStatuses, true)) {
+                $appointment->update([
+                    'status' => config('dn_constants.waiting_for_radiography_status')
+                ]);
+            }
 
             // 7. Action Logging
             $this->logAction($appointment->id, "appointment", "Radiography Requested", "Requested", "Queue #$newQueueNo - $reason");
@@ -665,10 +687,10 @@ public function requestRadiography(Request $request, $id)
             }
 
             return response()->json([
-                'success' => true,
-                'message' => "Radiography request submitted. Patient is #" . $newQueueNo,
+                'success'  => true,
+                'message'  => "Radiography request submitted. Patient is #" . $newQueueNo,
                 'queue_no' => $newQueueNo,
-                'data'    => $radiography
+                'data'     => $radiography
             ]);
         });
     } catch (\Exception $e) {
@@ -746,7 +768,7 @@ public function requestRadiography(Request $request, $id)
             return response()->json(['success' => false, 'error' => 'RadiographyRequest not found'], 404);
         }
         $appointment = $radiography->appointment;
-        
+
         if ($appointment) {
             $inactiveStatuses = [
                 config('dn_constants.expired_appointment_status'),
@@ -757,7 +779,7 @@ public function requestRadiography(Request $request, $id)
                     'status' => config('dn_constants.submited_radiography_status')
                 ]);
                 }
-            
+
             $this->logAction($appointment->id, "appointment", "Back To Submit Radiography", "Back", $reason);
         }
         $radiography->status=config('dn_constants.submitted_radiography_status');

@@ -5,7 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLabRequest;
 use App\Models\Clinic\{LabRequest,LabCategory,LabInvestigation,
 PatientLabOrder,ExternalLabItem,DN_Appointment,DN_QueueSequence,DN_Queue,
-DentalCase
+DentalCase,DN_QueueSequenceHistory
 };
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -602,8 +602,9 @@ public function requestLaboratory($id)
 
         $today = now()->toDateString();
         $queueForLab = config('dn_constants.queue_for_laboratory');
+        $currentUserId = auth()->id();
 
-        return \DB::transaction(function () use ($labRequest, $appointment, $today, $queueForLab) {
+        return \DB::transaction(function () use ($labRequest, $appointment, $today, $queueForLab, $currentUserId) {
             // Initialize default backup number in case statuses prevent a queue assignment
             $formattedNo = 'N/A';
 
@@ -627,6 +628,7 @@ public function requestLaboratory($id)
                     $sequence = DN_QueueSequence::where('date', $today)
                         ->where('patient_id', $appointment->patient_id)
                         ->where('queue_for', $queueForLab)
+                        ->lockForUpdate()
                         ->first();
 
                     if ($sequence) {
@@ -635,21 +637,37 @@ public function requestLaboratory($id)
                         // Prevent race conditions on concurrent queue number requests
                         $currentMax = DN_QueueSequence::where('date', $today)
                             ->where('queue_for', $queueForLab)
-                            ->sharedLock()
+                            ->lockForUpdate()
                             ->max('last_number');
 
                         $nextNo = ($currentMax ?? 0) + 1;
 
-                        DN_QueueSequence::create([
+                        $sequence = DN_QueueSequence::create([
                             'date'        => $today,
                             'doctor_id'   => $labRequest->laboratory_id,
                             'patient_id'  => $appointment->patient_id,
                             'queue_for'   => $queueForLab,
                             'status'      => config('dn_constants.requested_lab_queue_status'),
-                            'is_priority' => (bool)$labRequest->priority,
+                            'is_priority' => (int)$labRequest->priority,
                             'last_number' => $nextNo
                         ]);
                     }
+
+                    // =======================================================================
+                    // RECORD QUEUE SEQUENCE HISTORY
+                    // =======================================================================
+                    DN_QueueSequenceHistory::create([
+                        'appointment_id' => $appointment->id,
+                        'date'           => $today,
+                        'patient_id'     => $appointment->patient_id,
+                        'queue_for'      => $queueForLab,
+                        'doctor_id'      => $labRequest->laboratory_id,
+                        'assign_to'      => $labRequest->laboratory_id,
+                        'status'         => config('dn_constants.requested_lab_queue_status'),
+                        'last_number'    => $nextNo,
+                        'is_priority'    => (int)$labRequest->priority,
+                        'action_by'      => $currentUserId,
+                    ]);
 
                     // Update treatment queue status
                     DN_QueueSequence::where('date', $today)
@@ -664,7 +682,7 @@ public function requestLaboratory($id)
                     $prefix = match ((int)$labRequest->priority) {
                         (int)config('dn_constants.emergency_checking_type') => 'E',
                         (int)config('dn_constants.priority_checking_type')  => 'P',
-                        default                                              => '',
+                        default                                             => '',
                     };
 
                     $formattedNo = $prefix . $nextNo;
@@ -672,9 +690,10 @@ public function requestLaboratory($id)
                     // 3. Store the operational queue record
                     DN_Queue::create([
                         'appointment_id' => $appointment->id,
+                        'assigned_doctor' => $labRequest->laboratory_id,
                         'queue_for'      => $queueForLab,
                         'queue_no'       => $formattedNo,
-                        'status'         => config('dn_constants.checked_in_queue_status'),
+                        'status'         => config('dn_constants.checked_in_for_laboratory_status'),
                         'check_in_time'  => now(),
                     ]);
                 }

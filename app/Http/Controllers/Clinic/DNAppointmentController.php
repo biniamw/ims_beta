@@ -1925,7 +1925,7 @@ private function buildAssignmentMemo(Request $request, $appointment = null): str
 public function updateQueueForTransfer(Request $request, $appointmentId, $queueStatus)
 {
     return DB::transaction(function () use ($request, $appointmentId, $queueStatus) {
-        // 1. Fetch the existing Queue and Appointment records with a pessimistic lock
+        // 1. Fetch existing Queue and Appointment records with a pessimistic lock
         $queue = DN_Queue::with('appointment')
             ->where('appointment_id', $appointmentId)
             ->whereDate('created_at', today())
@@ -1966,6 +1966,19 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         }
 
         // =======================================================================
+        // PREPARE POOLED QUEUE TYPES
+        // =======================================================================
+        // Combine Consultation and Treatment into a unified domain array for sequence lookup & max calculation
+        $consultationType = config('dn_constants.queue_for_consultation');
+        $treatmentType    = config('dn_constants.queue_for_treatment');
+
+        if (in_array($queueFor, [$consultationType, $treatmentType])) {
+            $pooledQueueTypes = [$consultationType, $treatmentType];
+        } else {
+            $pooledQueueTypes = [$queueFor];
+        }
+
+        // =======================================================================
         // STEP 2: LOG PREVIOUS (DEPARTURE) STATUS TO HISTORY
         // =======================================================================
         $prevDoctorId = ((int)$previousQueueFor === (int)config('dn_constants.queue_for_triage'))
@@ -1974,7 +1987,7 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
 
         $prevActiveSequence = DN_QueueSequence::where('date', $today)
             ->where('doctor_id', $prevDoctorId)
-            ->where('queue_for', $queueFor)
+            ->whereIn('queue_for', $pooledQueueTypes)
             ->where('patient_id', $appt->patient_id)
             ->first();
 
@@ -1999,10 +2012,10 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         // 🔒 STEP 3: LOOKUP/LOCK OPERATIONAL SEQUENCE AND GENERATE TOKEN
         // =======================================================================
 
-        // Look up if this specific patient already has a sequence record line under this doctor today
+        // Look up if this specific patient already has a sequence record line under this doctor today in the pool
         $sequence = DN_QueueSequence::where('date', $today)
             ->where('doctor_id', $newDoctorId)
-            //->where('queue_for', $queueFor)
+            ->whereIn('queue_for', $pooledQueueTypes)
             ->where('patient_id', $appt->patient_id)
             ->lockForUpdate()
             ->first();
@@ -2010,9 +2023,10 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         if ($sequence && (int)$sequence->last_number > 0) {
             $nextNo = (int)$sequence->last_number;
         } else {
+            // Calculate global max counter across the combined pool
             $currentGlobalMax = DN_QueueSequence::where('date', $today)
                 ->where('doctor_id', $newDoctorId)
-                //->where('queue_for', $queueFor)
+                ->whereIn('queue_for', $pooledQueueTypes)
                 ->max('last_number');
 
             $nextNo = ((int)$currentGlobalMax) + 1;

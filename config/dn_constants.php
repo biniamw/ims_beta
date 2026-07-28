@@ -252,7 +252,8 @@ return [
     'in_chair_queue_for_treatment_status' => 13,
     'in_chair_queue_for_triage_status' => 14,
     'in_chair_queue_for_consultation_status' => 15,
-
+    'checked_in_for_radiogrpahy_status' => 16,
+    'checked_in_for_laboratory_status' => 17,
 
     'queue_checkin_for_triage_status' => 1,
     'queue_inchair_for_triage_status' => 2,
