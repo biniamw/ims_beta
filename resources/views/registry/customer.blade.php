@@ -31,18 +31,19 @@
                                             <tr>
                                                 <th style="display: none;"></th>
                                                 <th style="width:3%;">#</th>
-                                                <th style="width:9%">ID</th>
-                                                <th style="width:9%">Category</th>
-                                                <th style="width:14%">Name</th>
-                                                <th style="width:9%">TIN</th>
-                                                <th style="width:9%" title="MRC Number">MRC No.</th>
-                                                <th style="width:9%" title="VAT Number">VAT No.</th>
-                                                <th style="width:9%">Price Type</th>
-                                                <th style="width:9%" title="Is Credit Sales Allowed">Is Credit Sales Allow.</th>
-                                                <th style="width:9%" title="Phone Number">Phone No.</th>
-                                                <th style="width:8%;">Status</th>
+                                                <th style="width:7%">ID</th>
+                                                <th style="width:7%">Entity</th>
+                                                <th style="width:7%">Is Foreigner</th>
+                                                <th style="width:8%">Category</th>
+                                                <th style="width:15%">Name</th>
+                                                <th style="width:7%">TIN</th>
+                                                <th style="width:7%" title="MRC Number">MRC No.</th>
+                                                <th style="width:7%" title="VAT Number">VAT No.</th>
+                                                <th style="width:7%">Price Type</th>
+                                                <th style="width:7%" title="Is Credit Sales Allowed">Is Credit Sales Allow.</th>
+                                                <th style="width:7%" title="Phone Number">Phone No.</th>
+                                                <th style="width:7%;">Status</th>
                                                 <th style="width:4%;">Action</th>
-                                                <th style="display: none;"></th>
                                             </tr>
                                         </thead>
                                         <tbody class="table table-sm"></tbody>
@@ -61,12 +62,10 @@
                                     <select class="selectpicker form-control dropdownclass" id="price_type_filter" name="price_type_filter" title="Select price type here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Price Type ({0})">
                                         <option selected value="Retailer">Retail</option>
                                         <option selected value="Wholeseller">Wholesale</option>
-                                        <option selected value="N/A">N/A</option>
                                     </select>
                                     <select class="selectpicker form-control dropdownclass" id="credit_sales_filter" name="credit_sales_filter" title="Select credit sales here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Credit Sales ({0})">
                                         <option selected value="Allowed">Allowed</option>
                                         <option selected value="Not-Allowed">Not-Allowed</option>
-                                        <option selected value="N/A">N/A</option>
                                     </select>
                                     <select class="selectpicker form-control dropdownclass" id="status_filter" name="status_filter" title="Select status here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Status ({0})">
                                         <option selected value="Active">Active</option>
@@ -202,12 +201,12 @@
                                     <li class="nav-item formnavitm note">
                                         <a class="nav-link active cus-sup-info-tabs info-tab-title info-active-tab-title" id="cus-sup-info-address-tab" data-toggle="tab" href="#cus-sup-info-address-view" aria-controls="cus-sup-address-tab" role="tab" aria-selected="true" title="Address Information"><i class="fas fa-address-card"></i><span class="tab-text">Address Information</span></a>
                                     </li>
-                                    @can('Purchase-Tab-Manage')
+                                    @can('Supplier-Purchase-Tab-View')
                                     <li class="nav-item formnavitm note major-tab-info info-purchase-tab">
                                         <a class="nav-link cus-sup-info-tabs info-tab-title" id="cus-sup-info-purchase-tab" data-toggle="tab" href="#cus-sup-info-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
                                     </li>
                                     @endcan
-                                    @can('Sales-Tab-Manage')
+                                    @can('Customer-Sales-Tab-View')
                                     <li class="nav-item formnavitm note major-tab-info info-sales-tab">
                                         <a class="nav-link cus-sup-info-tabs info-tab-title" id="cus-sup-info-sales-tab" data-toggle="tab" href="#cus-sup-info-sales-view" aria-controls="cus-sup-sales-tab" role="tab" aria-selected="true" title="Sales"><i class="fas fa-cash-register"></i><span class="tab-text">Sales</span></a>
                                     </li>
@@ -315,6 +314,14 @@
                                                     <tr>
                                                         <td><label class="info_lbl">Assigned Sales Person</label></td>
                                                         <td><label class="info_lbl" id="assigned_sales_person_lbl" style="font-weight:bold;"></label></td>
+                                                    </tr>
+                                                    <tr id="totalsalesondemisstr" style="display: none;">
+                                                        <td><label class="info_lbl" title="Sales with in 180 days (Before Tax)">Sales With in 180 days (BT)</label></td>
+                                                        <td><label class="info_lbl" id="totalsalesondemiss" style="font-weight:bold;"></label></td>
+                                                    </tr>
+                                                    <tr id="totalsalesongohtr" style="display: none;">
+                                                        <td><label class="info_lbl">Sales in 180 days on Goh</label></td>
+                                                        <td><label class="info_lbl" id="totalsalesongoh" style="font-weight:bold;"></label></td>
                                                     </tr>
                                                 </table>
                                             </div>
@@ -489,10 +496,10 @@
                                                                             <th style="display: none;"></th>
                                                                             <th style="width:3%;">#</th>
                                                                             <th style="width:13%;">Type</th>
-                                                                            <th style="width:13%;">Contract/ Sign Date</th>
+                                                                            <th style="width:13%;" title="Document Date">Doc. Date</th>
                                                                             <th style="width:13%;">Expiry Date</th>
                                                                             <th style="width:22%;">Document</th>
-                                                                            <th style="width:13%;">Require Valid Contract</th>
+                                                                            <th style="width:13%;" title="Require Valid Document">Require Valid Doc. <i class="fas fa-info-circle" aria-hidden="true" title="If set to 'Yes', the customer/supplier must have a valid contract to transact. If 'No', contract status is ignored."></i></th>
                                                                             <th style="width:13%;">Remark</th>
                                                                             <th style="width:10%;">Status</th>
                                                                         </tr>
@@ -506,6 +513,7 @@
                                             </div>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                         </div>
@@ -532,297 +540,6 @@
                         </div>
                     </div>
                 </form>
-
-                <div class="modal-body scroll scrdiv d-none" id="card-block" >
-                    <div class="col-xl-12">
-                    <div class="row">
-                        <div class="col-xl-5 col-md-6 col-sm-12 mb-2">
-                                <div class="row">
-                                    <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                        <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Basic Information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                        <div class="card-body">
-                                            <div class="table-responsive scroll scrdiv">
-                                                <table>
-                                                    <tr>
-                                                        <td style="width: 40%"><label strong style="font-size: 14px;">ID:</label></td>
-                                                        <td style="width: 60%"><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Name:</label></td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Category:</label></td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Price Type:</label> </td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">TIN:</label>
-                                                        </td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT No:</label>
-                                                        </td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT (%):</label></td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Witholding (%):</label></td>
-                                                        <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr id="totalsalesondemisstr">
-                                                        <td><label strong style="font-size: 14px;">Subtotal sales with in 180 days:</label></td>
-                                                        <td><label id="totalsalesondemiss" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr id="totalsalesongohtr" style="display:none;">
-                                                        <td><label strong style="font-size: 14px;">Sales in 180 days on Goh:</label></td>
-                                                        <td><label id="totalsalesongoh" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row" id='wholesalerule'>
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Wholesale rule</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                                <div class="card-body">
-                                                    <div class="table-responsive">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">First Purchase Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="When a customer makes their first purchase, set a minimum purchase amount that must be meet in order to unlock a wholesale price."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Days/ Period</label>&nbsp;<label strong="" style="font-size: 14px;" title="Set a day for the customer's purchases of the specified amount over the specified number of days."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Days/ Period Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
-                                                                    <td><label id="" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                
-                                                            </table>
-                                                    </div>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Action information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                                <div class="card-body">
-                                                    <div class="table-responsive">
-                                                            <table>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Created by:</label></td>
-                                                                    <td><label id="prepareby" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Created date:</label></td>
-                                                                    <td><label id="prepareday" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Last Edited By:</label></td>
-                                                                    <td><label id="lasteditedby" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td><label strong style="font-size: 14px;">Last Edited Day:</label></td>
-                                                                    <td><label id="lastediteday" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                </tr>
-                                                            </table>
-                                                    </div>
-                                                </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Address & other information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2" id="creditsalesinfodiv">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Credit sales information</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload" onclick="refreshcrsales()"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <div class="divider divider-info">
-                                                            <div class="divider-text">Credit rule </div>
-                                                    </div>
-                                                    
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                            <div class="row">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">MRC Numbers</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="text-center">
-                                                    
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row" style="display: none;">
-                                <div class="col-xl-12 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Action Info</h6>
-                                            <div class="heading-elements">
-                                                <ul class="list-inline mb-0">
-                                                    <li>
-                                                        <a data-action="collapse"><i data-feather="chevron-down"></i></a>
-                                                    </li>
-                                                    <li>
-                                                        <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                        <div class="card-content collapse show">
-                                            <div class="card-body">
-                                                <div class="table-responsive">
-                                                    <table>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Created By</label></td>
-                                                            <td><label id="createdbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Created Date</label></td>
-                                                            <td><label id="createddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Last Edited By</label></td>
-                                                            <td><label id="lasteditedbylbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td><label strong style="font-size: 14px;">Last Edited Date</label></td>
-                                                            <td><label id="lastediteddatelbl" strong style="font-size:14px;font-weight:bold;"></label></td>
-                                                        </tr>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-                
             </div>
         </div>
     </div>
@@ -926,7 +643,7 @@
                                             <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_editable_containers">
                                                 <label class="form_lbl" title="Customer and/or Supplier Name">Name<b style="color: red; font-size:16px;">*</b></label>
                                                 <input type="hidden" placeholder="customerid" class="form-control" name="id" id="id" onkeyup="cusNameCV();" />
-                                                <input type="text" placeholder="Enter customer and/or supplier here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
+                                                <input type="text" placeholder="Enter customer and/or supplier name here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
                                                 <span class="text-danger">
                                                     <strong id="name-error" class="errordatalabel"></strong>
                                                 </span>
@@ -1029,12 +746,12 @@
                                     <li class="nav-item formnavitm note">
                                         <a class="nav-link active cus-sup-tabs tab-title active-tab-title" id="cus-sup-address-tab" data-toggle="tab" href="#cus-sup-address-view" aria-controls="cus-sup-address-tab" role="tab" aria-selected="true" title="Address Information"><i class="fas fa-address-card"></i><span class="tab-text">Address Information</span></a>
                                     </li>
-                                    @can('Purchase-Tab-Manage')
+                                    @can('Supplier-Purchase-Tab-Manage')
                                     <li class="nav-item formnavitm note major-tab-form form-purchase-tab">
                                         <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-purchase-tab" data-toggle="tab" href="#cus-sup-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
                                     </li>
                                     @endcan
-                                    @can('Sales-Tab-Manage')
+                                    @can('Customer-Sales-Tab-Manage')
                                     <li class="nav-item formnavitm note major-tab-form form-sales-tab">
                                         <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-sales-tab" data-toggle="tab" href="#cus-sup-sales-view" aria-controls="cus-sup-sales-tab" role="tab" aria-selected="true" title="Sales"><i class="fas fa-cash-register"></i><span class="tab-text">Sales</span></a>
                                     </li>
@@ -1203,7 +920,7 @@
                                                         <label class="form_lbl">Price Type</label>
                                                         <select class="select2 form-control" name="DefaultPayment" id="DefaultPrice" onchange="cusDefPayCV()">
                                                             <option value="Retailer">Retail</option>
-                                                            <option value="Wholeseller">Wholesale</option>
+                                                            @can('Customer-Adjust-Default-Price')<option value="Wholeseller">Wholesale</option>@endcan
                                                         </select>
                                                         <span class="text-danger">
                                                             <strong id="defaultpayment-error" class="errordatalabel sales_error"></strong>
@@ -1386,203 +1103,6 @@
     </div>
     <!--End Registation Modal -->
 
-    <!--Start Blacklist delete modal -->
-    <div class="modal fade text-left" id="examplemodal-bldelete" data-keyboard="false" data-backdrop="static" tabindex="-1"
-        role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel33">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                        onclick="closeModalWithClearValidation()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="deleteBlacklistForm">
-                    @csrf
-                    <div class="modal-body">
-                        <label strong style="font-size: 16px;">Are you sure you want to delete</label>
-                        <div class="form-group">
-                            <input type="hidden" placeholder="id" class="form-control" name="id" id="blcustid">
-                            <input type="hidden" placeholder="id" class="form-control" name="name" id="bldelcustname">
-                            <span class="text-danger">
-                                <strong id="uname-error"></strong>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="deleteblbtn" type="button" class="btn btn-info">Delete</button>
-                        <button id="closebuttonf" type="button" class="btn btn-danger"
-                            onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End Blacklist delete Modal -->
-
-    <!--Start Blacklist Registration Modal -->
-    <div class="modal fade" id="blacklistInlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1"
-        role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel334">Register Blacklist</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"
-                        onclick="closeModalWithClearValidation()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="BlacklistRegister">
-                    {{ csrf_field() }}
-                    <div class="modal-body">
-                        <!-- Input Mask start -->
-                        <section id="input-mask-wrapper">
-                            <div class="col-md-12">
-                                <div class="divider">
-                                    <div class="divider-text">Basic Information</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Name</label>
-                                        <button id="searchCustomeropen" type="button"
-                                            class="btn btn-icon btn-icon rounded-circle btn-flat-success btn-sm"
-                                            onclick="OpenSearchCustomer()"><i data-feather='search'></i></button>
-                                        <button id="searchCustomerclose" type="button"
-                                            class="btn btn-icon btn-icon rounded-circle btn-flat-danger btn-sm"
-                                            onclick="CloseSearchCustomer()"><i data-feather='search'></i></button>
-                                        <input type="hidden" placeholder="customerid" class="form-control" name="id"
-                                            id="blid" />
-                                        <input type="text" placeholder="Customer Name" class="form-control" name="name"
-                                            id="blname" onkeyup="cusNameCV();" autofocus />
-                                        <div id="SearchCusNameDiv">
-                                            <select name="CustomerName" id="blNameSearch" class="form-control">
-                                                <option value=""></option>
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="blname-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Customer ID</label>
-                                        <input type="text" placeholder="Customer Id" class="form-control"
-                                            name="CustomerId" id="blcode" onkeyup="customerIDFn();" />
-                                        <span class="text-danger">
-                                            <strong id="blid-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="tinDiv">
-                                        <label strong style="font-size: 14px;">TIN</label>
-                                        <input type="number" placeholder="TIN Number" class="form-control"
-                                            name="TinNumber" id="BlTinNumber" onkeypress="return ValidateOnlyNum(event);"
-                                            onkeyup="countTinChar(this)" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="bltin-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2" id="vatRegDiv">
-                                        <label strong style="font-size: 14px;">VAT Registration No.</label>
-                                        <input type="number" placeholder="VAT Registration Number" class="form-control"
-                                            name="VatNumber" id="blVatNumber" onkeypress="return ValidateOnlyNum(event);"
-                                            onkeyup="cusVATCV();" ondrop="return false;" onpaste="return false;" />
-                                        <span class="text-danger">
-                                            <strong id="blVatNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="divider">
-                                    <div class="divider-text">Address Information & Other Information</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Phone Number</label>
-                                        <input type="text" placeholder="Phone or Mobile Number" class="form-control"
-                                            name="PhoneNumber" id="blPhoneNumber" onkeypress="return ValidatePhone(event);"
-                                            onkeyup="cusPhoneCV()" />
-                                        <span class="text-danger">
-                                            <strong id="blPhoneNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Office Phone Number</label>
-                                        <input type="text" placeholder="Office Phone Number" class="form-control"
-                                            name="OfficePhoneNumber" id="blOfficePhone"
-                                            onkeypress="return ValidatePhone(event);" onkeyup="cusOffPhoneCV()" />
-                                        <span class="text-danger">
-                                            <strong id="blOfficePhoneNumber-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Email</label>
-                                        <input type="text" placeholder="Email Address" class="form-control"
-                                            name="EmailAddress" id="blEmailAddress" onkeyup="ValidateBlEmail(this);" />
-                                        <span class="text-danger">
-                                            <strong id="blemail-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Address</label>
-                                        <input type="text" placeholder="Address" class="form-control" name="Address"
-                                            id="blAddress" onkeyup="cusAddressv()" />
-                                        <span class="text-danger">
-                                            <strong id="blAddress-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Website</label>
-                                        <input type="text" placeholder="Website" class="form-control" name="Website"
-                                            id="blWebsite" onkeyup="ValidateBlWebsite(this);" />
-                                        <span class="text-danger">
-                                            <strong id="blWebsite-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Country</label>
-                                        <div>
-                                            <select class="select2 form-control" name="Country" id="blCountry"
-                                                onchange="cusCountryVC()">
-                                                @foreach ($counrtys as $cn)
-                                                    <option value="{{ $cn->Name }}">{{ $cn->Name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <span class="text-danger">
-                                            <strong id="blCountry-error"></strong>
-                                        </span>
-                                    </div>
-                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                        <label strong style="font-size: 14px;">Memo</label>
-                                        <textarea type="text" placeholder="Write Memo here..." class="form-control"
-                                            rows="3" name="Memo" id="blMemo" onkeyup="cusMemoV()"></textarea>
-                                        <span class="text-danger">
-                                            <strong id="blMemo-error"></strong>
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                </div>
-                            </div>
-                    </div>
-                    </section>
-                    <!--  -->
-                    <div class="modal-footer">
-                        @can('Blacklist-Edit')
-                            <button id="updateblcustomer" type="button" class="btn btn-info">Update</button>
-                        @endcan
-                        @can('Blacklist-Add')
-                            <button id="savenewblbutton" type="button" class="btn btn-info">Save & New</button>
-                            <button id="saveblbutton" type="button" class="btn btn-info">Save & Close</button>
-                        @endcan
-                        <button id="closeblbutton" type="button" class="btn btn-danger"
-                            onclick="closeModalWithClearValidation()" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!--End Registation Modal -->
-
     <!-- start manage mrc modal-->
     <div class="modal modal-slide-in event-sidebar fade fit-content" id="MRCRegModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="MRCRegModal" aria-hidden="true">
         <form id="MRCRegister">
@@ -1654,10 +1174,10 @@
                                         <tr style="text-align:center;">
                                             <th style="width:3%;">#</th>
                                             <th style="width:13%;">Type<b style="color: red; font-size:16px;">*</b></th>
-                                            <th style="width:13%;">Contract/ Sign Date<b style="color: red; font-size:16px;">*</b></th>
+                                            <th style="width:13%;" title="Document Date">Doc. Date<b style="color: red; font-size:16px;">*</b></th>
                                             <th style="width:13%;">Expiry Date</th>
                                             <th style="width:16%;">Document<b style="color: red; font-size:16px;">*</b></th>
-                                            <th style="width:16%;">Require Valid Contract<i class="fas fa-info-circle" aria-hidden="true" title="If set to 'Yes', the customer/supplier must have a valid contract to transact. If 'No', contract status is ignored."></i></th>
+                                            <th style="width:16%;" title="Require Valid Document">Require Valid Doc.<i class="fas fa-info-circle" aria-hidden="true" title="If set to 'Yes', the customer/supplier must have a valid contract to transact. If 'No', contract status is ignored."></i></th>
                                             <th style="width:13%;">Remark</th>
                                             <th style="width:10%;">Status<b style="color: red; font-size:16px;">*</b></th>
                                             <th style="width:3%;"></th>
@@ -1697,141 +1217,6 @@
         </form>
     </div>
     <!--/ end manage document modal-->
-
-    <!--Start Info Modal -->
-    <div class="modal fade text-left" id="blInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1"
-        role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel33">Black List Info</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="blInfoform">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="col-xl-12">
-                            <div class="row">
-                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Basic Information</h6>
-                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="table-responsive">
-                                                <table>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">ID</label></td>
-                                                        <td><label id="blinfoId" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Name</label></td>
-                                                        <td><label id="blinfoName" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Customer Category</label>
-                                                        </td>
-                                                        <td><label id="blinfocustomercategory" strong
-                                                                style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Price Type</label>
-                                                        </td>
-                                                        <td><label id="blinfodefaultpayment" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">TIN No.</label></td>
-                                                        <td><label id="blinfotinno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT No.</label></td>
-                                                        <td><label id="blinfovatno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">VAT (%)</label></td>
-                                                        <td><label id="blinfovatp" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Witholding (%)</label>
-                                                        </td>
-                                                        <td><label id="blinfowitholdp" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">Address Info & Other Info</h6>
-                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="table-responsive">
-                                                <table>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Phone Number</label></td>
-                                                        <td><label id="blinfophoneno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Office Phone</label></td>
-                                                        <td><label id="blinfoofficephoneno" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Email Address</label>
-                                                        </td>
-                                                        <td><label id="blinfoemailaddress" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Address</label></td>
-                                                        <td><label id="blinfoaddress" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Website</label></td>
-                                                        <td><label id="blinfowebsite" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><label strong style="font-size: 14px;">Country</label></td>
-                                                        <td><label id="blinfocountry" strong style="font-size: 14px;font-weight:bold;"></label></td>
-                                                    </tr>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
-                                    <div class="card">
-                                        <div class="card-header">
-                                            <h6 class="card-title">MRC Numbers</h6>
-                                            <a data-action="reload"><i data-feather="rotate-cw"></i></a>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="text-center">
-                                                <table id="blinfodetail"
-                                                    class="display table-bordered table-striped table-hover dt-responsive" style="width: 100%">
-                                                    <thead>
-                                                        <th>MRC Numbers</th>
-                                                    </thead>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="closebuttonk" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End Info -->
 
     <!-- start credit history modal-->
     <div class="modal modal-slide-in event-sidebar fade fit-content" id="creditlistmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
@@ -1913,697 +1298,1071 @@
             customerVATSection = $('#customer_vat_div');
         });
 
-        function closecredithistorymodal() {
-            $('#creditlistmodal').modal('hide');
-        }
+        //------page load starts---------
+        $(document).ready(async function() {
+            await customerdatalist();
+        });
 
-        function showcreditlog(param) {
-            var cname='';
-            var recordId=-1;
-            var tinumberifo='';
-            switch (param) {
-                case 'edit':
-                    recordId=$("#recordId").val();
-                    cname=$('#name').val();
-                    tinumberifo=$('#TinNumber').val();
-                    break;
-                default:
-                    recordId=$("#statusid").val();
-                    cname=$('#cusinfoName').text();
-                    tinumberifo=$('#cusinfotinno').text();
-                    break;
-            }
-            $.ajax({
-                type: "GET",
-                url: "{{ url('checkdataexist') }}/"+recordId,
-                beforeSend: function () { 
-                    blockPage(cardSection, "Fetching credit history...");
+        function customerdatalist() {
+            customerlist = $('#customerdatatables').DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: true,
+                searchHighlight: true,
+                "order": [
+                    [0, "desc"]
+                ],
+                "lengthMenu": [25, 50, 100, 250, 500],
+                "pagingType": "simple",
+                language: {
+                    search: '',
+                    searchPlaceholder: "Search here",
                 },
-                error: function () { 
+                scrollY: '65vh',
+                scrollX: true,
+                scrollCollapse: true,
+                deferRender: true,
+                fixedHeader: true,
+                dom: "<'row'<'col-sm-4 col-md-2 col-6 pr-2'f><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-1'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-2'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-3'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-4'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-5'>>" +
+                    "<'row'<'col-sm-12 margin_top_class'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+                ajax: {
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    url: '/getcustomer',
+                    type: 'DELETE',
+                    data: function(d) {
+                        var selected_entity = $('#entity_filter option:selected');
+                        var selected_category = $('#category_filter option:selected');
+                        var selected_price_type = $('#price_type_filter option:selected');
+                        var selected_credit_sales = $('#credit_sales_filter option:selected');
+                        var selected_status = $('#status_filter option:selected');
+                        var entityFilter = [];
+                        var categoryFilter = [];
+                        var priceTypeFilter = [];
+                        var creditSalesFilter = [];
+                        var statusFilter = [];
+                        
+                        $.each(selected_entity, function() {
+                            entityFilter.push($(this).val());
+                        });
+
+                        $.each(selected_category, function() {
+                            categoryFilter.push($(this).val());
+                        });
+
+                        $.each(selected_price_type, function() {
+                            priceTypeFilter.push($(this).val());
+                        });
+
+                        $.each(selected_credit_sales, function() {
+                            creditSalesFilter.push($(this).val());
+                        });
+
+                        $.each(selected_status, function() {
+                            statusFilter.push($(this).val());
+                        });
+                        
+                        // ✅ Send as JSON string
+                        d.entity_filter = JSON.stringify(entityFilter);
+                        d.category_filter = JSON.stringify(categoryFilter);
+                        d.price_type_filter = JSON.stringify(priceTypeFilter);
+                        d.credit_sales_filter = JSON.stringify(creditSalesFilter);
+                        d.status_filter = JSON.stringify(statusFilter);
+                    },
+                    beforeSend: function () { 
+                        blockPage(cardSection, 'Loading customer and/or supplier...');
+                    },
+                    complete: function () { 
+                        setFocus();
+                        $('#customerdatatables').DataTable().columns.adjust();  
+                    },
+                    error: function() {
+                        unblockPage(cardSection);
+                    },
+                },
+                columns: [{
+                        data: 'id',
+                        name: 'id',
+                        'visible': false
+                    },
+                    {
+                        data: 'DT_RowIndex',
+                        width: "3%"
+                    },
+                    {
+                        data: 'Code',
+                        name: 'Code',
+                        width: "7%"
+                    },
+                    {
+                        data: 'entity',
+                        name: 'entity',
+                        width: "7%"
+                    },
+                    {
+                        data: 'is_foreigner_lbl',
+                        name: 'is_foreigner_lbl',
+                        width: "7%"
+                    },
+                    {
+                        data: 'CustomerCategory',
+                        name: 'CustomerCategory',
+                        width: "8%"
+                    },
+                    {
+                        data: 'Name',
+                        name: 'Name',
+                        width: "15%"
+                    },
+                    {
+                        data: 'TinNumber',
+                        name: 'TinNumber',
+                        width: "7%"
+                    },
+                    {
+                        data: 'mrc_numbers',
+                        name: 'mrc_numbers',
+                        width: "7%"
+                    },
+                    {
+                        data: 'VatNumber',
+                        name: 'VatNumber',
+                        width: "7%"
+                    },
+                    {
+                        data: 'DefaultPrice',
+                        name: 'DefaultPrice',
+                        "render": function(data, type, row, meta) {
+                            var wholesaleexpire = "Wholesale Expire";
+                            switch(row.DefaultPrice){
+                                case 'Wholeseller':
+                                    if(parseFloat(row.IsWholesaleBefore) == 0){
+                                        return "<span style='color:#F6C23E;font-weight:bold'>New Wholesale</span>";
+                                    }
+                                    else if(parseFloat(row.CreditLimit) > parseFloat(row.salesamount) && parseFloat(row.IsWholesaleBefore) >= 1){
+                                        return `<span style='color:#f44336;font-weight:bold'>${wholesaleexpire}</span>`;
+                                    }
+                                    else{
+                                        return 'Wholesale';
+                                    }    
+                                break;
+                                case 'Retailer':
+                                    return 'Retail';
+                                break;
+                            default:
+                                return data;    
+                            }
+                        },
+                        width: "7%"
+                    },
+                    {
+                        data: 'IsAllowedCreditSales',
+                        name: 'IsAllowedCreditSales',
+                        width: "7%"
+                    },
+                    {
+                        data: 'phone_numbers',
+                        name: 'phone_numbers',
+                        width: "7%"
+                    },
+                    {
+                        data: 'ActiveStatus',
+                        name: 'ActiveStatus',
+                        "render": function(data, type, row, meta) {
+                            if (data == "Active") {
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            } 
+                            else if (data == "Inactive") {
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            } 
+                            else {
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                        },
+                        width: "7%"
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        "render": function ( data, type, row, meta ) {
+                            return `<div class="text-center"><a class="customerInfo" href="javascript:void(0)" onclick="customerInfo(${row.id})" data-id="rec_${row.id}" id="rec_${row.id}" title="Open customer and/or supplier information page"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>`;
+                        },
+                        width: "4%"
+                    },
+                ],
+                "initComplete": function(settings, json) {
                     unblockPage(cardSection);
                 },
-                success: function (response) {
-                    switch (response.exist) {
-                        case true:
-                            listofcreditdatables(recordId,cname,tinumberifo);
-                            break;
-                        default:
-                            toastrMessage('error','The customer doess not have credit history', 'Error');
-                            unblockPage(cardSection);
-                            break;
-                    }
+                drawCallback: function() {
+                    this.api().columns().every(function() {
+                        var column = this;
+                        var header = $(column.header()).text().trim();
+
+                        $(column.nodes()).each(function() {
+                            $(this).attr('data-title', header);
+                        });
+                    });
+                    $(customerlist).DataTable().columns.adjust();
+                    unblockPage(cardSection);
+                },
+                fixedHeader: {
+                    header: true,
+                    headerOffset: $('.header-navbar').outerHeight(),
+                },
+            });
+
+            $('#entity_filter').selectpicker('destroy').remove();
+		    $('#category_filter').selectpicker('destroy').remove();
+            $('#price_type_filter').selectpicker('destroy').remove();
+            $('#credit_sales_filter').selectpicker('destroy').remove();
+            $('#status_filter').selectpicker('destroy').remove();
+
+            appendCustomerFilterFn();
+        }
+
+        function appendCustomerFilterFn(){
+            var entity_options = $(`
+                <select class="selectpicker form-control dropdownclass" id="entity_filter" name="entity_filter[]" title="Select entity here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Entity ({0})">
+                    <option selected value="Company">Company</option>
+                    <option selected value="Individual">Individual</option>
+                </select>
+            `);
+
+            $('.customer-filter-1').html(entity_options);
+            $('#entity_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#entity_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    customerlist.column(3).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+                    var searchRegex = search.map(function(value) {
+                        return '^' + value + '$'; // Exact match from start to end
+                    }).join('|');
+                    customerlist.column(3).search(searchRegex, true, false).draw();
+                }
+            });
+
+            var category_options = $(`
+                <select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
+                    <option selected value="Customer">Customer</option>
+                    <option selected value="Supplier">Supplier</option>
+                    <option selected value="Customer&Supplier">Both</option>
+                </select>
+            `);
+
+            $('.customer-filter-2').html(category_options);
+            $('#category_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#category_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    customerlist.column(5).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+                    var searchRegex = search.map(function(value) {
+                        return '^' + value + '$'; // Exact match from start to end
+                    }).join('|');
+                    customerlist.column(5).search(searchRegex, true, false).draw();
+                }
+            });
+
+            var price_type_options = $(`
+                <select class="selectpicker form-control dropdownclass" id="price_type_filter" name="price_type_filter[]" title="Select price type here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Price Type ({0})">
+                    <option selected value="Retailer">Retail</option>
+                    <option selected value="Wholeseller">Wholesale</option>
+                </select>
+            `);
+
+            $('.customer-filter-3').html(price_type_options);
+            $('#price_type_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#price_type_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    customerlist.column(10).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+                    var searchRegex = search.map(function(value) {
+                        return '^' + value + '$'; // Exact match from start to end
+                    }).join('|');
+                    customerlist.column(10).search(searchRegex, true, false).draw();
+                }
+            });
+
+            var credit_sales_options = $(`
+                <select class="selectpicker form-control dropdownclass" id="credit_sales_filter" name="credit_sales_filter[]" title="Select credit sales here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Credit Sales ({0})">
+                    <option selected value="Allowed">Allowed</option>
+                    <option selected value="Not-Allowed">Not-Allowed</option>
+                </select>
+            `);
+
+            $('.customer-filter-4').html(credit_sales_options);
+            $('#credit_sales_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#credit_sales_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    customerlist.column(11).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+                    var searchRegex = search.map(function(value) {
+                        return '^' + value + '$'; // Exact match from start to end
+                    }).join('|');
+                    customerlist.column(11).search(searchRegex, true, false).draw();
+                }
+            });
+
+            var status_options = $(`
+                <select class="selectpicker form-control dropdownclass" id="status_filter" name="status_filter[]" title="Select status here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Status ({0})">
+                    <option selected value="Active">Active</option>
+                    <option selected value="Inactive">Inactive</option>
+                </select>
+            `);
+
+            $('.customer-filter-5').html(status_options);
+            $('#status_filter')
+            .selectpicker()
+            .off('changed.bs.select') 
+            .on('changed.bs.select', function () {  
+                var selected = $('#status_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    customerlist.column(11).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    //var searchRegex = search.join('|'); // OR-separated values for regex
+                    var searchRegex = search.map(function(value) {
+                        return '^' + value + '$'; // Exact match from start to end
+                    }).join('|');
+                    customerlist.column(11).search(searchRegex, true, false).draw();
                 }
             });
         }
 
-        function listofcreditdatables(recordId,cname,tinumberifo){
-            $('#creditlistables').DataTable({
-                destroy:true,
+        function setFocus(){ 
+            $($('#customerdatatables tbody > tr')[gblIndex]).addClass('selected');  
+        }
+
+        $('#customerdatatables tbody').on('click', 'tr', function () {
+            $('#customerdatatables tbody > tr').removeClass('selected');
+            $(this).addClass('selected');
+            gblIndex = $(this).index();
+                    
+        });
+        //--------page load ends---------
+
+        //--------add button event start---------
+        $('#addcustomer').click(function() {
+            resetFormFn();
+            manageCustomerCodeFn();
+            $('#operationType').val(1);
+            $("#cus_sup_form_title").html('Add Customer and/or Supplier');
+            $('#savebutton').text('Save');
+            $('#savebutton').prop("disabled", false);
+            $("#inlineForm").modal('show');
+        });
+        //--------add button event ends---------
+
+        //-------Start Save records and close-------
+        $('#savebutton').click(function(){
+            var registerForm = $("#Register");
+            var formData = registerForm.serialize();
+            var optype = $("#operationType").val();
+            var progress_text = "";
+            $.ajax({
+                url: '/savecustomer',
+                type: 'POST',
+                data: formData,
+                beforeSend: function() {
+                    if (parseInt(optype) == 1) {
+                        $('#savebutton').text('Saving...');
+                        $('#savebutton').prop("disabled", true);
+                        progress_text = "Saving customer and/or supplier...";
+                    } else if (parseInt(optype) == 2) {
+                        $('#savebutton').text('Updating...');
+                        $('#savebutton').prop("disabled", true);
+                        progress_text = "Updating customer and/or supplier...";
+                    }
+                    blockPage(cardSection, progress_text);
+                },
+                success:async function(data) {
+                    await saveCustomerFn(data)
+                },
+                error: function() {
+                    unblockPage(cardSection);
+                },
+            });
+        });
+
+        function saveCustomerFn(data){
+            var optype = $("#operationType").val();
+            if (data.errors) {
+                if (data.errors.entity_cs) {
+                    $('#entity_cs_error').html(data.errors.entity_cs[0]);
+                }
+                if (data.errors.CustomerCategory) {
+                    $('#cuscategory-error').html("The category field is required.");
+                }
+                if (data.errors.is_foreigner) {
+                    $('#is-foreigner-error').html(data.errors.is_foreigner[0]);
+                }
+                if (data.errors.CustomerId) {
+                    var text = data.errors.CustomerId[0];
+                    text = text.replace("customer", "");
+                    $('#id-error').html(text);
+                }
+                if (data.errors.name) {
+                    $('#name-error').html(data.errors.name[0]);
+                }
+                if (data.errors.Sector) {
+                    $('#sector-error').html(data.errors.Sector[0]);
+                }
+                if (data.errors.TinNumber) {
+                    var text = data.errors.TinNumber[0];
+                    text = text.replace("number", "");
+                    text = text.replace("present", "selected");
+                    $('#tin-error').html(text);
+                }
+                if (data.errors.VatNumber) {
+                    $('#VatNumber-error').html(data.errors.VatNumber[0]);
+                }
+                if (data.errors.VatDeduct) {
+                    $('#VatDeduct-error').html(data.errors.VatDeduct[0]);
+                }
+                if (data.errors.WitholdDeduct) {
+                    $('#WitholdDeduct-error').html(data.errors.WitholdDeduct[0]);
+                }
+                if (data.errors.Memo) {
+                    $('#Memo-error').html(data.errors.Memo[0]);
+                }
+                if (data.errors.CustomerStatus) {
+                    $('#status-error').html(data.errors.CustomerStatus[0]);
+                }
+
+                //----sales tab start-----
+                if (data.errors.AssignedSalesPerson) {
+                    $('#assigned_sales-error').html(data.errors.AssignedSalesPerson[0]);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.DefaultPayment) {
+                    $('#defaultpayment-error').html(data.errors.DefaultPayment[0]);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.MinimumPurchaseAmount) {
+                    var text = data.errors.MinimumPurchaseAmount[0];
+                    text = text.replace("The minimum", "First purchase amount");
+                    $('#minpuramount-error').html(text);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditLimitPeriod) {
+                    $('#creditlimitperiod-error').html("The minimum period period field is required when default payment is Wholeseller.");
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditLimit) {
+                    $('#creditlimit-error').html("The minimum purchase limit field is required when default payment is Wholeseller.");
+                    tabMgtSalesFn();
+                }
+                if (data.errors.IsAllowedCreditSales) {
+                    $('#allowedcreditsales-error').html("Credit sales field is required");
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditSalesLimitStart) {
+                    var text = data.errors.CreditSalesLimitStart[0];
+                    text = text.replace("credit sales limit start", "credit sales min amount");
+                    $('#creditlimitstart-error').html(text);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditSalesLimitEnd) {
+                    var text = data.errors.CreditSalesLimitEnd[0];
+                    text = text.replace("credit sales limit end", "credit sales max amount");
+                    text = text.replace("credit sales limit start", "credit sales min amount");
+                    $('#creditlimitend-error').html(text);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditSalesLimitDay) {
+                    var text = data.errors.CreditSalesLimitDay[0];
+                    text = text.replace("credit sales limit day", "credit sales payment term");
+                    $('#creditslimit-error').html(text);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.CreditSalesAdditionPercentage) {
+                    $('#creditsalesadd-error').html(data.errors.CreditSalesAdditionPercentage[0]);
+                    tabMgtSalesFn();
+                }
+                if (data.errors.settleoutstanding) {
+                    $('#isprevioussalespaid-error').html("the allow open balance purchases field is required");
+                    tabMgtSalesFn();
+                }
+                //----sales tab end-----
+                
+                //----purchase tab start-----
+                if (data.errors.AssignedPurchasePerson) {
+                    $('#assigned_purchase-error').html(data.errors.AssignedPurchasePerson[0]);
+                    tabMgtPurchaseFn();
+                }
+                if (data.errors.PaymentType) {
+                    $('#payment_type-error').html(data.errors.PaymentType[0]);
+                    tabMgtPurchaseFn();
+                }
+                if (data.errors.PaymentTerm) {
+                    $('#payment_term-error').html(data.errors.PaymentTerm[0]);
+                    tabMgtPurchaseFn();
+                }
+                if (data.errors.Activity) {
+                    $('#activity-error').html(data.errors.Activity[0]);
+                    tabMgtPurchaseFn();
+                }
+                //----purchase tab end-----
+
+                //----address tab start----
+                if (data.errors.PhoneNumber) {
+                    var text = data.errors.PhoneNumber[0];
+                    text = text.replace("office", "optional");
+                    $('#PhoneNumber-error').html(text);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.OfficePhoneNumber) {
+                    var text = data.errors.OfficePhoneNumber[0];
+                    text = text.replace("office", "optional");
+                    $('#OfficePhoneNumber-error').html(text);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.EmailAddress) {
+                    $('#email-error').html(data.errors.EmailAddress[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.Country) {
+                    $('#Country-error').html(data.errors.Country[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.city) {
+                    $('#city-error').html(data.errors.city[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.subcity) {
+                    $('#subcity-error').html(data.errors.subcity[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.Woreda) {
+                    $('#Woreda-error').html(data.errors.Woreda[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.HouseNumber) {
+                    $('#houseno-error').html(data.errors.HouseNumber[0]);
+                    tabMgtAddressFn();
+                }
+                if (data.errors.Address) {
+                    $('#Address-error').html(data.errors.Address[0]);
+                    tabMgtAddressFn();
+                }
+
+                if (parseInt(optype) == 1) {
+                    $('#savebutton').text('Save');
+                    $('#savebutton').prop("disabled", false);
+                } else if (parseInt(optype) == 2) {
+                    $('#savebutton').text('Update');
+                    $('#savebutton').prop("disabled", false);
+                }
+                toastrMessage('error', "Check your inputs", "Error");
+                unblockPage(cardSection);
+            }
+            else if (data.dberrors) {
+                if (parseInt(optype) == 1) {
+                    $('#savebutton').text('Save');
+                    $('#savebutton').prop("disabled", false);
+                } else if (parseInt(optype) == 2) {
+                    $('#savebutton').text('Update');
+                    $('#savebutton').prop("disabled", false);
+                }
+                toastrMessage('error', "Please contact administrator", "Error");
+                unblockPage(cardSection);
+            }
+            else if (data.success) {
+                toastrMessage('success','Successful','Success');
+                if (parseInt(optype) == 1) {
+                    refreshtbl();
+                } 
+                else if (parseInt(optype) == 2) {
+                    createCustomerInfoFn(data.latest);
+                    cusSuppTabMgtInfoFn();
+                    refreshtbl();
+                }
+                $("#inlineForm").modal('hide');
+            }
+        }
+        //--------End Save records and close-----
+
+        //-------Start show customer doc info----
+        function customerInfo(recordId){
+            createCustomerInfoFn(recordId);
+            cusSuppTabMgtInfoFn();
+            $("#cusInfoModal").modal('show');
+        }
+
+        function createCustomerInfoFn(recordId){
+            $(".info-default-off-containers").hide();
+            $('.major-tab-info').hide();
+            $.ajax({
+                type: "get",
+                url: "{{ url('showCustomerInfo') }}" + '/' + recordId,
+                dataType: "json",
+                beforeSend: function() {
+                    blockPage(cardSection, 'Fetching customer and/or supplier data...');
+                },
+                success: async function(data) {
+                    $("#statusid").val(recordId);
+                    await getCustomerDataFn(data);
+                    await getMRCDataFn(recordId);
+                    await getDocumentDataFn(recordId);
+                    unblockPage(cardSection);
+                },
+                error: function() {
+                    unblockPage(cardSection);
+                }
+            });
+        }
+
+        function getCustomerDataFn(data){
+            var action_log = "";
+            var action_links = "";
+            var lidata = "";
+            var mrc_link = "";
+            var upload_doc_link = "";
+            var comments;
+            var totalsales = 0;
+            var totalcredit = 0;
+            var totaldebit = 0;
+            var totalnetpay = 0;
+            var maxcreditlimit = 0;
+            var setleamount = 0;
+            var outstandingbalance = 0;
+            var remainincredit = 0;
+            var creditflag = 0;
+            var recordId = data.rec_id;
+            
+            $.each(data.crLimit, function (key, value) {
+                totalsales = value.TotalSales;
+            });
+
+            $.each(data.cusHeader, function (key, value) { 
+                var customer_category = value.CustomerCategory;
+                $('#entity_lbl').text(value.entity);
+                $('#cusinfocustomercategory').text(customer_category);
+                $('#is_foreigner_lbl').text(value.is_foreigner == 1 ? "Yes" : "No");
+                $('#cusinfoId').text(value.Code);
+                $('#cusinfoName').text(value.Name);
+                $('#customeramehidde').val(value.Name);
+                $('#sector_lbl').text(value.sector_name);
+
+                $('#customer_tin_td').html(value.TinNumber == null || value.TinNumber == "" ? "" : `<a class="info_lbl" id="cusinfotinno" style="font-weight:bold;text-decoration:underline;color:blue;">${value.TinNumber}</a>`);
+                $('#customer_vat_td').html(value.VatNumber == null || value.VatNumber == "" ? "" : `<a class="info_lbl" id="cusinfovatno" style="font-weight:bold;text-decoration:underline;color:blue;">${value.VatNumber}</a>`);
+                $('#cusinfovatp').html(`${value.VatType} %`);
+                $('#cusinfowitholdp').html(`${value.Witholding} %`);
+                $('#memo_lbl').text(value.Memo);
+                $('#cusinfostatus').html(value.ActiveStatus == "Active" ?
+                    `<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:12px;'>${value.ActiveStatus}</span>` :
+                    `<span style='color:#e74a3b;font-weight:bold;text-shadow;1px 1px 10px #e74a3b;font-size:12px;'>${value.ActiveStatus}</span>`
+                );
+
+                $('#cusinfophoneno').text(value.PhoneNumber);
+                $('#cusinfoofficephoneno').text(value.OfficePhone);
+                $('#cusinfoemailaddress').text(value.EmailAddress);
+                $('#cusinfocountry').text(value.Country);
+                $('#city_lbl').text(value.city_name);
+                $('#subcity_lbl').text(value.subcity_name);
+                $('#woreda_lbl').text(value.woreda == 0 ? "" : value.woreda);
+                $('#houseno_lbl').text(value.house_no);
+                $('#cusinfoaddress').text(value.Address);
+
+                $('#assigned_purchaser_lbl').text(value.assigned_purchaser_name);
+                $('#payment_type_lbl').text(value.purchase_payment_type);
+                $('#payment_term_lbl').text(value.pur_payment_term);
+                $('#activity_lbl').text(value.activity_name);
+
+                $('#assigned_sales_person_lbl').text(value.assigned_sales_person_name);
+                $('#cusinfocreditamount').text(isNaN(parseFloat(value.MinimumPurchaseAmount)) ? "" : numformat(parseFloat(value.MinimumPurchaseAmount).toFixed(2)));
+                $('#cusinfocreditlimitper').text(value.CreditLimitPeriod);
+                $('#cusinfocreditlimit').text(isNaN(parseFloat(value.CreditLimit)) ? "" : numformat(parseFloat(value.CreditLimit).toFixed(2)));
+
+                $('#isallowedcrinfolbl').text(value.IsAllowedCreditSales);
+                $('#creditminsalesinfo').text(isNaN(parseFloat(value.CreditSalesLimitStart)) ? "" : numformat(parseFloat(value.CreditSalesLimitStart).toFixed(2)));
+                $('#creditmaxsalesinfo').text(value.CreditSalesLimitFlag == 1 ? "Unlimited" : (isNaN(parseFloat(value.CreditSalesLimitEnd)) ? "" : numformat(parseFloat(value.CreditSalesLimitEnd).toFixed(2))));
+                $('#creditsaleslimitdayinfo').text(`${value.CreditSalesLimitDay} days`);
+                $('#creditsalesadditioninfo').text(`${value.CreditSalesAdditionPercentage} %`);
+                $('#settleoutstandinginfo').text(value.SettleAllOutstanding == 1 ? "Yes" : "No");
+
+                value.purchase_payment_type == "Credit" ? $('#payment-term-tr').show() : $('#payment-term-tr').hide();
+                value.IsAllowedCreditSales == "Allowed" ? $('#credit-sales-tr').show() : $('#credit-sales-tr').hide();
+                value.DefaultPrice == "Wholeseller" ? $('#price-type-tr').show() : $('#price-type-tr').hide();
+                value.SettleAllOutstanding == 1 ? $('#remainingcreditbalancetr').hide() : $('#remainingcreditbalancetr').hide();
+
+                if(customer_category == "Customer"){
+                    $('.info-sales-tab').show();
+                    $('#info-mrc-tab').hide();
+                    $('#info-mrc-view').hide();
+                    cusSuppActiveDocTabFn();
+                    mrc_link = "";
+                }
+                else if(customer_category == "Supplier"){
+                    $('.info-purchase-tab').show();
+                    $('#info-mrc-tab').show();
+                    $('#info-mrc-view').show();
+                    cusSuppActiveMRCTabFn();
+                    mrc_link = `@can('Customer-MRC')
+                    <li>
+                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
+                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
+                        </a>
+                    </li>
+                    @endcan`;
+                }
+                else if(customer_category == "Customer&Supplier"){
+                    $('.major-tab-info').show();
+                    $('#info-mrc-tab').show();
+                    $('#info-mrc-view').show();
+                    cusSuppActiveMRCTabFn();
+                    mrc_link = `@can('Customer-MRC')
+                    <li>
+                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
+                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
+                        </a>
+                    </li>
+                    @endcan`;
+                }
+                else{
+                    $('.major-tab-info').hide();
+                    $('#info-mrc-tab').hide();
+                    $('#info-mrc-view').hide();
+                    cusSuppActiveDocTabFn();
+                    mrc_link = "";
+                }
+
+                var creditLimit = value.CreditLimit;
+                var creditLimitPer = value.CreditLimitPeriod;
+                var dprice = value.DefaultPrice;
+                var isallowed = value.IsAllowedCreditSales;
+                var settleoutstanding = value.SettleAllOutstanding;
+                var isunlimitedcrsales = value.CreditSalesLimitFlag;
+                var customercat = value.CustomerCategory;
+                var iswholesale = value.IsWholesaleBefore;
+                var salesamount = value.salesamount;
+                maxcreditlimit = value.CreditSalesLimitEnd;
+                creditflag = value.CreditSalesLimitFlag;
+                switch (value.CustomerCategory) {
+                    case 'Customer':
+                        $('#addmrcbutton').hide();
+                        break;
+                    case 'Person':
+                        $('#addmrcbutton').hide();
+                        break;
+                    default:
+                        $('#addmrcbutton').show();
+                    break;
+                }
+
+                $('#totalsalesondemiss').text(isNaN(parseFloat(salesamount)) ? "" : numformat(parseFloat(salesamount).toFixed(2)));
+                
+                if(customercat == "Customer" || customercat == "Customer&Supplier" || customercat == "Person"){
+                    $('#isallowedcrinfo').show();
+                    $('#creditsalesinfodiv').show();
+                }
+                if(customercat == "Supplier" || customercat == "Foreigner-Supplier"){
+                    $('#isallowedcrinfo').hide();
+                    $('#creditsalesinfodiv').hide();
+                }
+
+                switch (dprice) {
+                    case 'Wholeseller':
+                            $('#totalsalesondemisstr').show();
+                            $('#wholesalerule').show();
+                            switch (iswholesale) {
+                                case 0: 
+                                    $('#cusinfodefaultpayment').html("<label style='color:#ff9f43'>New Wholesale</label>");
+                                    break;
+                                default:
+                                        if(parseFloat(salesamount)<parseFloat(creditLimit)){
+                                            $('#cusinfodefaultpayment').html("<label style='color:#ea5455'>Wholesale Expire</label>");
+                                        } else{
+                                            $('#cusinfodefaultpayment').html("<label style='color:#7367f0'>Wholesale</label>");
+                                        }
+                                    break;
+                            }
+                        break;
+                    default:
+                        $('#cusinfodefaultpayment').html("Retail");
+                        $('#totalsalesondemisstr').show();
+                        $('#totalsalesongohtr').hide();
+                        $('#wholesalerule').hide();
+                        break;
+                }
+            });
+
+            $.each(data.settlementdata, function (index, value) { 
+                setleamount = value.setleamount;
+            });
+
+            $.each(data.totalcredit, function (index, value) { 
+                totalcredit = value.totalcredit;
+                totalnetpay = value.totalnetpay;
+            });
+
+            outstandingbalance = parseFloat(totalcredit) - parseFloat(setleamount);
+            totaldebit = totalcredit;
+            remainincredit = parseFloat(maxcreditlimit) - parseFloat(outstandingbalance);
+            $('#creditsalesnetpay').text(isNaN(parseFloat(totaldebit)) ? "" : numformat(parseFloat(totaldebit).toFixed(2)));
+            $('#settledamountlbl').text(isNaN(parseFloat(setleamount)) ? "" : numformat(parseFloat(setleamount).toFixed(2)));
+            $('#outstandinglbl').text(isNaN(parseFloat(outstandingbalance)) ? "" : numformat(parseFloat(outstandingbalance).toFixed(2)));
+
+            var tin_tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
+            $.each(data.customer_tin_data, function(key, value) {
+                tin_tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
+            });
+            tin_tradename += `</div></div>`;
+            $('#info_tradename_container_tin').html(tin_tradename);
+
+            var vat_tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
+            $.each(data.customer_vat_data, function(key, value) {
+                vat_tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
+            });
+            vat_tradename += `</div></div>`;
+            $('#info_tradename_container_vat').html(vat_tradename);
+
+            $.each(data.activitydata, function(key, value) {
+                var classes = "";
+                if (value.action == "Edited") {
+                    classes = "warning";
+                } else if (value.action == "Created") {
+                    classes = "success";
+                } else {
+                    classes = "secondary";
+                }
+                lidata += `<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+            });
+
+            $("#universal-action-log-canvas").empty().append(lidata);
+
+            action_links = `
+                <li>
+                    <a class="dropdown-item viewCustomerAction" onclick="viewCustomerFn(${recordId})" data-id="viewactionbtn${recordId}" id="viewactionbtn${recordId}" title="View user log">
+                        <span><i class="fa-solid fa-eye"></i> View User Log</span>  
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                @can('Customer-Edit')
+                <li>
+                    <a class="dropdown-item customereditbutton" onclick="editCustomerFn(${recordId})" data-id="customereditbutton${recordId}" id="customereditbutton" title="Open customer and/or supplier edit page">
+                        <span><i class="fa-solid fa-pencil"></i> Edit</span>  
+                    </a>
+                </li>
+                @endcan
+                @can('Customer-Delete')
+                <li class="d-none">
+                    <a class="dropdown-item customerdeletebutton" onclick="deleteCustomerFn(${recordId})" data-id="customerdeletebutton${recordId}" id="customerdeletebutton" title="Open customer and/or supplier delete confirmation">
+                    <span><i class="fa-solid fa-xmark"></i> Delete</span>  
+                    </a>
+                </li>
+                @endcan
+                <li><hr class="dropdown-divider"></li>
+                ${mrc_link}
+                <li>
+                    <a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
+                        <span><i class="fa-regular fa-cloud-arrow-up"></i> Document Upload</span>
+                    </a>
+                </li>`;
+
+            $("#customer_action_ul").empty().append(action_links);
+            $(".infoscl").collapse('show'); 
+        }
+
+        function getMRCDataFn(recordId){
+            $('#cusinfodetail').DataTable({
+                destroy: true,
                 processing: true,
-                serverSide: false,
+                serverSide: true,
                 paging: false,
-                info:false,
-                searchHighlight: true,
                 searching: true,
-                "order": [[ 0, "asc" ]],
-                language: { 
-                    search: '', 
+                info: false,
+                autoWidth: false,
+			    deferRender: true,
+                "pagingType": "simple",
+                language: {
+                    search: '',
+                    searchPlaceholder: "Search here"
+                },
+                dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+                ajax: {
+                    url: '/showCustomerDetail/' + recordId,
+                    type: 'GET',
+                    dataType: "json"
+                },
+                columns: [
+                    { data: 'DT_RowIndex',width:"3%"},
+                    { data: 'MRCNumber',name: 'MRCNumber',width:"34%"}, 
+                    { data: 'remark',name: 'remark',width:"33%"}, 
+                    { data: 'ActiveStatus',name: 'ActiveStatus',
+                        "render": function ( data, type, row, meta ) {
+                            if(data == "Active"){
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            }
+                            else if(data == "Inactive"){
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            }
+                            else{
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                        },
+                        width:"30%"
+                    }, 
+                ],
+            });
+        }
+
+        function getDocumentDataFn(recordId){
+            $('#info-document-datatable').DataTable({
+                destroy: true,
+                processing: true,
+                serverSide: true,
+                paging: false,
+                info: false,
+                searchHighlight: true,
+                "order": [
+                    [0, "asc"]
+                ],
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 autoWidth: false,
                 deferRender: true,
-                dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end expand-collapse-class'>>" +
+                dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
                     "<'row'<'col-sm-12'tr>>" +
                     "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
                 ajax: {
-                    type: 'GET',
-                    url: "{{ url('showcreditlog') }}/"+recordId,
-                    // beforeSend: function () { 
-                    //     blockPage(cardSection, "Fetching credit history...");
-                    // },
-                    error: function () { 
-                        unblockPage(cardSection);
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
+                    url: '/showCustomerDocumentData/' + recordId,
+                    type: 'POST',
                 },
-                columns: [
-                    { data: 'id', name: 'id','visible': false},
-                    { data: 'sale_id', name: 'sale_id','visible': false},
-                    { data: 'DT_RowIndex',width:'3%'},
-                    { data: 'Name', name: 'Name',width:'10%'},
-                    { data: 'VoucherType', name: 'VoucherType',width:'10%'},
-                    { data: 'CustomerMRC', name: 'CustomerMRC',width:'10%'},
-                    { data: 'VoucherNumber', name: 'VoucherNumber',width:'10%'},
-                    { data: 'invoiceNo', name: 'invoiceNo',width:'10%'},
-                    { data: 'salesdate', name: 'salesdate',width:'10%'},
-                    { data: 'settlementexpiredate', name: 'settlementexpiredate',width:'10%'},
-                    { data: 'setlementdate', name: 'setlementdate',width:'10%'},
-                    { data: 'dayremain', name: 'dayremain',width:'10%'},
-                    { data: 'scores', name: 'scores',width:'7%'},
+                columns: [{
+                        data: 'id',
+                        name: 'id',
+                        'visible': false
+                    },
+                    {
+                        data: 'DT_RowIndex',
+                        width: '3%',
+                    },
+                    {
+                        data: 'doc_type',
+                        name: 'doc_type',
+                        width: '13%',
+                    },
+                    {
+                        data: 'date',
+                        name: 'date',
+                        width: '13%',
+                    },
+                    {
+                        data: 'expiry_date',
+                        name: 'expiry_date',
+                        width: '13%',
+                    },
+                    {
+                        data: 'actual_file_name',
+                        name: 'actual_file_name',
+                        width: '22%',
+                        "render": function(data, type, row, meta) {
+                            return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
+                        }
+                    },
+                    {
+                        data: 'allow_trade_with_expiry',
+                        name: 'allow_trade_with_expiry',
+                        width: '13%',
+                    },
+                    {
+                        data: 'remark',
+                        name: 'remark',
+                        width: '13%',
+                    },
+                    {
+                        data: 'status',
+                        name: 'status',
+                        "render": function(data, type, row, meta) {
+                            if (data == "Active") {
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            } else if (data == "Inactive") {
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            } else {
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                        },
+                        width: "10%"
+                    },
                 ],
-                columnDefs: [{
-                    targets: 6,
-                    orderable:false,
-                    render: function(data, type, row, meta){
-                        var anchor = `<a class="enVoice" href="javascript:void(0)" data-link="/salereport/'${row.id}"  data-id="${row.id}" data-original-title="" title="Check Invoice" style="text-decoration:underline;"><span>${data}</span></a>`;
-                        return anchor;
-                    }
-                }],
-                footerCallback: function (row, data, start, end, display) {
-                    let api = this.api();
-                    // Remove the formatting to get integer data for summation
-                    let intVal = function (i) {
-                        return typeof i === 'string'
-                            ? i.replace(/[\$,]/g, '') * 1
-                            : typeof i === 'number'
-                            ? i
-                            : 0;
-                    };
-                    var columnData = api.column(12).data();
-                    var row = columnData.count();
-                    // Total over all pages
-                    total = api
-                        .column(12)
-                        .data()
-                        .reduce((a, b) => intVal(a) + intVal(b), 0);
-                        var totalscore = parseFloat(row)*10;
-                        var score = (total * 10) / totalscore;
-                    // Total over this page
-                    var numberendering = $.fn.dataTable.render.number( ',', '.', 2, ).display;
-                    if(parseFloat(total) >= 0){
-                        $("#totalscorelbl").html("<a style='text-align: right;color:#1cc88a;font-weight:bold;'>Total Point</a>");
-                        $("#creditscorelbl").html("<a style='text-align: right;color:#1cc88a;font-weight:bold;'>Credit Score</a>");
-                        $('#totalscore').html(`<a style='color:#1cc88a;font-weight:bold;'>${numberendering(total)} / ${totalscore}</a>`);
-                        $('#creditscore').html(`<a style='color:#1cc88a;font-weight:bold;'>${numberendering(score)} / 10</a>`);
-                    } 
-                    else{
-                        $("#totalscorelbl").html(`<a style='text-align: right;color:red;font-weight:bold;'>Total Point</a>`);
-                        $("#creditscorelbl").html(`<a style='text-align: right;color:red;font-weight:bold;'>Credit Score</a>`);
-                        $('#totalscore').html(`<a style='color:red;font-weight:bold;'>${numberendering(total)} / ${totalscore}</a>`);
-                        $('#creditscore').html(`<a style='color:red;font-weight:bold;'>${numberendering(score)} / 10</a>`);
-                    }
-                },
-                "initComplete": function(settings, json) {
-                    unblockPage(cardSection);
-                    $('#creditlistmodal').modal('show');
-                },
             });
         }
 
-        $('body').on('click', '.enVoice', function () {
-            var id = $(this).data('id');
-            var link=$(this).data('link');
-            window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
-        });
-
-        function resetFormFn(){
-            $('#Sector').val(null).select2({
-                placeholder: "Select sector here",
-            });
-
-            $('#VatType').val(0).select2({
-                placeholder: "Select vat deduction here",
-            });
-
-            $('#Witholding').val(0).select2({
-                placeholder: "Select withholding deduction here",
-            });
-
-            $('#ActiveStatus').val("Active").select2({
-                placeholder: "Select status here",
-                minimumResultsForSearch: -1
-            });
-
-            $('#Country').val("--").select2({
-                placeholder: "Select country here",
-            });
-
-            $('#city-dd').empty().select2({
-                placeholder: "Select country first",
-            });
-
-            $('#subcity-dd').empty().select2({
-                placeholder: "Select city first",
-            });
-
-            $('#Woreda').empty().select2({
-                placeholder: "Select subcity first",
-            });
-
-            $('#AssignedPurchasePerson').val(null).select2({
-                placeholder: "Select assigned purchase person here",
-            });
-
-            $('#PaymentType').val("Cash").select2({
-                placeholder: "Select payment type here",
-                minimumResultsForSearch: -1
-            });
-
-            $('#PaymentTerm').val(null).select2({
-                placeholder: "Select payment term here",
-            });
-
-            $('#Activity').val(null).select2({
-                placeholder: "Select activity here",
-            });
-
-            $('#AssignedSalesPerson').val(null).select2({
-                placeholder: "Select assigned sales person here",
-            });
-
-            $('#DefaultPrice').val("Retailer").select2({
-                placeholder: "Select price type here",
-            });
-
-            $('#IsAllowedCreditSales').val("Not-Allowed").select2({
-                placeholder: "Select credit sales here",
-                minimumResultsForSearch: -1
-            });
-
-            $('input[name="entity_cs"]').prop('checked', false);
-            $('input[id="entity_company"]').prop('checked', true);
-            $('input[name="CustomerCategory[]"]').prop('checked', false);
-            $('input[name="is_foreigner"]').prop('checked', false);
-
-            $('.default_hidden_div').hide();
-            $('.price_type_rule_div').hide();
-            $('.major-tab-form').hide();
-
-            $('.mainforminp').val("");
-		    $('.errordatalabel').html("");
-            $('.tradename_info_div').html("");
-            $('#EmailAddress').removeClass('is-invalid');
-            cusSuppTabMgtFn();
-            unlockContainerFn();
+        function viewCustomerFn(recordId) {
+            $("#action-log-title").html("User Log Information");
+            $("#action-log-universal-modal").modal('show');
         }
+        //------End show customer doc info-----
 
-        function cusSuppTabMgtFn() {
-            $(".tab-title").removeClass("active");
-            $(".tab-view").removeClass("active");
-
-            $(".active-tab-title").addClass("active");
-            $(".active-tab-view").addClass("active");
-        }
-
-        function cusSuppTabMgtInfoFn() {
-            $(".info-tab-title").removeClass("active");
-            $(".info-tab-view").removeClass("active");
-
-            $(".info-active-tab-title").addClass("active");
-            $(".info-active-tab-view").addClass("active");
-        }
-
-        function cusSuppActiveMRCTabFn(){
-            $("#info-mrc-tab").addClass("active");
-            $("#info-mrc-view").addClass("active");
-        }
-
-        function cusSuppActiveDocTabFn(){
-            $("#info-document-tab").addClass("active");
-            $("#info-document-view").addClass("active");
-        }
-
-        $('input[name="entity_cs"]').on('change', function() {
-            $('#entity_cs_error').html("");
-        });
-
-        $('input[name="CustomerCategory[]"]').on('change', function() {
-            var selected_category = [];
-
-            $('input[name="CustomerCategory[]"]:checked').each(function() {
-                selected_category.push($(this).val());
-            });
-            selected_category = selected_category.join('&');
-            $('.major-tab-form').hide();
-
-            if(selected_category == "Customer"){
-                $('.form-sales-tab').show();
-            }
-            else if(selected_category == "Supplier"){
-                $('.form-purchase-tab').show();
-            }
-            else if(selected_category == "Customer&Supplier"){
-                $('.major-tab-form').show();
-            }
-            else{
-                $('.major-tab-form').hide();
-                cusSuppTabMgtFn();
-                resetPurchaseSalesTabFn();
-            }
-            $('#cuscategory-error').html("");
-        });
-
-        function resetPurchaseSalesTabFn(){
-            $('#AssignedPurchasePerson').val(null).select2({
-                placeholder: "Select assigned purchase person here",
-            });
-
-            $('#PaymentType').val("Cash").select2({
-                placeholder: "Select payment type here",
-                minimumResultsForSearch: -1
-            });
-
-            $('#PaymentTerm').val(null).select2({
-                placeholder: "Select payment term here",
-            });
-
-            $('#Activity').val(null).select2({
-                placeholder: "Select activity here",
-            });
-
-            $('#AssignedSalesPerson').val(null).select2({
-                placeholder: "Select assigned sales person here",
-            });
-            
-            $('#DefaultPrice').val("Retailer").select2({
-                placeholder: "Select price type here",
-            });
-
-            $('#IsAllowedCreditSales').val("Not-Allowed").select2({
-                placeholder: "Select credit sales here",
-                minimumResultsForSearch: -1
-            });
-
-            $('.payment_term_div').hide();
-            $('.price_type_rule_div').hide();
-            $('.credit_sales_config_div').hide();
-
-            $('.purchase_error').html("");
-            $('.sales_error').html("");
-        }
-
-        $('input[name="is_foreigner"]').on('change', function() {
-            $('#is-foreigner-error').html("");
-            $('#tin-error').html("");
-        });
-
-        $('.email_validation').on('input', function () {
-            const email = $(this).val().trim();
-
-            const isValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
-
-            $(this).toggleClass('is-invalid', email !== '' && !isValid);
-        });
-        
-        function emailAddressFn(){
-            var email = $('#EmailAddress').val();
-            if(email == "" || email == null){
-                $('#EmailAddress').removeClass('is-invalid');
-            }
-            $('#email-error').html("");
-        }
-
-        function deleteCustomerFn(id) {
-            Swal.fire({
-                title: warning_title,
-                text: delete_record_text1,
-                icon: warning_icon,
-                showCloseButton: true,
-                showCancelButton: true,
-                allowOutsideClick: false,
-                confirmButtonText: 'Delete',
-                cancelButtonText: 'Close',
-                customClass: {
-                    confirmButton: 'btn btn-info',
-                    cancelButton: 'btn btn-danger'
-                }
-            }).then(function(result) {
-                if (result.value) {
-                    Swal.close();
-
-                    setTimeout(function() {
-                        deleteCustomerSupplierFn(id);
-                    }, 200);
-                } else if (result.dismiss === Swal.DismissReason.cancel) {}
-            });
-        }
-
-        function deleteCustomerSupplierFn(recordId){
-            $.ajax({
-                url: '/deleteCustomer/'+recordId,
-                type: 'DELETE',
-                beforeSend: function() { 
-                   blockPage(cardSection,'Deleting customer and/or supplier...');
-                },
-                success: function(data) {
-                    if(data.errors){
-                        toastrMessage('error',"This record cannot be deleted because it is currently linked to other entries.","Error");
-                        unblockPage(cardSection);
-                    }
-                    else if (data.dberrors) {
-                        toastrMessage('error',"Please contact administrator","Error");
-                        unblockPage(cardSection);
-                    }
-                    else if(data.success){
-                        toastrMessage('success',"Successful","Success");
-                        refreshtbl();
-                        $("#cusInfoModal").modal('hide');
-                    }
-                }
-            });
-        }
-
-        function generateCusCodeFn() {
-            var old_code = $("#CustomerOldCode").val();
-            if (old_code == "") {
-                manageCustomerCodeFn();
-            } else {
-                $("#Code").val(old_code);
-                $("#CustomerCodeMode").val("Generated");
-            }
-            $('#id-error').html("");
-        }
-
-        function manageCustomerCodeFn() {
-            $.ajax({
-                url: '/getCustomerCode',
-                type: 'GET',
-                beforeSend: function() {
-                    blockPage(customerCodeSection, "Generating ID...");
-                },
-                success: async function(data) {
-                    await getCustomerCodeFn(data);
-                    unblockPage(customerCodeSection);
-                },
-                error: function() {
-                    unblockPage(customerCodeSection);
-                },
-            });
-        }
-
-        function getCustomerCodeFn(data) {
-            var code_mode = data.ctype;
-            if(parseInt(code_mode) == 1){
-                $("#Code").val(data.cuscode);
-                $("#CustomerOldCode").val("");
-                $("#CustomerCodeMode").val("Generated");
-                $("#generate_customer_code").show();
-            }
-            else if(parseInt(code_mode) == 0){
-                $("#Code").val("");
-                $("#CustomerOldCode").val("");
-                $("#CustomerCodeMode").val("Manual");
-                $("#generate_customer_code").hide();
-            }
-        }
-
-        function customerIDFn() {
-            var customer_code = $("#Code").val().trim();
-            var customer_old_code = $("#CustomerOldCode").val().trim();
-            if(customer_code === customer_old_code){
-                $("#CustomerCodeMode").val("Generated");
-            }
-            else{
-                $("#CustomerCodeMode").val("Manual");
-            }
-            $('#id-error').html("");
-        }
-
-        function cusNameCV() {
-            $('#name-error').html("");
-            $('#mname-error').html("");
-            $('#blname-error').html("");
-        }
-
-        function sectorFn() {
-            $('#sector-error').html("");
-        }
-        
-        function cusCatCV() {
-            $('#cuscategory-error').html("");
-        }
-
-        function cusVATCV() {
-            $('#VatNumber-error').html("");
-            $('#tradename_container_vat').html("");
-        }
-
-        function cusVATDedCV() {
-            $('#VatDeduct-error').html("");
-        }
-
-        function minPurAmount() {
-            $('#minpuramount-error').html("");
-        }
-
-        function cusWithDedCV() {
-            $('#WitholdDeduct-error').html("");
-        }
-
-        function creditLimitPeriodVal() {
-            $('#creditlimitperiod-error').html("");
-        }
-
-        function creditLimitVal() {
-            $('#creditlimit-error').html("");
-        }
-
-        function cusMemoV() {
-            $('#Memo-error').html("");
-            $('#blMemo-error').html("");
-        }
-
-        function customerstatusCV() {
-            $('#status-error').html("");
-        }
-
-        function cusReasonV() {
-            $('#Reason-error').html("");
-        }
-
-        function cusPhoneCV() {
-            $('#PhoneNumber-error').html("");
-            $('#blPhoneNumber-error').html("");
-        }
-
-        function cusOffPhoneCV() {
-            $('#OfficePhoneNumber-error').html("");
-            $('#blOfficePhoneNumber-error').html("");
-        }
-
-        $('#Country').on('change', function() {
-            var country_name = $(this).val();
-            $('#city-dd').empty();
-            var default_data = `<option selected disabled value=""></option>`;
-            if(country_name == "Ethiopia"){
-                var city_data = $("#city_default > option").clone();
-                $('#city-dd').append(city_data);
-                $('#city-dd').append(default_data);
-                $('#city-dd').select2({placeholder: "Select city here"});
-            }
-            else{
-                $('#city-dd').append(default_data);
-                $('#city-dd').select2({placeholder: "City not found",minimumResultsForSearch: -1});
-                $('#subcity-dd').empty().append(default_data).select2({placeholder: "subcity not found",minimumResultsForSearch: -1});
-                $('#Woreda').empty().append(default_data).select2({placeholder: "Woreda not found",minimumResultsForSearch: -1});
-            }
-            $('#Country-error').html("");
-        });
-
-        $('#city-dd').on('change', function() {
-            var cityval = $('#city-dd').val();
-            var subdef = `<option selected disabled value=""></option>`;
-            var default_subcity = `<option value="13">-</option>`;
-            var subopt = $("#subcitycbx > option").clone();
-            $('#subcity-dd').empty();
-            $('#subcity-dd').append(subopt);
-            $(`#subcity-dd option[data-city!="${cityval}"]`).remove();  
-            $('#subcity-dd').append(default_subcity);
-            $('#subcity-dd').append(subdef);
-            $('#subcity-dd').select2
-            ({
-                placeholder: "Select subcity here",
-                dropdownCssClass : 'cusprop',
-            });
-            $('#city-error').html("");
-        });
-
-        function clearSubcityError() {
-            var sub_city = $('#subcity-dd').val();
-            var opt_data = "";
-            var default_opt = `<option selected disabled value=""></option>`;
-            var default_woreda = `<option selected value="-">-</option>`;
-            var woreda_data = $("#woreda_default > option").clone();
-            $('#Woreda').empty();
-            $('#Woreda').append(woreda_data);
-            $(`#Woreda option[data-w!="${opt_data = sub_city == 13 ? "default" : "main"}"]`).remove();
-            $('#Woreda').append(sub_city == 13 ? default_woreda : default_opt);
-            $('#Woreda').select2
-            ({
-                placeholder: "Select woreda here",
-            });
-            $('#subcity-error').html("");
-        }
-
-        function clearWoredaError() {
-            $('#Woreda-error').html("");
-        }
-
-        function housenoFn() {
-            $('#houseno-error').html("");
-        }
-
-        function cusAddressv() {
-            $('#Address-error').html("");
-            $('#blAddress-error').html("");
-        }
-
-        function assignedPurchasePersonFn() {
-            $('#assigned_purchase-error').html("");
-        }
-
-        function paymentTypeFn() {
-            var payment_type = $('#PaymentType').val();
-            $('#PaymentTerm').val(null).select2({
-                placeholder: "Select payment term here",
-            });
-            $('.payment_term_div').hide();
-            if(payment_type == "Credit"){
-                $('.payment_term_div').show();
-            }
-
-            $('#payment_term-error').html("");
-            $('#payment_type-error').html("");
-        }
-
-        function paymentTermFn() {
-            $('#payment_term-error').html("");
-        }
-
-        function activityFn() {
-            $('#activity-error').html("");
-        }
-
-        function assignedSalesPersonFn() {
-            $('#assigned_sales-error').html("");
-        }
-
-        function getTradeNameFn(tin){
-            var cus_tin;
-            var cus_id;
-            $.ajax({ 
-                url: '/fetchTradeName', 
-                type: 'POST',
-                data:{
-                    cus_tin:tin,
-                    cus_id:$('#recordId').val(),
-                },
-                beforeSend: function() {
-                    blockPage(customerTINSection, `Fetching trade name data...`);
-                },
-                success: async function(data) {
-                    await getTradeNameListFn(data);
-                    unblockPage(customerTINSection);
-                },
-                error: function () { 
-                    unblockPage(customerTINSection);
-                },
-            });
-        }
-
-        function getTradeNameListFn(data){
-            var tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
-            $.each(data.customer_data, function(key, value) {
-                tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
-            });
-            tradename += `</div></div>`;
-            $('#tradename_container_tin').html(tradename);
-        }
-
-        function cusTinFn(){
-            $('#tin-error').html("");
-            $('#tradename_container_tin').html("");
-        }
-
-        function getTrNameTINFn(ele){
-            var tin = $('#TinNumber').val();
-            if(tin != ""){
-                getTradeNameFn(tin);
-            }
-        }
-
-        function getTradeNameVATFn(vat){
-            var cus_vat;
-            var cus_id;
-            $.ajax({ 
-                url: '/fetchTradeNameVAT', 
-                type: 'POST',
-                data:{
-                    cus_vat:vat,
-                    cus_id:$('#recordId').val(),
-                },
-                beforeSend: function() {
-                    blockPage(customerVATSection, `Fetching trade name data...`);
-                },
-                success: async function(data) {
-                    await getTradeNameListVATFn(data);
-                    unblockPage(customerVATSection);
-                },
-                error: function () { 
-                    unblockPage(customerVATSection);
-                },
-            });
-        }
-        
-        function getTradeNameListVATFn(data){
-            var tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
-            $.each(data.customer_data, function(key, value) {
-                tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
-            });
-            tradename += `</div></div>`;
-            $('#tradename_container_vat').html(tradename);
-        }
-
-        function getTrNameVATFn(ele){
-            var vat = $('#VatNumber').val();
-            if(vat != ""){
-                getTradeNameVATFn(vat);
-            } 
-        }
-
-        function removeMrcNameValidation() {
-            $('#muname-error').html("");
-        }
-        
         //------Manage MRC Start-------
         function addMRCFn(id) {
             $.ajax({
@@ -2637,7 +2396,7 @@
                     <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
                     <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
                     <td style="display:none;"><input type="hidden" name="row[${m}][currentid]" id="currentid${m}" class="currentid form-control" readonly="true" style="font-weight:bold;" value="${value.id}"/></td>
-                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" onblur="checkMRCNumFn(this)" ondblclick="releaseMRCFn(this)" readonly value="${value.MRCNumber}"/></td>
+                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" ondblclick="releaseMRCFn(this)" style="text-transform: uppercase;" readonly value="${value.MRCNumber}"/></td>
                     <td style="width:30%;"><input type="text" name="row[${m}][Remark]" placeholder="Enter remark here" id="Remark${m}" class="Remark form-control" onkeyup="remarkFn(this)" value="${(value.remark == null || value.remark == "") ? "" : value.remark}"/></td>
                     <td style="width:30%;"><select id="Status${m}" class="select2 form-control Status" name="row[${m}][Status]" onchange="statusFn(this)"></select></td>
                     <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF;display:none;"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
@@ -2675,7 +2434,7 @@
                     <td style="font-weight:bold;width:3%;text-align:center;">${j}</td>
                     <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
                     <td style="display:none;"><input type="hidden" name="row[${m}][currentid]" id="currentid${m}" class="currentid form-control" readonly="true" style="font-weight:bold;"/></td>
-                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" onblur="checkMRCNumFn(this)"/></td>
+                    <td style="width:34%;"><input type="text" name="row[${m}][MrcNumber]" placeholder="Enter mrc number here" id="MrcNumber${m}" class="MrcNumber form-control numeral-mask" onkeyup="mrcNumberFn(this)" style="text-transform: uppercase;"/></td>
                     <td style="width:30%;"><input type="text" name="row[${m}][Remark]" placeholder="Enter remark here" id="Remark${m}" class="Remark form-control" onkeyup="remarkFn(this)"/></td>
                     <td style="width:30%;"><select id="Status${m}" class="select2 form-control Status" name="row[${m}][Status]" onchange="statusFn(this)"></select></td>
                     <td style="width:3%;text-align:center;"><button type="button" id="removebtn${m}" class="btn btn-light btn-sm remove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF"><i class="fa fa-times fa-lg" aria-hidden="true"></i></button></td>
@@ -2715,7 +2474,7 @@
         function submitMRCDataFn(data){
             if (data.errorv2) {
                 $('#mrcDynamicTable > tbody > tr').each(function(index) {
-                    let k = $(this).find('.vals').val()
+                    let k = $(this).find('.vals').val();
                     var status = $(`#Status${k}`).val();
                     var mrc_number = $(`#MrcNumber${k}`).val();
 
@@ -2731,6 +2490,28 @@
                 $('#savemrcbtn').text('Submit');
                 $('#savemrcbtn').prop("disabled", false);
                 toastrMessage('error', "Please fill all highlighted required fields", "Error");
+                unblockPage(cardSection);
+            }
+            else if(data.duplicate_mrc){
+                $.each(data.duplicate_mrc, function(key, value) {
+                    let k = value.index;
+                    $(`#MrcNumber${k}`).css("background", errorcolor);
+                });
+
+                $('#savemrcbtn').text('Submit');
+                $('#savemrcbtn').prop("disabled", false);
+                toastrMessage('error', "Duplicate MRC number found on the highlighted fields", "Error");
+                unblockPage(cardSection);
+            }
+            else if(data.incorrect_mrc_format){
+                $.each(data.incorrect_mrc_format, function(key, value) {
+                    let k = value.index;
+                    $(`#MrcNumber${k}`).css("background", errorcolor);
+                });
+
+                $('#savemrcbtn').text('Submit');
+                $('#savemrcbtn').prop("disabled", false);
+                toastrMessage('error', "Incorrect MRC number format on the highlighted fields", "Error");
                 unblockPage(cardSection);
             }
             else if (data.dberrors) {
@@ -2777,7 +2558,7 @@
 
         function mrcNumberFn(ele) {
             var cid = $(ele).closest('tr').find('.vals').val();
-            $(`#MrcNumber${cid}`).css("background", "white");
+            $(`#MrcNumber${cid}`).css("background","white");
         }
 
         function remarkFn(ele) {
@@ -2788,34 +2569,6 @@
         function statusFn(ele) {
             var cid = $(ele).closest('tr').find('.vals').val();
             $(`#select2-Status${cid}-container`).parent().css({"background":"white","position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
-        }
-
-        function checkMRCNumFn(ele){
-            var cid = $(ele).closest('tr').find('.vals').val();
-            var mrc_no = $(`#MrcNumber${cid}`).val();
-            var current_id = $(`#currentid${cid}`).val();
-            current_id = (current_id == null || current_id == "") ? 0 : current_id;
-            var values = [];
-            var hasDuplicate = false;
-            $('input.MrcNumber').each(function() {
-                var val = $(this).val().trim().toLowerCase();
-                if (val && values.includes(val)) {
-                    hasDuplicate = true;
-                    return false; // Stop checking
-                }
-                values.push(val);
-            });
-
-            if (hasDuplicate) {
-                $(`#MrcNumber${cid}`).val("");
-                $(`#MrcNumber${cid}`).css("background",errorcolor);
-                toastrMessage('error',"MRC number already exist","Error");
-                return false;
-            }
-
-            if(mrc_no != "" && !hasDuplicate){
-                getMRCNameFn(mrc_no,current_id,cid);
-            }
         }
 
         function getMRCNameFn(mrc_no,current_id,cid){
@@ -2852,6 +2605,7 @@
         function releaseMRCFn(ele){
             var cid = $(ele).closest('tr').find('.vals').val();
             $(`#MrcNumber${cid}`).prop('readonly', false);
+            $(`#MrcNumber${cid}`).css("background","white");
         }
         //------Manage MRC End---------
 
@@ -3329,97 +3083,736 @@
         }
         //------Manage documentation ends------
 
-        //Reset forms or modals starts
-        function closeModalWithClearValidation() {
-            $("#Register")[0].reset();
-            $("#MRCRegister")[0].reset();
-            $("#BlacklistRegister")[0].reset();
-            $('#name-error').html("");
-            $('#status-error').html("");
-            $('#uname-error').html("");
-            $('#ustatus-error').html("");
-            $('#tinDiv').show();
-            $('#TinNumber').val("");
-            $('#tin-error').html("");
-            $('#bltin-error').html("");
-            $('#vatRegDiv').show();
-            $('#VatNumber').val("");
-            $('#VatNumber-error').html("");
-            $('#mrcDiv').show();
-            $('#MrcNumber').val("");
-            $('#mrc-error').html("");
-            $('#vatDiv').show();
-            $('#VatDeduct').val("");
-            $('#VatDeduct-error').html("");
-            $('#withDiv').show();
-            $('#WitholdDeduct').val("");
-            $('#WitholdDeduct-error').html("");
-            $('#defpaymentDiv').show();
-            $('#DefaultPayment').val("");
-            $('#defaultpayment-error').html("");
-            $('#ReasonDiv').hide();
-            $('#Reason').val("");
-            $('#Reason-error').html("");
-            $('#mname-error').html("");
-            $('#id-error').html("");
+        //------Start collapsible------
+        $(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
+            e.stopPropagation();
+            const collapse = $(this);
+            const container = collapse.closest('.card, .modal-content, .row');
+            const infoTarget = container.find('.customer_header_info');
+            const collapseId = collapse.attr('id');
+            const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
+
+            const isOpening = e.type === 'show';
+
+            $('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
+            $('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
+
+            if (isOpening) {
+                const originalHeader = `<i class="fas fa-database"></i> General Information`;
+                infoTarget.html(originalHeader);
+            } 
+            else {
+                // Section is COLLAPSING: Show the data summary
+                const cus_id = container.find('#cusinfoId').text().trim();
+                const cus_name = container.find('#cusinfoName').text().trim();
+                const cus_tin = container.find('#cusinfotinno').text().trim();
+                const cus_status = container.find('#cusinfostatus').text().trim();
+                const summaryItem = `
+                    ID: <b>${cus_id}</b>,
+                    Name: <b>${cus_name}</b>,
+                    TIN: <b>${cus_tin}</b>,
+                    Status: <b style="color: ${cus_status == "Active" ? "#28c76f" : "#ea5455"}">${cus_status}</b>`;
+
+                infoTarget.html(summaryItem);
+            }
+        });
+        //------End collapsible-------
+
+        function showcreditlog(param) {
+            var cname = '';
+            var recordId = -1;
+            var tinumberifo = '';
+            switch (param) {
+                case 'edit':
+                    recordId = $("#recordId").val();
+                    cname = $('#name').val();
+                    tinumberifo = $('#TinNumber').val();
+                break;
+                default:
+                    recordId = $("#statusid").val();
+                    cname = $('#cusinfoName').text();
+                    tinumberifo = $('#cusinfotinno').text();
+                break;
+            }
+            $.ajax({
+                type: "GET",
+                url: "{{ url('checkdataexist') }}/"+recordId,
+                beforeSend: function () { 
+                    blockPage(cardSection, "Fetching credit history...");
+                },
+                error: function () { 
+                    unblockPage(cardSection);
+                },
+                success: function (response) {
+                    switch (response.exist) {
+                        case true:
+                            listofcreditdatables(recordId,cname,tinumberifo);
+                            break;
+                        default:
+                            toastrMessage('error','The customer doess not have credit history', 'Error');
+                            unblockPage(cardSection);
+                            break;
+                    }
+                }
+            });
+        }
+
+        function listofcreditdatables(recordId,cname,tinumberifo){
+            $('#creditlistables').DataTable({
+                destroy:true,
+                processing: true,
+                serverSide: false,
+                paging: false,
+                info:false,
+                searchHighlight: true,
+                searching: true,
+                "order": [[ 0, "asc" ]],
+                language: { 
+                    search: '', 
+                    searchPlaceholder: "Search here"
+                },
+                autoWidth: false,
+                deferRender: true,
+                dom: "<'row'<'col-sm-6 col-md-6 col-6 ml-0'f><'col-sm-6 col-md-6 col-6 mt-2 d-flex justify-content-end expand-collapse-class'>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
+                ajax: {
+                    type: 'GET',
+                    url: "{{ url('showcreditlog') }}/"+recordId,
+                    // beforeSend: function () { 
+                    //     blockPage(cardSection, "Fetching credit history...");
+                    // },
+                    error: function () { 
+                        unblockPage(cardSection);
+                    },
+                },
+                columns: [
+                    { data: 'id', name: 'id','visible': false},
+                    { data: 'sale_id', name: 'sale_id','visible': false},
+                    { data: 'DT_RowIndex',width:'3%'},
+                    { data: 'Name', name: 'Name',width:'10%'},
+                    { data: 'VoucherType', name: 'VoucherType',width:'10%'},
+                    { data: 'CustomerMRC', name: 'CustomerMRC',width:'10%'},
+                    { data: 'VoucherNumber', name: 'VoucherNumber',width:'10%'},
+                    { data: 'invoiceNo', name: 'invoiceNo',width:'10%'},
+                    { data: 'salesdate', name: 'salesdate',width:'10%'},
+                    { data: 'settlementexpiredate', name: 'settlementexpiredate',width:'10%'},
+                    { data: 'setlementdate', name: 'setlementdate',width:'10%'},
+                    { data: 'dayremain', name: 'dayremain',width:'10%'},
+                    { data: 'scores', name: 'scores',width:'7%'},
+                ],
+                columnDefs: [{
+                    targets: 6,
+                    orderable:false,
+                    render: function(data, type, row, meta){
+                        var anchor = `<a class="enVoice" href="javascript:void(0)" data-link="/salereport/'${row.id}"  data-id="${row.id}" data-original-title="" title="Check Invoice" style="text-decoration:underline;"><span>${data}</span></a>`;
+                        return anchor;
+                    }
+                }],
+                footerCallback: function (row, data, start, end, display) {
+                    let api = this.api();
+                    // Remove the formatting to get integer data for summation
+                    let intVal = function (i) {
+                        return typeof i === 'string'
+                            ? i.replace(/[\$,]/g, '') * 1
+                            : typeof i === 'number'
+                            ? i
+                            : 0;
+                    };
+                    var columnData = api.column(12).data();
+                    var row = columnData.count();
+                    // Total over all pages
+                    total = api
+                        .column(12)
+                        .data()
+                        .reduce((a, b) => intVal(a) + intVal(b), 0);
+                        var totalscore = parseFloat(row)*10;
+                        var score = (total * 10) / totalscore;
+                    // Total over this page
+                    var numberendering = $.fn.dataTable.render.number( ',', '.', 2, ).display;
+                    if(parseFloat(total) >= 0){
+                        $("#totalscorelbl").html("<a style='text-align: right;color:#1cc88a;font-weight:bold;'>Total Point</a>");
+                        $("#creditscorelbl").html("<a style='text-align: right;color:#1cc88a;font-weight:bold;'>Credit Score</a>");
+                        $('#totalscore').html(`<a style='color:#1cc88a;font-weight:bold;'>${numberendering(total)} / ${totalscore}</a>`);
+                        $('#creditscore').html(`<a style='color:#1cc88a;font-weight:bold;'>${numberendering(score)} / 10</a>`);
+                    } 
+                    else{
+                        $("#totalscorelbl").html(`<a style='text-align: right;color:red;font-weight:bold;'>Total Point</a>`);
+                        $("#creditscorelbl").html(`<a style='text-align: right;color:red;font-weight:bold;'>Credit Score</a>`);
+                        $('#totalscore').html(`<a style='color:red;font-weight:bold;'>${numberendering(total)} / ${totalscore}</a>`);
+                        $('#creditscore').html(`<a style='color:red;font-weight:bold;'>${numberendering(score)} / 10</a>`);
+                    }
+                },
+                "initComplete": function(settings, json) {
+                    unblockPage(cardSection);
+                    $('#creditlistmodal').modal('show');
+                },
+            });
+        }
+
+        $('body').on('click', '.enVoice', function () {
+            var id = $(this).data('id');
+            var link=$(this).data('link');
+            window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
+        });
+
+        function resetFormFn(){
+            $('#Sector').val(null).select2({
+                placeholder: "Select sector here",
+            });
+
+            $('#VatType').val(0).select2({
+                placeholder: "Select vat deduction here",
+            });
+
+            $('#Witholding').val(0).select2({
+                placeholder: "Select withholding deduction here",
+            });
+
+            $('#ActiveStatus').val("Active").select2({
+                placeholder: "Select status here",
+                minimumResultsForSearch: -1
+            });
+
+            $('#Country').val("--").select2({
+                placeholder: "Select country here",
+            });
+
+            $('#city-dd').empty().select2({
+                placeholder: "Select country first",
+            });
+
+            $('#subcity-dd').empty().select2({
+                placeholder: "Select city first",
+            });
+
+            $('#Woreda').empty().select2({
+                placeholder: "Select subcity first",
+            });
+
+            $('#AssignedPurchasePerson').val(null).select2({
+                placeholder: "Select assigned purchase person here",
+            });
+
+            $('#PaymentType').val("Cash").select2({
+                placeholder: "Select payment type here",
+                minimumResultsForSearch: -1
+            });
+
+            $('#PaymentTerm').val(null).select2({
+                placeholder: "Select payment term here",
+            });
+
+            $('#Activity').val(null).select2({
+                placeholder: "Select activity here",
+            });
+
+            $('#AssignedSalesPerson').val(null).select2({
+                placeholder: "Select assigned sales person here",
+            });
+
+            $('#DefaultPrice').val("Retailer").select2({
+                placeholder: "Select price type here",
+            });
+
+            $('#IsAllowedCreditSales').val("Not-Allowed").select2({
+                placeholder: "Select credit sales here",
+                minimumResultsForSearch: -1
+            });
+
+            $('input[name="entity_cs"]').prop('checked', false);
+            $('input[id="entity_company"]').prop('checked', true);
+            $('input[name="CustomerCategory[]"]').prop('checked', false);
+            $('input[name="is_foreigner"]').prop('checked', false);
+
+            $('.default_hidden_div').hide();
+            $('.price_type_rule_div').hide();
+            $('.major-tab-form').hide();
+
+            $('.mainforminp').val("");
+		    $('.errordatalabel').html("");
+            $('.tradename_info_div').html("");
+            $('#EmailAddress').removeClass('is-invalid');
+            cusSuppTabMgtFn();
+            unlockContainerFn();
+        }
+
+        function cusSuppTabMgtFn() {
+            $(".tab-title").removeClass("active");
+            $(".tab-view").removeClass("active");
+
+            $(".active-tab-title").addClass("active");
+            $(".active-tab-view").addClass("active");
+        }
+
+        function cusSuppTabMgtInfoFn() {
+            $(".info-tab-title").removeClass("active");
+            $(".info-tab-view").removeClass("active");
+
+            $(".info-active-tab-title").addClass("active");
+            $(".info-active-tab-view").addClass("active");
+        }
+
+        function cusSuppActiveMRCTabFn(){
+            $("#info-mrc-tab").addClass("active");
+            $("#info-mrc-view").addClass("active");
+        }
+
+        function cusSuppActiveDocTabFn(){
+            $("#info-document-tab").addClass("active");
+            $("#info-document-view").addClass("active");
+        }
+
+        $('input[name="entity_cs"]').on('change', function() {
+            $('#entity_cs_error').html("");
+        });
+
+        $('input[name="CustomerCategory[]"]').on('change', function() {
+            var selected_category = [];
+
+            $('input[name="CustomerCategory[]"]:checked').each(function() {
+                selected_category.push($(this).val());
+            });
+            selected_category = selected_category.join('&');
+            $('.major-tab-form').hide();
+
+            if(selected_category == "Customer"){
+                $('.form-sales-tab').show();
+            }
+            else if(selected_category == "Supplier"){
+                $('.form-purchase-tab').show();
+            }
+            else if(selected_category == "Customer&Supplier"){
+                $('.major-tab-form').show();
+            }
+            else{
+                $('.major-tab-form').hide();
+                cusSuppTabMgtFn();
+                resetPurchaseSalesTabFn();
+            }
             $('#cuscategory-error').html("");
+        });
+
+        function resetPurchaseSalesTabFn(){
+            $('#AssignedPurchasePerson').val(null).select2({
+                placeholder: "Select assigned purchase person here",
+            });
+
+            $('#PaymentType').val("Cash").select2({
+                placeholder: "Select payment type here",
+                minimumResultsForSearch: -1
+            });
+
+            $('#PaymentTerm').val(null).select2({
+                placeholder: "Select payment term here",
+            });
+
+            $('#Activity').val(null).select2({
+                placeholder: "Select activity here",
+            });
+
+            $('#AssignedSalesPerson').val(null).select2({
+                placeholder: "Select assigned sales person here",
+            });
+            
+            $('#DefaultPrice').val("Retailer").select2({
+                placeholder: "Select price type here",
+            });
+
+            $('#IsAllowedCreditSales').val("Not-Allowed").select2({
+                placeholder: "Select credit sales here",
+                minimumResultsForSearch: -1
+            });
+
+            $('.payment_term_div').hide();
+            $('.price_type_rule_div').hide();
+            $('.credit_sales_config_div').hide();
+
+            $('.purchase_error').html("");
+            $('.sales_error').html("");
+        }
+
+        $('input[name="is_foreigner"]').on('change', function() {
+            $('#is-foreigner-error').html("");
             $('#tin-error').html("");
-            $('#VatNumber-error').html("");
-            $('#mrc-error').html("");
-            $('#VatDeduct-error').html("");
-            $('#WitholdDeduct-error').html("");
-            $('#defaultpayment-error').html("");
-            $('#PhoneNumber-error').html("");
-            $('#OfficePhoneNumber-error').html("");
-            $('#Address-error').html("");
-            $('#Country-error').html("");
-            $('#Memo-error').html("");
-            $('#status-error').html("");
-            $('#Reason-error').html("");
-            $('#ReasonDiv').hide();
-            $('#defpaymentDiv').show(); //show defaultpayment
-            $('#savenewbutton').show();
-            $('#savebutton').show();
-            $('#updatecustomer').hide();
-            $('#myModalLabel333').html("Register Customer");
+        });
+
+        $('.email_validation').on('input', function () {
+            const email = $(this).val().trim();
+
+            const isValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email);
+
+            $(this).toggleClass('is-invalid', email !== '' && !isValid);
+        });
+        
+        function emailAddressFn(){
+            var email = $('#EmailAddress').val();
+            if(email == "" || email == null){
+                $('#EmailAddress').removeClass('is-invalid');
+            }
+            $('#email-error').html("");
+        }
+
+        function deleteCustomerFn(id) {
+            Swal.fire({
+                title: warning_title,
+                text: delete_record_text1,
+                icon: warning_icon,
+                showCloseButton: true,
+                showCancelButton: true,
+                allowOutsideClick: false,
+                confirmButtonText: 'Delete',
+                cancelButtonText: 'Close',
+                customClass: {
+                    confirmButton: 'btn btn-info',
+                    cancelButton: 'btn btn-danger'
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    Swal.close();
+
+                    setTimeout(function() {
+                        deleteCustomerSupplierFn(id);
+                    }, 200);
+                } else if (result.dismiss === Swal.DismissReason.cancel) {}
+            });
+        }
+
+        function deleteCustomerSupplierFn(recordId){
+            $.ajax({
+                url: '/deleteCustomer/'+recordId,
+                type: 'DELETE',
+                beforeSend: function() { 
+                   blockPage(cardSection,'Deleting customer and/or supplier...');
+                },
+                success: function(data) {
+                    if(data.errors){
+                        toastrMessage('error',"This record cannot be deleted because it is currently linked to other entries.","Error");
+                        unblockPage(cardSection);
+                    }
+                    else if (data.dberrors) {
+                        toastrMessage('error',"Please contact administrator","Error");
+                        unblockPage(cardSection);
+                    }
+                    else if(data.success){
+                        toastrMessage('success',"Successful","Success");
+                        refreshtbl();
+                        $("#cusInfoModal").modal('hide');
+                    }
+                }
+            });
+        }
+
+        function generateCusCodeFn() {
+            var old_code = $("#CustomerOldCode").val();
+            if (old_code == "") {
+                manageCustomerCodeFn();
+            } 
+            else {
+                $("#Code").val(old_code);
+                $("#CustomerCodeMode").val("Generated");
+            }
+            $('#id-error').html("");
+        }
+
+        function manageCustomerCodeFn() {
+            $.ajax({
+                url: '/getCustomerCode',
+                type: 'GET',
+                beforeSend: function() {
+                    blockPage(customerCodeSection, "Generating ID...");
+                },
+                success: async function(data) {
+                    await getCustomerCodeFn(data);
+                    unblockPage(customerCodeSection);
+                },
+                error: function() {
+                    unblockPage(customerCodeSection);
+                },
+            });
+        }
+
+        function getCustomerCodeFn(data) {
+            var code_mode = data.ctype;
+            if(parseInt(code_mode) == 1){
+                $("#Code").val(data.cuscode);
+                $("#CustomerOldCode").val("");
+                $("#CustomerCodeMode").val("Generated");
+                $("#generate_customer_code").show();
+            }
+            else if(parseInt(code_mode) == 0){
+                $("#Code").val("");
+                $("#CustomerOldCode").val("");
+                $("#CustomerCodeMode").val("Manual");
+                $("#generate_customer_code").hide();
+            }
+        }
+
+        function customerIDFn() {
+            var customer_code = $("#Code").val().trim();
+            var customer_old_code = $("#CustomerOldCode").val().trim();
+            if(customer_code === customer_old_code){
+                $("#CustomerCodeMode").val("Generated");
+            }
+            else{
+                $("#CustomerCodeMode").val("Manual");
+            }
+            $('#id-error').html("");
+        }
+
+        function cusNameCV() {
+            $('#name-error').html("");
+            $('#mname-error').html("");
             $('#blname-error').html("");
-            $('#blid-error').html("");
-            $('#blVatNumber-error').html("");
-            $('#blPhoneNumber-error').html("");
-            $('#blOfficePhoneNumber-error').html("");
-            $('#blAddress-error').html("");
-            $('#blCountry-error').html("");
-            $('#blMemo-error').html("");
-            $('#savenewblbutton').show();
-            $('#saveblbutton').show();
-            $('#updateblcustomer').hide();
-            $('#myModalLabel334').html("Register Blacklist");
-            $('#DefaultPrice').val("Retailer");
-            $('#dprice').val("Retailer");
-            $('#dprice').val("Retailer");
-            $('#allowedcrsales').hide();
-            $('.creditprop').hide();
-            $('#IsAllowedCreditSales').val("Not-Allowed");
-            $('#creditlimitstart-error').html("");
-            $('#creditlimitend-error').html("");
-            $('#creditslimit-error').html("");
-            $('#creditsalesadd-error').html("");
-            $('#allowedcreditsales-error').html("");
+        }
+
+        function sectorFn() {
+            $('#sector-error').html("");
+        }
+        
+        function cusCatCV() {
+            $('#cuscategory-error').html("");
+        }
+
+        function cusVATCV() {
+            $('#VatNumber-error').html("");
+            $('#tradename_container_vat').html("");
+        }
+
+        function cusVATDedCV() {
+            $('#VatDeduct-error').html("");
+        }
+
+        function minPurAmount() {
             $('#minpuramount-error').html("");
         }
 
-        function closeMrcEditModalWithClearValidation() {
-            $("#updatemrcform")[0].reset();
-            $("#muname-error").html("");
+        function cusWithDedCV() {
+            $('#WitholdDeduct-error').html("");
         }
-        //Reset forms or modals ends
+
+        function creditLimitPeriodVal() {
+            $('#creditlimitperiod-error').html("");
+        }
+
+        function creditLimitVal() {
+            $('#creditlimit-error').html("");
+        }
+
+        function cusMemoV() {
+            $('#Memo-error').html("");
+            $('#blMemo-error').html("");
+        }
+
+        function customerstatusCV() {
+            $('#status-error').html("");
+        }
+
+        function cusReasonV() {
+            $('#Reason-error').html("");
+        }
+
+        function cusPhoneCV() {
+            $('#PhoneNumber-error').html("");
+            $('#blPhoneNumber-error').html("");
+        }
+
+        function cusOffPhoneCV() {
+            $('#OfficePhoneNumber-error').html("");
+            $('#blOfficePhoneNumber-error').html("");
+        }
+
+        $('#Country').on('change', function() {
+            var country_name = $(this).val();
+            $('#city-dd').empty();
+            var default_data = `<option selected disabled value=""></option>`;
+            if(country_name == "Ethiopia"){
+                var city_data = $("#city_default > option").clone();
+                $('#city-dd').append(city_data);
+                $('#city-dd').append(default_data);
+                $('#city-dd').select2({placeholder: "Select city here"});
+            }
+            else{
+                $('#city-dd').append(default_data);
+                $('#city-dd').select2({placeholder: "City not found",minimumResultsForSearch: -1});
+                $('#subcity-dd').empty().append(default_data).select2({placeholder: "subcity not found",minimumResultsForSearch: -1});
+                $('#Woreda').empty().append(default_data).select2({placeholder: "Woreda not found",minimumResultsForSearch: -1});
+            }
+            $('#Country-error').html("");
+        });
+
+        $('#city-dd').on('change', function() {
+            var cityval = $('#city-dd').val();
+            var subdef = `<option selected disabled value=""></option>`;
+            var default_subcity = `<option value="13">-</option>`;
+            var subopt = $("#subcitycbx > option").clone();
+            $('#subcity-dd').empty();
+            $('#subcity-dd').append(subopt);
+            $(`#subcity-dd option[data-city!="${cityval}"]`).remove();  
+            $('#subcity-dd').append(default_subcity);
+            $('#subcity-dd').append(subdef);
+            $('#subcity-dd').select2
+            ({
+                placeholder: "Select subcity here",
+                dropdownCssClass : 'cusprop',
+            });
+            $('#city-error').html("");
+        });
+
+        function clearSubcityError() {
+            var sub_city = $('#subcity-dd').val();
+            var opt_data = "";
+            var default_opt = `<option selected disabled value=""></option>`;
+            var default_woreda = `<option selected value="-">-</option>`;
+            var woreda_data = $("#woreda_default > option").clone();
+            $('#Woreda').empty();
+            $('#Woreda').append(woreda_data);
+            $(`#Woreda option[data-w!="${opt_data = sub_city == 13 ? "default" : "main"}"]`).remove();
+            $('#Woreda').append(sub_city == 13 ? default_woreda : default_opt);
+            $('#Woreda').select2
+            ({
+                placeholder: "Select woreda here",
+            });
+            $('#subcity-error').html("");
+        }
+
+        function clearWoredaError() {
+            $('#Woreda-error').html("");
+        }
+
+        function housenoFn() {
+            $('#houseno-error').html("");
+        }
+
+        function cusAddressv() {
+            $('#Address-error').html("");
+            $('#blAddress-error').html("");
+        }
+
+        function assignedPurchasePersonFn() {
+            $('#assigned_purchase-error').html("");
+        }
+
+        function paymentTypeFn() {
+            var payment_type = $('#PaymentType').val();
+            $('#PaymentTerm').val(null).select2({
+                placeholder: "Select payment term here",
+            });
+            $('.payment_term_div').hide();
+            if(payment_type == "Credit"){
+                $('.payment_term_div').show();
+            }
+
+            $('#payment_term-error').html("");
+            $('#payment_type-error').html("");
+        }
+
+        function paymentTermFn() {
+            $('#payment_term-error').html("");
+        }
+
+        function activityFn() {
+            $('#activity-error').html("");
+        }
+
+        function assignedSalesPersonFn() {
+            $('#assigned_sales-error').html("");
+        }
+
+        function getTradeNameFn(tin){
+            var cus_tin;
+            var cus_id;
+            $.ajax({ 
+                url: '/fetchTradeName', 
+                type: 'POST',
+                data:{
+                    cus_tin:tin,
+                    cus_id:$('#recordId').val(),
+                },
+                beforeSend: function() {
+                    blockPage(customerTINSection, `Fetching trade name data...`);
+                },
+                success: async function(data) {
+                    await getTradeNameListFn(data);
+                    unblockPage(customerTINSection);
+                },
+                error: function () { 
+                    unblockPage(customerTINSection);
+                },
+            });
+        }
+
+        function getTradeNameListFn(data){
+            var tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
+            $.each(data.customer_data, function(key, value) {
+                tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
+            });
+            tradename += `</div></div>`;
+            $('#tradename_container_tin').html(tradename);
+        }
+
+        function cusTinFn(){
+            $('#tin-error').html("");
+            $('#tradename_container_tin').html("");
+        }
+
+        function getTrNameTINFn(ele){
+            var tin = $('#TinNumber').val();
+            if(tin != ""){
+                getTradeNameFn(tin);
+            }
+        }
+
+        function getTradeNameVATFn(vat){
+            var cus_vat;
+            var cus_id;
+            $.ajax({ 
+                url: '/fetchTradeNameVAT', 
+                type: 'POST',
+                data:{
+                    cus_vat:vat,
+                    cus_id:$('#recordId').val(),
+                },
+                beforeSend: function() {
+                    blockPage(customerVATSection, `Fetching trade name data...`);
+                },
+                success: async function(data) {
+                    await getTradeNameListVATFn(data);
+                    unblockPage(customerVATSection);
+                },
+                error: function () { 
+                    unblockPage(customerVATSection);
+                },
+            });
+        }
+        
+        function getTradeNameListVATFn(data){
+            var tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
+            $.each(data.customer_data, function(key, value) {
+                tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
+            });
+            tradename += `</div></div>`;
+            $('#tradename_container_vat').html(tradename);
+        }
+
+        function getTrNameVATFn(ele){
+            var vat = $('#VatNumber').val();
+            if(vat != ""){
+                getTradeNameVATFn(vat);
+            } 
+        }
+
+        function removeMrcNameValidation() {
+            $('#muname-error').html("");
+        }
 
         //start checkbox change function
         $("#unlimitcreditslcbx").click(function() {
             if ($(this).is(":checked")) {
                 $('#unlimitflag').val('1');
                 $("#CreditSalesLimitEnd").prop("readonly",true);
-            } else {
+            } 
+            else {
                 $('#unlimitflag').val('0');
                 $("#CreditSalesLimitEnd").prop("readonly",false);
             }
@@ -3647,719 +4040,13 @@
                 });
         }
 
-        
-
         var eventhandler = function(e) {
             e.preventDefault();      
         }
-        //dropdown events starts
-        
 
         $('#ActiveStatus').change(function() {
             $('#status-error').html("");
         });
-        //dropdown events ends
-
-        //page load event starts
-        $(document).ready(async function() {
-            await customerdatalist();
-            //blacklistcustomer();
-        });
-
-        //page load events ends
-        function customerdatalist() {
-            customerlist = $('#customerdatatables').DataTable({
-                destroy: true,
-                processing: true,
-                serverSide: true,
-                searchHighlight: true,
-                "order": [
-                    [0, "desc"]
-                ],
-                "lengthMenu": [25, 50, 100, 250, 500],
-                "pagingType": "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here",
-                },
-                scrollY: '65vh',
-                scrollX: true,
-                scrollCollapse: true,
-                deferRender: true,
-                fixedHeader: true,
-                dom: "<'row'<'col-sm-4 col-md-2 col-6 pr-2'f><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-1'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-2'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-3'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-4'><'col-sm-4 col-md-2 col-6 mt-1 customer-filter-5'>>" +
-                    "<'row'<'col-sm-12 margin_top_class'tr>>" +
-                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-                ajax: {
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    url: '/getcustomer',
-                    type: 'DELETE',
-                    data: function(d) {
-                        var selected_entity = $('#entity_filter option:selected');
-                        var selected_category = $('#category_filter option:selected');
-                        var selected_price_type = $('#price_type_filter option:selected');
-                        var selected_credit_sales = $('#credit_sales_filter option:selected');
-                        var selected_status = $('#status_filter option:selected');
-                        var entityFilter = [];
-                        var categoryFilter = [];
-                        var priceTypeFilter = [];
-                        var creditSalesFilter = [];
-                        var statusFilter = [];
-                        
-                        $.each(selected_entity, function() {
-                            entityFilter.push($(this).val());
-                        });
-
-                        $.each(selected_category, function() {
-                            categoryFilter.push($(this).val());
-                        });
-
-                        $.each(selected_price_type, function() {
-                            priceTypeFilter.push($(this).val());
-                        });
-
-                        $.each(selected_credit_sales, function() {
-                            creditSalesFilter.push($(this).val());
-                        });
-
-                        $.each(selected_status, function() {
-                            statusFilter.push($(this).val());
-                        });
-                        
-                        // ✅ Send as JSON string
-                        d.entity_filter = JSON.stringify(entityFilter);
-                        d.category_filter = JSON.stringify(categoryFilter);
-                        d.price_type_filter = JSON.stringify(priceTypeFilter);
-                        d.credit_sales_filter = JSON.stringify(creditSalesFilter);
-                        d.status_filter = JSON.stringify(statusFilter);
-                    },
-                    beforeSend: function () { 
-                        blockPage(cardSection, 'Loading customer and/or supplier...');
-                    },
-                    complete: function () { 
-                        setFocus();
-                        $('#customerdatatables').DataTable().columns.adjust();  
-                    },
-                    error: function() {
-                        unblockPage(cardSection);
-                    },
-                },
-                columns: [{
-                        data: 'id',
-                        name: 'id',
-                        'visible': false
-                    },
-                    {
-                        data: 'DT_RowIndex',
-                        width: "3%"
-                    },
-                    {
-                        data: 'Code',
-                        name: 'Code',
-                        width: "9%"
-                    },
-                    {
-                        data: 'CustomerCategory',
-                        name: 'CustomerCategory',
-                        width: "9%"
-                    },
-                    {
-                        data: 'Name',
-                        name: 'Name',
-                        width: "14%"
-                    },
-                    {
-                        data: 'TinNumber',
-                        name: 'TinNumber',
-                        width: "9%"
-                    },
-                    {
-                        data: 'mrc_numbers',
-                        name: 'mrc_numbers',
-                        width: "9%"
-                    },
-                    {
-                        data: 'VatNumber',
-                        name: 'VatNumber',
-                        width: "9%"
-                    },
-                    {
-                        data: 'DefaultPrice',
-                        name: 'DefaultPrice',
-                        "render": function(data, type, row, meta) {
-                            var wholesaleexpire = "Wholesale Expire";
-                            switch(row.DefaultPrice){
-                                case 'Wholeseller':
-                                    if(parseFloat(row.IsWholesaleBefore) == 0){
-                                        return "<span style='color:#F6C23E;font-weight:bold'>New Wholesale</span>";
-                                    }
-                                    else if(parseFloat(row.CreditLimit) > parseFloat(row.salesamount) && parseFloat(row.IsWholesaleBefore) >= 1){
-                                        return `<span style='color:#f44336;font-weight:bold'>${wholesaleexpire}</span>`;
-                                    }
-                                    else{
-                                        return 'Wholesale';
-                                    }    
-                                break;
-                                case 'Retailer':
-                                    return 'Retail';
-                                break;
-                            default:
-                                return data;    
-                            }
-                        },
-                        width: "9%"
-                    },
-                    {
-                        data: 'IsAllowedCreditSales',
-                        name: 'IsAllowedCreditSales',
-                        width: "9%"
-                    },
-                    {
-                        data: 'PhoneNumber',
-                        name: 'PhoneNumber',
-                        width: "9%"
-                    },
-                    {
-                        data: 'ActiveStatus',
-                        name: 'ActiveStatus',
-                        "render": function(data, type, row, meta) {
-                            if (data == "Active") {
-                                return `<span class="badge bg-success bg-glow">${data}</span>`;
-                            } 
-                            else if (data == "Inactive") {
-                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
-                            } 
-                            else {
-                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
-                            }
-                        },
-                        width: "7%"
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        "render": function ( data, type, row, meta ) {
-                            return `<div class="text-center"><a class="customerInfo" href="javascript:void(0)" onclick="customerInfo(${row.id})" data-id="rec_${row.id}" id="rec_${row.id}" title="Open customer and/or supplier information page"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>`;
-                        },
-                        width: "4%"
-                    },
-                    {
-                        data: 'entity',
-                        name: 'entity',
-                        'visible': false
-                    },
-                ],
-                "initComplete": function(settings, json) {
-                    unblockPage(cardSection);
-                },
-                drawCallback: function() {
-                    this.api().columns().every(function() {
-                        var column = this;
-                        var header = $(column.header()).text().trim();
-
-                        $(column.nodes()).each(function() {
-                            $(this).attr('data-title', header);
-                        });
-                    });
-                    $(customerlist).DataTable().columns.adjust();
-                    unblockPage(cardSection);
-                },
-                fixedHeader: {
-                    header: true,
-                    headerOffset: $('.header-navbar').outerHeight(),
-                },
-            });
-
-            $('#entity_filter').selectpicker('destroy').remove();
-		    $('#category_filter').selectpicker('destroy').remove();
-            $('#price_type_filter').selectpicker('destroy').remove();
-            $('#credit_sales_filter').selectpicker('destroy').remove();
-            $('#status_filter').selectpicker('destroy').remove();
-
-            appendCustomerFilterFn();
-        }
-
-        function appendCustomerFilterFn(){
-            var entity_options = $(`
-                <select class="selectpicker form-control dropdownclass" id="entity_filter" name="entity_filter[]" title="Select entity here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Entity ({0})">
-                    <option selected value="Company">Company</option>
-                    <option selected value="Individual">Individual</option>
-                </select>
-            `);
-
-            $('.customer-filter-1').html(entity_options);
-            $('#entity_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#entity_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    customerlist.column(14).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-                    var searchRegex = search.map(function(value) {
-                        return '^' + value + '$'; // Exact match from start to end
-                    }).join('|');
-                    customerlist.column(14).search(searchRegex, true, false).draw();
-                }
-            });
-
-            var category_options = $(`
-                <select class="selectpicker form-control dropdownclass" id="category_filter" name="category_filter[]" title="Select category here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Category ({0})">
-                    <option selected value="Customer">Customer</option>
-                    <option selected value="Supplier">Supplier</option>
-                    <option selected value="Customer&Supplier">Both</option>
-                </select>
-            `);
-
-            $('.customer-filter-2').html(category_options);
-            $('#category_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#category_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    customerlist.column(3).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-                    var searchRegex = search.map(function(value) {
-                        return '^' + value + '$'; // Exact match from start to end
-                    }).join('|');
-                    customerlist.column(3).search(searchRegex, true, false).draw();
-                }
-            });
-
-            var price_type_options = $(`
-                <select class="selectpicker form-control dropdownclass" id="price_type_filter" name="price_type_filter[]" title="Select price type here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Price Type ({0})">
-                    <option selected value="Retailer">Retail</option>
-                    <option selected value="Wholeseller">Wholesale</option>
-                    <option selected value="N/A">N/A</option>
-                </select>
-            `);
-
-            $('.customer-filter-3').html(price_type_options);
-            $('#price_type_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#price_type_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    customerlist.column(8).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-                    var searchRegex = search.map(function(value) {
-                        return '^' + value + '$'; // Exact match from start to end
-                    }).join('|');
-                    customerlist.column(8).search(searchRegex, true, false).draw();
-                }
-            });
-
-            var credit_sales_options = $(`
-                <select class="selectpicker form-control dropdownclass" id="credit_sales_filter" name="credit_sales_filter[]" title="Select credit sales here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Credit Sales ({0})">
-                    <option selected value="Allowed">Allowed</option>
-                    <option selected value="Not-Allowed">Not-Allowed</option>
-                    <option selected value="N/A">N/A</option>
-                </select>
-            `);
-
-            $('.customer-filter-4').html(credit_sales_options);
-            $('#credit_sales_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#credit_sales_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    customerlist.column(9).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-                    var searchRegex = search.map(function(value) {
-                        return '^' + value + '$'; // Exact match from start to end
-                    }).join('|');
-                    customerlist.column(9).search(searchRegex, true, false).draw();
-                }
-            });
-
-            var status_options = $(`
-                <select class="selectpicker form-control dropdownclass" id="status_filter" name="status_filter[]" title="Select status here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Status ({0})">
-                    <option selected value="Active">Active</option>
-                    <option selected value="Inactive">Inactive</option>
-                </select>
-            `);
-
-            $('.customer-filter-5').html(status_options);
-            $('#status_filter')
-            .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
-                var selected = $('#status_filter option:selected');
-                var search = [];
-
-                // Collect selected option values
-                $.each(selected, function() {
-                    search.push($(this).val());
-                });
-
-                if (search.length === 0) {
-                    // No option selected: force DataTable to return no data
-                    customerlist.column(11).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
-                } else {
-                    // Options selected: build regex for filtering
-                    //var searchRegex = search.join('|'); // OR-separated values for regex
-                    var searchRegex = search.map(function(value) {
-                        return '^' + value + '$'; // Exact match from start to end
-                    }).join('|');
-                    customerlist.column(11).search(searchRegex, true, false).draw();
-                }
-            });
-        }
-
-        function blacklistcustomer(){
-            $('#datatable-crud-bl').DataTable({
-                responsive: true,
-                processing: true,
-                serverSide: true,
-                "order": [
-                    [0, "desc"]
-                ],
-                "lengthMenu": [50,100],
-                "pagingType": "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                scrollY:'55vh',
-                scrollX: true,
-                scrollCollapse: true,
-                "dom": "<'row'<'col-lg-3 col-md-10 col-xs-1'f><'col-lg-2 col-md-2 col-xs-12'>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-4'i><'col-sm-12 col-md-6'><'col-sm-12 col-md-2'p>>",
-                ajax: {
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    url: '/blacklistview',
-                    type: 'DELETE',
-                },
-                columns: [{
-                        data: 'id',
-                        name: 'id',
-                        'visible': false
-                    },
-                    {data: 'Code',
-                        name: 'Code'
-                    },
-                    {
-                        data: 'Name',
-                        name: 'Name'
-                    },
-                    {
-                        data: 'TinNumber',
-                        name: 'TinNumber'
-                    },
-                    {
-                        data: 'VatNumber',
-                        name: 'VatNumber'
-                    },
-                    {
-                        data: 'PhoneNumber',
-                        name: 'PhoneNumber'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action'
-                    }
-                ],
-                
-            });
-        }
-
-        function setFocus(){ 
-            $($('#customerdatatables tbody > tr')[gblIndex]).addClass('selected');  
-        }
-
-        $('#customerdatatables tbody').on('click', 'tr', function () {
-            $('#customerdatatables tbody > tr').removeClass('selected');
-            $(this).addClass('selected');
-            gblIndex = $(this).index();
-                    
-        });
-
-        $('#datatable-crud-bl tbody').on('click', 'tr', function () {
-            if($(this).hasClass('selected') ) {
-                $(this).removeClass('selected');
-            }
-            else {
-                $('tr.selected').removeClass('selected');
-                $(this).addClass('selected');
-            }
-        });
-
-        //Start Save records and close
-        $('#savebutton').click(function(){
-            var registerForm = $("#Register");
-            var formData = registerForm.serialize();
-            var optype = $("#operationType").val();
-            var progress_text = "";
-            $.ajax({
-                url: '/savecustomer',
-                type: 'POST',
-                data: formData,
-                beforeSend: function() {
-                    if (parseInt(optype) == 1) {
-                        $('#savebutton').text('Saving...');
-                        $('#savebutton').prop("disabled", true);
-                        progress_text = "Saving customer and/or supplier...";
-                    } else if (parseInt(optype) == 2) {
-                        $('#savebutton').text('Updating...');
-                        $('#savebutton').prop("disabled", true);
-                        progress_text = "Updating customer and/or supplier...";
-                    }
-                    blockPage(cardSection, progress_text);
-                },
-                success:async function(data) {
-                    await saveCustomerFn(data)
-                },
-                error: function() {
-                    unblockPage(cardSection);
-                },
-            });
-        });
-        //End Save records and close
-
-        function saveCustomerFn(data){
-            var optype = $("#operationType").val();
-            if (data.errors) {
-                if (data.errors.entity_cs) {
-                    $('#entity_cs_error').html(data.errors.entity_cs[0]);
-                }
-                if (data.errors.CustomerCategory) {
-                    $('#cuscategory-error').html("The category field is required.");
-                }
-                if (data.errors.is_foreigner) {
-                    $('#is-foreigner-error').html(data.errors.is_foreigner[0]);
-                }
-                if (data.errors.CustomerId) {
-                    var text = data.errors.CustomerId[0];
-                    text = text.replace("customer", "");
-                    $('#id-error').html(text);
-                }
-                if (data.errors.name) {
-                    $('#name-error').html(data.errors.name[0]);
-                }
-                if (data.errors.Sector) {
-                    $('#sector-error').html(data.errors.Sector[0]);
-                }
-                if (data.errors.TinNumber) {
-                    var text = data.errors.TinNumber[0];
-                    text = text.replace("number", "");
-                    text = text.replace("present", "selected");
-                    $('#tin-error').html(text);
-                }
-                if (data.errors.VatNumber) {
-                    $('#VatNumber-error').html(data.errors.VatNumber[0]);
-                }
-                if (data.errors.VatDeduct) {
-                    $('#VatDeduct-error').html(data.errors.VatDeduct[0]);
-                }
-                if (data.errors.WitholdDeduct) {
-                    $('#WitholdDeduct-error').html(data.errors.WitholdDeduct[0]);
-                }
-                if (data.errors.Memo) {
-                    $('#Memo-error').html(data.errors.Memo[0]);
-                }
-                if (data.errors.CustomerStatus) {
-                    $('#status-error').html(data.errors.CustomerStatus[0]);
-                }
-
-                //----sales tab start-----
-                if (data.errors.AssignedSalesPerson) {
-                    $('#assigned_sales-error').html(data.errors.AssignedSalesPerson[0]);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.DefaultPayment) {
-                    $('#defaultpayment-error').html(data.errors.DefaultPayment[0]);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.MinimumPurchaseAmount) {
-                    var text = data.errors.MinimumPurchaseAmount[0];
-                    text = text.replace("The minimum", "First purchase amount");
-                    $('#minpuramount-error').html(text);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditLimitPeriod) {
-                    $('#creditlimitperiod-error').html("The minimum period period field is required when default payment is Wholeseller.");
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditLimit) {
-                    $('#creditlimit-error').html("The minimum purchase limit field is required when default payment is Wholeseller.");
-                    tabMgtSalesFn();
-                }
-                if (data.errors.IsAllowedCreditSales) {
-                    $('#allowedcreditsales-error').html("Credit sales field is required");
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditSalesLimitStart) {
-                    var text = data.errors.CreditSalesLimitStart[0];
-                    text = text.replace("credit sales limit start", "credit sales min amount");
-                    $('#creditlimitstart-error').html(text);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditSalesLimitEnd) {
-                    var text = data.errors.CreditSalesLimitEnd[0];
-                    text = text.replace("credit sales limit end", "credit sales max amount");
-                    text = text.replace("credit sales limit start", "credit sales min amount");
-                    $('#creditlimitend-error').html(text);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditSalesLimitDay) {
-                    var text = data.errors.CreditSalesLimitDay[0];
-                    text = text.replace("credit sales limit day", "credit sales payment term");
-                    $('#creditslimit-error').html(text);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.CreditSalesAdditionPercentage) {
-                    $('#creditsalesadd-error').html(data.errors.CreditSalesAdditionPercentage[0]);
-                    tabMgtSalesFn();
-                }
-                if (data.errors.settleoutstanding) {
-                    $('#isprevioussalespaid-error').html("the allow open balance purchases field is required");
-                    tabMgtSalesFn();
-                }
-                //----sales tab end-----
-                
-                //----purchase tab start-----
-                if (data.errors.AssignedPurchasePerson) {
-                    $('#assigned_purchase-error').html(data.errors.AssignedPurchasePerson[0]);
-                    tabMgtPurchaseFn();
-                }
-                if (data.errors.PaymentType) {
-                    $('#payment_type-error').html(data.errors.PaymentType[0]);
-                    tabMgtPurchaseFn();
-                }
-                if (data.errors.PaymentTerm) {
-                    $('#payment_term-error').html(data.errors.PaymentTerm[0]);
-                    tabMgtPurchaseFn();
-                }
-                if (data.errors.Activity) {
-                    $('#activity-error').html(data.errors.Activity[0]);
-                    tabMgtPurchaseFn();
-                }
-                //----purchase tab end-----
-
-                //----address tab start----
-                if (data.errors.PhoneNumber) {
-                    var text = data.errors.PhoneNumber[0];
-                    text = text.replace("office", "optional");
-                    $('#PhoneNumber-error').html(text);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.OfficePhoneNumber) {
-                    var text = data.errors.OfficePhoneNumber[0];
-                    text = text.replace("office", "optional");
-                    $('#OfficePhoneNumber-error').html(text);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.EmailAddress) {
-                    $('#email-error').html(data.errors.EmailAddress[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.Country) {
-                    $('#Country-error').html(data.errors.Country[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.city) {
-                    $('#city-error').html(data.errors.city[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.subcity) {
-                    $('#subcity-error').html(data.errors.subcity[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.Woreda) {
-                    $('#Woreda-error').html(data.errors.Woreda[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.HouseNumber) {
-                    $('#houseno-error').html(data.errors.HouseNumber[0]);
-                    tabMgtAddressFn();
-                }
-                if (data.errors.Address) {
-                    $('#Address-error').html(data.errors.Address[0]);
-                    tabMgtAddressFn();
-                }
-
-                if (parseInt(optype) == 1) {
-                    $('#savebutton').text('Save');
-                    $('#savebutton').prop("disabled", false);
-                } else if (parseInt(optype) == 2) {
-                    $('#savebutton').text('Update');
-                    $('#savebutton').prop("disabled", false);
-                }
-                toastrMessage('error', "Check your inputs", "Error");
-                unblockPage(cardSection);
-            }
-            else if (data.dberrors) {
-                if (parseInt(optype) == 1) {
-                    $('#savebutton').text('Save');
-                    $('#savebutton').prop("disabled", false);
-                } else if (parseInt(optype) == 2) {
-                    $('#savebutton').text('Update');
-                    $('#savebutton').prop("disabled", false);
-                }
-                toastrMessage('error', "Please contact administrator", "Error");
-                unblockPage(cardSection);
-            }
-            else if (data.success) {
-                toastrMessage('success','Successful','Success');
-                if (parseInt(optype) == 1) {
-                    refreshtbl();
-                } 
-                else if (parseInt(optype) == 2) {
-                    createCustomerInfoFn(data.latest);
-                    cusSuppTabMgtInfoFn();
-                    refreshtbl();
-                }
-                $("#inlineForm").modal('hide');
-            }
-        }
 
         function tabMgtAddressFn() {
             $(".tab-title").removeClass("active");
@@ -4590,857 +4277,6 @@
             }
         });
 
-        //edit customer modal open
-        function editCustomerFn2(customer_id){
-            $('.select2').select2();
-            var salescount="0";
-            var receivingcount="0";
-            $('#operationType').val("1");
-            $.ajax({
-                type: "GET",
-                url: "{{ url('custometedit') }}/"+customer_id,
-                dataType: "json",
-                beforeSend: function () { 
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });
-                    $('#cusInfoModal').modal('hide');
-                    $('#inlineForm').modal('show');
-                },
-                success: function (data) {
-                    $('#myModalLabel333').html("Update Customer");
-                    $('#savenewbutton').hide();
-                    $('#savebutton').hide();
-                    $('#updatecustomer').show();
-                    $('#id').val(data.cust.id);
-                    $('#name').val(data.cust.Name);
-                    $('#Code').val(data.cust.Code);
-                    $('#CustomerCategory').val(data.cust.CustomerCategory);
-                    $('#DefaultPrice').select2('destroy');
-                    $('#DefaultPrice').val(data.cust.DefaultPrice).select2();
-                    $('#dprice').val(data.cust.DefaultPrice);
-                    $('#CreditLimitPeriod').val(data.cust.CreditLimitPeriod);
-                    $('#CreditLimit').val(data.cust.CreditLimit);
-                    $('#TinNumber').val(data.cust.TinNumber);
-                    $('#VatNumber').val(data.cust.VatNumber);
-                    $('#MRCNumber').val(data.cust.MRCNumber);
-                    $('#VatType').val(data.cust.VatType);
-                    $('#Witholding').val(data.cust.Witholding);
-                    $('#PhoneNumber').val(data.cust.PhoneNumber);
-                    $('#OfficePhone').val(data.cust.OfficePhone);
-                    $('#EmailAddress').val(data.cust.EmailAddress);
-                    $('#EmailAddress').val(data.cust.EmailAddress);
-                    $('#Website').val(data.Website);
-                    $('#Country').select2('destroy');
-                    $('#Country').val(data.cust.Country).select2();
-                    $('#Memo').val(data.cust.Memo);
-                    $('#Address').val(data.cust.Address);
-                    $('#ActiveStatus').val(data.cust.ActiveStatus);
-                    $('#Reason').val(data.cust.Reason);
-                    $('#CreditSalesLimitStart').val(data.cust.CreditSalesLimitStart);
-                    $('#CreditSalesLimitDay').val(data.cust.CreditSalesLimitDay);
-                    $('#CreditSalesAdditionPercentage').val(data.cust.CreditSalesAdditionPercentage);
-                    $('#iswholesalebef').val(data.cust.IsWholesaleBefore);
-                    $('#unlimitflag').val(data.cust.CreditSalesLimitFlag);
-                    $('#MinimumPurchaseAmount').val(data.cust.MinimumPurchaseAmount);
-                    $('#settleoutstanding').select2('destroy');
-                    $('#settleoutstanding').val(data.cust.SettleAllOutstanding).select2();
-                    $('#IsAllowedCreditSales').select2('destroy');
-                    $('#IsAllowedCreditSales').val(data.cust.IsAllowedCreditSales).select2();
-                    var dpricedd=$('#DefaultPrice').val();
-                    var isallowed=data.cust.IsAllowedCreditSales;
-                    var unlimitflagvar=data.cust.CreditSalesLimitFlag;
-                    var settleoutst = data.cust.SettleAllOutstanding;
-                    var iswholesalebf=data.cust.IsWholesaleBefore;
-                    var dprices=data.cust.DefaultPrice;
-                    $.each(data.creditsales, function (index, value) { 
-                        $('#totalcreditsales').val(value.totalcredit);
-                    });
-                    $.each(data.normalsales, function (index, value) { 
-                        $('#normalsales').val(value.totalcredit);
-                    });
-                    if(parseFloat(data.creditscore)>=0){
-                        $("#creditscoredit").html("<span style='color:#1cc88a;font-weight:bold;'>"+data.creditscore+"</span>");
-                        
-                    } else{
-                        $("#creditscoredit").html("<span style='color:red;font-weight:bold;'>"+data.creditscore+"</span>");
-                    }
-                    switch (unlimitflagvar) {
-                        case 0:
-                            $("#unlimitcreditslcbx").prop("checked", false);
-                            $("#unlimitflag").prop("checked", false);
-                            $("#CreditSalesLimitEnd").prop("readonly",false);
-                            $('#CreditSalesLimitEnd').val(data.cust.CreditSalesLimitEnd);
-                            break;
-                        default:
-                            $("#unlimitcreditslcbx").prop("checked", true);
-                            $("#CreditSalesLimitEnd").prop("readonly",true);
-                            $("#CreditSalesLimitEnd").val("");
-                            break;
-                    }
-                    if(isallowed=="Allowed"){
-                    $('.creditprop').show();
-                    }
-                    if(isallowed!="Allowed"){
-                        $('.creditprop').hide();
-                    }
-                    $(".crdprop").prop("readonly",true);
-                    
-                    $("#MinimumPurchaseAmount").prop('readonly',true);
-                    $("#unlimitcreditslcbx").prop('disabled',true);
-                    receivingcount=data.getCountItem;
-                    salescount=data.getSalesCount;
-                    var cc = data.cust.CustomerCategory;
-                    var as = data.cust.ActiveStatus;
-                    $('#creditlimitstart-error').html("");
-                    $('#creditlimitend-error').html("");
-                    $('#creditslimit-error').html("");
-                    $('#creditsalesadd-error').html("");
-                    $('#allowedcreditsales-error').html("");
-                    if(parseFloat(receivingcount)>=1||parseFloat(salescount)>=1){
-                        $("#name").prop("readonly", true);
-                        $("#TinNumber").prop("readonly", true);
-                        $("#VatNumber").prop("readonly", true);
-                    }
-                    else if(parseFloat(receivingcount)==0||parseFloat(salescount)==0){
-                        $("#name").prop("readonly", false);
-                        $("#TinNumber").prop("readonly", false);
-                        $("#MRCNumber").prop("readonly", false);
-                        $("#VatNumber").prop("readonly", false);
-                        $("#CustomerCategory option[value!=100]").show();
-                    }
-                        if (cc == "Customer") {
-                        $('#tinDiv').show();
-                        $('#vatRegDiv').show();
-                        $('#mrcDiv').show();
-                        $('#vatDiv').show();
-                        $('#withDiv').show();
-                        $('#defpaymentDiv').show();
-                        $('#mrc-error').html("");
-                        $('#allowedcrsales').show();
-                    } else if (cc == "Customer&Supplier") {
-                        $('#tinDiv').show();
-                        $('#vatRegDiv').show();
-                        $('#VatNumber-error').html("");
-                        $('#mrcDiv').show();
-                        $('#mrc-error').html("");
-                        $('#vatDiv').hide();
-                        $('#VatDeduct-error').html("");
-                        $('#withDiv').show();
-                        $('#WitholdDeduct-error').html("");
-                        $('#defpaymentDiv').show();
-                        $('#defaultpayment-error').html("");
-                        $('#allowedcrsales').show();
-                    } else if (cc == "Supplier") {
-                        $('#tinDiv').show();
-                        $('#vatRegDiv').show();
-                        $('#VatNumber-error').html("");
-                        $('#mrcDiv').show();
-                        $('#vatDiv').hide();
-                        $('#VatDeduct-error').html("");
-                        $('#withDiv').hide();
-                        $('#WitholdDeduct-error').html("");
-                        $('#defpaymentDiv').hide();
-                        $('#defaultpayment-error').html("");
-                        $('#allowedcrsales').hide();
-                    } else if (cc == "Person") {
-                        $('#tinDiv').hide();
-                        $('#TinNumber').val("");
-                        $('#tin-error').html("");
-                        $('#vatRegDiv').hide();
-                        $('#VatNumber').val("");
-                        $('#VatNumber-error').html("");
-                        $('#mrcDiv').hide();
-                        $('#MrcNumber').val("");
-                        $('#mrc-error').html("");
-                        $('#vatDiv').hide();
-                        $('#VatDeduct').val("");
-                        $('#VatDeduct-error').html("");
-                        $('#withDiv').hide();
-                        $('#WitholdDeduct').val("");
-                        $('#WitholdDeduct-error').html("");
-                        $('#defpaymentDiv').show();
-                        $('#defaultpayment-error').html("");
-                        $('#allowedcrsales').show();
-                    } else {
-                        $('#tinDiv').hide();
-                        $('#TinNumber').val("");
-                        $('#tin-error').html("");
-                        $('#vatRegDiv').hide();
-                        $('#VatNumber').val("");
-                        $('#VatNumber-error').html("");
-                        $('#mrcDiv').hide();
-                        $('#MrcNumber').val("");
-                        $('#mrc-error').html("");
-                        $('#vatDiv').hide();
-                        $('#VatDeduct').val("");
-                        $('#VatDeduct-error').html("");
-                        $('#withDiv').hide();
-                        $('#WitholdDeduct').val("");
-                        $('#WitholdDeduct-error').html("");
-                        $('#defpaymentDiv').hide();
-                        $('#DefaultPayment').val("");
-                        $('#defaultpayment-error').html("");
-                        $('#allowedcrsales').hide();
-                    }
-                    if (as == "Inactive" || as == "Block") {
-                        $('#ReasonDiv').show();
-                    } 
-                    else if (as == "Active") {
-                        $('#ReasonDiv').hide();
-                    }
-                    var dprices = data.cust.DefaultPrice;
-                    if (dprices === "Wholeseller") {
-                        $('#creditLimitDiv').hide();  
-                        if(dpricedd===undefined){
-                            $('.creditLimitPeriodDiv').hide();
-                            $('#minpurchasediv').hide();
-                            $('#wholesalerulediv').hide();
-                        }
-                        if(dpricedd!==undefined){
-                            $('#wholesalerulediv').show();
-                            $('.creditLimitPeriodDiv').show();
-                            $('#minpurchasediv').show();
-                        }
-                        if(parseFloat(iswholesalebf)==0){
-                            $('#minpurchasediv').show();
-                        }
-                        if(parseFloat(iswholesalebf)>=1){
-                            $('#minpurchasediv').hide();
-                        }
-                    } 
-                    else if (dprices === "Retailer") {
-                        $('.creditLimitPeriodDiv').hide();
-                        $('#wholesalerulediv').hide();
-                        $('#minpurchasediv').hide();
-                        $('#creditLimitDiv').hide();
-                    }
-                    $("#MinimumPurchaseAmount").prop("readonly", true);
-                    $("#CreditLimitPeriod").prop("readonly", true);
-                    $("#CreditLimit").prop("readonly", true);
-                    creditLimitVal();
-                    creditLimitPeriodVal();
-                }
-            });
-        }
-        //end edit customer modal open
-
-        //update button click
-        $('#updatecustomer').click(function(){
-            var cc = CustomerCategory.value;
-            var ast = ActiveStatus.value;
-            var tn = document.getElementById("tin-error").innerHTML;
-            var mc = document.getElementById("mrc-error").innerHTML;
-            var em = document.getElementById("email-error").innerHTML;
-            var wb = document.getElementById("Website-error").innerHTML;
-            if (((ast == "Inactive" || ast == "Block") && document.getElementById("Reason").value == "") || (tn !=
-                    "" || mc != "" || em != "" || wb != "")) {
-                if ((ast == "Inactive" || ast == "Block") && document.getElementById("Reason").value == "") {
-                    $('#Reason-error').html("Reason is required");
-                }
-                if (tn != "" || mc != "" || em != "" || wb != "") {
-                    toastrMessage('error',"Check your inputs","Error");
-                }
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var registerForm = $("#Register");
-                var formData = registerForm.serialize();
-                $('#name-error').html("");
-                $('#id-error').html("");
-                $('#cuscategory-error').html("");
-                $('#tin-error').html("");
-                $('#VatNumber-error').html("");
-                $('#mrc-error').html("");
-                $('#VatDeduct-error').html("");
-                $('#WitholdDeduct-error').html("");
-                $('#defaultpayment-error').html("");
-                $('#PhoneNumber-error').html("");
-                $('#OfficePhoneNumber-error').html("");
-                $('#Address-error').html("");
-                $('#Country-error').html("");
-                $('#Memo-error').html("");
-                $('#status-error').html("");
-                $('#Reason-error').html("");
-                $.ajax({
-                    url: '/customerUpdate',
-                    type: 'POST',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#updatecustomer').text('Updating...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        if (data.errors) {
-                            if (data.errors.name) {
-                                $('#name-error').html(data.errors.name[0]);
-                            }
-                            if (data.errors.CustomerId) {
-                                $('#id-error').html(data.errors.CustomerId[0]);
-                            }
-                            if (data.errors.CustomerCategory) {
-                                $('#cuscategory-error').html(data.errors.CustomerCategory[0]);
-                            }
-                            if (data.errors.TinNumber) {
-                                $('#tin-error').html(data.errors.TinNumber[0]);
-                            }
-                            if (data.errors.VatNumber) {
-                                $('#VatNumber-error').html(data.errors.VatNumber[0]);
-                            }
-                            if (data.errors.MrcNumber) {
-                                $('#mrc-error').html(data.errors.MrcNumber[0]);
-                            }
-                            if (data.errors.VatDeduct) {
-                                $('#VatDeduct-error').html(data.errors.VatDeduct[0]);
-                            }
-                            if (data.errors.WitholdDeduct) {
-                                $('#WitholdDeduct-error').html(data.errors.WitholdDeduct[0]);
-                            }
-                            if (data.errors.PhoneNumber) {
-                                $('#PhoneNumber-error').html(data.errors.PhoneNumber[0]);
-                            }
-                            if (data.errors.OfficePhoneNumber) {
-                                $('#OfficePhoneNumber-error').html(data.errors.OfficePhoneNumber[0]);
-                            }
-                            if (data.errors.EmailAddress) {
-                                $('#email-error').html(data.errors.EmailAddress[0]);
-                            }
-                            if (data.errors.Address) {
-                                $('#Address-error').html(data.errors.Address[0]);
-                            }
-                            if (data.errors.Website) {
-                                $('#Website-error').html(data.errors.Website[0]);
-                            }
-                            if (data.errors.Country) {
-                                $('#Country-error').html(data.errors.Country[0]);
-                            }
-                            if (data.errors.Memo) {
-                                $('#Memo-error').html(data.errors.Memo[0]);
-                            }
-                            if (data.errors.CustomerStatus) {
-                                $('#status-error').html(data.errors.CustomerStatus[0]);
-                            }
-                            if (data.errors.Reason) {
-                                $('#Reason-error').html(data.errors.Reason[0]);
-                            }
-                            if (data.errors.IsAllowedCreditSales) {
-                                $('#allowedcreditsales-error').html("Credit sales field is required");
-                            }
-                            if (data.errors.CreditSalesLimitStart) {
-                                var text=data.errors.CreditSalesLimitStart[0];
-                                text = text.replace("credit sales limit start", "credit sales min amount");
-                                $('#creditlimitstart-error').html(text);
-                            }
-                            if (data.errors.CreditSalesLimitEnd) {
-                                var text=data.errors.CreditSalesLimitEnd[0];
-                                text = text.replace("credit sales limit end", "credit sales max amount");
-                                text=text.replace("credit sales limit start", "credit sales min amount");
-                                $('#creditlimitend-error').html(text);
-                            }
-                            if (data.errors.CreditLimit) {
-                                var text=data.errors.CreditLimit[0];
-                                text = text.replace("The credit limit", "The days/ period amount");
-                                $('#creditlimit-error').html(text);
-                            }
-                            if (data.errors.CreditSalesLimitDay) {
-                                var text=data.errors.CreditSalesLimitDay[0];
-                                text = text.replace("credit sales limit day", "credit sales payment term");
-                                $('#creditslimit-error').html(text);
-                            }
-                            if (data.errors.MinimumPurchaseAmount) {
-                                var text=data.errors.MinimumPurchaseAmount[0];
-                                text = text.replace("The minimum", "First purchase amount");
-                                $('#minpuramount-error').html(text);
-                            }
-                            if (data.errors.CreditSalesAdditionPercentage) {
-                                $('#creditsalesadd-error').html(data.errors.CreditSalesAdditionPercentage[0]);
-                            }
-                            $('#updatecustomer').text('Update');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#updatecustomer').text('Update');
-                            toastrMessage('success',"Successful","Success");
-                            $("#inlineForm").modal('hide');
-                            $("#Register")[0].reset();
-                            gblIndex= gblIndex;
-                            var oTable = $('#customerdatatables').dataTable();
-                            oTable.fnDraw(false);
-                            $('#ReasonDiv').hide();
-                            $('#defpaymentDiv').show(); //show defaultpayment
-                            $('#savenewbutton').show();
-                            $('#savebutton').show();
-                            $('#updatecustomer').hide();
-                        }
-                    },
-                });
-            }
-        });
-        //End of update button click
-
-        //Start show customer doc info
-        function customerInfo(recordId){
-            createCustomerInfoFn(recordId);
-            cusSuppTabMgtInfoFn();
-            $("#cusInfoModal").modal('show');
-        }
-        //End show customer doc info
-
-        function createCustomerInfoFn(recordId){
-            $(".info-default-off-containers").hide();
-            $('.major-tab-info').hide();
-            $.ajax({
-                type: "get",
-                url: "{{ url('showCustomerInfo') }}" + '/' + recordId,
-                dataType: "json",
-                beforeSend: function() {
-                    blockPage(cardSection, 'Fetching customer and/or supplier data...');
-                },
-                success: async function(data) {
-                    $("#statusid").val(recordId);
-                    await getCustomerDataFn(data);
-                    await getMRCDataFn(recordId);
-                    await getDocumentDataFn(recordId);
-                    unblockPage(cardSection);
-                },
-                error: function() {
-                    unblockPage(cardSection);
-                }
-            });
-        }
-
-        function getCustomerDataFn(data){
-            var action_log = "";
-            var action_links = "";
-            var lidata = "";
-            var mrc_link = "";
-            var upload_doc_link = "";
-            var comments;
-            var totalsales = 0;
-            var totalcredit = 0;
-            var totaldebit = 0;
-            var totalnetpay = 0;
-            var maxcreditlimit = 0;
-            var setleamount = 0;
-            var outstandingbalance = 0;
-            var remainincredit = 0;
-            var creditflag = 0;
-            var recordId = data.rec_id;
-            
-            $.each(data.crLimit, function (key, value) {
-                totalsales = value.TotalSales;
-            });
-
-            $.each(data.cusHeader, function (key, value) { 
-                var customer_category = value.CustomerCategory;
-                $('#entity_lbl').text(value.entity);
-                $('#cusinfocustomercategory').text(customer_category);
-                $('#is_foreigner_lbl').text(value.is_foreigner == 1 ? "Yes" : "No");
-                $('#cusinfoId').text(value.Code);
-                $('#cusinfoName').text(value.Name);
-                $('#customeramehidde').val(value.Name);
-                $('#sector_lbl').text(value.sector_name);
-
-                $('#customer_tin_td').html(value.TinNumber == null || value.TinNumber == "" ? "" : `<a class="info_lbl" id="cusinfotinno" style="font-weight:bold;text-decoration:underline;color:blue;">${value.TinNumber}</a>`);
-                $('#customer_vat_td').html(value.VatNumber == null || value.VatNumber == "" ? "" : `<a class="info_lbl" id="cusinfovatno" style="font-weight:bold;text-decoration:underline;color:blue;">${value.VatNumber}</a>`);
-                $('#cusinfovatp').html(`${value.VatType} %`);
-                $('#cusinfowitholdp').html(`${value.Witholding} %`);
-                $('#memo_lbl').text(value.Memo);
-                $('#cusinfostatus').html(value.ActiveStatus == "Active" ?
-                    `<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:12px;'>${value.ActiveStatus}</span>` :
-                    `<span style='color:#e74a3b;font-weight:bold;text-shadow;1px 1px 10px #e74a3b;font-size:12px;'>${value.ActiveStatus}</span>`
-                );
-
-                $('#cusinfophoneno').text(value.PhoneNumber);
-                $('#cusinfoofficephoneno').text(value.OfficePhone);
-                $('#cusinfoemailaddress').text(value.EmailAddress);
-                $('#cusinfocountry').text(value.Country);
-                $('#city_lbl').text(value.city_name);
-                $('#subcity_lbl').text(value.subcity_name);
-                $('#woreda_lbl').text(value.woreda == 0 ? "" : value.woreda);
-                $('#houseno_lbl').text(value.house_no);
-                $('#cusinfoaddress').text(value.Address);
-
-                $('#assigned_purchaser_lbl').text(value.assigned_purchaser_name);
-                $('#payment_type_lbl').text(value.purchase_payment_type);
-                $('#payment_term_lbl').text(value.pur_payment_term);
-                $('#activity_lbl').text(value.activity_name);
-
-                $('#assigned_sales_person_lbl').text(value.assigned_sales_person_name);
-                $('#cusinfocreditamount').text(isNaN(parseFloat(value.MinimumPurchaseAmount)) ? "" : numformat(parseFloat(value.MinimumPurchaseAmount).toFixed(2)));
-                $('#cusinfocreditlimitper').text(value.CreditLimitPeriod);
-                $('#cusinfocreditlimit').text(isNaN(parseFloat(value.CreditLimit)) ? "" : numformat(parseFloat(value.CreditLimit).toFixed(2)));
-
-                $('#isallowedcrinfolbl').text(value.IsAllowedCreditSales);
-                $('#creditminsalesinfo').text(isNaN(parseFloat(value.CreditSalesLimitStart)) ? "" : numformat(parseFloat(value.CreditSalesLimitStart).toFixed(2)));
-                $('#creditmaxsalesinfo').text(value.CreditSalesLimitFlag == 1 ? "Unlimited" : (isNaN(parseFloat(value.CreditSalesLimitEnd)) ? "" : numformat(parseFloat(value.CreditSalesLimitEnd).toFixed(2))));
-                $('#creditsaleslimitdayinfo').text(`${value.CreditSalesLimitDay} days`);
-                $('#creditsalesadditioninfo').text(`${value.CreditSalesAdditionPercentage} %`);
-                $('#settleoutstandinginfo').text(value.SettleAllOutstanding == 1 ? "Yes" : "No");
-
-                value.purchase_payment_type == "Credit" ? $('#payment-term-tr').show() : $('#payment-term-tr').hide();
-                value.IsAllowedCreditSales == "Allowed" ? $('#credit-sales-tr').show() : $('#credit-sales-tr').hide();
-                value.DefaultPrice == "Wholeseller" ? $('#price-type-tr').show() : $('#price-type-tr').hide();
-                value.SettleAllOutstanding == 1 ? $('#remainingcreditbalancetr').hide() : $('#remainingcreditbalancetr').hide();
-
-                if(customer_category == "Customer"){
-                    $('.info-sales-tab').show();
-                    $('#info-mrc-tab').hide();
-                    $('#info-mrc-view').hide();
-                    cusSuppActiveDocTabFn();
-                    mrc_link = "";
-                }
-                else if(customer_category == "Supplier"){
-                    $('.info-purchase-tab').show();
-                    $('#info-mrc-tab').show();
-                    $('#info-mrc-view').show();
-                    cusSuppActiveMRCTabFn();
-                    mrc_link = `@can('Customer-MRC')
-                    <li>
-                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
-                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
-                        </a>
-                    </li>
-                    @endcan`;
-                }
-                else if(customer_category == "Customer&Supplier"){
-                    $('.major-tab-info').show();
-                    $('#info-mrc-tab').show();
-                    $('#info-mrc-view').show();
-                    cusSuppActiveMRCTabFn();
-                    mrc_link = `@can('Customer-MRC')
-                    <li>
-                        <a class="dropdown-item" id="addmrcbutton" onclick="addMRCFn(${recordId})" title="Open mrc manage form">
-                            <span><i class="fas fa-sliders-h"></i> Manage MRC</span>
-                        </a>
-                    </li>
-                    @endcan`;
-                }
-                else{
-                    $('.major-tab-info').hide();
-                    $('#info-mrc-tab').hide();
-                    $('#info-mrc-view').hide();
-                    cusSuppActiveDocTabFn();
-                    mrc_link = "";
-                }
-
-                var creditLimit = value.CreditLimit;
-                var creditLimitPer = value.CreditLimitPeriod;
-                var dprice = value.DefaultPrice;
-                var isallowed = value.IsAllowedCreditSales;
-                var settleoutstanding = value.SettleAllOutstanding;
-                var isunlimitedcrsales = value.CreditSalesLimitFlag;
-                var customercat = value.CustomerCategory;
-                var iswholesale = value.IsWholesaleBefore;
-                var salesamount = value.salesamount;
-                maxcreditlimit = value.CreditSalesLimitEnd;
-                creditflag = value.CreditSalesLimitFlag;
-                switch (value.CustomerCategory) {
-                    case 'Customer':
-                        $('#addmrcbutton').hide();
-                        break;
-                    case 'Person':
-                        $('#addmrcbutton').hide();
-                        break;
-                    default:
-                        $('#addmrcbutton').show();
-                        break;
-                }
-
-                $('#totalsalesondemiss').text(isNaN(parseFloat(salesamount)) ? "" : numformat(parseFloat(salesamount).toFixed(2)));
-                
-                if(customercat == "Customer" || customercat == "Customer&Supplier" || customercat == "Person"){
-                    $('#isallowedcrinfo').show();
-                    $('#creditsalesinfodiv').show();
-                }
-                if(customercat == "Supplier" || customercat == "Foreigner-Supplier"){
-                    $('#isallowedcrinfo').hide();
-                    $('#creditsalesinfodiv').hide();
-                }
-
-                switch (dprice) {
-                    case 'Wholeseller':
-                            $('#totalsalesondemisstr').show();
-                            $('#wholesalerule').show();
-                            switch (iswholesale) {
-                                case 0: 
-                                    $('#cusinfodefaultpayment').html("<label style='color:#ff9f43'>New Wholesale</label>");
-                                    break;
-                                default:
-                                        if(parseFloat(salesamount)<parseFloat(creditLimit)){
-                                            $('#cusinfodefaultpayment').html("<label style='color:#ea5455'>Wholesale Expire</label>");
-                                        } else{
-                                            $('#cusinfodefaultpayment').html("<label style='color:#7367f0'>Wholesale</label>");
-                                        }
-                                    break;
-                            }
-                        break;
-                    default:
-                        $('#cusinfodefaultpayment').html("Retail");
-                        $('#totalsalesondemisstr').show();
-                        $('#totalsalesongohtr').hide();
-                        $('#wholesalerule').hide();
-                        break;
-                }
-            });
-
-            $.each(data.settlementdata, function (index, value) { 
-                setleamount = value.setleamount;
-            });
-
-            $.each(data.totalcredit, function (index, value) { 
-                totalcredit = value.totalcredit;
-                totalnetpay = value.totalnetpay;
-            });
-
-            outstandingbalance = parseFloat(totalcredit) - parseFloat(setleamount);
-            totaldebit = totalcredit;
-            remainincredit = parseFloat(maxcreditlimit) - parseFloat(outstandingbalance);
-            $('#creditsalesnetpay').text(isNaN(parseFloat(totaldebit)) ? "" : numformat(parseFloat(totaldebit).toFixed(2)));
-            $('#settledamountlbl').text(isNaN(parseFloat(setleamount)) ? "" : numformat(parseFloat(setleamount).toFixed(2)));
-            $('#outstandinglbl').text(isNaN(parseFloat(outstandingbalance)) ? "" : numformat(parseFloat(outstandingbalance).toFixed(2)));
-
-            var tin_tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
-            $.each(data.customer_tin_data, function(key, value) {
-                tin_tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
-            });
-            tin_tradename += `</div></div>`;
-            $('#info_tradename_container_tin').html(tin_tradename);
-
-            var vat_tradename = `<div class="card shadow-none m-0" style="background-color: #fff1e3 !important;border-color:white;"><div class="card-body pt-0 pr-0 pb-0 pl-1">`;
-            $.each(data.customer_vat_data, function(key, value) {
-                vat_tradename += `<label style="font-size:11px;font-weight:bold"><i class="fas fa-check"></i> ${value.customer}</label></br>`;
-            });
-            vat_tradename += `</div></div>`;
-            $('#info_tradename_container_vat').html(vat_tradename);
-
-            $.each(data.activitydata, function(key, value) {
-                var classes = "";
-                if (value.action == "Edited") {
-                    classes = "warning";
-                } else if (value.action == "Created") {
-                    classes = "success";
-                } else {
-                    classes = "secondary";
-                }
-                lidata += `<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
-            });
-
-            $("#universal-action-log-canvas").empty().append(lidata);
-
-            action_links = `
-                <li>
-                    <a class="dropdown-item viewCustomerAction" onclick="viewCustomerFn(${recordId})" data-id="viewactionbtn${recordId}" id="viewactionbtn${recordId}" title="View user log">
-                        <span><i class="fa-solid fa-eye"></i> View User Log</span>  
-                    </a>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                @can('Customer-Edit')
-                <li>
-                    <a class="dropdown-item customereditbutton" onclick="editCustomerFn(${recordId})" data-id="customereditbutton${recordId}" id="customereditbutton" title="Open customer and/or supplier edit page">
-                        <span><i class="fa-solid fa-pencil"></i> Edit</span>  
-                    </a>
-                </li>
-                @endcan
-                @can('Customer-Delete')
-                <li>
-                    <a class="dropdown-item customerdeletebutton" onclick="deleteCustomerFn(${recordId})" data-id="customerdeletebutton${recordId}" id="customerdeletebutton" title="Open customer and/or supplier delete confirmation">
-                    <span><i class="fa-solid fa-xmark"></i> Delete</span>  
-                    </a>
-                </li>
-                @endcan
-                <li><hr class="dropdown-divider"></li>
-                ${mrc_link}
-                <li>
-                    <a class="dropdown-item" id="documentuploadbutton" onclick="openDocumentUploadFn(${recordId})" title="Open document upload form">
-                        <span><i class="fa-regular fa-cloud-arrow-up"></i> Document Upload</span>
-                    </a>
-                </li>`;
-
-            $("#customer_action_ul").empty().append(action_links);
-            $(".infoscl").collapse('show'); 
-        }
-
-        function getMRCDataFn(recordId){
-            $('#cusinfodetail').DataTable({
-                destroy: true,
-                processing: true,
-                serverSide: true,
-                paging: false,
-                searching: true,
-                info: false,
-                autoWidth: false,
-			    deferRender: true,
-                "pagingType": "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-                ajax: {
-                    url: '/showCustomerDetail/' + recordId,
-                    type: 'GET',
-                    dataType: "json"
-                },
-                columns: [
-                    { data: 'DT_RowIndex',width:"3%"},
-                    { data: 'MRCNumber',name: 'MRCNumber',width:"34%"}, 
-                    { data: 'remark',name: 'remark',width:"33%"}, 
-                    { data: 'ActiveStatus',name: 'ActiveStatus',
-                        "render": function ( data, type, row, meta ) {
-                            if(data == "Active"){
-                                return `<span class="badge bg-success bg-glow">${data}</span>`;
-                            }
-                            else if(data == "Inactive"){
-                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
-                            }
-                            else{
-                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
-                            }
-                        },
-                        width:"30%"
-                    }, 
-                ],
-            });
-        }
-
-        function getDocumentDataFn(recordId){
-            $('#info-document-datatable').DataTable({
-                destroy: true,
-                processing: true,
-                serverSide: true,
-                paging: false,
-                info: false,
-                searchHighlight: true,
-                "order": [
-                    [0, "asc"]
-                ],
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                autoWidth: false,
-                deferRender: true,
-                dom: "<'row'<'col-sm-4 col-md-5 col-6'f><'col-sm-3 col-md-2 col-6'><'col-sm-3 col-md-2 col-6'>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
-                ajax: {
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    url: '/showCustomerDocumentData/' + recordId,
-                    type: 'POST',
-                },
-                columns: [{
-                        data: 'id',
-                        name: 'id',
-                        'visible': false
-                    },
-                    {
-                        data: 'DT_RowIndex',
-                        width: '3%',
-                    },
-                    {
-                        data: 'doc_type',
-                        name: 'doc_type',
-                        width: '13%',
-                    },
-                    {
-                        data: 'date',
-                        name: 'date',
-                        width: '13%',
-                    },
-                    {
-                        data: 'expiry_date',
-                        name: 'expiry_date',
-                        width: '13%',
-                    },
-                    {
-                        data: 'actual_file_name',
-                        name: 'actual_file_name',
-                        width: '22%',
-                        "render": function(data, type, row, meta) {
-                            return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
-                        }
-                    },
-                    {
-                        data: 'allow_trade_with_expiry',
-                        name: 'allow_trade_with_expiry',
-                        width: '13%',
-                    },
-                    {
-                        data: 'remark',
-                        name: 'remark',
-                        width: '13%',
-                    },
-                    {
-                        data: 'status',
-                        name: 'status',
-                        "render": function(data, type, row, meta) {
-                            if (data == "Active") {
-                                return `<span class="badge bg-success bg-glow">${data}</span>`;
-                            } else if (data == "Inactive") {
-                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
-                            } else {
-                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
-                            }
-                        },
-                        width: "10%"
-                    },
-                ],
-            });
-        }
-
-        function viewCustomerFn(recordId) {
-            $("#action-log-title").html("User Log Information");
-            $("#action-log-universal-modal").modal('show');
-        }
-
         $(document).on('click', '#cusinfotinno', function(e) {
             e.preventDefault(); // Prevent page jump
             $('#tin_info_tr').toggle();
@@ -5451,626 +4287,30 @@
             $('#vat_info_tr').toggle();
         });
 
-        //Start show blacklist doc info
-        $(document).on('click', '.blInfo', function() {
-            var comments;
-            var recordId = $(this).data('id');
-            var cusName = $(this).data('name');
-            var statusval = $(this).data('status');
-            $("#statusid").val(recordId);
-            $.get("/showBlInfo" + '/' + recordId, function(data) {
-                var dc = data;
-                var len = data.blHeader.length;
-                for (var i = 0; i <= len; i++) {
-                    $('#blinfoId').text(data.blHeader[i].Code);
-                    $('#blinfoName').text(data.blHeader[i].Name);
-                    $('#blinfocustomercategory').text(data.blHeader[i].CustomerCategory);
-                    $('#blinfodefaultpayment').text(data.blHeader[i].DefaultPrice);
-                    $('#blinfotinno').text(data.blHeader[i].TinNumber);
-                    $('#blinfovatno').text(data.blHeader[i].VatNumber);
-                    $('#blinfovatp').text(data.blHeader[i].VatType);
-                    $('#blinfowitholdp').text(data.blHeader[i].Witholding);
-                    $('#blinfophoneno').text(data.blHeader[i].PhoneNumber);
-                    $('#blinfoofficephoneno').text(data.blHeader[i].OfficePhone);
-                    $('#blinfoemailaddress').text(data.blHeader[i].EmailAddress);
-                    $('#blinfoaddress').text(data.blHeader[i].Address);
-                    $('#blinfowebsite').text(data.blHeader[i].Website);
-                    $('#blinfocountry').text(data.blHeader[i].Country);
-                }
-            })
-            $('#blinfodetail').DataTable({
-                destroy: true,
-                processing: true,
-                serverSide: true,
-                paging: false,
-                searching: false,
-                info: false,
-                "order": [
-                    [0, "asc"]
-                ],
-                "lengthMenu": [50,100],
-                "pagingType": "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                "dom": "<'row'<'col-lg-10 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-8'>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
-                ajax: {
-                    url: '/showBlDetail/' + cusName,
-                    type: 'GET',
-                    dataType: "json",
-                    beforeSend: function () { 
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                },
-                columns: [{
-                    data: 'MRCNumber',
-                    name: 'MRCNumber'
-                }, ],
-            });
-            // var rTable = $('#blinfodetail').dataTable();
-            // rTable.fnDraw(false);
-            $("#blInfoModal").modal('show');
-        });
-        //End show blacklist doc info
-
-        //------Start collapsible------
-        $(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
-            e.stopPropagation();
-            const collapse = $(this);
-            const container = collapse.closest('.card, .modal-content, .row');
-            const infoTarget = container.find('.customer_header_info');
-            const collapseId = collapse.attr('id');
-            const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
-
-            const isOpening = e.type === 'show';
-
-            $('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
-            $('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
-
-            if (isOpening) {
-                const originalHeader = `<i class="fas fa-database"></i> General Information`;
-                infoTarget.html(originalHeader);
-            } 
-            else {
-                // Section is COLLAPSING: Show the data summary
-                const cus_id = container.find('#cusinfoId').text().trim();
-                const cus_name = container.find('#cusinfoName').text().trim();
-                const cus_tin = container.find('#cusinfotinno').text().trim();
-                const cus_status = container.find('#cusinfostatus').text().trim();
-                const summaryItem = `
-                    ID: <b>${cus_id}</b>,
-                    Name: <b>${cus_name}</b>,
-                    TIN: <b>${cus_tin}</b>,
-                    Status: <b style="color: ${cus_status == "Active" ? "#28c76f" : "#ea5455"}">${cus_status}</b>`;
-
-                infoTarget.html(summaryItem);
-            }
-        });
-        //------End collapsible-------
-
-        //MRC Search Customer
-        function OpenSearchCustomer() {
-            $('#blname').hide();
-            $('#SearchCusNameDiv').show();
-            $('#searchCustomeropen').hide();
-            $('#searchCustomerclose').show();
-        }
-        function CloseSearchCustomer() {
-            $('#blname').show();
-            $('#SearchCusNameDiv').hide();
-            $('#searchCustomeropen').show();
-            $('#searchCustomerclose').hide();
-        }
-        //MRC Search customer ends
-        //Start Save Blacklist records and close
-        $('body').on('click', '#saveblbutton', function() {
-            var tn = document.getElementById("bltin-error").innerHTML;
-            var em = document.getElementById("blemail-error").innerHTML;
-            var wb = document.getElementById("blWebsite-error").innerHTML;
-            if ((tn != "" || em != "" || wb != "")) {
-                if (tn != "" || em != "" || wb != "") {
-                    toastrMessage('error',"Check your inputs","Error");
-                }
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var registerForm = $("#BlacklistRegister");
-                var cname = document.forms['BlacklistRegister'].elements['blname'].value;
-                var formData = registerForm.serialize();
-                $('#blname-error').html("");
-                $('#blid-error').html("");
-                $('#blVatNumber-error').html("");
-                $('#blPhoneNumber-error').html("");
-                $('#blOfficePhoneNumber-error').html("");
-                $('#blAddress-error').html("");
-                $('#blCountry-error').html("");
-                $('#blMemo-error').html("");
-                $.ajax({
-                    url: '/saveblacklist',
-                    type: 'POST',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#saveblbutton').text('Saving...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        if (data.errors) {
-                            if (data.errors.name) {
-                                $('#blname-error').html(data.errors.name[0]);
-                            }
-                            if (data.errors.CustomerId) {
-                                $('#blid-error').html(data.errors.CustomerId[0]);
-                            }
-                            if (data.errors.TinNumber) {
-                                $('#bltin-error').html(data.errors.TinNumber[0]);
-                            }
-                            if (data.errors.VatNumber) {
-                                $('#blVatNumber-error').html(data.errors.VatNumber[0]);
-                            }
-                            if (data.errors.PhoneNumber) {
-                                $('#blPhoneNumber-error').html(data.errors.PhoneNumber[0]);
-                            }
-                            if (data.errors.OfficePhoneNumber) {
-                                $('#blOfficePhoneNumber-error').html(data.errors.OfficePhoneNumber[0]);
-                            }
-                            if (data.errors.EmailAddress) {
-                                $('#blemail-error').html(data.errors.EmailAddress[0]);
-                            }
-                            if (data.errors.Address) {
-                                $('#blAddress-error').html(data.errors.Address[0]);
-                            }
-                            if (data.errors.Website) {
-                                $('#blWebsite-error').html(data.errors.Website[0]);
-                            }
-                            if (data.errors.Country) {
-                                $('#blCountry-error').html(data.errors.Country[0]);
-                            }
-                            if (data.errors.Memo) {
-                                $('#blMemo-error').html(data.errors.Memo[0]);
-                            }
-                            $('#saveblbutton').text('Save & Close');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#saveblbutton').text('Save & Close');
-                            toastrMessage('success',"Successful","Success");
-                            $("#blacklistInlineForm").modal('hide');
-                            $("#BlacklistRegister")[0].reset();
-                            var oTable = $('#datatable-crud-bl').dataTable();
-                            oTable.fnDraw(false);
-                            var cTable = $('#customerdatatables').dataTable();
-                            cTable.fnDraw(false);
-                            $('#savenewblbutton').show();
-                            $('#saveblbutton').show();
-                            $('#updateblcustomer').hide();
-                            $('#blNameSearch').val(null).trigger('change');
-                            $('#blCountry').val(null).trigger('change');
-                        }
-                    },
-                });
-            }
-        });
-        //End Save blacklist records
-        //Start Save and new Blacklist records and close
-        $('body').on('click', '#savenewblbutton', function() {
-            var tn = document.getElementById("bltin-error").innerHTML;
-            var em = document.getElementById("blemail-error").innerHTML;
-            var wb = document.getElementById("blWebsite-error").innerHTML;
-            if ((tn != "" || em != "" || wb != "")) {
-                if (tn != "" || em != "" || wb != "") {
-                    toastrMessage('error',"Check your inputs","Error");
-                }
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var registerForm = $("#BlacklistRegister");
-                var cname = document.forms['BlacklistRegister'].elements['blname'].value;
-                var formData = registerForm.serialize();
-                $('#blname-error').html("");
-                $('#blid-error').html("");
-                $('#blVatNumber-error').html("");
-                $('#blPhoneNumber-error').html("");
-                $('#blOfficePhoneNumber-error').html("");
-                $('#blAddress-error').html("");
-                $('#blCountry-error').html("");
-                $('#blMemo-error').html("");
-                $.ajax({
-                    url: '/saveblacklist',
-                    type: 'POST',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#savenewblbutton').text('Saving...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        if (data.errors) {
-                            if (data.errors.name) {
-                                $('#blname-error').html(data.errors.name[0]);
-                            }
-                            if (data.errors.CustomerId) {
-                                $('#blid-error').html(data.errors.CustomerId[0]);
-                            }
-                            if (data.errors.TinNumber) {
-                                $('#bltin-error').html(data.errors.TinNumber[0]);
-                            }
-                            if (data.errors.VatNumber) {
-                                $('#blVatNumber-error').html(data.errors.VatNumber[0]);
-                            }
-                            if (data.errors.PhoneNumber) {
-                                $('#blPhoneNumber-error').html(data.errors.PhoneNumber[0]);
-                            }
-                            if (data.errors.OfficePhoneNumber) {
-                                $('#blOfficePhoneNumber-error').html(data.errors.OfficePhoneNumber[0]);
-                            }
-                            if (data.errors.EmailAddress) {
-                                $('#blemail-error').html(data.errors.EmailAddress[0]);
-                            }
-                            if (data.errors.Address) {
-                                $('#blAddress-error').html(data.errors.Address[0]);
-                            }
-                            if (data.errors.Website) {
-                                $('#blWebsite-error').html(data.errors.Website[0]);
-                            }
-                            if (data.errors.Country) {
-                                $('#blCountry-error').html(data.errors.Country[0]);
-                            }
-                            if (data.errors.Memo) {
-                                $('#blMemo-error').html(data.errors.Memo[0]);
-                            }
-                            $('#savenewblbutton').text('Save & New');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#savenewblbutton').text('Save & New');
-                            toastrMessage('success',"Successful","Success");
-                            $("#BlacklistRegister")[0].reset();
-                            var oTable = $('#datatable-crud-bl').dataTable();
-                            oTable.fnDraw(false);
-                            var cTable = $('#customerdatatables').dataTable();
-                            cTable.fnDraw(false);
-                            $('#savenewblbutton').show();
-                            $('#saveblbutton').show();
-                            $('#updateblcustomer').hide();
-                            $('#blname').show();
-                            $('#SearchCusNameDiv').hide();
-                            $('#searchCustomeropen').show();
-                            $('#searchCustomerclose').hide();
-                            $('#myModalLabel334').html("Register Blacklist");
-                            $('#blNameSearch').val(null).trigger('change');
-                            $('#blCountry').val(null).trigger('change');
-                        }
-                    },
-                });
-            }
-        });
-        //End Save and new blacklist records
-        //Start open modal with values
-        $('body').on('click', '.editBlacklist', function() {
-            $('.select2').select2();
-            var customer_id = $(this).data('id');
-            console.log('customer id=' + customer_id);
-            $.get("blacklistedit" + '/' + customer_id, function(data) {
-                $('#myModalLabel334').html("Update Blacklist");
-                $('#savenewblbutton').hide();
-                $('#saveblbutton').hide();
-                $('#updateblcustomer').show();
-                $('#blacklistInlineForm').modal('show');
-                $('#blid').val(data.id);
-                $('#blname').val(data.Name);
-                $('#blcode').val(data.Code);
-                $('#BlTinNumber').val(data.TinNumber);
-                $('#blVatNumber').val(data.VatNumber);
-                $('#blPhoneNumber').val(data.PhoneNumber);
-                $('#blOfficePhone').val(data.OfficePhone);
-                $('#blEmailAddress').val(data.EmailAddress);
-                $('#blAddress').val(data.Address);
-                $('#blWebsite').val(data.Website);
-                $('#blCountry').select2('destroy');
-                $('#blCountry').val(data.Country).select2();
-                $('#blMemo').val(data.Memo);
-            })
-        });
-        //end edit blacklist customer modal open
-        //Start blacklist update code
-        $('body').on('click', '#updateblcustomer', function() {
-            var tn = document.getElementById("bltin-error").innerHTML;
-            var em = document.getElementById("blemail-error").innerHTML;
-            var wb = document.getElementById("blWebsite-error").innerHTML;
-            if ((tn != "" || em != "" || wb != "")) {
-                if (tn != "" || em != "" || wb != "") {
-                    toastrMessage('error',"Check your inputs","Error");
-                }
-                toastrMessage('error',"Check your inputs","Error");
-            } else {
-                var registerForm = $("#BlacklistRegister");
-                var cname = document.forms['BlacklistRegister'].elements['blname'].value;
-                var formData = registerForm.serialize();
-                $('#blname-error').html("");
-                $('#blid-error').html("");
-                $('#blVatNumber-error').html("");
-                $('#blPhoneNumber-error').html("");
-                $('#blOfficePhoneNumber-error').html("");
-                $('#blAddress-error').html("");
-                $('#blCountry-error').html("");
-                $('#blMemo-error').html("");
-                $.ajax({
-                    url: '/updateblacklist',
-                    type: 'POST',
-                    data: formData,
-                    beforeSend: function() {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                        $('#updateblcustomer').text('Updating...');
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        if (data.errors) {
-                            if (data.errors.name) {
-                                $('#blname-error').html(data.errors.name[0]);
-                            }
-                            if (data.errors.CustomerId) {
-                                $('#blid-error').html(data.errors.CustomerId[0]);
-                            }
-                            if (data.errors.TinNumber) {
-                                $('#bltin-error').html(data.errors.TinNumber[0]);
-                            }
-                            if (data.errors.VatNumber) {
-                                $('#blVatNumber-error').html(data.errors.VatNumber[0]);
-                            }
-                            if (data.errors.PhoneNumber) {
-                                $('#blPhoneNumber-error').html(data.errors.PhoneNumber[0]);
-                            }
-                            if (data.errors.OfficePhoneNumber) {
-                                $('#blOfficePhoneNumber-error').html(data.errors.OfficePhoneNumber[0]);
-                            }
-                            if (data.errors.EmailAddress) {
-                                $('#blemail-error').html(data.errors.EmailAddress[0]);
-                            }
-                            if (data.errors.Address) {
-                                $('#blAddress-error').html(data.errors.Address[0]);
-                            }
-                            if (data.errors.Website) {
-                                $('#blWebsite-error').html(data.errors.Website[0]);
-                            }
-                            if (data.errors.Country) {
-                                $('#blCountry-error').html(data.errors.Country[0]);
-                            }
-                            if (data.errors.Memo) {
-                                $('#blMemo-error').html(data.errors.Memo[0]);
-                            }
-                            $('#updateblcustomer').text('Update');
-                            toastrMessage('error',"Check your inputs","Error");
-                        }
-                        if (data.success) {
-                            $('#updateblcustomer').text('Update');
-                            toastrMessage('success',"Successful","Success");
-                            $("#blacklistInlineForm").modal('hide');
-                            $("#BlacklistRegister")[0].reset();
-                            var oTable = $('#datatable-crud-bl').dataTable();
-                            oTable.fnDraw(false);
-                            var cTable = $('#customerdatatables').dataTable();
-                            cTable.fnDraw(false);
-                            $('#savenewblbutton').show();
-                            $('#saveblbutton').show();
-                            $('#updateblcustomer').hide();
-                            $('#blNameSearch').val(null).trigger('change');
-                            $('#blCountry').val(null).trigger('change');
-                        }
-                    },
-                });
-            }
-        });
-        //End blacklist update code
-        //Start get customer info
-        $(document).ready(function() {
-            $('#blNameSearch').on('change', function() {
-                $('#blname-error').html("");
-                $('#blname').show();
-                $('#SearchCusNameDiv').hide();
-                $('#searchCustomeropen').show();
-                $('#searchCustomerclose').hide();
-                $('#blname').val($("#blNameSearch").val());
-                var nm = $('#blNameSearch').val();
-                $.get("/showBlCustomerInfo" + '/' + nm, function(data) {
-                    var len = data.length;
-                    for (var i = 0; i <= len; i++) {
-                        $('#blcode').val(data[i].Code);
-                        $('#BlTinNumber').val(data[i].TinNumber);
-                        $('#blVatNumber').val(data[i].VatNumber);
-                    }
-                })
-            });
-        });
-        //End get customer info
-        //Starts blacklist delete Modal With Value 
-        $('#examplemodal-bldelete').on('show.bs.modal', function(event) {
-            console.log('d')
-            var button = $(event.relatedTarget)
-            var id = button.data('id')
-            var name = button.data('name')
-            console.log(id)
-            var modal = $(this)
-            modal.find('.modal-body #blcustid').val(id);
-            modal.find('.modal-body #bldelcustname').val(name);
-        });
-        //End blacklist delete Modal With Value
-        //Delete Records Starts
-        $('#deleteblbtn').click(function() {
-            var deleteForm = $("#deleteBlacklistForm");
-            var formData = deleteForm.serialize();
-            var bid = $('#blcustid').val();
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                url: '/blacklistdelete/' + bid,
-                type: 'DELETE',
-                data: formData,
-                beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                    $('#deleteblbtn').text('Deleting...');
-                },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                },
-                success: function(data) {
-                    $('#deleteblbtn').text('Delete');
-                    toastrMessage('success',"Successful","Success");
-                    $('#examplemodal-bldelete').modal('hide');
-                    var oTable = $('#datatable-crud-bl').dataTable();
-                    oTable.fnDraw(false);
-                    var cTable = $('#customerdatatables').dataTable();
-                    cTable.fnDraw(false);
-                }
-            })
-        });
-        //Delete Records Ends
-        function showcusbtn() {
-            $('#customeraddbtn').show();
-            $('#blacklistaddbtn').hide();
-            var cTable = $('#customerdatatables').dataTable();
-            cTable.fnDraw(false);
-        }
-        function showblbtn() {
-            $('#customeraddbtn').hide();
-            $('#blacklistaddbtn').show();
-            $('#addbldiv').show();
-            var oTable = $('#datatable-crud-bl').dataTable();
-            oTable.fnDraw(false);
-        }
         function crPerLimitVal() {
             getaccesstoedit('#CreditLimitPeriod');
         }
+
         function crLimitVal() {
-            
-                getaccesstoedit('#CreditLimit');
+            getaccesstoedit('#CreditLimit');
         }
-            function minpurdbl() {
+
+        function minpurdbl() {
             getaccesstoedit('#MinimumPurchaseAmount');
         }
+
         function credminval() {
             getaccesstoedit('#CreditSalesLimitStart');
         }
+
         function credmaxval() {
             getaccesstoedit('#CreditSalesLimitEnd');
         }
+
         function credlimitdayval() {
             getaccesstoedit('#CreditSalesLimitDay');
         }
+
         function credsalesperval() {
             getaccesstoedit('#CreditSalesAdditionPercentage');
         }
@@ -6078,48 +4318,52 @@
         function unlimiteddblcl() {
             getaccesstoedit('#CreditSalesLimitEnd');
         }
+
         function settdblval() {
             // $("#divsettleoutstanding :input").attr("disabled", false);
         }
+
         function addMRC() {
             $('#MrcNumber').val("");
             $('#mname-error').html("");
         }
+
         function getaccesstoedit(textfielid){
-        var msgqoh= "There are peding/check sales on this customer TIN!<br>Are you sure do want to edit.";
-        switch (textfielid) {
-            case '#CreditLimitPeriod':
-                var totalcreditsales=$('#normalsales').val();
-            break;
-            case '#CreditLimit':
-                var totalcreditsales=$('#normalsales').val();
-            break
-            case '#MinimumPurchaseAmount':
-                var totalcreditsales=$('#normalsales').val();
-            break
-            default:
-                var totalcreditsales=$('#totalcreditsales').val();
+            var msgqoh = "There are peding/check sales on this customer TIN!<br>Are you sure do want to edit.";
+            switch (textfielid) {
+                case '#CreditLimitPeriod':
+                    var totalcreditsales = $('#normalsales').val();
                 break;
-        }
-        switch (totalcreditsales) {
-            case '0':
-                $(textfielid).prop('readonly', false);
+                case '#CreditLimit':
+                    var totalcreditsales = $('#normalsales').val();
+                break
+                case '#MinimumPurchaseAmount':
+                    var totalcreditsales = $('#normalsales').val();
+                break
+                default:
+                    var totalcreditsales = $('#totalcreditsales').val();
                 break;
-            default:
-                Swal.fire({
-                    title: 'Warning!',
-                    html:  msgqoh,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    showConfirmButton: true,
-                    confirmButtonText: 'Yes',
-                    cancelButtonText: 'Close',
-                    allowOutsideClick: false,
-                    customClass: {
-                    confirmButton: 'btn btn-info',
-                    cancelButton: 'btn btn-danger ml-1'
-                    },
-                    buttonsStyling: false
+            }
+
+            switch (totalcreditsales) {
+                case '0':
+                    $(textfielid).prop('readonly', false);
+                    break;
+                default:
+                    Swal.fire({
+                        title: 'Warning!',
+                        html:  msgqoh,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        showConfirmButton: true,
+                        confirmButtonText: 'Yes',
+                        cancelButtonText: 'Close',
+                        allowOutsideClick: false,
+                        customClass: {
+                            confirmButton: 'btn btn-info',
+                            cancelButton: 'btn btn-danger ml-1'
+                        },
+                        buttonsStyling: false
                     }).then(function (result) {
                         if (result.value) {
                             $(textfielid).prop('readonly', false);
@@ -6128,63 +4372,45 @@
                         }
                     });
                 break;
+            }
         }
-        }
-        $('.openBlForm').click(function(){
-            $("#blacklistInlineForm").modal('show');
-            $('#blNameSearch').find('option').not(':first').remove();
-            $.get("/getAllCustomers", function(data) {
-                var len = data['cus'].length;
-                for (var i = 0; i <= len; i++) {
-                    var name = data['cus'][i].Name;
-                    var id = data['cus'][i].id;
-                    var option = "<option value='" + name + "'>" + name + "</option>";
-                    $("#blNameSearch").append(option);
-                    $('#blNameSearch').select2();
-                }
-            });
-        });
-
-        $('body').on('click', '.addcustomer', function () {
-            resetFormFn();
-            manageCustomerCodeFn();
-            $('#operationType').val(1);
-            $("#cus_sup_form_title").html('Add Customer and/or Supplier');
-            $('#savebutton').text('Save');
-            $('#savebutton').prop("disabled", false);
-            $("#inlineForm").modal('show');
-        });
 
         $('#TinNumber').keyup(function(e) {
             if ($(this).val().length >= 13) {
                 $(this).val($(this).val().substr(0, 13));
             }
         });
+
         $('#BlTinNumber').keyup(function(e) {
             if ($(this).val().length > 13) {
                 $(this).val($(this).val().substr(0, 13));
             }
         });
+
         $('#blVatNumber').keyup(function(e) {
             if ($(this).val().length > 10) {
                 $(this).val($(this).val().substr(0, 10));
             }
         });
+
         $('#MRCNumber').keyup(function(e) {
             if ($(this).val().length > 10) {
                 $(this).val($(this).val().substr(0, 10));
             }
         });
+
         $('#VatNumber').keyup(function(e) {
             if ($(this).val().length > 10) {
                 $(this).val($(this).val().substr(0, 10));
             }
         });
+
         $('.AddMrcNum').keyup(function(e) {
             if ($(this).val().length > 10) {
                 $(this).val($(this).val().substr(0, 10));
             }
         });
+
         function adjustprop(ele){
             $("#name").prop("readonly", false);
             $("#TinNumber").prop("readonly", false);
@@ -6192,12 +4418,13 @@
             $("#VatNumber").prop("readonly", false);
             $("#CustomerCategory option[value!=100]").show();
         }
+
         function numformat(val){
             while (/(\d+)(\d{3})/.test(val.toString())){
-            val = val.toString().replace(/(\d+)(\d{3})/, '$1'+','+'$2');
+                val = val.toString().replace(/(\d+)(\d{3})/, '$1'+','+'$2');
             }
             return val;
-    }
+        }
     </script>
 
 @endsection
