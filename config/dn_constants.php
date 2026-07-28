@@ -250,6 +250,8 @@ return [
     'called_for_treatment_queue_status' => 11,
     'called_for_consultation_queue_status' => 12,
     'in_chair_queue_for_treatment_status' => 13,
+    'in_chair_queue_for_triage_status' => 14,
+    'in_chair_queue_for_consultation_status' => 15,
 
 
     'queue_checkin_for_triage_status' => 1,
