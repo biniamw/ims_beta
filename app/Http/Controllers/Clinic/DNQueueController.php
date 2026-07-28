@@ -69,22 +69,41 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
             $pairs['queue_id'] = $this->generateFormattedId('DN_Queue', 'dn_queue_id_prefix');
         }
 
+        // =======================================================================
+        // PREPARE POOLED QUEUE TYPES FOR SEQUENCE LOOKUPS
+        // =======================================================================
+        $consultationType = config('dn_constants.queue_for_consultation');
+        $treatmentType    = config('dn_constants.queue_for_treatment');
+
+        if (in_array($queueType, [$consultationType, $treatmentType])) {
+            $pooledQueueTypes = [$consultationType, $treatmentType];
+        } else {
+            $pooledQueueTypes = [$queueType];
+        }
+
         // 5. Sequence Numbering Logic
         if (!$queOld || $reNumber) {
-            $sequence = DN_QueueSequence::firstOrCreate(
-                [
+            // Find existing sequence record within the pool first
+            $sequence = DN_QueueSequence::where('date', $today)
+                ->where('doctor_id', $assignedPhysician)
+                ->where('patient_id', $appt->patient_id)
+                ->whereIn('queue_for', $pooledQueueTypes)
+                ->first();
+
+            if (!$sequence) {
+                $sequence = DN_QueueSequence::create([
                     'date'        => $today,
                     'doctor_id'   => $assignedPhysician,
                     'patient_id'  => $appt->patient_id,
                     'is_priority' => $isPriority,
                     'queue_for'   => $queueType,
-                ],
-                ['last_number' => 0]
-            );
+                    'last_number' => 0,
+                ]);
+            }
 
             if ($sequence->last_number == 0) {
                 $max = DN_QueueSequence::where('date', $today)
-                        ->where('queue_for', $queueType)
+                        ->whereIn('queue_for', $pooledQueueTypes)
                         ->when(!$isTriage, fn($q) => $q->where('doctor_id', $assignedPhysician))
                         ->max('last_number');
 

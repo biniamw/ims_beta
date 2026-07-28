@@ -420,7 +420,9 @@ return [
             27 => 'Triage Requested',
             13 => 'In-chair for treatment',
             14 => 'In-chair for triage',
-            15 => 'In-chair for consultation'
+            15 => 'In-chair for consultation',
+            16 => 'Check-in for radiography',
+            17 => 'Check-in for laboratory'
         ],
 
         'sequence_status' => [
