@@ -621,7 +621,7 @@ class CustomerController extends Controller
             'different:PhoneNumber',
             'string',
             'regex:/^(09|07)\d{8}$/',
-            Rule::unique('customers','OfficePhoneNumber')->ignore($findid),
+            Rule::unique('customers','OfficePhone')->ignore($findid),
             function ($attribute, $value, $fail) {
                 $length = strlen($value);
                 if (!in_array($length, [10])) {
