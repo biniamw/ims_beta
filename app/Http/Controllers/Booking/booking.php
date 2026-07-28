@@ -825,6 +825,7 @@ class booking extends Controller
       'start_time' => '08:00:00',
       'end_time' => '20:00:00',
       'segment_minutes' => 30,
+      'service_gap_minutes' => 30,
       'use_ethiopian_calendar' => true,
       'slot_max_time' => '20:30:00',
       'slot_duration' => '00:30:00',
@@ -867,6 +868,9 @@ class booking extends Controller
       'start_time' => $setting->start_time ?: $default->start_time,
       'end_time' => $setting->end_time ?: $default->end_time,
       'segment_minutes' => $segmentMinutes,
+      'service_gap_minutes' => Schema::hasColumn('booking_time_settings', 'service_gap_minutes')
+        ? max(1, (int) ($setting->service_gap_minutes ?: 30))
+        : 30,
       'use_ethiopian_calendar' => Schema::hasColumn('booking_time_settings', 'use_ethiopian_calendar')
         ? filter_var($setting->use_ethiopian_calendar, FILTER_VALIDATE_BOOLEAN)
         : true,
@@ -2359,6 +2363,7 @@ class booking extends Controller
     $therapistId = null;
 
     if ($selectionMode === 'request') {
+      // Required — the client asked for this therapist specifically.
       $therapist = DB::table('employees')->where('id', $validated['therapist_id'] ?? null)->where('Status', 'Active')->first();
 
       if (!$therapist) {
@@ -2366,6 +2371,12 @@ class booking extends Controller
       }
 
       $therapistId = $therapist->id;
+    } elseif (!empty($validated['therapist_id'])) {
+      // Optional in Assignment mode — staff can pick one early instead of
+      // waiting for the full Assign flow later; silently ignored (not an
+      // error) if the id doesn't resolve to a real active employee.
+      $therapist = DB::table('employees')->where('id', $validated['therapist_id'])->where('Status', 'Active')->first();
+      $therapistId = $therapist->id ?? null;
     }
 
     // Chain under the group's own root row (not necessarily the reference
@@ -2380,12 +2391,12 @@ class booking extends Controller
       'bookings_id' => $reference->bookings_id,
       'booking_type' => $bookingType,
       'booking_mode' => $reference->booking_mode,
-      // Inherited, not hardcoded 0 — a service added after a Direct
-      // check-in is still part of that same Direct visit, not a fresh
-      // ahead-of-time Booking (addNewAssignmentTherapistRow() already
-      // displays it this way client-side; this is what makes it stick
-      // once the row is actually saved).
-      'direct_booking' => $reference->direct_booking ?? 0,
+      // Always Direct, regardless of the reference row's own value — a
+      // service added here happens on the spot, after the client already
+      // checked in, so it's never a fresh ahead-of-time Booking
+      // (addNewAssignmentTherapistRow() already displays it this way
+      // client-side; this is what makes it stick once actually saved).
+      'direct_booking' => 1,
       'clients_id' => $reference->clients_id,
       'parent_booking_services_id' => $parentId,
       'categories_id' => $category->id,
@@ -2596,8 +2607,9 @@ class booking extends Controller
     // which only exists once Start Service actually runs) is what's
     // compared here, since this check has to work at Assign time, before
     // any service has actually started. Gap comes from Booking Time
-    // Setting's own interval (segment_minutes — 30 by default, whatever an
-    // admin configured otherwise) instead of a fixed 30, and is skipped
+    // Setting's own service_gap_minutes (30 by default, whatever an admin
+    // configured otherwise) — a separate setting from segment_minutes,
+    // which only slices the booking table's time grid — and is skipped
     // entirely for a client Request — they specifically asked for this
     // therapist, so the usual spacing rule doesn't apply.
     $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
@@ -2621,11 +2633,11 @@ class booking extends Controller
       ->whereDate('bookings.booking_date', $bookingDate)
       ->pluck('booking_services.planned_start_time');
 
-    if (!$isRequest) {
-      $bookingTimeSetting = $this->getBookingTimeSetting();
-      $gapMinutes = (int) $bookingTimeSetting->segment_minutes;
-      $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
+    $bookingTimeSetting = $this->getBookingTimeSetting();
+    $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
+    $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
 
+    if (!$isRequest) {
       foreach ($otherAssignedToday as $otherStartTime) {
         if (!$otherStartTime) {
           continue;
@@ -2636,6 +2648,35 @@ class booking extends Controller
         if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
           return response()->json([
             'message' => "{$therapist->name} already has another service starting within {$gapMinutes} minutes of {$startTime}.",
+          ], 422);
+        }
+      }
+    }
+
+    // Same client can't have two services starting within the gap either —
+    // this is about the client physically being in one place at a time, not
+    // therapist scheduling preference, so unlike the therapist gap check
+    // above it's NOT skipped for a client Request (asking for a specific
+    // therapist doesn't make the client any less busy at the same moment).
+    if (!empty($service->clients_id)) {
+      $otherClientServicesToday = DB::table('booking_services')
+        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+        ->where('booking_services.clients_id', $service->clients_id)
+        ->where('booking_services.id', '!=', $serviceRowId)
+        ->where('bookings.statuses_id', '!=', 26)
+        ->whereDate('bookings.booking_date', $bookingDate)
+        ->pluck('booking_services.planned_start_time');
+
+      foreach ($otherClientServicesToday as $otherStartTime) {
+        if (!$otherStartTime) {
+          continue;
+        }
+
+        $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+
+        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
+          return response()->json([
+            'message' => "This client already has another service starting within {$gapMinutes} minutes of {$startTime}.",
           ], 422);
         }
       }

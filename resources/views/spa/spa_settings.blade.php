@@ -3337,6 +3337,12 @@
                                                                       <small class="text-danger" id="booking_time_segment-error"></small>
                                                                   </div>
                                                                   <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
+                                                                      <label class="font-weight-bold" for="booking_service_gap">Service Gap (1-100 min)</label>
+                                                                      <input type="number" class="form-control" id="booking_service_gap" min="1" max="100" step="1" value="30">
+                                                                      {{-- <small  class="text-muted d-block">Minimum minutes between two services for the same therapist.</small> --}}
+                                                                      <small class="text-danger" id="booking_service_gap-error"></small>
+                                                                  </div>
+                                                                  <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
                                                                       <label class="font-weight-bold" for="booking_use_ethiopian_calendar">Date Calendar</label>
                                                                       <select class="form-control" id="booking_use_ethiopian_calendar">
                                                                           <option value="1">Ethiopian Calendar</option>
@@ -6350,6 +6356,7 @@ function setBookingTimeSetting(setting) {
     start_time: '08:00:00',
     end_time: '20:00:00',
     segment_minutes: 30,
+    service_gap_minutes: 30,
     use_ethiopian_calendar: true,
     auto_cancel_daily_minutes: null,
     auto_cancel_past_days_enabled: false,
@@ -6364,6 +6371,7 @@ function setBookingTimeSetting(setting) {
   };
 
   const segmentValue = String(parseInt(bookingTimeSetting.segment_minutes, 10) || 30);
+  const serviceGapValue = String(parseInt(bookingTimeSetting.service_gap_minutes, 10) || 30);
 
   const isEthiopianTimeFormat = bookingTimeSetting.time_format === 'ethiopian';
   $('#booking_time_start').val(
@@ -6382,6 +6390,10 @@ function setBookingTimeSetting(setting) {
     .filter('[value="' + segmentValue + '"]')
     .prop('selected', true);
   $('#booking_time_segment').val(segmentValue).trigger('change.select2');
+  // Separate from Segment above — Segment slices the booking table's own
+  // time columns, this is the minimum gap enforced between two services
+  // for the same therapist (assignTherapistToBookingService()).
+  $('#booking_service_gap').val(serviceGapValue);
   $('#booking_use_ethiopian_calendar')
     .val(bookingCalendarSettingToSelectValue(bookingTimeSetting.use_ethiopian_calendar))
     .trigger('change.select2')
@@ -6446,6 +6458,7 @@ function saveBookingTimeSetting() {
         ? ethiopianRawToGregorianTime($('#booking_time_end').val())
         : $('#booking_time_end').val(),
       segment_minutes: $('#booking_time_segment').val(),
+      service_gap_minutes: $('#booking_service_gap').val(),
       use_ethiopian_calendar: $('#booking_use_ethiopian_calendar').val(),
       auto_cancel_daily_minutes: $('#booking_time_auto_cancel_daily_minutes').val(),
       auto_cancel_past_days_enabled: $('#booking_time_auto_cancel_past_days').val(),
@@ -6468,6 +6481,7 @@ function saveBookingTimeSetting() {
       if (errors.start_time) $('#booking_time_start-error').text(errors.start_time[0]);
       if (errors.end_time) $('#booking_time_end-error').text(errors.end_time[0]);
       if (errors.segment_minutes) $('#booking_time_segment-error').text(errors.segment_minutes[0]);
+      if (errors.service_gap_minutes) $('#booking_service_gap-error').text(errors.service_gap_minutes[0]);
       if (errors.use_ethiopian_calendar) $('#booking_use_ethiopian_calendar-error').text(errors.use_ethiopian_calendar[0]);
       if (errors.auto_cancel_daily_minutes) $('#booking_time_auto_cancel_daily_minutes-error').text(errors.auto_cancel_daily_minutes[0]);
       if (errors.auto_cancel_past_days_enabled) $('#booking_time_auto_cancel_past_days-error').text(errors.auto_cancel_past_days_enabled[0]);
