@@ -1820,10 +1820,27 @@
                         </div> --}}
 
 
+                        <!-- Type (spa/salon/gym/clinic) — narrows the
+                             Category/Service list below the same way the
+                             Services page itself now captures a service's
+                             own type. Chosen first: Scope + the target
+                             picker are disabled until this is set. -->
+                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 mb-1" id="consent_service_type_div">
+                            <label class="form-label fw-bold">Type <span class="text-danger">*</span></label>
+                            <select name="consent_service_type" id="consent_service_type_select" class="form-select border border-primary">
+                                <option value="" disabled selected>-Select-</option>
+                                <option value="spa">Spa</option>
+                                <option value="salon">Salon</option>
+                                <option value="gym">Gym</option>
+                                <option value="clinic">Clinic</option>
+                            </select>
+                            <div class="text-danger mt-1" id="consent_service_type_error"></div>
+                        </div>
+
                         <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 text-center mb-1">
 
                             <label class="form-label fw-bold d-block">
-                                Type <span class="text-danger">*</span>
+                                Scope <span class="text-danger">*</span>
                             </label>
 
                             <div class="d-flex justify-content-center align-items-center"
@@ -1834,7 +1851,8 @@
                                           type="radio"
                                           name="selection_type"
                                           id="select_service"
-                                          value="service">
+                                          value="service"
+                                          disabled>
 
                                     <label class="form-check-label" for="select_service">
                                         Service
@@ -1846,7 +1864,8 @@
                                           type="radio"
                                           name="selection_type"
                                           id="select_category"
-                                          value="category">
+                                          value="category"
+                                          disabled>
 
                                     <label class="form-check-label" for="select_category">
                                         Category
@@ -1857,12 +1876,11 @@
 
                         </div>
 
-                        <!-- Service Type select -->
+                        <!-- Target (whichever service or category was picked) -->
                         <div class="col-xl-4  col-lg-4 col-md-6 col-sm-6 col-12 mb-1" id="service_div">
-                            <label class="form-label fw-bold">Service Type <span class="text-danger">*</span></label>
-                            <select name="service_type" id="service_type" class="form-select border border-primary">
-                                <option value="" disabled selected>-Select-</option>
-                                <option selected disabled value="">Select One</option>
+                            <label class="form-label fw-bold">Service/Category <span class="text-danger">*</span></label>
+                            <select name="service_type" id="service_type" class="form-select border border-primary" disabled>
+                                <option value="" disabled selected>Select type first</option>
                             </select>
                             <div class="text-danger mt-1" id="selection_type_error"></div>
                             @error('selection_type')
@@ -4426,6 +4444,24 @@ let spaRoomTherapistOptions = @json(($spa_room_therapists ?? collect())->values(
             preventDuplicates: true,
             newestOnTop: true
           };
+        // Type has to be picked before Scope (Service/Category) becomes
+        // usable — narrows the target list the same way Services itself
+        // now captures type, instead of picking from every service/
+        // category regardless of spa/salon/gym/clinic.
+        $('#consent_service_type_select').on('change', function() {
+            const hasType = !!$(this).val();
+            $('#select_service, #select_category').prop('disabled', !hasType);
+            $('#consent_service_type_error').text('');
+
+            // Changing Type invalidates whatever was already picked below —
+            // reset Scope and the target select rather than leaving a
+            // choice on the screen that no longer matches the new Type.
+            $('input[name="selection_type"]').prop('checked', false);
+            selectionType = null;
+            $('#service_type').empty().append('<option value="" disabled selected>Select type first</option>').prop('disabled', true);
+            initAddConsentModalSelect2();
+        });
+
         $('input[name="selection_type"]').on('change', function() {
             selectionType = $(this).val();
             updateServiceTypeOptions(selectionType);
@@ -4436,15 +4472,24 @@ let spaRoomTherapistOptions = @json(($spa_room_therapists ?? collect())->values(
         });
             initAddConsentModalSelect2();
 
-        // Populate service_type based on radio button selection
+        // Populate service_type based on radio button selection, scoped to
+        // the chosen Type (spa/salon/gym/clinic) — see services_list_spa()/
+        // catagory_list_spa() for how that's filtered server-side.
         function updateServiceTypeOptions(selectionType) {
+            const consentType = $('#consent_service_type_select').val();
+
+            if (!consentType) {
+                $('#consent_service_type_error').text('Select a type first.');
+                return;
+            }
 
             let url = selectionType === 'service' ? '/services_list_spa' : '/category_list_spa';
             $.ajax({
                 url: url,
                 type: 'GET',
+                data: { type: consentType },
                 success: function(data) {
-                    $('#service_type').empty().append('<option selected disabled value="">Select One</option>');
+                    $('#service_type').empty().append('<option selected disabled value="">Select One</option>').prop('disabled', false);
                     let items = selectionType === 'service' ? data.services : data.categories;
                     items.forEach(function(item) {
                         let value = selectionType === 'service' ? item.id : item.id;
@@ -4464,13 +4509,15 @@ let spaRoomTherapistOptions = @json(($spa_room_therapists ?? collect())->values(
         }
 
         function updateServiceTypeOptions_edit(selectionType, selectedValue = null, disable = false) {
+            const consentType = $('#consent_service_type_select').val();
             let url = selectionType === 'service' ? '/services_list_spa' : '/category_list_spa';
 
             $.ajax({
                 url: url,
                 type: 'GET',
+                data: { type: consentType },
                 success: function(data) {
-                    $('#service_type').empty().append('<option selected disabled value="">Select One</option>');
+                    $('#service_type').empty().append('<option selected disabled value="">Select One</option>').prop('disabled', false);
 
                     let items = selectionType === 'service' ? data.services : data.categories;
                     items.forEach(function(item) {
@@ -7653,7 +7700,13 @@ $(document)
                   title: $('#concent_title').val(),
                   description: $('#concent_description').val(),
                   question_status: $('#question_status').val(),
-                  service_type: $('#service_type').val(),
+                  // target_id: the picked category/service's own id.
+                  // consent_service_type: the real spa/salon/gym/clinic
+                  // value — store_questions() writes that into
+                  // concet_spas.service_type now (see its own comment for
+                  // why this used to collide with selectionType).
+                  target_id: $('#service_type').val(),
+                  consent_service_type: $('#consent_service_type_select').val(),
                   selectionType: selectionType,
                   questions: []
               };
@@ -9318,12 +9371,19 @@ $(document)
 
                   const { concet, question, options } = response;
 
-                  if (concet.service_type === 'service') {
+                  // Scope (Service vs Category) is read from which id is
+                  // actually set, not from service_type — that column now
+                  // holds the real spa/salon/gym/clinic type (previously
+                  // it held "service"/"category" itself, a mislabeled
+                  // duplicate of this same information).
+                  $('#consent_service_type_select').val(concet.service_type || '').prop('disabled', true).trigger('change');
+
+                  if (concet.services_id) {
                       $('#select_service').prop('checked', true);
                       updateServiceTypeOptions_edit('service', concet.services_id, true);
                   }
 
-                  if (concet.service_type === 'category') {
+                  if (concet.categories_id) {
                       $('#select_category').prop('checked', true);
                       updateServiceTypeOptions_edit('category', concet.categories_id, true);
                   }
@@ -9340,7 +9400,6 @@ $(document)
                   $('#question_id').val(question.id);
 
                   $('#question_language').val(concet.language || '').prop('disabled', true).trigger('change');
-                  $('#service_type').val(concet.service_type || '').prop('disabled', true).trigger('change');
                   $('#concent_title').val(concet.title || '').prop('disabled', true);
                   $('#concent_description').val(concet.description || '').prop('disabled', true);
                   $('#question_status').val(concet.status_id || '').prop('disabled', true).trigger('change');
@@ -9556,19 +9615,25 @@ $(document)
                   // Set form type and IDs
                   $('#form_type').val('multiple');
                   $('#question_id').val('');
-                  selectionType = concet.service_type;
+                  // Scope read from which id is actually set (see the
+                  // single-question edit handler's own comment above) —
+                  // service_type now holds the real type, not "service"/
+                  // "category" anymore.
+                  selectionType = concet.services_id ? 'service' : (concet.categories_id ? 'category' : null);
+                  $('#consent_service_type_select').val(concet.service_type || '').trigger('change');
 
                   if(concet.status_id == 9) {
                               // Set consent info (editable)
                     $('#question_language').val(concet.language || '').prop('disabled', false).trigger('change');
+                    $('#consent_service_type_select').prop('disabled', false);
 
                     $('#concent_title').val(concet.title || '').prop('disabled', false);
-                      if (concet.service_type === 'service') {
+                      if (concet.services_id) {
                           $('#select_service').prop('checked', true);
                           updateServiceTypeOptions_edit('service', concet.services_id, false);
                       }
 
-                      if (concet.service_type === 'category') {
+                      if (concet.categories_id) {
                           $('#select_category').prop('checked', true);
                           updateServiceTypeOptions_edit('category', concet.categories_id, false);
                       }
@@ -9706,13 +9771,14 @@ $(document)
                   }
                   if(concet.status_id == 10) {
                       $('#question_language').val(concet.language || '').prop('disabled', true).trigger('change');
+                      $('#consent_service_type_select').prop('disabled', true);
 
-                      if (concet.service_type === 'service') {
+                      if (concet.services_id) {
                           $('#select_service').prop('checked', true);
                           updateServiceTypeOptions_edit('service', concet.services_id, true);
                       }
 
-                      if (concet.service_type === 'category') {
+                      if (concet.categories_id) {
                           $('#select_category').prop('checked', true);
                           updateServiceTypeOptions_edit('category', concet.categories_id, true);
                       }

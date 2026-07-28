@@ -621,7 +621,8 @@
    — it needs the exact same rules as .assignment-attendance-table since it
    used to just be a table sharing that class, before the card rewrite. */
 .assignment-attendance-table .status-badge,
-.assignment-therapist-cards .status-badge {
+.assignment-therapist-cards .status-badge,
+.booking-info-details-table .status-badge {
     padding: 3px 10px;
     border-radius: 6px;
     font-size: 11px;
@@ -631,19 +632,22 @@
 }
 
 .assignment-attendance-table .status-active,
-.assignment-therapist-cards .status-active {
+.assignment-therapist-cards .status-active,
+.booking-info-details-table .status-active {
     background: #28c76f;
     color: #fff;
 }
 
 .assignment-attendance-table .status-confirmed,
-.assignment-therapist-cards .status-confirmed {
+.assignment-therapist-cards .status-confirmed,
+.booking-info-details-table .status-confirmed {
     background: #198754;
     color: #fff;
 }
 
 .assignment-attendance-table .status-draft,
-.assignment-therapist-cards .status-draft {
+.assignment-therapist-cards .status-draft,
+.booking-info-details-table .status-draft {
     background: #6c757d;
     color: #fff;
 }
@@ -651,34 +655,38 @@
 /* Therapist Timing "R"/"A" selection-mode badges — distinct colors so
    Request and Assignment are easy to tell apart at a glance. */
 .assignment-attendance-table .status-request,
-.assignment-therapist-cards .status-request {
+.assignment-therapist-cards .status-request,
+.booking-info-details-table .status-request {
     background: #FD7E14;
     color: #fff;
 }
 
 .assignment-attendance-table .status-assignment,
-.assignment-therapist-cards .status-assignment {
+.assignment-therapist-cards .status-assignment,
+.booking-info-details-table .status-assignment {
     background: #20C997;
     color: #212529;
 }
 
 /* Customer Assignment status badges — same colors as the Frontdesk
    booking-card status text (.booking-card-status.<slug>), so "Checked In"
-   etc. read the same way in both places. */
-.assignment-attendance-table .status-booked, .assignment-therapist-cards .status-booked { background: #6c757d; color: #fff; }
-.assignment-attendance-table .status-checked-in, .assignment-therapist-cards .status-checked-in { background: #6F42C1; color: #fff; }
-.assignment-attendance-table .status-confirmed-booking, .assignment-therapist-cards .status-confirmed-booking { background: #FFC107; color: #212529; }
-.assignment-attendance-table .status-waiting-therapist, .assignment-therapist-cards .status-waiting-therapist { background: #FFC107; color: #212529; }
-.assignment-attendance-table .status-assigned, .assignment-therapist-cards .status-assigned { background: #17A2B8; color: #fff; }
-.assignment-attendance-table .status-in-service, .assignment-therapist-cards .status-in-service { background: #2196F3; color: #fff; }
-.assignment-attendance-table .status-service-completed, .assignment-therapist-cards .status-service-completed { background: #20C997; color: #212529; }
-.assignment-attendance-table .status-ready-payment, .assignment-therapist-cards .status-ready-payment { background: #FD7E14; color: #fff; }
-.assignment-attendance-table .status-invoice-generated, .assignment-therapist-cards .status-invoice-generated { background: #495057; color: #fff; }
-.assignment-attendance-table .status-partially-paid, .assignment-therapist-cards .status-partially-paid { background: #E0A800; color: #212529; }
-.assignment-attendance-table .status-paid, .assignment-therapist-cards .status-paid { background: #198754; color: #fff; }
-.assignment-attendance-table .status-closed, .assignment-therapist-cards .status-closed { background: #6C757D; color: #fff; }
-.assignment-attendance-table .status-cancelled, .assignment-therapist-cards .status-cancelled { background: #DC3545; color: #fff; }
-.assignment-attendance-table .status-no-show, .assignment-therapist-cards .status-no-show { background: #842029; color: #fff; }
+   etc. read the same way in both places. .booking-info-details-table is
+   the Frontdesk Booking Information modal's own Spa/Salon details tables —
+   same per-service status badges, needing the exact same colors. */
+.assignment-attendance-table .status-booked, .assignment-therapist-cards .status-booked, .booking-info-details-table .status-booked { background: #6c757d; color: #fff; }
+.assignment-attendance-table .status-checked-in, .assignment-therapist-cards .status-checked-in, .booking-info-details-table .status-checked-in { background: #6F42C1; color: #fff; }
+.assignment-attendance-table .status-confirmed-booking, .assignment-therapist-cards .status-confirmed-booking, .booking-info-details-table .status-confirmed-booking { background: #FFC107; color: #212529; }
+.assignment-attendance-table .status-waiting-therapist, .assignment-therapist-cards .status-waiting-therapist, .booking-info-details-table .status-waiting-therapist { background: #FFC107; color: #212529; }
+.assignment-attendance-table .status-assigned, .assignment-therapist-cards .status-assigned, .booking-info-details-table .status-assigned { background: #17A2B8; color: #fff; }
+.assignment-attendance-table .status-in-service, .assignment-therapist-cards .status-in-service, .booking-info-details-table .status-in-service { background: #2196F3; color: #fff; }
+.assignment-attendance-table .status-service-completed, .assignment-therapist-cards .status-service-completed, .booking-info-details-table .status-service-completed { background: #20C997; color: #212529; }
+.assignment-attendance-table .status-ready-payment, .assignment-therapist-cards .status-ready-payment, .booking-info-details-table .status-ready-payment { background: #FD7E14; color: #fff; }
+.assignment-attendance-table .status-invoice-generated, .assignment-therapist-cards .status-invoice-generated, .booking-info-details-table .status-invoice-generated { background: #495057; color: #fff; }
+.assignment-attendance-table .status-partially-paid, .assignment-therapist-cards .status-partially-paid, .booking-info-details-table .status-partially-paid { background: #E0A800; color: #212529; }
+.assignment-attendance-table .status-paid, .assignment-therapist-cards .status-paid, .booking-info-details-table .status-paid { background: #198754; color: #fff; }
+.assignment-attendance-table .status-closed, .assignment-therapist-cards .status-closed, .booking-info-details-table .status-closed { background: #6C757D; color: #fff; }
+.assignment-attendance-table .status-cancelled, .assignment-therapist-cards .status-cancelled, .booking-info-details-table .status-cancelled { background: #DC3545; color: #fff; }
+.assignment-attendance-table .status-no-show, .assignment-therapist-cards .status-no-show, .booking-info-details-table .status-no-show { background: #842029; color: #fff; }
 
 /* Booking Info modal DataTable search */
 #booking_info_modal .booking-info-dt-search-wrap,
@@ -10450,8 +10458,13 @@ $useEthiopianBookingCalendar = !(
                             // "Mini previous work" — how many services this
                             // therapist already has today, visible before
                             // picking rather than only warned about after.
+                            // Also stashed as data-* on the option itself
+                            // (not just shown in the label text) so the
+                            // Assign confirmation step can read it back by
+                            // the currently-selected option, without a
+                            // second round trip.
                             const workedToday = t.services_today ? ' · ' + t.services_today + ' today' : '';
-                            return '<option value="' + t.id + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
+                            return '<option value="' + t.id + '" data-name="' + bookingInfoEscape(t.name) + '" data-services-today="' + (t.services_today || 0) + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
                         }).join('');
 
                         $select.html('<option value="">Select therapist</option>' + options).prop('disabled', false);
@@ -10701,6 +10714,17 @@ $useEthiopianBookingCalendar = !(
                 '</div>';
             }
 
+            // "Therapist" field label + a small inline info icon — opens
+            // Employee Information (the same right-slide panel the
+            // Therapist Timing tab's own info icon uses) for whichever
+            // therapist is currently selected in this same field, so staff
+            // can check a candidate's work-done-today history before
+            // committing (see the .assignment-therapist-select-info-btn
+            // delegated handler below).
+            function assignmentTherapistFieldLabelWithInfo() {
+                return 'Therapist <a href="javascript:void(0)" class="assignment-therapist-select-info-btn" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a>';
+            }
+
             function renderAssignmentTherapistItems(items) {
                 const $container = $('#assignment_therapist_items_container');
                 $container.empty();
@@ -10830,7 +10854,7 @@ $useEthiopianBookingCalendar = !(
                                                 '<option value="request"' + (String(item.selection_mode || '').toLowerCase() === 'request' ? ' selected' : '') + '>Request</option>' +
                                             '</select>'
                                         ) +
-                                        assignmentTherapistField('Therapist',
+                                        assignmentTherapistField(assignmentTherapistFieldLabelWithInfo(),
                                             '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" title="Earliest punched-in therapist is preselected"><option value="">Loading...</option></select>' +
                                             '<small class="text-danger d-block font-weight-bold assignment-therapist-item-select-error"></small>'
                                         ) +
@@ -10995,12 +11019,13 @@ $useEthiopianBookingCalendar = !(
                             const options = therapists.map(function (t) {
                                 // "Mini previous work" — how many services
                                 // this therapist already has today, visible
-                                // before picking rather than only warned
-                                // about after (see the repeat-assignment
-                                // toastr on submit for the after-the-fact
-                                // version of this same nudge).
+                                // before picking. Also stashed as data-* on
+                                // the option itself so the Assign
+                                // confirmation step can read it back by the
+                                // currently-selected option, without a
+                                // second round trip.
                                 const workedToday = t.services_today ? ` · ${t.services_today} today` : '';
-                                return `<option value="${t.id}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
+                                return `<option value="${t.id}" data-name="${bookingInfoEscape(t.name)}" data-services-today="${t.services_today || 0}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
                             }).join('');
 
                             $select.html(options).prop('disabled', false);
@@ -11179,7 +11204,7 @@ $useEthiopianBookingCalendar = !(
                                 // mode; Assignment mode picks its therapist
                                 // later, at real Assign time, once this
                                 // shows up as a normal pending card.
-                                assignmentTherapistField('Therapist',
+                                assignmentTherapistField(assignmentTherapistFieldLabelWithInfo(),
                                     '<select class="selectpicker assignment-therapist-item-select" data-style="btn btn-outline-secondary btn-sm" data-width="100%" data-live-search="true" disabled><option value="">Select category first</option></select>' +
                                     '<small class="text-danger d-block font-weight-bold assignment-therapist-item-select-error"></small>'
                                 ) +
@@ -11327,6 +11352,31 @@ $useEthiopianBookingCalendar = !(
                 refreshSelectpicker($category);
             });
 
+            // Therapist only matters for a new row in Request mode (see
+            // addServiceToBooking()'s own Request-mode handling server-side
+            // — Assignment mode always saves therapists_id as null there,
+            // no matter what's picked here). Disabling and clearing the
+            // select otherwise makes that visually obvious, instead of
+            // letting staff pick someone who then silently isn't saved
+            // because Selection Mode was left on (or switched back to)
+            // Assignment.
+            function syncNewRowTherapistRequestMode($row) {
+                const $therapist = $row.find('select.assignment-therapist-item-select');
+                const isRequest = ($row.find('select.assignment-therapist-item-new-selection-mode').val() || 'assignment') === 'request';
+
+                $therapist.prop('disabled', !isRequest);
+
+                if (!isRequest) {
+                    $therapist.val('');
+                }
+
+                refreshSelectpicker($therapist);
+            }
+
+            $(document).on('changed.bs.select change', '#assignment_therapist_items_container select.assignment-therapist-item-new-selection-mode', function () {
+                syncNewRowTherapistRequestMode($(this).closest('.assignment-therapist-item-block'));
+            });
+
             // New row's own Category -> Service/Therapist cascade — separate
             // from the existing-row Category display (plain text, not
             // editable) since only a new row actually has one of these to
@@ -11377,7 +11427,13 @@ $useEthiopianBookingCalendar = !(
                         refreshSelectpicker($service);
                     });
 
-                loadAssignmentTherapistOptionsByCategoryInto(categoryId, bookingType, $therapist);
+                loadAssignmentTherapistOptionsByCategoryInto(categoryId, bookingType, $therapist).done(function () {
+                    // Runs after the loader's own .done() (options loaded,
+                    // select re-enabled) — re-disables it again if
+                    // Selection Mode isn't Request, since that loader
+                    // always leaves it enabled regardless of mode.
+                    syncNewRowTherapistRequestMode($row);
+                });
             });
 
             $('#assignment_booking_assign_therapist_action').on('click', function (e) {
@@ -11824,12 +11880,16 @@ $useEthiopianBookingCalendar = !(
                         $startTime.removeClass('is-invalid');
                     }
 
+                    const $selectedTherapistOption = $select.find('option:selected');
+
                     submissions.push({
                         $block: $block,
                         isNewRow: false,
                         serviceId: serviceId,
                         selectionMode: selectionMode,
                         therapistId: therapistId,
+                        therapistName: $selectedTherapistOption.data('name') || '',
+                        therapistServicesToday: parseInt($selectedTherapistOption.data('services-today'), 10) || 0,
                         floor: floor,
                         roomId: roomId,
                         startTime: startTime
@@ -11885,6 +11945,21 @@ $useEthiopianBookingCalendar = !(
                 const $action = $(this);
                 const anyNewRow = submissions.some(function (s) { return s.isNewRow; });
 
+                // Same "already worked today" nudge assignTherapistToBookingService()
+                // itself returns after the fact — surfaced here instead as
+                // part of the confirmation step, using the still-unfinished
+                // services_today count already stashed on each Therapist
+                // option (see openAssignTherapistPicker()'s loaders). Asked
+                // one at a time, per therapist — its own confirmation, kept
+                // separate from the generic Assign one below rather than
+                // folded into its message — so cancelling one just drops
+                // that row from the batch instead of aborting everything
+                // or silently letting it through. Skipped for Request mode,
+                // same exception the backend's own version makes.
+                const flaggedForRepeatWarning = submissions.filter(function (s) {
+                    return !s.isNewRow && s.selectionMode !== 'request' && s.therapistServicesToday > 0;
+                });
+
                 // Actually posts the batch — split out so it can run only
                 // after the confirmation modal below is accepted, instead
                 // of firing the moment Assign is clicked.
@@ -11901,6 +11976,13 @@ $useEthiopianBookingCalendar = !(
                     // so they can all show alongside the one success toast
                     // below instead of getting lost among several requests.
                     const repeatAssignmentWarnings = [];
+                    // A new row has no real booking_services id (and so no
+                    // data-service-id) until assignment-add-service's own
+                    // response hands one back — collected here so the
+                    // just-created row(s) can be re-checked after the
+                    // refresh below, the same way an already-existing
+                    // checked row already is.
+                    const newlyCreatedServiceIds = [];
                     const requests = submissions.map(function (s) {
                         // A new row only ever creates the service here — no
                         // chained assign call, no Floor/Room/Start Time to send
@@ -11929,7 +12011,11 @@ $useEthiopianBookingCalendar = !(
                             });
 
                         if (s.isNewRow) {
-                            return request;
+                            return request.done(function (response) {
+                                if (response && response.booking_service_id) {
+                                    newlyCreatedServiceIds.push(response.booking_service_id);
+                                }
+                            });
                         }
 
                         request.done(function (response) {
@@ -11975,7 +12061,7 @@ $useEthiopianBookingCalendar = !(
                         // along with every other place a service's status shows
                         // (Client Assignment table, Therapist Timing, Frontdesk
                         // grid, Booking Information modal).
-                        refreshAfterAssignmentServiceAction();
+                        refreshAfterAssignmentServiceAction(newlyCreatedServiceIds);
                     }).fail(function (xhr) {
                         if (typeof toastr !== 'undefined') {
                             toastr.error(xhr.responseJSON?.message || 'Failed to assign one or more therapists.');
@@ -11993,21 +12079,75 @@ $useEthiopianBookingCalendar = !(
                     });
                 }
 
-                showBookingActionConfirmation({
-                    title: anyNewRow
-                        ? (submissions.length > 1 ? 'Add Services' : 'Add Service')
-                        : (submissions.length > 1 ? 'Assign Therapists' : 'Assign Therapist'),
-                    message: anyNewRow
-                        ? 'Add the new service(s) now? They will show as Checked In and can be assigned a therapist separately afterward.'
-                        : (submissions.length > 1
-                            ? 'Assign the selected therapist(s) to ' + submissions.length + ' service(s) now?'
-                            : 'Assign the selected therapist to this service now?'),
-                    confirmText: anyNewRow ? 'Add Service' : 'Assign',
-                    actionSelector: '#assignment_therapist_confirm_btn',
-                    onConfirm: function () {
-                        proceedWithAssignmentSubmit();
+                // The generic "Assign the selected therapist(s)..." step —
+                // unchanged from before, just moved into its own function so
+                // the repeat-warning chain below can run first and land here
+                // once every flagged therapist has been individually
+                // resolved. anyNewRow/submissions.length are still accurate
+                // at that point: this chain only ever drops non-new-row
+                // entries (isNewRow is never part of the filter), so whether
+                // any new row exists can't change, and submissions.length is
+                // read fresh here (not a stale snapshot).
+                function showFinalAssignConfirmation() {
+                    if (!submissions.length) {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.warning('Nothing left to assign — every flagged row was skipped.');
+                        }
+                        return;
                     }
-                });
+
+                    showBookingActionConfirmation({
+                        title: anyNewRow
+                            ? (submissions.length > 1 ? 'Add Services' : 'Add Service')
+                            : (submissions.length > 1 ? 'Assign Therapists' : 'Assign Therapist'),
+                        message: anyNewRow
+                            ? 'Add the new service(s) now? They will show as Checked In and can be assigned a therapist separately afterward.'
+                            : (submissions.length > 1
+                                ? 'Assign the selected therapist(s) to ' + submissions.length + ' service(s) now?'
+                                : 'Assign the selected therapist to this service now?'),
+                        confirmText: anyNewRow ? 'Add Service' : 'Assign',
+                        actionSelector: '#assignment_therapist_confirm_btn',
+                        onConfirm: function () {
+                            proceedWithAssignmentSubmit();
+                        }
+                    });
+                }
+
+                // Walks flaggedForRepeatWarning one at a time — each gets
+                // its own confirmation naming that specific therapist.
+                // Confirming moves to the next; cancelling drops just that
+                // submission from the batch (splice, not a full abort) and
+                // still moves on. Once the whole list is worked through
+                // (including the empty-list case, when nothing was flagged
+                // at all), the normal Assign confirmation runs for whatever
+                // remains.
+                function resolveNextRepeatWarning(index) {
+                    if (index >= flaggedForRepeatWarning.length) {
+                        showFinalAssignConfirmation();
+                        return;
+                    }
+
+                    const flagged = flaggedForRepeatWarning[index];
+
+                    showBookingActionConfirmation({
+                        title: 'Already Assigned Today',
+                        message: (flagged.therapistName || 'This therapist') + ' is already assigned to another service today — consider giving another therapist a chance. Continue with this assignment anyway?',
+                        confirmText: 'Assign Anyway',
+                        actionSelector: '#assignment_therapist_confirm_btn',
+                        onConfirm: function () {
+                            resolveNextRepeatWarning(index + 1);
+                        },
+                        onCancel: function () {
+                            const idx = submissions.indexOf(flagged);
+                            if (idx !== -1) {
+                                submissions.splice(idx, 1);
+                            }
+                            resolveNextRepeatWarning(index + 1);
+                        }
+                    });
+                }
+
+                resolveNextRepeatWarning(0);
             });
 
             // ---- Assign modal footer Actions: Start Service / Finish
@@ -12040,7 +12180,7 @@ $useEthiopianBookingCalendar = !(
             // since it depends on the just-refreshed item list, this
             // modal's own Basic Information/table and the Assignment
             // Information modal underneath it.
-            function refreshAfterAssignmentServiceAction() {
+            function refreshAfterAssignmentServiceAction(newlyCreatedServiceIds) {
                 if (assignmentCustomersTable) {
                     assignmentCustomersTable.ajax.reload(null, false);
                 }
@@ -12064,11 +12204,17 @@ $useEthiopianBookingCalendar = !(
                 // more than one) so the very next action (e.g. Finish
                 // Service right after Start Service) can just run, instead
                 // of staff having to re-find and re-check the rows every
-                // single time.
+                // single time. A brand-new "+ Add Service" row has no
+                // data-service-id yet at this point (it isn't a real
+                // booking_services row until the server creates it), so a
+                // checked new row can't be found this way — its real id
+                // (returned by the create call) is passed in separately as
+                // newlyCreatedServiceIds and merged in below instead.
                 const lastCheckedServiceIds = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
                     .map(function () {
                         return String($(this).closest('.assignment-therapist-item-block').data('service-id'));
-                    }).get();
+                    }).get()
+                    .concat((newlyCreatedServiceIds || []).map(String));
 
                 // Assign/Start/Finish/Undo all keep the Assign modal open
                 // on success instead of closing it, so this always rebuilds
@@ -12434,12 +12580,12 @@ $useEthiopianBookingCalendar = !(
                 initBookingInfoDetailsTable('#employeeInfoTasksTable');
             }
 
-            $(document).on('click', '.assignment-employee-info-btn', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-
-                const employeeId = $(this).data('employee-id');
-
+            // Shared by both the Therapist Timing table's own info icon
+            // (data-employee-id, a fixed value per row) and the Assign
+            // modal's inline Therapist-select info icon (which has no
+            // fixed id of its own — it looks up whichever therapist is
+            // currently selected in its own row at click time instead).
+            function openEmployeeInfoModal(employeeId) {
                 if (!employeeId) {
                     return;
                 }
@@ -12465,6 +12611,35 @@ $useEthiopianBookingCalendar = !(
                         toastr.error(xhr.responseJSON?.message || 'Failed to load employee assignment info.');
                     }
                 });
+            }
+
+            $(document).on('click', '.assignment-employee-info-btn', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openEmployeeInfoModal($(this).data('employee-id'));
+            });
+
+            // Inline info icon next to the Assign modal's own Therapist
+            // select (both the pending-row picker and the "+ Add Service"
+            // Request-mode one) — reads whichever therapist is currently
+            // selected in that same field at click time, so staff can peek
+            // at a candidate's work-done-today history before committing,
+            // without leaving the Assign modal for the Therapist Timing tab.
+            $(document).on('click', '.assignment-therapist-select-info-btn', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const $select = $(this).closest('.assignment-therapist-field').find('select.assignment-therapist-item-select');
+                const employeeId = $select.val();
+
+                if (!employeeId) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning('Select a therapist first.');
+                    }
+                    return;
+                }
+
+                openEmployeeInfoModal(employeeId);
             });
 
             $(document).on('click', '#assignmentCustomersTable tbody tr', function (e) {
@@ -14047,6 +14222,9 @@ $useEthiopianBookingCalendar = !(
                 $('#booking_confirmation_method').val('');
                 $('#booking_confirmation_method-error').text('');
                 $('#confirmButton').text(options.confirmText || 'Confirm');
+
+                let wasConfirmed = false;
+
                 $('#confirmButton').off('click').on('click', function () {
                     const confirmationMethod = $('#booking_confirmation_method').val();
                     const reason = ($('#confirm_reason').val() || '').trim();
@@ -14061,9 +14239,26 @@ $useEthiopianBookingCalendar = !(
                         return;
                     }
 
+                    wasConfirmed = true;
                     $('#confirmationModal').modal('hide');
                     options.onConfirm($(options.actionSelector), confirmationMethod, reason);
                 });
+
+                // Optional — only fires when the modal is dismissed WITHOUT
+                // confirming (Cancel/X/backdrop/Esc). Most callers don't
+                // need this (not confirming just means nothing happens),
+                // but a confirmation chain (e.g. the Assign flow's per-
+                // therapist repeat-use warnings) needs to know "the user
+                // said no" too, so it can move on to the next one either
+                // way instead of stalling. Namespaced + .one() so each call
+                // only ever fires its own callback once, not a previous
+                // call's leftover handler.
+                $('#confirmationModal').off('hidden.bs.modal.confirmationCancel').one('hidden.bs.modal.confirmationCancel', function () {
+                    if (!wasConfirmed && typeof options.onCancel === 'function') {
+                        options.onCancel();
+                    }
+                });
+
                 $('#confirmationModal').modal('show');
             }
 
