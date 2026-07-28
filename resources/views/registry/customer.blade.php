@@ -643,7 +643,7 @@
                                             <div class="col-xl-4 col-lg-4 col-md-6 col-sm-6 col-12 mb-1 non_editable_containers">
                                                 <label class="form_lbl" title="Customer and/or Supplier Name">Name<b style="color: red; font-size:16px;">*</b></label>
                                                 <input type="hidden" placeholder="customerid" class="form-control" name="id" id="id" onkeyup="cusNameCV();" />
-                                                <input type="text" placeholder="Enter customer and/or supplier here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
+                                                <input type="text" placeholder="Enter customer and/or supplier name here" class="form-control mainforminp" name="name" id="name" @can('Edit-Transactions') ondblclick="adjustprop(this);" @endcan onkeyup="cusNameCV();" />
                                                 <span class="text-danger">
                                                     <strong id="name-error" class="errordatalabel"></strong>
                                                 </span>

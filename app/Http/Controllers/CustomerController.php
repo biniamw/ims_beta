@@ -493,9 +493,9 @@ class CustomerController extends Controller
             'Memo' => ['nullable'],
             'CustomerStatus' => ['nullable'],
 
-            'PhoneNumber' => ['nullable','different:OfficePhoneNumber'],
-            'OfficePhoneNumber' => ['nullable','different:PhoneNumber'],
-            'EmailAddress' => ['nullable'],
+            // 'PhoneNumber' => ['nullable','different:OfficePhoneNumber'],
+            // 'OfficePhoneNumber' => ['nullable','different:PhoneNumber'],
+            'EmailAddress' => ['nullable','email'],
             'Country' => ['required'],
             'city' => ['nullable'],
             'subcity' => ['nullable'],
@@ -520,57 +520,57 @@ class CustomerController extends Controller
             'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allowed'],
         ]);
 
-        $validator->after(function ($validator) use ($request, $findid) {
+        // $validator->after(function ($validator) use ($request, $findid) {
             
-            $name = $request->name;
-            $tin = $request->TinNumber;
-            $vat = $request->VatNumber;
+        //     $name = $request->name;
+        //     $tin = $request->TinNumber;
+        //     $vat = $request->VatNumber;
             
-            // Build the query
-            $query = DB::table('customers');
+        //     // Build the query
+        //     $query = DB::table('customers');
             
-            if (!empty($tin) && !empty($vat)) {
-                // Check combination 1: name + taxid + vat
-                $query->where(function ($q) use ($name, $tin, $vat, $findid) {
-                    $q->where('Name', $name)
-                    ->where('TinNumber', $tin)
-                    ->where('VatNumber', $vat);
-                });
-            }
+        //     if (!empty($tin) && !empty($vat)) {
+        //         // Check combination 1: name + taxid + vat
+        //         $query->where(function ($q) use ($name, $tin, $vat, $findid) {
+        //             $q->where('Name', $name)
+        //             ->where('TinNumber', $tin)
+        //             ->where('VatNumber', $vat);
+        //         });
+        //     }
             
-            // Check combination 2: name + taxid (when vat is null)
-            if (empty($vat) && !empty($tin)) {
-                $query->orWhere(function ($q) use ($name, $tin) {
-                    $q->where('Name', $name)
-                      ->where('TinNumber', $tin);
-                });
-            }
+        //     // Check combination 2: name + taxid (when vat is null)
+        //     if (empty($vat) && !empty($tin)) {
+        //         $query->orWhere(function ($q) use ($name, $tin) {
+        //             $q->where('Name', $name)
+        //               ->where('TinNumber', $tin);
+        //         });
+        //     }
             
-            // Check combination 3: name + vat (when taxid is null)
-            if (empty($tin) && !empty($vat)) {
-                $query->orWhere(function ($q) use ($name, $vat) {
-                    $q->where('Name', $name)
-                      ->where('VatNumber', $vat);
-                });
-            }
+        //     // Check combination 3: name + vat (when taxid is null)
+        //     if (empty($tin) && !empty($vat)) {
+        //         $query->orWhere(function ($q) use ($name, $vat) {
+        //             $q->where('Name', $name)
+        //               ->where('VatNumber', $vat);
+        //         });
+        //     }
 
-            if (empty($tin) && empty($vat)) {
-                $query->orWhere(function ($q) use ($name) {
-                    $q->where('Name', $name);
-                });
-            }
+        //     if (empty($tin) && empty($vat)) {
+        //         $query->orWhere(function ($q) use ($name) {
+        //             $q->where('Name', $name);
+        //         });
+        //     }
             
-            // Ignore current record for update
-            if ($findid != null) {
-                $query->where('id', '!=', $findid);
-            }
+        //     // Ignore current record for update
+        //     if ($findid != null) {
+        //         $query->where('id', '!=', $findid);
+        //     }
             
-            $exists = $query->exists();
+        //     $exists = $query->exists();
     
-            if($exists){
-                $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
-            }
-        });
+        //     if($exists){
+        //         $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
+        //     }
+        // });
 
         $validator->sometimes('TinNumber', [
             'required',
@@ -579,12 +579,11 @@ class CustomerController extends Controller
             function ($attribute, $value, $fail) {
                 $length = strlen($value);
                 if (!in_array($length, [10, 13])) {
-                    $fail('The tin number must be exactly 10 or 13 numeric digits.');
+                    $fail('The tin must be exactly 10 or 13 numeric digits.');
                 }
             },
         ], function ($input) {
-            // ✅ Only apply when checkbox is ticked
-            return $input->is_foreigner == true || $input->is_foreigner == 'on' || $input->is_foreigner == null;
+            return $input->is_foreigner == null;
         });
 
         $validator->sometimes('VatNumber', [
@@ -593,13 +592,44 @@ class CustomerController extends Controller
             'regex:/^[0-9]+$/',
             function ($attribute, $value, $fail) {
                 $length = strlen($value);
-                if (!in_array($length, [10, 13])) {
-                    $fail('The vat reg. number must be exactly 10 or 13 numeric digits.');
+                if (!in_array($length, [10])) {
+                    $fail('The vat reg. number must be exactly 10 numeric digits.');
                 }
             },
         ], function ($input) {
-            // ✅ Only apply when checkbox is ticked
-            return $input->is_foreigner == true || $input->is_foreigner == 'on' || $input->is_foreigner == null;
+            return $input->is_foreigner == null;
+        });
+
+        $validator->sometimes('PhoneNumber', [
+            'nullable',
+            'different:OfficePhoneNumber',
+            'string',
+            'regex:/^(09|07)\d{8}$/',
+            Rule::unique('customers','PhoneNumber')->ignore($findid),
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10])) {
+                    $fail('The phone number format is incorrect. Use 09 or 07 format');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
+        });
+
+        $validator->sometimes('OfficePhoneNumber', [
+            'nullable',
+            'different:PhoneNumber',
+            'string',
+            'regex:/^(09|07)\d{8}$/',
+            Rule::unique('customers','OfficePhoneNumber')->ignore($findid),
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10])) {
+                    $fail('The optional phone number format is incorrect. Use 09 or 07 format');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
         });
 
         $validator->sometimes('DefaultPayment', 'required', function($request) use($category_data) {
