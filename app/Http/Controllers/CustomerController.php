@@ -477,7 +477,6 @@ class CustomerController extends Controller
         $customerids = $cprefix.$rnumberPadding;
         $category_data = implode('&', array_filter($request->CustomerCategory ?? []));
 
-
         $validator = Validator::make($request->all(), [
             'entity_cs' => ['required'],
             'CustomerCategory' => ['required'],
@@ -485,16 +484,11 @@ class CustomerController extends Controller
             'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
             'name' => ['required','min:2','max:255',Rule::unique('customers','Name')->ignore($findid)],
             'Sector' => ['nullable'],
-            //'TinNumber' => ['required_without:is_foreigner'],
-            //'TinNumber' => ['required_if:is_foreigner,true,on,1','string','regex:/^\d{10}$|^\d{13}$/'],
-            //'VatNumber' => ['nullable'],
             'VatDeduct' => ['nullable'],
             'WitholdDeduct' => ['nullable'],
             'Memo' => ['nullable'],
             'CustomerStatus' => ['nullable'],
 
-            // 'PhoneNumber' => ['nullable','different:OfficePhoneNumber'],
-            // 'OfficePhoneNumber' => ['nullable','different:PhoneNumber'],
             'EmailAddress' => ['nullable','email'],
             'Country' => ['required'],
             'city' => ['nullable'],
@@ -519,58 +513,6 @@ class CustomerController extends Controller
             'CreditSalesAdditionPercentage' => ['required_if:IsAllowedCreditSales,Allowed'],
             'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allowed'],
         ]);
-
-        // $validator->after(function ($validator) use ($request, $findid) {
-            
-        //     $name = $request->name;
-        //     $tin = $request->TinNumber;
-        //     $vat = $request->VatNumber;
-            
-        //     // Build the query
-        //     $query = DB::table('customers');
-            
-        //     if (!empty($tin) && !empty($vat)) {
-        //         // Check combination 1: name + taxid + vat
-        //         $query->where(function ($q) use ($name, $tin, $vat, $findid) {
-        //             $q->where('Name', $name)
-        //             ->where('TinNumber', $tin)
-        //             ->where('VatNumber', $vat);
-        //         });
-        //     }
-            
-        //     // Check combination 2: name + taxid (when vat is null)
-        //     if (empty($vat) && !empty($tin)) {
-        //         $query->orWhere(function ($q) use ($name, $tin) {
-        //             $q->where('Name', $name)
-        //               ->where('TinNumber', $tin);
-        //         });
-        //     }
-            
-        //     // Check combination 3: name + vat (when taxid is null)
-        //     if (empty($tin) && !empty($vat)) {
-        //         $query->orWhere(function ($q) use ($name, $vat) {
-        //             $q->where('Name', $name)
-        //               ->where('VatNumber', $vat);
-        //         });
-        //     }
-
-        //     if (empty($tin) && empty($vat)) {
-        //         $query->orWhere(function ($q) use ($name) {
-        //             $q->where('Name', $name);
-        //         });
-        //     }
-            
-        //     // Ignore current record for update
-        //     if ($findid != null) {
-        //         $query->where('id', '!=', $findid);
-        //     }
-            
-        //     $exists = $query->exists();
-    
-        //     if($exists){
-        //         $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
-        //     }
-        // });
 
         $validator->sometimes('TinNumber', [
             'required',
