@@ -5787,7 +5787,8 @@ $useEthiopianBookingCalendar = !(
                                                         <th>Service</th>
                                                         <th>Selection mode</th>
                                                         <th>Therapist</th>
-                                                        <th>Starting Time</th>
+                                                        <th>Booking Time</th>
+                                                        <th>Check-In Time</th>
                                                         <th>Status</th>
                                                         <th>Action</th>
                                                     </tr>
@@ -5795,6 +5796,7 @@ $useEthiopianBookingCalendar = !(
                                                 <tbody id="booking_info_spa_details_body">
                                                     <tr>
                                                         <td class="text-center text-muted p-1">No spa details found.</td>
+                                                        <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
@@ -5823,7 +5825,8 @@ $useEthiopianBookingCalendar = !(
                                                         <th>Service</th>
                                                         <th>Selection mode</th>
                                                         <th>Therapist</th>
-                                                        <th>Starting Time</th>
+                                                        <th>Booking Time</th>
+                                                        <th>Check-In Time</th>
                                                         <th>Status</th>
                                                         <th>Action</th>
                                                     </tr>
@@ -5831,6 +5834,7 @@ $useEthiopianBookingCalendar = !(
                                                 <tbody id="booking_info_salon_details_body">
                                                     <tr>
                                                         <td class="text-center text-muted p-1">No salon details found.</td>
+                                                        <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
@@ -13749,6 +13753,7 @@ $useEthiopianBookingCalendar = !(
                             <td></td>
                             <td></td>
                             <td></td>
+                            <td></td>
                         </tr>`
                     );
                     return;
@@ -13771,6 +13776,20 @@ $useEthiopianBookingCalendar = !(
                     const bookingTimeText = isWithoutService
                         ? '<span class="text-muted">—</span>'
                         : bookingInfoEscape(item.display_time);
+                    // checked_in_at comes from the `actions` log, joined by
+                    // bookings_id (see booking_add()) — it's the FIRST time
+                    // this booking was ever checked in, which can still be
+                    // non-null even after an Undo/Reschedule sends it back
+                    // to Booked/Confirmed (the old log entry isn't deleted).
+                    // Gating on the row's actual current status, not just
+                    // checked_in_at being non-null, is what keeps a Booked
+                    // row from showing a stale check-in time left over from
+                    // before it was reverted.
+                    const currentStatusName = String(item.service_status_name || item.status_name || '').toLowerCase();
+                    const isCheckedInOrLater = ['checked in', 'assigned', 'in service', 'service completed'].includes(currentStatusName);
+                    const checkInTimeText = (isWithoutService || !isCheckedInOrLater)
+                        ? '<span class="text-muted">—</span>'
+                        : bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'));
                     // service_status_name is computed server-side in
                     // booking_add() — per-service, not the booking's shared
                     // status, so two services on one booking each show
@@ -13800,6 +13819,7 @@ $useEthiopianBookingCalendar = !(
                             <td>${bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment'))}</td>
                             <td>${therapistText}</td>
                             <td>${bookingTimeText}</td>
+                            <td>${checkInTimeText}</td>
                             <td class="text-nowrap">${statusText}</td>
                             <td class="text-nowrap">${actionInfo.length ? actionInfo.join(' ') : '<span class="text-muted">—</span>'}</td>
                         </tr>
@@ -13896,8 +13916,8 @@ $useEthiopianBookingCalendar = !(
 
             function loadBookingInfoDetails(bookingId) {
                 resetBookingInfoDetailsDataTable();
-                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
 
                 $.ajax({
                     url: "{{ url('/booking') }}/" + encodeURIComponent(bookingId) + "/details",
@@ -13908,8 +13928,8 @@ $useEthiopianBookingCalendar = !(
                     },
                     error: function () {
                         resetBookingInfoDetailsDataTable();
-                        $('#booking_info_spa_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                        $('#booking_info_salon_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                        $('#booking_info_spa_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                        $('#booking_info_salon_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
                     }
                 });
             }
@@ -14127,8 +14147,8 @@ $useEthiopianBookingCalendar = !(
 
                 $('.frontdesk-table .collapse').removeData('booking-card-clicked');
                 resetBookingInfoDetailsDataTable();
-                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">No spa details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">No salon details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">No spa details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">No salon details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
                 // Reset inline info panels
                 $('#booking_info_spa_type, #booking_info_spa_mode, #booking_info_spa_count').text('—');
                 $('#booking_info_salon_type, #booking_info_salon_mode, #booking_info_salon_count').text('—');

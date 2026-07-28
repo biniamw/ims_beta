@@ -1726,16 +1726,19 @@ class booking extends Controller
       . 'CASE WHEN booking_services.parent_booking_services_id IS NULL THEN 0 ELSE 1 END, '
       . 'booking_services.id';
 
-    // Earliest moment each booking actually became Checked In — a booking
-    // created directly as Checked In (Direct Check-in) logs it as part of
-    // "Created Booking"; one booked first and checked in later logs a
-    // separate "Checked In Booking" action. Either way this is the first
-    // actions row for that booking with status Checked In.
+    // Most recent moment each booking actually became Checked In — a
+    // booking created directly as Checked In (Direct Check-in) logs it as
+    // part of "Created Booking"; one booked first and checked in later
+    // logs a separate "Checked In Booking" action. MAX, not MIN: a booking
+    // can be checked in, sent back to Booked (Undo/Reschedule), and
+    // checked in again later — MIN would keep surfacing that first,
+    // now-stale check-in time (e.g. from a much earlier day) instead of
+    // the current, actually-active one.
     $checkInLog = DB::table('actions')
       ->where('pagename', 'booking')
       ->where('status', 'Checked In')
       ->groupBy('pageid')
-      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+      ->select('pageid', DB::raw('MAX(created_at) as checked_in_at'));
 
     return DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
@@ -3301,14 +3304,15 @@ class booking extends Controller
       ? 'bookings.planned_client_count_salon'
       : DB::raw('NULL as planned_client_count_salon');
 
-    // Same "first Checked In" lookup assignmentCustomersQuery() uses for the
-    // Client Assignment table's Check-in Time column — reused here so the
-    // Assignment Information modal can show the identical value per item.
+    // Same "most recent Checked In" lookup assignmentCustomersQuery() uses
+    // for the Client Assignment table's Check-in Time column — reused here
+    // so the Assignment Information modal can show the identical value
+    // per item.
     $checkInLog = DB::table('actions')
       ->where('pagename', 'booking')
       ->where('status', 'Checked In')
       ->groupBy('pageid')
-      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+      ->select('pageid', DB::raw('MAX(created_at) as checked_in_at'));
 
     $query = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
