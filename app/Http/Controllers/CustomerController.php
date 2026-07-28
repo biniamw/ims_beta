@@ -706,7 +706,7 @@ class CustomerController extends Controller
                     'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->CustomerId : $request->CustomerOldCode,
                     'code_mode' => $customercode_mode,
 
-                    'IsWholesaleBefore' => 0,
+                    //'IsWholesaleBefore' => 0,
                     'IsDeleted' => 1,
                     'Reason' => "-"
                 ]);
