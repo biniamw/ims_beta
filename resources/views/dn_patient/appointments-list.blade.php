@@ -1354,18 +1354,6 @@
                                             </li>
 
                                             <li>
-                                                <a id="queueInchairButton"
-                                                    data-permission-map="{{ json_encode([
-                                                        config('dn_constants.triage_called_appointment_status') => auth()->user()->can('Triage In Chair'),
-                                                        config('dn_constants.called_appointment_status') => auth()->user()->can('Treatment In Chair'),
-                                                        config('dn_constants.consult_called_appointment_status') => auth()->user()->can('Treatment In Chair'),
-                                                    ]) }}"
-                                                    class="dropdown-item flActionButtons" style="display: none">
-                                                    <i class="fa-sharp fa-solid fa-chair"></i> In-chair
-                                                </a>
-                                            </li>
-
-                                            <li>
                                                 <a id="queueAbsentOnCallButton"
                                                     data-permission-map="{{ json_encode([
                                                         config('dn_constants.triage_called_appointment_status') => auth()->user()->can('Triage Call'),
@@ -1374,6 +1362,17 @@
                                                     ]) }}"
                                                     class="dropdown-item flActionButtons" style="display: none">
                                                     <i class="fa-sharp fa-solid fa-xmark"></i> Absent on call
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a id="queueInchairButton"
+                                                    data-permission-map="{{ json_encode([
+                                                        config('dn_constants.triage_called_appointment_status') => auth()->user()->can('Triage In Chair'),
+                                                        config('dn_constants.called_appointment_status') => auth()->user()->can('Treatment In Chair'),
+                                                        config('dn_constants.consult_called_appointment_status') => auth()->user()->can('Treatment In Chair'),
+                                                    ]) }}"
+                                                    class="dropdown-item flActionButtons" style="display: none">
+                                                    <i class="fa-sharp fa-solid fa-chair"></i> In-chair
                                                 </a>
                                             </li>
 
@@ -3446,41 +3445,22 @@
                                                 </a>
                                             </li>
                                             <li>
+                                                    <a id="rdgbacktorequest" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
+                                                    </a>
+                                                </li>
+                                            <li>
+                                            <li>
                                                 <a id="rdgEditButton" class="dropdown-item vtActionButtons" href="javascript:void(0)" style="display: none;">
                                                     <i class="fa-solid fa-pen mr-50"></i> Edit
                                                 </a>
                                             </li>
-                                            @can('Radiography Call(absent on call)')
-
-                                                <li>
-                                                    <a id="rdgoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-phone mr-50"></i> Call
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-chair mr-50"></i> In Chair
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
-                                                    </a>
-                                                </li>
-
-                                            @endcan
                                             @can('Radiography Request')
                                             <li>
                                                 <a id="rdgVerifyButton" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-check mr-50"></i> Request
                                                 </a>
                                             </li>
-                                            <li>
-                                                    <a id="rdgbacktorequest" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                        <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
-                                                    </a>
-                                                </li>
-                                            <li>
                                                 <a id="rdgbacktoButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
                                                 </a>
@@ -3491,7 +3471,6 @@
                                                     <i class="fa-solid fa-upload mr-50"></i> Submit
                                                 </a>
                                             </li>
-
                                             @can('Radiography Assign Physician')
                                             <li>
                                                 <a id="rdgassignphysician" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3499,7 +3478,6 @@
                                                 </a>
                                             </li>
                                             @endcan
-
                                             @can('Radiography Complete')
                                             <li>
                                                 <a id="rdgbacktofinding" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
@@ -3507,15 +3485,34 @@
                                                 </a>
                                             </li>
                                             <li>
-                                                <a id="rdgfinishButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
-                                                    <i class="fa-solid fa-file-medical mr-50"></i> Complete
-                                                </a>
-                                            </li>
-                                            <li>
                                                 <a id="rdgbacktosubmit" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
                                                     <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
                                                 </a>
                                             </li>
+                                            <li>
+                                                <a id="rdgfinishButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                    <i class="fa-solid fa-file-medical mr-50"></i> Complete
+                                                </a>
+                                            </li>
+                                            @endcan
+
+                                            @can('Radiography Call(absent on call)')
+                                                <li>
+                                                    <a id="rdgoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-phone mr-50"></i> Call
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a id="rdgabsentoncallButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-phone-slash mr-50"></i> Absent on call
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a id="rdginchairButton" href="javascript:void(0)" class="dropdown-item vtActionButtons" style="display: none;">
+                                                        <i class="fa-solid fa-chair mr-50"></i> In Chair
+                                                    </a>
+                                                </li>
+
                                             @endcan
                                             @can('Radiography Void')
                                             <li class="dropdown-divider"></li>
@@ -3809,13 +3806,18 @@
                                                         <span><i class="fa-solid fa-eye mr-50"></i> View User Log</span>
                                                     </a>
                                                 </li>
-
                                                 <li>
-                                                    <a href="javascript:void(0)" id="labEditButton" class="dropdown-item mr-50 vtActionButtons">
-                                                        <i class="fas fa-pen mr-50"></i> Edit
-                                                    </a>
+                                                        <a href="javascript:void(0)" id="labbacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
+                                                        </a>
                                                 </li>
-
+                                                @can('Laboratory Schedule')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labSubmisionDateButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fas fa-calendar-check mr-50"></i> Schedule
+                                                        </a>
+                                                    </li>
+                                                @endcan
                                                 @can('Laboratory Assign Physician')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labassignphysician" class="dropdown-item mr-50 vtActionButtons">
@@ -3828,23 +3830,42 @@
                                                         </a>
                                                     </li>
                                                 @endcan
-
+                                                @can('Laboratory Submit')
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labSubmitButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            Submit
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labbacktosubmit" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
+                                                        </a>
+                                                    </li>
+                                                @endcan
+                                                <li>
+                                                    <a href="javascript:void(0)" id="labEditButton" class="dropdown-item mr-50 vtActionButtons">
+                                                        <i class="fas fa-pen mr-50"></i> Edit
+                                                    </a>
+                                                </li>
                                                 <li>
                                                     <a href="javascript:void(0)" id="externalLabVerifybutton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
                                                         <i class="fa-sharp fa-solid fa-check mr-50"></i> Verify
                                                     </a>
                                                 </li>
-                                                @can('Laboratory Schedule')
+                                                @can('Laboratory Request')
                                                     <li>
-                                                        <a href="javascript:void(0)" id="labSubmisionDateButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fas fa-calendar-check mr-50"></i> Schedule
+                                                        <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-check mr-50"></i> Request
                                                         </a>
                                                     </li>
-                                                @endcan
-                                                @can('Laboratory Inchair')
-                                                <li>
-                                                    <a href="javascript:void(0)" id="labinchairButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                        <i class="fa-sharp fa-solid fa-chair mr-50"></i> In Chair
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labbacktodraft" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" id="labacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                            <i class="fa-sharp fa-solid fa-arrow-left mr-50"></i> Back
                                                         </a>
                                                     </li>
                                                 @endcan
@@ -3860,8 +3881,13 @@
                                                         </a>
                                                     </li>
                                                 @endcan
-
-
+                                                @can('Laboratory Inchair')
+                                                <li>
+                                                    <a href="javascript:void(0)" id="labinchairButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
+                                                        <i class="fa-sharp fa-solid fa-chair mr-50"></i> In Chair
+                                                        </a>
+                                                    </li>
+                                                @endcan
 
                                                 @can('Laboratory Complete')
                                                     <li>
@@ -3870,49 +3896,11 @@
                                                         </a>
                                                     </li>
                                                 @endcan
-                                                @can('Laboratory Request')
-
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labVerifyButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-check mr-50"></i> Request
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labbacktodraft" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Draft
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labbacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Request
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labacktorequest" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-sharp fa-solid fa-arrow-left mr-50"></i> Back
-                                                        </a>
-                                                    </li>
-                                                @endcan
-
-                                                @can('Laboratory Submit')
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labSubmitButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            Submit
-                                                        </a>
-                                                    </li>
-                                                    <li>
-                                                        <a href="javascript:void(0)" id="labbacktosubmit" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
-                                                            <i class="fa-solid fa-arrow-left mr-50"></i> Back To Submit
-                                                        </a>
-                                                    </li>
-                                                @endcan
-
                                                 <li>
                                                     <a href="javascript:void(0)" id="externalLabPrintButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons">
                                                         <i class="fa-solid fa-print mr-50"></i> Print
                                                     </a>
                                                 </li>
-
                                                 @can('Laboratory Void')
                                                     <li>
                                                         <a href="javascript:void(0)" id="labVoidButton" class="dropdown-item waves-effect waves-float waves-light vtActionButtons" style="display: none">
@@ -17950,27 +17938,23 @@ function editRadiographyRecord(recordId) {
                     const $statusEl = $('#aptStatus');
                     const rawStatus = $statusEl.is('input, select, textarea') ? $statusEl.val() : $statusEl.text();
                     const currentStatus = rawStatus?.trim() || '';
-
                     console.log('currentStatus =', currentStatus);
-
                     // 2. Define allowed clinical stages for laboratory reverts (corrected typo: 'treatment')
                     const allowedStatuses = [
                         "In-chair for treatment",
-                        "Waiting for Laboratory",
+                        "Waiting for laboratory",
                         "On call for laboratory",
+                        "Laboratory Requested",
                         "Incomplete",
                         "Out of schedule"
                     ];
-
                     // 3. Case-insensitive / normalized validation check
                     const isAllowedStatus = allowedStatuses.some(
                         status => status.toLowerCase() === currentStatus.toLowerCase()
                     );
-
                     // 4. Validation Gate
                     if (!isAllowedStatus) {
                         const formattedStatus = currentStatus || 'Empty';
-
                         toastr.warning(
                             `Status is "${formattedStatus}". Laboratory records can only be reverted while the patient is "In-chair".`,
                             'Action Restricted',
@@ -18382,8 +18366,8 @@ function editRadiographyRecord(recordId) {
                         "Radiography Submitted",
                         "In-chair for radiography",
                         "Incomplete",
-                        "Out of schedule"
-
+                        "Out of schedule",
+                        "Waiting for treatment"
                     ];
 
                     // 3. Case-insensitive / normalized validation check
@@ -18475,7 +18459,7 @@ function editRadiographyRecord(recordId) {
                 // 2. Define allowed clinical stages
                 const allowedStatuses = [
                     "In-chair for treatment",
-                    "Waiting for radiograpy",
+                    "Waiting for radiography",
                     "On call for radiograpy",
                     "In-chair for radiograpy",
                     "Incomplete",
@@ -22698,7 +22682,9 @@ $(document).on('click', '#generatecaseno', function(e) {
                     const patientId = patientData.patient_id || '';
                     const phoneNo = patientData.phone_no1 || '';
                     const phoneNo2 = patientData.phone_no2 || '';
-                    const fullPatientName =`${patientId} ${firstName}  ${middleName} ${lastName} ${lastName} ${phoneNo} ${phoneNo2}`.trim();
+                    const fullPatientName =`${patientId} ${firstName}  ${middleName} ${lastName} ${phoneNo} ${phoneNo2}`.trim();
+                    const patientName =`${firstName}  ${middleName} ${lastName}`.trim();
+
                     // 2. Fetch the target internal database ID (21)
                     const patientDatabaseId = patientData.id;
                     // 3. Prevent duplicate options from stacking up in the DOM
@@ -22729,7 +22715,7 @@ $(document).on('click', '#generatecaseno', function(e) {
                     $('#ptMoreInfoBtn').attr('data-id', patientData.id);
 
                     // --
-                    $('#apt_patient_name_text').html(`<strong>${fullPatientName}</strong>`);
+                    $('#apt_patient_name_text').html(`<strong>${patientName}</strong>`);
                     $('#apt_patient_id_text').html(`<strong>${patientData.patient_id}</strong>`);
                     $('#apt_drn_no_text').html(`<strong>${patientData.drn_no ? patientData.drn_no : 'N/A'}</strong>`);
 

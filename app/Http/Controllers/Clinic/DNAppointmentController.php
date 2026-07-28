@@ -1312,7 +1312,7 @@ public function undoCheckinAppointment(Request $request, $id)
         // Match the correct queue log target status string
         $newQueueStatus = match ($queueFor) {
             (int) config('dn_constants.queue_for_triage')  => config('dn_constants.queue_called_for_triage_status'),
-            (int) config('dn_constants.queue_for_consult') => config('dn_constants.queue_called_for_consultation_status'),
+            (int) config('dn_constants.queue_for_consultation') => config('dn_constants.queue_called_for_consultation_status'),
             default                                        => config('dn_constants.queue_called_for_treatment_status'),
         };
 
@@ -1382,9 +1382,7 @@ public function inchairAppointment(Request $request, $id)
         // 1. Fetch Queue Item & Appointment
         $queueItem = DN_Queue::findOrFail($id);
         $queueFor  = (int) $queueItem->queue_for;
-
         $appointment = DN_Appointment::with('radiography')->findOrFail($queueItem->appointment_id);
-
         // Check if treatment status overrides the current queue context
         if (in_array($appointment->istreatment, [
             config('dn_constants.send-to-treatment'),
@@ -1392,28 +1390,24 @@ public function inchairAppointment(Request $request, $id)
         ])) {
             $queueFor = (int) config('dn_constants.queue_for_treatment');
         }
-
         // 2. Determine Dynamic Queue, Appointment, and Sequence Log Statuses
         $dynamicQueueStatus   = null;
         $lookupSequenceStatus = null;
         $logstatus            = null;
-
-        $isConsultancy = (bool) $appointment->forConsultancy
-            || $queueFor === (int) config('dn_constants.queue_for_consultation');
+        // Check if the appointment type or queue context is explicitly Consultation
+        $consultationType = (int) config('dn_constants.consultation_appointment_type');
+        $isConsultancy    = ((int) $appointment->appointment_type === $consultationType)
+                            || ($queueFor === (int) config('dn_constants.queue_for_consultation'));
 
         if ($isConsultancy) {
             $queueFor = (int) config('dn_constants.queue_for_consultation');
 
             // Appointment & Queue Statuses for Consultation
             $appointment->status = config('dn_constants.consult_in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.consult_in_chair_queue_status')
-                ?? config('dn_constants.in_chair_queue_status');
-
+            $dynamicQueueStatus  = config('dn_constants.in_chair_queue_for_consultation_status') ?? config('dn_constants.in_chair_queue_for_triage_status');
             // Sequence Lookup & Log Statuses for Consultation
-            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_consult_status')
-                ?? config('dn_constants.queue_checkin_for_triage_status');
-            $logstatus            = config('dn_constants.queue_inchair_for_consult_status')
-                ?? config('dn_constants.queue_inchair_for_triage_status');
+            $lookupSequenceStatus = config('dn_constants.queue_waiting_for_consult_status') ?? config('dn_constants.queue_checkin_for_triage_status');
+            $logstatus  = config('dn_constants.queue_inchair_for_consult_status') ?? config('dn_constants.queue_inchair_for_triage_status');
 
         } elseif ($queueFor === (int) config('dn_constants.queue_for_treatment')) {
             $appointment->status = config('dn_constants.in_chair_appointment_status');
@@ -1424,7 +1418,7 @@ public function inchairAppointment(Request $request, $id)
 
         } elseif ($queueFor === (int) config('dn_constants.queue_for_triage')) {
             $appointment->status = config('dn_constants.triage_in_chair_appointment_status');
-            $dynamicQueueStatus  = config('dn_constants.triage_in_chair_queue_status')
+            $dynamicQueueStatus  = config('dn_constants.in_chair_queue_for_triage_status')
                 ?? config('dn_constants.in_chair_queue_status');
 
             $lookupSequenceStatus = config('dn_constants.queue_checkin_for_triage_status');
@@ -1928,8 +1922,6 @@ private function buildAssignmentMemo(Request $request, $appointment = null): str
 
     return $memo;
 }
-
-
 public function updateQueueForTransfer(Request $request, $appointmentId, $queueStatus)
 {
     return DB::transaction(function () use ($request, $appointmentId, $queueStatus) {
@@ -1953,15 +1945,26 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         $currentUserId = auth()->id();
         $isPriority = (int)$request->assign_is_priority;
 
-        // Determine target tracking conditions and explicit status metrics
+        // Determine target tracking conditions, explicit status metrics, and dynamic $queueFor context
         if ((int)$queueStatus === (int)config('dn_constants.queue_assigned_treatment_queue_status')) {
             $previousQueueFor = config('dn_constants.queue_for_treatment');
             $historyCalculatedStatus = config('dn_constants.queue_assigned_treatment_queue_status');
+            $queueFor = config('dn_constants.queue_for_treatment');
+        } elseif ((int)$queueStatus === (int)config('dn_constants.queue_assigned_consultation_queue_status')) {
+            $previousQueueFor = config('dn_constants.queue_for_consultation');
+            $historyCalculatedStatus = config('dn_constants.queue_assigned_consultation_queue_status');
+            $queueFor = config('dn_constants.queue_for_consultation');
         } else {
             $previousQueueFor = config('dn_constants.queue_for_triage');
             $historyCalculatedStatus = config('dn_constants.queue_send_to_for_treatment_status');
+
+            // Check if incoming appt/request is consultation
+            $isConsultationAppt = ((int)$appt->appointment_type === (int)config('dn_constants.consultation_appointment_type'))
+                || ((int)$queue->queue_for === (int)config('dn_constants.queue_for_consultation'));
+
+            $queueFor = $isConsultationAppt ? config('dn_constants.queue_for_consultation') : config('dn_constants.queue_for_treatment');
         }
-        $queueFor = config('dn_constants.queue_for_treatment');
+
         // =======================================================================
         // STEP 2: LOG PREVIOUS (DEPARTURE) STATUS TO HISTORY
         // =======================================================================
@@ -1972,7 +1975,7 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         $prevActiveSequence = DN_QueueSequence::where('date', $today)
             ->where('doctor_id', $prevDoctorId)
             ->where('queue_for', $queueFor)
-            ->where('patient_id',$appt->patient_id)
+            ->where('patient_id', $appt->patient_id)
             ->first();
 
         $prevTokenNo = $prevActiveSequence
@@ -1996,28 +1999,25 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         // 🔒 STEP 3: LOOKUP/LOCK OPERATIONAL SEQUENCE AND GENERATE TOKEN
         // =======================================================================
 
-        // 🌟 CHECK: Look up if this specific patient already has a sequence record line under this doctor today
+        // Look up if this specific patient already has a sequence record line under this doctor today
         $sequence = DN_QueueSequence::where('date', $today)
             ->where('doctor_id', $newDoctorId)
-            ->where('queue_for', $queueFor)
+            //->where('queue_for', $queueFor)
             ->where('patient_id', $appt->patient_id)
             ->lockForUpdate()
             ->first();
 
         if ($sequence && (int)$sequence->last_number > 0) {
-            // A. Patient has a record already today! Reuse their previous token number
             $nextNo = (int)$sequence->last_number;
         } else {
-            // B. Patient does NOT exist yet. Let's calculate the doctor's general running counter max
             $currentGlobalMax = DN_QueueSequence::where('date', $today)
                 ->where('doctor_id', $newDoctorId)
-                ->where('queue_for', $queueFor)
+                //->where('queue_for', $queueFor)
                 ->max('last_number');
 
             $nextNo = ((int)$currentGlobalMax) + 1;
 
             if (!$sequence) {
-                // Instantiating new line securely to track this specific patient's profile context
                 $sequence = new DN_QueueSequence([
                     'date'        => $today,
                     'doctor_id'   => $newDoctorId,
@@ -2030,7 +2030,7 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
             $sequence->last_number = $nextNo;
         }
 
-        // Determine and apply the transition status cleanly
+        // Determine and apply transition status
         $currentSequenceStatus = $sequence->exists ? $sequence->status : 0;
         $sequence->status = match ((int)$currentSequenceStatus) {
             (int)config('dn_constants.queue_checkin_for_triage_status')
@@ -2045,7 +2045,11 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
 
         $sequence->save();
 
-        // Log to history ledger simply as an audit trail snapshot
+        // Determine dynamic history log status based on context
+        $waitingStatus = ((int)$queueFor === (int)config('dn_constants.queue_for_consultation'))
+            ? config('dn_constants.queue_waiting_for_consult_status')
+            : config('dn_constants.queue_waiting_for_treatment_queue_status');
+
         DN_QueueSequenceHistory::create([
             'appointment_id' => $appointmentId,
             'date'           => $today,
@@ -2053,20 +2057,21 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
             'queue_for'      => $queueFor,
             'doctor_id'      => $newDoctorId,
             'assign_to'      => $newDoctorId,
-            'status'         => config('dn_constants.queue_waiting_for_treatment_queue_status'),
+            'status'         => $waitingStatus,
             'last_number'    => $nextNo,
             'is_priority'    => $isPriority,
             'action_by'      => $currentUserId,
         ]);
 
         // =======================================================================
-        // STEP 4: SYNCHRONIZE MASTER ARTIFACT ROWS
+        // STEP 4: SYNCHRONIZE MASTER ARTIFACT ROWS & GENERATE QUEUE NO PREFIX
         // =======================================================================
         $prefix = match ($isPriority) {
             (int)config('dn_constants.emergency_checking_type') => 'E',
             (int)config('dn_constants.priority_checking_type')  => 'P',
-            default => '',
+            default => ((int)$queueFor === (int)config('dn_constants.queue_for_consultation')) ? 'C' : '',
         };
+
         $newQueueNo = $prefix . $nextNo;
 
         $commonUpdateData = [
@@ -2103,7 +2108,6 @@ public function updateQueueForTransfer(Request $request, $appointmentId, $queueS
         ]);
     });
 }
-
 public function requestMedicalQuestionnaire(Request $request, $id)
 {
     $appointment = DN_Appointment::find($id);
@@ -2382,7 +2386,7 @@ private function createFollowUpAppointment(Request $request, DN_Appointment $ori
         'appointment_time' => $request->assign_appointment_time,
         'chief_complaint'  => $decode($request->appointment_given_for),
         'dental_chart'     => $request->dental_chart_data,
-        'appointment_type' => config('dn_constants.'),
+        'appointment_type' => config('dn_constants.treatment_appointment_type'),
         'appointment_mode' => $originalAppt->appointment_mode,
         'visiting_type'    => $originalAppt->visiting_type,
         'case_type'        => config('dn_constants.existing_case_type'),

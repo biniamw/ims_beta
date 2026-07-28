@@ -419,7 +419,8 @@ return [
             26 => 'On Call for consultation',
             27 => 'Triage Requested',
             13 => 'In-chair for treatment',
-            14 => 'In-chair for triage'
+            14 => 'In-chair for triage',
+            15 => 'In-chair for consultation'
         ],
 
         'sequence_status' => [

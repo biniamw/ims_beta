@@ -765,17 +765,6 @@ public function callLaboratory($id){
         DB::transaction(function () use ($laboratory, $appointment, $reason, $id) {
             // Update Laboratory status
             $laboratory->update(['status' => config('dn_constants.verified_laboratory_status')]);
-
-            // Define inactive statuses
-            $expiredStatus = config('dn_constants.expired_appointment_status');
-            $incompleteStatus = config('dn_constants.incompleted_appointment_status');
-
-            // Update appointment ONLY if it exists and is active
-            if ($appointment && !in_array($appointment->status, [$expiredStatus, $incompleteStatus])) {
-                $appointment->update(['status' => config('dn_constants.in_chair_for_laboratory_status')]);
-                $this->logAction($appointment->id, "appointment", "In-chair for laboratory", "InChair", $reason);
-            }
-
             $this->logAction($id, "LabRequest", "Verified laboratory", "Verified", $reason);
             $this->broadcastUpdate($laboratory, 'Verified', 'laboratory_request');
         });
