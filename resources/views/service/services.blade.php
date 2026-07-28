@@ -2598,7 +2598,7 @@
                   </li>
                   <li>
                     <a href="javascript:void(0)" class="dropdown-item" onclick="openServiceKioskItemsModal()" title="Choose which items are handed to the therapist">
-                      <i class="fa-solid fa-box-open"></i> Kiosk Items
+                      <i class="fa-solid fa-box-open"></i> Treatment Package
                     </a>
                   </li>
                 @endcan
@@ -2628,7 +2628,7 @@
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="service_kiosk_items_modal_title">Kiosk Items</h5>
+          <h5 class="modal-title" id="service_kiosk_items_modal_title">Treatment Package</h5>
           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
@@ -2658,7 +2658,7 @@
 
             <p class="text-muted small mb-1">
               Edit a row to mark it as an internal mixing component — it stays on this
-              service's Kiosk Items list but is never handed to the therapist at the kiosk.
+              service's Treatment Package list but is never handed to the therapist at the kiosk.
             </p>
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="font-weight-bold">Items</span>
@@ -5709,7 +5709,7 @@ $('#frm_add_service_information').on('submit', function(e) {
               },
               error: function () {
                   if (typeof toastr !== 'undefined') {
-                      toastr.error('Failed to load kiosk items.');
+                      toastr.error('Failed to load treatment package items.');
                   }
               }
           });
@@ -5753,22 +5753,55 @@ $('#frm_add_service_information').on('submit', function(e) {
           viewActionServiceInformatoin();
       });
 
+      function kioskItemRegitemOptionText(value) {
+          return String(value ?? '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+      }
+
+      // Regitems runs into the thousands — one HTML string built and set
+      // via a single .html() call instead of ~4000 individual jQuery
+      // $('<option>')/.append() calls, which is what made opening Add/Edit
+      // feel slow (especially over a production/cloud connection): that
+      // loop was doing thousands of separate DOM insertions on every open.
       function populateServiceKioskItemRegitemSelect(selectedRegitemId) {
           const $select = $('#service_kiosk_item_form_regitem');
-          $select.empty();
+          const selected = selectedRegitemId ? String(selectedRegitemId) : '';
 
           // Blank placeholder first and always left selected on Add (no
           // selectedRegitemId) — without it, the browser defaults a plain
           // <select> to its first real <option> the instant options are
           // appended, silently "choosing" an item nobody picked.
-          $select.append($('<option></option>').val('').text('Select item'));
+          let html = '<option value="">Select item</option>';
 
           currentKioskItemsRegitemsList.forEach(function (regitem) {
-              const $option = $('<option></option>').val(regitem.id).text(regitem.name);
-              $select.append($option);
+              const value = String(regitem.id);
+              html += `<option value="${kioskItemRegitemOptionText(value)}"${value === selected ? ' selected' : ''}>${kioskItemRegitemOptionText(regitem.name)}</option>`;
           });
 
-          $select.val(selectedRegitemId || '');
+          $select.html(html).val(selected);
+
+          // select2 gives this a built-in search box (essential with
+          // thousands of options — scrolling a plain native <select> to
+          // find one by eye isn't workable) — initialized once and just
+          // refreshed afterward, same convention refreshIngredientSelectOptions()
+          // uses for the Edit Service form's own regitem picker. dropdownParent
+          // is required here specifically because this select lives inside a
+          // Bootstrap modal that's itself stacked on top of another modal
+          // (the Treatment Package table) — without it, select2's dropdown
+          // list renders detached from both and ends up clipped/hidden
+          // behind them instead of opening on top where it's actually usable.
+          if ($select.hasClass('select2-hidden-accessible')) {
+              $select.trigger('change.select2');
+          } else {
+              $select.select2({
+                  width: '100%',
+                  placeholder: 'Select item',
+                  dropdownParent: $('#service_kiosk_item_form_modal')
+              });
+          }
       }
 
       function openServiceKioskItemFormModal(item) {

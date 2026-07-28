@@ -263,6 +263,7 @@ class clientController extends Controller
         'start_time' => '08:00:00',
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
+        'service_gap_minutes' => 30,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -345,6 +346,12 @@ class clientController extends Controller
       } else {
         $setting->confirmation_method_required = filter_var($setting->confirmation_method_required, FILTER_VALIDATE_BOOLEAN);
       }
+
+      if (!property_exists($setting, 'service_gap_minutes') || $setting->service_gap_minutes === null) {
+        $setting->service_gap_minutes = 30;
+      } else {
+        $setting->service_gap_minutes = (int) $setting->service_gap_minutes;
+      }
     }
 
     return $setting ?:
@@ -353,6 +360,7 @@ class clientController extends Controller
         'start_time' => '08:00:00',
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
+        'service_gap_minutes' => 30,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -1686,6 +1694,11 @@ class clientController extends Controller
         'start_time' => ['required', 'date_format:H:i'],
         'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         'segment_minutes' => ['required', 'integer', 'in:5,10,15,20,30,45,60'],
+        // Separate from segment_minutes above (that one slices the booking
+        // table's own time columns) — this is the minimum gap enforced
+        // between two services for the same therapist, a free 1-100 range
+        // rather than a fixed set of slot sizes.
+        'service_gap_minutes' => ['required', 'integer', 'min:1', 'max:100'],
         'use_ethiopian_calendar' => ['required', 'boolean'],
         'auto_cancel_daily_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
         'auto_cancel_past_days_enabled' => ['required', 'boolean'],
@@ -1701,6 +1714,8 @@ class clientController extends Controller
       [
         'end_time.after' => 'End time must be after start time.',
         'segment_minutes.in' => 'Please select a valid time segment.',
+        'service_gap_minutes.min' => 'Service gap must be at least 1 minute.',
+        'service_gap_minutes.max' => 'Service gap can be at most 100 minutes.',
         'time_format.in' => 'Please select a valid time format.',
       ]
     );
@@ -1742,6 +1757,7 @@ class clientController extends Controller
       'start_time' => $validated['start_time'] . ':00',
       'end_time' => $validated['end_time'] . ':00',
       'segment_minutes' => (int) $validated['segment_minutes'],
+      'service_gap_minutes' => (int) $validated['service_gap_minutes'],
       'status' => $validated['status'],
       'created_at' => now(),
       'updated_at' => now(),
