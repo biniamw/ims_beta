@@ -1545,8 +1545,10 @@
     dataType: 'json',
     success: function (response) {
 
-      // Assuming response.data contains the client data
-      const client = response.data[0]; // Since DataTables returns an array
+      // spa_client_show() returns one client via ->first(), not a
+      // DataTables-style array — response.data is already the object
+      // itself (same as clients.blade.php's own use of this endpoint).
+      const client = response.data;
       // const clientLoyaltyStatus = client.LoyalityStatus || 'N/A';
       // const tierData = loyaltyTiers[clientLoyaltyStatus] || loyaltyTiers['N/A'];
       // const $loyaltyBox = $('#client_loyalty');

@@ -500,9 +500,16 @@ class booking extends Controller
     }
 
     $services = DB::table('booking_services')
-      ->whereIn('bookings_id', $bookingIds)
-      ->where('without_service', false)
-      ->get(['id', 'clients_id', 'services_id', 'categories_id']);
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->whereIn('booking_services.bookings_id', $bookingIds)
+      ->where('booking_services.without_service', false)
+      ->get([
+        'booking_services.id',
+        'booking_services.clients_id',
+        'booking_services.services_id',
+        'booking_services.categories_id',
+        'services.service_type',
+      ]);
 
     foreach ($services as $service) {
       if (empty($service->clients_id) || (empty($service->services_id) && empty($service->categories_id))) {
@@ -510,6 +517,40 @@ class booking extends Controller
       }
 
       $type = !empty($service->services_id) ? 'service' : 'category';
+      $servicesId = $type === 'service' ? $service->services_id : null;
+      $categoriesId = $type === 'category' ? $service->categories_id : null;
+
+      // No consent form is tied to this exact service/category — fall back
+      // to whichever active consent form matches this service's own type
+      // (spa/salon/etc) instead of queueing a client to a form that
+      // doesn't exist. Lets one general Spa/Salon consent form cover every
+      // category of that type, rather than needing one per category.
+      $hasExactForm = Schema::hasTable('concet_spas')
+        ? DB::table('concet_spas')
+          ->where('statuses_id', 9)
+          ->where(function ($query) use ($servicesId, $categoriesId) {
+            if ($servicesId) {
+              $query->where('services_id', $servicesId);
+            } else {
+              $query->where('categories_id', $categoriesId);
+            }
+          })
+          ->exists()
+        : true;
+
+      if (!$hasExactForm && !empty($service->service_type) && Schema::hasTable('concet_spas')) {
+        $fallbackForm = DB::table('concet_spas')
+          ->where('statuses_id', 9)
+          ->where('service_type', $service->service_type)
+          ->orderBy('id')
+          ->first();
+
+        if ($fallbackForm) {
+          $type = $fallbackForm->services_id ? 'service' : 'category';
+          $servicesId = $fallbackForm->services_id;
+          $categoriesId = $fallbackForm->categories_id;
+        }
+      }
 
       $alreadyQueued = DB::table('concet_client_lists')
         ->where('memberships_id', $service->clients_id)
@@ -526,8 +567,8 @@ class booking extends Controller
         'statuses_id' => 9,
         'timer' => 5,
         'service_type' => $type,
-        'services_id' => $type === 'service' ? $service->services_id : null,
-        'categories_id' => $type === 'category' ? $service->categories_id : null,
+        'services_id' => $servicesId,
+        'categories_id' => $categoriesId,
         'booking_services_id' => $service->id,
         'created_at' => now(),
         'updated_at' => now(),
@@ -1947,15 +1988,19 @@ class booking extends Controller
       $therapists = $this->punchedInTherapists($date, $group, null);
     }
 
-    // "Mini previous work" — how many services each of these therapists
-    // is already assigned to today, so staff can see at a glance who's
-    // already busy before picking one, same spirit as the repeat-
-    // assignment warning assignTherapistToBookingService() itself returns
-    // after the fact, just visible up front here instead.
+    // "Mini previous work" — how many services each of these therapists is
+    // STILL UNFINISHED today (not how many they've done in total — one
+    // that's already Finished isn't "busy" anymore), so staff see at a
+    // glance who's actually tied up right now before picking one. Same
+    // definition assignTherapistToBookingService()'s own repeat-assignment
+    // warning uses, just visible up front here instead of only after the
+    // fact — once a therapist's earlier service is marked Finished, both
+    // this count and that warning clear for her.
     $todaysServiceCounts = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->whereIn('booking_services.therapists_id', $therapists->pluck('id'))
       ->where('bookings.statuses_id', '!=', 26)
+      ->whereNull('booking_services.service_finish_time')
       ->whereDate('bookings.booking_date', $date)
       ->select('booking_services.therapists_id', DB::raw('COUNT(*) as cnt'))
       ->groupBy('booking_services.therapists_id')
@@ -1976,6 +2021,25 @@ class booking extends Controller
 
   private function punchedInTherapists(string $date, int $group, ?int $categoryId)
   {
+    // Round-robin fairness — least-assigned-today therapist first (ties
+    // broken by earliest punch-in, the sole previous ordering), so
+    // whoever's had the fewest turns today keeps coming up first/
+    // preselected. Once everyone in the category has had one turn, this
+    // same sort naturally starts preferring whoever's on their fewest-
+    // second turn next, and so on — no separate "round" needs tracking,
+    // it falls out of this one sort every time. Counts every non-
+    // cancelled assignment today regardless of finished/unfinished
+    // (unlike the "already busy" warning in assignTherapistToBookingService,
+    // which only cares about still-unfinished ones) — a therapist who
+    // already finished one service today has still had her turn.
+    $todaysAssignmentCounts = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->whereNotNull('booking_services.therapists_id')
+      ->where('bookings.statuses_id', '!=', 26)
+      ->whereDate('bookings.booking_date', $date)
+      ->groupBy('booking_services.therapists_id')
+      ->select('booking_services.therapists_id', DB::raw('COUNT(*) as cnt'));
+
     return DB::table('employees')
       ->join('employee_skill_sets', 'employees.id', '=', 'employee_skill_sets.employees_id')
       ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
@@ -1985,6 +2049,7 @@ class booking extends Controller
           ->where('attendance_logs.Date', '=', $date)
           ->where('attendance_logs.PunchType', '=', 1);
       })
+      ->leftJoinSub($todaysAssignmentCounts, 'today_counts', 'today_counts.therapists_id', '=', 'employees.id')
       ->where('employees.Status', 'Active')
       // The Spa/Salon group check must always run, even when also narrowing
       // to one specific category — a booking service's categories_id can be
@@ -2004,8 +2069,10 @@ class booking extends Controller
       ->select(
         'employees.id',
         'employees.name',
-        DB::raw('MIN(attendance_logs.Time) as punch_in_time')
+        DB::raw('MIN(attendance_logs.Time) as punch_in_time'),
+        DB::raw('COALESCE(MAX(today_counts.cnt), 0) as today_count')
       )
+      ->orderByRaw('COALESCE(MAX(today_counts.cnt), 0) asc')
       ->orderByRaw('MIN(attendance_logs.Time) asc')
       ->get();
   }
@@ -2486,24 +2553,41 @@ class booking extends Controller
     // skill/category-scoped (see punchedInTherapists()), but that's only
     // ever a client-side filter; without this, a stale dropdown or a
     // directly-crafted request could assign a therapist with no matching
-    // skill for this service's category at all. Mirrors the same
-    // group-or-category match punchedInTherapists() uses, minus the
-    // punch-in requirement (a scheduling nicety, not an eligibility rule).
-    // Skipped for a client Request, same exception every other assignment
-    // rule here makes — they asked for this therapist specifically.
+    // skill for this service's category at all. Skipped for a client
+    // Request, same exception every other assignment rule here makes —
+    // they asked for this therapist specifically.
     if ($selectionMode !== 'request') {
       $categoryGroup = strtolower((string) $service->booking_type) === 'salon' ? 53 : 54;
-      $hasMatchingSkill = DB::table('employee_skill_sets')
+      $groupMatch = function ($query) use ($categoryGroup) {
+        $query->where('categories.categories_id', $categoryGroup)->orWhere('employee_skill_sets.type', $categoryGroup);
+      };
+
+      $hasExactCategorySkill = DB::table('employee_skill_sets')
         ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
         ->where('employee_skill_sets.employees_id', $therapist->id)
-        ->where(function ($query) use ($categoryGroup) {
-          $query->where('categories.categories_id', $categoryGroup)->orWhere('employee_skill_sets.type', $categoryGroup);
-        })
+        ->where($groupMatch)
         ->where('employee_skill_sets.categories_id', $service->categories_id)
         ->exists();
 
-      if (!$hasMatchingSkill) {
-        return response()->json(['message' => "{$therapist->name} isn't skilled for this service's category."], 422);
+      if (!$hasExactCategorySkill) {
+        // Same fallback punchedInTherapists() itself uses when building the
+        // dropdown — if literally nobody is tagged for this exact category,
+        // a general Spa/Salon-group skill is accepted instead of rejecting
+        // every therapist the dropdown just legitimately offered via that
+        // same widened fallback.
+        $anyoneHasExactCategorySkill = DB::table('employee_skill_sets')
+          ->where('categories_id', $service->categories_id)
+          ->exists();
+
+        $hasGroupSkill = !$anyoneHasExactCategorySkill && DB::table('employee_skill_sets')
+          ->leftJoin('categories', 'employee_skill_sets.categories_id', '=', 'categories.id')
+          ->where('employee_skill_sets.employees_id', $therapist->id)
+          ->where($groupMatch)
+          ->exists();
+
+        if (!$hasGroupSkill) {
+          return response()->json(['message' => "{$therapist->name} isn't skilled for this service's category."], 422);
+        }
       }
     }
 
@@ -2557,11 +2641,24 @@ class booking extends Controller
       }
     }
 
-    // Soft nudge, not a block (unlike the gap check above) — a client
-    // Request is exempt here too, same reasoning: they asked for this
-    // therapist specifically, so reusing them isn't something to steer
-    // staff away from.
-    $repeatAssignmentWarning = (!$isRequest && $otherAssignedToday->isNotEmpty())
+    // Soft nudge, not a block (unlike the gap check above) — only when the
+    // therapist is genuinely still busy with that other service (not yet
+    // Finished); one she already wrapped up no longer counts against her,
+    // same "unfinished only" definition assignmentAvailableTherapists()'s
+    // own services_today count uses. A client Request is exempt here too,
+    // same reasoning as the gap check: they asked for this therapist
+    // specifically, so reusing them isn't something to steer staff away
+    // from.
+    $isStillBusyElsewhere = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.therapists_id', $therapist->id)
+      ->where('booking_services.id', '!=', $serviceRowId)
+      ->where('bookings.statuses_id', '!=', 26)
+      ->whereNull('booking_services.service_finish_time')
+      ->whereDate('bookings.booking_date', $bookingDate)
+      ->exists();
+
+    $repeatAssignmentWarning = (!$isRequest && $isStillBusyElsewhere)
       ? "{$therapist->name} is already assigned to another service today — consider giving another therapist a chance."
       : null;
 

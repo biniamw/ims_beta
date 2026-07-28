@@ -99,29 +99,6 @@ class service_controller extends Controller
       ->count();
     $clients_total = $client_active + $client_inactive + $clients_pending + $clients_draft + $clients_void;
 
-    // Active/inactive clients with their modules
-    $active_client_modules = DB::table('memberships')
-      ->join('clients_modules', 'memberships.id', '=', 'clients_modules.memberships_id')
-      ->join('modules', 'clients_modules.modules_id', '=', 'modules.id')
-      ->where('memberships.Status', 'Active')
-      ->select('memberships.id', 'memberships.Name', 'modules.name as module_name', 'clients_modules.start_date')
-      ->get();
-
-    $inactive_client_modules = DB::table('memberships')
-      ->join('clients_modules', 'memberships.id', '=', 'clients_modules.memberships_id')
-      ->join('modules', 'clients_modules.modules_id', '=', 'modules.id')
-      ->where('memberships.Status', 'Inactive')
-      ->select('memberships.id', 'memberships.Name', 'modules.name as module_name', 'clients_modules.start_date')
-      ->get();
-
-    // Module stats (all statuses)
-    $module_stats = DB::table('modules')
-      ->leftJoin('clients_modules', 'modules.id', '=', 'clients_modules.modules_id')
-      ->leftJoin('memberships', 'clients_modules.memberships_id', '=', 'memberships.id')
-      ->select('modules.name', DB::raw('COUNT(DISTINCT clients_modules.memberships_id) as client_count'))
-      ->groupBy('modules.id', 'modules.name')
-      ->get();
-
     $therapistRoles = $this->getActiveTherapistRoles();
 
     return view('service.services', [
@@ -131,21 +108,10 @@ class service_controller extends Controller
       'clients_draft' => $clients_draft,
       'clients_void' => $clients_void,
       'clients_total' => $clients_total,
-      'active_client_modules' => $active_client_modules,
-      'inactive_client_modules' => $inactive_client_modules,
-      'module_stats' => $module_stats,
       'host' => $host,
-      'modules' => $modules,
-      'client_active' => $client_active,
-      'client_inactive' => $client_inactive,
-      'clients_total' => $client_active + $client_inactive,
-      'clients_pending' => $clients_pending,
-      'clients_void' => $clients_void,
-      'clients_draft' => $clients_draft,
       'spa_categories' => $spa_catagories,
       'items' => $items,
       'uoms' => $uoms,
-      'employes' => $employes,
       'therapist_roles' => $therapistRoles,
     ]);
   }
@@ -782,15 +748,27 @@ class service_controller extends Controller
     }
   }
 
-  public function services_list_spa()
+  public function services_list_spa(Request $request)
   {
-    $services = DB::table('services')
+    $type = $request->query('type');
+    $query = DB::table('services')
       ->join('categories', 'services.categories_id', '=', 'categories.id')
-      ->where('categories.type', 'spa')
-      ->select('services.id', 'services.ServiceName as name', 'services.service_type')
-      ->get();
+      ->select('services.id', 'services.ServiceName as name', 'services.service_type');
 
-    return response()->json(['services' => $services]);
+    if ($type) {
+      // Real type filter (spa/salon/gym/clinic), reading services'
+      // own service_type directly — used by the Consent tab's Type
+      // dropdown (categories.type is mostly NULL/unreliable, see the
+      // note in index() above).
+      $query->where('services.service_type', $type);
+    } else {
+      // No type passed — legacy behavior for callers that never sent one
+      // (e.g. Medical Question Settings, which reuses this same
+      // endpoint), left exactly as it was to avoid changing what they see.
+      $query->where('categories.type', 'spa');
+    }
+
+    return response()->json(['services' => $query->get()]);
   }
 
   public function main_servies_terapist_ingredient_info($id)
@@ -1100,13 +1078,26 @@ class service_controller extends Controller
     ]);
   }
 
-  public function catagory_list_spa()
+  public function catagory_list_spa(Request $request)
   {
-    // Corrected method name
-    $categories = DB::table('categories')
-      ->where('type', 'spa')
-      ->select('id', 'Name')
-      ->get();
+    $type = $request->query('type');
+    $query = DB::table('categories')->select('id', 'Name');
+
+    if ($type) {
+      // Categories don't carry their own reliable type tag (see
+      // services_list_spa() above) — a category counts as matching a
+      // type when it actually has at least one service of that type,
+      // which is the only trustworthy signal available.
+      $query->whereIn('id', function ($q) use ($type) {
+        $q->select('categories_id')->from('services')->where('service_type', $type);
+      });
+    } else {
+      // No type passed — legacy behavior, unchanged for callers that
+      // never sent one (e.g. Medical Question Settings).
+      $query->where('type', 'spa');
+    }
+
+    $categories = $query->get();
 
     return response()->json(['categories' => $categories]);
   }

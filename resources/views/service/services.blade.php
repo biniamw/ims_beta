@@ -9251,18 +9251,22 @@ function initializeTherapistTotals() {
 
         let ingredientCount = 1;
 
-        const serviceIngredientOptionsSource = [
-            @foreach ($items as $item)
-                {
-                    id: @json((string) $item->id),
-                    code: @json($item->Code),
-                    sku: @json($item->SKUNumber),
-                    uomId: @json((string) $item->MeasurementId),
-                    uomName: @json($item->uom_name),
-                    text: @json(($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''))
-                },
-            @endforeach
-        ];
+        // One bulk json_encode instead of ~6 separate per-field Blade
+        // "json" directive calls per item in a loop — same data, cheaper
+        // to generate when regitems has a lot of rows.
+        @php
+            $serviceIngredientOptions = $items->map(function ($item) {
+                return [
+                    'id' => (string) $item->id,
+                    'code' => $item->Code,
+                    'sku' => $item->SKUNumber,
+                    'uomId' => (string) $item->MeasurementId,
+                    'uomName' => $item->uom_name,
+                    'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+                ];
+            });
+        @endphp
+        const serviceIngredientOptionsSource = @json($serviceIngredientOptions);
 
         function escapeOptionAttr(value) {
             return String(value ?? '')

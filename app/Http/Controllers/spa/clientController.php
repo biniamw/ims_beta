@@ -2735,7 +2735,13 @@ class clientController extends Controller
       'question_language' => 'required',
       'questions' => 'required|array',
       'question_status' => 'required',
-      'service_type' => 'required',
+      // target_id is the picked category/service's own id (previously
+      // sent under the confusingly-named "service_type" key, colliding
+      // with the column that's actually meant to hold spa/salon/gym/
+      // clinic) — consent_service_type is that real type value, from the
+      // Type dropdown added alongside Category/Service.
+      'target_id' => 'required|integer',
+      'consent_service_type' => 'required|in:spa,salon,gym,clinic',
       'questions.*.question' => 'required|string',
       'questions.*.required' => 'required|in:yes,no',
       'questions.*.status' => 'required',
@@ -2754,9 +2760,13 @@ class clientController extends Controller
         'language' => $validated['question_language'],
         'title' => $validated['title'],
         'description' => $validated['description'],
-        'categories_id' => $request->selectionType === 'category' ? $validated['service_type'] : null,
-        'services_id' => $request->selectionType === 'service' ? $validated['service_type'] : null,
-        'service_type' => $request->selectionType,
+        'categories_id' => $request->selectionType === 'category' ? $validated['target_id'] : null,
+        'services_id' => $request->selectionType === 'service' ? $validated['target_id'] : null,
+        // Real type (spa/salon/gym/clinic) now — this used to hold
+        // selectionType ("service"/"category"), which was both mislabeled
+        // and redundant (already derivable from which of categories_id/
+        // services_id is set).
+        'service_type' => $validated['consent_service_type'],
         'users_id' => auth()->id(),
         'statuses_id' => $validated['question_status'], // Default active status
       ]);
@@ -5801,15 +5811,41 @@ class clientController extends Controller
       ->orderBy('concet_spas.id', 'asc')
       ->orderBy('concet_spa_questions.id', 'asc');
 
-    // Apply filter
+    $hasSpecificFilter = ($service !== null && is_numeric($service) && $service > 0)
+      || ($category !== null && is_numeric($category) && $category > 0);
+
+    // Apply filter — cloned before this so the exact same joins/select can
+    // be reused below for the type-level fallback, without duplicating them.
+    $filteredQuery = clone $query;
+
     if ($service !== null && is_numeric($service) && $service > 0) {
-      $query->where('concet_spas.services_id', $service);
+      $filteredQuery->where('concet_spas.services_id', $service);
     } elseif ($category !== null && is_numeric($category) && $category > 0) {
-      $query->where('concet_spas.categories_id', $category);
+      $filteredQuery->where('concet_spas.categories_id', $category);
     }
 
     // Execute the query
-    $concent_raw = $query->get();
+    $concent_raw = $filteredQuery->get();
+
+    // No consent form is tied to this exact service/category — fall back
+    // to whichever active form matches this service/category's own type
+    // (spa/salon/etc) instead, same fallback queueConsentForCheckIn() uses
+    // for the auto-queue-on-check-in path, so a category with no
+    // dedicated form (e.g. Facial, Nail) still surfaces the general
+    // Spa/Salon form instead of nothing.
+    if ($hasSpecificFilter && $concent_raw->isEmpty()) {
+      $type = null;
+
+      if ($service !== null && is_numeric($service) && $service > 0) {
+        $type = DB::table('services')->where('id', $service)->value('service_type');
+      } elseif ($category !== null && is_numeric($category) && $category > 0) {
+        $type = DB::table('services')->where('categories_id', $category)->value('service_type');
+      }
+
+      if ($type) {
+        $concent_raw = (clone $query)->where('concet_spas.service_type', $type)->get();
+      }
+    }
 
     $terms = DB::table('terms_and_condtions')
       ->where('terms_and_condtions.type', 'spa')
