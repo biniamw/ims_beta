@@ -179,6 +179,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/service_therapists/{id}', [service_controller::class, 'getTherapists']);
     Route::get('/service_info/{id}', [service_controller::class, 'service_info']);
     Route::get('/ingredients_terapist_info/{id}', [service_controller::class, 'ingredients_terapist_info']);
+    Route::get('/service_regitem_options', [service_controller::class, 'regitemOptions']);
+    Route::get('/service_kiosk_item_regitem_search', [service_controller::class, 'regitemSearch']);
     Route::get('/service_kiosk_items/{id}', [service_controller::class, 'serviceKioskItems']);
     Route::post('/service_kiosk_items/{id}/items', [service_controller::class, 'storeServiceKioskItem']);
     Route::put('/service_kiosk_items/{id}/items/{itemId}', [service_controller::class, 'updateServiceKioskItem']);

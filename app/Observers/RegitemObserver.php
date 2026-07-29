@@ -38,6 +38,7 @@ class RegitemObserver
     public function deleted(Regitem $item): void
     {
         Cache::forget('appointments_regitems_all');
+        Cache::forget('services_regitems_with_uom');
     }
 
     /**

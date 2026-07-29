@@ -77,9 +77,15 @@ class Regitem extends Model
     public static function clearCache()
     {
         Cache::forget(self::CACHE_KEY);
+        // service_controller.php's regitemsWithUom() — RegitemObserver
+        // also has a matching Cache::forget() but is never actually
+        // registered (no Regitem::observe() call, no #[ObservedBy]
+        // attribute), so it never fires; this boot()-based mechanism is
+        // the one that actually runs on every create/update/delete.
+        Cache::forget('services_regitems_with_uom');
         // If you have search caches, clear them too
         // Cache::forget('inventory_search_*');
-        
+
         \Log::info('cache cleared');
     }
 

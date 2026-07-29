@@ -2189,7 +2189,11 @@
     right: 0;
     bottom: 0;
     margin: 0;
-    width: 420px;
+    /* 60% wider than the original 420px — the Basic Information card grew
+       from single-column to paired fields and the Items table gained 3
+       more columns (Item Code/Barcode/Status), both of which needed the
+       extra room. */
+    width: 672px;
     max-width: 100vw;
     height: 100vh;
     transform: translateX(100%);
@@ -4042,6 +4046,86 @@
     margin-left: .5rem;
 }
 
+/* Print-only ticket area (see printAssignmentTickets() in the script
+   below) — invisible on screen; @media print flips it to the only thing
+   that actually prints, one .assignment-ticket-page per page. */
+#assignmentTicketPrintArea {
+    display: none;
+}
+
+/* 80mm — the standard thermal receipt/ticket printer roll width (58mm is
+   the narrower alternative some POS setups use instead). "auto" height
+   lets each ticket's own content decide the page length rather than
+   forcing a fixed one, same as a real receipt printer just keeps feeding
+   paper until it's done. */
+@page {
+    size: 80mm auto;
+    margin: 0;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #assignmentTicketPrintArea,
+    #assignmentTicketPrintArea * {
+        visibility: visible;
+    }
+
+    #assignmentTicketPrintArea {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    .assignment-ticket-page {
+        width: 80mm;
+        padding: 8px;
+        font-size: 11px;
+        line-height: 1.4;
+        page-break-after: always;
+    }
+
+    .assignment-ticket-page:last-child {
+        page-break-after: auto;
+    }
+
+    .assignment-ticket-header {
+        border-bottom: 1px dashed #000;
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+        text-align: center;
+    }
+
+    .assignment-ticket-header h4 {
+        font-size: 13px;
+    }
+
+    .assignment-ticket-logo {
+        display: block;
+        max-height: 50px;
+        max-width: 100%;
+        margin: 0 auto 6px auto;
+    }
+
+    .assignment-ticket-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 6px;
+        font-size: 10px;
+    }
+
+    .assignment-ticket-items-table th,
+    .assignment-ticket-items-table td {
+        border: 1px solid #000;
+        padding: 2px 4px;
+        text-align: left;
+    }
+}
+
 /* Freeze Status + Action(s) while scrolling horizontally — same
    treatment as #assignmentCustomersTable elsewhere in this file. */
 #assignmentBookingInfoDetailsTable th:last-child,
@@ -5074,7 +5158,7 @@ $useEthiopianBookingCalendar = !(
                                                         <th>Service Type</th>
                                                         <th>Booking Mode</th>
                                                         <th>Service</th>
-                                                        <th>Starting Time</th>
+                                                        <th>Booking Time</th>
                                                         <th>Check-in Time</th>
                                                         <th>Floor</th>
                                                         <th>Room</th>
@@ -5787,7 +5871,8 @@ $useEthiopianBookingCalendar = !(
                                                         <th>Service</th>
                                                         <th>Selection mode</th>
                                                         <th>Therapist</th>
-                                                        <th>Starting Time</th>
+                                                        <th>Booking Time</th>
+                                                        <th>Check-In Time</th>
                                                         <th>Status</th>
                                                         <th>Action</th>
                                                     </tr>
@@ -5795,6 +5880,7 @@ $useEthiopianBookingCalendar = !(
                                                 <tbody id="booking_info_spa_details_body">
                                                     <tr>
                                                         <td class="text-center text-muted p-1">No spa details found.</td>
+                                                        <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
@@ -5823,7 +5909,8 @@ $useEthiopianBookingCalendar = !(
                                                         <th>Service</th>
                                                         <th>Selection mode</th>
                                                         <th>Therapist</th>
-                                                        <th>Starting Time</th>
+                                                        <th>Booking Time</th>
+                                                        <th>Check-In Time</th>
                                                         <th>Status</th>
                                                         <th>Action</th>
                                                     </tr>
@@ -5831,6 +5918,7 @@ $useEthiopianBookingCalendar = !(
                                                 <tbody id="booking_info_salon_details_body">
                                                     <tr>
                                                         <td class="text-center text-muted p-1">No salon details found.</td>
+                                                        <td></td>
                                                         <td></td>
                                                         <td></td>
                                                         <td></td>
@@ -6022,6 +6110,16 @@ $useEthiopianBookingCalendar = !(
                                 <i class="fa-solid fa-user-plus"></i> Manage Assignment
                             </a>
                         </li>
+                        <li><div class="dropdown-divider"></div></li>
+                        <li>
+                            <!-- One ticket per already-assigned service on
+                                 this booking — hidden entirely (see
+                                 syncAssignmentBookingInfoActions()) when
+                                 nothing here has been assigned yet. -->
+                            <a href="javascript:void(0)" class="dropdown-item" id="assignment_booking_print_action">
+                                <i class="fa-solid fa-print"></i> Print
+                            </a>
+                        </li>
                     </ul>
                 </div>
                 <button type="button" class="btn btn-danger" data-dismiss="modal">
@@ -6031,6 +6129,13 @@ $useEthiopianBookingCalendar = !(
         </div>
     </div>
 </div>
+
+<!-- Print-only ticket area — hidden on screen, only shown by the
+     @media print rule above (see printAssignmentTickets()/
+     buildAssignmentTicketHtml() in the script below). Filled fresh right
+     before window.print() is called, one .assignment-ticket-page per
+     service, each a separate printed page. -->
+<div id="assignmentTicketPrintArea"></div>
 
 <!-- Material Issue Status Modal — its own standalone right-slide panel
      (assignment-material-issue-slide-modal below), not the shared
@@ -6069,18 +6174,25 @@ $useEthiopianBookingCalendar = !(
                         </div>
                         <div id="AssignmentMaterialIssueBasicInfoCollapse" class="collapse show">
                             <div class="card-body">
+                                <!-- Block 1: Booking #, Client -->
+                                <div class="row mb-1">
+                                    <div class="col-md-6 col-12"><strong>Booking #:</strong> <span id="assignment_material_issue_booking_code" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Client:</strong> <span id="assignment_material_issue_client" class="text-secondary"></span></div>
+                                </div>
+                                <!-- Block 2: Category, Service, Floor, Room -->
+                                <div class="row mb-1">
+                                    <div class="col-md-6 col-12"><strong>Category:</strong> <span id="assignment_material_issue_category" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Service:</strong> <span id="assignment_material_issue_service" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Floor:</strong> <span id="assignment_material_issue_floor" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Room:</strong> <span id="assignment_material_issue_room" class="text-secondary"></span></div>
+                                </div>
+                                <!-- Block 3: Requested Date, Requested By, Issued By, Issued Date -->
                                 <div class="row mb-0">
-                                    <div class="col-12"><strong>Booking #:</strong> <span id="assignment_material_issue_booking_code" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Client:</strong> <span id="assignment_material_issue_client" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Service:</strong> <span id="assignment_material_issue_service" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Therapist:</strong> <span id="assignment_material_issue_therapist" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Booking Date:</strong> <span id="assignment_material_issue_booking_date" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Floor:</strong> <span id="assignment_material_issue_floor" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Room:</strong> <span id="assignment_material_issue_room" class="text-secondary"></span></div>
-                                    <div class="col-12"><strong>Requested:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
-                                    <div class="col-12" id="assignment_material_issue_issuer_row" style="display:none;"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
-                                    <div class="col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>
-                                    <div class="col-12" id="assignment_material_issue_receiver_row" style="display:none;"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Requested Date:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12"><strong>Requested By:</strong> <span id="assignment_material_issue_requested_by" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_issuer_row" style="display:none;"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_receiver_row" style="display:none;"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
                                 </div>
                             </div>
                         </div>
@@ -6109,7 +6221,7 @@ $useEthiopianBookingCalendar = !(
                             <strong>Items:</strong>
                             <table class="table table-sm table-bordered mt-50 mb-0">
                                 <thead>
-                                    <tr><th>Item</th><th>Qty</th></tr>
+                                    <tr><th>Item</th><th>UOM</th><th>Quantity</th><th>Status</th></tr>
                                 </thead>
                                 <tbody id="assignment_material_issue_items_body"></tbody>
                             </table>
@@ -6398,8 +6510,9 @@ $useEthiopianBookingCalendar = !(
                             <div id="EmployeeInfoDetailsCollapse" class="collapse show">
                                 <div class="card-body">
                                     <div class="row mb-1">
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12"><strong>Assigned Therapist:</strong> <span id="employee_info_therapist" class="text-secondary"></span></div>
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12"><strong>Tasks:</strong> <span id="employee_info_task_count" class="text-secondary"></span></div>
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12"><strong>Assigned Therapist:</strong> <span id="employee_info_therapist" class="text-secondary"></span></div>
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12"><strong>Date:</strong> <span id="employee_info_date" class="text-secondary"></span></div>
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12"><strong>Tasks:</strong> <span id="employee_info_task_count" class="text-secondary"></span></div>
                                     </div>
                                     <div class="table-responsive w-100">
                                         <table id="employeeInfoTasksTable" class="display table table-sm table-striped table-hover table-bordered booking-info-details-table mb-0" style="width: 100%">
@@ -6409,10 +6522,9 @@ $useEthiopianBookingCalendar = !(
                                                     <th>Customer</th>
                                                     <th>Ticket No</th>
                                                     <th>Service Type</th>
-                                                    <th>Category</th>
+                                                    <th>Booking Mode</th>
                                                     <th>Service</th>
-                                                    <th>Status</th>
-                                                    <th>Service Date</th>
+                                                    <th>Selection Mode</th>
                                                     <th>Start Time</th>
                                                     <th>Finish Time</th>
                                                     <th>Remark</th>
@@ -6420,7 +6532,7 @@ $useEthiopianBookingCalendar = !(
                                             </thead>
                                             <tbody id="employee_info_tasks_body">
                                                 <tr>
-                                                    <td class="text-center text-muted p-1" colspan="11">No assignments found.</td>
+                                                    <td class="text-center text-muted p-1" colspan="10">No assignments found.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -10052,6 +10164,11 @@ $useEthiopianBookingCalendar = !(
             // per-state the way the old single-action "Assign" item was.
             function syncAssignmentBookingInfoActions() {
                 $('#assignment_booking_assign_therapist_action').show();
+
+                const hasAssignedItem = (activeAssignmentBookingItems || []).some(function (item) {
+                    return !!item.floor;
+                });
+                $('#assignment_booking_print_action').closest('li').toggle(hasAssignedItem);
             }
 
             // Renders one row per booking_service item — Client, Type,
@@ -10088,16 +10205,20 @@ $useEthiopianBookingCalendar = !(
                     const statusCell = isWithoutService
                         ? '<span class="text-muted">—</span>'
                         : assignmentCustomerStatusBadge(assignmentServiceStatusLabel(item));
-                    // Material issue info is only meaningful once a service
-                    // has actually been through Assign (floor set) — same
-                    // gate the old Actions > Issue dropdown item used. Same
-                    // info-icon convention as the .assignment-customer-info-btn
-                    // link that opens this whole modal (and clients.blade.php's
-                    // per-row "View" icon) — a plain anchor with a themed
-                    // fa-regular circle-info, not a button-styled icon.
+                    // Material issue info + per-row Print are only
+                    // meaningful once a service has actually been through
+                    // Assign (floor set) — same gate the old Actions > Issue
+                    // dropdown item used. Same info-icon convention as the
+                    // .assignment-customer-info-btn link that opens this
+                    // whole modal (and clients.blade.php's per-row "View"
+                    // icon) — plain anchors with themed icons, not
+                    // button-styled ones.
                     const actionsCell = (!isWithoutService && item.floor)
                         ? `<a href="javascript:void(0)" class="assignment-row-material-issue-btn" data-service-id="${item.id}" title="Treatment Package Info">
                                <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+                           </a>
+                           <a href="javascript:void(0)" class="assignment-row-print-btn ml-1" data-service-id="${item.id}" title="Print Ticket">
+                               <i class="fa-solid fa-print fa-xl" style="color: #7367f0;"></i>
                            </a>`
                         : '<span class="text-muted">—</span>';
 
@@ -10480,7 +10601,16 @@ $useEthiopianBookingCalendar = !(
                             // the currently-selected option, without a
                             // second round trip.
                             const workedToday = t.services_today ? ' · ' + t.services_today + ' today' : '';
-                            return '<option value="' + t.id + '" data-name="' + bookingInfoEscape(t.name) + '" data-services-today="' + (t.services_today || 0) + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
+                            // Warning-colored once already worked today, plain
+                            // (black) otherwise — same signal as workedToday's
+                            // text, just visible at a glance in the closed/
+                            // open dropdown instead of only readable in the
+                            // label. bootstrap-select carries an <option>'s
+                            // class onto the <a> it renders, so plain
+                            // Bootstrap utility classes work here same as
+                            // anywhere else in the app.
+                            const optionClass = t.services_today ? ' class="text-warning font-weight-bold"' : '';
+                            return '<option value="' + t.id + '"' + optionClass + ' data-name="' + bookingInfoEscape(t.name) + '" data-services-today="' + (t.services_today || 0) + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
                         }).join('');
 
                         $select.html('<option value="">Select therapist</option>' + options).prop('disabled', false);
@@ -10553,6 +10683,13 @@ $useEthiopianBookingCalendar = !(
                                 assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
                                 assignmentTherapistField('Finish Time', bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))) +
                                 assignmentTherapistField('Time Used', bookingInfoEscape(assignmentServiceTimeUsed(item))) +
+                                // Only once actually Finished — before that,
+                                // staff already have it from the Assign
+                                // confirmation/print flow; once done, it's
+                                // the reference a finished service still
+                                // needs to show (e.g. for the printed ticket
+                                // this same service already has).
+                                (state === 'finished' ? assignmentTherapistField('Ticket No', bookingInfoEscape(item.ticket_no || 'N/A')) : '') +
                             '</div>' +
                         '</div>' +
                     '</div>'
@@ -11047,7 +11184,13 @@ $useEthiopianBookingCalendar = !(
                                 // currently-selected option, without a
                                 // second round trip.
                                 const workedToday = t.services_today ? ` · ${t.services_today} today` : '';
-                                return `<option value="${t.id}" data-name="${bookingInfoEscape(t.name)}" data-services-today="${t.services_today || 0}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
+                                // Warning-colored once already worked today,
+                                // plain otherwise — same signal as
+                                // workedToday's text, just visible at a
+                                // glance in the closed/open dropdown instead
+                                // of only readable in the label.
+                                const optionClass = t.services_today ? ' class="text-warning font-weight-bold"' : '';
+                                return `<option value="${t.id}"${optionClass} data-name="${bookingInfoEscape(t.name)}" data-services-today="${t.services_today || 0}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
                             }).join('');
 
                             $select.html(options).prop('disabled', false);
@@ -11463,6 +11606,83 @@ $useEthiopianBookingCalendar = !(
                 openAssignTherapistPicker(true);
             });
 
+            // Prints one ticket per already-assigned service on this
+            // booking (floor set) — activeAssignmentBookingItems is already
+            // scoped to just this client/group by openAssignmentBookingInfoModal(),
+            // same data the details table above and the Manage Assignment
+            // modal both read from.
+            // Shared by the footer dropdown's "print all assigned services"
+            // action and each row's own per-row Print icon — one ticket
+            // object built the same way regardless of which triggered it.
+            // groupRootItem is looked up by the caller (once, from whatever
+            // item list it already has) rather than in here, since the
+            // per-row path only ever has a single item to build from.
+            function buildAssignmentTicketFromItem(item, groupRootItem) {
+                // client_name/phone are blanked on a child row (the table
+                // shows "Same client" for those instead) — same resolve-up-
+                // to-the-group's-root fallback the Treatment Package Info
+                // modal already uses for this exact reason.
+                const clientSource = item.parent_booking_services_id ? (groupRootItem || item) : item;
+
+                return {
+                    serviceId: item.id,
+                    // Ticket No only ever shows on the printed slip once
+                    // Finished (see buildAssignmentTicketHtml()) — same
+                    // status this table's own state attribute is keyed off.
+                    isFinished: !!item.service_finish_time,
+                    ticketNo: bookingInfoValue(item.ticket_no),
+                    bookingCode: bookingInfoValue(activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_code),
+                    clientName: bookingInfoValue(clientSource.client_name),
+                    clientPhone: clientSource.client_phone || '',
+                    categoryName: bookingInfoValue(item.category_name),
+                    serviceName: bookingInfoValue(item.service_name),
+                    therapistName: bookingInfoValue(item.therapist_name),
+                    floor: bookingInfoValue(item.floor),
+                    roomName: bookingInfoValue(item.room_name),
+                    startTime: $('<div>').html(assignmentStartTimeCell(item)).text()
+                };
+            }
+
+            $('#assignment_booking_print_action').on('click', function (e) {
+                e.preventDefault();
+
+                const items = activeAssignmentBookingItems || [];
+                const groupRootItem = items.find(function (item) {
+                    return !item.parent_booking_services_id;
+                });
+
+                const tickets = items.filter(function (item) {
+                    return !!item.floor;
+                }).map(function (item) {
+                    return buildAssignmentTicketFromItem(item, groupRootItem);
+                });
+
+                printAssignmentTickets(tickets);
+            });
+
+            // Per-row Print — same gate as the Treatment Package info icon
+            // right next to it (floor set), for printing just this one
+            // service instead of every assigned one on the booking (see
+            // the footer dropdown's Print action above for that).
+            $(document).on('click', '.assignment-row-print-btn', function (e) {
+                e.preventDefault();
+
+                const serviceId = $(this).data('service-id');
+                const items = activeAssignmentBookingItems || [];
+                const item = items.find(function (row) {
+                    return String(row.id) === String(serviceId);
+                });
+
+                if (!item) {
+                    return;
+                }
+
+                const groupRootItem = items.find(function (row) {
+                    return !row.parent_booking_services_id;
+                });
+
+                printAssignmentTickets([buildAssignmentTicketFromItem(item, groupRootItem)]);
+            });
 
             function renderMaterialIssueStatusBadge(status) {
                 const map = {
@@ -11490,6 +11710,104 @@ $useEthiopianBookingCalendar = !(
                     .text(status ? (labels[status] || status) : '');
             }
 
+            const assignmentTicketLogoUrl = "{{ asset('spa/logo.png') }}";
+
+            // Resolves once the logo is actually loaded (or fails to, so a
+            // broken image never blocks printing forever) — printing right
+            // after setting .html() on a brand-new <img> would otherwise
+            // often fire before the image has actually finished loading,
+            // which is why it showed up blank on the printed page. Cached
+            // across calls since it's the same file every time; the browser
+            // itself also caches the request, so this resolves near-
+            // instantly after the first print.
+            let assignmentTicketLogoReady = null;
+            function preloadAssignmentTicketLogo() {
+                if (!assignmentTicketLogoReady) {
+                    assignmentTicketLogoReady = new Promise(function (resolve) {
+                        const img = new Image();
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                        img.src = assignmentTicketLogoUrl;
+                    });
+                }
+
+                return assignmentTicketLogoReady;
+            }
+
+            // One printed page for a single assigned service — Ticket No,
+            // client, service/category, therapist, floor/room, start time,
+            // plus its Treatment Package item list (if any) so the same
+            // slip doubles as the store's picking list, not just an
+            // assignment record. `ticket` is a normalized plain object
+            // (see printAssignmentTickets() below), not a raw booking_services
+            // row — both the Client Assignment table's print icon and the
+            // Assignment Information modal's "Print" action build one the
+            // same way from their own different data sources.
+            function buildAssignmentTicketHtml(ticket, treatmentItems) {
+                const itemRows = (treatmentItems || []).map(function (ti) {
+                    const qtyText = ti.qty + (ti.unit ? ' ' + ti.unit : '');
+                    return '<tr><td>' + bookingInfoEscape(ti.name) + '</td><td>' + bookingInfoEscape(qtyText) + '</td></tr>';
+                }).join('');
+
+                return `
+                    <div class="assignment-ticket-page">
+                        <div class="assignment-ticket-header">
+                            <img src="${assignmentTicketLogoUrl}" alt="Logo" class="assignment-ticket-logo">
+                            <h4 class="mb-0">Service Ticket</h4>
+                            ${ticket.isFinished ? `<div>Ticket No: <strong>${bookingInfoEscape(ticket.ticketNo)}</strong></div>` : ''}
+                            <div>Booking #: ${bookingInfoEscape(ticket.bookingCode)}</div>
+                        </div>
+                        <div>Client: <strong>${bookingInfoEscape(ticket.clientName)}</strong>${ticket.clientPhone ? ' (' + bookingInfoEscape(ticket.clientPhone) + ')' : ''}</div>
+                        <div>Category: ${bookingInfoEscape(ticket.categoryName)}</div>
+                        <div>Service: ${bookingInfoEscape(ticket.serviceName)}</div>
+                        <div>Therapist: ${bookingInfoEscape(ticket.therapistName)}</div>
+                        <div>Floor / Room: ${bookingInfoEscape(ticket.floor)} / ${bookingInfoEscape(ticket.roomName)}</div>
+                        <div>Start Time: ${bookingInfoEscape(ticket.startTime)}</div>
+                        ${itemRows ? `
+                        <strong class="d-block mt-1">Treatment Package Items:</strong>
+                        <table class="assignment-ticket-items-table">
+                            <thead><tr><th>Item</th><th>Qty</th></tr></thead>
+                            <tbody>${itemRows}</tbody>
+                        </table>` : ''}
+                        <div class="mt-1">Printed: ${new Date().toLocaleString()}</div>
+                    </div>
+                `;
+            }
+
+            // Looks up each ticket's Treatment Package items (same endpoint
+            // the Treatment Package Info modal itself uses) before printing
+            // — one AJAX call per service, all in parallel, so a multi-
+            // service print (see the Assignment Information modal's "Print"
+            // action) still only takes one round trip's worth of latency.
+            function printAssignmentTickets(tickets) {
+                if (!tickets || !tickets.length) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.warning('No assigned service to print.');
+                    }
+                    return;
+                }
+
+                const requests = tickets.map(function (ticket) {
+                    return $.get("{{ url('/booking/assignment-material-issue-status') }}", { booking_service_id: ticket.serviceId })
+                        .then(
+                            function (res) { return { ticket: ticket, treatmentItems: (res && res.exists) ? res.items : null }; },
+                            function () { return { ticket: ticket, treatmentItems: null }; }
+                        );
+                });
+
+                $.when.apply($, requests).then(function () {
+                    const results = Array.prototype.slice.call(arguments);
+                    const html = results.map(function (r) {
+                        return buildAssignmentTicketHtml(r.ticket, r.treatmentItems);
+                    }).join('');
+
+                    $('#assignmentTicketPrintArea').html(html);
+                    preloadAssignmentTicketLogo().then(function () {
+                        window.print();
+                    });
+                });
+            }
+
             // Shared by every row's info button in the Client Assignment
             // table — each row shows its own service's material issue
             // status, so there's no single "current" service id to key off.
@@ -11513,14 +11831,11 @@ $useEthiopianBookingCalendar = !(
                 $('#assignment_material_issue_client').text(
                     clientRootItem ? bookingInfoValue(clientRootItem.client_name) : 'N/A'
                 );
+                $('#assignment_material_issue_category').text(
+                    rowItem ? bookingInfoValue(rowItem.category_name) : 'N/A'
+                );
                 $('#assignment_material_issue_service').text(
                     rowItem ? bookingInfoValue(rowItem.service_name) : 'N/A'
-                );
-                $('#assignment_material_issue_therapist').text(
-                    rowItem ? bookingInfoValue(rowItem.therapist_name) : 'N/A'
-                );
-                $('#assignment_material_issue_booking_date').text(
-                    rowItem ? formatAssignmentDateTime(rowItem.booking_date, 'date') : 'N/A'
                 );
                 $('#assignment_material_issue_floor').text(
                     rowItem ? bookingInfoValue(rowItem.floor) : 'N/A'
@@ -11541,6 +11856,7 @@ $useEthiopianBookingCalendar = !(
                     if (res.exists) {
                         setMaterialIssueHeaderStatus(res.status);
                         $('#assignment_material_issue_requested_at').text(res.requested_at || 'N/A');
+                        $('#assignment_material_issue_requested_by').text(res.requested_by || 'N/A');
 
                         const isIssued = res.status === 'issued';
                         const isStoreConfirmed = res.status === 'store_confirmed';
@@ -11584,11 +11900,34 @@ $useEthiopianBookingCalendar = !(
                             $('#assignment_material_issue_rejected_at').text(res.rejected_at || 'N/A');
                         }
 
+                        // Status here is the shared request-level status
+                        // (same labels setMaterialIssueHeaderStatus() uses
+                        // for the header) repeated per item — there's no
+                        // separate per-item status in material_issue_items,
+                        // every item in one request moves through the
+                        // lifecycle together.
+                        const itemStatusLabels = { pending: 'Pending', issued: 'Issued', rejected: 'Rejected', store_confirmed: 'Awaiting Receiver' };
+                        // Same color mapping setMaterialIssueHeaderStatus()
+                        // already uses for the header status text, reused
+                        // here so an item row's status reads the same way.
+                        const itemStatusClasses = { pending: 'text-warning', issued: 'text-success', rejected: 'text-danger', store_confirmed: 'text-info' };
+                        const itemStatusText = itemStatusLabels[res.status] || res.status || 'N/A';
+                        const itemStatusClass = itemStatusClasses[res.status] || 'text-secondary';
+                        const esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
                         const itemRows = (res.items || []).map(function (item) {
+                            // Unit moved to its own UOM column — no longer
+                            // suffixed onto the quantity text here.
                             const qtyText = item.qty !== item.qty_requested
-                                ? (item.qty + (item.unit ? ' ' + item.unit : '') + ' (requested ' + item.qty_requested + ')')
-                                : (item.qty + (item.unit ? ' ' + item.unit : ''));
-                            return '<tr><td>' + $('<div>').text(item.name).html() + '</td><td>' + $('<div>').text(qtyText).html() + '</td></tr>';
+                                ? (item.qty + ' (requested ' + item.qty_requested + ')')
+                                : String(item.qty);
+                            // Same "Code, Name, SKU" convention services.blade.php
+                            // already uses for a regitem's own option text
+                            // elsewhere (see serviceIngredientOptions) — one
+                            // combined Item column instead of three separate
+                            // Code/Name/Barcode ones.
+                            const itemText = (item.code ? item.code + ', ' : '') + item.name + (item.barcode ? ', ' + item.barcode : '');
+                            return '<tr><td>' + esc(itemText) + '</td><td>' + esc(item.unit || '—')
+                                + '</td><td>' + esc(qtyText) + '</td><td class="' + itemStatusClass + ' font-weight-bold">' + esc(itemStatusText) + '</td></tr>';
                         }).join('');
                         $('#assignment_material_issue_items_body').html(itemRows);
                     }
@@ -12633,22 +12972,33 @@ $useEthiopianBookingCalendar = !(
 
                 if (!tasks || !tasks.length) {
                     $body.html(
-                        '<tr><td class="text-center text-muted p-1" colspan="11">No assignments found.</td></tr>'
+                        '<tr><td class="text-center text-muted p-1" colspan="10">No assignments found.</td></tr>'
                     );
                     return;
                 }
 
                 tasks.forEach(function (task, index) {
+                    // Same paired name/phone treatment the Assignment
+                    // Information and Therapist & Placement tables already
+                    // use for their own Client/Customer columns (see
+                    // bookingInfoClientTextWithName()) — built inline here
+                    // since a task row isn't a booking item (no is_child/
+                    // parent_booking_services_id concept to route through
+                    // that shared helper).
+                    const customerName = task.client_name ? bookingInfoEscape(task.client_name) : '—';
+                    const customerPhone = task.client_phone ? bookingInfoEscape(task.client_phone) : '';
+                    const customerCell = '<span class="assignment-client-cell-name">' + customerName + '</span>'
+                        + (customerPhone ? '<span class="assignment-client-cell-phone">' + customerPhone + '</span>' : '');
+
                     $body.append(`
                         <tr>
                             <td class="font-weight-bold text-center">${index + 1}</td>
-                            <td>${bookingInfoEscape(task.client_name)}</td>
+                            <td>${customerCell}</td>
                             <td>${bookingInfoEscape(task.ticket_no)}</td>
                             <td>${bookingInfoEscape(task.booking_type_label)}</td>
-                            <td>${bookingInfoEscape(task.category_name)}</td>
+                            <td>${bookingInfoEscape(task.booking_mode_label)}</td>
                             <td>${bookingInfoEscape(task.service_name)}</td>
                             <td>${bookingInfoEscape(task.status)}</td>
-                            <td>${bookingInfoEscape(task.booking_date)}</td>
                             <td>${bookingInfoEscape(task.service_start_time)}</td>
                             <td>${bookingInfoEscape(task.service_finish_time)}</td>
                             <td>${bookingInfoEscape(task.assignment_remark || '—')}</td>
@@ -12670,14 +13020,14 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 $.get("{{ url('/booking/assignment-employee-tasks') }}", {
-                    employee_id: employeeId,
-                    date: currentAssignmentDate || formatBookingDateInput(bookingCalendar.getDate())
+                    employee_id: employeeId
                 }).done(function (response) {
                     const employee = response.employee || {};
                     const tasks = response.tasks || [];
 
                     $('#employee_info_title').text('Employee Information — ' + (employee.name || ''));
                     $('#employee_info_therapist').text(employee.name || 'N/A');
+                    $('#employee_info_date').text(response.date || 'N/A');
                     $('#employee_info_task_count').text(tasks.length);
 
                     renderEmployeeInfoTasks(tasks);
@@ -13749,6 +14099,7 @@ $useEthiopianBookingCalendar = !(
                             <td></td>
                             <td></td>
                             <td></td>
+                            <td></td>
                         </tr>`
                     );
                     return;
@@ -13771,6 +14122,20 @@ $useEthiopianBookingCalendar = !(
                     const bookingTimeText = isWithoutService
                         ? '<span class="text-muted">—</span>'
                         : bookingInfoEscape(item.display_time);
+                    // checked_in_at comes from the `actions` log, joined by
+                    // bookings_id (see booking_add()) — it's the FIRST time
+                    // this booking was ever checked in, which can still be
+                    // non-null even after an Undo/Reschedule sends it back
+                    // to Booked/Confirmed (the old log entry isn't deleted).
+                    // Gating on the row's actual current status, not just
+                    // checked_in_at being non-null, is what keeps a Booked
+                    // row from showing a stale check-in time left over from
+                    // before it was reverted.
+                    const currentStatusName = String(item.service_status_name || item.status_name || '').toLowerCase();
+                    const isCheckedInOrLater = ['checked in', 'assigned', 'in service', 'service completed'].includes(currentStatusName);
+                    const checkInTimeText = (isWithoutService || !isCheckedInOrLater)
+                        ? '<span class="text-muted">—</span>'
+                        : bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'));
                     // service_status_name is computed server-side in
                     // booking_add() — per-service, not the booking's shared
                     // status, so two services on one booking each show
@@ -13800,6 +14165,7 @@ $useEthiopianBookingCalendar = !(
                             <td>${bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment'))}</td>
                             <td>${therapistText}</td>
                             <td>${bookingTimeText}</td>
+                            <td>${checkInTimeText}</td>
                             <td class="text-nowrap">${statusText}</td>
                             <td class="text-nowrap">${actionInfo.length ? actionInfo.join(' ') : '<span class="text-muted">—</span>'}</td>
                         </tr>
@@ -13896,8 +14262,8 @@ $useEthiopianBookingCalendar = !(
 
             function loadBookingInfoDetails(bookingId) {
                 resetBookingInfoDetailsDataTable();
-                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">Loading...</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
 
                 $.ajax({
                     url: "{{ url('/booking') }}/" + encodeURIComponent(bookingId) + "/details",
@@ -13908,8 +14274,8 @@ $useEthiopianBookingCalendar = !(
                     },
                     error: function () {
                         resetBookingInfoDetailsDataTable();
-                        $('#booking_info_spa_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                        $('#booking_info_salon_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                        $('#booking_info_spa_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                        $('#booking_info_salon_details_body').html('<tr><td class="text-center text-danger p-1">Unable to load details.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
                     }
                 });
             }
@@ -14127,8 +14493,8 @@ $useEthiopianBookingCalendar = !(
 
                 $('.frontdesk-table .collapse').removeData('booking-card-clicked');
                 resetBookingInfoDetailsDataTable();
-                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">No spa details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
-                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">No salon details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_spa_details_body').html('<tr><td class="text-center text-muted p-1">No spa details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+                $('#booking_info_salon_details_body').html('<tr><td class="text-center text-muted p-1">No salon details found.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
                 // Reset inline info panels
                 $('#booking_info_spa_type, #booking_info_spa_mode, #booking_info_spa_count').text('—');
                 $('#booking_info_salon_type, #booking_info_salon_mode, #booking_info_salon_count').text('—');
