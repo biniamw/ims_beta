@@ -1311,6 +1311,11 @@ Route::post('undovoidPayrollAddDed','PayrollAdditionController@undovoidPayrollAd
 Route::post('rejectPayrollAddDed','PayrollAdditionController@rejectPayrollAddDed');
 //----------------------------End Payroll Addition----------------------------
 
+//----------------------------Start HR Report---------------------------------
+Route::get('/general_att_report','HRReportController@generalAttReportIndex');
+Route::post('fetchGeneralAttRep','HRReportController@fetchGeneralAttRep');
+//----------------------------End HR Report-----------------------------------
+
 //----------------------------Production Starts-----------------------------
 //----------------------------BOM Starts-----------------------------
 Route::get('/bom','BomController@index');
