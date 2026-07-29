@@ -103,7 +103,8 @@ class CustomerController extends Controller
             $query = DB::table('customers')
             ->select([
                 'customers.*',
-                DB::raw('CASE WHEN customers.CustomerCategory="Customer&Supplier" THEN "Both" ELSE customers.CustomerCategory END AS CustomCategory'),
+                DB::raw("CONCAT_WS(', ',NULLIF(customers.PhoneNumber,''),NULLIF(customers.OfficePhone,'')) AS phone_numbers"),
+                DB::raw("CASE WHEN customers.is_foreigner=1 THEN 'Yes' ELSE 'No' END AS is_foreigner_lbl"),
                 DB::raw("(SELECT GROUP_CONCAT(NULLIF(mrcs.MRCNumber,'') SEPARATOR ', ') FROM mrcs WHERE mrcs.CustomerId=customers.id) AS mrc_numbers"),
             ])
             ->where('customers.id','>',1)
@@ -127,6 +128,7 @@ class CustomerController extends Controller
                     ->orWhere('customers.DefaultPrice', 'LIKE', "%{$search}%")
                     ->orWhere('customers.IsAllowedCreditSales', 'LIKE', "%{$search}%")
                     ->orWhere('customers.PhoneNumber', 'LIKE', "%{$search}%")
+                    ->orWhere('customers.OfficePhone', 'LIKE', "%{$search}%")
                     ->orWhere('customers.ActiveStatus', 'LIKE', "%{$search}%")
                     // ✅ Repeat the subquery for searching
                     ->orWhereExists(function($subquery) use ($search) {
@@ -480,18 +482,14 @@ class CustomerController extends Controller
             'CustomerCategory' => ['required'],
             'is_foreigner' => 'nullable|boolean',
             'CustomerId' => ['required','string','max:255',Rule::unique('customers','Code')->ignore($findid)],
-            'name' => ['required','min:2','max:255'],
+            'name' => ['required','min:2','max:255',Rule::unique('customers','Name')->ignore($findid)],
             'Sector' => ['nullable'],
-            'TinNumber' => ['required_without:is_foreigner'],
-            'VatNumber' => ['nullable'],
             'VatDeduct' => ['nullable'],
             'WitholdDeduct' => ['nullable'],
             'Memo' => ['nullable'],
             'CustomerStatus' => ['nullable'],
 
-            'PhoneNumber' => ['nullable','different:OfficePhoneNumber'],
-            'OfficePhoneNumber' => ['nullable','different:PhoneNumber'],
-            'EmailAddress' => ['nullable'],
+            'EmailAddress' => ['nullable','email'],
             'Country' => ['required'],
             'city' => ['nullable'],
             'subcity' => ['nullable'],
@@ -516,56 +514,64 @@ class CustomerController extends Controller
             'settleoutstanding' => ['required_if:IsAllowedCreditSales,Allowed'],
         ]);
 
-        $validator->after(function ($validator) use ($request, $findid) {
-            
-            $name = $request->name;
-            $tin = $request->TinNumber;
-            $vat = $request->VatNumber;
-            
-            // Build the query
-            $query = DB::table('customers');
-            
-            if (!empty($tin) && !empty($vat)) {
-                // Check combination 1: name + taxid + vat
-                $query->where(function ($q) use ($name, $tin, $vat, $findid) {
-                    $q->where('Name', $name)
-                    ->where('TinNumber', $tin)
-                    ->where('VatNumber', $vat);
-                });
-            }
-            
-            // Check combination 2: name + taxid (when vat is null)
-            if (empty($vat) && !empty($tin)) {
-                $query->orWhere(function ($q) use ($name, $tin) {
-                    $q->where('Name', $name)
-                      ->where('TinNumber', $tin);
-                });
-            }
-            
-            // Check combination 3: name + vat (when taxid is null)
-            if (empty($tin) && !empty($vat)) {
-                $query->orWhere(function ($q) use ($name, $vat) {
-                    $q->where('Name', $name)
-                      ->where('VatNumber', $vat);
-                });
-            }
+        $validator->sometimes('TinNumber', [
+            'required',
+            'string',
+            'regex:/^[0-9]+$/',
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10, 13])) {
+                    $fail('The tin must be exactly 10 or 13 numeric digits.');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
+        });
 
-            if (empty($tin) && empty($vat)) {
-                $query->orWhere(function ($q) use ($name) {
-                    $q->where('Name', $name);
-                });
-            }
-            
-            // Ignore current record for update
-            if ($findid != null) {
-                $query->where('id', '!=', $findid);
-            }
-            
-            $exists = $query->exists();
-    
-            if($exists){
-                $validator->errors()->add('name', 'Name already exists for this TIN or VAT registration number.');
-            }
+        $validator->sometimes('VatNumber', [
+            'required',
+            'string',
+            'regex:/^[0-9]+$/',
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10])) {
+                    $fail('The vat reg. number must be exactly 10 numeric digits.');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
+        });
+
+        $validator->sometimes('PhoneNumber', [
+            'nullable',
+            'different:OfficePhoneNumber',
+            'string',
+            'regex:/^(09|07)\d{8}$/',
+            Rule::unique('customers','PhoneNumber')->ignore($findid),
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10])) {
+                    $fail('The phone number format is incorrect. Use 09 or 07 format');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
+        });
+
+        $validator->sometimes('OfficePhoneNumber', [
+            'nullable',
+            'different:PhoneNumber',
+            'string',
+            'regex:/^(09|07)\d{8}$/',
+            Rule::unique('customers','OfficePhone')->ignore($findid),
+            function ($attribute, $value, $fail) {
+                $length = strlen($value);
+                if (!in_array($length, [10])) {
+                    $fail('The optional phone number format is incorrect. Use 09 or 07 format');
+                }
+            },
+        ], function ($input) {
+            return $input->is_foreigner == null;
         });
 
         $validator->sometimes('DefaultPayment', 'required', function($request) use($category_data) {
@@ -626,12 +632,12 @@ class CustomerController extends Controller
                     'activity' => $request->Activity,
 
                     'assigned_sales_person' => $request->AssignedSalesPerson,
-                    'DefaultPrice' => $request->CustomerCategory === ["Supplier"] ? "N/A" : $request->DefaultPayment,
+                    'DefaultPrice' => $request->CustomerCategory === ["Supplier"] ? "Retailer" : $request->DefaultPayment,
                     'MinimumPurchaseAmount' => $request->MinimumPurchaseAmount,
                     'CreditLimitPeriod' => $request->CreditLimitPeriod,
                     'CreditLimit' => $request->CreditLimit,
 
-                    'IsAllowedCreditSales' => $request->CustomerCategory === ["Supplier"] ? "N/A" : $request->IsAllowedCreditSales,
+                    'IsAllowedCreditSales' => $request->CustomerCategory === ["Supplier"] ? "Not-Allowed" : $request->IsAllowedCreditSales,
                     'CreditSalesLimitStart' => $request->CreditSalesLimitStart,
                     'CreditSalesLimitEnd' => $request->CreditSalesLimitEnd,
                     'CreditSalesLimitFlag' => $request->unlimitflag == null ? 0 : 1,
@@ -642,9 +648,9 @@ class CustomerController extends Controller
                     'old_code' => ($customercode_mode == "Generated" && $settings->CustomerCodeType == 1 && $findid == null) ? $request->CustomerId : $request->CustomerOldCode,
                     'code_mode' => $customercode_mode,
 
-                    'IsWholesaleBefore' => 0,
+                    //'IsWholesaleBefore' => 0,
                     'IsDeleted' => 1,
-                    'Reason' => "N/A"
+                    'Reason' => "-"
                 ]);
 
                 if($old_code == null && $customercode_mode == "Generated" && $settings->CustomerCodeType == 1){
@@ -678,6 +684,12 @@ class CustomerController extends Controller
         $user = Auth()->user()->username;
         $userid = Auth()->user()->id;
         $findid = $request->customerid;
+        $cust = customer::find($findid);
+        $is_foreigner = $cust->is_foreigner;
+        $mrc_values = [];
+        $duplicate_mrc = [];
+        $seen_mrc = [];
+        $incorrect_mrc_format = [];
 
         $rules = array(
             'row.*.MrcNumber' => 'required',
@@ -685,14 +697,61 @@ class CustomerController extends Controller
         );
         $v2 = Validator::make($request->all(), $rules);
 
-        if($v2->passes() && $request->row != null){
+        if($request->row != null){
+
+            foreach ($request->row as $key => $check_value){
+                $mrc_values[] = $check_value['MrcNumber'] ?? "";
+            }
+            
+            foreach ($request->row as $key => $value){
+                $mrc = $value['MrcNumber'] ?? "";
+                $index = $value['vals'] ?? "";
+                $mrc = trim($mrc);
+
+                $mrc_count = count(array_keys($mrc_values, $mrc));
+
+                if($mrc_count > 1){
+                    if (isset($seen_mrc[$mrc])) {
+                        $duplicate_mrc[] = [
+                            'mrc_number' => $mrc,
+                            'index' => $index,
+                        ];
+                    } 
+                    else {
+                        $seen_mrc[$mrc] = true;
+                    }
+                }
+                else{
+                    $exists = DB::table('mrcs')
+                    ->where('MRCNumber', $mrc)
+                    ->where('CustomerId', '!=', $findid)  
+                    ->exists();
+
+                    if($exists){
+                        $duplicate_mrc[] = [
+                            'mrc_number' => $mrc,
+                            'index' => $index
+                        ];
+                    }
+                }
+
+                if($is_foreigner != 1 && strlen($mrc) != 10){
+                    $incorrect_mrc_format[] = [
+                        'mrc_number' => $mrc,
+                        'index' => $index
+                    ];
+                }   
+            }
+        }
+
+        if($v2->passes() && $request->row != null && empty($duplicate_mrc) && empty($incorrect_mrc_format)){
             DB::beginTransaction();
             $mrc_data = [];
             try{
                 foreach ($request->row as $key => $value){
                     $mrc_data[] = [
                         "CustomerId" => $findid,
-                        "MRCNumber" => $value['MrcNumber'] ?? "",
+                        "MRCNumber" => strtoupper($value['MrcNumber'] ?? ""),
                         "remark" => $value['Remark'] ?? "",
                         "ActiveStatus" => $value['Status'] ?? "",
                         "IsDeleted" => 1,
@@ -726,13 +785,18 @@ class CustomerController extends Controller
         else if($v2->fails()){
             return response()->json(['errorv2' => $v2->errors()->all()]);
         }
-        else if($request->docrow == null){
+        else if($request->row == null){
             return response()->json(['emptyerror' => "error"]);
+        }
+        else if(!empty($duplicate_mrc)){
+            return response()->json(['duplicate_mrc' => $duplicate_mrc]);
+        }
+        else if(!empty($incorrect_mrc_format)){
+            return response()->json(['incorrect_mrc_format' => $incorrect_mrc_format]);
         }
     }
 
-    public function storeBlacklist(Request $request)
-    {
+    public function storeBlacklist(Request $request){
         $validator = Validator::make($request->all(), [
             'name' => ['required','max:255','min:2','unique:blacklists,Name'],
             'CustomerId' => ['required','max:255','min:1','unique:blacklists,Code'],
@@ -852,8 +916,7 @@ class CustomerController extends Controller
         return Response::json(['errors' => $validator->errors()]);
     }
 
-    public function updateMRC(Request $request)
-    {
+    public function updateMRC(Request $request){
         $findid=$request->id;
         $findcusid=$request->CustomerId;
         $mrc=mrc::find($findid);
@@ -875,10 +938,8 @@ class CustomerController extends Controller
         }
     }
 
-    public function updateBlacklist(Request $request)
-    {
-        $recordId=$request->id;
-
+    public function updateBlacklist(Request $request){
+        $recordId = $request->id;
         $validator = Validator::make($request->all(), [
             'name'=>"required|max:255|min:2|unique:blacklists,Name,$recordId",
             'CustomerId'=>"required|max:255|min:2|unique:blacklists,Code,$recordId",
@@ -1013,17 +1074,15 @@ class CustomerController extends Controller
         ->make(true);
     }
 
-    public function getAllCustomerCon()
-    {
-        $cus=DB::select('select * from customers where customers.id>1 and customers.CustomerCategory IN("Supplier","Customer&Supplier") order by customers.Name asc');
-        return response()->json(['cus'=>$cus]);    
+    public function getAllCustomerCon(){
+        $cus = DB::select('SELECT * FROM customers WHERE customers.id>1 AND customers.CustomerCategory IN("Supplier","Customer&Supplier") ORDER BY customers.Name ASC');
+        return response()->json(['cus' => $cus]);    
     }
 
-    public function getLastId()
-    {
-        $tinnum=$_POST['tinnum']; 
-        $customer=customer::where('TinNumber',$tinnum)->orderBy('id','DESC')->skip(0)->take(1)->get();
-        return response()->json(['customer'=>$customer]);
+    public function getLastId(){
+        $tinnum = $_POST['tinnum']; 
+        $customer = customer::where('TinNumber',$tinnum)->orderBy('id','DESC')->skip(0)->take(1)->get();
+        return response()->json(['customer' => $customer]);
     }
 
     /**
@@ -1044,9 +1103,7 @@ class CustomerController extends Controller
      * @return \Illuminate\Http\Response
      */
     
-    public function editBlacklist($id)
-    {
-        //
+    public function editBlacklist($id){
         $blist = blacklist::find($id);
         return response()->json($blist);
     }
@@ -1103,24 +1160,21 @@ class CustomerController extends Controller
         }
     }
 
-    public function deleteMRC($id)
-    {
+    public function deleteMRC($id){
         $mrc = mrc::find($id);
-        $mrcnum=$mrc->MRCNumber;
-        $receiving=DB::select('select * from receivings where CustomerMRC='.$mrcnum.'');
-        $receivinghold=DB::select('select * from receivingholds where CustomerMRC='.$mrcnum.'');
-        if($receiving==null&&$receivinghold==null)
-        {
+        $mrcnum = $mrc->MRCNumber;
+        $receiving = DB::select('SELECT * FROM receivings WHERE CustomerMRC='.$mrcnum.'');
+        $receivinghold = DB::select('SELECT * FROM receivingholds WHERE CustomerMRC='.$mrcnum.'');
+        if($receiving == null && $receivinghold == null){
             $mrc->delete();
             return Response::json(['success' => 'MRC Record Deleted success fully']);
         }
         return Response::json(['errors' => 'There is some record saved with this MRC Number']);
     }
 
-    public function deleteBlackList(Request $request, $id)
-    {
-        $cname=$request->input('name');
-        $upcus=DB::select("UPDATE customers SET ActiveStatus='Active' WHERE Name='$cname'");
+    public function deleteBlackList(Request $request, $id){
+        $cname = $request->input('name');
+        $upcus = DB::select("UPDATE customers SET ActiveStatus='Active' WHERE Name='$cname'");
         $blacklist = blacklist::find($id);
         $blacklist->delete();
         return Response::json(['success' => 'Blacklist Record Deleted success fully',$cname]);

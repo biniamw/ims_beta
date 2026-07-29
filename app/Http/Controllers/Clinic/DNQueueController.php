@@ -50,7 +50,7 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
         $physician = employe::find($assignedPhysician);
         $nurseName = $physician?->Name ?? 'Unknown';
         $nrsMemo = "<b>Assigned:</b> $nurseName<br><b>Memo:</b> " . ($request->remark ?? 'None');
-        
+
         $pairs = [
             'appointment_id'  => $apptID,
             'patient_id'      => $appt->patient_id,
@@ -63,31 +63,50 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
 
         // 4. Queue ID Generation
         $queOld = DN_Queue::where('appointment_id', $apptID)->first();
-        
+
         if (!$queOld) {
             $pairs['status'] = $questatus;
             $pairs['queue_id'] = $this->generateFormattedId('DN_Queue', 'dn_queue_id_prefix');
         }
 
+        // =======================================================================
+        // PREPARE POOLED QUEUE TYPES FOR SEQUENCE LOOKUPS
+        // =======================================================================
+        $consultationType = config('dn_constants.queue_for_consultation');
+        $treatmentType    = config('dn_constants.queue_for_treatment');
+
+        if (in_array($queueType, [$consultationType, $treatmentType])) {
+            $pooledQueueTypes = [$consultationType, $treatmentType];
+        } else {
+            $pooledQueueTypes = [$queueType];
+        }
+
         // 5. Sequence Numbering Logic
         if (!$queOld || $reNumber) {
-            $sequence = DN_QueueSequence::firstOrCreate(
-                [
+            // Find existing sequence record within the pool first
+            $sequence = DN_QueueSequence::where('date', $today)
+                ->where('doctor_id', $assignedPhysician)
+                ->where('patient_id', $appt->patient_id)
+                ->whereIn('queue_for', $pooledQueueTypes)
+                ->first();
+
+            if (!$sequence) {
+                $sequence = DN_QueueSequence::create([
                     'date'        => $today,
                     'doctor_id'   => $assignedPhysician,
                     'patient_id'  => $appt->patient_id,
                     'is_priority' => $isPriority,
                     'queue_for'   => $queueType,
-                ],
-                ['last_number' => 0]
-            );
+                    'last_number' => 0,
+                ]);
+            }
 
             if ($sequence->last_number == 0) {
                 $max = DN_QueueSequence::where('date', $today)
-                        ->where('queue_for', $queueType)
+                        ->whereIn('queue_for', $pooledQueueTypes)
                         ->when(!$isTriage, fn($q) => $q->where('doctor_id', $assignedPhysician))
                         ->max('last_number');
-                        
+
                 $nextNo = ($max ?? 0) + 1;
                 $sequence->update(['last_number' => $nextNo]);
             } else {
@@ -134,11 +153,11 @@ public function saveQueue(AppointmentCheckinRequest $request, $apptID)
 
         DB::commit();
         $this->broadcastUpdate($appt, "checkin", 'appointment');
-        
+
         return response()->json([
-            'success'   => true, 
-            'data'      => $rec, 
-            'nurseName' => $nurseName, 
+            'success'   => true,
+            'data'      => $rec,
+            'nurseName' => $nurseName,
             'nrsMemo'   => $nrsMemo
         ]);
 
@@ -159,8 +178,8 @@ private function determineNewStatus($appt, $queueType)
         (int)config('dn_constants.queue_for_consultation') => config('dn_constants.consult_checked_in_appointment_status'),
         (int)config('dn_constants.queue_for_triage')       => config('dn_constants.triage_checked_in_appointment_status'),
         (int)config('dn_constants.queue_for_treatment')    => config('dn_constants.checked_in_appointment_status'),
-        default                                            => $appt->forConsultancy 
-            ? config('dn_constants.consult_checked_in_appointment_status') 
+        default                                            => $appt->forConsultancy
+            ? config('dn_constants.consult_checked_in_appointment_status')
             : $appt->status,
     };
 }
