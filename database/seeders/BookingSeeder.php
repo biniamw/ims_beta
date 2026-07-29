@@ -47,7 +47,7 @@ class BookingSeeder extends Seeder
         $user = DB::table('users')->orderBy('id')->first();
 
         if ($clients->isEmpty()) {
-            $this->command?->warn('BookingSeeder: no clients found, skipping.');
+            optional($this->command)->warn('BookingSeeder: no clients found, skipping.');
             return;
         }
 
@@ -57,7 +57,7 @@ class BookingSeeder extends Seeder
         $nail = $this->firstServiceForCategoryName(self::SALON_GROUP, 'Nail');
 
         if (!$massage || !$moroccanBath || !$barbershop || !$nail) {
-            $this->command?->warn('BookingSeeder: could not resolve Massage/Moroccan Bath/Barbershop/Nail categories or services, skipping.');
+            optional($this->command)->warn('BookingSeeder: could not resolve Massage/Moroccan Bath/Barbershop/Nail categories or services, skipping.');
             return;
         }
 
@@ -347,7 +347,7 @@ class BookingSeeder extends Seeder
             }
         }
 
-        $this->command?->info("Seeded booking {$bookingCode} for {$bookingDate} (id {$bookingId}).");
+        optional($this->command)->info("Seeded booking {$bookingCode} for {$bookingDate} (id {$bookingId}).");
     }
 
     /**

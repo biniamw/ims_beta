@@ -36,9 +36,7 @@
 
 					<div class="card-datatable fit-content">
 						<div style="width:99%; margin-left:0.5%;" id="table-block">
-							<table id="itemdataables"
-								class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 mobile-dt"
-								style="width: 100%">
+							<table id="itemdataables" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 mobile-dt" style="width: 100%">
 								<thead>
 									<tr>
 										<th style="display: none;"></th>
@@ -327,8 +325,7 @@
 											<fieldset class="fset">
 												<legend class="mb-0">
 													<div class="row">
-														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-4">Pricing
-														</div>
+														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-4">Pricing</div>
 														<div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-8" style="text-align: right">
 															<label class="info_lbl" id="price_type_lbl" style="font-weight:400;"></label>
 														</div>
@@ -496,7 +493,7 @@
 																<div class="crumb active"><a>Documents</a></div>
 															</div>
 														</div>
-														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+														<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 table-responsive scroll scrdiv">
 															<table id="info-document-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable mr-1" style="width: 100%;">
 																<thead>
 																	<tr>
@@ -884,8 +881,7 @@
 									</div>
 								</div>
 
-								<div class="tab-pane item-views tab-view" id="item-sales-view"
-									aria-labelledby="item-sales-view" role="tabpanel">
+								<div class="tab-pane item-views tab-view" id="item-sales-view" aria-labelledby="item-sales-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1">
 										<div
 											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
@@ -1363,6 +1359,7 @@
 	var can_change_prd_class = true;
 	var product_class_global_var = "";
 	var myDropzone = null;
+	
 	$(function() {
 		productCodeSection = $('#product_code_div');
 	});
@@ -2571,8 +2568,7 @@
 			} else {
 				classes = "secondary";
 			}
-			lidata +=
-				`<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+			lidata += `<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span></br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
 		});
 
 		$("#universal-action-log-canvas").empty().append(lidata);
@@ -2595,7 +2591,7 @@
 				</a>
 			</li>
 			<li><hr class="dropdown-divider"></li>
-			@can('Item-Delete')
+			@can('Item-Edit')
 			<li>
 				<a class="dropdown-item itemEdit" onclick="itemEditFn(${recordId})" data-id="itemeditbutton${recordId}" id="itemeditbutton" title="Open product edit page">
 				<span><i class="fa-solid fa-pencil"></i> Edit</span>  
@@ -3918,10 +3914,8 @@
 						dropdownCssClass: 'cusprop'
 					});
 
-					var statusdefopt =
-						`<option selected value="${value.status}">${value.status}</option>`;
-					var statusopt =
-						'<option value="Active">Active</option><option value="Inactive">Inactive</option>';
+					var statusdefopt = `<option selected value="${value.status}">${value.status}</option>`;
+					var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
 					$(`#doc_status${z3}`).append(statusopt);
 					$(`#doc_status${z3} option[value="${value.status}"]`).remove();
 					$(`#doc_status${z3}`).append(statusdefopt).select2({

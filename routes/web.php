@@ -900,6 +900,13 @@ Route::get('/getCustomerCode','CustomerController@getCustomerCodeCon');
 Route::get('checksyncustomer','CustomerController@checksyncustomer');
 Route::get('showcreditlog/{id}','CustomerController@showcreditlog');
 Route::get('checkdataexist/{id}','CustomerController@checkdataexist');
+
+Route::post('/fetchTradeName','CustomerController@fetchTradeName');
+Route::post('/fetchTradeNameVAT','CustomerController@fetchTradeNameVAT');
+Route::post('/fetchMRCNumber','CustomerController@fetchMRCNumber');
+Route::post('/fetchCustomerDoc','CustomerController@fetchCustomerDoc');
+Route::post('/uploadCustomerDocument','CustomerController@uploadCustomerDocument');
+Route::post('/showCustomerDocumentData/{recid}','CustomerController@showCustomerDocumentData');
 //Customer Route End
 
 //MRC route starts

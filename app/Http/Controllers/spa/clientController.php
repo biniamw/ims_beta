@@ -263,6 +263,7 @@ class clientController extends Controller
         'start_time' => '08:00:00',
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
+        'service_gap_minutes' => 30,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -345,6 +346,12 @@ class clientController extends Controller
       } else {
         $setting->confirmation_method_required = filter_var($setting->confirmation_method_required, FILTER_VALIDATE_BOOLEAN);
       }
+
+      if (!property_exists($setting, 'service_gap_minutes') || $setting->service_gap_minutes === null) {
+        $setting->service_gap_minutes = 30;
+      } else {
+        $setting->service_gap_minutes = (int) $setting->service_gap_minutes;
+      }
     }
 
     return $setting ?:
@@ -353,6 +360,7 @@ class clientController extends Controller
         'start_time' => '08:00:00',
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
+        'service_gap_minutes' => 30,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -1686,6 +1694,11 @@ class clientController extends Controller
         'start_time' => ['required', 'date_format:H:i'],
         'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         'segment_minutes' => ['required', 'integer', 'in:5,10,15,20,30,45,60'],
+        // Separate from segment_minutes above (that one slices the booking
+        // table's own time columns) — this is the minimum gap enforced
+        // between two services for the same therapist, a free 1-100 range
+        // rather than a fixed set of slot sizes.
+        'service_gap_minutes' => ['required', 'integer', 'min:1', 'max:100'],
         'use_ethiopian_calendar' => ['required', 'boolean'],
         'auto_cancel_daily_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
         'auto_cancel_past_days_enabled' => ['required', 'boolean'],
@@ -1701,6 +1714,8 @@ class clientController extends Controller
       [
         'end_time.after' => 'End time must be after start time.',
         'segment_minutes.in' => 'Please select a valid time segment.',
+        'service_gap_minutes.min' => 'Service gap must be at least 1 minute.',
+        'service_gap_minutes.max' => 'Service gap can be at most 100 minutes.',
         'time_format.in' => 'Please select a valid time format.',
       ]
     );
@@ -1742,6 +1757,7 @@ class clientController extends Controller
       'start_time' => $validated['start_time'] . ':00',
       'end_time' => $validated['end_time'] . ':00',
       'segment_minutes' => (int) $validated['segment_minutes'],
+      'service_gap_minutes' => (int) $validated['service_gap_minutes'],
       'status' => $validated['status'],
       'created_at' => now(),
       'updated_at' => now(),
@@ -2735,7 +2751,13 @@ class clientController extends Controller
       'question_language' => 'required',
       'questions' => 'required|array',
       'question_status' => 'required',
-      'service_type' => 'required',
+      // target_id is the picked category/service's own id (previously
+      // sent under the confusingly-named "service_type" key, colliding
+      // with the column that's actually meant to hold spa/salon/gym/
+      // clinic) — consent_service_type is that real type value, from the
+      // Type dropdown added alongside Category/Service.
+      'target_id' => 'required|integer',
+      'consent_service_type' => 'required|in:spa,salon,gym,clinic',
       'questions.*.question' => 'required|string',
       'questions.*.required' => 'required|in:yes,no',
       'questions.*.status' => 'required',
@@ -2754,9 +2776,13 @@ class clientController extends Controller
         'language' => $validated['question_language'],
         'title' => $validated['title'],
         'description' => $validated['description'],
-        'categories_id' => $request->selectionType === 'category' ? $validated['service_type'] : null,
-        'services_id' => $request->selectionType === 'service' ? $validated['service_type'] : null,
-        'service_type' => $request->selectionType,
+        'categories_id' => $request->selectionType === 'category' ? $validated['target_id'] : null,
+        'services_id' => $request->selectionType === 'service' ? $validated['target_id'] : null,
+        // Real type (spa/salon/gym/clinic) now — this used to hold
+        // selectionType ("service"/"category"), which was both mislabeled
+        // and redundant (already derivable from which of categories_id/
+        // services_id is set).
+        'service_type' => $validated['consent_service_type'],
         'users_id' => auth()->id(),
         'statuses_id' => $validated['question_status'], // Default active status
       ]);
@@ -5801,15 +5827,41 @@ class clientController extends Controller
       ->orderBy('concet_spas.id', 'asc')
       ->orderBy('concet_spa_questions.id', 'asc');
 
-    // Apply filter
+    $hasSpecificFilter = ($service !== null && is_numeric($service) && $service > 0)
+      || ($category !== null && is_numeric($category) && $category > 0);
+
+    // Apply filter — cloned before this so the exact same joins/select can
+    // be reused below for the type-level fallback, without duplicating them.
+    $filteredQuery = clone $query;
+
     if ($service !== null && is_numeric($service) && $service > 0) {
-      $query->where('concet_spas.services_id', $service);
+      $filteredQuery->where('concet_spas.services_id', $service);
     } elseif ($category !== null && is_numeric($category) && $category > 0) {
-      $query->where('concet_spas.categories_id', $category);
+      $filteredQuery->where('concet_spas.categories_id', $category);
     }
 
     // Execute the query
-    $concent_raw = $query->get();
+    $concent_raw = $filteredQuery->get();
+
+    // No consent form is tied to this exact service/category — fall back
+    // to whichever active form matches this service/category's own type
+    // (spa/salon/etc) instead, same fallback queueConsentForCheckIn() uses
+    // for the auto-queue-on-check-in path, so a category with no
+    // dedicated form (e.g. Facial, Nail) still surfaces the general
+    // Spa/Salon form instead of nothing.
+    if ($hasSpecificFilter && $concent_raw->isEmpty()) {
+      $type = null;
+
+      if ($service !== null && is_numeric($service) && $service > 0) {
+        $type = DB::table('services')->where('id', $service)->value('service_type');
+      } elseif ($category !== null && is_numeric($category) && $category > 0) {
+        $type = DB::table('services')->where('categories_id', $category)->value('service_type');
+      }
+
+      if ($type) {
+        $concent_raw = (clone $query)->where('concet_spas.service_type', $type)->get();
+      }
+    }
 
     $terms = DB::table('terms_and_condtions')
       ->where('terms_and_condtions.type', 'spa')

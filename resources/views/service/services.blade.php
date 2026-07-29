@@ -2598,7 +2598,7 @@
                   </li>
                   <li>
                     <a href="javascript:void(0)" class="dropdown-item" onclick="openServiceKioskItemsModal()" title="Choose which items are handed to the therapist">
-                      <i class="fa-solid fa-box-open"></i> Kiosk Items
+                      <i class="fa-solid fa-box-open"></i> Treatment Package
                     </a>
                   </li>
                 @endcan
@@ -2615,28 +2615,25 @@
     </div>
   </div>
 
-  <!-- "Kiosk Items" — a lighter-weight sibling to the full Edit/recipe
-       modal below, matching the same Basic Information + table + Add
-       convention as the Spa Settings Room/Floor/Range management screens
-       (breadcrumb-style header info, a bordered table, a top-right "Add"
-       button). Lets staff both mark which recipe lines are physically
-       handed to the therapist at the kiosk (vs. purely internal mixing
-       components) and add a brand-new recipe line directly from this
-       table — a real cost-bearing ingredients_services row, same as
-       adding one via the full Edit form, just defaulted to issuable. -->
+  <!-- "Kiosk Items" — a treatment package's own item list (service_kiosk_items),
+       entirely separate from the service's recipe/cost-ingredients edited
+       via the full Edit modal below (ingredients_services/ingredients_terapists).
+       Matches the same Basic Information + table + Add convention as the
+       Spa Settings Room/Floor/Range management screens (breadcrumb-style
+       header info, a bordered table, a top-right "Add" button). Lets staff
+       mark which items are physically handed to the therapist at the
+       kiosk (vs. purely internal mixing components) and add/edit items
+       directly from this table. -->
   <div class="modal fade service-kiosk-items-slide-modal" id="service_kiosk_items_modal" tabindex="-1" aria-labelledby="service_kiosk_items_modal_title" aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="service_kiosk_items_modal_title">Kiosk Items</h5>
+          <h5 class="modal-title" id="service_kiosk_items_modal_title">Treatment Package</h5>
           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
         <div class="modal-body">
-          <div id="service_kiosk_items_none" class="text-muted" style="display:none;">
-            This service has no active recipe. Add its first ingredient via Edit, then come back here to manage kiosk items.
-          </div>
           <div id="service_kiosk_items_content" style="display:none;">
             <div class="card mb-1">
               <div class="card-header d-flex align-items-center justify-content-between cursor-pointer"
@@ -2660,8 +2657,8 @@
             </div>
 
             <p class="text-muted small mb-1">
-              Click a row to mark it as an internal mixing component — it stays part of this
-              service's recipe/cost but is never handed to the therapist or shown at the kiosk.
+              Edit a row to mark it as an internal mixing component — it stays on this
+              service's Treatment Package list but is never handed to the therapist at the kiosk.
             </p>
             <div class="d-flex justify-content-between align-items-center mb-1">
               <span class="font-weight-bold">Items</span>
@@ -2744,6 +2741,15 @@
           <div class="custom-control custom-checkbox mb-1">
             <input type="checkbox" class="custom-control-input" id="service_kiosk_item_form_issuable" checked>
             <label class="custom-control-label" for="service_kiosk_item_form_issuable">Issue to therapist at the kiosk</label>
+          </div>
+          <!-- Edit-only — a brand-new item is always Active on creation, so
+               there's nothing to choose on Add (see openServiceKioskItemFormModal). -->
+          <div class="form-group" id="service_kiosk_item_form_status_group">
+            <label for="service_kiosk_item_form_status">Status</label>
+            <select class="form-control" id="service_kiosk_item_form_status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
           </div>
           <div class="text-danger small" id="service_kiosk_item_form_error"></div>
         </div>
@@ -4369,8 +4375,8 @@ $(document).ready(function () {
                 responsive: true,
                 scrollX: true,
                 scrollCollapse: false,
-                pageLength: 50,
-                lengthMenu: [[50, 100, 300], ['50', '100', '300']],
+                pageLength: 10,
+                lengthMenu: [[10, 25, 50, 100], ['10', '25', '50', '100']],
                 fixedHeader: { header: true, headerOffset: 0 },
                 scrollY: dynamicHeight,
                 order: [[1, 'desc']],
@@ -5624,10 +5630,12 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#serviceKioskItemsBasicInfoToggle').html('Expand <i class="fas fa-plus-circle text-secondary"></i>');
           });
 
-      function kioskItemStatusBadge(isIssuable) {
-          return isIssuable
-              ? '<span class="badge badge-success">Issuable</span>'
-              : '<span class="badge badge-secondary">Mixing Only</span>';
+      // Same status-badge/status-active/status-inactive classes the main
+      // Services table's own Status column uses, for a consistent look.
+      function kioskItemActiveBadge(isActive) {
+          return isActive
+              ? '<span class="status-badge status-active">Active</span>'
+              : '<span class="status-badge status-inactive">Inactive</span>';
       }
 
       // Which row is currently selected — same click-to-select/then-act-via-
@@ -5640,8 +5648,8 @@ $('#frm_add_service_information').on('submit', function(e) {
       // Rows are clickable (selects the row — see the delegated handler
       // below; Edit/View User Log act on the selection from the modal's
       // own footer Actions dropdown) instead of carrying their own per-row
-      // action control. Status shows the issuable/mixing-only state
-      // read-only, toggled from the Edit form itself.
+      // action control. Status shows the Active/Inactive state read-only,
+      // toggled from the Edit form itself.
       function renderServiceKioskItemsTable(items) {
           const $body = $('#service_kiosk_items_table_body');
           $body.empty();
@@ -5669,7 +5677,7 @@ $('#frm_add_service_information').on('submit', function(e) {
               $row.find('.kiosk-item-row-qty').text(item.qty);
               $row.find('.kiosk-item-row-unit').text(item.unit || '');
               $row.find('.kiosk-item-row-unit-cost').text(item.unit_cost);
-              $row.find('.kiosk-item-row-status').html(kioskItemStatusBadge(!!item.is_issuable_to_therapist));
+              $row.find('.kiosk-item-row-status').html(kioskItemActiveBadge(item.is_active !== false));
               $row.data('item', item);
 
               $body.append($row);
@@ -5682,9 +5690,6 @@ $('#frm_add_service_information').on('submit', function(e) {
       // Add/Edit item form closes (it no longer hides this modal, so
       // there's nothing to "reopen", just data to refresh).
       function fetchAndRenderServiceKioskItems(serviceId) {
-          $('#service_kiosk_items_none').hide();
-          $('#service_kiosk_items_content').hide();
-
           $.ajax({
               url: `/service_kiosk_items/${serviceId}`,
               method: 'GET',
@@ -5695,16 +5700,16 @@ $('#frm_add_service_information').on('submit', function(e) {
                   $('#service_kiosk_items_service_name').text(service.service_name || 'N/A');
                   $('#service_kiosk_items_category').text(service.category_name || 'N/A');
 
-                  if (!response.has_active_recipe) {
-                      $('#service_kiosk_items_none').show();
-                  } else {
-                      renderServiceKioskItemsTable(response.items || []);
-                      $('#service_kiosk_items_content').show();
-                  }
+                  // Kiosk Items is its own list now (service_kiosk_items),
+                  // independent of the service's recipe — nothing to gate
+                  // on, so this always renders (an empty list just shows
+                  // the "No items on file." row, same as before).
+                  renderServiceKioskItemsTable(response.items || []);
+                  $('#service_kiosk_items_content').show();
               },
               error: function () {
                   if (typeof toastr !== 'undefined') {
-                      toastr.error('Failed to load kiosk items.');
+                      toastr.error('Failed to load treatment package items.');
                   }
               }
           });
@@ -5748,17 +5753,54 @@ $('#frm_add_service_information').on('submit', function(e) {
           viewActionServiceInformatoin();
       });
 
+      function kioskItemRegitemOptionText(value) {
+          return String(value ?? '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;');
+      }
+
+      // Regitems runs into the thousands — one HTML string built and set
+      // via a single .html() call instead of ~4000 individual jQuery
+      // $('<option>')/.append() calls, which is what made opening Add/Edit
+      // feel slow (especially over a production/cloud connection): that
+      // loop was doing thousands of separate DOM insertions on every open.
       function populateServiceKioskItemRegitemSelect(selectedRegitemId) {
           const $select = $('#service_kiosk_item_form_regitem');
-          $select.empty();
+          const selected = selectedRegitemId ? String(selectedRegitemId) : '';
+
+          // Blank placeholder first and always left selected on Add (no
+          // selectedRegitemId) — without it, the browser defaults a plain
+          // <select> to its first real <option> the instant options are
+          // appended, silently "choosing" an item nobody picked.
+          let html = '<option value="">Select item</option>';
 
           currentKioskItemsRegitemsList.forEach(function (regitem) {
-              const $option = $('<option></option>').val(regitem.id).text(regitem.name);
-              $select.append($option);
+              const value = String(regitem.id);
+              html += `<option value="${kioskItemRegitemOptionText(value)}"${value === selected ? ' selected' : ''}>${kioskItemRegitemOptionText(regitem.name)}</option>`;
           });
 
-          if (selectedRegitemId) {
-              $select.val(selectedRegitemId);
+          $select.html(html).val(selected);
+
+          // select2 gives this a built-in search box (essential with
+          // thousands of options — scrolling a plain native <select> to
+          // find one by eye isn't workable) — initialized once and just
+          // refreshed afterward, same convention refreshIngredientSelectOptions()
+          // uses for the Edit Service form's own regitem picker. dropdownParent
+          // is required here specifically because this select lives inside a
+          // Bootstrap modal that's itself stacked on top of another modal
+          // (the Treatment Package table) — without it, select2's dropdown
+          // list renders detached from both and ends up clipped/hidden
+          // behind them instead of opening on top where it's actually usable.
+          if ($select.hasClass('select2-hidden-accessible')) {
+              $select.trigger('change.select2');
+          } else {
+              $select.select2({
+                  width: '100%',
+                  placeholder: 'Select item',
+                  dropdownParent: $('#service_kiosk_item_form_modal')
+              });
           }
       }
 
@@ -5773,6 +5815,8 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_qty').val(item.qty);
               $('#service_kiosk_item_form_unit_cost').val(item.unit_cost);
               $('#service_kiosk_item_form_issuable').prop('checked', !!item.is_issuable_to_therapist);
+              $('#service_kiosk_item_form_status').val(item.is_active === false ? 'inactive' : 'active');
+              $('#service_kiosk_item_form_status_group').show();
               populateServiceKioskItemRegitemSelect(item.regitems_id);
           } else {
               $('#service_kiosk_item_form_title').text('Add Item');
@@ -5780,6 +5824,9 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_qty').val('');
               $('#service_kiosk_item_form_unit_cost').val('');
               $('#service_kiosk_item_form_issuable').prop('checked', true);
+              $('#service_kiosk_item_form_status').val('active');
+              // Nothing to choose yet — a brand-new item is always Active.
+              $('#service_kiosk_item_form_status_group').hide();
               populateServiceKioskItemRegitemSelect(null);
           }
 
@@ -5810,6 +5857,7 @@ $('#frm_add_service_information').on('submit', function(e) {
           const qty = $('#service_kiosk_item_form_qty').val();
           const unitCost = $('#service_kiosk_item_form_unit_cost').val();
           const isIssuable = $('#service_kiosk_item_form_issuable').is(':checked');
+          const status = $('#service_kiosk_item_form_status').val() || 'active';
 
           if (!regitemsId || qty === '' || unitCost === '') {
               $('#service_kiosk_item_form_error').text('Item, qty, and unit cost are required.');
@@ -5829,7 +5877,14 @@ $('#frm_add_service_information').on('submit', function(e) {
                   regitems_id: regitemsId,
                   qty: qty,
                   unit_cost: unitCost,
-                  is_issuable_to_therapist: isIssuable
+                  // jQuery serializes a JS boolean as the literal string
+                  // "true"/"false" over the wire — Laravel's `boolean`
+                  // validation rule only accepts true/false/0/1/'0'/'1'
+                  // (strict in_array check), so "true"/"false" always
+                  // failed validation ("The given data was invalid.") no
+                  // matter what else was filled in. 1/0 round-trip clean.
+                  is_issuable_to_therapist: isIssuable ? 1 : 0,
+                  status: status
               },
               success: function () {
                   if (typeof toastr !== 'undefined') {
@@ -9229,18 +9284,22 @@ function initializeTherapistTotals() {
 
         let ingredientCount = 1;
 
-        const serviceIngredientOptionsSource = [
-            @foreach ($items as $item)
-                {
-                    id: @json((string) $item->id),
-                    code: @json($item->Code),
-                    sku: @json($item->SKUNumber),
-                    uomId: @json((string) $item->MeasurementId),
-                    uomName: @json($item->uom_name),
-                    text: @json(($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''))
-                },
-            @endforeach
-        ];
+        // One bulk json_encode instead of ~6 separate per-field Blade
+        // "json" directive calls per item in a loop — same data, cheaper
+        // to generate when regitems has a lot of rows.
+        @php
+            $serviceIngredientOptions = $items->map(function ($item) {
+                return [
+                    'id' => (string) $item->id,
+                    'code' => $item->Code,
+                    'sku' => $item->SKUNumber,
+                    'uomId' => (string) $item->MeasurementId,
+                    'uomName' => $item->uom_name,
+                    'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+                ];
+            });
+        @endphp
+        const serviceIngredientOptionsSource = @json($serviceIngredientOptions);
 
         function escapeOptionAttr(value) {
             return String(value ?? '')
