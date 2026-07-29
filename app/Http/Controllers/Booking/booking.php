@@ -1726,16 +1726,19 @@ class booking extends Controller
       . 'CASE WHEN booking_services.parent_booking_services_id IS NULL THEN 0 ELSE 1 END, '
       . 'booking_services.id';
 
-    // Earliest moment each booking actually became Checked In — a booking
-    // created directly as Checked In (Direct Check-in) logs it as part of
-    // "Created Booking"; one booked first and checked in later logs a
-    // separate "Checked In Booking" action. Either way this is the first
-    // actions row for that booking with status Checked In.
+    // Most recent moment each booking actually became Checked In — a
+    // booking created directly as Checked In (Direct Check-in) logs it as
+    // part of "Created Booking"; one booked first and checked in later
+    // logs a separate "Checked In Booking" action. MAX, not MIN: a booking
+    // can be checked in, sent back to Booked (Undo/Reschedule), and
+    // checked in again later — MIN would keep surfacing that first,
+    // now-stale check-in time (e.g. from a much earlier day) instead of
+    // the current, actually-active one.
     $checkInLog = DB::table('actions')
       ->where('pagename', 'booking')
       ->where('status', 'Checked In')
       ->groupBy('pageid')
-      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+      ->select('pageid', DB::raw('MAX(created_at) as checked_in_at'));
 
     return DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
@@ -2155,7 +2158,11 @@ class booking extends Controller
   public function assignmentEmployeeTasks(Request $request)
   {
     $employeeId = $request->query('employee_id');
-    $date = $this->attendanceDateFromRequest($request);
+    // Always today — regardless of whatever date the Frontdesk calendar
+    // currently happens to be showing. This modal is "what is this
+    // employee doing today", not a historical lookup, so it deliberately
+    // ignores any date the caller might pass.
+    $date = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'))->toDateString();
 
     $employee = DB::table('employees')->where('id', $employeeId)->first();
 
@@ -2163,10 +2170,13 @@ class booking extends Controller
       return response()->json(['message' => 'Employee not found.'], 404);
     }
 
+    $directBookingSelect = Schema::hasColumn('booking_services', 'direct_booking')
+      ? 'booking_services.direct_booking'
+      : DB::raw('0 as direct_booking');
+
     $tasks = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
-      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
       ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
       ->where('booking_services.therapists_id', $employeeId)
       ->whereDate('bookings.booking_date', $date)
@@ -2174,12 +2184,12 @@ class booking extends Controller
       ->select(
         'booking_services.id',
         DB::raw("COALESCE(memberships.Name, '') as client_name"),
+        DB::raw('COALESCE(memberships.Mobile, memberships.Phone) as client_phone'),
         'booking_services.ticket_no',
         DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as booking_type_label"),
-        DB::raw("COALESCE(categories.Name, '') as category_name"),
+        $directBookingSelect,
         DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
         'booking_services.selection_mode',
-        'bookings.booking_date',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'booking_services.assignment_remark'
@@ -2190,12 +2200,12 @@ class booking extends Controller
         return [
           'id' => $row->id,
           'client_name' => $row->client_name ?: 'N/A',
+          'client_phone' => $row->client_phone ?: '',
           'ticket_no' => $row->ticket_no ?: 'N/A',
           'booking_type_label' => $row->booking_type_label,
-          'category_name' => $row->category_name ?: 'N/A',
+          'booking_mode_label' => $row->direct_booking ? 'Direct' : 'Booking',
           'service_name' => $row->service_name ?: 'N/A',
           'status' => $this->selectionModeStatusLabel($row->selection_mode ?? null),
-          'booking_date' => $row->booking_date ? Carbon::parse($row->booking_date)->format('M d, Y') : 'N/A',
           'service_start_time' => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A',
           'service_finish_time' => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A',
           'assignment_remark' => $row->assignment_remark ?: '',
@@ -2208,6 +2218,7 @@ class booking extends Controller
         'id' => $employee->id,
         'name' => $employee->name,
       ],
+      'date' => Carbon::parse($date)->format('M d, Y'),
       'tasks' => $tasks,
     ]);
   }
@@ -2999,7 +3010,14 @@ class booking extends Controller
       $qty = $item->qty_issued !== null ? $item->qty_issued : $item->qty_requested;
 
       return [
+        'code' => $regitem->Code ?? '',
         'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
+        // SKUNumber is what services.blade.php already treats as an
+        // item's barcode-equivalent value elsewhere (see
+        // service_ingridents_terapist's own regitem option text) — there's
+        // no separate plain-text barcode column, only BarcodeImage (a raw
+        // image blob, not displayable in a table cell).
+        'barcode' => $regitem->SKUNumber ?? '',
         'qty' => rtrim(rtrim(sprintf('%.3f', (float) $qty), '0'), '.'),
         'qty_requested' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
         'unit' => $item->unit_label ?: '',
@@ -3016,6 +3034,11 @@ class booking extends Controller
       $receivedByName = optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name;
     }
 
+    $requestedByName = null;
+    if ($issueRequest->created_by_user_id) {
+      $requestedByName = optional(DB::table('users')->where('id', $issueRequest->created_by_user_id)->first())->FullName;
+    }
+
     $statusSlugs = [
       MaterialIssueRequest::STATUS_PENDING => 'pending',
       MaterialIssueRequest::STATUS_ISSUED => 'issued',
@@ -3028,6 +3051,7 @@ class booking extends Controller
       'status' => $statusSlugs[$issueRequest->statuses_id] ?? 'pending',
       'items' => $itemRows,
       'requested_at' => optional($issueRequest->created_at)->format('M d, Y g:i A'),
+      'requested_by' => $requestedByName ?: 'N/A',
       'approved_by' => $approvedByName,
       'approved_via' => $issueRequest->signature_data ? 'signature' : ($approvedByName ? 'pin' : null),
       'approved_at' => optional($issueRequest->approved_at)->format('M d, Y g:i A'),
@@ -3301,14 +3325,15 @@ class booking extends Controller
       ? 'bookings.planned_client_count_salon'
       : DB::raw('NULL as planned_client_count_salon');
 
-    // Same "first Checked In" lookup assignmentCustomersQuery() uses for the
-    // Client Assignment table's Check-in Time column — reused here so the
-    // Assignment Information modal can show the identical value per item.
+    // Same "most recent Checked In" lookup assignmentCustomersQuery() uses
+    // for the Client Assignment table's Check-in Time column — reused here
+    // so the Assignment Information modal can show the identical value
+    // per item.
     $checkInLog = DB::table('actions')
       ->where('pagename', 'booking')
       ->where('status', 'Checked In')
       ->groupBy('pageid')
-      ->select('pageid', DB::raw('MIN(created_at) as checked_in_at'));
+      ->select('pageid', DB::raw('MAX(created_at) as checked_in_at'));
 
     $query = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
@@ -3339,6 +3364,7 @@ class booking extends Controller
         'booking_services.service_finish_time',
         'booking_services.floor',
         'booking_services.spa_rooms_id',
+        'booking_services.ticket_no',
         DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
         'checkin_log.checked_in_at',
         'booking_services.is_marked_for_booking',
@@ -3431,6 +3457,7 @@ class booking extends Controller
           'is_removable' => (bool) $isAddedAfterCheckIn,
           'booking_id' => $row->bookings_id,
           'booking_code' => $row->booking_code,
+          'ticket_no' => $row->ticket_no,
           'status_id' => $row->statuses_id,
           'status_name' => $row->status_name,
           'service_status_name' => $serviceStatusName,
