@@ -33,15 +33,15 @@
                                                 <th style="width:3%;">#</th>
                                                 <th style="width:7%">ID</th>
                                                 <th style="width:7%">Entity</th>
-                                                <th style="width:7%">Is Foreigner</th>
                                                 <th style="width:8%">Category</th>
                                                 <th style="width:15%">Name</th>
                                                 <th style="width:7%">TIN</th>
                                                 <th style="width:7%" title="MRC Number">MRC No.</th>
                                                 <th style="width:7%" title="VAT Number">VAT No.</th>
                                                 <th style="width:7%">Price Type</th>
-                                                <th style="width:7%" title="Is Credit Sales Allowed">Is Credit Sales Allow.</th>
+                                                <th style="width:7%" title="Is Credit Sales Allowed">Credit Sales</th>
                                                 <th style="width:7%" title="Phone Number">Phone No.</th>
+                                                <th style="width:7%">Is Foreigner</th>
                                                 <th style="width:7%;">Status</th>
                                                 <th style="width:4%;">Action</th>
                                             </tr>
@@ -1402,11 +1402,6 @@
                         width: "7%"
                     },
                     {
-                        data: 'is_foreigner_lbl',
-                        name: 'is_foreigner_lbl',
-                        width: "7%"
-                    },
-                    {
                         data: 'CustomerCategory',
                         name: 'CustomerCategory',
                         width: "8%"
@@ -1465,6 +1460,11 @@
                     {
                         data: 'phone_numbers',
                         name: 'phone_numbers',
+                        width: "7%"
+                    },
+                    {
+                        data: 'is_foreigner_lbl',
+                        name: 'is_foreigner_lbl',
                         width: "7%"
                     },
                     {
@@ -1579,14 +1579,14 @@
 
                 if (search.length === 0) {
                     // No option selected: force DataTable to return no data
-                    customerlist.column(5).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                    customerlist.column(4).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
                 } else {
                     // Options selected: build regex for filtering
                     //var searchRegex = search.join('|'); // OR-separated values for regex
                     var searchRegex = search.map(function(value) {
                         return '^' + value + '$'; // Exact match from start to end
                     }).join('|');
-                    customerlist.column(5).search(searchRegex, true, false).draw();
+                    customerlist.column(4).search(searchRegex, true, false).draw();
                 }
             });
 
@@ -1612,14 +1612,14 @@
 
                 if (search.length === 0) {
                     // No option selected: force DataTable to return no data
-                    customerlist.column(10).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                    customerlist.column(9).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
                 } else {
                     // Options selected: build regex for filtering
                     //var searchRegex = search.join('|'); // OR-separated values for regex
                     var searchRegex = search.map(function(value) {
                         return '^' + value + '$'; // Exact match from start to end
                     }).join('|');
-                    customerlist.column(10).search(searchRegex, true, false).draw();
+                    customerlist.column(9).search(searchRegex, true, false).draw();
                 }
             });
 
@@ -1645,14 +1645,14 @@
 
                 if (search.length === 0) {
                     // No option selected: force DataTable to return no data
-                    customerlist.column(11).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
+                    customerlist.column(10).search('__NO_RECORDS__', true, false).draw(); // Match an impossible pattern
                 } else {
                     // Options selected: build regex for filtering
                     //var searchRegex = search.join('|'); // OR-separated values for regex
                     var searchRegex = search.map(function(value) {
                         return '^' + value + '$'; // Exact match from start to end
                     }).join('|');
-                    customerlist.column(11).search(searchRegex, true, false).draw();
+                    customerlist.column(10).search(searchRegex, true, false).draw();
                 }
             });
 

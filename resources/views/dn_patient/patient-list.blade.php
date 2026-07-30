@@ -130,7 +130,6 @@
                                         class="display table-bordered table-striped table-hover dt-responsive w-100 mb-0">
                                         <thead>
                                             <tr>
-                                                <th>No.</th>
                                                 <th>Patient ID</th>
                                                 <th>DRN</th>
                                                 <th>Phone No.</th>
@@ -4080,216 +4079,220 @@
                             }
                         });
                     }
-                    // --
-                    function patientsList() {
-                        ptTable = $('#ptTable').DataTable({
-                            responsive: true,
-                            processing: true,
-                            serverSide: true,
-                            fixedHeader: true,
-                            searchHighlight: true,
-                            scrollY: 'calc(100vh - 535px)', // This automatically adjusts to screen height
-                            scrollX: true,
-                            scrollCollapse: true, // Important for proper height management
-                            lengthMenu: [
-                                [50, 100],
-                                [50, 100]
-                            ],
-                            "pagingType": "simple",
-                            language: {
-                                search: '',
-                                searchPlaceholder: "Search here"
-                            },
-                            dom: `<"row mt-75"
-                                <"col-lg-12 col-xl-2"f>
-                                <"col-lg-12 col-xl-10 pl-xl-75 pl-0 filters">
-                                >t
-                                "<'row'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-4 d-flex justify-content-center'i><'col-sm-12 col-md-4 d-flex justify-content-end'p>>",
-                            `,
-                            ajax: {
-                                url: "{{ url('list-patients') }}",
-                                type: 'GET',
-                                beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                                complete: () => {
-                                    unblockUI(cardSection);
-                                    setFocus('#ptTable', gblIndex);
-                                    ptTable.settings()[0].oFeatures.bServerSide = false;
-                                },
-                            },
-                            columns: [{
-                                    data: 'DT_RowIndex'
-                                },
-                                {
-                                    data: 'patient_id',
-                                    name: 'patient_id',
-                                },
-                                {
-                                    data: 'drn_no',
-                                    name: 'drn_no',
-                                },
-                                {
-                                    data: 'first_name',
-                                    name: 'first_name',
-                                },
-                                {
-                                    data: 'phone_no1',
-                                    name: 'phone_no1',
-                                },
-                                {
-                                    data: 'gender',
-                                    name: 'gender',
-                                },
-                                {
-                                    data: 'age',
-                                    name: 'age',
-                                },
-                                {
-                                    data: 'payment_info',
-                                    name: 'payment_info',
-                                },
-                                {
-                                    data: 'reg_date',
-                                    name: 'reg_date',
-                                },
-                                {
-                                    data: 'card_status',
-                                    name: 'card_status',
-                                },
-                                {
-                                    data: 'status',
-                                    name: 'status',
-                                },
-                                {
-                                    data: 'id',
-                                    name: 'id',
-                                    orderable: false,
-                                },
-                                {
-                                    data: 'phone_no2',
-                                    name: 'phone_no2',
-                                },
-                            ],
-                            columnDefs: [{
-                                    targets: 12,
-                                    searchable: true,
-                                    visible: false
-                                }, {
-                                    targets: 3,
-                                    render: function(data, type, row, meta) {
-                                        let phoneNo1 = row['phone_no1'] ? row['phone_no1'] : '';
-                                        let phoneNo2 = row['phone_no2'] ? row['phone_no2'] : '';
-                                        let phones = [phoneNo1, phoneNo2];
-                                        return phones.join(', ');
-                                    }
-                                }, {
-                                    targets: 4,
-                                    render: function(data, type, row, meta) {
-                                        let l_name = row['last_name'] ? row['last_name'] : '';
-                                        return row['first_name'] + ' ' + row['middle_name'] + ' ' + l_name;
-                                    }
-                                },
-                                {
-                                    targets: 5,
-                                    render: function(data, type, row, meta) {
-                                        return gender[data];
-                                    }
-                                },
-                                {
-                                    targets: 7,
-                                    render: function(data, type, row, meta) {
-                                        return payment_info[data];
-                                    }
-                                },
-                                {
-                                    targets: 9,
-                                    render: function(data, type, row, meta) {
-                                        return `<b>${setColoredStatus(data, card_status[data])}</b>`;
-                                    }
-                                },
-                                {
-                                    targets: 10,
-                                    render: function(data, type, row, meta) {
-                                        return `<b>${setColoredStatus(data, pt_status[data])}</b>`;
-                                    }
-                                },
-                                {
-                                    targets: 11,
-                                    render: function(data, type, row, meta) {
-                                        var anchor = '<a class="patientInfoButton" href="javascript:void(0)" data-id=' +
-                                            data +
-                                            ' title="View Patient"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
-                                        return anchor;
-                                    }
-                                },
-                            ],
-                            initComplete: function() {
-                                const statusOptions = {
-                                    gender: {
-                                        @foreach (config('dn_options.gender') as $key => $value)
-                                            {{ $key }}: "{{ $value }}",
-                                        @endforeach
-                                    },
-                                    card: {
-                                        @foreach (config('dn_options.card_status') as $key => $value)
-                                            {{ $key }}: "{{ $value }}",
-                                        @endforeach
-                                    },
-                                    patient: {
-                                        @foreach (config('dn_options.status') as $key => $value)
-                                            {{ $key }}: "{{ $value }}",
-                                        @endforeach
-                                    },
-                                };
-                                // Create container for filters
-                                const filtersContainer = $('.filters');
-                                filtersContainer.css({
-                                    'display': 'flex',
-                                    'gap': '5px',
-                                    'align-items': 'center'
-                                });
-                                // Function to create select picker with placeholder and fixed width
-                                const createSelectPicker = (name, options, placeholder, columnIndex) => {
-                                    const selectId = `select-${name}`;
-                                    const select = $(`<select id="${selectId}" class="selectpicker" multiple
-                                            data-actions-box="true"
-                                            data-live-search="true"
-                                            data-selected-text-format="count > 2"
-                                            data-count-selected-text="{0} selected"
-                                            title="${placeholder}">
-                                    </select>
-                                `).appendTo(filtersContainer);
-                                    // Add status options
-                                    Object.entries(options).forEach(([key, value]) => {
-                                        select.append(`<option value="${key}">${value}</option>`);
-                                    });
-                                    // Initialize Bootstrap Select Picker with fixed width
-                                    select.selectpicker({
-                                        width: '250px',
-                                        style: 'btn-light',
-                                        //size: 5,
-                                        noneSelectedText: placeholder
-                                    });
-                                    // Handle selection changes
-                                    select.on('changed.bs.select', function() {
-                                        // Update table filtering
-                                        const values = $(this).val() || [];
-                                        ptTable.column(columnIndex).search(values.length ? values.join('|') :
-                                            '', true, false).draw();
-                                    });
-                                    return select;
-                                };
-                                // Create filters with placeholders and fixed width
-                                createSelectPicker('gender', statusOptions.gender, 'Select gender', 5);
-                                createSelectPicker('card', statusOptions.card, 'Select card status', 9);
-                                createSelectPicker('patient', statusOptions.patient, 'Select patient status', 10);
-                                // Refresh pickers to ensure proper rendering
-                                $('.selectpicker').selectpicker('refresh');
-                            },
-                            drawCallback: function(settings) {
-                                // This fires after each table redraw (including initial load)
-                            }
-                        });
-                    }
+
+function patientsList() {
+    ptTable = $('#ptTable').DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        fixedHeader: true,
+        searchHighlight: true,
+        scrollY: 'calc(100vh - 535px)',
+        scrollX: true,
+        scrollCollapse: true,
+
+        // Sorts by patient_id by default (Column 0 now)
+        order: [[0, 'desc']],
+
+        lengthMenu: [
+            [50, 100],
+            [50, 100]
+        ],
+        pagingType: "simple",
+        language: {
+            search: '',
+            searchPlaceholder: "Search here"
+        },
+        dom: `<"row mt-75"
+            <"col-lg-12 col-xl-2"f>
+            <"col-lg-12 col-xl-10 pl-xl-75 pl-0 filters">
+            >t
+            "<'row'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-4 d-flex justify-content-center'i><'col-sm-12 col-md-4 d-flex justify-content-end'p>>",
+        `,
+        ajax: {
+            url: "{{ url('list-patients') }}",
+            type: 'GET',
+            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+            complete: () => {
+                unblockUI(cardSection);
+                setFocus('#ptTable', gblIndex);
+                if (ptTable && ptTable.settings()[0]) {
+                    ptTable.settings()[0].oFeatures.bServerSide = false;
+                }
+            },
+        },
+        columns: [
+            // DT_RowIndex completely removed from here
+            {
+                data: 'patient_id',
+                name: 'patient_id',
+            },
+            {
+                data: 'drn_no',
+                name: 'drn_no',
+            },
+            {
+                data: 'first_name',
+                name: 'first_name',
+            },
+            {
+                data: 'phone_no1',
+                name: 'phone_no1',
+            },
+            {
+                data: 'gender',
+                name: 'gender',
+            },
+            {
+                data: 'age',
+                name: 'age',
+            },
+            {
+                data: 'payment_info',
+                name: 'payment_info',
+            },
+            {
+                data: 'reg_date',
+                name: 'reg_date',
+            },
+            {
+                data: 'card_status',
+                name: 'card_status',
+            },
+            {
+                data: 'status',
+                name: 'status',
+            },
+            {
+                data: 'id',
+                name: 'id',
+                orderable: false,
+            },
+            {
+                data: 'phone_no2',
+                name: 'phone_no2',
+            },
+        ],
+        columnDefs: [
+            {
+                targets: 11, // Shifted down from 12
+                searchable: true,
+                visible: false
+            },
+            {
+                targets: 2, // Shifted down from 3
+                render: function(data, type, row, meta) {
+                    let phoneNo1 = row['phone_no1'] ? row['phone_no1'] : '';
+                    let phoneNo2 = row['phone_no2'] ? row['phone_no2'] : '';
+                    let phones = [phoneNo1, phoneNo2];
+                    return phones.join(', ');
+                }
+            },
+            {
+                targets: 3, // Shifted down from 4
+                render: function(data, type, row, meta) {
+                    let l_name = row['last_name'] ? row['last_name'] : '';
+                    return row['first_name'] + ' ' + row['middle_name'] + ' ' + l_name;
+                }
+            },
+            {
+                targets: 4, // Shifted down from 5
+                render: function(data, type, row, meta) {
+                    return gender[data];
+                }
+            },
+            {
+                targets: 6, // Shifted down from 7
+                render: function(data, type, row, meta) {
+                    return payment_info[data];
+                }
+            },
+            {
+                targets: 8, // Shifted down from 9
+                render: function(data, type, row, meta) {
+                    return `<b>${setColoredStatus(data, card_status[data])}</b>`;
+                }
+            },
+            {
+                targets: 9, // Shifted down from 10
+                render: function(data, type, row, meta) {
+                    return `<b>${setColoredStatus(data, pt_status[data])}</b>`;
+                }
+            },
+            {
+                targets: 10, // Shifted down from 11
+                render: function(data, type, row, meta) {
+                    var anchor = '<a class="patientInfoButton" href="javascript:void(0)" data-id=' +
+                        data +
+                        ' title="View Patient"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
+                    return anchor;
+                }
+            },
+        ],
+        initComplete: function() {
+            const statusOptions = {
+                gender: {
+                    @foreach (config('dn_options.gender') as $key => $value)
+                        {{ $key }}: "{{ $value }}",
+                    @endforeach
+                },
+                card: {
+                    @foreach (config('dn_options.card_status') as $key => $value)
+                        {{ $key }}: "{{ $value }}",
+                    @endforeach
+                },
+                patient: {
+                    @foreach (config('dn_options.status') as $key => $value)
+                        {{ $key }}: "{{ $value }}",
+                    @endforeach
+                },
+            };
+
+            const filtersContainer = $('.filters');
+            filtersContainer.css({
+                'display': 'flex',
+                'gap': '5px',
+                'align-items': 'center'
+            });
+
+            const createSelectPicker = (name, options, placeholder, columnIndex) => {
+                const selectId = `select-${name}`;
+                const select = $(`<select id="${selectId}" class="selectpicker" multiple
+                        data-actions-box="true"
+                        data-live-search="true"
+                        data-selected-text-format="count > 2"
+                        data-count-selected-text="{0} selected"
+                        title="${placeholder}">
+                </select>`).appendTo(filtersContainer);
+
+                Object.entries(options).forEach(([key, value]) => {
+                    select.append(`<option value="${key}">${value}</option>`);
+                });
+
+                select.selectpicker({
+                    width: '250px',
+                    style: 'btn-light',
+                    noneSelectedText: placeholder
+                });
+
+                select.on('changed.bs.select', function() {
+                    const values = $(this).val() || [];
+                    ptTable.column(columnIndex).search(values.length ? values.join('|') : '', true, false).draw();
+                });
+
+                return select;
+            };
+
+            // Column indices shifted down by 1 due to DT_RowIndex removal
+            createSelectPicker('gender', statusOptions.gender, 'Select gender', 4);
+            createSelectPicker('card', statusOptions.card, 'Select card status', 8);
+            createSelectPicker('patient', statusOptions.patient, 'Select patient status', 9);
+
+            $('.selectpicker').selectpicker('refresh');
+        },
+        drawCallback: function(settings) {}
+    });
+}
 
 
 
@@ -4312,12 +4315,27 @@
                         prcrgblIndex = $(this).index();
                     });
 
-                    function patientsTableRefresh() {
-                        var tabletr = $('#ptTable').DataTable();
-                        tabletr.search('');
-                        var oTable = $('#ptTable').dataTable();
-                        oTable.fnDraw(false);
-                    }
+function patientsTableRefresh() {
+    // 1. Get the modern DataTables API instance
+    var table = $('#ptTable').DataTable();
+
+    // 2. Clear global search input
+    table.search('');
+
+    // 3. Clear all column-level searches (Gender, Card Status, Patient Status)
+    table.columns().search('');
+
+    // 4. Reset selectpicker UI dropdowns visually
+    $('.filters .selectpicker').val([]).selectpicker('refresh');
+
+    // 5. Temporarily re-enable serverSide mode so ajax.reload fetches fresh DB data
+    if (table.settings()[0]) {
+        table.settings()[0].oFeatures.bServerSide = true;
+    }
+
+    // 6. Reload fresh dataset from Laravel backend
+    table.ajax.reload(null, false); // false maintains current pagination state
+}
 
                     function modalhider() {
                         $('#patientInfoModal').modal('hide');

@@ -12629,11 +12629,8 @@ function escapeHTML(str) {
             // 4. Handle card configuration reset interface logic
             $(document).on('click', '#btnResetFilters', function() {
                 $('#searchFilter, #dateRangeFilter').val('');
-
                 // Reset selection lists and force UI re-draw configurations
-                $('#visitingTypeFilter, #apptTypeFilter, #statusFilter, #queueForFilter').val([]).selectpicker(
-                    'refresh');
-
+                $('#visitingTypeFilter, #apptTypeFilter, #statusFilter, #queueForFilter').val([]).selectpicker('refresh');
                 loadAppointmentsCardView();
             });
             // --
