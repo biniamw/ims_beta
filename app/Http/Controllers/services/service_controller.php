@@ -19,6 +19,7 @@ use App\Models\{
   Service
 };
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Log;
@@ -45,23 +46,41 @@ class service_controller extends Controller
   }
 
   /**
+   * regitems joined with uoms — ~4000 rows, queried independently (and
+   * identically apart from column aliasing) by index(), service_info(),
+   * and serviceKioskItems(): once on every /services page load, again
+   * every time a service is opened for edit, again every time a service's
+   * Kiosk Items panel opens. Cached so those three call sites share one
+   * DB round trip instead of each re-running the same join, since this
+   * list only actually changes when someone adds/edits a regitem
+   * elsewhere (store_service()/regitem creation clears this same key —
+   * see below).
+   */
+  private function regitemsWithUom()
+  {
+    return Cache::remember('services_regitems_with_uom', now()->addMinutes(15), function () {
+      return DB::table('regitems')
+        ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
+        ->select(
+          'regitems.id',
+          'regitems.Code',
+          'regitems.SKUNumber',
+          'regitems.Name',
+          'regitems.MeasurementId',
+          'uoms.Name as uom_name'
+        )
+        ->get();
+    });
+  }
+
+  /**
    * Display a listing of the resource.
    */
   public function index()
   {
     $host = env('APP_URL');
 
-    $items = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select(
-        'regitems.id',
-        'regitems.Code',
-        'regitems.SKUNumber',
-        'regitems.Name',
-        'regitems.MeasurementId',
-        'uoms.Name as uom_name'
-      )
-      ->get();
+    $items = $this->regitemsWithUom();
 
     $uoms = DB::table('uoms')
       ->select('id', 'Name')
@@ -526,6 +545,12 @@ class service_controller extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
               ]);
+              // A raw query-builder insert (not ::create()/->save()), so
+              // RegitemObserver never fires for this one — cleared here
+              // instead so the new item shows up in regitemsWithUom()'s
+              // cached list right away instead of waiting out its 15
+              // minute TTL.
+              Cache::forget('services_regitems_with_uom');
             } catch (\Illuminate\Database\QueryException $e) {
               $sqlState = $e->errorInfo[0] ?? null;
               $driverCode = $e->errorInfo[1] ?? null;
@@ -1548,17 +1573,16 @@ class service_controller extends Controller
       ->first();
 
     // NEW: Fetch full lists for dropdowns
-    $regitems_list = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select(
-        'regitems.id',
-        'regitems.Code as code',
-        'regitems.SKUNumber as sku_number',
-        'regitems.Name as name',
-        'regitems.MeasurementId',
-        'uoms.Name as uom_name'
-      )
-      ->get();
+    $regitems_list = $this->regitemsWithUom()->map(function ($row) {
+      return (object) [
+        'id' => $row->id,
+        'code' => $row->Code,
+        'sku_number' => $row->SKUNumber,
+        'name' => $row->Name,
+        'MeasurementId' => $row->MeasurementId,
+        'uom_name' => $row->uom_name,
+      ];
+    })->values();
     $employes_list = DB::table('employees')
       ->select('id', 'name')
       ->get(); // Adjust 'name' if it's 'Name'
@@ -1646,10 +1670,14 @@ class service_controller extends Controller
 
     // Same shape as service_info()'s regitems_list — feeds the Add/Edit
     // item form's picker so it doesn't need its own round trip.
-    $regitemsList = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select('regitems.id', 'regitems.Name as name', 'regitems.MeasurementId', 'uoms.Name as uom_name')
-      ->get();
+    $regitemsList = $this->regitemsWithUom()->map(function ($row) {
+      return (object) [
+        'id' => $row->id,
+        'name' => $row->Name,
+        'MeasurementId' => $row->MeasurementId,
+        'uom_name' => $row->uom_name,
+      ];
+    })->values();
 
     return response()->json([
       'items' => $items,
