@@ -9,10 +9,13 @@ use Illuminate\Http\Request;
 use App\Http\Requests\PatientSaveRequest;
 use Carbon\Carbon;
 use App\Traits\BroadcastsUpdates;
+use Illuminate\Support\Facades\Cache;
 
 class DNPatientController extends Controller
 {
     use BroadcastsUpdates;
+    const CACHE_KEY = 'all_patients_list';
+    const CACHE_TTL = 3600; // 1 hour
     public function patients(Request $request){
         $countries = Country::all();
         // $cities = City::all();
@@ -70,12 +73,37 @@ class DNPatientController extends Controller
         $subcities = Subcity::where('city_id', '=', $id)->get();
         return response()->json(['data' => $subcities]);
     }
-    public function listPatients(Request $request)
-    {
-        $patients = DN_Patient::orderBy('created_at', 'DESC')->get();
-        return datatables()->of($patients)->addIndexColumn()->toJson();
+
+public function listPatients(Request $request)
+{
+    \DB::enableQueryLog();
+
+    // TEMPORARY: Clear the cached error payload once
+    Cache::forget(self::CACHE_KEY);
+
+    if (Cache::has(self::CACHE_KEY)) {
+        \Log::info('Cache Status: HIT');
+        return response()->json(Cache::get(self::CACHE_KEY));
     }
 
+    \Log::info('Cache Status: MISS');
+
+    $patients = DN_Patient::orderBy('created_at', 'DESC');
+
+    // Removed ->addIndexColumn() completely
+    $response = datatables()->of($patients)
+        ->make(true)
+        ->getData(true);
+
+    // Only cache valid data responses, not error messages
+    if (!isset($response['error'])) {
+        Cache::put(self::CACHE_KEY, $response, self::CACHE_TTL);
+    }
+
+    \Log::info('SQL Executed:', \DB::getQueryLog());
+
+    return response()->json($response);
+}
     public function savePatient(PatientSaveRequest $request)
     {
         try {
