@@ -9283,13 +9283,14 @@ function initializeTherapistTotals() {
         let ingredientCount = 1;
 
         // No longer embedded into the page load itself (previously a
-        // @php/@json block built from a ~4000-row regitems query index()
-        // ran on every /services request, even though nothing here needs
-        // it until the Edit Service modal's Ingredients tab is actually
-        // opened) — fetched here instead, in the background, right after
-        // the rest of the page has already rendered. Starts empty; any
-        // ingredient select already on screen by the time this resolves
-        // gets refreshed with the real options via refreshIngredientSelectOptions().
+        // server-rendered block built from a ~4000-row regitems query
+        // index() ran on every /services request, even though nothing
+        // here needs it until the Edit Service modal's Ingredients tab is
+        // actually opened) — fetched here instead, in the background,
+        // right after the rest of the page has already rendered. Starts
+        // empty; any ingredient select already on screen by the time this
+        // resolves gets refreshed with the real options via
+        // refreshIngredientSelectOptions().
         let serviceIngredientOptionsSource = [];
 
         $.get("{{ url('/service_regitem_options') }}")
