@@ -16,7 +16,6 @@ class RegitemObserver
     public function saved(Regitem $item): void
     {
         Cache::forget('appointments_regitems_all');
-        Cache::forget('services_regitems_with_uom');
     }
 
     /**
