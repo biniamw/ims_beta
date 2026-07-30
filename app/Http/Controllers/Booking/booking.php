@@ -2174,10 +2174,22 @@ class booking extends Controller
       ? 'booking_services.direct_booking'
       : DB::raw('0 as direct_booking');
 
+    // Most recent Checked In action per booking — same MAX(created_at)
+    // convention (not MIN) used everywhere else this session, so a
+    // booking that was checked in, undone, and checked in again doesn't
+    // surface its old, now-stale first check-in time.
+    $checkInLog = DB::table('actions')
+      ->where('pagename', 'booking')
+      ->where('status', 'Checked In')
+      ->groupBy('pageid')
+      ->select('pageid', DB::raw('MAX(created_at) as checked_in_at'));
+
     $tasks = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
       ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoinSub($checkInLog, 'checkin_log', 'checkin_log.pageid', '=', 'bookings.id')
       ->where('booking_services.therapists_id', $employeeId)
       ->whereDate('bookings.booking_date', $date)
       ->where('bookings.statuses_id', '!=', 26)
@@ -2190,6 +2202,9 @@ class booking extends Controller
         $directBookingSelect,
         DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
         'booking_services.selection_mode',
+        'checkin_log.checked_in_at',
+        'booking_services.floor',
+        DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
         'booking_services.assignment_remark'
@@ -2205,7 +2220,17 @@ class booking extends Controller
           'booking_type_label' => $row->booking_type_label,
           'booking_mode_label' => $row->direct_booking ? 'Direct' : 'Booking',
           'service_name' => $row->service_name ?: 'N/A',
-          'status' => $this->selectionModeStatusLabel($row->selection_mode ?? null),
+          // Raw mode ('request'/'assignment'), capitalized client-side via
+          // bookingInfoTitle() — same treatment the Assignment Information
+          // modal's own Selection Mode column already uses. Was previously
+          // the short "R"/"A" codes selectionModeStatusLabel() returns for
+          // the Therapist Timing table's own compact Status column — fine
+          // there (deliberately abbreviated for a dense grid), but this is
+          // a fully-labeled "Selection Mode" column, not a status code.
+          'selection_mode' => strtolower((string) ($row->selection_mode ?: 'assignment')),
+          'checked_in_at' => $row->checked_in_at ? Carbon::parse($row->checked_in_at)->format('g:i A') : 'N/A',
+          'floor' => $row->floor ?: 'N/A',
+          'room_name' => $row->room_name ?: 'N/A',
           'service_start_time' => $row->service_start_time ? Carbon::parse($row->service_start_time)->format('g:i A') : 'N/A',
           'service_finish_time' => $row->service_finish_time ? Carbon::parse($row->service_finish_time)->format('g:i A') : 'N/A',
           'assignment_remark' => $row->assignment_remark ?: '',
@@ -3004,10 +3029,7 @@ class booking extends Controller
     $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
     $itemRows = $items->map(function (MaterialIssueItem $item) {
       $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
-      // qty_issued (what actually happened) is authoritative once known;
-      // qty_requested (what was asked for) is always included too so the
-      // front end can show "(requested X)" only when they differ.
-      $qty = $item->qty_issued !== null ? $item->qty_issued : $item->qty_requested;
+      $formatQty = fn ($value) => rtrim(rtrim(sprintf('%.3f', (float) $value), '0'), '.');
 
       return [
         'code' => $regitem->Code ?? '',
@@ -3018,9 +3040,20 @@ class booking extends Controller
         // no separate plain-text barcode column, only BarcodeImage (a raw
         // image blob, not displayable in a table cell).
         'barcode' => $regitem->SKUNumber ?? '',
-        'qty' => rtrim(rtrim(sprintf('%.3f', (float) $qty), '0'), '.'),
-        'qty_requested' => rtrim(rtrim(sprintf('%.3f', (float) $item->qty_requested), '0'), '.'),
+        'qty_requested' => $formatQty($item->qty_requested),
+        // Kept genuinely null (not silently defaulted to qty_requested)
+        // until the store officer actually confirms issuing this specific
+        // line — a "Received Qty" column showing the requested amount
+        // before anything was actually handed over would be misleading,
+        // especially now Status is per-item too (see is_received below).
+        'qty_issued' => $item->qty_issued !== null ? $formatQty($item->qty_issued) : null,
         'unit' => $item->unit_label ?: '',
+        // Per-item, unlike the request-level status above — qty_issued
+        // only gets set once the store officer actually confirms issuing
+        // that specific line, so this is the real "did this exact item
+        // get handed over" signal rather than every item just inheriting
+        // the same shared request status.
+        'is_received' => $item->qty_issued !== null,
       ];
     })->values();
 
