@@ -18,7 +18,6 @@ class DNPatientController extends Controller
         // $cities = City::all();
         $cities = City::where('state_id', 1000)->get();
         $subcities = Subcity::all();
-        $patients = DN_Patient::all();
         $customers = customer::all();
         $patients = DN_Patient::whereIn('status', [
             config('dn_constants.active_patient_status'),
@@ -57,7 +56,13 @@ class DNPatientController extends Controller
         $voidcards = DN_Patient::where('card_status', config('dn_constants.void_card_status'))->count();
         $nocards= DN_Patient::where('card_status', config('dn_constants.no_card_status'))->count();
         //return response()->json(['categories' => $categories]);
-        $services = Regitem::with('category')->get();
+        // Only id/Name/Code are ever read from this in patient-list.blade.php
+        // (svcItems, ~line 3394) — Regitem::with('category')->get() was
+        // hydrating every column (including BarcodeImage, a longblob) for
+        // the full regitems table plus its unused category relation on
+        // every single page load, which is what was exhausting PHP's
+        // memory limit here.
+        $services = Regitem::select('id', 'Name', 'Code')->get();
         return view('dn_patient.patient-list', compact('patients','customers','countries','cities','subcities','result','categories','todayDate','services','activepatients','inactivepatients','activecards','expiredcards','draftcards','voidcards','nocards'));
     }
     public function getSubcities(Request $request, $id)
