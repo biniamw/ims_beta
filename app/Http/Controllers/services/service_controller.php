@@ -1670,7 +1670,6 @@ class service_controller extends Controller
     $validated = $request->validate([
       'regitems_id' => 'required|integer|exists:regitems,id',
       'qty' => 'required|numeric|min:0',
-      'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
       'status' => 'nullable|in:active,inactive',
     ]);
@@ -1678,17 +1677,21 @@ class service_controller extends Controller
     $regitem = DB::table('regitems')
       ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
       ->where('regitems.id', $validated['regitems_id'])
-      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+      ->first(['regitems.Name as name', 'regitems.averageCost', 'regitems.RetailerPrice', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
+    // No longer a manual field on the Add/Edit Item form — sourced from the
+    // regitem's own recorded cost instead (same averageCost-then-
+    // RetailerPrice fallback ServiceKioskItemsSeeder already uses).
+    $unitCost = (float) ($regitem->averageCost ?: $regitem->RetailerPrice ?: 0);
 
     $item = \App\Models\service_kiosk_item::create([
       'services_id' => $id,
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
-      'unit_cost' => $validated['unit_cost'],
-      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'unit_cost' => $unitCost,
+      'total_cost' => $validated['qty'] * $unitCost,
       'units' => $regitem->uom_name ?? null,
       'statuses_id' => $isActive ? 9 : 10,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
@@ -1721,7 +1724,6 @@ class service_controller extends Controller
     $validated = $request->validate([
       'regitems_id' => 'required|integer|exists:regitems,id',
       'qty' => 'required|numeric|min:0',
-      'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
       'status' => 'nullable|in:active,inactive',
     ]);
@@ -1738,16 +1740,20 @@ class service_controller extends Controller
     $regitem = DB::table('regitems')
       ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
       ->where('regitems.id', $validated['regitems_id'])
-      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+      ->first(['regitems.Name as name', 'regitems.averageCost', 'regitems.RetailerPrice', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
+    // No longer a manual field on the Add/Edit Item form — sourced from the
+    // regitem's own recorded cost instead (same averageCost-then-
+    // RetailerPrice fallback ServiceKioskItemsSeeder already uses).
+    $unitCost = (float) ($regitem->averageCost ?: $regitem->RetailerPrice ?: 0);
 
     DB::table('service_kiosk_items')->where('id', $itemId)->update([
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
-      'unit_cost' => $validated['unit_cost'],
-      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'unit_cost' => $unitCost,
+      'total_cost' => $validated['qty'] * $unitCost,
       'units' => $regitem->uom_name ?? null,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
       'statuses_id' => $isActive ? 9 : 10,
@@ -1761,7 +1767,7 @@ class service_controller extends Controller
         'name' => $regitem->name ?? ('Item #' . $itemId),
         'qty' => $validated['qty'],
         'unit' => $regitem->uom_name ?? null,
-        'unit_cost' => $validated['unit_cost'],
+        'unit_cost' => $unitCost,
         'is_issuable_to_therapist' => $isIssuable,
         'is_active' => $isActive,
       ],

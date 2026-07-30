@@ -2728,15 +2728,9 @@
             <label for="service_kiosk_item_form_regitem">Item</label>
             <select class="form-control" id="service_kiosk_item_form_regitem"></select>
           </div>
-          <div class="form-row">
-            <div class="form-group col-6">
-              <label for="service_kiosk_item_form_qty">Qty</label>
-              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_qty">
-            </div>
-            <div class="form-group col-6">
-              <label for="service_kiosk_item_form_unit_cost">Unit Cost</label>
-              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_unit_cost">
-            </div>
+          <div class="form-group">
+            <label for="service_kiosk_item_form_qty">Qty</label>
+            <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_qty">
           </div>
           <div class="custom-control custom-checkbox mb-1">
             <input type="checkbox" class="custom-control-input" id="service_kiosk_item_form_issuable" checked>
@@ -5813,24 +5807,30 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_title').text('Edit Item');
               $('#service_kiosk_item_form_item_id').val(item.id);
               $('#service_kiosk_item_form_qty').val(item.qty);
-              $('#service_kiosk_item_form_unit_cost').val(item.unit_cost);
               $('#service_kiosk_item_form_issuable').prop('checked', !!item.is_issuable_to_therapist);
               $('#service_kiosk_item_form_status').val(item.is_active === false ? 'inactive' : 'active');
               $('#service_kiosk_item_form_status_group').show();
-              populateServiceKioskItemRegitemSelect(item.regitems_id);
           } else {
               $('#service_kiosk_item_form_title').text('Add Item');
               $('#service_kiosk_item_form_item_id').val('');
               $('#service_kiosk_item_form_qty').val('');
-              $('#service_kiosk_item_form_unit_cost').val('');
               $('#service_kiosk_item_form_issuable').prop('checked', true);
               $('#service_kiosk_item_form_status').val('active');
               // Nothing to choose yet — a brand-new item is always Active.
               $('#service_kiosk_item_form_status_group').hide();
-              populateServiceKioskItemRegitemSelect(null);
           }
 
+          // Modal shown first, regitem select populated right after —
+          // select2's init/refresh over ~4000 regitems is the slow part,
+          // and running it before modal('show') delayed the modal itself
+          // from appearing at all (felt like it "wasn't opening right
+          // away" compared to every other modal on this page). Deferred a
+          // tick so the slide-in animation is already under way by the
+          // time the (still relatively slow) select2 work happens.
           $('#service_kiosk_item_form_modal').modal('show');
+          setTimeout(function () {
+              populateServiceKioskItemRegitemSelect(item ? item.regitems_id : null);
+          }, 0);
       }
 
       $('#service_kiosk_items_add_btn').on('click', function () {
@@ -5855,12 +5855,11 @@ $('#frm_add_service_information').on('submit', function(e) {
           const itemId = $('#service_kiosk_item_form_item_id').val();
           const regitemsId = $('#service_kiosk_item_form_regitem').val();
           const qty = $('#service_kiosk_item_form_qty').val();
-          const unitCost = $('#service_kiosk_item_form_unit_cost').val();
           const isIssuable = $('#service_kiosk_item_form_issuable').is(':checked');
           const status = $('#service_kiosk_item_form_status').val() || 'active';
 
-          if (!regitemsId || qty === '' || unitCost === '') {
-              $('#service_kiosk_item_form_error').text('Item, qty, and unit cost are required.');
+          if (!regitemsId || qty === '') {
+              $('#service_kiosk_item_form_error').text('Item and qty are required.');
               return;
           }
 
@@ -5876,7 +5875,6 @@ $('#frm_add_service_information').on('submit', function(e) {
                   _token: '{{ csrf_token() }}',
                   regitems_id: regitemsId,
                   qty: qty,
-                  unit_cost: unitCost,
                   // jQuery serializes a JS boolean as the literal string
                   // "true"/"false" over the wire — Laravel's `boolean`
                   // validation rule only accepts true/false/0/1/'0'/'1'
