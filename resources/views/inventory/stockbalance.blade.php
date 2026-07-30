@@ -1578,7 +1578,6 @@
             titleRow.font = { bold: true, size: 16, color: { argb: "000000" } };
             titleRow.alignment = { horizontal: "center", vertical: "middle" };
             
-
             worksheet.mergeCells(1, 1, 1, 10); // 🔹 Merge across all columns
             // **🔹 Leave an empty row below the title**
             worksheet.addRow([]);
