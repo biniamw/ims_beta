@@ -7286,57 +7286,63 @@ function patientsTableRefresh() {
                     });
                     //--- files module
                     function populateFilesTable(data) {
-                        let rows = '';
-                        var i = 1;
-                        data.forEach(item => {
-                            let statusText = setColoredStatus(item.status, file_status[item.status]);
-                            let fileName = item.path ? item.path.split('/').pop() : 'Unknown';
-                            rows += `
-                <tr>
-                    <td>${i}</td>
-                    <td><a href="#" class="text-primary preview-link" data-type="pdf" data-src="${item.path}"><b>${fileName}</b></a></td>
-                    <td>${item.description ? item.description : 'N/A'}</td>
-                    <td>${item.upload_date}</td>
-                    <td><b>${statusText}</b></td>
-                    <td>
-                        <a href="#" data-id="${item.id}" class="fileInfoButton text-info" data-toggle="modal" data-target="#fileInfoModal">
-                            <i class="fa fa-sharp fa-regular fa-circle-info fa-xl"></i>
-                        </a>
-                    </td>
-                </tr>`;
-                            i++;
-                        });
                         let filesTable = $('#filesTable').DataTable();
-                        // **Destroy DataTable before replacing HTML**
-                        if ($.fn.DataTable.isDataTable("#filesTable")) {
-                            filesTable.clear().destroy(); // Clear & destroy the existing table
-                        }
-                        $('#filesTableBody').html(rows); // Update table body with new rows
-                        // **Reinitialize DataTable**
-                        $('#filesTable').DataTable({
-                            pageLength: 5,
-                            language: {
-                                search: '',
-                                searchPlaceholder: "Search here"
-                            },
-                            pagingType: "simple",
-                            destroy: true, // Ensure previous instance is removed
-                            dom: '<"row mt-75"' +
-                                '<"col-lg-12 col-xl-6" f>' +
-                                '<"col-lg-12 col-xl-6 pl-xl-75 pl-0"<"dt-action-buttons text-xl-right text-lg-left text-md-right text-left d-flex align-items-center justify-content-lg-end align-items-center flex-sm-nowrap flex-wrap mr-1 mt-2"<"mr-1">B>>' +
-                                '>t' +
-                                '<"d-flex justify-content-between mx-2 row mb-1"' +
-                                '<"col-sm-12 col-md-3"i>' + '<"col-sm-12 col-md-6">' +
-                                '<"col-sm-12 col-md-3"p>' +
-                                '>',
-                            buttons: [{
-                                text: 'Upload File',
-                                className: 'btn btn-info btn-sm',
-                                attr: {
-                                    id: 'fileAddButton'
+
+                        // 1. Check if table is already initialized
+                        if (!$.fn.DataTable.isDataTable('#filesTable')) {
+                            filesTable = $('#filesTable').DataTable({
+                                pageLength: 5,
+                                language: {
+                                    search: '',
+                                    searchPlaceholder: "Search here"
                                 },
-                            }],
-                        });
+                                pagingType: "simple",
+                                dom: '<"row mt-75"' +
+                                    '<"col-lg-12 col-xl-6" f>' +
+                                    '<"col-lg-12 col-xl-6 pl-xl-75 pl-0"<"dt-action-buttons text-xl-right text-lg-left text-md-right text-left d-flex align-items-center justify-content-lg-end align-items-center flex-sm-nowrap flex-wrap mr-1 mt-2"<"mr-1">B>>' +
+                                    '>t' +
+                                    '<"d-flex justify-content-between mx-2 row mb-1"' +
+                                    '<"col-sm-12 col-md-3"i>' + '<"col-sm-12 col-md-6">' +
+                                    '<"col-sm-12 col-md-3"p>' +
+                                    '>',
+                                buttons: [{
+                                    text: 'Upload File',
+                                    className: 'btn btn-info btn-sm',
+                                    attr: {
+                                        id: 'fileAddButton'
+                                    },
+                                }],
+                            });
+                        }
+
+                        // 2. Clear existing table data using native DataTables API
+                        filesTable.clear();
+
+                        // 3. Add new rows if data exists
+                        if (Array.isArray(data) && data.length > 0) {
+                            var i = 1;
+                            data.forEach(item => {
+                                let statusText = setColoredStatus(item.status, file_status[item.status]);
+                                let fileName = item.path ? item.path.split('/').pop() : 'Unknown';
+
+                                let rowNode = [
+                                    i,
+                                    `<a href="#" class="text-primary preview-link" data-type="pdf" data-src="${item.path}"><b>${fileName}</b></a>`,
+                                    item.description ? item.description : 'N/A',
+                                    item.upload_date,
+                                    `<b>${statusText}</b>`,
+                                    `<a href="#" data-id="${item.id}" class="fileInfoButton text-info" data-toggle="modal" data-target="#fileInfoModal">
+                                        <i class="fa fa-sharp fa-regular fa-circle-info fa-xl"></i>
+                                    </a>`
+                                ];
+
+                                filesTable.row.add(rowNode);
+                                i++;
+                            });
+                        }
+
+                        // 4. Redraw the table with new data smoothly without breaking DOM parent nodes
+                        filesTable.draw();
                     }
                     // --
                     function setEmptyLabelsFL() {

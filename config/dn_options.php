@@ -230,6 +230,12 @@ return [
 
     ],
 
+    'product_type' => [
+        1 => 'Goods',
+        2 => 'Commodity',
+        3 => 'Service'
+    ],
+
     'appointment_status' => [
     1  => 'Scheduled',
     2  => 'Rescheduled',

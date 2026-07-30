@@ -15,7 +15,7 @@ use App\Http\Controllers\Store\StoreKioskController;
 use Andegna\DateTimeFactory;
 use App\Http\Controllers\commision\CommissionController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Clinic\{DNMedicalQuestionController,TreatmentController,DNAppointmentController,DNVitalSignController,DNQueueController};
+use App\Http\Controllers\Clinic\{DNMedicalQuestionController,DNPatientCardController,TreatmentController,DNAppointmentController,DNVitalSignController,DNQueueController};
 // use App\Http\Controllers\service_controller;
 /*
 |--------------------------------------------------------------------------
@@ -344,18 +344,23 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/list-patients', 'Clinic\DNPatientController@listPatients')->name('patients.list');
     Route::post('/save-patient', 'Clinic\DNPatientController@savePatient')->name('patients.save');
     Route::get('/patient/{id}', 'Clinic\DNPatientController@getPatient')->name('patients.get');
-    Route::get('/patient/card/{id}', 'DNPatientCardController@patientCard')->name('patients.card');
+    Route::get('/patient/card/{id}','ClinicDNPatientCardController@patientCard')->name('patients.card');
 
     Route::get('/get-subcities/{id}', 'Clinic\DNPatientController@getSubcities')->name('get.subcities');
 
-    Route::post('/save-patient-card/{id}', 'DNPatientCardController@savePatientCard')->name('patient-cards.save');
-    Route::get('/patient-card/{id}', 'DNPatientCardController@getPatientCard')->name('patient-cards.get');
-    Route::delete('/void-patient-card/{id}', 'DNPatientCardController@voidPatientCard')->name('patient-card.void');
-    Route::put('/undovoid-patient-card/{id}', 'DNPatientCardController@undoVoidPatientCard')->name('patient-card.undo-void');
-    Route::post('/confirm-patient-card/{id}', 'DNPatientCardController@confirmPatientCard')->name('patient-card.confirm');
-    Route::post('/invoice-patient-card/{id}', 'DNPatientCardController@invoicePatientCard')->name('patient-card.invoice');
-    Route::put('/back-to-draft-patient-card/{id}', 'DNPatientCardController@backToDraftPatientCard')->name('patient-card.back-to-draft');
-    Route::put('/set-expired-patient-card/{id}', 'DNPatientCardController@setExpiredPatientCard')->name('patient-card.set-expired');
+        // Patient Cards Module Routes
+   // Patient Cards Module Routes (Using relative string namespace)
+Route::controller('Clinic\DNPatientCardController')->group(function () {
+    Route::get('/patient/card/{id}', 'patientCard')->name('patients.card');
+    Route::post('/save-patient-card/{id}', 'savePatientCard')->name('patient-cards.save');
+    Route::get('/patient-card/{id}', 'getPatientCard')->name('patient-cards.get');
+    Route::delete('/void-patient-card/{id}', 'voidPatientCard')->name('patient-card.void');
+    Route::put('/undovoid-patient-card/{id}', 'undoVoidPatientCard')->name('patient-card.undo-void');
+    Route::post('/confirm-patient-card/{id}', 'confirmPatientCard')->name('patient-card.confirm');
+    Route::post('/invoice-patient-card/{id}', 'invoicePatientCard')->name('patient-card.invoice');
+    Route::put('/back-to-draft-patient-card/{id}', 'backToDraftPatientCard')->name('patient-card.back-to-draft');
+    Route::put('/set-expired-patient-card/{id}', 'setExpiredPatientCard')->name('patient-card.set-expired');
+});
 
     Route::get('/search-relative', 'DNPatientRelativeController@searchRelative')->name('search-relative');
 

@@ -19841,7 +19841,8 @@ function editRadiographyRecord(recordId) {
                 }
                 // 1. Data extraction with defaults
                 const cases = appointment.cases || [];
-                const hasActiveCase = appointment.havecase && cases.length > 0;
+
+                const hasActiveCase = cases.length > 0;
                 const NEW_CASE_TYPE = {{ config('dn_constants.new_case_type') }};
                 // 2. Build Display Logic
                 let caseHtml = 'New Case';

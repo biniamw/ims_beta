@@ -28,7 +28,7 @@
                                         <select class="select2 form-control" name="fiscalyear" id="fiscalyear">
                                             @foreach ($fiscalyears as $fiscalyears)
                                                 <option value="{{ $fiscalyears->FiscalYear }}">{{ $fiscalyears->Monthrange }}</option>
-                                            @endforeach 
+                                            @endforeach
                                         </select>
                                 </div>
                                 <div class="col-xl-2 col-lg-12">
@@ -36,7 +36,7 @@
                                     <select data-column="2" class="selectpicker form-control itemfilter-select" data-live-search="true" data-selected-text-format="count" data-actions-box="true" data-count-selected-text="PE ({0})" data-live-search-placeholder="search item type" title="Select item type" multiple>
                                             <option  value="Goods">Goods</option>
                                             <option  value="Commodity">Commodity</option>
-                                            
+
                                     </select>
                                 </div>
                                 <div class="col-xl-2 col-lg-12">
@@ -58,7 +58,7 @@
                                     <span strong style="font-weight:bold;font-size:12px;text-decoration:underline;color:blue;" onclick="listreviewbudget()">View</span>
                                 </div>
                             </div>
-                        </div> 
+                        </div>
                     @endcan
                     @can('PO-View')
                         <div class="col-xl-12 col-lg-12">
@@ -66,25 +66,20 @@
                                 <div style="width:98%; margin-left:1%" class="" id="table-block">
                                     <table id="purchaordetables" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width:100%">
                                         <thead>
-                                            <tr>
-                                                <th rowspan="2">#</th>
-                                                <th rowspan="2" style="text-align: center;">PO#</th>
-                                                <th rowspan="2" style="text-align: center;">Item Type</th>
-                                                <th colspan="2" style="text-align: center;">Reference</th>
-                                                <th colspan="2" style="text-align: center;">Supplier</th>
-                                                <th colspan="2" style="text-align: center;">Date</th>
-                                                <th rowspan="2">Net Pay</th>
-                                                <th rowspan="2">Status</th>
-                                                <th rowspan="2">Action</th>
-                                                <th rowspan="2"></th>
-                                            </tr>
                                             <tr style="text-align: center;">
-                                                <th>Type</th>
-                                                <th>Number</th>
-                                                <th>Name</th>
-                                                <th>TIN</th>
-                                                <th>Order</th>
-                                                <th>Deliver</th>
+                                                <th>#</th>
+                                                <th>PO#</th>
+                                                <th>Item Type</th>
+                                                <th>Ref Type</th>
+                                                <th>Ref#</th>
+                                                <th>Supplier Name</th>
+                                                <th>Supplier TIN</th>
+                                                <th>Order Date</th>
+                                                <th>Deliver Date</th>
+                                                <th>Net Pay</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                                <th></th>
                                             </tr>
                                         </thead>
                                         <tbody></tbody>
@@ -97,7 +92,7 @@
             </div>
         </div>
     </div>
-</div> 
+</div>
 <div class="modal fade" id="exampleModalScrollable" tabindex="-1" role="dialog" aria-labelledby="exampleModalScrollableTitleadd" data-backdrop="static" aria-hidden="true" style="overflow-y: scroll;">
         <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
             <div class="modal-content">
@@ -115,34 +110,51 @@
                         {{ csrf_field() }}
                         <div class="col-xl-12">
                             <div class="row">
-                                <div class="col-xl-6 col-lg-12">
+                                <div class="col-12 mb-1">
+                                    <div class="d-flex flex-wrap align-items-center">
+                                        @foreach (config('dn_options.product_type') as $key => $value)
+                                            <div class="custom-control custom-radio custom-control-inline ml-1 mb-50">
+                                                <input type="radio"
+                                                    id="purchaseordertype{{ $key }}"
+                                                    name="purchaseordertype"
+                                                    class="custom-control-input purchaseordertype"
+                                                    value="{{ $key }}"
+                                                    {{ $loop->first ? 'checked' : '' }}
+                                                    onchange="handleLabTypeChange(this)" />
+                                                <label class="custom-control-label font-weight-bold pl-25" for="purchaseordertype{{ $key }}">
+                                                    {{ $value }}
+                                                </label>
+                                            </div>
+                                        @endforeach
+
+                                        <div class="custom-control custom-control-primary custom-checkbox custom-control-inline ml-1 mb-50">
+                                            <input type="checkbox"
+                                                class="custom-control-input isforiegner-checkbox"
+                                                id="foreignerCheck"
+                                                name="purchasetype"
+                                                value="1" />
+                                            <label class="custom-control-label font-weight-bold pl-25" for="foreignerCheck">
+                                                Is Foreigner
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
                                     <fieldset class="fset">
-                                        <legend>Basic Information</legend>
+                                        <legend>Purchase Data</legend>
                                             <div class="row">
-                                                <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
-                                                    <label strong style="font-size: 14px;">Item Type <b style="color:red;">*</b></label>
-                                                    <select class="select2 form-control form-control-lg" name="purchaseordertype" id="purchaseordertype" data-placeholder="Select Type">
-                                                        <option selected disabled  value=""></option>
-                                                            <option value="Goods">Goods</option>  
-                                                            <option value="Commodity">Commodity</option>
-                                                        </select>
-                                                    <span class="text-danger">
-                                                        <strong id="purchaseordertype-error" class="rmerror"></strong>
-                                                    </span>
-                                                </div>
                                                 <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
                                                     <label strong style="font-size: 14px;">Reference <b style="color:red;">*</b></label>
                                                     <select class="select2 form-control form-control-lg" name="reference" id="reference" data-placeholder="Select Reference">
-                                                        <option selected disabled  value=""></option>  
+                                                        <option selected disabled  value=""></option>
                                                         <option value="Direct">Direct</option>
                                                         <option value="PE">PE</option>
-                                                        
                                                     </select>
                                                     <span class="text-danger">
                                                         <strong id="reference-error" class="rmerror"></strong>
                                                     </span>
                                                 </div>
-                                                
+
                                                 <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear" id="pediv">
                                                     <label strong style="font-size: 14px;">Reference No<b style="color:red;">*</b></label>
                                                     <select class="select2 form-control form-control-lg selectclass" name="purchasevaulation_id" id="pe" data-placeholder="Select Reference#">
@@ -159,7 +171,7 @@
                                                     <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear" id="commoditytypediv">
                                                             <label strong style="font-size: 14px;">Commodity Type  <b style="color:red;">*</b></label>
                                                             <select class="select2 form-control form-control-lg selectclass" name="commoditytype" id="commoditytype" data-placeholder="Select Commodity Type">
-                                                                <option selected disabled  value=""></option>  
+                                                                <option selected disabled  value=""></option>
                                                                 <option value="Coffee">Coffee</option>
                                                                 <option value="Sesame Seeds">Sesame Seeds</option>
                                                                 <option value="White PeaBeans">White PeaBeans</option>
@@ -205,18 +217,6 @@
                                                             <strong id="coffestatus-error" class="rmerror"></strong>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
-                                                            <label strong style="font-size: 14px;">Station <b style="color:red;">*</b></label>
-                                                                <select class="select2 form-control form-control-lg selectclass" name="directwarehouse" id="directwarehouse" data-placeholder="Select station" >
-                                                                    <option selected disabled  value=""></option>  
-                                                                    @foreach ($stores as $key )
-                                                                        <option  value="{{ $key->id }}">{{ $key->Name }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                            <span class="text-danger">
-                                                                <strong id="directwarehouse-error" class="rmerror"></strong>
-                                                            </span>
-                                                    </div>
                                                     <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear" id="supplierduv">
                                                         <label strong style="font-size: 14px;">Supplier <b style="color:red;">*</b></label>
                                                         <select class="select2 form-control form-control-lg selectclass" name="supplier" id="supplier" data-placeholder="Select Supplier">
@@ -229,17 +229,53 @@
                                                             <strong id="supplier-error" class="rmerror"></strong>
                                                         </span>
                                                     </div>
+
+
+
+                                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+                                                                <label strong style="font-size: 14px;">Document NO </label>
+                                                            <div class="input-group input-group-merge">
+                                                                <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="Document No"/>
+                                                            </div>
+                                                            <span class="text-danger">
+                                                                <strong id="directorderdate-error" class="rmerror"></strong>
+                                                            </span>
+                                                    </div>
+
+                                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+                                                                <label strong style="font-size: 14px;">Order BY </label>
+                                                            <div class="input-group input-group-merge">
+                                                                <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="Order"/>
+                                                            </div>
+                                                            <span class="text-danger">
+                                                                <strong id="directorderdate-error" class="rmerror"></strong>
+                                                            </span>
+                                                    </div>
+
+                                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+                                                            <label strong style="font-size: 14px;">Delivery Station <b style="color:red;">*</b></label>
+                                                                <select class="select2 form-control form-control-lg selectclass" name="directwarehouse" id="directwarehouse" data-placeholder="Select station" >
+                                                                    <option selected disabled  value=""></option>
+                                                                    @foreach ($stores as $key )
+                                                                        <option  value="{{ $key->id }}">{{ $key->Name }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                            <span class="text-danger">
+                                                                <strong id="directwarehouse-error" class="rmerror"></strong>
+                                                            </span>
+                                                    </div>
+
                                             </div>
                                     </fieldset>
-                                    
+
                                     <!-- start of item Row -->
-                                    
+
                                 </div>
-                                <div class="col-xl-6 col-lg-12">
+                                <div class="col-6">
                                         <fieldset class="fset">
-                                        <legend>Other Information</legend>
+                                        <legend>General Data</legend>
                                             <div class="row">
-                                                
+
                                                 <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
                                                     <label strong style="font-size: 14px;">continue<b style="color:red;">*</b></label>
                                                     <select class="select2 form-control form-control-lg selectclass" name="continue" id="continue" data-placeholder="select continue">
@@ -251,19 +287,18 @@
                                                         <strong id="continue-error" class="rmerror"></strong>
                                                     </span>
                                                 </div>
-                                                    
-                                                    <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+
+                                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
                                                                 <label strong style="font-size: 14px;">Order Date <b style="color:red;">*</b></label>
                                                                     <div class="input-group input-group-merge">
                                                                         <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="YYYY-MM-DD"/>
-                                                                        
                                                                     </div>
                                                                     <span class="text-danger">
                                                                         <strong id="directorderdate-error" class="rmerror"></strong>
                                                                     </span>
                                                     </div>
-                                                    
-                                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+
+                                                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
                                                             <label strong style="font-size: 14px;">Delivery Date <b style="color:red;">*</b></label>
                                                                 <div class="input-group input-group-merge">
                                                                     <input type="text"  name="directdeliverydate" id="directdeliverydate" class="form-control dr" placeholder="YYYY-MM-DD"/>
@@ -272,11 +307,11 @@
                                                                     <strong id="directdeliverydate-error" class="rmerror"></strong>
                                                                 </span>
                                                         </div>
-                                                        
-                                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
-                                                                <label strong style="font-size: 14px;">Payment Term <b style="color:red;">*</b></label>
+
+                                                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
+                                                                <label strong style="font-size: 14px;">Payment Type <b style="color:red;">*</b></label>
                                                                     <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term" >
-                                                                        <option selected disabled  value=""></option>  
+                                                                        <option selected disabled  value=""></option>
                                                                         <option  value="After Delivery">After Delivery</option>
                                                                         <option  value="Next 7 days"> Next 7 days</option>
                                                                         <option  value="Next 15 days"> Next 15 days</option>
@@ -286,8 +321,29 @@
                                                                     <strong id="directpaymenterm-error" class="rmerror"></strong>
                                                                 </span>
                                                         </div>
+
+                                                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
+                                                                <label strong style="font-size: 14px;">Payment Term <b style="color:red;">*</b></label>
+                                                                    <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term" >
+                                                                        <option selected disabled  value=""></option>
+
+                                                                    </select>
+                                                                <span class="text-danger">
+                                                                    <strong id="directpaymenterm-error" class="rmerror"></strong>
+                                                                </span>
+                                                        </div>
                                                 <div class="col-xl-6 col-md-6 col-sm-12 mb-2 errorclear">
-                                                    <label strong style="font-size: 14px;">Memo</label>
+                                                    <label strong style="font-size: 14px;">Header</label>
+                                                    <div class="input-group input-group-merge">
+                                                        <textarea  class="form-control" id="memo" placeholder="Write memo here" name="memo" ></textarea>
+                                                    </div>
+                                                    <span class="text-danger">
+                                                        <strong id="memo-error"></strong>
+                                                    </span>
+                                                </div>
+
+                                                <div class="col-xl-6 col-md-6 col-sm-12 mb-2 errorclear">
+                                                    <label strong style="font-size: 14px;">Footer</label>
                                                     <div class="input-group input-group-merge">
                                                         <textarea  class="form-control" id="memo" placeholder="Write memo here" name="memo" ></textarea>
                                                     </div>
@@ -338,7 +394,7 @@
                                                     <label strong style="font-size: 14px;" id="docfslabel">Preparation</label>
                                                     <select class="select2 form-control" name="coffeeproccesstype" id="coffeeproccesstype" data-placeholder="Proccess type">
                                                             <option selected disabled  value=""></option>
-                                                            
+
                                                             @foreach ($proccesstype as $key )
                                                                 <option  value="{{ $key->ProcessTypeValue }}">{{ $key->ProcessType }}</option>
                                                             @endforeach
@@ -368,7 +424,7 @@
                                                 <div class="col-xl-3 col-lg-12" style="display:none;">
                                                     <label strong style="font-size: 14px;" id="docfslabel">PE Commodity </label>
                                                     <select class="select2 form-control" name="pecommodity" id="pecommodity" data-placeholder="Commodity">
-                                                        
+
                                                     </select>
                                                 </div>
                                             </div>
@@ -396,7 +452,7 @@
                                                             </thead>
                                                         <tbody></tbody>
                                                         <tfoot>
-                                                        
+
                                                         </tfoot>
                                                         </table>
                                                     </div>
@@ -464,7 +520,7 @@
                                                                     <th>Item Name</th>
                                                                     <th>UOM</th>
                                                                     <th>Qty</th>
-                                                                    <th>Unit Price</th>    
+                                                                    <th>Unit Price</th>
                                                                     <th>Total Price</th>
                                                                     <th></th>
                                                                 </tr>
@@ -493,7 +549,7 @@
                                             </div>
                                             <div class="col-xl-3 col-lg-12">
                                                 <table style="width:100%;" id="directpricetable" class="rtable">
-                                                    
+
                                                     <tr>
                                                         <td style="text-align: right; width:50%;"><label strong style="font-size: 16px;">Sub Total</label></td>
                                                         <td style="text-align: center; width:50%;"><label id="directsubtotalLbl" class="lbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
@@ -501,12 +557,12 @@
                                                     <tr id="directtaxtr" style="display: visible;">
                                                         <td style="text-align: right;"><label strong style="font-size: 16px;">Tax(15%)</label></td>
                                                         <td style="text-align: center;"><label id="directtaxLbl" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label></td>
-                                                        
+
                                                     </tr>
                                                     <tr id="directgrandtotaltr" style="display: visible;">
                                                         <td style="text-align: right;"><label strong style="font-size: 16px;">Grand Total</label></td>
                                                         <td style="text-align: center;"><label id="directgrandtotalLbl" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label></td>
-                                                        
+
                                                     </tr>
                                                     <tr id="directwitholdingTr" style="display: visible;">
                                                         <td style="text-align: right;"><label id="directwithodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
@@ -524,14 +580,14 @@
                                                         <td style="text-align: right;"><label strong style="font-size: 16px;">Net Pay</label></td>
                                                         <td style="text-align: center;">
                                                             <label id="directnetpayLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                            
+
                                                         </td>
                                                     </tr>
-                                                    
+
                                                     <tr>
                                                         <td style="text-align: right;"><label strong style="font-size: 16px;">No. of Items</label></td>
                                                         <td style="text-align: center;"><label id="directnumberofItemsLbl" strong style="font-size: 16px; font-weight: bold;">0</label></td>
-                                                    
+
                                                     </tr>
                                                     <tr id="hidewitholdTr">
                                                         <td colspan="3" style="text-align: center;">
@@ -546,9 +602,9 @@
                                                 </table>
                                         </div>
                                     </div>
-                        </div>  
-                        <input type="hidden" placeholder="porderid" class="form-control" name="porderid" id="porderid" readonly/> 
-                        <input type="hidden" placeholder="documentnumber" class="form-control" name="documentnumber" id="documentnumber" readonly/> 
+                        </div>
+                        <input type="hidden" placeholder="porderid" class="form-control" name="porderid" id="porderid" readonly/>
+                        <input type="hidden" placeholder="documentnumber" class="form-control" name="documentnumber" id="documentnumber" readonly/>
                         <input type="hidden" placeholder="sub total" class="form-control" name="directsubtotali" id="directsubtotali" readonly/>
                         <input type="hidden" placeholder="tax" class="form-control" name="directtaxi" id="directtaxi" readonly/>
                         <input type="hidden" placeholder="grand Total" class="form-control" name="directgrandtotali" id="directgrandtotali" readonly/>
@@ -556,7 +612,7 @@
                         <input type="hidden" placeholder="Vat" class="form-control" name="directvatAmntin" id="directvatAmntin" readonly/>
                         <input type="hidden" placeholder="net pay" class="form-control" name="directnetpayin" id="directnetpayin" readonly/>
                         <input type="hidden" placeholder="is taxable" class="form-control" name="directistaxable" id="directistaxable" readonly/>
-                        
+
                     </form>
                 </div>
             <div class="modal-footer">
@@ -672,18 +728,18 @@
                                                                     <td><label strong style="font-size: 12px;">TIN: </label></td>
                                                                     <td><b><label id="infosupptin" strong style="font-size: 12px;"></label></b></td>
                                                                 </tr>
-                                                            
+
                                                             </table>
                                                             <div class="divider divider-secondary">
                                                                     <div class="divider-text"><b>Memo</b></div>
                                                             </div>
 
                                                                 <table class="table-responsive">
-                                                                    
+
                                                                     <tr>
                                                                         <td><label id="purchaseorderinfomemo" class="purchaseorderinfomemo" strong style="font-size: 12px;"></label></td>
                                                                     </tr>
-                                                                    
+
                                                                 </table>
                                                         </div>
                                                     </div>
@@ -715,7 +771,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
+
                                                 {{-- <div class="col-xl-3 col-lg-12" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
                                                     <div class="card">
                                                         <div class="card-header">
@@ -723,7 +779,7 @@
                                                         </div>
                                                         <div class="card-body scroll scrdiv">
                                                             <ul class="timeline" id="ulist" style="height:25rem;">
-                                                                
+
                                                             </ul>
                                                         </div>
                                                     </div>
@@ -732,10 +788,10 @@
                                                     <h5>Actions</h5>
                                                     <div class="scroll scrdiv">
                                                         <ul class="timeline" id="ulist" style="height:20rem;">
-                                                                
+
                                                         </ul>
                                                         <ul class="timeline" id="ulistsupplier" style="height:25rem;">
-                                                            
+
                                                         </ul>
                                                     </div>
                                                 </div>
@@ -826,40 +882,40 @@
                                                 <tr>
                                                     <td style="text-align: right; width:50%;"><label strong style="font-size: 16px;">Sub Total</label></td>
                                                     <td style="text-align: center; width:50%;"><label id="supplierinfosubtotalLbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
-                                                    
+
                                                 </tr>
                                                 <tr id="individualsupplierinfotaxtr" style="display: none;">
                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Tax(15%)</label></td>
                                                     <td style="text-align: center;"><label id="supplierinfotaxLbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
-                                                
+
                                                 </tr>
                                                 <tr id="individualsupplierinforandtotaltr" style="display: none;">
                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Grand Total</label></td>
                                                     <td style="text-align: center;"><label id="supplierinfograndtotalLbl" strong style="font-size: 16px; font-weight: bold;" ></label></td>
-                                                    
+
                                                 </tr>
                                                 <tr id="supplierinfowitholdingTr" style="display: none;">
                                                     <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
                                                     <td style="text-align: center;">
                                                         <label id="supplierinfowitholdingAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                        
+
                                                     </td>
                                                 </tr>
                                                 <tr id="supplierinfovatTr" style="display: none;">
                                                     <td style="text-align: right;"><label id="supplierinfovatTitleLbl" strong style="font-size: 16px;">Vat</label></td>
                                                     <td style="text-align: center;">
                                                         <label id="supplierinfovatAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                        
+
                                                     </td>
                                                 </tr>
                                                 <tr id="supplierinfonetpayTr" style="display: none;">
                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Net Pay</label></td>
                                                     <td style="text-align: center;">
                                                         <label id="supplierinfonetpayLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                                        
+
                                                     </td>
                                                 </tr>
-                                                
+
                                                 <tr>
                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">No. of Items</label></td>
                                                     <td style="text-align: center;"><label id="supplierinfonumberofItemsLbl" strong style="font-size: 16px; font-weight: bold;">0</label></td>
@@ -881,7 +937,7 @@
                             </div>
                         </div>
                         <div id="directcommuditylistdatabledivinfo" class="scroll scrdiv">
-                            
+
                                 <div class="directcommudityinfodatatablesdiv">
                                         <table id="directcommudityinfodatatables" class="display table-bordered table-striped table-hover dt-responsive mb-0">
                                             <thead>
@@ -944,7 +1000,7 @@
                                                 </tr>
                                             </tfoot>
                                         </table>
-                                </div> 
+                                </div>
                             <div class="row">
                                 <div class="col-xl-9 col-lg-12"></div>
                                 <div class="col-xl-3 col-lg-12 mt-1">
@@ -952,46 +1008,46 @@
                                         <tr>
                                             <td style="text-align: right; width:50%;"><label strong style="font-size: 16px;">Sub Total</label></td>
                                             <td style="text-align: center; width:50%;"><label id="directinfosubtotalLbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
-                                            
+
                                         </tr>
                                         <tr id="supplierinfotaxtr" style="display: visible;">
                                             <td style="text-align: right;"><label strong style="font-size: 16px;">Tax(15%)</label></td>
                                             <td style="text-align: center;"><label id="directinfotaxLbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
-                                        
+
                                         </tr>
                                         <tr id="supplierinforandtotaltr" style="display: visible;">
                                             <td style="text-align: right;"><label strong style="font-size: 16px;">Grand Total</label></td>
                                             <td style="text-align: center;"><label id="directinfograndtotalLbl" strong style="font-size: 16px; font-weight: bold;" ></label></td>
-                                            
+
                                         </tr>
                                         <tr id="visibleinfowitholdingTr" style="display: visible;">
                                             <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
                                             <td style="text-align: center;">
                                                 <label id="directinfowitholdingAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                
+
                                             </td>
                                         </tr>
                                         <tr id="directinfovatTr" style="display: none;">
                                             <td style="text-align: right;"><label id="supplierinfovatTitleLbl" strong style="font-size: 16px;">Vat</label></td>
                                             <td style="text-align: center;">
                                                 <label id="directinfovatAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
-                                            
+
                                             </td>
                                         </tr>
                                         <tr id="directinfonetpayTr" style="display: none;">
                                             <td style="text-align: right;"><label strong style="font-size: 16px;">Net Pay</label></td>
                                             <td style="text-align: center;">
                                                 <label id="directinfonetpayLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                                
+
                                             </td>
                                         </tr>
-                                        
+
                                         <tr>
                                             <td style="text-align: right;"><label strong style="font-size: 16px;">No. of Items</label></td>
                                             <td style="text-align: center;"><label id="directinfonumberofItemsLbl" strong style="font-size: 16px; font-weight: bold;">0</label></td>
-                                            
+
                                         </tr>
-                                        
+
                                     </table>
                                 </div>
                             </div>
@@ -999,7 +1055,7 @@
                     </div>
                 </div>
             </div>
-            </form>   
+            </form>
             </div>
             <div class="modal-footer">
                     <div class="col-xl-12 col-lg-12" id="directfooter">
@@ -1019,7 +1075,7 @@
                                             <button type="button" id="porejectbuttoninfo" class="btn btn-outline-dark"><i class="fa-solid fa-trash-xmark"></i> Reject</button>
                                         @endcan
                                         <button type="button" id="poprintbutton" class="btn btn-outline-dark"><i data-feather="printer" class="mr-25"></i>Print</button>
-                                    </div>        
+                                    </div>
                                     <div class="col-xl-6 col-lg-12" style="text-align:right;">
                                         @can('PO-Pending')
                                             <button type="button" id="pobacktodraft" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Back To Draft</button>
@@ -1037,7 +1093,7 @@
                                             <button type="button" id="poapproved" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Approve</button>
                                         @endcan
                                         <button id="closebutton" type="button" class="btn btn-outline-danger" data-dismiss="modal" onclick="refreshmaintables();"><i class="fa-regular fa-xmark"></i> Close</button>
-                                    </div> 
+                                    </div>
                                 </div>
                     </div>
                     <div class="col-xl-12 col-lg-12" id="pefooter">
@@ -1052,7 +1108,7 @@
                                             <button type="button" id="supplierpoverifypovoidbuttoninfo" class="btn btn-outline-dark"><i class="fa-solid fa-trash-xmark"></i> Void</button>
                                             <button type="button" id="supplierpoundovoidbuttoninfo" class="btn btn-outline-dark"><i class="fa-solid fa-trash-undo"></i> Undo Void</button>
                                             <button type="button" id="supplierpoprintbutton" class="btn btn-outline-dark"><i data-feather="printer" class="mr-25"></i>Print</button>
-                                    </div>        
+                                    </div>
                                     <div class="col-xl-6 col-lg-12" style="text-align:right;">
                                         <button type="button" id="supplierbacktopending" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Back To Pending </button>
                                         <button type="button" id="supplierbacktoverify" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Back To Verify </button>
@@ -1061,13 +1117,13 @@
                                         <button type="button" id="supplierpoverifypoapproved" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Approved</button>
                                         <button type="button" id="supplierbacktodraft" class="btn btn-outline-dark"><i class="fa-solid fa-badge-check"></i>Back To Draft </button>
                                         <button id="closebutton" type="button" class="btn btn-outline-danger" data-dismiss="modal"><i class="fa-regular fa-xmark"></i> Close</button>
-                                    </div> 
+                                    </div>
                                 </div>
                 </div>
             </div>
         </div>
         </div>
-    </div> 
+    </div>
 
     <div class="modal modal-slide-in event-sidebar fade" id="informationordermodals" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
             <div class="modal-dialog modal-dialog-scrollable sidebar-xl" style="width: 98%;">
@@ -1094,9 +1150,9 @@
                                                             <div class="card-body">
                                                                 <div class="row">
                                                                     <div class="col-xl-3 col-lg-3" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;height:20rem">
-                                                                        
+
                                                                         <table class="table-responsive">
-                                                                            <tr> 
+                                                                            <tr>
                                                                                 <td colspan="2"><b>Purchase Order Information</b></td>
                                                                             </tr>
                                                                             <tr>
@@ -1119,7 +1175,7 @@
                                                                     </div>
                                                                     <div class="col-xl-3 col-lg-3" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;height:20rem">
                                                                         <table class="table-responsive">
-                                                                            <tr> 
+                                                                            <tr>
                                                                                 <td colspan="2"><b>Supplier Information</b></td>
                                                                             </tr>
                                                                             <tr>
@@ -1134,13 +1190,13 @@
                                                                                 <td><label strong style="font-size: 12px;">TIN#: </label></td>
                                                                                 <td><b><label id="infosuppliertin" strong style="font-size: 12px;"></label></b></td>
                                                                             </tr>
-                                                                            
+
                                                                         </table>
                                                                     </div>
                                                                     <div class="col-xl-3 col-lg-3" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;height:20rem">
                                                                         <table id="allpurchaseordertables" class="table rtable mb-0" width="100%">
                                                                             <thead>
-                                                                                <tr> 
+                                                                                <tr>
                                                                                 <th colspan="2"><b>PO History</b></th>
                                                                                 </tr>
                                                                                 <tr>
@@ -1154,7 +1210,7 @@
                                                                         <h5>Actions</h5>
                                                                         <div class="scroll scrdiv">
                                                                             <ul class="timeline" id="ulistsupplierss" style="height:19rem;">
-                                                                                
+
                                                                             </ul>
                                                                         </div>
                                                                     </div>
@@ -1162,7 +1218,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    
+
                                                 <div class="col-xl-12 col-lg-12">
                                                         <table id="infofinancailevdynamicTable" class="table rtable mb-0" width="100%">
                                                             <thead>
@@ -1186,11 +1242,11 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                     </div>
                     </div>
                     <div class="modal-footer">
-                        
+
                     </div>
                 </div>
             </div>
@@ -1220,7 +1276,7 @@
                                                             <span class="text-danger">
                                                                 <strong id="preparedate-error" class="rmerror"></strong>
                                                             </span>
-                                                    </div> 
+                                                    </div>
                                                     <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                                         <label strong style="font-size: 14px;">Order Date <b style="color:red;">*</b></label>
                                                             <div class="input-group input-group-merge">
@@ -1242,7 +1298,7 @@
                                                 <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                                         <label strong style="font-size: 14px;">Warehouse <b style="color:red;">*</b></label>
                                                             <select class="select2 form-control form-control-lg sr" name="warehouse" id="warehouse" data-placeholder="Select station" >
-                                                                <option selected disabled  value=""></option>  
+                                                                <option selected disabled  value=""></option>
                                                                 @foreach ($stores as $key )
                                                                     <option  value="{{ $key->id }}">{{ $key->Name }}</option>
                                                                 @endforeach
@@ -1255,7 +1311,7 @@
                                                 <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                                         <label strong style="font-size: 14px;">Payment Term <b style="color:red;">*</b></label>
                                                             <select class="select2 form-control form-control-lg sr" name="paymenterm" id="paymenterm" data-placeholder="Select paymenterm" >
-                                                                <option selected disabled  value=""></option>  
+                                                                <option selected disabled  value=""></option>
                                                                 <option  value="Next 7 days"> Next 7 days</option>
                                                                 <option  value="Next 15 days"> Next 15 days</option>
                                                                 <option  value="Next 30 days"> Next 30 days</option>
@@ -1317,44 +1373,44 @@
                                                                 <tr>
                                                                     <td style="text-align: right; width:50%;"><label strong style="font-size: 16px;">Sub Total</label></td>
                                                                     <td style="text-align: center; width:50%;"><label id="subtotalLbl" class="lbl" strong style="font-size: 16px; font-weight: bold;"></label></td>
-                                                                    
+
                                                                 </tr>
                                                                 <tr id="taxtr" style="display: none;">
                                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Tax(15%)</label></td>
                                                                     <td style="text-align: center;"><label id="taxLbl" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label></td>
-                                                                    
+
                                                                 </tr>
                                                                 <tr id="grandtotaltr" style="display: none;">
                                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Grand Total</label></td>
                                                                     <td style="text-align: center;"><label id="grandtotalLbl" strong style="font-size: 16px; font-weight: bold;" class="lbl"></label></td>
-                                                                    
+
                                                                 </tr>
                                                                 <tr id="witholdingTr" style="display: none;">
                                                                     <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
                                                                     <td style="text-align: center;">
                                                                         <label id="witholdingAmntLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                                        
+
                                                                     </td>
                                                                 </tr>
                                                                 <tr id="vatTr" style="display: none;">
                                                                     <td style="text-align: right;"><label id="vatTitleLbl" strong style="font-size: 16px;">Vat</label></td>
                                                                     <td style="text-align: center;">
                                                                         <label id="vatAmntLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                                        
+
                                                                     </td>
                                                                 </tr>
                                                                 <tr id="netpayTr" style="display: none;">
                                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">Net Pay</label></td>
                                                                     <td style="text-align: center;">
                                                                         <label id="netpayLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
-                                                                    
+
                                                                     </td>
                                                                 </tr>
-                                                                
+
                                                                 <tr>
                                                                     <td style="text-align: right;"><label strong style="font-size: 16px;">No. of Items</label></td>
                                                                     <td style="text-align: center;"><label id="numberofItemsLbl" strong style="font-size: 16px; font-weight: bold;">0</label></td>
-                                                                    
+
                                                                 </tr>
                                                                 <tr id="hidewitholdTr">
                                                                     <td colspan="3" style="text-align: center;">
@@ -1370,9 +1426,9 @@
                                                     </div>
                                                     </div>
                                                 </div>
-                                                
+
                                             </div>
-                                            
+
                                             <input type="hidden" class="form-control" name="poid" id="poid" readonly />
                                             <input type="hidden" class="form-control" name="posupplierid" id="posupplierid" readonly />
                                             <input type="hidden" class="form-control" name="iswhere" id="iswhere" readonly />
@@ -1386,11 +1442,11 @@
                                             <input type="hidden" placeholder="" class="form-control" name="istaxable" id="istaxable" readonly="true" value="0"/>
                                         </form>
                                     </fieldset>
-                                    
+
                                     </div>
                                 </div>
                             </div>
-                            
+
                     </div>
                     </div>
                     <div class="modal-footer">
@@ -1506,25 +1562,25 @@
             <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalScrollableTitle">Purchase Evaluation Information</h5>
-                
+
             </div>
             <div class="modal-body scroll scrdiv">
                 <form id="holdInfo">
                 @csrf
-                
-            </form>   
+
+            </form>
             </div>
             <div class="modal-footer">
-                    
+
             </div>
         </div>
         </div>
-    </div> 
-    
+    </div>
+
     <div class="modal modal-slide-in event-sidebar fade" id="pevualtiondocInfoModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true" style="overflow-y:scroll;">
             <div class="modal-dialog modal-dialog-scrollable sidebar-xl" style="width: 90%;">
                 <div class="modal-content p-0">
-                    
+
                     <div class="modal-header">
                         <h5 class="modal-title">Purchase Evaluation Information</h5>
                         <div class="row">
@@ -1534,7 +1590,7 @@
                             </button> --}}
                         </div>
                     </div>
-                    
+
                     <div class="modal-body flex-grow-1 pb-sm-0 pb-3">
                         <div>
                             <div class="row">
@@ -1572,7 +1628,7 @@
                                                                                         <td><label strong style="font-size: 12px;">Product Type: </label></td>
                                                                                         <td><b><label id="peinfotype" strong style="font-size: 12px;"></label></b></td>
                                                                                     </tr>
-                                                                                    
+
                                                                                     <tr>
                                                                                         <td><label strong style="font-size: 12px;">Commodity Type: </label></td>
                                                                                         <td><b><label id="peinfocommoditype" strong style="font-size: 12px;"></label></b></td>
@@ -1585,7 +1641,7 @@
                                                                                         <td><label strong style="font-size: 12px;">Commodity Status: </label></td>
                                                                                         <td><b><label id="peinfocommoditystatus" strong style="font-size: 12px;"></label></b></td>
                                                                                     </tr>
-                                                                                    
+
                                                                                     <tr>
                                                                                         <td><label strong style="font-size: 12px;">Request Date: </label></td>
                                                                                         <td><b><label id="peinfodocumentdate" strong style="font-size: 12px;"></label></b></td>
@@ -1606,7 +1662,7 @@
                                                                             </div>
                                                                         </div>
                                                                     </div>
-                                                                    
+
                                                                     <div class="col-xl-5 col-lg-12" id="requesteditemdiv">
                                                                         <div class="card">
                                                                             <div class="card-header">
@@ -1635,7 +1691,7 @@
                                                                             </div>
                                                                             <div class="card-body scroll scrdiv">
                                                                                 <ul class="timeline" id="peulist" style="height:25rem;">
-                                                                                
+
                                                                                 </ul>
                                                                             </div>
                                                                         </div>
@@ -1651,7 +1707,7 @@
                                             </div>
                                         <div class="col-xl-12 col-lg-12">
                                             <div class="table-responsive">
-                                                
+
                                                 <div id="pecommuditylistdatablediv" class="scroll scrdiv">
                                                     <div class="row">
                                                             <div class="col-xl-2 col-md-2 col-sm-2" id="pesupllierlistdiv">
@@ -1672,10 +1728,10 @@
                                                                 <div class="scroll scrdiv">
                                                                     <section id="pecarddatacanvas" style="margin-top:2rem;height:10rem">
                                                                     </section>
-                                                                </div>  
-                                                            </div> 
+                                                                </div>
+                                                            </div>
                                                             <div class="col-xl-10 col-md-10 col-sm-10" id="pecommoditylistdiv">
-                                                                    
+
                                                                     <div id="pecomuditydocInfoItemdiv">
                                                                             <ul class="nav nav-tabs nav-justified" id="infoapptabs" role="tablist">
                                                                                 @can('PE-View')
@@ -1693,7 +1749,7 @@
                                                                                         <a class="nav-link" id="financialview-tab" data-toggle="tab" href="#financialview" aria-controls="financialview" role="tab" aria-selected="false" onclick="infopelistbytab('feview');"><i data-feather="codepen"></i>Financial Evaluation</a>
                                                                                     </li>
                                                                                 @endcan
-                                                                                
+
                                                                             </ul>
                                                                             <div class="tab-content">
                                                                                     <div class="tab-pane active" id="initationview" aria-labelledby="initationview-tab" role="tabpanel">
@@ -1800,7 +1856,7 @@
                                                         <div class="custom-control custom-control-primary custom-checkbox" id="waitedselectalldiv">
                                                             <input type="checkbox" class="custom-control-input waitedselectall" id="waitedselectall" onclick="waitedselectallcheck()"/>
                                                             <label class="custom-control-label" for="waitedselectall"></label>
-                                                        </div>  
+                                                        </div>
                                                     </th>
                                                     <th rowspan="2">#</th>
                                                     <th rowspan="2">Doc#</th>
@@ -1831,7 +1887,7 @@
                                 <div class="alert alert-success" role="alert" id="reviewdiv">
                                     <h4 class="alert-heading" id="reviewtitle"> </h4>
                                     <div class="alert-body" id="reviewbody">
-                                    
+
                                     </div>
                                 </div>
                             <button id="undoreview" type="button" class="btn btn-info" style="display:none;"> Undo Review</button>
@@ -1856,9 +1912,9 @@
         </div>
 @endsection
 @section('scripts')
-    
+
     <script type="text/javascript">
-    
+
         var m=0;
         var mm=0;
         var j=0;
@@ -1867,13 +1923,13 @@
         var pordertables='';
         var maingblIndex=0;
         var errorcolor="#ffcccc";
-        
+
         $(document).ready(function () {
             $('#commoditytypediv').hide();
             $('#coffeesourcediv').hide();
             $('#coffestatusdiv').hide();
 
-        $('#directorderdate').daterangepicker({ 
+        $('#directorderdate').daterangepicker({
                 singleDatePicker: true,
                 showDropdowns: true,
                 autoApply:true,
@@ -1882,7 +1938,7 @@
                 }
             });
 
-            $('#directdeliverydate').daterangepicker({ 
+            $('#directdeliverydate').daterangepicker({
                 singleDatePicker: true,
                 showDropdowns: true,
                 autoApply:true,
@@ -1890,10 +1946,51 @@
                     format: 'YYYY-MM-DD'
                 }
             });
-
+            var defaultChecked = $('input[name="purchaseordertype"]:checked');
+            if (defaultChecked.length) {
+                handleLabTypeChange(defaultChecked[0]);
+            }
             checkreview();
             orderlist();
         });
+
+
+        function handleLabTypeChange(element) {
+    // Convert value to integer or string depending on your needs
+    var selectedKey = parseInt($(element).val());
+
+    switch (selectedKey) {
+        case 1: // Goods
+            $('#commoditytypediv').hide();
+            $('#coffeesourcediv').hide();
+            $('#coffestatusdiv').hide();
+            $('#goodsdynamictables').show();
+            $('#directdynamicTablecommdity').hide();
+            $('#dividertext').html('Goods');
+            break;
+
+        case 3: // Service
+            $('#commoditytypediv').hide();
+            $('#coffeesourcediv').hide();
+            $('#coffestatusdiv').hide();
+            $('#goodsdynamictables').hide();
+            $('#directdynamicTablecommdity').hide();
+            $('#dividertext').html('Service');
+            break;
+
+        case 2: // Commodity
+        default:
+            $('#commoditytypediv').show();
+            $('#coffeesourcediv').show();
+            $('#coffestatusdiv').show();
+            $('#goodsdynamictables').hide();
+            $('#directdynamicTablecommdity').show();
+            $('#dividertext').html('Commodity');
+            break;
+    }
+}
+
+
 
         function checkreview() {
             $.ajax({
@@ -1922,7 +2019,7 @@
         ajax: {
         url: '{{ url("poreviewlisting") }}/',
         type: 'GET',
-        beforeSend: function () { 
+        beforeSend: function () {
             cardSection.block({
                 message:
                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -1936,7 +2033,7 @@
                 }
             });
         },
-        complete: function () { 
+        complete: function () {
             cardSection.block({
                 message:
                     '',
@@ -1945,7 +2042,7 @@
                     backgroundColor: '',
                     color: '',
                     border: ''
-                    }, 
+                    },
             });
             $('#approvedmodal').modal('show');
         },
@@ -1973,15 +2070,15 @@
                                     '<input type="checkbox" value="'+data+'" name="reviewaitedsalesid[]" class="custom-control-input waitedcheckboxpermitted" id="colorCheck'+row.id+'" onclick="checkallitemswaitedundoreview();"/>'+
                                     '<label class="custom-control-label" for="colorCheck'+row.id+'"></label>'+
                                     '</div>';
-                            return xc;        
+                            return xc;
                             break;
                         default:
                                 var xc='<div class="custom-control custom-control-success custom-checkbox">'+
                                     '<input type="checkbox" value="'+data+'" name="waitedsalesid[]" class="custom-control-input waitedcheckbox" id="check'+row.id+'" onclick="checkallitemswaited();"/>'+
                                     '<label class="custom-control-label" for="check'+row.id+'"></label>'+
                                     '</div>';
-                            return xc; 
-                            
+                            return xc;
+
                             break;
                     }
                 }
@@ -2003,19 +2100,19 @@
                             case 6:
                                 return 'Review';
                                 break;
-                            case 3: 
+                            case 3:
                             return 'Low';
-                            break;    
+                            break;
                         default:
                             return '---';
                             break;
                     }
                 }
             },
-            
+
             ],
         });
-    }   
+    }
     function checkallitemswaitedundoreview(){
             $('.waitedcheckbox').prop('checked', false); //uncheck review
             $('#undoreview').show();
@@ -2087,7 +2184,7 @@
             if((parseFloat(totalCheckboxes)==parseFloat(numberOfChecked))){
                 masterCheck.prop("indeterminate", false);
                 masterCheck.prop("checked", true);
-                
+
             }
             else{
                 masterCheck.prop("indeterminate", true);
@@ -2096,20 +2193,20 @@
         function waitedselectallcheck(){
             var reviewcheck = $('.waitedcheckbox').filter(':checked').length;
             var undoreviewcheck = $('.waitedcheckboxpermitted').filter(':checked').length;
-            
+
             if( $('#waitedselectall').is(':checked') ){
                 checkBoxSelection(reviewcheck,undoreviewcheck);
-            } 
+            }
             else{
                 checkBoxUnSelection(reviewcheck,undoreviewcheck);
             }
-            
+
         }
         function checkBoxSelection(reviewcheck,undoreviewcheck){
             if(parseFloat(reviewcheck)==0 && parseFloat(undoreviewcheck)==0){
                 toastrMessage('error','Please select at least one checkbok','Error');
-                $('.waitedselectall').prop('checked', false); 
-            } 
+                $('.waitedselectall').prop('checked', false);
+            }
             else if(parseFloat(reviewcheck)>0){
                 $('.waitedcheckbox').prop('checked', true);
                 assigncheckboxstatus('success');
@@ -2127,7 +2224,7 @@
                 case 0:
                     toastrMessage('error','Please select the sales record','Undo-review');
                     break;
-            
+
                 default:
                     var checkid=$('.waitedcheckboxpermitted:checked').map(function(){
                             return $(this).val()
@@ -2154,7 +2251,7 @@
                     undoprpermit(checkid);
                 } else {
                     e.dismiss;
-                    
+
                 }
             }, function (dismiss) {
                 return false;
@@ -2192,7 +2289,7 @@
                         prpermit(checkid);
                     } else {
                         e.dismiss;
-                        
+
                     }
                 }, function (dismiss) {
                     return false;
@@ -2226,7 +2323,7 @@
                                 color: '',
                                 border: ''
                                 },
-                        
+
                     });
                 },
                 success: function (response) {
@@ -2234,7 +2331,7 @@
                         case 200:
                             toastrMessage('success','The purchase data is successfully permitted','Permit');
                             $('#approvedmodal').modal('hide');
-                            $('.waitedselectall').prop('checked', false); 
+                            $('.waitedselectall').prop('checked', false);
                             assigncheckboxstatus('primary');
                             refreshmaintables();
                             break;
@@ -2274,7 +2371,7 @@
                                 color: '',
                                 border: ''
                                 },
-                            
+
                     });
                 },
                 success: function (response) {
@@ -2282,8 +2379,8 @@
                         case 200:
                             toastrMessage('success','The purchase data is successfully undo reviewed','Undo-review');
                             $('#approvedmodal').modal('hide');
-                            $('.waitedselectall').prop('checked', false); 
-                            
+                            $('.waitedselectall').prop('checked', false);
+
                             assigncheckboxstatus('primary');
                             refreshmaintables();
                             break;
@@ -2300,7 +2397,7 @@
         $('body').on('click', '.addbutton', function () {
             setvaluestoempty();
         });
-        
+
         function setvaluestoempty() {
     // Show modal and set title
         $("#exampleModalScrollable").modal('show');
@@ -2347,7 +2444,6 @@ function resetSelect2Dropdowns() {
         '#reference',
         '#pe',
         '#supplier',
-        '#purchaseordertype',
         '#commoditytype',
         '#coffeesource',
         '#coffestatus',
@@ -2398,7 +2494,6 @@ function resetUI() {
 
 function enableDropdownOptions() {
     const dropdownOptions = [
-        '#purchaseordertype option',
         '#reference option',
         '#peoption option',
         '#commoditytype option',
@@ -2414,7 +2509,7 @@ function enableDropdownOptions() {
     });
 }
         function refreshmaintables(){
-                var oTable = $('#purchaordetables').dataTable(); 
+                var oTable = $('#purchaordetables').dataTable();
                 oTable.fnDraw(false);
         }
         $("#pocancelledbutton").on('click', function() {
@@ -2440,9 +2535,9 @@ function enableDropdownOptions() {
             $('#continue'+idval).val('Confirm').select2();
             $('#cancelreason-error').html('');
             $('#cancelreason').val('');
-            
+
         });
-        
+
         function clearvoiderror() {
             $('#cancelreason-error').html('');
             $('#voidreason-error').html('');
@@ -2464,7 +2559,7 @@ function enableDropdownOptions() {
             var selectedValue = $(this).val();
                 // Log the selected value to the console
             showandhidependontype(selectedValue);
-        }); 
+        });
         $('#reference').on('change', function () {
             $('#reference-error').html('');
             $('#pe').select2('destroy');
@@ -2493,12 +2588,12 @@ function enableDropdownOptions() {
             $('#pricetotal').html('');
             $('#totalpricetotal').html('');
             $('#netkgtotal').html('');
-            
+
                 switch (purchaseordertype) {
                     case 'Goods':
 
                         break;
-                
+
                     default:
                             switch (reference) {
                                 case 'Direct':
@@ -2515,7 +2610,7 @@ function enableDropdownOptions() {
                                     $('#supplier option').prop('disabled', false);
                                     $('#directwarehouse option').prop('disabled', false);
                                     break;
-                                    
+
                                 default:
                                     $('#supplierduv').show();
                                     $('#pediv').show();
@@ -2526,7 +2621,7 @@ function enableDropdownOptions() {
                             }
                         break;
                 }
-            
+
         });
         $('#pe').on('change', function () {
                 $('#pe-error').html('');
@@ -2538,7 +2633,7 @@ function enableDropdownOptions() {
                     url: "{{ url('getpassedpev') }}/"+pe,
                     dataType: "json",
                     success: function (response) {
-                        $.each(response.supplier, function (index, value) { 
+                        $.each(response.supplier, function (index, value) {
                             $('#supplier').select2('destroy');
                             $('#supplier').val(value.customerid).select2();
                             $('#supplier option').each(function() {
@@ -2546,7 +2641,7 @@ function enableDropdownOptions() {
                             });
                             $('#supplier').select2();
                         });
-                        $.each(response.pev, function (index, value) { 
+                        $.each(response.pev, function (index, value) {
                             $('#commoditytype').select2('destroy');
                             $('#commoditytype').val(value.commudtytype).select2();
 
@@ -2582,7 +2677,7 @@ function enableDropdownOptions() {
                                 $('#itemsdatablediv').show();
                                 $('#commuditylistdatablediv').hide();
                                 break;
-                            
+
                             default:
                                 $('#itemsdatablediv').hide();
                                 $('#commuditylistdatablediv').hide();
@@ -2598,7 +2693,7 @@ function enableDropdownOptions() {
                 $('#pecommodity').empty
                 var optiondefault="<option selected disabled value=''></option>";
                 $('#pecommodity').append(optiondefault);
-                $.each(params, function (index, value) { 
+                $.each(params, function (index, value) {
                     var commselected='<option value="'+value.woredaid+'">'+value.supplyorigin+'</option>';
                     $('#pecommodity').append(commselected);
                     $('#pecommodity').select2();
@@ -2613,7 +2708,7 @@ function enableDropdownOptions() {
     });
 
     $("#goodadds").on('click', function() {
-        var tdValue=-1; 
+        var tdValue=-1;
         var inputValue=-1;
         const lastRowValues = [];
         const lastRow = $('#goodsdynamictables > tbody tr:last');
@@ -2623,7 +2718,7 @@ function enableDropdownOptions() {
                 lastRowValues.push(inputValue || tdValue); // Push the value to the array
             });
             if(inputValue!=-1){
-                
+
                 var itemids=$('#itemNameSl'+inputValue).val()||0;
                     if(itemids==0){
                         $('#select2-itemNameSl'+inputValue+'-container').parent().css('background-color',errorcolor);
@@ -2673,7 +2768,7 @@ function enableDropdownOptions() {
                         jj=ind;
                     });
                 break;
-        
+
             default:
                     $('#directdynamicTablecommdity > tbody > tr').each(function(index, el){
                         $(this).children('td').first().text(++index);
@@ -2683,7 +2778,7 @@ function enableDropdownOptions() {
                     });
                 break;
         }
-        
+
     }
 
     function goodsappendtable(jj,mm){
@@ -2704,11 +2799,11 @@ function enableDropdownOptions() {
             const itemoption=$("#hiddenitem > option").clone();
             $(`#itemNameSl${mm}`).append(itemoption);
             $(`#itemNameSl${mm}`).select2({placeholder: "Select Goods"});
-            
+
             const uomoption=$("#hiddenuom > option").clone();
             $(`#uom${mm}`).append(uomoption);
             $(`#uom${mm}`).select2({placeholder: "Select UOM"});
-            
+
     }
 
     function goodchanges(ele) {
@@ -2717,7 +2812,7 @@ function enableDropdownOptions() {
         $('#select2-itemNameSl'+idval+'-container').parent().css('background-color',"white");
         $.ajax({
             type: "GET",
-            url: "{{ url('goodsuom') }}/"+itemid, 
+            url: "{{ url('goodsuom') }}/"+itemid,
             success: function (response) {
                 $(`#uom${idval}`).select2('destroy');
                 $(`#uom${idval}`).val(response.uomid).select2();
@@ -2755,12 +2850,12 @@ function enableDropdownOptions() {
                     case 'PE':
                         var options = $("#pecommodity > option").clone();
                         break;
-                
+
                     default:
                             var options = $("#hiddencommudity > option").clone();
                         break;
                 }
-                
+
                 var proccesstypeoption=$("#coffeeproccesstype > option").clone();
                 var cropyearoption=$("#cropYear > option").clone();
                 var uomoption=$("#uom > option").clone();
@@ -2775,7 +2870,7 @@ function enableDropdownOptions() {
                 $('#cropyear'+mm).select2({placeholder: "Select crop year"});
                 $('#uom'+mm).select2({placeholder: "Select uom"});
                 $('#directgrade'+mm).select2({placeholder: "Select grade"});
-                
+
     }
     function directappendgoodlist(params) {
         let jj=0;
@@ -2857,14 +2952,14 @@ function updateUI() {
         var reference=$('#reference').val();
         $("#directdynamicTablecommdity > tbody").empty();
         var readonly='';
-        $.each(params, function (index, value) { 
+        $.each(params, function (index, value) {
             ++jj;
             ++mm;
             switch (reference) {
                 case 'Direct':
                     readonly='';
                     break;
-            
+
                 default:
                         readonly='readonly';
                     break;
@@ -2913,15 +3008,15 @@ function updateUI() {
                         $('#coffeproccesstype'+mm).append(proccesstypeoption);
                         $("#coffeproccesstype"+mm+" option[value='"+value.proccesstype+"']").remove();
                     break;
-            
+
                 default:
 
                     break;
             }
-            
+
             $('#itemNameSl'+mm).append(itemoptionsselected);
             $('#itemNameSl'+mm).select2();
-            
+
             $('#cropyear'+mm).append(cropyearselected);
             $('#cropyear'+mm).select2();
 
@@ -2946,15 +3041,15 @@ function updateUI() {
 
     $(document).on('click', '.viewiteminfo, .goodsinfo', function () {
     const $icon = $(this);
-    const itemId = $icon.hasClass('viewiteminfo') 
-        ? $icon.closest('tr').find('.eName').val() || 0 
+    const itemId = $icon.hasClass('viewiteminfo')
+        ? $icon.closest('tr').find('.eName').val() || 0
         : $icon.data('itemid');
-    const store = $icon.hasClass('viewiteminfo') 
-        ? $('#directwarehouse').val() || 0 
+    const store = $icon.hasClass('viewiteminfo')
+        ? $('#directwarehouse').val() || 0
         : $('#storehidden').val() || 0;
-    
+
     blockUI(cardSection, 'Loading Please Wait...');
-    
+
     $.ajax({
         type: "GET",
         url: `{{ url('getgoodstorebalance') }}/${itemId}/${store}`,
@@ -2966,7 +3061,7 @@ function updateUI() {
                     <strong>All Station:</strong> ${response.getAllQuantity}<br>
                     <strong>Selected Station:</strong> ${response.getQuantity}<br>
                 `;
-                
+
                 if (!$icon.data('bs.popover')) {
                     $icon.popover({
                         html: true,
@@ -3041,7 +3136,7 @@ $(document).on('click', function (e) {
     function peappendcommoditylist(params) {
         var jj=0;
         $("#directdynamicTablecommdity > tbody").empty();
-        $.each(params, function (index, value) { 
+        $.each(params, function (index, value) {
             ++jj;
             ++mm;
             var tables='<tr id="row'+jj+'" class="financialevdynamic-commudity">'+
@@ -3079,7 +3174,7 @@ $(document).on('click', function (e) {
             // $("#itemNameSl"+mm+" option[value='"+value.woredaid+"']").remove();
             $('#itemNameSl'+mm).append(itemoptionsselected);
             $('#itemNameSl'+mm).select2();
-            
+
             // $('#cropyear'+mm).append(cropyearoption);
             // $("#cropyear"+mm+" option[value='"+value.cropyear+"']").remove();
             $('#cropyear'+mm).append(cropyearselected);
@@ -3094,15 +3189,15 @@ $(document).on('click', function (e) {
             // $("#coffeproccesstype"+mm+" option[value='"+value.proccesstype+"']").remove();
             $('#coffeproccesstype'+mm).append(proccesstypeselected);
             $('#coffeproccesstype'+mm).select2();
-            
+
             $('#uom'+mm).append(uomoption);
             // $("#uom"+mm+" option[value='"+value.uomid+"']").remove();
             // $('#uom'+mm).append(uomselected);
             $('#uom'+mm).select2();
             $('#uom'+mm).select2({placeholder: "Select uom"});
-            
+
         });
-        
+
         $('#directdynamicTablecommdity').show();
         var count=$("#directdynamicTablecommdity > tbody tr").length;
         $('#directpricetable').show();
@@ -3236,7 +3331,7 @@ $(document).on('click', function (e) {
                                 toastrMessage('error',"Commodity type selected with all property","Error");
                             }
                     break;
-                            
+
                     case 'cropyear'+idval:
                             for(var k=1;k<=mm;k++){
                                 if(($('#cropyear'+k).val())!=undefined){
@@ -3277,7 +3372,7 @@ $(document).on('click', function (e) {
                                     toastrMessage('error',"Proccess type selected with all property","Error");
                                 }
                     break;
-                    
+
                     case 'directgrade'+idval:
                                 for(var k=1;k<=mm;k++){
                                     if(($('#coffeproccesstype'+k).val())!=undefined){
@@ -3315,7 +3410,7 @@ $(document).on('click', function (e) {
             searchHighlight: true,
             destroy:true,
             autoWidth:false,
-            
+
             "pagingType": "simple",
             order: [[ 0, "desc" ]],
             language: { search: '', searchPlaceholder: "Search here"},
@@ -3323,7 +3418,7 @@ $(document).on('click', function (e) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('getpordersupplierdatas') }}/"+pe,                   
+                url: "{{ url('getpordersupplierdatas') }}/"+pe,
                 type: 'GET',
             },
             columns: [
@@ -3338,12 +3433,12 @@ $(document).on('click', function (e) {
                 {data: 'dense_rank',name: 'dense_rank',width:'3%',visible:false},
                 {data: 'row_number',name: 'row_number',width:'3%',visible:false},
             ],
-            
+
             rowGroup: {
                 startRender: function ( rows, group,level) {
                         var color = 'style="color:black;font-weight:bold;"';
                         if(level===0){
-                            
+
                             return $('<tr ' + color + '/>')
                             .append('<th colspan="15" style="text-align:left;solid;background:#ccc; font-size:12px;">Commodity:'+group+'</th>')
                         }
@@ -3392,7 +3487,7 @@ $(document).on('click', function (e) {
                 '<"col-sm-12 col-md-3"i>' +'<"col-sm-12 col-md-6">' +
                 '<"col-sm-12 col-md-3"p>' +
                 '>',
-                
+
                 buttons : [
                         {
                                 text: '@can("PO-Add")<i data-feather="plus"></i> Add @endcan',
@@ -3411,7 +3506,7 @@ $(document).on('click', function (e) {
                 ajax: {
                 url: "{{ url('purchaseordelist') }}",
                 type: 'GET',
-                beforeSend: function () { 
+                beforeSend: function () {
                     cardSection.block({
                         message:
                         '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3425,7 +3520,7 @@ $(document).on('click', function (e) {
                         }
                     });
                 },
-                complete: function () { 
+                complete: function () {
                     cardSection.block({
                         message:
                             '',
@@ -3434,7 +3529,7 @@ $(document).on('click', function (e) {
                             backgroundColor: '',
                             color: '',
                             border: ''
-                            }, 
+                            },
                     });
                     setFocus();
                 },
@@ -3462,18 +3557,18 @@ $(document).on('click', function (e) {
                                             case 'Direct':
                                                 return '';
                                                 break;
-                                        
-                                            default: 
+
+                                            default:
                                                 var peviewpermit= $('#purchasevualationviewpermission').val();
                                                 var links='';
-                                                
+
                                                 switch (peviewpermit) {
                                                     case '1':
                                                         links = '<a href="#" onclick="viewpeinformation('+row.peid+');"><u>'+data+'</u></a>';
-                                                        
+
                                                         break;
-                                                
-                                                    default: 
+
+                                                    default:
                                                         return data;
                                                         break;
                                                 }
@@ -3514,7 +3609,7 @@ $(document).on('click', function (e) {
                                                     return '--';
                                                 break;
                                         }
-                                        
+
                                     }
                                 },
                                 {
@@ -3527,14 +3622,14 @@ $(document).on('click', function (e) {
                         ],
                 });
         }
-        
+
         $('.filter-select').change(function(){
                 var search = [];
                 $.each($('.filter-select option:selected'), function(){
                     search.push($(this).val());
                     });
                 search = search.join('|');
-                pordertables.column(8).search(search, true, false).draw(); 
+                pordertables.column(8).search(search, true, false).draw();
         });
         $('.itemfilter-select').change(function(){
                 var search = [];
@@ -3542,11 +3637,11 @@ $(document).on('click', function (e) {
                     search.push($(this).val());
                     });
                 search = search.join('|');
-                pordertables.column(2).search(search, true, false).draw(); 
+                pordertables.column(2).search(search, true, false).draw();
         });
 
-        function setFocus(){ 
-            $($('#purchaordetables tbody > tr')[maingblIndex]).addClass('selected');  
+        function setFocus(){
+            $($('#purchaordetables tbody > tr')[maingblIndex]).addClass('selected');
         }
     $('#purchaordetables tbody').on('click', 'tr', function () {
             $('#purchaordetables tbody > tr').removeClass('selected');
@@ -3672,7 +3767,7 @@ $(document).on('click', function (e) {
                                             modalhider();
                                             break;
                                             default:
-                                            
+
                                             break;
                                         }
                                     break;
@@ -3683,7 +3778,7 @@ $(document).on('click', function (e) {
                                         swal.fire("Whoops!", 'Something went wrong please contact support team.', "error");
                                     break;
                             }
-                            
+
                         },
                         error: function (resp) {
                             swal.fire("Error!", 'Something went wrong.', "error");
@@ -3697,7 +3792,7 @@ $(document).on('click', function (e) {
         })
     }
     function modalhider() {
-        var oTable = $('#purchaordetables').dataTable(); 
+        var oTable = $('#purchaordetables').dataTable();
         oTable.fnDraw(false);
         $('#docInfoModal').modal('hide');
     }
@@ -3717,7 +3812,7 @@ $(document).on('click', function (e) {
             $.ajax({
             type: "GET",
             url: "{{ url('poinfo') }}/"+recordId,
-            beforeSend: function () { 
+            beforeSend: function () {
                         cardSection.block({
                             message:
                             '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3731,7 +3826,7 @@ $(document).on('click', function (e) {
                             }
                         });
                     },
-                    complete: function () { 
+                    complete: function () {
                         cardSection.block({
                             message:
                                 '',
@@ -3740,16 +3835,16 @@ $(document).on('click', function (e) {
                                 backgroundColor: '',
                                 color: '',
                                 border: ''
-                                }, 
+                                },
                         });
                         $("#collapseOne").collapse('show');
                         $('#docInfoModal').modal('show');
                     },
             success: function (response) {
                     peno=response.pedocno;
-                    
+
                     $('#infodocumentdate').html(response.createdAtInAddisAbaba);
-                    $.each(response.po, function (index, value) { 
+                    $.each(response.po, function (index, value) {
                         $('#inforefernce').html(value.type);
                         $('#infopo').html(value.porderno);
                         $('#infopotype').html(value.purchaseordertype);
@@ -3767,7 +3862,7 @@ $(document).on('click', function (e) {
                         $('#infocommoditystatus').html(value.commudtystatus);
                         $('#purchaseorderinfomemo').html(value.memo);
                         $('#storehidden').val(value.store);
-                        
+
                         status=value.status;
                         type=value.type;
                         purchaseordertype=value.purchaseordertype;
@@ -3793,12 +3888,12 @@ $(document).on('click', function (e) {
                             $('#directinfonetpayTr').hide();
                         }
                     });
-                    $.each(response.customer, function (index, value) { 
+                    $.each(response.customer, function (index, value) {
                         $('#infosuppid').html(value.Code);
                         $('#infsupname').html(value.Name);
                         $('#infosupptin').html(value.TinNumber);
                     });
-                    
+
                     switch (type) {
                     case 'Direct':
                     case 'PE':
@@ -3816,11 +3911,11 @@ $(document).on('click', function (e) {
                                             links = '<a href="#" onclick="viewpeinformation('+peid+');"><u>'+peno+'</u></a>';
                                             break;
 
-                                        default: 
+                                        default:
                                             links=peno;
                                             break;
                                     }
-                                    
+
                                     $('#infope').html(links);
                                     ;
                                     break;
@@ -3844,7 +3939,7 @@ $(document).on('click', function (e) {
                                         $('.directgoodsinfodatatablesdiv').show();
                                         directgoodlist(poid);
                                     break;
-                            
+
                                 default:
                                         $('.directdivider').html('Commodity List');
                                         $('.directgoodsinfodatatablesdiv').hide();
@@ -3854,8 +3949,8 @@ $(document).on('click', function (e) {
                                     break;
                             }
                         break;
-                        
-                    default: 
+
+                    default:
                         $('.directdivider').html('Supplier Purchase order list');
                         $('#supplyinformationdiv').show();
                         $('#pefooter').show();
@@ -3871,10 +3966,10 @@ $(document).on('click', function (e) {
                                         $('.directgoodsinfodatatablesdiv').show();
                                         $('.directcommudityinfodatatablesdiv').hide();
                                     break;
-                            
-                                default: 
+
+                                default:
                                     console.log('Commodity');
-                                    
+
                                     $('.directgoodsinfodatatablesdiv').hide();
                                     $('.commuditylistdatabledivinfodiv').show();
                                     var tables='comuditydocInfoItem';
@@ -3884,7 +3979,7 @@ $(document).on('click', function (e) {
                             $('#directcommuditylistdatabledivinfo').hide();
                         break;
                 }
-                
+
                 showbuttondependonstat(pono,status,type);
                 setminilog(response.actions);
             }
@@ -3899,7 +3994,7 @@ $(document).on('click', function (e) {
             $.ajax({
             type: "GET",
             url: "{{ url('peinfo') }}/"+id,
-            beforeSend: function () { 
+            beforeSend: function () {
                         cardSection.block({
                             message:
                             '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3913,7 +4008,7 @@ $(document).on('click', function (e) {
                             }
                         });
                     },
-                    complete: function () { 
+                    complete: function () {
                         cardSection.block({
                             message:
                                 '',
@@ -3922,16 +4017,16 @@ $(document).on('click', function (e) {
                                 backgroundColor: '',
                                 color: '',
                                 border: ''
-                                }, 
+                                },
                         });
-                        
+
                         $("#pevualtioncollapseOne").collapse('show');
                         $('#pevualtiondocInfoModal').modal('show');
-                        
+
                     },
             success: function (response) {
                     $('#peinfostation').html(response.storename);
-                $.each(response.pr, function (indexInArray, valueOfElement) { 
+                $.each(response.pr, function (indexInArray, valueOfElement) {
                     peid=valueOfElement.id;
                     $('#perecordIds').val(valueOfElement.id);
                     $('#peevelautestatus').val(valueOfElement.status);
@@ -3965,7 +4060,7 @@ $(document).on('click', function (e) {
                                     case 'Goods':
                                         $('#itemsdatablediv').show();
                                         $('#commuditylistdatablediv').hide();
-                                        
+
                                         break;
                                     default:
                                         $('#itemsdatablediv').hide();
@@ -3981,7 +4076,7 @@ $(document).on('click', function (e) {
                                     case 'Goods':
                                         $('#itemsdatablediv').show();
                                         $('#commuditylistdatablediv').hide();
-                                        
+
                                         break;
                                     default:
                                         $('#itemsdatablediv').hide();
@@ -4017,7 +4112,7 @@ $(document).on('click', function (e) {
                     case 'teview':
                         commuditylistoftechnicalview(headerid,id);
                     break;
-                default:    
+                default:
                         commuditylistoffinancialview(headerid,id);
                         console.log('status='+status);
                     break;
@@ -4029,7 +4124,7 @@ $(document).on('click', function (e) {
         var reason='';
         var addedclass='';
         $('#peulist').empty();
-        $.each(actions, function (index, value) { 
+        $.each(actions, function (index, value) {
             switch (value.status) {
                 case 'Pending':
                         icons='warning timeline-point';
@@ -4050,7 +4145,7 @@ $(document).on('click', function (e) {
                             case 'Back To Draft':
                                 reason='<p class="text-muted"><b><u>Reason:</u></b>'+value.reason+'.</p>';
                                 break;
-                        
+
                             default:
                                 reason='';
                                 break;
@@ -4086,7 +4181,7 @@ $(document).on('click', function (e) {
                         icons='warning timeline-point';
                         addedclass='text-warning';
                 break;
-                
+
                 case 'Edited':
                         icons='warning timeline-point';
                         addedclass='text-warning';
@@ -4098,13 +4193,13 @@ $(document).on('click', function (e) {
                         case 'Back To Verify':
                             reason='<p class="text-muted"><b><u>Reason:</u></b>'+value.reason+'.</p>';
                             break;
-                    
+
                         default:
                             reason='';
                             break;
                     }
-                    
-                    
+
+
                 break;
                 case 'Back To TE':
                 case 'Back To FE':
@@ -4130,7 +4225,7 @@ $(document).on('click', function (e) {
                     addedclass='text-primary';
                     reason='';
                 break;
-                
+
                 case 'Void':
                     icons='danger timeline-point';
                     addedclass='text-danger';
@@ -4151,7 +4246,7 @@ $(document).on('click', function (e) {
         });
         $('#peulist').append(list);
     }
-    
+
     function setrequesteditemlabel(peid, type,reference) {
         var tables='#perequesteditemdatatablesoninfo';
         switch (reference) {
@@ -4185,13 +4280,13 @@ $(document).on('click', function (e) {
         switch (reference) {
             case 'Direct':
                     switch (type) {
-                        case 'Goods':  
+                        case 'Goods':
                                 $('#requesteditemlabeladd').html('Requested Goods');
                             break;
-                        
+
                         default:
                                 $('#requesteditemlabeladd').html('Requested Commodity');
-                                
+
                             break;
                     }
                     setableslabel(type,reference);
@@ -4218,7 +4313,7 @@ $(document).on('click', function (e) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('requesteditems') }}/"+peid+"/"+reference+"/"+type,                   
+                url: "{{ url('requesteditems') }}/"+peid+"/"+reference+"/"+type,
                 type: 'GET',
             },
             columns: [
@@ -4239,7 +4334,7 @@ $(document).on('click', function (e) {
                                 $('.reqtabl1').text('Code-Name');
                                 $('.reqtabl2').text('SKU');
                                 $('.reqtabl3').text('QTY');
-                                
+
                                 break;
                             default:
                                 $('#requesteditemlabeladd').html('Requested Commodity');
@@ -4250,7 +4345,7 @@ $(document).on('click', function (e) {
                                 break;
                         }
                     break;
-                default: 
+                default:
                         switch (type) {
                             case 'Goods':
                                 $('#requesteditemlabeladd').html('Requested Goods');
@@ -4259,7 +4354,7 @@ $(document).on('click', function (e) {
                                 $('.reqtabl2').text('SKU');
                                 $('.reqtabl3').text('QTY');
                                 break;
-                        
+
                             default:
                                 $('#requesteditemlabeladd').html('Requested Commodity');
                                 $('#evrequesteditemlabeladd').html('Requested Commodity');
@@ -4299,7 +4394,7 @@ $(document).on('click', function (e) {
                             $('#initationview').addClass('active');
 
                         break;
-                        
+
                         case 3:
                         case 4:
                             switch (technicalpermit) {
@@ -4320,7 +4415,7 @@ $(document).on('click', function (e) {
 
                                         commuditylistoftechnicalview(headerid,id);
                                     break;
-                            
+
                                 default:
                                         $('#initation').show();
                                         $('#tectnicaltab').hide();
@@ -4337,7 +4432,7 @@ $(document).on('click', function (e) {
 
                                     break;
                             }
-                            
+
                         break;
                         case 8:
                         case 9:
@@ -4360,11 +4455,11 @@ $(document).on('click', function (e) {
 
                                         commuditylistoffinancialview(headerid,id);
                                     break;
-                            
+
                                 default:
                                     break;
                             }
-                            
+
                         break;
                         default:
                             break;
@@ -4391,7 +4486,7 @@ $(document).on('click', function (e) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,           
+                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,
                 type: 'GET',
             },
             columns: [
@@ -4411,8 +4506,8 @@ $(document).on('click', function (e) {
                 {data: 'evstatus',name: 'evstatus'},
                 {data: 'tecremark',name: 'tecremark', width:'30%'},
             ],
-            columnDefs: [   
-                        
+            columnDefs: [
+
                         {
                             targets: 14,
                             render: function ( data, type, row, meta ) {
@@ -4421,13 +4516,13 @@ $(document).on('click', function (e) {
                                     case 'EMPTY':
                                         return '';
                                         break;
-                                    
+
                                     default:
                                         switch (type) {
                                                 case 'display':
                                                     return data.length > 40 ?'<div class="text-ellipsis" title="' + data + '">' + data.substr(0, 50) + '…</div>' :data;
                                                     break;
-                                            
+
                                                 default:
                                                     return '--';
                                                     break;
@@ -4460,7 +4555,7 @@ $(document).on('click', function (e) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,           
+                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,
                 type: 'GET',
             },
             columns: [
@@ -4479,7 +4574,7 @@ $(document).on('click', function (e) {
                 {data: 'rank',name: 'rank',width:'2%'},
                 {data: 'fevremark',name: 'fevremark'},
             ],
-            columnDefs: [   
+            columnDefs: [
                         {
                             targets: 11,
                             render: function ( data, type, row, meta ) {
@@ -4501,13 +4596,13 @@ $(document).on('click', function (e) {
                                     case 'EMPTY':
                                         return '';
                                         break;
-                                    
+
                                     default:
                                         switch (type) {
                                                 case 'display':
                                                     return data.length > 40 ?'<div class="text-ellipsis" title="' + data + '">' + data.substr(0, 50) + '…</div>' :data;
                                                     break;
-                                            
+
                                                 default:
                                                     return '--';
                                                     break;
@@ -4517,7 +4612,7 @@ $(document).on('click', function (e) {
                             }
                         }
                 ],
-            
+
         });
     }
     function directgoodlist(id) {
@@ -4562,8 +4657,8 @@ $(document).on('click', function (e) {
                     targets: 8,
                     render: function ( data, type, row, meta ) {
                         return `
-                            <i class="fa fa-info-circle text-primary goodsinfo" 
-                            data-itemid="${data}" 
+                            <i class="fa fa-info-circle text-primary goodsinfo"
+                            data-itemid="${data}"
                             title="Item Information">
                             </i>
                         `;
@@ -4609,7 +4704,7 @@ function formatFooterValue(value) {
     const renderNumber = $.fn.dataTable.render.number(',', '.', 2, '').display;
     return `<h6 style="font-size:13px;color:black;font-weight:bold;">${renderNumber(value)}</h6>`;
 }
-    
+
     function directcommoditylist(id) {
         var suptables=$('#directcommudityinfodatatables').DataTable({
             responsive: true,
@@ -4629,9 +4724,9 @@ function formatFooterValue(value) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('directcommoditylist') }}/"+id,                   
+                url: "{{ url('directcommoditylist') }}/"+id,
                 type: 'GET',
-                beforeSend: function () { 
+                beforeSend: function () {
                     cardSection.block({
                         message:
                         '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -4645,7 +4740,7 @@ function formatFooterValue(value) {
                         }
                     });
                 },
-                complete: function () { 
+                complete: function () {
                     cardSection.block({
                         message:
                             '',
@@ -4654,7 +4749,7 @@ function formatFooterValue(value) {
                             backgroundColor: '',
                             color: '',
                             border: ''
-                            }, 
+                            },
                     });
             },
         },
@@ -4680,9 +4775,9 @@ function formatFooterValue(value) {
                     targets: 14,
                     render: function ( data, type, row, meta ) {
                         return `
-                            <i class="info-icon fa fa-info-circle text-primary" 
-                            data-netkg="${row.netkg}" 
-                            data-totalprice="${row.Total}" 
+                            <i class="info-icon fa fa-info-circle text-primary"
+                            data-netkg="${row.netkg}"
+                            data-totalprice="${row.Total}"
                             title="Price Information">
                             </i>
                         `;
@@ -4702,7 +4797,7 @@ function formatFooterValue(value) {
                             typeof i === 'number' ?
                                 i : 0;
                     };
-                        
+
                             var totalnofbag = api
                                 .column(6) // Adjust to your column index
                                 .data()
@@ -4758,7 +4853,7 @@ function formatFooterValue(value) {
                                 .reduce(function (a, b) {
                                     return intVal(a) + intVal(b);
                                 }, 0);
-                                
+
                         var numberendering = $.fn.dataTable.render.number( ',', '.', 2, ).display;
                         $('#infonofbagtotal').html("<h6 style='font-size:13px;color:black;font-weight:bold;'>"+numberendering(totalnofbag)+"</h6>");
                         $('#infobagweighttotal').html("<h6 style='font-size:13px;color:black;font-weight:bold;'>"+numberendering(bagweight)+"</h6>");
@@ -4785,7 +4880,7 @@ function formatFooterValue(value) {
             var calculatedtotalprice=parseFloat(priceperkg)*parseFloat(netkg);
             priceperkg=Number(priceperkg.toFixed(2));
             calculatedtotalprice=Number(calculatedtotalprice.toFixed(2));
-            
+
             const formattedPricePerKg = priceperkg.toLocaleString(); // Format price per kg
             const formattedNetKg = netkg.toLocaleString(); // Format net kg
             const formattedTotalPrice = calculatedtotalprice.toLocaleString(); // Format total price
@@ -4821,14 +4916,14 @@ function formatFooterValue(value) {
         var sumbitdate='';
         var supplycode='';
         var sec=0;
-        $.each(supplier, function (index, value) { 
+        $.each(supplier, function (index, value) {
             ++jj;
             switch (index) {
                 case 0:
                     pefetchorders(value.id,1);
                     firstsupplierid=value.id;
                     break;
-            
+
                 default:
                     break;
             }
@@ -4845,10 +4940,10 @@ function formatFooterValue(value) {
         var value = $(this).val().toLowerCase();
         $('#carddatacanvas .card').filter(function() {
             $(this).toggleClass('hidden', $(this).data('title').toLowerCase().indexOf(value) === -1);
-            
+
         });
     });
-    
+
     $('#clearsupplsearch').on('click', function(){
         var value = '';
         $('#carddatacanvas .card').filter(function() {
@@ -4936,7 +5031,7 @@ function formatFooterValue(value) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,           
+                url: "{{ url('getpebysupplier') }}/"+headerid+'/'+id,
                 type: 'GET',
             },
             columns: [
@@ -4948,9 +5043,9 @@ function formatFooterValue(value) {
                 {data: 'proccesstype',name: 'proccesstype',width:'10%'},
                 {data: 'sampleamount',name: 'sampleamount',width:'5%'},
                 {data: 'remark',name: 'remark'},
-                
+
             ],
-            columnDefs: [   
+            columnDefs: [
                         {
                             targets: 6,
                             render: function ( data, type, row, meta ) {
@@ -4973,26 +5068,26 @@ function formatFooterValue(value) {
                                     case 'EMPTY':
                                         return '';
                                         break;
-                                    
+
                                     default:
                                         switch (type) {
                                                 case 'display':
                                                     return data.length > 40 ?'<div class="text-ellipsis" title="' + data + '">' + data.substr(0, 50) + '…</div>' :data;
                                                     break;
-                                            
+
                                                 default:
                                                     return '--';
                                                     break;
                                             }
                                         break;
                                 }
-                                
+
                             }
                         }
 
                 ]
         });
-        
+
     }
     function fetchorders(id) {
         var headerid=$('#recordIds').val();
@@ -5004,7 +5099,7 @@ function formatFooterValue(value) {
             url: "{{ url('infogetwineditems') }}/"+headerid+"/"+id,
             dataType: "json",
             success: function (response) {
-                $.each(response.supplinfo, function (index, value) { 
+                $.each(response.supplinfo, function (index, value) {
                     $('#supplierinfosubtotalLbl').html(value.subtotal);
                     $('#supplierinfotaxLbl').html(value.tax);
                     $('#supplierinfograndtotalLbl').html(value.grandtotal);
@@ -5015,7 +5110,7 @@ function formatFooterValue(value) {
                     $('#infopreparedate').html(value.preparedate);
                     $('#infoorderdate').html(value.orderdate);
                     $('#infodeliverydate').html(value.deliverydate);
-                    
+
                     $('#infopepaymenterm').html(value.paymenterm);
 
                     istaxable=value.istaxable;
@@ -5035,7 +5130,7 @@ function formatFooterValue(value) {
                                 $('#individualsupplierinforandtotaltr').hide();
                                 $('#supplierinfocustomCheck1').prop('checked', false);
                                 break;
-                            
+
                             default:
                                 $('#individualsupplierinfotaxtr').show();
                                 $('#individualsupplierinforandtotaltr').show();
@@ -5060,10 +5155,10 @@ function formatFooterValue(value) {
                     suppliersetminilog(response.actions);
                     $('#infopewarehouse').html(response.storename);
             }
-            
+
         });
         infocommodotylist(headerid,id)
-        
+
     }
     $('body').on('click', '.enVoiceinformation', function () {
             var porderid=$('#recordIds').val();
@@ -5079,17 +5174,17 @@ function formatFooterValue(value) {
                 url: "{{ url('infogetwineditems') }}/"+porderid+"/"+id,
                 success: function (response) {
                         $('#infosupppe').html(response.pedocno);
-                        $.each(response.orderinfo, function (index, value) { 
+                        $.each(response.orderinfo, function (index, value) {
                             $('#infosupprefernce').html(value.type);
                             $('#infosupppo').html(value.porderno);
                             $('#infosuppdocumentdate').html(value.date);
                         });
-                        $.each(response.customer, function (index, value) { 
+                        $.each(response.customer, function (index, value) {
                             $('#infosupplierid').html(value.Code);
                             $('#infosuppliername').html(value.Name);
                             $('#infosuppliertin').html(value.TinNumber);
                         });
-                        $.each(response.supplinfo, function (index, value) { 
+                        $.each(response.supplinfo, function (index, value) {
                             $('#supplierinfosubtotalLbl').html(value.subtotal);
                             $('#supplierinfotaxLbl').html(value.tax);
                             $('#supplierinfograndtotalLbl').html(value.grandtotal);
@@ -5112,7 +5207,7 @@ function formatFooterValue(value) {
                                 $('#individualsupplierinforandtotaltr').hide();
                                 $('#supplierinfocustomCheck1').prop('checked', false);
                                 break;
-                            
+
                             default:
                                 $('#individualsupplierinfotaxtr').show();
                                 $('#individualsupplierinforandtotaltr').show();
@@ -5138,7 +5233,7 @@ function formatFooterValue(value) {
                             $("#iconsupplierpoverifypoeditbutton").addClass("fa-duotone fa-pen");
                             $("#supplierpoverifypoeditbutton").find('span').text("Edit");
                             break;
-                    
+
                         default:
                             $("#iconsupplierpoverifypoeditbutton").removeClass("fa-sharp fa-solid fa-plus");
                             $("#iconsupplierpoverifypoeditbutton").removeClass("fa-duotone fa-pen");
@@ -5170,7 +5265,7 @@ function formatFooterValue(value) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('showsupplierpo') }}/"+peid,                   
+                url: "{{ url('showsupplierpo') }}/"+peid,
                 type: 'GET',
             },
             columns: [
@@ -5202,7 +5297,7 @@ function formatFooterValue(value) {
                             case 5:
                                 return '<p style="color:#e74a3b;font-weight:bold;text-shadow:1px 1px 10px #e74a3b;">Void</p>';
                             break;
-                            
+
                             case 6:
                                 return '<p style="color:#e74a3b;font-weight:bold;text-shadow:1px 1px 10px #e74a3b;">Reject</p>';
                             break;
@@ -5219,10 +5314,10 @@ function formatFooterValue(value) {
                 }
             }
         ],
-            
+
         });
     }
-    
+
     $('#supplieradds').click(function(){
         var supplierid=$('#supplierrecordIds').val();
         var headerid=$('#recordIds').val();
@@ -5334,7 +5429,7 @@ function formatFooterValue(value) {
                 $('#supplierpoundovoidbuttoninfo').show();
                 $('#supplierpoverifypovoidbuttoninfo').hide();
                 $('#supplierpoverify').hide();
-                $('#supplierpoverifypopending').hide(); 
+                $('#supplierpoverifypopending').hide();
                 $('#supplierpoverifypoapproved').hide();
                 $('#supplierpoprintbutton').hide();
                 $('#supplierbacktodraft').hide();
@@ -5352,7 +5447,7 @@ function formatFooterValue(value) {
                 $('#supplierpoundovoidbuttoninfo').show();
                 $('#supplierpoverifypovoidbuttoninfo').hide();
                 $('#supplierpoverify').hide();
-                $('#supplierpoverifypopending').hide(); 
+                $('#supplierpoverifypopending').hide();
                 $('#supplierpoverifypoapproved').hide();
                 $('#supplierpoprintbutton').hide();
                 $('#supplierbacktodraft').hide();
@@ -5390,7 +5485,7 @@ function formatFooterValue(value) {
                     case 300:
                             toastrMessage('error','It is impossible to perform the operation because this purchase order already exists in the receiving process','Error');
                         break;
-                
+
                     default:
                             if(response.errors){
                                 if(response.errors.Reason){
@@ -5399,7 +5494,7 @@ function formatFooterValue(value) {
                             }
                             else if(response.dberrors){
                                 toastrMessage('error',response.dberrors,'Error!');
-                            } 
+                            }
                             else if(response.success){
                                 toastrMessage('success','Succeesfully Saved','Success');
                                 $('#povoidmodal').modal('hide');
@@ -5427,7 +5522,7 @@ function formatFooterValue(value) {
                 }
                 else if(response.dberrors){
                     toastrMessage('error',response.dberrors,'Error!');
-                } 
+                }
                 else if(response.success){
                     toastrMessage('success','Succeesfully Saved','Success');
                     $('#supplierpovoidmodal').modal('hide');
@@ -5537,13 +5632,13 @@ function formatFooterValue(value) {
                     title='Confirmation';
                     buttontext='Verify';
                 break;
-                
+
                 case 4:
                     msg='Are you want to approve ';
                     title='Confirmation';
                     buttontext='Approve';
                 break;
-                
+
                 case 5:
                     msg='Are you sure do you want to undo void';
                     title='Confirmation';
@@ -5607,7 +5702,7 @@ function formatFooterValue(value) {
                                         // oTable.fnDraw(false);
                                     break;
                             }
-                            
+
                         },
                         error: function (resp) {
                             swal.fire("Error!", 'Something went wrong.', "error");
@@ -5639,7 +5734,7 @@ function formatFooterValue(value) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('listallpologs') }}/"+id,                   
+                url: "{{ url('listallpologs') }}/"+id,
                 type: 'GET',
             },
             columns: [
@@ -5650,7 +5745,7 @@ function formatFooterValue(value) {
     }
     function infocommodotylist(headerid,id) {
 
-        var suptables=$('#infofinancailevdynamicTablecommdity').DataTable({ 
+        var suptables=$('#infofinancailevdynamicTablecommdity').DataTable({
             responsive: true,
             processing: true,
             serverSide: true,
@@ -5668,7 +5763,7 @@ function formatFooterValue(value) {
             "<'row'<'col-sm-12'tr>>" +
             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
             ajax: {
-                url: "{{ url('suppliercommodity') }}/"+headerid+"/"+id,                   
+                url: "{{ url('suppliercommodity') }}/"+headerid+"/"+id,
                 type: 'GET',
             },
             columns: [
@@ -5684,7 +5779,7 @@ function formatFooterValue(value) {
                 {data: 'Total',name: 'Total'},
                 {data: 'status',name: 'status'},
             ],
-            
+
             "initComplete": function(settings, json) {
                 updateRowCounts(suptables);
             }
@@ -5703,14 +5798,14 @@ function formatFooterValue(value) {
         $('#poid').val(porderid);
         $('.lbl').html('0.00');
         $('.prinput   ').val('0.00');
-        
+
         $('#legendid').html('Purchase information for '+supp);
         $.ajax({
             type: "GET",
             url: "{{ url('addorderdata') }}/"+headerid+"/"+supplierid,
             data: "",
             dataType: "json",
-            beforeSend: function () { 
+            beforeSend: function () {
                     cardSection.block({
                         message:
                         '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -5724,7 +5819,7 @@ function formatFooterValue(value) {
                         }
                     });
                 },
-                complete: function () { 
+                complete: function () {
                     cardSection.block({
                         message:
                             '',
@@ -5733,7 +5828,7 @@ function formatFooterValue(value) {
                             backgroundColor: '',
                             color: '',
                             border: ''
-                            }, 
+                            },
                     });
                     $('#giveordermodals').modal('show');
                 },
@@ -5755,22 +5850,22 @@ function formatFooterValue(value) {
                             toastrMessage('error','AJAX Error: '+textStatus+','+errorThrown,'Error');
                         break;
                 }
-            
+
             },
             success: function (response) {
                 $('#iswhere').val('Evaluation');
                 $('#posupplierid').val(response.id);
                     var arrayData=response.comiditylist;
                     if (Array.isArray(arrayData) && arrayData.length === 0) {
-                        
+
                     console.log('The array is empty.');
                     $('#supplieradds').prop('disabled', false);
                     } else if (Array.isArray(arrayData)) {
-                        
+
                         console.log('The array is not empty. Length: ' + arrayData.length);
                         $('#supplieradds').prop('disabled', true);
                     } else {
-                        
+
                         console.log('The response does not contain an array');
                     }
                 switch (response.type) {
@@ -5801,7 +5896,7 @@ function formatFooterValue(value) {
             type: "GET",
             url: "{{ url('getwineditems') }}/"+headerid+"/"+supplierid,
             dataType: "json",
-            beforeSend: function () { 
+            beforeSend: function () {
                     cardSection.block({
                         message:
                         '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -5815,7 +5910,7 @@ function formatFooterValue(value) {
                         }
                     });
                 },
-                complete: function () { 
+                complete: function () {
                     cardSection.block({
                         message:
                             '',
@@ -5824,7 +5919,7 @@ function formatFooterValue(value) {
                             backgroundColor: '',
                             color: '',
                             border: ''
-                            }, 
+                            },
                     });
                     $('#financailevdynamicTable').hide();
                     $('#financailevdynamicTablecommdity').show();
@@ -5833,7 +5928,7 @@ function formatFooterValue(value) {
                 $('#iswhere').val(response.from);
                 if(response.success){
 
-                        $.each(response.supplinfo, function (index, value) { 
+                        $.each(response.supplinfo, function (index, value) {
                             $('#istaxable').val(value.istaxable);
                             flatpickr('#orderdate', { dateFormat: 'Y-m-d',clickOpens:true,maxDate:currentdate});
                             flatpickr('#deliverydate', { dateFormat: 'Y-m-d',clickOpens:true,minDate:currentdate});
@@ -5849,7 +5944,7 @@ function formatFooterValue(value) {
                                     $('#preparedate').val(value.preparedate);
                                     break;
                             }
-                            
+
                             $('#orderdate').val(value.orderdate);
                             $('#deliverydate').val(value.deliverydate);
                             $('#warehouse').select2('destroy');
@@ -5869,7 +5964,7 @@ function formatFooterValue(value) {
                             case 'orders':
                                 appendcommodityorders(response.comiditylist);
                                 break;
-                            
+
                             default:
                                 appendcommodity(response.comiditylist,'getorderdata');
                                 break;
@@ -5891,14 +5986,14 @@ function formatFooterValue(value) {
             }
         });
     }
-    
+
     function setminilog(actions) {
         var list='';
         var icons=''
         var reason='';
         var addedclass='';
         $('#ulist').empty();
-        $.each(actions, function (index, value) { 
+        $.each(actions, function (index, value) {
             switch (value.status) {
                 case 'Pending':
                         icons='warning timeline-point';
@@ -5918,7 +6013,7 @@ function formatFooterValue(value) {
                         switch (value.action) {
                             case 'Back To Draft':
                                 reason='<p class="text-muted"><b><u>Reason:</u></b>'+value.reason+'.</p>';
-                                
+
                                 break;
                             default:
                                 reason='';
@@ -5941,7 +6036,7 @@ function formatFooterValue(value) {
                         switch (value.action) {
                             case 'Back To Draft':
                                 reason='<p class="text-muted"><b><u>Reason:</u></b>'+value.reason+'.</p>';
-                                
+
                                 break;
                             default:
                                 reason='';
@@ -5959,13 +6054,13 @@ function formatFooterValue(value) {
                         addedclass='text-warning';
                         reason='';
                 break;
-                
+
                 case 'Verify':
                     icons='primary timeline-point';
                     addedclass='text-primary';
                     reason='';
                 break;
-                
+
                 case 'Void':
                     icons='danger timeline-point';
                     addedclass='text-danger';
@@ -5993,7 +6088,7 @@ function formatFooterValue(value) {
         var addedclass='';
         $('#ulistsupplier').empty();
         $.each(actions, function (index, value) {
-            var reason=''; 
+            var reason='';
             switch (value.status) {
                 case 'Void':
                         icons='danger timeline-point';
@@ -6003,7 +6098,7 @@ function formatFooterValue(value) {
                 case 'Approve':
                         icons='success timeline-point';
                         addedclass='text-success';
-                        
+
                 break;
                 case 'Verify':
                         icons='secondary timeline-point';
@@ -6026,7 +6121,7 @@ function formatFooterValue(value) {
                         icons='warning timeline-point';
                         addedclass='text-warning';
                 break;
-                
+
                 default:
                     icons='danger timeline-point';
                     addedclass='text-danger';
@@ -6041,7 +6136,7 @@ function formatFooterValue(value) {
         var tables='';
         var j=0;
         $("#financailevdynamicTablecommdity > tbody").empty();
-        $.each(product, function (index, value) { 
+        $.each(product, function (index, value) {
                 ++j;
                 ++m;
                 supplyid=value.supplyworeda;
@@ -6095,7 +6190,7 @@ function formatFooterValue(value) {
             $("#uom"+m+" option[value='"+value.uomid+"']").remove();
             $('#uom'+m).append(uomoptions);
             $('#uom'+m).select2({placeholder: "Select unit measurement"});
-            
+
             $('#continue'+m).append(contin);
             $("#continue"+m+" option[value='"+value.status+"']").remove();
             $('#continue'+m).append(continoptions);
@@ -6114,13 +6209,13 @@ function formatFooterValue(value) {
             case 'getorderdata':
                     $("#financailevdynamicTablecommdity > tbody").empty();
                 break;
-        
+
             default:
 
                 break;
         }
-        
-        $.each(product, function (index, value) { 
+
+        $.each(product, function (index, value) {
                 ++j;
                 ++m;
                 supplyid=value.supplyworeda;
@@ -6173,7 +6268,7 @@ function formatFooterValue(value) {
             $("#grade"+m+" option[value='"+value.grade+"']").remove();
             $('#grade'+m).append(gradeoption2);
             $('#grade'+m).select2({placeholder: "Select grade"});
-            
+
             $('#continue'+m).append(contin);
             $("#continue"+m+" option[value='Confirm']").remove();
             $('#continue'+m).append(continoptions);
@@ -6182,15 +6277,15 @@ function formatFooterValue(value) {
         var count=$("#financailevdynamicTablecommdity > tbody tr").length;
         $('#numberofItemsLbl').html(count);
     }
-    
+
     function sourceVal(ele){
         var idval = $(ele).closest('tr').find('.vals').val();
         var inputid = ele.getAttribute('id');
         switch (inputid) {
             case 'uom'+idval:
                 var quantity = $(ele).closest('tr').find('.fevqauntity').val()||0;
-                var prcie = $(ele).closest('tr').find('.finalprice').val()||0; 
-                var uom= $(ele).closest('tr').find('.uom').val()||0; 
+                var prcie = $(ele).closest('tr').find('.finalprice').val()||0;
+                var uom= $(ele).closest('tr').find('.uom').val()||0;
                 var uomount = $('#uom'+idval+' option[value='+uom+']').attr('title');
                 var totalkg=(parseFloat(quantity)*parseFloat(uomount)).toFixed(2);
                 var feresula=(parseFloat(totalkg)/17).toFixed(2);
@@ -6208,13 +6303,13 @@ function formatFooterValue(value) {
                         case 'Cancel':
                             requireconfirmation(idval,status);
                             break;
-                        
+
                         default:
                             checkfordupplication(headerid,itemid,idval,status);
                             break;
                     }
                 break;
-                
+
             default:
                 break;
         }
@@ -6230,7 +6325,7 @@ function formatFooterValue(value) {
             type: "GET",
             url: "{{ url('checkfordupplication') }}/"+headerid+'/'+itemid+'/'+supplierid,
             dataType: "json",
-            beforeSend: function () { 
+            beforeSend: function () {
                     cardSection.block({
                         message:
                         '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -6244,7 +6339,7 @@ function formatFooterValue(value) {
                         }
                     });
                 },
-                complete: function () { 
+                complete: function () {
                     cardSection.block({
                         message:
                             '',
@@ -6253,7 +6348,7 @@ function formatFooterValue(value) {
                             backgroundColor: '',
                             color: '',
                             border: ''
-                            }, 
+                            },
                     });
                 },
                 error: function (jqXHR, textStatus, errorThrown) {
@@ -6274,7 +6369,7 @@ function formatFooterValue(value) {
                             toastrMessage('error','AJAX Error: '+textStatus+','+errorThrown,'Error');
                         break;
                 }
-            
+
             },
             success: function (response) {
                 switch (response.exist) {
@@ -6294,8 +6389,8 @@ function formatFooterValue(value) {
         var reference=$('#reference').val();
         var idval = $(ele).closest('tr').find('.directvals').val();
         var quantity = $(ele).closest('tr').find('.directfevqauntity').val()||0;
-        var prcie = $(ele).closest('tr').find('.directfinalprice').val()||0; 
-        var uom= $(ele).closest('tr').find('.directuom').val()||0; 
+        var prcie = $(ele).closest('tr').find('.directfinalprice').val()||0;
+        var uom= $(ele).closest('tr').find('.directuom').val()||0;
         var uomount = $('#uom'+idval+' option[value='+uom+']').attr('title')||0;
         var bagwieght=$('#uom'+idval+' option[value='+uom+']').attr('bagwieght')||0;
         var totabagweight=(parseFloat(bagwieght)*parseFloat(quantity)).toFixed(2);
@@ -6306,7 +6401,7 @@ function formatFooterValue(value) {
         var feresula=parseFloat(netkg)/17;
             feresula = Number(feresula).toFixed(2);
         var total=parseFloat(prcie)*parseFloat(feresula);
-        
+
         $(ele).closest('tr').find('.directon').val(ton);
         $(ele).closest('tr').find('.directfevtotal').val(total);
         $(ele).closest('tr').find('.totalkg').val(totalkg);
@@ -6399,7 +6494,7 @@ function formatFooterValue(value) {
             var netpay=0;
             var qty=0;
             var unitprice=0;
-            
+
             $("#goodsdynamictables > tbody tr").each(function(i, val){
                 subtotal += parseFloat($(this).find('td').eq(5).find('input').val()||0);
                 unitprice += parseFloat($(this).find('td').eq(4).find('input').val()||0);
@@ -6421,12 +6516,12 @@ function formatFooterValue(value) {
                     $('#directwitholdingTr').show();
                     $('#directnetpayTr').show();
                     $('#directvatTr').hide();
-                } 
+                }
                 else{
                     $('#directwitholdingTr').hide();
                     $('#directnetpayTr').hide();
                     $('#directvatTr').hide();
-                    
+
                 }
                 grandTotal=parseFloat(subtotal)+parseFloat(tax);
                 netpay=parseFloat(grandTotal)-parseFloat(withold);
@@ -6490,12 +6585,12 @@ function formatFooterValue(value) {
             $('#directwitholdingTr').show();
             $('#directnetpayTr').show();
             $('#directvatTr').hide();
-        } 
+        }
         else{
             $('#directwitholdingTr').hide();
             $('#directnetpayTr').hide();
             $('#directvatTr').hide();
-            
+
         }
         grandTotal=parseFloat(subtotal)+parseFloat(tax);
         netpay=parseFloat(grandTotal)-parseFloat(withold);
@@ -6554,7 +6649,7 @@ function formatFooterValue(value) {
             withold=(parseFloat(subtotal)*2)/100;
             $('#witholdingTr').show();
             $('#netpayTr').show();
-        } 
+        }
         else{
             $('#witholdingTr').hide();
             $('#netpayTr').hide();
@@ -6574,7 +6669,7 @@ function formatFooterValue(value) {
         $('#witholdingAmntLbl').html(numformat(withold.toFixed(2)));
         $('#vatAmntLbl').html(numformat(vat.toFixed(2)));
         $('#netpayLbl').html(numformat(netpay.toFixed(2)));
-        
+
     }
     $('#customCheck1').click(function(){
         if ($('#customCheck1').is(':checked')) {
@@ -6599,7 +6694,7 @@ function formatFooterValue(value) {
                 directCalculateGrandTotal();
                 break;
         }
-        
+
     });
 
     function calculatetaxableforeeach() {
@@ -6612,10 +6707,10 @@ function formatFooterValue(value) {
                         total = Number(total).toFixed(2);
                         $(this).find('td').eq(12).find('input').val(price);
                         $(this).find('td').eq(13).find('input').val(total);
-                        
+
                     });
         }
-        
+
         function undocalculatetaxableforeeach() {
             var percentoadd=parseFloat(15/100)+1;
             $('#directdynamicTablecommdity > tbody > tr').each(function() {
@@ -6645,13 +6740,13 @@ function formatFooterValue(value) {
                     } else{
                         savederaftdata();
                     }
-                    
+
                 break;
             default:
                 savederaftdata();
                 break;
         }
-        
+
     });
 
     $('#posuppliersavebutton').click(function() {
@@ -6679,12 +6774,12 @@ function isTableEmpty($tbody) {
         case "Goods":
                 return $("#goodsdynamictables > tbody tr").length === 0;
             break;
-    
+
         default:
                 return $("#directdynamicTablecommdity > tbody tr").length === 0;
             break;
     }
-    
+
 }
 function showToastrMessage(type, message, title) {
     toastrMessage(type, message, title);
@@ -6865,16 +6960,16 @@ function showToastrMessage(type, message, title) {
                 if(response.success){
                     toastrMessage('success','Successfully saved orders','Save');
                     $('#giveordermodals').modal('hide');
-                        var oTable = $('#supplierdatatables').dataTable(); 
+                        var oTable = $('#supplierdatatables').dataTable();
                         oTable.fnDraw(false);
-                        var oTable = $('#infofinancailevdynamicTablecommdity').dataTable(); 
+                        var oTable = $('#infofinancailevdynamicTablecommdity').dataTable();
                         oTable.fnDraw(false);
                             $('#supplierinfonumberofItemsLbl').html(response.noiftems);
                             $("#iconsupplierpoverifypoeditbutton").removeClass("fa-sharp fa-solid fa-plus");
                             $("#iconsupplierpoverifypoeditbutton").removeClass("fa-duotone fa-pen");
                             $("#iconsupplierpoverifypoeditbutton").addClass("fa-duotone fa-pen");
                             $("#supplierpoverifypoeditbutton").find('span').text("Edit");
-                        $.each(response.sumation, function (index, value) { 
+                        $.each(response.sumation, function (index, value) {
                             $('#supplierinfosubtotalLbl').html(value.subtotal);
                             $('#supplierinfotaxLbl').html(value.tax);
                             $('#supplierinfograndtotalLbl').html(value.grandtotal);
@@ -6883,19 +6978,19 @@ function showToastrMessage(type, message, title) {
                             if(parseFloat(value.subtotal)>=10000){
                                     $('#supplierinfowitholdingTr').show();
                                     $('#supplierinfonetpayTr').show();
-                                    
+
                             } else{
                                 $('#supplierinfowitholdingTr').hide();
                                 $('#supplierinfonetpayTr').hide();
                             }
-                            
+
                             switch (value.istaxable) {
                                 case 0:
                                     $('#individualsupplierinfotaxtr').hide();
                                     $('#individualsupplierinforandtotaltr').hide();
-                                    
+
                                     break;
-                                
+
                                 default:
                                     $('#individualsupplierinfotaxtr').show();
                                     $('#individualsupplierinforandtotaltr').show();
@@ -7073,7 +7168,7 @@ function handleTypeSpecificLogic(response, type, potype) {
                 case "Goods":
                         directappendgoodlist(response.commoditylist);
                     break;
-            
+
                 default:
                         directappendcommoditylist(response.commoditylist);
                     break;
@@ -7098,7 +7193,7 @@ function handleTypeSpecificLogic(response, type, potype) {
             break;
     }
 }
-    
+
     function showbuttondependonstat(pe,status,type) {
         switch (status) {
                     case 0:
@@ -7196,7 +7291,7 @@ function handleTypeSpecificLogic(response, type, potype) {
                             $('#undoporeview').hide();
                             $('#infoStatus').html('<span class="text-void font-weight-medium"><b> '+pe+' Void</b>');
                         break;
-                        case 5:  
+                        case 5:
                             $('#poundorejectbuttoninfo').show();
                             $('#poundovoidbuttoninfo').hide();
                             $('#poeditbutton').hide();
@@ -7211,7 +7306,7 @@ function handleTypeSpecificLogic(response, type, potype) {
                             $('#undoporeview').hide();
                             $('#infoStatus').html('<span class="text-danger font-weight-medium"><b> '+pe+' Rejected</b>');
                         break;
-                        
+
                         case 6:
                             $('#poreview').show();
                             $('#pobacktopending').show();
@@ -7229,7 +7324,7 @@ function handleTypeSpecificLogic(response, type, potype) {
                             $('#infoStatus').html('<span class="text-danger font-weight-medium"><b> '+pe+' Review</b>');
                         break;
                     default:
-                            
+
                         break;
                 }
     }
