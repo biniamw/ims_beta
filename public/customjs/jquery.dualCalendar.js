@@ -76,7 +76,7 @@
     'ethiopian-am': ["እ", "ሰ", "ማ", "ረ", "ሐ", "ዓ", "ቅ"]
   };
 
-  $.fn.ethioPicker = function (options) {
+  $.fn.dualDatePicker = function (options) {
     return this.each(function () {
       const $input = $(this);
 
@@ -194,8 +194,9 @@
 
       function buildMonthHtml(viewJD, side) {
         const currentCal = $input.data('currentCal');
-        const startJD = $input.data('startJD');
-        const endJD   = $input.data('endJD');
+        const startJD    = $input.data('startJD');
+        const endJD      = $input.data('endJD');
+        const selecting  = $input.data('selecting');
 
         let y, m;
         if (currentCal === 'gregorian') {
@@ -206,16 +207,41 @@
           y = e.year; m = e.month;
         }
 
-        const monthList = MONTHS[currentCal];
-        const monthOpts = monthList.map((name, idx) =>
-          `<option value="${idx + 1}" ${m === (idx + 1) ? 'selected' : ''}>${name}</option>`
-        ).join('');
+        // Start year/month (used to disable earlier options while choosing end date)
+        let startY = null, startM = null;
+        if (isRange && selecting === 'end' && startJD !== null) {
+          if (currentCal === 'gregorian') {
+            const g = EthCalendar.jdToGregorian(startJD);
+            startY = g.year;
+            startM = g.month;
+          } else {
+            const e = EthCalendar.jdToEthiopian(startJD);
+            startY = e.year;
+            startM = e.month;
+          }
+        }
 
+        const monthList = MONTHS[currentCal];
+
+        // Month options – show but disable months before start
+        const monthOpts = monthList.map((name, idx) => {
+          const monthNum = idx + 1;
+          let disabled = '';
+          if (startY !== null) {
+            if (y < startY || (y === startY && monthNum < startM)) {
+              disabled = ' disabled';
+            }
+          }
+          return `<option value="${monthNum}" ${m === monthNum ? 'selected' : ''}${disabled}>${name}</option>`;
+        }).join('');
+
+        // Year options – show but disable years before start
         const startYr = Math.min(settings.minYear, y - 15);
         const endYr   = Math.max(settings.maxYear, y + 15);
         let yearOpts = '';
         for (let yr = startYr; yr <= endYr; yr++) {
-          yearOpts += `<option value="${yr}" ${y === yr ? 'selected' : ''}>${yr}</option>`;
+          const disabled = (startY !== null && yr < startY) ? ' disabled' : '';
+          yearOpts += `<option value="${yr}" ${y === yr ? 'selected' : ''}${disabled}>${yr}</option>`;
         }
 
         const firstDayJD = (currentCal === 'gregorian')
@@ -223,12 +249,15 @@
           : EthCalendar.ethiopianToJD(y, m, 1);
         const startDayOfWeek = (firstDayJD + 1) % 7;
         const totalDays = EthCalendar.getDaysInMonth(currentCal, y, m);
+
+        // Weekday headers – fixed width for alignment
         const headers = WEEKDAYS[currentCal].map(w =>
-          `<th style="padding:3px; font-size:11px; color:#64748b;width:28px; text-align:center;">${w}</th>`
+          `<th style="padding:3px; font-size:11px; color:#64748b; width:28px; text-align:center;">${w}</th>`
         ).join('');
 
         let daysHtml = '';
         let cellCount = 0;
+
         for (let i = 0; i < startDayOfWeek; i++) {
           daysHtml += '<td></td>';
           cellCount++;
@@ -241,27 +270,40 @@
             ? EthCalendar.gregorianToJD(y, m, dayNum)
             : EthCalendar.ethiopianToJD(y, m, dayNum);
 
+          const isStart   = (startJD !== null && thisJD === startJD);
+          const isEnd     = (endJD   !== null && thisJD === endJD);
+          const inRange   = isRange && startJD !== null && endJD !== null && thisJD > startJD && thisJD < endJD;
+          const isDisabled = isRange && selecting === 'end' && startJD !== null && thisJD < startJD;
+
           let style = 'cursor:pointer; border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center; color:#1e293b;';
+          let extraClass = '';
 
-          const isStart = (startJD !== null && thisJD === startJD);
-          const isEnd   = (endJD   !== null && thisJD === endJD);
-          const inRange = isRange && startJD !== null && endJD !== null && thisJD > startJD && thisJD < endJD;
-
-          if (isStart || isEnd) {
+          if (isDisabled) {
+            style = 'border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center; color:#cbd5e1; cursor:not-allowed;';
+            extraClass = ' ethio-disabled';
+          } else if (isStart || isEnd) {
             style = 'background:#7367f0; color:#ffffff; font-weight:bold; border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center;';
           } else if (inRange) {
-            style = 'background:#e9e7fd; color:#7367f0; border-radius:0; width:100%; height:26px; line-height:26px; display:inline-block; text-align:center;';
+            style = 'background:#e9e7fd; color:#5e50ee; border-radius:0; width:100%; height:26px; line-height:26px; display:inline-block; text-align:center;';
           }
 
-          daysHtml += `<td style="text-align:center; padding:1px; width:28px;"><span class="ethio-day-cell" data-day="${dayNum}" data-jd="${thisJD}" data-side="${side}" style="${style}">${dayNum}</span></td>`;
+          daysHtml += `<td style="text-align:center; padding:1px; width:28px;">
+            <span class="ethio-day-cell${extraClass}" data-day="${dayNum}" data-jd="${thisJD}" data-side="${side}" style="${style}">${dayNum}</span>
+          </td>`;
           cellCount++;
         }
 
         return `
           <div class="ethio-month-panel" data-side="${side}" style="flex:1; min-width:0;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;">
-              <select class="ethio-month-select" data-side="${side}" style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:55%; cursor:pointer;">${monthOpts}</select>
-              <select class="ethio-year-select" data-side="${side}" style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:42%; cursor:pointer;">${yearOpts}</select>
+              <select class="ethio-month-select" data-side="${side}"
+                style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:55%; cursor:pointer;">
+                ${monthOpts}
+              </select>
+              <select class="ethio-year-select" data-side="${side}"
+                style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:42%; cursor:pointer;">
+                ${yearOpts}
+              </select>
             </div>
             <table style="width:100%; border-collapse:collapse;">
               <thead><tr>${headers}</tr></thead>
@@ -439,6 +481,10 @@
       $picker.off('click.ethioDay').on('click.ethioDay', '.ethio-day-cell', function (e) {
         e.preventDefault();
         e.stopPropagation();
+
+        // ignore disabled days
+        if ($(this).hasClass('ethio-disabled')) return;
+
         const thisJD = parseInt($(this).data('jd'), 10);
         if (!thisJD) return;
 
@@ -449,19 +495,20 @@
           return;
         }
 
+        // Range mode
         let selecting = $input.data('selecting');
         let startJD = $input.data('startJD');
         let endJD   = $input.data('endJD');
 
         if (selecting === 'start' || startJD === null) {
+          // first click → set start
           startJD = thisJD;
-          endJD   = thisJD;
+          endJD   = null;                 // clear previous end
           $input.data('selecting', 'end');
         } else {
+          // second click → set end (only allowed if >= start)
+          if (thisJD < startJD) return;   // safety check
           endJD = thisJD;
-          if (startJD > endJD) {
-            const t = startJD; startJD = endJD; endJD = t;
-          }
           $input.data('selecting', 'start');
         }
 

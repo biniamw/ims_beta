@@ -1165,7 +1165,7 @@
                     </ul>
                 @endif
 
-                @if (auth()->user()->can('Log-View-Local-Item')||auth()->user()->can('Log-View-Import-Item'))
+                @if (auth()->user()->can('General-Attendance-Report-View'))
                     <ul class="menu-content">
                         <li>
                             <a class="d-flex align-items-center" href="#">
