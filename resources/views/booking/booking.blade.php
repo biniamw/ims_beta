@@ -3868,21 +3868,27 @@
 /* Booking Information Modal - Sentence Case */
 #booking_info_modal .booking-info-details-table td,
 #assignment_booking_info_modal .booking-info-details-table td,
+#employee_info_modal .booking-info-details-table td,
 #booking_info_modal .booking-info-details-table th,
-#assignment_booking_info_modal .booking-info-details-table th {
+#assignment_booking_info_modal .booking-info-details-table th,
+#employee_info_modal .booking-info-details-table th {
     text-transform: lowercase;
 }
 
 #booking_info_modal .booking-info-details-table td::first-letter,
 #assignment_booking_info_modal .booking-info-details-table td::first-letter,
+#employee_info_modal .booking-info-details-table td::first-letter,
 #booking_info_modal .booking-info-details-table th::first-letter,
-#assignment_booking_info_modal .booking-info-details-table th::first-letter {
+#assignment_booking_info_modal .booking-info-details-table th::first-letter,
+#employee_info_modal .booking-info-details-table th::first-letter {
     text-transform: uppercase;
 }
 #booking_info_modal .booking-info-details-table th,
 #assignment_booking_info_modal .booking-info-details-table th,
+#employee_info_modal .booking-info-details-table th,
 #booking_info_modal .booking-info-details-table td,
-#assignment_booking_info_modal .booking-info-details-table td {
+#assignment_booking_info_modal .booking-info-details-table td,
+#employee_info_modal .booking-info-details-table td {
     text-transform: capitalize;
 }
 
@@ -4057,7 +4063,10 @@
    the narrower alternative some POS setups use instead). "auto" height
    lets each ticket's own content decide the page length rather than
    forcing a fixed one, same as a real receipt printer just keeps feeding
-   paper until it's done. */
+   paper until it's done. This is the fallback/default — printAssignmentTickets()
+   swaps in a matching #assignmentTicketPageSizeStyle <style> tag at print
+   time when A5/A3 is picked from #assignment_ticket_paper_size, since
+   @page itself can't be scoped by a CSS class the way the rules below can. */
 @page {
     size: 80mm auto;
     margin: 0;
@@ -4111,18 +4120,50 @@
         margin: 0 auto 6px auto;
     }
 
-    .assignment-ticket-items-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 6px;
-        font-size: 10px;
+    /* A5/A3 — a full sheet of paper instead of a narrow receipt roll, so
+       the ticket reads more like a normal printed document: no fixed
+       80mm width, bigger type, generous margins, a solid (not dashed)
+       header rule. */
+    #assignmentTicketPrintArea.print-size-a5 .assignment-ticket-page,
+    #assignmentTicketPrintArea.print-size-a3 .assignment-ticket-page {
+        width: auto;
+        max-width: 480px;
+        margin: 0 auto;
+        line-height: 1.6;
     }
 
-    .assignment-ticket-items-table th,
-    .assignment-ticket-items-table td {
-        border: 1px solid #000;
-        padding: 2px 4px;
-        text-align: left;
+    #assignmentTicketPrintArea.print-size-a5 .assignment-ticket-page {
+        padding: 16px;
+        font-size: 14px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a3 .assignment-ticket-page {
+        max-width: 640px;
+        padding: 24px;
+        font-size: 18px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a5 .assignment-ticket-header,
+    #assignmentTicketPrintArea.print-size-a3 .assignment-ticket-header {
+        border-bottom-style: solid;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a5 .assignment-ticket-header h4 {
+        font-size: 18px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a3 .assignment-ticket-header h4 {
+        font-size: 24px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a5 .assignment-ticket-logo {
+        max-height: 70px;
+    }
+
+    #assignmentTicketPrintArea.print-size-a3 .assignment-ticket-logo {
+        max-height: 100px;
     }
 }
 
@@ -6122,6 +6163,18 @@ $useEthiopianBookingCalendar = !(
                         </li>
                     </ul>
                 </div>
+                <!-- Read by printAssignmentTickets() at print time — swaps
+                     both the @page size and the ticket's own layout to
+                     match (see assignmentTicketPageSizePresets), for
+                     whichever of the Print action above or a per-row
+                     Print icon in the table triggered it. Thermal 80mm
+                     stays the default; nothing changes for anyone who
+                     never touches this. -->
+                <select id="assignment_ticket_paper_size" class="form-control form-control-sm mr-1" style="width: auto;" title="Paper size for Print">
+                    <option value="thermal80" selected>Thermal (80mm)</option>
+                    <option value="a5">A5</option>
+                    <option value="a3">A3</option>
+                </select>
                 <button type="button" class="btn btn-danger" data-dismiss="modal">
                     <i class="fas fa-times mr-50"></i> Close
                 </button>
@@ -6219,12 +6272,14 @@ $useEthiopianBookingCalendar = !(
                             </div>
                             <hr>
                             <strong>Items:</strong>
-                            <table class="table table-sm table-bordered mt-50 mb-0">
-                                <thead>
-                                    <tr><th>Item</th><th>UOM</th><th>Quantity</th><th>Status</th></tr>
-                                </thead>
-                                <tbody id="assignment_material_issue_items_body"></tbody>
-                            </table>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mt-50 mb-0">
+                                    <thead>
+                                        <tr><th>Item</th><th>UOM</th><th>Requested Qty</th><th>Received Qty</th><th>Status</th><th>Issued By</th><th>Received By</th></tr>
+                                    </thead>
+                                    <tbody id="assignment_material_issue_items_body"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -6519,20 +6574,23 @@ $useEthiopianBookingCalendar = !(
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Customer</th>
-                                                    <th>Ticket No</th>
+                                                    <th>Client</th>
                                                     <th>Service Type</th>
                                                     <th>Booking Mode</th>
                                                     <th>Service</th>
                                                     <th>Selection Mode</th>
+                                                    <th>Check-In Time</th>
+                                                    <th>Floor</th>
+                                                    <th>Room</th>
                                                     <th>Start Time</th>
                                                     <th>Finish Time</th>
+                                                    <th>Ticket No</th>
                                                     <th>Remark</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="employee_info_tasks_body">
                                                 <tr>
-                                                    <td class="text-center text-muted p-1" colspan="10">No assignments found.</td>
+                                                    <td class="text-center text-muted p-1" colspan="13">No assignments found.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -11743,12 +11801,7 @@ $useEthiopianBookingCalendar = !(
             // row — both the Client Assignment table's print icon and the
             // Assignment Information modal's "Print" action build one the
             // same way from their own different data sources.
-            function buildAssignmentTicketHtml(ticket, treatmentItems) {
-                const itemRows = (treatmentItems || []).map(function (ti) {
-                    const qtyText = ti.qty + (ti.unit ? ' ' + ti.unit : '');
-                    return '<tr><td>' + bookingInfoEscape(ti.name) + '</td><td>' + bookingInfoEscape(qtyText) + '</td></tr>';
-                }).join('');
-
+            function buildAssignmentTicketHtml(ticket) {
                 return `
                     <div class="assignment-ticket-page">
                         <div class="assignment-ticket-header">
@@ -11763,22 +11816,42 @@ $useEthiopianBookingCalendar = !(
                         <div>Therapist: ${bookingInfoEscape(ticket.therapistName)}</div>
                         <div>Floor / Room: ${bookingInfoEscape(ticket.floor)} / ${bookingInfoEscape(ticket.roomName)}</div>
                         <div>Start Time: ${bookingInfoEscape(ticket.startTime)}</div>
-                        ${itemRows ? `
-                        <strong class="d-block mt-1">Treatment Package Items:</strong>
-                        <table class="assignment-ticket-items-table">
-                            <thead><tr><th>Item</th><th>Qty</th></tr></thead>
-                            <tbody>${itemRows}</tbody>
-                        </table>` : ''}
                         <div class="mt-1">Printed: ${new Date().toLocaleString()}</div>
                     </div>
                 `;
             }
 
-            // Looks up each ticket's Treatment Package items (same endpoint
-            // the Treatment Package Info modal itself uses) before printing
-            // — one AJAX call per service, all in parallel, so a multi-
-            // service print (see the Assignment Information modal's "Print"
-            // action) still only takes one round trip's worth of latency.
+            // @page's own "size" can't be scoped by a CSS class the way
+            // the rest of the per-size rules (see .print-size-a5/.print-size-a3
+            // above) can — it's a page-level at-rule, not tied to any
+            // element. So the actual @page override is injected as its
+            // own <style> tag here instead, replaced on every print call
+            // to match whatever's currently selected.
+            const assignmentTicketPageSizePresets = {
+                thermal80: '@page { size: 80mm auto; margin: 0; }',
+                a5: '@page { size: A5; margin: 10mm; }',
+                a3: '@page { size: A3; margin: 15mm; }'
+            };
+
+            function applyAssignmentTicketPaperSize() {
+                const size = $('#assignment_ticket_paper_size').val() || 'thermal80';
+
+                $('#assignmentTicketPrintArea')
+                    .removeClass('print-size-a5 print-size-a3')
+                    .toggleClass('print-size-a5', size === 'a5')
+                    .toggleClass('print-size-a3', size === 'a3');
+
+                let $pageStyle = $('#assignmentTicketPageSizeStyle');
+                if (!$pageStyle.length) {
+                    $pageStyle = $('<style>', { id: 'assignmentTicketPageSizeStyle' }).appendTo('head');
+                }
+                $pageStyle.text(assignmentTicketPageSizePresets[size] || assignmentTicketPageSizePresets.thermal80);
+            }
+
+            // No longer looks up Treatment Package items first (the ticket
+            // itself doesn't show them anymore) — builds and prints
+            // straight from the ticket objects already on hand, no round
+            // trip needed before window.print() fires.
             function printAssignmentTickets(tickets) {
                 if (!tickets || !tickets.length) {
                     if (typeof toastr !== 'undefined') {
@@ -11787,24 +11860,12 @@ $useEthiopianBookingCalendar = !(
                     return;
                 }
 
-                const requests = tickets.map(function (ticket) {
-                    return $.get("{{ url('/booking/assignment-material-issue-status') }}", { booking_service_id: ticket.serviceId })
-                        .then(
-                            function (res) { return { ticket: ticket, treatmentItems: (res && res.exists) ? res.items : null }; },
-                            function () { return { ticket: ticket, treatmentItems: null }; }
-                        );
-                });
+                applyAssignmentTicketPaperSize();
 
-                $.when.apply($, requests).then(function () {
-                    const results = Array.prototype.slice.call(arguments);
-                    const html = results.map(function (r) {
-                        return buildAssignmentTicketHtml(r.ticket, r.treatmentItems);
-                    }).join('');
-
-                    $('#assignmentTicketPrintArea').html(html);
-                    preloadAssignmentTicketLogo().then(function () {
-                        window.print();
-                    });
+                const html = tickets.map(buildAssignmentTicketHtml).join('');
+                $('#assignmentTicketPrintArea').html(html);
+                preloadAssignmentTicketLogo().then(function () {
+                    window.print();
                 });
             }
 
@@ -11900,34 +11961,40 @@ $useEthiopianBookingCalendar = !(
                             $('#assignment_material_issue_rejected_at').text(res.rejected_at || 'N/A');
                         }
 
-                        // Status here is the shared request-level status
-                        // (same labels setMaterialIssueHeaderStatus() uses
-                        // for the header) repeated per item — there's no
-                        // separate per-item status in material_issue_items,
-                        // every item in one request moves through the
-                        // lifecycle together.
-                        const itemStatusLabels = { pending: 'Pending', issued: 'Issued', rejected: 'Rejected', store_confirmed: 'Awaiting Receiver' };
-                        // Same color mapping setMaterialIssueHeaderStatus()
-                        // already uses for the header status text, reused
-                        // here so an item row's status reads the same way.
-                        const itemStatusClasses = { pending: 'text-warning', issued: 'text-success', rejected: 'text-danger', store_confirmed: 'text-info' };
-                        const itemStatusText = itemStatusLabels[res.status] || res.status || 'N/A';
-                        const itemStatusClass = itemStatusClasses[res.status] || 'text-secondary';
+                        // Issued By / Received By are request-level (same
+                        // res.approved_by/res.received_by the Issue Status
+                        // card above already shows), repeated per row —
+                        // there's no separate per-item issuer/receiver in
+                        // material_issue_items. Status, though, IS real
+                        // per-item data: qty_issued only gets set once the
+                        // store officer actually confirms that specific
+                        // line, so is_received reflects that item alone
+                        // rather than the shared request status every item
+                        // would otherwise just inherit identically.
+                        const issuedByText = res.approved_by || '—';
+                        const receivedByText = res.received_by || '—';
                         const esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
                         const itemRows = (res.items || []).map(function (item) {
-                            // Unit moved to its own UOM column — no longer
-                            // suffixed onto the quantity text here.
-                            const qtyText = item.qty !== item.qty_requested
-                                ? (item.qty + ' (requested ' + item.qty_requested + ')')
-                                : String(item.qty);
+                            // Requested and Received are now genuinely
+                            // separate columns — qty_issued stays null (not
+                            // silently defaulted to qty_requested) until the
+                            // store officer actually confirms issuing this
+                            // specific line, so "Received Qty" only ever
+                            // shows a real received amount, never implying
+                            // something was handed over before it was.
+                            const receivedQtyText = item.qty_issued != null ? item.qty_issued : '—';
                             // Same "Code, Name, SKU" convention services.blade.php
                             // already uses for a regitem's own option text
                             // elsewhere (see serviceIngredientOptions) — one
                             // combined Item column instead of three separate
                             // Code/Name/Barcode ones.
                             const itemText = (item.code ? item.code + ', ' : '') + item.name + (item.barcode ? ', ' + item.barcode : '');
+                            const itemStatusText = item.is_received ? 'Received' : 'Not Received';
+                            const itemStatusClass = item.is_received ? 'text-success' : 'text-warning';
                             return '<tr><td>' + esc(itemText) + '</td><td>' + esc(item.unit || '—')
-                                + '</td><td>' + esc(qtyText) + '</td><td class="' + itemStatusClass + ' font-weight-bold">' + esc(itemStatusText) + '</td></tr>';
+                                + '</td><td>' + esc(item.qty_requested) + '</td><td>' + esc(receivedQtyText)
+                                + '</td><td class="' + itemStatusClass + ' font-weight-bold">' + esc(itemStatusText)
+                                + '</td><td>' + esc(issuedByText) + '</td><td>' + esc(receivedByText) + '</td></tr>';
                         }).join('');
                         $('#assignment_material_issue_items_body').html(itemRows);
                     }
@@ -12972,7 +13039,7 @@ $useEthiopianBookingCalendar = !(
 
                 if (!tasks || !tasks.length) {
                     $body.html(
-                        '<tr><td class="text-center text-muted p-1" colspan="10">No assignments found.</td></tr>'
+                        '<tr><td class="text-center text-muted p-1" colspan="13">No assignments found.</td></tr>'
                     );
                     return;
                 }
@@ -12980,27 +13047,30 @@ $useEthiopianBookingCalendar = !(
                 tasks.forEach(function (task, index) {
                     // Same paired name/phone treatment the Assignment
                     // Information and Therapist & Placement tables already
-                    // use for their own Client/Customer columns (see
+                    // use for their own Client column (see
                     // bookingInfoClientTextWithName()) — built inline here
                     // since a task row isn't a booking item (no is_child/
                     // parent_booking_services_id concept to route through
                     // that shared helper).
-                    const customerName = task.client_name ? bookingInfoEscape(task.client_name) : '—';
-                    const customerPhone = task.client_phone ? bookingInfoEscape(task.client_phone) : '';
-                    const customerCell = '<span class="assignment-client-cell-name">' + customerName + '</span>'
-                        + (customerPhone ? '<span class="assignment-client-cell-phone">' + customerPhone + '</span>' : '');
+                    const clientName = task.client_name ? bookingInfoEscape(task.client_name) : '—';
+                    const clientPhone = task.client_phone ? bookingInfoEscape(task.client_phone) : '';
+                    const clientCell = '<span class="assignment-client-cell-name">' + clientName + '</span>'
+                        + (clientPhone ? '<span class="assignment-client-cell-phone">' + clientPhone + '</span>' : '');
 
                     $body.append(`
                         <tr>
                             <td class="font-weight-bold text-center">${index + 1}</td>
-                            <td>${customerCell}</td>
-                            <td>${bookingInfoEscape(task.ticket_no)}</td>
+                            <td>${clientCell}</td>
                             <td>${bookingInfoEscape(task.booking_type_label)}</td>
                             <td>${bookingInfoEscape(task.booking_mode_label)}</td>
                             <td>${bookingInfoEscape(task.service_name)}</td>
-                            <td>${bookingInfoEscape(task.status)}</td>
+                            <td>${bookingInfoEscape(bookingInfoTitle(task.selection_mode))}</td>
+                            <td>${bookingInfoEscape(task.checked_in_at)}</td>
+                            <td>${bookingInfoEscape(task.floor)}</td>
+                            <td>${bookingInfoEscape(task.room_name)}</td>
                             <td>${bookingInfoEscape(task.service_start_time)}</td>
                             <td>${bookingInfoEscape(task.service_finish_time)}</td>
+                            <td>${bookingInfoEscape(task.ticket_no)}</td>
                             <td>${bookingInfoEscape(task.assignment_remark || '—')}</td>
                         </tr>
                     `);
