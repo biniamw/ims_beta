@@ -47,14 +47,12 @@ class service_controller extends Controller
 
   /**
    * regitems joined with uoms — ~4000 rows, queried independently (and
-   * identically apart from column aliasing) by index(), service_info(),
-   * and serviceKioskItems(): once on every /services page load, again
-   * every time a service is opened for edit, again every time a service's
-   * Kiosk Items panel opens. Cached so those three call sites share one
-   * DB round trip instead of each re-running the same join, since this
-   * list only actually changes when someone adds/edits a regitem
-   * elsewhere (store_service()/regitem creation clears this same key —
-   * see below).
+   * identically apart from column aliasing) by regitemOptions(),
+   * service_info(), and serviceKioskItems(). Cached so those call sites
+   * share one DB round trip instead of each re-running the same join,
+   * since this list only actually changes when someone adds/edits a
+   * regitem elsewhere (Regitem::clearCache(), fired from the model's own
+   * boot() on create/update/delete, clears this same key).
    */
   private function regitemsWithUom()
   {
@@ -74,14 +72,40 @@ class service_controller extends Controller
   }
 
   /**
+   * Same regitem option list index() used to embed directly into every
+   * /services page load (blocking that whole response on this ~4000-row
+   * query/cache lookup even though it's only actually needed once the
+   * Edit Service modal's Ingredients tab is opened) — fetched by the page
+   * itself in the background instead, right after the rest of the page
+   * has already rendered, so the initial load never waits on this.
+   */
+  public function regitemOptions()
+  {
+    $options = $this->regitemsWithUom()->map(function ($item) {
+      return [
+        'id' => (string) $item->id,
+        'code' => $item->Code,
+        'sku' => $item->SKUNumber,
+        'uomId' => (string) $item->MeasurementId,
+        'uomName' => $item->uom_name,
+        'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+      ];
+    })->values();
+
+    return response()->json(['options' => $options]);
+  }
+
+  /**
    * Display a listing of the resource.
    */
   public function index()
   {
     $host = env('APP_URL');
 
-    $items = $this->regitemsWithUom();
-
+    // Regitem options for the Ingredients tab are no longer embedded here
+    // — see regitemOptions(), fetched by the page itself in the
+    // background after load instead of blocking this response on a
+    // ~4000-row query every time.
     $uoms = DB::table('uoms')
       ->select('id', 'Name')
       ->orderBy('Name')
@@ -129,7 +153,6 @@ class service_controller extends Controller
       'clients_total' => $clients_total,
       'host' => $host,
       'spa_categories' => $spa_catagories,
-      'items' => $items,
       'uoms' => $uoms,
       'therapist_roles' => $therapistRoles,
     ]);

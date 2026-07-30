@@ -9282,22 +9282,27 @@ function initializeTherapistTotals() {
 
         let ingredientCount = 1;
 
-        // One bulk json_encode instead of ~6 separate per-field Blade
-        // "json" directive calls per item in a loop — same data, cheaper
-        // to generate when regitems has a lot of rows.
-        @php
-            $serviceIngredientOptions = $items->map(function ($item) {
-                return [
-                    'id' => (string) $item->id,
-                    'code' => $item->Code,
-                    'sku' => $item->SKUNumber,
-                    'uomId' => (string) $item->MeasurementId,
-                    'uomName' => $item->uom_name,
-                    'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
-                ];
+        // No longer embedded into the page load itself (previously a
+        // @php/@json block built from a ~4000-row regitems query index()
+        // ran on every /services request, even though nothing here needs
+        // it until the Edit Service modal's Ingredients tab is actually
+        // opened) — fetched here instead, in the background, right after
+        // the rest of the page has already rendered. Starts empty; any
+        // ingredient select already on screen by the time this resolves
+        // gets refreshed with the real options via refreshIngredientSelectOptions().
+        let serviceIngredientOptionsSource = [];
+
+        $.get("{{ url('/service_regitem_options') }}")
+            .done(function (response) {
+                serviceIngredientOptionsSource = response.options || [];
+
+                if (typeof refreshIngredientSelectOptions === 'function') {
+                    refreshIngredientSelectOptions();
+                }
+            })
+            .fail(function () {
+                console.error('Failed to load regitem options for the Ingredients tab.');
             });
-        @endphp
-        const serviceIngredientOptionsSource = @json($serviceIngredientOptions);
 
         function escapeOptionAttr(value) {
             return String(value ?? '')
