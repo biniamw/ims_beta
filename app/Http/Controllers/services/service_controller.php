@@ -96,6 +96,51 @@ class service_controller extends Controller
   }
 
   /**
+   * select2 "ajax" data source for the Treatment Package Add/Edit Item
+   * form's regitem picker — even with the whole list built as a single
+   * HTML string (see the client-side history of this field), ~4000 real
+   * <option> elements sitting in the DOM at once still made searching and
+   * scrolling the open dropdown feel sluggish. This returns a fixed-size
+   * page (100 rows) filtered by whatever the user's typed so far instead,
+   * paginated (select2's own infinite-scroll loads the next page as they
+   * scroll down) — filtered/sliced in memory from the same 15-minute
+   * cached list regitemsWithUom() already keeps warm, so this never adds
+   * an extra DB query of its own.
+   */
+  public function regitemSearch(Request $request)
+  {
+    $term = trim((string) $request->query('term', ''));
+    $page = max(1, (int) $request->query('page', 1));
+    $perPage = 100;
+
+    $all = $this->regitemsWithUom();
+
+    if ($term !== '') {
+      $needle = strtolower($term);
+      $all = $all->filter(function ($item) use ($needle) {
+        return str_contains(strtolower($item->Name ?? ''), $needle)
+          || str_contains(strtolower($item->Code ?? ''), $needle)
+          || str_contains(strtolower($item->SKUNumber ?? ''), $needle);
+      });
+    }
+
+    $total = $all->count();
+    $pageItems = $all->values()->forPage($page, $perPage);
+
+    $results = $pageItems->map(function ($item) {
+      return [
+        'id' => (string) $item->id,
+        'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+      ];
+    })->values();
+
+    return response()->json([
+      'results' => $results,
+      'pagination' => ['more' => ($page * $perPage) < $total],
+    ]);
+  }
+
+  /**
    * Display a listing of the resource.
    */
   public function index()
@@ -1691,21 +1736,12 @@ class service_controller extends Controller
         ];
       });
 
-    // Same shape as service_info()'s regitems_list — feeds the Add/Edit
-    // item form's picker so it doesn't need its own round trip.
-    $regitemsList = $this->regitemsWithUom()->map(function ($row) {
-      return (object) [
-        'id' => $row->id,
-        'name' => $row->Name,
-        'MeasurementId' => $row->MeasurementId,
-        'uom_name' => $row->uom_name,
-      ];
-    })->values();
-
+    // The Add/Edit Item form's regitem picker no longer needs this
+    // embedded here — it searches/paginates on demand instead (see
+    // regitemSearch()).
     return response()->json([
       'items' => $items,
       'service' => $service,
-      'regitems_list' => $regitemsList,
     ]);
   }
 
