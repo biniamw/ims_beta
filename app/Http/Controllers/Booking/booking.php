@@ -2174,6 +2174,10 @@ class booking extends Controller
       ? 'booking_services.direct_booking'
       : DB::raw('0 as direct_booking');
 
+    $statusLabelSelect = Schema::hasColumn('bookings', 'booking_status_label')
+      ? DB::raw('COALESCE(bookings.booking_status_label, statuses.StatusName) as status_name')
+      : DB::raw('statuses.StatusName as status_name');
+
     // Most recent Checked In action per booking — same MAX(created_at)
     // convention (not MIN) used everywhere else this session, so a
     // booking that was checked in, undone, and checked in again doesn't
@@ -2187,21 +2191,28 @@ class booking extends Controller
     $tasks = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
       ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
       ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
       ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoin('statuses', 'bookings.statuses_id', '=', 'statuses.id')
       ->leftJoinSub($checkInLog, 'checkin_log', 'checkin_log.pageid', '=', 'bookings.id')
       ->where('booking_services.therapists_id', $employeeId)
       ->whereDate('bookings.booking_date', $date)
       ->where('bookings.statuses_id', '!=', 26)
       ->select(
         'booking_services.id',
+        'bookings.booking_code',
+        'bookings.statuses_id',
+        $statusLabelSelect,
         DB::raw("COALESCE(memberships.Name, '') as client_name"),
         DB::raw('COALESCE(memberships.Mobile, memberships.Phone) as client_phone'),
         'booking_services.ticket_no',
         DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as booking_type_label"),
         $directBookingSelect,
+        DB::raw("COALESCE(categories.name, '') as category_name"),
         DB::raw("IF(booking_services.without_service = 1, 'Without service', COALESCE(services.ServiceName, '')) as service_name"),
         'booking_services.selection_mode',
+        'booking_services.service_time',
         'checkin_log.checked_in_at',
         'booking_services.floor',
         DB::raw("COALESCE(spa_rooms.name, '') as room_name"),
@@ -2209,16 +2220,43 @@ class booking extends Controller
         'booking_services.service_finish_time',
         'booking_services.assignment_remark'
       )
+      // Grouped by booking first — the front end's RowGroup (see
+      // renderEmployeeInfoTasks()) merges consecutive same-booking rows
+      // into one group header, which only works if rows for the same
+      // booking are actually adjacent; sorting by service_start_time
+      // alone (the old order) could interleave two different bookings'
+      // rows and split one booking's group into repeats.
+      ->orderBy('booking_services.bookings_id')
       ->orderByDesc('booking_services.service_start_time')
       ->get()
       ->map(function ($row) {
+        // Per-service status, same override booking_add() itself uses —
+        // the booking's own shared status_name only reflects whichever
+        // service last changed, so a therapist's OTHER service on the
+        // same multi-service booking could otherwise show the wrong stage.
+        $serviceStatusName = $row->status_name;
+        if (in_array((int) $row->statuses_id, [17, 19, 20, 28], true)) {
+          if ($row->service_finish_time) {
+            $serviceStatusName = 'Service Completed';
+          } elseif ($row->service_start_time) {
+            $serviceStatusName = 'In Service';
+          } elseif ($row->floor) {
+            $serviceStatusName = 'Assigned';
+          } else {
+            $serviceStatusName = 'Checked In';
+          }
+        }
+
         return [
           'id' => $row->id,
+          'booking_code' => $row->booking_code ?: 'N/A',
+          'status_name' => $serviceStatusName ?: 'N/A',
           'client_name' => $row->client_name ?: 'N/A',
           'client_phone' => $row->client_phone ?: '',
           'ticket_no' => $row->ticket_no ?: 'N/A',
           'booking_type_label' => $row->booking_type_label,
           'booking_mode_label' => $row->direct_booking ? 'Direct' : 'Booking',
+          'category_name' => $row->category_name ?: 'N/A',
           'service_name' => $row->service_name ?: 'N/A',
           // Raw mode ('request'/'assignment'), capitalized client-side via
           // bookingInfoTitle() — same treatment the Assignment Information
@@ -2228,6 +2266,7 @@ class booking extends Controller
           // there (deliberately abbreviated for a dense grid), but this is
           // a fully-labeled "Selection Mode" column, not a status code.
           'selection_mode' => strtolower((string) ($row->selection_mode ?: 'assignment')),
+          'booking_time' => $row->service_time ? Carbon::parse($row->service_time)->format('g:i A') : 'N/A',
           'checked_in_at' => $row->checked_in_at ? Carbon::parse($row->checked_in_at)->format('g:i A') : 'N/A',
           'floor' => $row->floor ?: 'N/A',
           'room_name' => $row->room_name ?: 'N/A',
