@@ -1322,6 +1322,10 @@ Route::post('rejectPayrollAddDed','PayrollAdditionController@rejectPayrollAddDed
 Route::get('/general_att_report','HRReportController@generalAttReportIndex');
 Route::post('fetchGeneralAttRep','HRReportController@fetchGeneralAttRep');
 Route::post('fetchGeneralAtt','HRReportController@fetchGeneralAtt');
+
+Route::get('/detailed_att_report','HRReportController@detailedAttReportIndex');
+Route::post('fetchDetailedAttRep','HRReportController@fetchDetailedAttRep');
+Route::post('fetchDetailedAtt','HRReportController@fetchDetailedAtt');
 //----------------------------End HR Report-----------------------------------
 
 //----------------------------Production Starts-----------------------------

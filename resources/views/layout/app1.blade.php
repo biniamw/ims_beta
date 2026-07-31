@@ -78,11 +78,7 @@
     @yield('styles')
 
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/extended-style.css') }}" />
-
-    <script>
-        window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
-        window.Laravel.userId = {{auth()->user()->id}}
-    </script>
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/custom-sticky-header.css') }}" />
 </head>
 <!-- END: Head-->
 
@@ -1179,6 +1175,12 @@
                                         <span class="menu-item text-truncate" data-i18n="General Attendance Report">General Attendance Report</span>
                                     </a>
                                 </li>
+                                <li>
+                                    <a class="d-flex align-items-center" href="{{ url('detailed_att_report') }}">
+                                        <i data-feather="circle"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Detailed Attendance Report">Detailed Attendance Report</span>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
                     </ul>
@@ -1395,6 +1397,10 @@
     <button class="btn btn-primary btn-icon scroll-top" type="button"><i data-feather="arrow-up"></i></button>
     <!-- END: Footer-->
 
+    <script>
+        window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
+        window.Laravel.userId = {{auth()->user()->id}}
+    </script>
     <!-- BEGIN: Vendor JS-->
     <script type="text/javascript" src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
     <!-- BEGIN Vendor JS-->

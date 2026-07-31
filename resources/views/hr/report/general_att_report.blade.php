@@ -86,10 +86,10 @@
                                         </div>
                                     </section>
                                 </div>
-                                <hr class="my-30">
-                                <div class="row">
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                        <div id="attendance_report_tbl_div" class="table-responsive fit-content" style="width:99%; margin-left:0.5%;display:none;">
+                                <hr class="mt-1 mb-0">
+                                <div class="row mt-0">
+                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-0">
+                                        <div id="attendance_report_tbl_div" class="table-responsive fit-content mt-0" style="width:99%; margin-left:0.5%;display:none;">
                                             <table id="general_attendance_report" class="report-dt table-bordered table-hover table-sm dt-responsive mb-0" style="width: 100%;">
                                                 <thead>
                                                     <tr>
@@ -98,10 +98,10 @@
                                                         <th style="width:10%;">Employee Name [ID]</th>
                                                         <th style="width:5%;">Department</th>
                                                         <th style="width:5%;">Position</th>
-                                                        <th style="width:5%;">Duty Time</th>
-                                                        <th style="width:5%;">Working Time</th>
-                                                        <th style="width:5%;">Break Time</th>
-                                                        <th style="width:5%;">OT Time</th>
+                                                        <th style="width:5%;">Duty Hour</th>
+                                                        <th style="width:5%;">Working Hour</th>
+                                                        <th style="width:5%;">Break Hour</th>
+                                                        <th style="width:5%;">OT Hour</th>
                                                         <th style="width:5%;">Off Schedule Punch</th>
                                                         <th style="width:5%;">Late Punch-In</th>
                                                         <th style="width:5%;">Early Punch-Out</th>
@@ -304,11 +304,8 @@
                         width:"5%",
                     },
                     {
-                        data: "name",
-                        name: "name",
-                        "render": function( data, type, row, meta) {
-                            return `${data} [${row.EmployeeID}]`;
-                        },
+                        data: "employee_name_id",
+                        name: "employee_name_id",
                         width:"10%",
                     },
                     {
@@ -415,14 +412,6 @@
                     unblockPage(cardSection);
                 },
             });
-        }
-
-        function getSelectedBranchFn(){
-            var selected_branch = [];
-            $("#branch :selected").each(function() {
-                selected_branch.push($(this).val());
-            });
-            return selected_branch;
         }
 
         function setFocus() {
@@ -633,15 +622,15 @@
                         if (data.row.section === 'body' && cellStyles[data.row.index]) {
                             const value = parseFloat(data.row.raw[9]);
 
-                            if(value < 0) {
-                                data.cell.styles.textColor = hexToRgbFn('#ea5455');
-                            }
-                            else if(value >= 0 && value <= 30) {
-                                data.cell.styles.textColor = hexToRgbFn('#ff9f43');
-                            }
-                            else if(value > 30) {
-                                data.cell.styles.textColor = hexToRgbFn('#28c76f');
-                            }
+                            // if(value < 0) {
+                            //     data.cell.styles.textColor = hexToRgbFn('#ea5455');
+                            // }
+                            // else if(value >= 0 && value <= 30) {
+                            //     data.cell.styles.textColor = hexToRgbFn('#ff9f43');
+                            // }
+                            // else if(value > 30) {
+                            //     data.cell.styles.textColor = hexToRgbFn('#28c76f');
+                            // }
 
                             for (let i = 0; i < cellStyles[data.row.index].length; i++) {
                                 let cellInfo = cellStyles[data.row.index][i];
@@ -741,7 +730,6 @@
                 }
                 
             } catch (error) {
-                console.error("PDF Generation Error:", error);
                 toastrMessage('error', "Error generating PDF: " + error.message, "Error");
             }
         });
@@ -1016,7 +1004,6 @@
                 doc.save(fileName);
                 
             } catch (error) {
-                console.error("PDF Generation Error:", error);
                 toastrMessage('error', "Error generating PDF: " + error.message, "Error");
             }
         });
@@ -1220,6 +1207,14 @@
             });
         });
         //-----End print and export--------
+
+        function getSelectedBranchFn(){
+            var selected_branch = [];
+            $("#branch :selected").each(function() {
+                selected_branch.push($(this).val());
+            });
+            return selected_branch;
+        }
 
         $('#branch').change(function() { 
             var selected_branch_id = getSelectedBranchFn();
