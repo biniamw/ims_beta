@@ -786,18 +786,9 @@
     min-width:150px;
 }
 
-/* Shade out time-of-day options that have already passed today */
-#bookingModal .select2-results__option[aria-disabled="true"] {
-    color: #a8a8a8 !important;
-    background-color: #f0f0f0 !important;
-    cursor: not-allowed !important;
-    text-decoration: line-through;
-}
-
-#bookingModal .booking-service-time-select option:disabled {
-    color: #a8a8a8;
-    text-decoration: line-through;
-}
+/* Past-time masking for Booking Time now works through flatpickr's own
+   minTime (see applyPastTimeMaskToSelect()) instead of disabled <option>
+   styling, back when the field was a select2 dropdown. */
 
 #bookingModal .booking-action-check input{
     margin:0;
@@ -6892,12 +6883,7 @@ $useEthiopianBookingCalendar = !(
                                       </select>
                                   </td>
                                   <td class="booking-time-cell">
-                                      <select name="booking_service_times[]" class="form-control booking-search-select booking-service-time-select" data-placeholder="Select Time">
-                                          <option value=""></option>
-                                          @foreach(($timeline ?? []) as $slot)
-                                              <option value="{{ $slot['key'] }}">{{ $slot['time'] }}</option>
-                                          @endforeach
-                                      </select>
+                                      <input type="text" name="booking_service_times[]" class="form-control booking-service-time-input flatpickr-time" data-flatpickr-source placeholder="Select time" autocomplete="off">
                                   </td>
                                   <td class="booking-action-cell text-center text-nowrap align-middle">
                                       <button type="button" class="btn btn-icon btn-flat-info btn-sm booking-add-child-service" title="Add service">
@@ -7007,13 +6993,7 @@ $useEthiopianBookingCalendar = !(
                                       </select>
                                   </td>
                                   <td class="booking-time-cell">
-                                      <select  class="form-control booking-search-select booking-service-time-select" data-placeholder="Select Time">
-                                          <option value=""></option>
-                                          @foreach(($timeline ?? []) as $slot)
-                                              <option value="{{ $slot['key'] }}">{{ $slot['time'] }}</option>
-                                          @endforeach
-                                      </select>
-                                      <input type="text" name="booking_service_times[]" class="form-control form-control-sm flatpickr-time booking_service_times" placeholder="Select time" autocomplete="off">
+                                      <input type="text" name="booking_service_times[]" class="form-control booking-service-time-input flatpickr-time" data-flatpickr-source placeholder="Select time" autocomplete="off">
                                   </td>
                                   <td class="booking-action-cell text-center text-nowrap align-middle">
                                       <button type="button" class="btn btn-icon btn-flat-info btn-sm booking-add-child-service" title="Add service">
@@ -7646,6 +7626,11 @@ $useEthiopianBookingCalendar = !(
         // client-side pre-check (batchConflict below) actually matches
         // whatever the admin configured, not a stale fixed number.
         const assignmentGapMinutes = @json((int) ($bookingTimeSetting->service_gap_minutes ?? 30));
+        // Booking Time's own flatpickr (see initBookingServiceTimeFlatpickr())
+        // uses this as its minuteIncrement — store()'s own validation rejects
+        // an items.*.service_time that doesn't land on this exact segment
+        // boundary, so a free-typed/picked time has to stay aligned to it too.
+        const bookingServiceTimeSegmentMinutes = @json((int) ($bookingTimeSetting->segment_minutes ?? 30));
         // Every-minute (not the booking form's coarser segment_minutes)
         // slot list for the Assign modal's Start Time picker — exported
         // here since the Assign modal's rows are built client-side, after
@@ -7801,6 +7786,12 @@ $useEthiopianBookingCalendar = !(
                 return;
             }
 
+            const fp = $select[0] && $select[0]._flatpickr;
+            if (fp) {
+                fp.clear(false);
+                return;
+            }
+
             $select.val('');
 
             if ($select.data('select2')) {
@@ -7817,6 +7808,19 @@ $useEthiopianBookingCalendar = !(
 
             if ($control.data('select2')) {
                 $control.trigger('change.select2');
+            }
+
+            // Booking Time's flatpickr renders a separate altInput element
+            // (see initBookingServiceTimeFlatpickr()) that the user actually
+            // sees and clicks — $control here is always the original,
+            // now-hidden input (matched by name), so disabling/enabling it
+            // alone leaves the visible altInput's own disabled state stuck
+            // at whatever it was when flatpickr first created it (e.g. still
+            // disabled forever after Client/Category get picked, since
+            // nothing else ever targets the altInput directly).
+            const fp = $control[0] && $control[0]._flatpickr;
+            if (fp && fp.altInput) {
+                fp.altInput.disabled = disabled;
             }
         }
 
@@ -7949,6 +7953,15 @@ $useEthiopianBookingCalendar = !(
                 $field.next('.select2-container')
                     .find('.select2-selection')
                     .addClass('border border-danger');
+            }
+
+            // Booking Time's flatpickr hides $field itself (type="hidden")
+            // whenever altInput is on (see initBookingServiceTimeFlatpickr())
+            // — a border on a hidden element is invisible, so the visible
+            // altInput needs the same classes directly.
+            const fp = $field[0] && $field[0]._flatpickr;
+            if (fp && fp.altInput) {
+                fp.altInput.classList.add('is-invalid', 'border', 'border-danger');
             }
         }
 
@@ -8263,6 +8276,27 @@ $useEthiopianBookingCalendar = !(
 
                 $select.select2(select2Options);
             });
+
+            // Booking Time's own flatpickr (see initBookingServiceTimeFlatpickr())
+            // — not select2-based, so it doesn't belong in the loop above,
+            // but every one of this function's call sites (row clone,
+            // category reload, tab shown, etc.) needs to cover it exactly
+            // the same way, which is why it's folded in here rather than
+            // requiring each call site to remember a second init call.
+            // [data-flatpickr-source] (not the .booking-service-time-input
+            // class) on purpose — flatpickr's altInput copies the original
+            // input's *entire* className (see altInputClass in
+            // initBookingServiceTimeFlatpickr()), so the generated altInput
+            // carries that class too. Selecting by class here would match
+            // the altInput on this function's second call for the same row
+            // (edit/reschedule pre-fill + shown.bs.modal both call this),
+            // re-running flatpickr on its own live altInput and silently
+            // replacing the working field with a disconnected one. A plain
+            // data attribute isn't touched by that className copy, so only
+            // the one true source input ever matches.
+            $modal.find('[data-flatpickr-source]').each(function () {
+                initBookingServiceTimeFlatpickr($(this));
+            });
         }
 
         function addBookingClientRegisterButton() {
@@ -8547,6 +8581,48 @@ $useEthiopianBookingCalendar = !(
             });
 
             $row.find('option').removeAttr('data-select2-id');
+
+            // Booking Time is flatpickr-backed (see
+            // initBookingServiceTimeFlatpickr()) — cleared through
+            // flatpickr's own API first so its internal state (selectedDates/
+            // altInput) doesn't go stale the way the generic raw .val('')
+            // below would leave it on a row that already had flatpickr
+            // attached (e.g. resetBookingTable() reusing the form's very
+            // first row rather than a freshly cloned one). A newly cloned
+            // row has no flatpickr instance yet either way, so the generic
+            // clear below still covers that case on its own.
+            $row.find('[data-flatpickr-source]').each(function () {
+                const $source = $(this);
+                const fp = this._flatpickr;
+
+                if (fp) {
+                    // A live instance already owns this exact input (the
+                    // reused first row on every resetBookingTable() call) —
+                    // its real altInput is still attached and working, just
+                    // clear the value through flatpickr's own API and leave
+                    // the DOM alone. Stripping it here would orphan the
+                    // instance: _flatpickr staying set makes
+                    // initBookingServiceTimeFlatpickr() skip re-init (see its
+                    // guard clause), so nothing would ever rebuild the
+                    // altInput we just removed.
+                    fp.clear(false);
+                    return;
+                }
+
+                // No instance on THIS input, but it may still be a row
+                // freshly .clone()'d from a source that already had flatpickr
+                // attached — clone() copies whatever altInput DOM was
+                // sitting next to it at the time (as plain markup, since
+                // clone() has no idea that sibling was JS-generated) without
+                // copying the _flatpickr expando itself. Same idea as the
+                // .select2-container removal above: strip that leftover
+                // sibling so the upcoming initBookingModalSelects() call
+                // builds one clean altInput instead of leaving a second,
+                // inert one sitting next to it.
+                $source.siblings('input').remove();
+                $source.removeAttr('style').prop('type', 'text');
+            });
+
             $row.find('input').val('');
             $row.find('input[type="checkbox"]').prop('checked', false);
             updateBookingRowDependencies($row);
@@ -8816,40 +8892,139 @@ $useEthiopianBookingCalendar = !(
             return hour + ':' + parts.minute;
         }
 
+        // Booking Time used to be a <select> — its <option> text was
+        // exactly what Helpers::formatBookingTime() baked in at page load
+        // (respecting 12h/24h/Ethiopian display settings), which several
+        // validation messages read back via option:selected for a human-
+        // readable label. A flatpickr input has no option text to read, so
+        // this reformats the raw "H:i" value instead — 12h gets a real
+        // AM/PM conversion; 24h is already exactly this format; Ethiopian
+        // display falls back to the plain 24h string rather than porting
+        // Helpers.php's Amharic time-of-day formatting into JS just for a
+        // handful of error messages.
+        function formatBookingServiceTimeDisplay(value) {
+            const time = String(value || '').trim();
+
+            if (!/^\d{2}:\d{2}$/.test(time) || bookingTimeFormat !== '12h') {
+                return time;
+            }
+
+            const [hourStr, minuteStr] = time.split(':');
+            let hour = parseInt(hourStr, 10);
+            const period = hour >= 12 ? 'PM' : 'AM';
+            hour = hour % 12 || 12;
+
+            return hour + ':' + minuteStr + ' ' + period;
+        }
+
+        // Booking Time is a free time picker, not a fixed-slot dropdown —
+        // minuteIncrement (not a hardcoded step) keeps every pick aligned to
+        // whatever the admin configured, since store()'s own validation
+        // rejects an items.*.service_time that doesn't land on that exact
+        // segment boundary. Idempotent (checks ._flatpickr first) so it's
+        // safe to call from every row-clone/reload path that already calls
+        // initBookingModalSelects() for the other, select2-based fields.
+        function initBookingServiceTimeFlatpickr($input, presetValue) {
+            if (!$.fn.flatpickr || !$input || !$input.length || $input[0]._flatpickr) {
+                return;
+            }
+
+            const use12Hour = bookingTimeFormat === '12h';
+            // Falls back to whatever's already sitting in the raw input —
+            // covers every call site (row clone, initial page load, an
+            // Edit modal's fillBookingModalRow() setting .val() before
+            // this ever runs) without each one needing to pass its own
+            // presetValue explicitly.
+            const initialValue = presetValue || $input.val() || undefined;
+
+            $input.flatpickr({
+                enableTime: true,
+                noCalendar: true,
+                appendTo: document.body,
+                time_24hr: !use12Hour,
+                dateFormat: 'H:i',
+                altInput: use12Hour,
+                altFormat: 'h:i K',
+                altInputClass: 'form-control',
+                minuteIncrement: bookingServiceTimeSegmentMinutes,
+                defaultDate: initialValue,
+                onChange: function () {
+                    // flatpickr's own native change dispatch isn't reliable
+                    // enough inside a table whose rows get cloned/reset —
+                    // trigger it explicitly so the existing validation-
+                    // clearing handler (bound to plain "change") always
+                    // runs. Only fires for a genuine user pick (every
+                    // programmatic pre-fill/clear elsewhere passes
+                    // triggerChange=false to setDate/clear), which is
+                    // exactly the signal the Reschedule modal's own
+                    // touched-tracking needs — same behavior the old
+                    // select2:select handler this replaces relied on.
+                    $input.trigger('change');
+                    $('#bookingModal').data('rescheduleTimeTouched', true);
+                    if (typeof syncRescheduleSaveButtonState === 'function') {
+                        syncRescheduleSaveButtonState();
+                    }
+                }
+            });
+
+            applyPastTimeMaskToSelect($input);
+        }
+
+        // flatpickr's own outside-click-close should already handle this,
+        // but appendTo: document.body puts the calendar outside
+        // #bookingModal's own DOM subtree — Bootstrap's modal focus-trap
+        // (enforceFocus, which reasserts focus back into the modal on every
+        // focusin it doesn't recognize as its own) doesn't know about that
+        // calendar and ends up fighting flatpickr's default document
+        // listener for it, so the popup can stay open no matter where else
+        // you click. Same fix as the Assign modal's own Start Time/Booking
+        // Time flatpickrs needed (see the mousedown handler near
+        // initAssignmentStartTimeFlatpickr) — enforced explicitly here
+        // instead of trusting that interaction to resolve itself.
+        // .flatpickr-input is whichever input is currently the "live" one
+        // (the original when there's no altInput, the altInput when there
+        // is) — flatpickr adds that class itself, so it covers both cases
+        // without needing to special-case bookingTimeFormat here.
+        $(document).on('mousedown', function (e) {
+            const $target = $(e.target);
+
+            if ($target.closest('.flatpickr-calendar, .flatpickr-input').length) {
+                return;
+            }
+
+            $('#bookingModal [data-flatpickr-source]').each(function () {
+                const fp = this._flatpickr;
+                if (fp && fp.isOpen) {
+                    fp.close();
+                }
+            });
+        });
+
         // Disable (and clear, if already selected) any time-of-day option that
         // has already passed today. No-ops entirely for future booking dates
         // or when the "Prevent Past Times" Booking Time setting is off.
+        // $select is now a flatpickr-enhanced <input> (see
+        // initBookingServiceTimeFlatpickr() above) — the name stuck around
+        // since every call site already used it and the concept (mask past
+        // times for this field) hasn't changed, just how it's enforced:
+        // flatpickr's own minTime instead of disabling <option> elements.
         function applyPastTimeMaskToSelect($select) {
             if (!$select || !$select.length) {
                 return;
             }
 
+            const fp = $select[0]._flatpickr;
+            if (!fp) {
+                return;
+            }
+
             const isToday = preventPastTimesEnabled && $('#booking_date').val() === getTodayDateString();
-            const nowHHMM = getCurrentTimeHHMM();
-            let changed = false;
+            const minTime = isToday ? getCurrentTimeHHMM() : null;
 
-            $select.find('option').each(function () {
-                const $option = $(this);
-                const value = $option.val();
+            fp.set('minTime', minTime);
 
-                if (!value) {
-                    return;
-                }
-
-                const shouldDisable = isToday && value < nowHHMM;
-
-                if ($option.prop('disabled') !== shouldDisable) {
-                    $option.prop('disabled', shouldDisable);
-                    changed = true;
-
-                    if (shouldDisable && $option.is(':selected')) {
-                        $select.val('');
-                    }
-                }
-            });
-
-            if (changed && $select.data('select2')) {
-                $select.trigger('change.select2');
+            if (minTime && fp.input.value && fp.input.value < minTime) {
+                fp.clear();
             }
         }
 
@@ -8967,9 +9142,10 @@ $useEthiopianBookingCalendar = !(
         // Time through the pickers, even if what they pick turns out to be the
         // same value the booking already had. Tracked as "touched" flags (set
         // only by genuine user interaction — see bookingToggleEthPicker's select
-        // callback, the native #booking_date change handler, and the time
-        // select's select2:select handler below) rather than comparing values,
-        // so a re-confirmed original date/time still counts as an explicit choice.
+        // callback, the native #booking_date change handler, and Booking Time's
+        // own flatpickr onChange (initBookingServiceTimeFlatpickr) rather than
+        // comparing values, so a re-confirmed original date/time still counts
+        // as an explicit choice.
         function syncRescheduleSaveButtonState() {
             if (!$('#bookingModal').data('rescheduleMode')) {
                 return;
@@ -14863,6 +15039,16 @@ $useEthiopianBookingCalendar = !(
             }
 
             function setBookingSelectValue($select, value) {
+                const fp = $select[0] && $select[0]._flatpickr;
+                if (fp) {
+                    if (value) {
+                        fp.setDate(value, false);
+                    } else {
+                        fp.clear(false);
+                    }
+                    return;
+                }
+
                 $select.val(value || '');
 
                 if ($select.data('select2')) {
@@ -15894,7 +16080,7 @@ $useEthiopianBookingCalendar = !(
                             type: config.type,
                             clientText: $parentRow.find('.booking-client-select option:selected').text().trim() || 'Client',
                             serviceText: $row.find('.booking-service-select option:selected').text().trim() || 'Service',
-                            timeText: $row.find('[name="booking_service_times[]"] option:selected').text().trim() || serviceTime
+                            timeText: formatBookingServiceTimeDisplay(serviceTime)
                         };
 
                         if (duplicateClientTimeSlots.has(duplicateKey)) {
@@ -15919,10 +16105,9 @@ $useEthiopianBookingCalendar = !(
                         return item.booking_type === 'spa' && String(item.service_time || '').trim() !== '';
                     })
                     .map(function(item, idx) {
-                        const $field = $('#spa_table_ [name="booking_service_times[]"]').eq(idx);
                         return {
                             time: String(item.service_time || '').trim(),
-                            display: $field.find('option:selected').text().trim() || String(item.service_time || '').trim(),
+                            display: formatBookingServiceTimeDisplay(item.service_time),
                             rowNum: idx + 1
                         };
                     });
@@ -15932,10 +16117,9 @@ $useEthiopianBookingCalendar = !(
                         return item.booking_type === 'salon' && String(item.service_time || '').trim() !== '';
                     })
                     .map(function(item, idx) {
-                        const $field = $('#salone_table_ [name="booking_service_times[]"]').eq(idx);
                         return {
                             time: String(item.service_time || '').trim(),
-                            display: $field.find('option:selected').text().trim() || String(item.service_time || '').trim(),
+                            display: formatBookingServiceTimeDisplay(item.service_time),
                             rowNum: idx + 1
                         };
                     });
@@ -16243,14 +16427,10 @@ $useEthiopianBookingCalendar = !(
                 syncRescheduleSaveButtonState();
             });
 
-            // A genuine user pick through the select2 dropdown (not any programmatic
-            // .val()+trigger('change.select2') refresh, e.g. from pre-filling the
-            // form or the past-time option masking) — select2:select only fires from
-            // actual UI interaction, so it's the reliable signal for "touched".
-            $(document).on('select2:select', '[name="booking_service_times[]"]', function () {
-                $('#bookingModal').data('rescheduleTimeTouched', true);
-                syncRescheduleSaveButtonState();
-            });
+            // Booking Time's own "touched" tracking now lives in its
+            // flatpickr onChange (see initBookingServiceTimeFlatpickr()) —
+            // this used to be a select2:select handler here, back when the
+            // field was a select2 dropdown instead of a flatpickr input.
 
             $(document).on('change', 'input[name="spa_direct_booking"], input[name="salon_direct_booking"]', function () {
                 const bookingType = this.name === 'salon_direct_booking' ? 'salon' : 'spa';
