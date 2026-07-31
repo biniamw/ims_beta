@@ -430,10 +430,13 @@
 }
 
 /* RowGroup header rows (Therapist Timing, grouped by employee_skill_sets
-   category) — the vendor rowGroup.bootstrap4.min.css isn't linked, so this
-   is a themed equivalent scoped to this table. */
+   category; Employee Info's own task table, grouped by Booking Number —
+   see initBookingInfoDetailsTable()'s groupColumnIndex param) — the vendor
+   rowGroup.bootstrap4.min.css isn't linked, so this is a themed equivalent
+   scoped to these tables. */
 #assignment .assignment-attendance-table tr.dtrg-group td,
-#therapist_timing_modal .assignment-attendance-table tr.dtrg-group td {
+#therapist_timing_modal .assignment-attendance-table tr.dtrg-group td,
+#employee_info_modal .booking-info-details-table tr.dtrg-group td {
     background-color: #f3f2f7;
     font-weight: 600;
     padding-top: .4rem;
@@ -6246,6 +6249,7 @@ $useEthiopianBookingCalendar = !(
                                     <div class="col-md-6 col-12" id="assignment_material_issue_issuer_row" style="display:none;"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12" id="assignment_material_issue_receiver_row" style="display:none;"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_received_qty_row" style="display:none;"><strong>Received Qty:</strong> <span id="assignment_material_issue_received_qty" class="text-secondary"></span></div>
                                 </div>
                             </div>
                         </div>
@@ -6275,7 +6279,7 @@ $useEthiopianBookingCalendar = !(
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered mt-50 mb-0">
                                     <thead>
-                                        <tr><th>Item</th><th>UOM</th><th>Requested Qty</th><th>Received Qty</th><th>Status</th><th>Issued By</th><th>Received By</th></tr>
+                                        <tr><th>Item</th><th>UOM</th><th>Requested Qty</th><th>Status</th></tr>
                                     </thead>
                                     <tbody id="assignment_material_issue_items_body"></tbody>
                                 </table>
@@ -6574,23 +6578,27 @@ $useEthiopianBookingCalendar = !(
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
+                                                    <th>Booking Number</th>
                                                     <th>Client</th>
                                                     <th>Service Type</th>
                                                     <th>Booking Mode</th>
                                                     <th>Service</th>
-                                                    <th>Selection Mode</th>
+                                                    <th>Booking Time</th>
                                                     <th>Check-In Time</th>
                                                     <th>Floor</th>
                                                     <th>Room</th>
+                                                    <th>Selection Mode</th>
                                                     <th>Start Time</th>
                                                     <th>Finish Time</th>
+                                                    <th>Status</th>
                                                     <th>Ticket No</th>
+                                                    <th>Action</th>
                                                     <th>Remark</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="employee_info_tasks_body">
                                                 <tr>
-                                                    <td class="text-center text-muted p-1" colspan="13">No assignments found.</td>
+                                                    <td class="text-center text-muted p-1" colspan="17">No assignments found.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -11886,8 +11894,14 @@ $useEthiopianBookingCalendar = !(
                     })
                     : rowItem;
 
+                // Prefers the row's own booking_code (booking_add() already
+                // includes it on every item) over the global — the global
+                // only reflects whichever ONE booking is currently open in
+                // Manage Assignment, which doesn't hold for callers like
+                // the Employee Info modal's task table, where each row can
+                // belong to a completely different booking.
                 $('#assignment_material_issue_booking_code').text(
-                    bookingInfoValue(activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_code)
+                    bookingInfoValue((rowItem && rowItem.booking_code) || (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_code))
                 );
                 $('#assignment_material_issue_client').text(
                     clientRootItem ? bookingInfoValue(clientRootItem.client_name) : 'N/A'
@@ -11931,14 +11945,16 @@ $useEthiopianBookingCalendar = !(
                         $('#assignment_material_issue_received_block').toggle(isIssued);
                         $('#assignment_material_issue_rejected_block').toggle(isRejected);
 
-                        // Issuer/Receiver in Basic Information — same
-                        // toggle conditions and values as the Issue Status
-                        // card's own Approved By/Received By below, just
-                        // surfaced up top too so they're visible without
-                        // scrolling past the item list.
+                        // Issuer/Receiver/Received Qty in Basic Information
+                        // — same toggle conditions and values as the Issue
+                        // Status card's own Approved By/Received By below
+                        // (and each item's own Received Qty in the table),
+                        // just surfaced up top too so they're visible
+                        // without scrolling past the item list.
                         $('#assignment_material_issue_issuer_row').toggle(isIssued || isStoreConfirmed);
                         $('#assignment_material_issue_issued_date_row').toggle(isIssued || isStoreConfirmed);
                         $('#assignment_material_issue_receiver_row').toggle(isIssued);
+                        $('#assignment_material_issue_received_qty_row').toggle(isIssued);
 
                         if (isIssued || isStoreConfirmed) {
                             const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
@@ -11953,6 +11969,17 @@ $useEthiopianBookingCalendar = !(
                             $('#assignment_material_issue_received_by').text((res.received_by || 'Not identified') + receivedVia);
                             $('#assignment_material_issue_received_at').text(res.received_at || 'N/A');
                             $('#assignment_material_issue_receiver').text((res.received_by || 'Not identified') + receivedVia);
+
+                            // One item per request in practice, but joined
+                            // as "Name: qty unit" per item (not just a bare
+                            // number) in case there's ever more than one —
+                            // a lone quantity wouldn't say which item it's
+                            // for once there's more than one row.
+                            const receivedQtySummary = (res.items || []).map(function (item) {
+                                const qtyText = (item.qty_issued != null ? item.qty_issued : '0') + (item.unit ? ' ' + item.unit : '');
+                                return item.name + ': ' + qtyText;
+                            }).join(', ');
+                            $('#assignment_material_issue_received_qty').text(receivedQtySummary || 'N/A');
                         }
 
                         if (isRejected) {
@@ -11961,28 +11988,17 @@ $useEthiopianBookingCalendar = !(
                             $('#assignment_material_issue_rejected_at').text(res.rejected_at || 'N/A');
                         }
 
-                        // Issued By / Received By are request-level (same
-                        // res.approved_by/res.received_by the Issue Status
-                        // card above already shows), repeated per row —
-                        // there's no separate per-item issuer/receiver in
-                        // material_issue_items. Status, though, IS real
-                        // per-item data: qty_issued only gets set once the
-                        // store officer actually confirms that specific
-                        // line, so is_received reflects that item alone
-                        // rather than the shared request status every item
-                        // would otherwise just inherit identically.
-                        const issuedByText = res.approved_by || '—';
-                        const receivedByText = res.received_by || '—';
+                        // Issued By, Received By, and Received Qty now live
+                        // up in Basic Information instead (Issued By/
+                        // Received By are request-level anyway — there's
+                        // no separate per-item issuer/receiver in
+                        // material_issue_items — and Received Qty is
+                        // summarized there per item). Status stays here:
+                        // it IS real per-item data, qty_issued only gets
+                        // set once the store officer actually confirms
+                        // that specific line.
                         const esc = function (value) { return $('<div>').text(value == null ? '' : value).html(); };
                         const itemRows = (res.items || []).map(function (item) {
-                            // Requested and Received are now genuinely
-                            // separate columns — qty_issued stays null (not
-                            // silently defaulted to qty_requested) until the
-                            // store officer actually confirms issuing this
-                            // specific line, so "Received Qty" only ever
-                            // shows a real received amount, never implying
-                            // something was handed over before it was.
-                            const receivedQtyText = item.qty_issued != null ? item.qty_issued : '—';
                             // Same "Code, Name, SKU" convention services.blade.php
                             // already uses for a regitem's own option text
                             // elsewhere (see serviceIngredientOptions) — one
@@ -11992,9 +12008,8 @@ $useEthiopianBookingCalendar = !(
                             const itemStatusText = item.is_received ? 'Received' : 'Not Received';
                             const itemStatusClass = item.is_received ? 'text-success' : 'text-warning';
                             return '<tr><td>' + esc(itemText) + '</td><td>' + esc(item.unit || '—')
-                                + '</td><td>' + esc(item.qty_requested) + '</td><td>' + esc(receivedQtyText)
-                                + '</td><td class="' + itemStatusClass + ' font-weight-bold">' + esc(itemStatusText)
-                                + '</td><td>' + esc(issuedByText) + '</td><td>' + esc(receivedByText) + '</td></tr>';
+                                + '</td><td>' + esc(item.qty_requested) + '</td>'
+                                + '<td class="' + itemStatusClass + ' font-weight-bold">' + esc(itemStatusText) + '</td></tr>';
                         }).join('');
                         $('#assignment_material_issue_items_body').html(itemRows);
                     }
@@ -13039,7 +13054,7 @@ $useEthiopianBookingCalendar = !(
 
                 if (!tasks || !tasks.length) {
                     $body.html(
-                        '<tr><td class="text-center text-muted p-1" colspan="13">No assignments found.</td></tr>'
+                        '<tr><td class="text-center text-muted p-1" colspan="17">No assignments found.</td></tr>'
                     );
                     return;
                 }
@@ -13056,28 +13071,47 @@ $useEthiopianBookingCalendar = !(
                     const clientPhone = task.client_phone ? bookingInfoEscape(task.client_phone) : '';
                     const clientCell = '<span class="assignment-client-cell-name">' + clientName + '</span>'
                         + (clientPhone ? '<span class="assignment-client-cell-phone">' + clientPhone + '</span>' : '');
+                    const actionCell = `<a href="javascript:void(0)" class="employee-info-task-material-issue-btn" data-service-id="${task.id}" title="Treatment Package Info">
+                            <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
+                        </a>`;
 
                     $body.append(`
                         <tr>
                             <td class="font-weight-bold text-center">${index + 1}</td>
+                            <td>${bookingInfoEscape(task.booking_code)}</td>
                             <td>${clientCell}</td>
                             <td>${bookingInfoEscape(task.booking_type_label)}</td>
                             <td>${bookingInfoEscape(task.booking_mode_label)}</td>
                             <td>${bookingInfoEscape(task.service_name)}</td>
-                            <td>${bookingInfoEscape(bookingInfoTitle(task.selection_mode))}</td>
+                            <td>${bookingInfoEscape(task.booking_time)}</td>
                             <td>${bookingInfoEscape(task.checked_in_at)}</td>
                             <td>${bookingInfoEscape(task.floor)}</td>
                             <td>${bookingInfoEscape(task.room_name)}</td>
+                            <td>${bookingInfoEscape(bookingInfoTitle(task.selection_mode))}</td>
                             <td>${bookingInfoEscape(task.service_start_time)}</td>
                             <td>${bookingInfoEscape(task.service_finish_time)}</td>
+                            <td class="text-nowrap">${assignmentCustomerStatusBadge(task.status_name)}</td>
                             <td>${bookingInfoEscape(task.ticket_no)}</td>
+                            <td class="text-center">${actionCell}</td>
                             <td>${bookingInfoEscape(task.assignment_remark || '—')}</td>
                         </tr>
                     `);
                 });
 
-                initBookingInfoDetailsTable('#employeeInfoTasksTable');
+                // Column 1 — Booking Number (see the <thead> above: # is 0,
+                // Booking Number is 1) — rows need to already be adjacent
+                // per booking for this to actually merge into one group
+                // instead of splitting into repeats (see the query's own
+                // ORDER BY in assignmentEmployeeTasks()).
+                initBookingInfoDetailsTable('#employeeInfoTasksTable', 1);
             }
+
+            // Backs the Action column's per-row Treatment Package info icon
+            // below — a task here can belong to a completely different
+            // booking from any other row (unlike activeAssignmentBookingItems,
+            // which is always scoped to one booking), so it needs its own
+            // lookup rather than reusing that global.
+            let currentEmployeeInfoTasks = [];
 
             // Shared by both the Therapist Timing table's own info icon
             // (data-employee-id, a fixed value per row) and the Assign
@@ -13094,6 +13128,7 @@ $useEthiopianBookingCalendar = !(
                 }).done(function (response) {
                     const employee = response.employee || {};
                     const tasks = response.tasks || [];
+                    currentEmployeeInfoTasks = tasks;
 
                     $('#employee_info_title').text('Employee Information — ' + (employee.name || ''));
                     $('#employee_info_therapist').text(employee.name || 'N/A');
@@ -13116,6 +13151,23 @@ $useEthiopianBookingCalendar = !(
                 e.preventDefault();
                 e.stopPropagation();
                 openEmployeeInfoModal($(this).data('employee-id'));
+            });
+
+            // Employee Info modal's own per-row Treatment Package info icon
+            // — looks the task up by service id from currentEmployeeInfoTasks
+            // rather than activeAssignmentBookingItems, then reuses the same
+            // shared modal-population function every other Treatment
+            // Package info icon on this page does.
+            $(document).on('click', '.employee-info-task-material-issue-btn', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const serviceId = $(this).data('service-id');
+                const task = currentEmployeeInfoTasks.find(function (row) {
+                    return String(row.id) === String(serviceId);
+                });
+
+                showAssignmentRowMaterialIssueModal(serviceId, task);
             });
 
             // Inline info icon next to the Assign modal's own Therapist
@@ -14123,12 +14175,20 @@ $useEthiopianBookingCalendar = !(
                 table.on('search.dt draw.dt', applyHighlight);
             }
 
-            function initBookingInfoDetailsTable(tableSelector) {
+            // groupColumnIndex is optional — only employeeInfoTasksTable
+            // passes one (see renderEmployeeInfoTasks(), grouped by its
+            // Booking Number column) so every other caller of this shared
+            // initializer keeps behaving exactly as before. A numeric
+            // column index works for rowGroup.dataSrc here (rather than a
+            // named field like assignmentCustomersTable's own
+            // "booking_code_group") because this table is built from
+            // already-rendered DOM rows, not a named ajax/data source.
+            function initBookingInfoDetailsTable(tableSelector, groupColumnIndex) {
                 if (!$.fn.DataTable || $.fn.DataTable.isDataTable(tableSelector)) {
                     return;
                 }
 
-                const table = $(tableSelector).DataTable({
+                const options = {
                     paging: false,
                     searching: true,
                     info: false,
@@ -14141,7 +14201,13 @@ $useEthiopianBookingCalendar = !(
                         search: '',
                         searchPlaceholder: 'Search...'
                     }
-                });
+                };
+
+                if (typeof groupColumnIndex === 'number') {
+                    options.rowGroup = { dataSrc: groupColumnIndex };
+                }
+
+                const table = $(tableSelector).DataTable(options);
 
                 initBookingInfoTableHighlight(table);
             }
