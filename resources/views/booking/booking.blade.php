@@ -127,6 +127,23 @@
     min-width: 0;
 }
 
+/* Finish Time and Time Used, kept together as one grid cell instead of two
+   separate ones — with exactly 12 fields ahead of them, they land on the
+   exact last/first split of a row at every column count above (6, 4, 3, 2
+   all divide 12 evenly), so as separate grid items one of them always
+   wraps onto its own line by itself no matter the screen width. Bundling
+   them into a single cell that lays its own two labels out side by side
+   sidesteps that instead of chasing column counts. */
+.assignment-therapist-field-combo {
+    display: flex;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.assignment-therapist-field-combo > .assignment-therapist-field {
+    flex: 1 1 0;
+}
+
 @media (max-width: 1199.98px) {
     .assignment-therapist-card-fields {
         grid-template-columns: repeat(4, 1fr);
@@ -6164,7 +6181,7 @@ $useEthiopianBookingCalendar = !(
                      Print icon in the table triggered it. Thermal 80mm
                      stays the default; nothing changes for anyone who
                      never touches this. -->
-                <select id="assignment_ticket_paper_size" class="form-control form-control-sm mr-1" style="width: auto;" title="Paper size for Print">
+                <select id="assignment_ticket_paper_size" class="form-control form-control-sm mr-1" style="width: auto;" title="Paper size for Print" hidden>
                     <option value="thermal80" selected>Thermal (80mm)</option>
                     <option value="a5">A5</option>
                     <option value="a3">A3</option>
@@ -6521,7 +6538,7 @@ $useEthiopianBookingCalendar = !(
                      once. Visibility toggled in openAssignTherapistPicker()
                      based on whether anything has started/finished yet. -->
                 <button type="button" class="btn btn-info waves-effect" id="assignment_therapist_cancel_booking_action">
-                    <i class="fa-solid fa-ban mr-50"></i> Cancel Booking
+                    <i class="fa-solid fa-ban mr-50"></i> Cancel Service
                 </button>
                 <button type="button" class="btn btn-danger" data-dismiss="modal">
                     <i class="fas fa-times mr-50"></i> Close
@@ -10924,8 +10941,14 @@ $useEthiopianBookingCalendar = !(
                                 assignmentTherapistField('Floor', bookingInfoEscape(item.floor || 'N/A')) +
                                 assignmentTherapistField('Room', bookingInfoEscape(item.room_name || 'N/A')) +
                                 assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
-                                assignmentTherapistField('Finish Time', bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))) +
-                                assignmentTherapistField('Time Used', bookingInfoEscape(assignmentServiceTimeUsed(item))) +
+                                // Grouped into one grid cell (see
+                                // .assignment-therapist-field-combo) so Time
+                                // Used always renders right beside Finish
+                                // Time instead of wrapping onto its own line.
+                                '<div class="assignment-therapist-field-combo">' +
+                                    assignmentTherapistField('Finish Time', bookingInfoEscape(formatAssignmentDateTime(item.service_finish_time, 'time'))) +
+                                    assignmentTherapistField('Time Used', bookingInfoEscape(assignmentServiceTimeUsed(item))) +
+                                '</div>' +
                                 // Only once actually Finished — before that,
                                 // staff already have it from the Assign
                                 // confirmation/print flow; once done, it's
@@ -13179,9 +13202,9 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 showBookingActionConfirmation({
-                    title: 'Cancel Booking',
+                    title: 'Cancel Service',
                     message: 'Are you sure you want to cancel this booking? Every service on it will be cancelled.',
-                    confirmText: 'Cancel Booking',
+                    confirmText: 'Cancel Service',
                     requireReason: true,
                     reasonPlaceholder: 'Enter cancel reason',
                     reasonError: 'Cancel reason is required.',
