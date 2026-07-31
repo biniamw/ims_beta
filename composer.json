@@ -22,6 +22,7 @@
         "koolreport/laravel": "^2.0",
         "laravel/framework": "^8.12",
         "laravel/sanctum": "^2.15",
+        "laravel/telescope": "^5.21",
         "laravel/tinker": "^2.5",
         "laravel/ui": "^3.2",
         "laravelcollective/html": "^6.2",
@@ -41,6 +42,7 @@
         "yajra/laravel-datatables-oracle": "^9.17"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.7",
         "facade/ignition": "^2.5",
         "fakerphp/faker": "^1.9.1",
         "laravel/sail": "^1.0.1",
@@ -55,7 +57,7 @@
             "Database\\Seeders\\": "database/seeders/",
             "rlt3\\Barcode\\": "",
             "SamuelTerra22\\ReportGenerator\\": "src/"
-           
+
         }
     },
     "autoload-dev": {
@@ -79,13 +81,15 @@
         "laravel": {
             "providers": [
                 "SamuelTerra22\\ReportGenerator\\ServiceProvider"
-              ],
-              "aliases": {
+            ],
+            "aliases": {
                 "PdfReport": "SamuelTerra22\\ReportGenerator\\Facades\\PdfReportFacade",
                 "ExcelReport": "SamuelTerra22\\ReportGenerator\\Facades\\ExcelReportFacade",
                 "CSVReport": "SamuelTerra22\\ReportGenerator\\Facades\\CSVReportFacade::class"
-              },
-            "dont-discover": []
+            },
+            "dont-discover": [
+                "laravel/telescope"
+            ]
         }
     },
     "config": {

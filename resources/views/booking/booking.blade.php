@@ -7007,12 +7007,13 @@ $useEthiopianBookingCalendar = !(
                                       </select>
                                   </td>
                                   <td class="booking-time-cell">
-                                      <select name="booking_service_times[]" class="form-control booking-search-select booking-service-time-select" data-placeholder="Select Time">
+                                      <select  class="form-control booking-search-select booking-service-time-select" data-placeholder="Select Time">
                                           <option value=""></option>
                                           @foreach(($timeline ?? []) as $slot)
                                               <option value="{{ $slot['key'] }}">{{ $slot['time'] }}</option>
                                           @endforeach
                                       </select>
+                                      <input type="text" name="booking_service_times[]" class="form-control form-control-sm flatpickr-time booking_service_times" placeholder="Select time" autocomplete="off">
                                   </td>
                                   <td class="booking-action-cell text-center text-nowrap align-middle">
                                       <button type="button" class="btn btn-icon btn-flat-info btn-sm booking-add-child-service" title="Add service">
@@ -10921,7 +10922,13 @@ $useEthiopianBookingCalendar = !(
                     return;
                 }
 
-                $('#assignment_therapist_items_container .assignment-therapist-item-start-time').each(function () {
+                // Both the pending-row Start Time field and the brand-new
+                // "+ Add Service" row's own Booking Time field use this
+                // same flatpickr setup (see initAssignmentStartTimeFlatpickr()
+                // and addNewAssignmentTherapistRow()) — only the former was
+                // covered here before, which is why a new row's calendar
+                // stayed open no matter where else you clicked.
+                $('#assignment_therapist_items_container .assignment-therapist-item-start-time, #assignment_therapist_items_container .assignment-therapist-item-new-booked-time').each(function () {
                     const fp = this._flatpickr;
                     if (fp && fp.isOpen) {
                         fp.close();

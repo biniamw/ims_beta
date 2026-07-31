@@ -443,7 +443,7 @@ class CommodityReportController extends Controller
     //--------------End Stock Balance Report------------
     
     
-        //--------------Start Stock Value Report----------
+    //--------------Start Stock Value Report----------
     public function stockvaluerepindex(Request $request)
     {
         $companytype=DB::select('SELECT DISTINCT CASE WHEN transactions.customers_id=1 THEN 1 ELSE 2 END AS CompanyTypeValue,CASE WHEN transactions.customers_id=1 THEN "Owner" ELSE "Customer" END AS CompanyType,CONCAT(IFNULL(DATE(transactions.Date),"")) AS DataProp FROM transactions ORDER BY transactions.customers_id ASC');

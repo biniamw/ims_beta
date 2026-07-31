@@ -808,8 +808,8 @@ public function getAppointment(Request $request, $id)
         'vital_signs',
         'treatments',
         'radiography',
+        'cases',
         'actions',
-        'cases'
     ])
     ->select('dn_appointments.*')
     ->find($id);

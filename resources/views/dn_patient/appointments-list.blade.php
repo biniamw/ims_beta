@@ -12629,11 +12629,8 @@ function escapeHTML(str) {
             // 4. Handle card configuration reset interface logic
             $(document).on('click', '#btnResetFilters', function() {
                 $('#searchFilter, #dateRangeFilter').val('');
-
                 // Reset selection lists and force UI re-draw configurations
-                $('#visitingTypeFilter, #apptTypeFilter, #statusFilter, #queueForFilter').val([]).selectpicker(
-                    'refresh');
-
+                $('#visitingTypeFilter, #apptTypeFilter, #statusFilter, #queueForFilter').val([]).selectpicker('refresh');
                 loadAppointmentsCardView();
             });
             // --
@@ -19844,7 +19841,8 @@ function editRadiographyRecord(recordId) {
                 }
                 // 1. Data extraction with defaults
                 const cases = appointment.cases || [];
-                const hasActiveCase = appointment.havecase && cases.length > 0;
+
+                const hasActiveCase = cases.length > 0;
                 const NEW_CASE_TYPE = {{ config('dn_constants.new_case_type') }};
                 // 2. Build Display Logic
                 let caseHtml = 'New Case';
