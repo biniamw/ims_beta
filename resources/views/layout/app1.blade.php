@@ -1089,52 +1089,53 @@
                     </ul>
                     @endif
 
-                    @if (auth()->user()->can('ItemMovement-View') || auth()->user()->can('StoreBalanceReport-View')||auth()->user()->can('Inventory-Value-View')||auth()->user()->can('Reorder-View')||auth()->user()->can('FSNAnalysis-View'))
+                @if (auth()->user()->can('ItemMovement-View') || auth()->user()->can('StoreBalanceReport-View')||auth()->user()->can('Inventory-Value-View')||auth()->user()->can('Reorder-View')||auth()->user()->can('FSNAnalysis-View'))
                     <ul class="menu-content">
                         <li>
-                            <a class="d-flex align-items-center" href="#"><i data-feather="file"></i><span
-                                    class="menu-item text-truncate" data-i18n="Inventory">Inventory Report</span></a>
+                            <a class="d-flex align-items-center" href="#">
+                                <i data-feather="file"></i>
+                                <span class="menu-item text-truncate" data-i18n="Inventory">Inventory Report</span>
+                            </a>
                             <ul class="menu-content">
                                 @can('ItemMovement-View')
                                 <li>
-                                    <a class="d-flex align-items-center" href="{{ url('movementui') }}"><span
-                                            class="menu-item text-truncate" data-i18n="Inventory Movement">Inventory
-                                            Movement</span></a>
+                                    <a class="d-flex align-items-center" href="{{ url('movementui') }}">
+                                        <span class="menu-item text-truncate" data-i18n="Inventory Movement">Inventory Movement</span>
+                                    </a>
                                 </li>
                                 @endcan
                                 @can('StoreBalanceReport-View')
                                 <li>
-                                    <a class="d-flex align-items-center" href="{{ url('balanceui') }}"><span
-                                            class="menu-item text-truncate" data-i18n="Store Balance Report">Store
-                                            Balance Report</span></a>
+                                    <a class="d-flex align-items-center" href="{{ url('balanceui') }}">
+                                        <span class="menu-item text-truncate" data-i18n="Store Balance Report">Store Balance Report</span>
+                                    </a>
                                 </li>
                                 @endcan
                                 @can('Inventory-Value-View')
                                 <li>
-                                    <a class="d-flex align-items-center" href="value"><span
-                                            class="menu-item text-truncate" data-i18n="Invetory Value Report">Inventory
-                                            Value Report</span></a>
+                                    <a class="d-flex align-items-center" href="value">
+                                        <span class="menu-item text-truncate" data-i18n="Invetory Value Report">Inventory Value Report</span>
+                                    </a>
                                 </li>
                                 @endcan
                                 @can('Reorder-View')
                                 <li>
-                                    <a class="d-flex align-items-center" href="reorder"><span
-                                            class="menu-item text-truncate" data-i18n="Reorder Report">Reorder
-                                            Report</span></a>
+                                    <a class="d-flex align-items-center" href="reorder">
+                                        <span class="menu-item text-truncate" data-i18n="Reorder Report">Reorder Report</span>
+                                    </a>
                                 </li>
                                 @endcan
                                 @can('FSNAnalysis-View')
                                 <li>
-                                    <a class="d-flex align-items-center" href="fsn"><span
-                                            class="menu-item text-truncate" data-i18n="FSN Analysis Report">FSN Analysis
-                                            Report</span></a>
+                                    <a class="d-flex align-items-center" href="fsn">
+                                        <span class="menu-item text-truncate" data-i18n="FSN Analysis Report">FSN Analysis Report</span>
+                                    </a>
                                 </li>
                                 @endcan
                             </ul>
                         </li>
-                </li>
-            </ul>
-            @endif
+                    </ul>
+                @endif
 
                 @if (auth()->user()->can('Bank-Report'))
                     <ul class="menu-content">

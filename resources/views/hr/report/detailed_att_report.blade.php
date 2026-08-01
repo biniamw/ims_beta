@@ -1605,16 +1605,11 @@
             if (!Array.isArray(columnsToMerge)) {
                 columnsToMerge = [columnsToMerge];
             }
-            
-            console.log('=== MERGE WITHIN DATE GROUPS ===');
-            console.log('Columns to merge:', columnsToMerge);
-            
+             
             // Find all date group headers
             var $dateGroups = $('tr.date-group');
-            console.log('Found ' + $dateGroups.length + ' date groups');
             
             if ($dateGroups.length === 0) {
-                console.log('No date groups found!');
                 return;
             }
             
@@ -1622,7 +1617,6 @@
             $dateGroups.each(function(index) {
                 var $dateHeader = $(this);
                 var groupId = $dateHeader.data('group');
-                console.log('Processing date group: ' + groupId);
                 
                 // Find all rows between this date header and the next date header or employee footer
                 var $rows = [];
@@ -1651,8 +1645,6 @@
                     $rows.push($currentRow);
                     $currentRow = $currentRow.next();
                 }
-                
-                console.log('Found ' + $rows.length + ' data rows in this date group');
                 
                 if ($rows.length < 2) {
                     return;
@@ -1719,7 +1711,6 @@
                     }
                     
                     if (count > 1) {
-                        console.log('Merging ' + count + ' rows starting at ' + i + ' in date group');
                         mergedCount++;
                         
                         // Apply merge for each column
@@ -1744,11 +1735,7 @@
                     
                     i = j;
                 }
-                
-                console.log('Date group: ' + mergedCount + ' merges applied');
             });
-            
-            console.log('=== MERGE COMPLETE ===');
         }
     </script>
 @endsection
