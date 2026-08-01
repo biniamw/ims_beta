@@ -78,7 +78,6 @@
     @yield('styles')
 
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/extended-style.css') }}" />
-    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/custom-sticky-header.css') }}" />
 </head>
 <!-- END: Head-->
 
@@ -121,17 +120,14 @@
                         <span class="avatar-status-online"></span>
                     </span>
                 </a>
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user"><a
-                            class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
-                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                        document.getElementById('logout-form').submit();">
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user">
+                        <a class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
+                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
                             <i class="mr-50" data-feather="power"></i> {{ __('Logout') }}
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                             @csrf
                         </form>
-                        {{-- <a class="dropdown-item" href="page-auth-login-v2"><i class="mr-50"
-                                data-feather="power"></i> Logout</a> --}}
                     </div>
                 </li>
             </ul>

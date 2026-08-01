@@ -102,14 +102,13 @@ class HRReportController extends Controller
         }
 
         $query = DB::select("select CONCAT(employees.name,' [',employees.EmployeeID,']') AS employee_name_id,branches.BranchName AS branch_name,departments.DepartmentName AS department_name,positions.PositionName AS position_name,
-            (select CONCAT(FLOOR(SUM(COALESCE(timetables.WorkTime, 0)) / 60), 'H:',SUM(COALESCE(timetables.WorkTime, 0)) % 60, 'M') from shiftschedule_timetables left join shiftschedules on shiftschedule_timetables.shiftschedules_id=shiftschedules.id left join timetables on shiftschedule_timetables.timetables_id=timetables.id where shiftschedules.employees_id=attendance_summaries.employees_id and shiftschedule_timetables.Date >= '$start_date' and shiftschedule_timetables.Date <= '$end_date' and shiftschedule_timetables.timetables_id>1) as duty_time,
-            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.WorkingTimeAmount, 0)) / 60), 'H:',SUM(COALESCE(attendance_summaries.WorkingTimeAmount, 0)) % 60, 'M') AS working_hour,
-            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.BreakTimeAmount, 0)) / 60), 'H:',SUM(COALESCE(attendance_summaries.BreakTimeAmount, 0)) % 60, 'M') AS break_hour,
-            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.TotalOvertimeAmount, 0)) / 60), 'H:',SUM(COALESCE(attendance_summaries.TotalOvertimeAmount, 0)) % 60, 'M') AS total_ot_hour,
-            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.WorkingTimeAmount, 0)) / 60), 'H:',SUM(COALESCE(att_summ.WorkingTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=13 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as offschedule_presence_hour,
-            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.LateCheckInTimeAmount, 0)) / 60), 'H:',SUM(COALESCE(att_summ.LateCheckInTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=4 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as late_punch_in_hour,
-            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.EarlyCheckOutTimeAmount, 0)) / 60), 'H:',SUM(COALESCE(att_summ.EarlyCheckOutTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=6 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as early_punch_out_hour,
-            (select ROUND((SUM(COALESCE(att_summ.LateCheckInTimeAmount, 0)) / 60), 2) + ROUND((SUM(COALESCE(att_summ.EarlyCheckOutTimeAmount, 0)) / 60), 2) from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=14 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as late_punchin_early_punchout_hour,
+            (select CONCAT(FLOOR(SUM(COALESCE(timetables.WorkTime, 0)) / 60), 'H,',SUM(COALESCE(timetables.WorkTime, 0)) % 60, 'M') from shiftschedule_timetables left join shiftschedules on shiftschedule_timetables.shiftschedules_id=shiftschedules.id left join timetables on shiftschedule_timetables.timetables_id=timetables.id where shiftschedules.employees_id=attendance_summaries.employees_id and shiftschedule_timetables.Date >= '$start_date' and shiftschedule_timetables.Date <= '$end_date' and shiftschedule_timetables.timetables_id>1) as duty_time,
+            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.WorkingTimeAmount, 0)) / 60), 'H,',SUM(COALESCE(attendance_summaries.WorkingTimeAmount, 0)) % 60, 'M') AS working_hour,
+            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.BreakTimeAmount, 0)) / 60), 'H,',SUM(COALESCE(attendance_summaries.BreakTimeAmount, 0)) % 60, 'M') AS break_hour,
+            CONCAT(FLOOR(SUM(COALESCE(attendance_summaries.TotalOvertimeAmount, 0)) / 60), 'H,',SUM(COALESCE(attendance_summaries.TotalOvertimeAmount, 0)) % 60, 'M') AS total_ot_hour,
+            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.WorkingTimeAmount, 0)) / 60), 'H,',SUM(COALESCE(att_summ.WorkingTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=13 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as offschedule_presence_hour,
+            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.LateCheckInTimeAmount, 0)) / 60), 'H,',SUM(COALESCE(att_summ.LateCheckInTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status IN(4,14) and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as late_punch_in_hour,
+            (select CONCAT(FLOOR(SUM(COALESCE(att_summ.EarlyCheckOutTimeAmount, 0)) / 60), 'H,',SUM(COALESCE(att_summ.EarlyCheckOutTimeAmount, 0)) % 60, 'M') from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status IN(6,14) and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as early_punch_out_hour,
             (select count(*) from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=2 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as total_present,
             (select count(*) from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=1 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as total_absent, 
             (select count(*) from attendance_summaries as att_summ where att_summ.employees_id=attendance_summaries.employees_id AND att_summ.Status=3 and att_summ.Date >= '$start_date' and att_summ.Date <= '$end_date') as partial_present,
@@ -209,9 +208,9 @@ class HRReportController extends Controller
             COALESCE(s.ShiftName, '') AS Shift,  
             employees.EmployeeID,employees.name AS employee_name,branches.BranchName AS branch_name,
             departments.DepartmentName AS department_name,positions.PositionName AS positions_name,
-            CASE WHEN tt.WorkTime > 0 THEN DATE_FORMAT(SEC_TO_TIME(tt.WorkTime * 60), '%HH:%iM') ELSE '' END AS DutyHour,
+            CASE WHEN tt.WorkTime > 0 THEN DATE_FORMAT(SEC_TO_TIME(tt.WorkTime * 60), '%HH,%iM') ELSE '-' END AS DutyHour,
             CASE WHEN tt.id > 1 THEN COALESCE(CONCAT(tt.TimetableName, ' (',tt.OnDutyTime,'-',tt.OffDutyTime,')'), '') ELSE '-' END AS TimetableName,
-            IF(al.Time IS NOT NULL, CONCAT(al.Time,' | ',TIME_FORMAT(al.Time, '%h:%i %p')), '') AS Time,
+            IF(al.Time IS NOT NULL, CONCAT(al.Time,' | ',TIME_FORMAT(al.Time, '%h:%i %p')), '-') AS Time,
             IF(al.Time IS NOT NULL, CONCAT(
                 COALESCE(
                     CASE 
@@ -227,18 +226,22 @@ class HRReportController extends Controller
                     ELSE 'Excel-Import'
                 END,
                 ')'
-            ), '') AS Type,
-            CASE WHEN asu.WorkingTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkingTimeAmount * 60), '%HH %iM') ELSE '' END AS WorkingHour,
-            CASE WHEN asu.WorkHourPending  > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkHourPending * 60), '%HH %iM') ELSE '' END AS WorkingHourPending,
-            CASE WHEN asu.BreakTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakTimeAmount * 60), '%HH %iM') ELSE '' END AS BreakHour,
-            CASE WHEN asu.BreakHourPending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakHourPending * 60), '%HH %iM') ELSE '' END AS BreakHourPending,
-            CASE WHEN asu.TotalOvertimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.TotalOvertimeAmount * 60), '%HH %iM') ELSE '' END AS Overtime,
-            CASE WHEN asu.OvertimePending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.OvertimePending * 60), '%HH %iM') ELSE '' END AS OvertimePending,
-            CASE WHEN asu.BeforeOnDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BeforeOnDutyTimeAmount * 60), '%HH %iM') ELSE '' END AS EarlyPunchIn,
-            CASE WHEN asu.LateCheckInTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.LateCheckInTimeAmount * 60), '%HH %iM') ELSE '' END AS LatePunchIn,
-            CASE WHEN asu.AfterOffDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.AfterOffDutyTimeAmount * 60), '%HH %iM') ELSE '' END AS LatePunchOut,
-            CASE WHEN asu.EarlyCheckOutTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.EarlyCheckOutTimeAmount * 60), '%HH %iM') ELSE '' END AS EarlyPunchOut,
-            CASE WHEN lr.LookupName IS NOT NULL OR lr.LookupName!='' THEN lr.LookupName ELSE '' END AS AttendanceStatus
+            ), '-') AS Type,
+            CASE WHEN asu.WorkingTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkingTimeAmount * 60), '%HH,%iM') ELSE '-' END AS WorkingHour,
+            CASE WHEN asu.WorkHourPending  > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkHourPending * 60), '%HH,%iM') ELSE '-' END AS WorkingHourPending,
+            CASE WHEN asu.BreakTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakTimeAmount * 60), '%HH,%iM') ELSE '-' END AS BreakHour,
+            CASE WHEN asu.BreakHourPending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakHourPending * 60), '%HH,%iM') ELSE '-' END AS BreakHourPending,
+            CASE WHEN asu.TotalOvertimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.TotalOvertimeAmount * 60), '%HH,%iM') ELSE '-' END AS Overtime,
+            CASE WHEN asu.OvertimePending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.OvertimePending * 60), '%HH,%iM') ELSE '-' END AS OvertimePending,
+            CASE WHEN asu.BeforeOnDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BeforeOnDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchIn,
+            CASE WHEN asu.LateCheckInTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.LateCheckInTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchIn,
+            CASE WHEN asu.AfterOffDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.AfterOffDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchOut,
+            CASE WHEN asu.EarlyCheckOutTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.EarlyCheckOutTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchOut,
+            CASE WHEN lr.LookupName IS NOT NULL OR lr.LookupName!='' THEN lr.LookupName ELSE '-' END AS AttendanceStatus,
+            asu.*,
+            tt.WorkTime,
+            st.Date,
+            tt.id AS timetable_id
 
         FROM
             (SELECT st.*
