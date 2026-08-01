@@ -1157,7 +1157,7 @@
                     </ul>
                 @endif
 
-                @if (auth()->user()->can('General-Attendance-Report-View'))
+                @if (auth()->user()->can('General-Attendance-Report-View') || auth()->user()->can('Detailed-Attendance-Report-View'))
                     <ul class="menu-content">
                         <li>
                             <a class="d-flex align-items-center" href="#">
@@ -1165,18 +1165,22 @@
                                 <span class="menu-item text-truncate" data-i18n="HR Report">HR Report</span>
                             </a>
                             <ul class="menu-content">
+                                @can('General-Attendance-Report-View')
                                 <li>
                                     <a class="d-flex align-items-center" href="{{ url('general_att_report') }}">
                                         <i data-feather="circle"></i>
                                         <span class="menu-item text-truncate" data-i18n="General Attendance Report">General Attendance Report</span>
                                     </a>
                                 </li>
+                                @endcan
+                                @can('Detailed-Attendance-Report-View')
                                 <li>
                                     <a class="d-flex align-items-center" href="{{ url('detailed_att_report') }}">
                                         <i data-feather="circle"></i>
                                         <span class="menu-item text-truncate" data-i18n="Detailed Attendance Report">Detailed Attendance Report</span>
                                     </a>
                                 </li>
+                                @endcan
                             </ul>
                         </li>
                     </ul>
