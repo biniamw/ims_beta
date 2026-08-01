@@ -2,7 +2,7 @@
 @section('title')
 @endsection
 @section('content')
-@can('General-Attendance-Report-View')
+@can('Detailed-Attendance-Report-View')
     <div class="app-content content">
         <section id="responsive-datatable">
             <div class="row">
