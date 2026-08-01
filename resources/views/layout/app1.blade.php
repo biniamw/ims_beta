@@ -78,11 +78,6 @@
     @yield('styles')
 
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/extended-style.css') }}" />
-
-    <script>
-        window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
-        window.Laravel.userId = {{auth()->user()->id}}
-    </script>
 </head>
 <!-- END: Head-->
 
@@ -125,17 +120,14 @@
                         <span class="avatar-status-online"></span>
                     </span>
                 </a>
-                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user"><a
-                            class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
-                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();
-                                        document.getElementById('logout-form').submit();">
+                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdown-user">
+                        <a class="dropdown-item" href="profile"><i class="mr-50" data-feather="user"></i> Profile</a>
+                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();">
                             <i class="mr-50" data-feather="power"></i> {{ __('Logout') }}
                         </a>
                         <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                             @csrf
                         </form>
-                        {{-- <a class="dropdown-item" href="page-auth-login-v2"><i class="mr-50"
-                                data-feather="power"></i> Logout</a> --}}
                     </div>
                 </li>
             </ul>
@@ -1179,6 +1171,12 @@
                                         <span class="menu-item text-truncate" data-i18n="General Attendance Report">General Attendance Report</span>
                                     </a>
                                 </li>
+                                <li>
+                                    <a class="d-flex align-items-center" href="{{ url('detailed_att_report') }}">
+                                        <i data-feather="circle"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Detailed Attendance Report">Detailed Attendance Report</span>
+                                    </a>
+                                </li>
                             </ul>
                         </li>
                     </ul>
@@ -1395,6 +1393,10 @@
     <button class="btn btn-primary btn-icon scroll-top" type="button"><i data-feather="arrow-up"></i></button>
     <!-- END: Footer-->
 
+    <script>
+        window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
+        window.Laravel.userId = {{auth()->user()->id}}
+    </script>
     <!-- BEGIN: Vendor JS-->
     <script type="text/javascript" src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
     <!-- BEGIN Vendor JS-->
