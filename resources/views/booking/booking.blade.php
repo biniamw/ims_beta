@@ -799,6 +799,14 @@
     min-width:160px;
 }
 
+/* Booking Time's flatpickr input (and its altInput, when 12h format is on
+   — see initBookingServiceTimeFlatpickr()) left-aligned its placeholder/
+   value like a plain text field by default, out of step with how
+   centered this column reads next to the rest of the row. */
+#bookingModal .booking-time-cell input {
+    text-align: center;
+}
+
 #bookingModal .booking-action-cell{
     min-width:150px;
 }
@@ -2200,11 +2208,11 @@
     right: 0;
     bottom: 0;
     margin: 0;
-    /* 60% wider than the original 420px — the Basic Information card grew
-       from single-column to paired fields and the Items table gained 3
-       more columns (Item Code/Barcode/Status), both of which needed the
-       extra room. */
-    width: 672px;
+    /* Originally 420px, widened 60% to 672px as the Basic Information card
+       grew from single-column to paired fields and the Items table gained
+       3 more columns (Item Code/Barcode/Status); widened a further 40% on
+       top of that (672px * 1.4 = 941px) per client request. */
+    width: 941px;
     max-width: 100vw;
     height: 100vh;
     transform: translateX(100%);
@@ -6105,7 +6113,7 @@ $useEthiopianBookingCalendar = !(
                                                 <th>Service</th>
                                                 <th>Selection Mode</th>
                                                 <th>Therapist</th>
-                                                <th>Starting Time</th>
+                                                <th>Booking Time</th>
                                                 <th>Check-in Time</th>
                                                 <th>Floor</th>
                                                 <th>Room</th>
@@ -6555,7 +6563,7 @@ $useEthiopianBookingCalendar = !(
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header booking-info-modal-header">
-                <h4 class="modal-title font-weight-bold mb-0" id="employee_info_title">Employee Information</h4>
+                <h4 class="modal-title font-weight-bold mb-0" id="employee_info_title"> Therapist Assignment Information</h4>
                 <button type="button" class="close ml-1" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -6591,22 +6599,21 @@ $useEthiopianBookingCalendar = !(
                                                     <th>Service Type</th>
                                                     <th>Booking Mode</th>
                                                     <th>Service</th>
+                                                    <th>Selection Mode</th>
                                                     <th>Booking Time</th>
                                                     <th>Check-In Time</th>
                                                     <th>Floor</th>
                                                     <th>Room</th>
-                                                    <th>Selection Mode</th>
                                                     <th>Start Time</th>
                                                     <th>Finish Time</th>
-                                                    <th>Status</th>
                                                     <th>Ticket No</th>
+                                                    <th>Status</th>
                                                     <th>Action</th>
-                                                    <th>Remark</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="employee_info_tasks_body">
                                                 <tr>
-                                                    <td class="text-center text-muted p-1" colspan="17">No assignments found.</td>
+                                                    <td class="text-center text-muted p-1" colspan="16">No assignments found.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -7643,11 +7650,11 @@ $useEthiopianBookingCalendar = !(
         // client-side pre-check (batchConflict below) actually matches
         // whatever the admin configured, not a stale fixed number.
         const assignmentGapMinutes = @json((int) ($bookingTimeSetting->service_gap_minutes ?? 30));
-        // Booking Time's own flatpickr (see initBookingServiceTimeFlatpickr())
-        // uses this as its minuteIncrement — store()'s own validation rejects
-        // an items.*.service_time that doesn't land on this exact segment
-        // boundary, so a free-typed/picked time has to stay aligned to it too.
-        const bookingServiceTimeSegmentMinutes = @json((int) ($bookingTimeSetting->segment_minutes ?? 30));
+        // Mirrors the same setting assignmentAvailableTherapists() reads
+        // server-side — only used here to pick which "nobody available"
+        // message actually fits (see the therapist-loader's own comment
+        // below), the real gating already happened server-side.
+        const requirePunchInTherapist = @json((bool) ($bookingTimeSetting->require_punch_in_therapist ?? true));
         // Every-minute (not the booking form's coarser segment_minutes)
         // slot list for the Assign modal's Start Time picker — exported
         // here since the Assign modal's rows are built client-side, after
@@ -8935,11 +8942,12 @@ $useEthiopianBookingCalendar = !(
         }
 
         // Booking Time is a free time picker, not a fixed-slot dropdown —
-        // minuteIncrement (not a hardcoded step) keeps every pick aligned to
-        // whatever the admin configured, since store()'s own validation
-        // rejects an items.*.service_time that doesn't land on that exact
-        // segment boundary. Idempotent (checks ._flatpickr first) so it's
-        // safe to call from every row-clone/reload path that already calls
+        // minuteIncrement is 1 (see below) so the up/down arrows and typed
+        // entry both move a minute at a time, not snapped to the old
+        // segment_minutes step. store()'s own validator dropped that
+        // constraint too, checking a same-client Service Gap instead.
+        // Idempotent (checks ._flatpickr first) so it's safe to call from
+        // every row-clone/reload path that already calls
         // initBookingModalSelects() for the other, select2-based fields.
         function initBookingServiceTimeFlatpickr($input, presetValue) {
             if (!$.fn.flatpickr || !$input || !$input.length || $input[0]._flatpickr) {
@@ -8953,6 +8961,16 @@ $useEthiopianBookingCalendar = !(
             // this ever runs) without each one needing to pass its own
             // presetValue explicitly.
             const initialValue = presetValue || $input.val() || undefined;
+            // Reentrancy guard for onChange below — jQuery's .trigger('change')
+            // also reaches flatpickr's own native change/input listener (the
+            // one that parses manually-typed text and calls setDate()),
+            // which fires this same onChange again, which triggers 'change'
+            // again, forever — a real "Maximum call stack size exceeded"
+            // crash, and specifically only once there's already a value to
+            // keep re-parsing (an empty field has nothing to loop on, which
+            // is why a fresh Add row never showed this but every Edit row,
+            // pre-filled from fillBookingModalRow(), did).
+            let firingChange = false;
 
             $input.flatpickr({
                 enableTime: true,
@@ -8963,9 +8981,17 @@ $useEthiopianBookingCalendar = !(
                 altInput: use12Hour,
                 altFormat: 'h:i K',
                 altInputClass: 'form-control',
-                minuteIncrement: bookingServiceTimeSegmentMinutes,
+                // Free-typed to the minute — per client request, no longer
+                // snapped to the configured segment (see store()'s own
+                // validator, which dropped that same constraint server-
+                // side in favor of a same-client Service Gap check).
+                minuteIncrement: 1,
                 defaultDate: initialValue,
                 onChange: function () {
+                    if (firingChange) {
+                        return;
+                    }
+
                     // flatpickr's own native change dispatch isn't reliable
                     // enough inside a table whose rows get cloned/reset —
                     // trigger it explicitly so the existing validation-
@@ -8976,7 +9002,10 @@ $useEthiopianBookingCalendar = !(
                     // exactly the signal the Reschedule modal's own
                     // touched-tracking needs — same behavior the old
                     // select2:select handler this replaces relied on.
+                    firingChange = true;
                     $input.trigger('change');
+                    firingChange = false;
+
                     $('#bookingModal').data('rescheduleTimeTouched', true);
                     if (typeof syncRescheduleSaveButtonState === 'function') {
                         syncRescheduleSaveButtonState();
@@ -8984,7 +9013,12 @@ $useEthiopianBookingCalendar = !(
                 }
             });
 
-            applyPastTimeMaskToSelect($input);
+            // false — see applyPastTimeMaskToSelect()'s own comment: this is
+            // construction time, so any value already sitting in $input is
+            // either empty (fresh Add) or a genuinely saved one being
+            // restored (Edit), never a stale in-progress pick worth
+            // destroying.
+            applyPastTimeMaskToSelect($input, false);
         }
 
         // flatpickr's own outside-click-close should already handle this,
@@ -9025,7 +9059,18 @@ $useEthiopianBookingCalendar = !(
         // since every call site already used it and the concept (mask past
         // times for this field) hasn't changed, just how it's enforced:
         // flatpickr's own minTime instead of disabling <option> elements.
-        function applyPastTimeMaskToSelect($select) {
+        // allowClear (default true) skips the destructive clear-if-already-
+        // past step below — initBookingServiceTimeFlatpickr() passes false
+        // right after construction, since at that point fp.input.value can
+        // be a genuinely saved value being restored for Edit (e.g. an
+        // existing 10:20 AM booking, opened for editing at 6 PM), not a
+        // stale in-progress pick — wiping that the instant the field
+        // initializes showed a blank "Select time" for every already-saved
+        // row whose time had simply passed since it was booked. minTime
+        // still applies either way, so the calendar UI still won't let
+        // anyone PICK a new past time — this only stops an already-valid
+        // saved one from being retroactively destroyed on load.
+        function applyPastTimeMaskToSelect($select, allowClear = true) {
             if (!$select || !$select.length) {
                 return;
             }
@@ -9040,7 +9085,7 @@ $useEthiopianBookingCalendar = !(
 
             fp.set('minTime', minTime);
 
-            if (minTime && fp.input.value && fp.input.value < minTime) {
+            if (allowClear && minTime && fp.input.value && fp.input.value < minTime) {
                 fp.clear();
             }
         }
@@ -10409,12 +10454,6 @@ $useEthiopianBookingCalendar = !(
             // there before instead of starting blank. One-shot: consumed
             // and deleted the moment that row's pending card is built.
             let assignmentUndoPreservedValues = {};
-            // Whether any service on the currently-open booking has
-            // actually started or finished — recomputed each time
-            // openAssignTherapistPicker() runs, read by
-            // syncAssignmentTherapistActionsVisibility() to decide Cancel
-            // Booking's visibility.
-            let activeAssignmentAnyServiceStartedOrFinished = false;
 
             // Start Service / Finish Service / Undo Assignment moved into
             // the Assign modal's own footer buttons, operating on whichever
@@ -10459,9 +10498,17 @@ $useEthiopianBookingCalendar = !(
                     const serviceText = isWithoutService
                         ? '<span class="text-warning font-weight-bold">Without service</span>'
                         : (item.service_name ? bookingInfoEscape(item.service_name) : '<span class="text-muted">N/A</span>');
+                    // Same Therapist Work Info icon/title the Assign modal's
+                    // own Therapist select uses (assignmentTherapistFieldLabelWithInfo())
+                    // — .assignment-employee-info-btn's delegated click handler
+                    // already opens the Employee Info modal for whatever
+                    // employee id it's given, this just gives it a row to
+                    // attach to here.
                     const therapistText = isWithoutService
                         ? '<span class="text-muted">—</span>'
-                        : bookingInfoEscape(item.therapist_name || 'N/A');
+                        : bookingInfoEscape(item.therapist_name || 'N/A') + (item.therapists_id
+                            ? ` <a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${item.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a>`
+                            : '');
                     const statusCell = isWithoutService
                         ? '<span class="text-muted">—</span>'
                         : assignmentCustomerStatusBadge(assignmentServiceStatusLabel(item));
@@ -10845,7 +10892,14 @@ $useEthiopianBookingCalendar = !(
                         const therapists = response.therapists || [];
 
                         if (!therapists.length) {
-                            $select.html('<option value="">No punched-in therapist available</option>').prop('disabled', true);
+                            // "No punched-in" only actually explains the gap
+                            // when that's still required — with the setting
+                            // off, an empty list means no active employee is
+                            // skilled for this category at all.
+                            const emptyText = requirePunchInTherapist
+                                ? 'No punched-in therapist available'
+                                : 'No therapist available for this category';
+                            $select.html('<option value="">' + emptyText + '</option>').prop('disabled', true);
                             refreshSelectpicker($select);
                             return;
                         }
@@ -10870,7 +10924,7 @@ $useEthiopianBookingCalendar = !(
                             // Bootstrap utility classes work here same as
                             // anywhere else in the app.
                             const optionClass = t.services_today ? ' class="text-warning font-weight-bold"' : '';
-                            return '<option value="' + t.id + '"' + optionClass + ' data-name="' + bookingInfoEscape(t.name) + '" data-services-today="' + (t.services_today || 0) + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
+                            return '<option value="' + t.id + '"' + optionClass + ' data-name="' + bookingInfoEscape(t.name) + '" data-services-today="' + (t.services_today || 0) + '" data-busy-with="' + bookingInfoEscape(t.busy_with || '') + '">' + bookingInfoEscape(t.name) + punchIn + workedToday + '</option>';
                         }).join('');
 
                         $select.html('<option value="">Select therapist</option>' + options).prop('disabled', false);
@@ -10914,7 +10968,14 @@ $useEthiopianBookingCalendar = !(
                 const typeLabel = String(item.booking_type || '').toLowerCase() === 'salon' ? 'Salon' : 'Spa';
                 const bookingModeText = item.direct_booking ? 'Direct' : 'Booking';
                 const statusLabel = assignmentServiceStatusLabel(item);
-                const state = item.service_finish_time ? 'finished' : (item.service_start_time ? 'started' : 'assigned');
+                // Checked first — a cancelled service (see
+                // cancelBookingService()) can only ever have been cancelled
+                // before it started, so it'd otherwise fall through to
+                // 'assigned' here and show Manage Assignment's "Back to
+                // Checked In" Undo instead of "Uncancel".
+                const state = item.cancelled_at
+                    ? 'cancelled'
+                    : (item.service_finish_time ? 'finished' : (item.service_start_time ? 'started' : 'assigned'));
                 const actionsCell = `<a href="javascript:void(0)" class="assignment-row-material-issue-btn" data-service-id="${item.id}" title="Treatment Package Info">
                         <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
                     </a>`;
@@ -10937,7 +10998,9 @@ $useEthiopianBookingCalendar = !(
                                 assignmentTherapistField('Booking Time', bookingInfoEscape(item.display_time || 'N/A')) +
                                 assignmentTherapistField('Check-In Time', bookingInfoEscape(formatAssignmentDateTime(item.checked_in_at, 'time'))) +
                                 assignmentTherapistField('Selection Mode', bookingInfoEscape(bookingInfoTitle(item.selection_mode || 'assignment'))) +
-                                assignmentTherapistField('Therapist', bookingInfoEscape(item.therapist_name || 'N/A')) +
+                                assignmentTherapistField('Therapist', bookingInfoEscape(item.therapist_name || 'N/A') + (item.therapists_id
+                                    ? ` <a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${item.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a>`
+                                    : '')) +
                                 assignmentTherapistField('Floor', bookingInfoEscape(item.floor || 'N/A')) +
                                 assignmentTherapistField('Room', bookingInfoEscape(item.room_name || 'N/A')) +
                                 assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
@@ -10983,7 +11046,14 @@ $useEthiopianBookingCalendar = !(
             const assignmentUndoLabels = {
                 assigned: 'Back to Checked In',
                 started: 'Back to Assigned',
-                finished: 'Back to Started'
+                finished: 'Back to Started',
+                // Not really "one stage earlier" like the other three — a
+                // cancelled service restores straight back to whatever its
+                // floor/start/finish fields still say (see
+                // uncancelBookingService()) — but it shares this same
+                // single Undo button/click handler rather than a separate
+                // one, so it lives in this map too.
+                cancelled: 'Uncancel'
             };
 
             // Which "bucket" a card's checkbox belongs to for same-status
@@ -11024,13 +11094,15 @@ $useEthiopianBookingCalendar = !(
                     .toggle(state === 'pending' || isNewRow)
                     .html('<i class="fa-solid fa-user-check mr-50"></i> ' + (isNewRow ? 'Save' : 'Assign'));
 
-                // Whole-booking action (see openAssignTherapistPicker()),
-                // but still gated on a row actually being checked — same
-                // "deliberate selection" gesture Start/Finish/Undo/Assign
-                // above all require, rather than always being available
-                // regardless of what's checked.
+                // Row-scoped (see cancelBookingService()) — exactly one
+                // row checked, not a brand-new unsaved "+ Add Service" row,
+                // and not yet started/finished/already-cancelled
+                // (cancelling something already in progress or already
+                // cancelled isn't what this is for; Undo above covers both
+                // walking a started/finished row back and restoring an
+                // already-cancelled one).
                 $('#assignment_therapist_cancel_booking_action')
-                    .toggle($checked.length > 0 && !activeAssignmentAnyServiceStartedOrFinished);
+                    .toggle($checked.length === 1 && !isNewRow && state !== 'started' && state !== 'finished' && state !== 'cancelled');
 
                 // Only one card in the whole list (the same "nothing to
                 // choose between" case the pre-check above cares about) —
@@ -11077,6 +11149,14 @@ $useEthiopianBookingCalendar = !(
                 }
 
                 const use12Hour = bookingTimeFormat === '12h';
+                // Reentrancy guard — see initBookingServiceTimeFlatpickr()'s
+                // identical one for the full explanation: without it,
+                // .trigger('change') below can loop back through flatpickr's
+                // own native change listener into this same onChange forever
+                // ("Maximum call stack size exceeded"), whenever the field
+                // already has a value to keep re-parsing (a preset start
+                // time for an existing row, not a brand-new blank one).
+                let firingChange = false;
 
                 $input.flatpickr({
                     enableTime: true,
@@ -11087,15 +11167,27 @@ $useEthiopianBookingCalendar = !(
                     altInput: use12Hour,
                     altFormat: 'h:i K',
                     altInputClass: 'form-control form-control-sm',
+                    // Free-typed to the minute, same as Booking Time's own
+                    // flatpickr (initBookingServiceTimeFlatpickr) — this was
+                    // the one time field left still falling back to
+                    // flatpickr's own default (5 minutes) instead of that
+                    // same 1-minute freedom.
+                    minuteIncrement: 1,
                     minTime: minTime || undefined,
                     defaultDate: presetValue || minTime || undefined,
                     onChange: function () {
+                        if (firingChange) {
+                            return;
+                        }
+
                         // flatpickr's own native change dispatch isn't
                         // reliable enough inside a table that gets rebuilt
                         // from scratch on every refresh — trigger it
                         // explicitly so the existing validation-clearing
                         // handler (bound to plain "change") always runs.
+                        firingChange = true;
                         $input.trigger('change');
+                        firingChange = false;
                     }
                 });
             }
@@ -11397,19 +11489,6 @@ $useEthiopianBookingCalendar = !(
                 );
                 $('#assignment_therapist_info_remark').text(bookingInfoValue(info.remark));
 
-                // Cancel Booking only while nothing on this booking has
-                // actually started or finished yet — Checked In and
-                // Assigned are both still cancellable, In Service/Service
-                // Completed are not (see the backend's own matching guard
-                // in updateStatus()). Also requires a row to actually be
-                // checked (enforced in syncAssignmentTherapistActionsVisibility(),
-                // which this flag feeds) — same "deliberate selection"
-                // gesture the other footer actions require, rather than
-                // always being one click away regardless of what's checked.
-                activeAssignmentAnyServiceStartedOrFinished = (activeAssignmentBookingItems || []).some(function (item) {
-                    return !!item.service_start_time || !!item.service_finish_time;
-                });
-
                 // renderAssignmentTherapistItems() ends by calling
                 // syncAssignmentTherapistActionsVisibility(), which sets this
                 // button's label/visibility from whichever row ends up
@@ -11439,8 +11518,18 @@ $useEthiopianBookingCalendar = !(
                             const therapists = response.therapists || [];
 
                             if (!therapists.length) {
-                                $select.html('<option value="">No punched-in therapist available</option>').prop('disabled', true);
-                                block.$block.find('.assignment-therapist-item-select-error').text('No punched-in therapist is available for this category.');
+                                // "No punched-in" only actually explains the
+                                // gap when that's still required — with the
+                                // setting off, an empty list means no active
+                                // employee is skilled for this category at all.
+                                const emptyText = requirePunchInTherapist
+                                    ? 'No punched-in therapist available'
+                                    : 'No therapist available for this category';
+                                const emptyError = requirePunchInTherapist
+                                    ? 'No punched-in therapist is available for this category.'
+                                    : 'No therapist is available for this category.';
+                                $select.html('<option value="">' + emptyText + '</option>').prop('disabled', true);
+                                block.$block.find('.assignment-therapist-item-select-error').text(emptyError);
                                 block.unavailable = true;
                                 markAssignmentRowUnavailable(block);
                                 refreshSelectpicker($select);
@@ -11462,7 +11551,7 @@ $useEthiopianBookingCalendar = !(
                                 // glance in the closed/open dropdown instead
                                 // of only readable in the label.
                                 const optionClass = t.services_today ? ' class="text-warning font-weight-bold"' : '';
-                                return `<option value="${t.id}"${optionClass} data-name="${bookingInfoEscape(t.name)}" data-services-today="${t.services_today || 0}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
+                                return `<option value="${t.id}"${optionClass} data-name="${bookingInfoEscape(t.name)}" data-services-today="${t.services_today || 0}" data-busy-with="${bookingInfoEscape(t.busy_with || '')}">${bookingInfoEscape(t.name)} — In: ${bookingInfoEscape(t.punch_in_display)}${workedToday}</option>`;
                             }).join('');
 
                             $select.html(options).prop('disabled', false);
@@ -12110,7 +12199,9 @@ $useEthiopianBookingCalendar = !(
                     bookingInfoValue((rowItem && rowItem.booking_code) || (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_code))
                 );
                 $('#assignment_material_issue_client').text(
-                    clientRootItem ? bookingInfoValue(clientRootItem.client_name) : 'N/A'
+                    clientRootItem
+                        ? (clientRootItem.client_member_id ? clientRootItem.client_member_id + ' - ' : '') + bookingInfoValue(clientRootItem.client_name)
+                        : 'N/A'
                 );
                 $('#assignment_material_issue_category').text(
                     rowItem ? bookingInfoValue(rowItem.category_name) : 'N/A'
@@ -12547,6 +12638,7 @@ $useEthiopianBookingCalendar = !(
                         therapistId: therapistId,
                         therapistName: $selectedTherapistOption.data('name') || '',
                         therapistServicesToday: parseInt($selectedTherapistOption.data('services-today'), 10) || 0,
+                        therapistBusyWith: $selectedTherapistOption.data('busy-with') || '',
                         floor: floor,
                         roomId: roomId,
                         startTime: startTime
@@ -12835,9 +12927,11 @@ $useEthiopianBookingCalendar = !(
 
                     const flagged = flaggedForRepeatWarning[index];
 
+                    const busyWithText = flagged.therapistBusyWith ? ` (${flagged.therapistBusyWith})` : '';
+
                     showBookingActionConfirmation({
                         title: 'Already Assigned Today',
-                        message: (flagged.therapistName || 'This therapist') + ' is already assigned to another service today — consider giving another therapist a chance. Continue with this assignment anyway?',
+                        message: (flagged.therapistName || 'This therapist') + ' is already assigned to another service today' + busyWithText + ' — consider giving another therapist a chance. Continue with this assignment anyway?',
                         confirmText: 'Assign Anyway',
                         actionSelector: '#assignment_therapist_confirm_btn',
                         onConfirm: function () {
@@ -13137,6 +13231,9 @@ $useEthiopianBookingCalendar = !(
                 },
                 finished: {
                     message: 'This clears the finish time for the selected service, reverting it back to Started.'
+                },
+                cancelled: {
+                    message: 'This restores the selected, cancelled service.'
                 }
             };
 
@@ -13157,7 +13254,7 @@ $useEthiopianBookingCalendar = !(
                 const stepCopy = assignmentUndoStepCopy[state] || { message: 'This reverts the selected, eligible service back one step.' };
 
                 runAssignmentTherapistBatchAction({
-                    eligibleStates: ['assigned', 'started', 'finished'],
+                    eligibleStates: ['assigned', 'started', 'finished', 'cancelled'],
                     // Each state steps back to the endpoint for exactly one
                     // stage earlier — finished -> undo-finish (back to
                     // Started), started -> undo-start (back to Assigned),
@@ -13167,13 +13264,18 @@ $useEthiopianBookingCalendar = !(
                     // undone first) and a started row can't either (undo
                     // start first) — routing per-state here is what keeps
                     // each click a single step instead of a multi-stage
-                    // jump.
+                    // jump. cancelled -> uncancel-service is the odd one out
+                    // (restores rather than steps back one stage), but
+                    // shares this same per-state routing regardless.
                     url: function (row) {
                         if (row.state === 'finished') {
                             return "{{ url('/booking/assignment-undo-finish-service') }}";
                         }
                         if (row.state === 'started') {
                             return "{{ url('/booking/assignment-undo-start-service') }}";
+                        }
+                        if (row.state === 'cancelled') {
+                            return "{{ url('/booking/assignment-uncancel-service') }}";
                         }
                         return "{{ url('/booking/assignment-undo-assign-therapist') }}";
                     },
@@ -13188,22 +13290,40 @@ $useEthiopianBookingCalendar = !(
                 });
             });
 
-            // Whole-booking action, not row-scoped like Start/Finish/Undo
-            // above — only ever visible (see openAssignTherapistPicker())
-            // while nothing on the booking has started or finished yet.
-            // Closes the modal on success instead of rebuilding it in
-            // place — a cancelled booking no longer belongs on the
-            // Therapist & Placement table at all.
+            // Row-scoped, like Remove Service — cancels just the one
+            // checked service (see cancelBookingService()), not the whole
+            // booking the way this used to work (bookings.statuses_id = 26,
+            // taking every service down with it). Only ever visible (see
+            // syncAssignmentTherapistActionsVisibility()) with exactly one
+            // row checked and not yet started, since cancelling something
+            // already in progress isn't what this is for. Rebuilds the
+            // cards in place on success (refreshAfterAssignmentServiceAction)
+            // instead of closing the modal — the other services on this
+            // booking, if any, are untouched and still belong here.
             $('#assignment_therapist_cancel_booking_action').on('click', function (e) {
                 e.preventDefault();
 
-                if (!activeAssignmentBookingId) {
+                const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
+
+                if ($checked.length !== 1) {
                     return;
                 }
 
+                const $block = $checked.closest('.assignment-therapist-item-block');
+                const serviceId = $block.data('service-id');
+
+                if (!serviceId) {
+                    return;
+                }
+
+                const item = (activeAssignmentBookingItems || []).find(function (row) {
+                    return String(row.id) === String(serviceId);
+                });
+                const serviceName = item ? bookingInfoEscape(item.service_name || 'this service') : 'this service';
+
                 showBookingActionConfirmation({
                     title: 'Cancel Service',
-                    message: 'Are you sure you want to cancel this booking? Every service on it will be cancelled.',
+                    message: 'Are you sure you want to cancel ' + serviceName + '? This can\'t be undone from here.',
                     confirmText: 'Cancel Service',
                     requireReason: true,
                     reasonPlaceholder: 'Enter cancel reason',
@@ -13213,25 +13333,19 @@ $useEthiopianBookingCalendar = !(
                         $action.addClass('disabled').attr('aria-disabled', 'true');
                         blockUI(assignmentModalBlockTarget(), 'Cancelling Please Wait...');
 
-                        $.post("{{ url('/booking') }}/" + encodeURIComponent(activeAssignmentBookingId) + "/status", {
+                        $.post("{{ url('/booking/assignment-cancel-service') }}", {
                             _token: $('input[name="_token"]').first().val(),
-                            status_id: 26,
-                            cancel_reason: reason
-                        }).done(function () {
+                            booking_service_id: serviceId,
+                            reason: reason
+                        }).done(function (response) {
                             if (typeof toastr !== 'undefined') {
-                                toastr.success('Booking cancelled successfully.');
+                                toastr.success(response.message || 'Service cancelled.');
                             }
 
-                            $('#assignment_therapist_modal').modal('hide');
-                            refreshAssignmentAttendanceForDate(currentAssignmentDate);
-                            refreshFrontdeskGridLive({ date: currentAssignmentDate });
-
-                            if (assignmentCustomersTable) {
-                                assignmentCustomersTable.ajax.reload(null, false);
-                            }
+                            refreshAfterAssignmentServiceAction();
                         }).fail(function (xhr) {
                             if (typeof toastr !== 'undefined') {
-                                toastr.error(xhr.responseJSON?.message || 'Failed to cancel booking.');
+                                toastr.error(xhr.responseJSON?.message || 'Failed to cancel service.');
                             }
                         }).always(function () {
                             $action.removeClass('disabled').removeAttr('aria-disabled');
@@ -13260,7 +13374,7 @@ $useEthiopianBookingCalendar = !(
 
                 if (!tasks || !tasks.length) {
                     $body.html(
-                        '<tr><td class="text-center text-muted p-1" colspan="17">No assignments found.</td></tr>'
+                        '<tr><td class="text-center text-muted p-1" colspan="16">No assignments found.</td></tr>'
                     );
                     return;
                 }
@@ -13289,17 +13403,16 @@ $useEthiopianBookingCalendar = !(
                             <td>${bookingInfoEscape(task.booking_type_label)}</td>
                             <td>${bookingInfoEscape(task.booking_mode_label)}</td>
                             <td>${bookingInfoEscape(task.service_name)}</td>
+                            <td>${bookingInfoEscape(bookingInfoTitle(task.selection_mode))}</td>
                             <td>${bookingInfoEscape(task.booking_time)}</td>
                             <td>${bookingInfoEscape(task.checked_in_at)}</td>
                             <td>${bookingInfoEscape(task.floor)}</td>
                             <td>${bookingInfoEscape(task.room_name)}</td>
-                            <td>${bookingInfoEscape(bookingInfoTitle(task.selection_mode))}</td>
                             <td>${bookingInfoEscape(task.service_start_time)}</td>
                             <td>${bookingInfoEscape(task.service_finish_time)}</td>
-                            <td class="text-nowrap">${assignmentCustomerStatusBadge(task.status_name)}</td>
                             <td>${bookingInfoEscape(task.ticket_no)}</td>
+                            <td class="text-nowrap">${assignmentCustomerStatusBadge(task.status_name)}</td>
                             <td class="text-center">${actionCell}</td>
-                            <td>${bookingInfoEscape(task.assignment_remark || '—')}</td>
                         </tr>
                     `);
                 });
@@ -14324,6 +14437,12 @@ $useEthiopianBookingCalendar = !(
             // show "In Service" for a second service that hasn't actually
             // started yet).
             function assignmentServiceStatusLabel(item) {
+                // Checked first — a service can be individually cancelled
+                // (see cancelBookingService()) regardless of what stage it
+                // was at, so this overrides everything else below.
+                if (item.cancelled_at) {
+                    return 'Cancelled';
+                }
                 if (item.service_finish_time) {
                     return 'Service Completed';
                 }
@@ -14411,6 +14530,10 @@ $useEthiopianBookingCalendar = !(
 
                 if (typeof groupColumnIndex === 'number') {
                     options.rowGroup = { dataSrc: groupColumnIndex };
+                    // The grouped column's own value is already shown in the
+                    // group header row above each set — showing it again in
+                    // every data row too would just be redundant.
+                    options.columnDefs = [{ targets: groupColumnIndex, visible: false }];
                 }
 
                 const table = $(tableSelector).DataTable(options);
@@ -16083,8 +16206,14 @@ $useEthiopianBookingCalendar = !(
                     return `${firstDuplicateService.clientText} already has ${firstDuplicateService.serviceText} selected. Choose a different service.`;
                 }
 
-                const duplicateClientTimeSlots = new Map();
-                const duplicateRows = [];
+                // Same client, within the configured Service Gap — not just
+                // an exact-match check, since Booking Time is a free-typed
+                // field now (see initBookingServiceTimeFlatpickr()). Mirrors
+                // the server's own store() validator, which checks the same
+                // thing (and is still the authority — this is just an
+                // early, best-effort catch before the round trip, same
+                // convention as the Assign modal's own batchConflict check).
+                const clientTimeEntries = [];
 
                 bookingTables.forEach(function(config) {
                     bookingActiveRows(config.table).each(function () {
@@ -16093,34 +16222,34 @@ $useEthiopianBookingCalendar = !(
                         const clientId = String($parentRow.find('.booking-client-select').val() || '').trim();
                         const serviceTime = String($row.find('[name="booking_service_times[]"]').val() || '').trim();
 
-                        if (!clientId || !serviceTime) {
+                        if (!clientId || !/^\d{2}:\d{2}$/.test(serviceTime)) {
                             return;
                         }
 
-                        const duplicateKey = [clientId, serviceTime].join('|');
-                        const rowInfo = {
+                        clientTimeEntries.push({
                             row: $row,
-                            type: config.type,
+                            clientId: clientId,
+                            minutes: parseInt(serviceTime.slice(0, 2), 10) * 60 + parseInt(serviceTime.slice(3, 5), 10),
                             clientText: $parentRow.find('.booking-client-select option:selected').text().trim() || 'Client',
-                            serviceText: $row.find('.booking-service-select option:selected').text().trim() || 'Service',
                             timeText: formatBookingServiceTimeDisplay(serviceTime)
-                        };
-
-                        if (duplicateClientTimeSlots.has(duplicateKey)) {
-                            duplicateRows.push(duplicateClientTimeSlots.get(duplicateKey), rowInfo);
-                        } else {
-                            duplicateClientTimeSlots.set(duplicateKey, rowInfo);
-                        }
+                        });
                     });
                 });
 
-                if (duplicateRows.length) {
-                    duplicateRows.forEach(function(rowInfo) {
-                        highlightBookingCell(rowInfo.row.find('[name="booking_service_times[]"]'));
-                    });
+                for (let i = 0; i < clientTimeEntries.length; i++) {
+                    for (let j = i + 1; j < clientTimeEntries.length; j++) {
+                        const a = clientTimeEntries[i];
+                        const b = clientTimeEntries[j];
 
-                    const firstDuplicate = duplicateRows[0];
-                    return `${firstDuplicate.clientText} is already booked at ${firstDuplicate.timeText}. Choose a different booking time.`;
+                        if (a.clientId !== b.clientId || Math.abs(a.minutes - b.minutes) >= assignmentGapMinutes) {
+                            continue;
+                        }
+
+                        highlightBookingCell(a.row.find('[name="booking_service_times[]"]'));
+                        highlightBookingCell(b.row.find('[name="booking_service_times[]"]'));
+
+                        return `${a.clientText}'s services must be at least ${assignmentGapMinutes} minutes apart (${a.timeText} / ${b.timeText}).`;
+                    }
                 }
 
                 const spaTimes = payload.items

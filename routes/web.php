@@ -327,6 +327,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
     Route::post('/booking/assignment-add-service', [booking::class, 'addServiceToBooking']);
     Route::post('/booking/assignment-remove-service', [booking::class, 'removeBookingService']);
+    Route::post('/booking/assignment-cancel-service', [booking::class, 'cancelBookingService']);
+    Route::post('/booking/assignment-uncancel-service', [booking::class, 'uncancelBookingService']);
     Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
     Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
     Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
