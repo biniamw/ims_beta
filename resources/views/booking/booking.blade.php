@@ -8923,6 +8923,16 @@ function updateBookingRowDependencies($row) {
             return hour + ':' + parts.minute;
         }
 
+        function getCurrentTimeAsDate() {
+            const parts = getBookingTimezoneParts();
+            const now = new Date();
+            now.setHours(parts.hour === '24' ? 0 : parseInt(parts.hour, 10));
+            now.setMinutes(parseInt(parts.minute, 10));
+            now.setSeconds(0);
+            now.setMilliseconds(0);
+            return now;
+        }
+
         // Booking Time used to be a <select> — its <option> text was
         // exactly what Helpers::formatBookingTime() baked in at page load
         // (respecting 12h/24h/Ethiopian display settings), which several
@@ -16354,6 +16364,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     url: window.location.href.split('#')[0],
                     type: 'GET',
                     dataType: 'html',
+                    cache: false,
                     success: function (html) {
                         let doc;
 
