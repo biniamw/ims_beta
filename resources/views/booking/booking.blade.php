@@ -7848,68 +7848,70 @@ $useEthiopianBookingCalendar = !(
             }
         }
 
-        function updateBookingRowDependencies($row) {
-            const withoutService = $row.find('.booking-without-service-check').is(':checked');
-            const hasClient = $row.hasClass('booking-child-service-row')
-                ? !!getBookingParentRow($row).find('.booking-client-select').val()
-                : !!$row.find('.booking-client-select').val();
-            const hasCategory = !!$row.find('.booking-category-select').val();
-            const selectionMode = $row.find('.booking-selection-select').val();
-            const therapistDisabledByAssignment = selectionMode !== 'request';
+function updateBookingRowDependencies($row) {
+    const withoutService = $row.find('.booking-without-service-check').is(':checked');
+    const hasClient = $row.hasClass('booking-child-service-row')
+        ? !!getBookingParentRow($row).find('.booking-client-select').val()
+        : !!$row.find('.booking-client-select').val();
+    const hasCategory = !!$row.find('.booking-category-select').val();
+    const selectionMode = $row.find('.booking-selection-select').val();
+    const therapistDisabledByAssignment = selectionMode !== 'request';
 
-            const $category = $row.find('.booking-category-select');
-            const $service = $row.find('.booking-service-select');
-            const $selectionMode = $row.find('.booking-selection-select');
-            const $therapist = $row.find('.booking-therapist-select');
-            const $serviceTime = $row.find('[name="booking_service_times[]"]');
+    const $category = $row.find('.booking-category-select');
+    const $service = $row.find('.booking-service-select');
+    const $selectionMode = $row.find('.booking-selection-select');
+    const $therapist = $row.find('.booking-therapist-select');
+    const $serviceTime = $row.find('[name="booking_service_times[]"]');
 
-            applyPastTimeMaskToSelect($serviceTime);
+    applyPastTimeMaskToSelect($serviceTime, false);
 
-            if (!$selectionMode.val()) {
-                $selectionMode.val('assignment');
-            }
+    if (!$selectionMode.val()) {
+        $selectionMode.val('assignment');
+    }
 
-            if (withoutService) {
-                resetBookingSelect($service);
+    if (withoutService) {
+        resetBookingSelect($service);
 
-                setBookingControlDisabled($service, true);
-                $row.find('.booking-add-child-service').prop('disabled', !hasClient);
-                setBookingControlDisabled($category, !hasClient);
-                setBookingControlDisabled($selectionMode, false);
-                setBookingControlDisabled($therapist, therapistDisabledByAssignment);
-                setBookingControlDisabled($serviceTime, !hasClient || !hasCategory);
+        setBookingControlDisabled($service, true);
+        $row.find('.booking-add-child-service').prop('disabled', !hasClient);
+        setBookingControlDisabled($category, !hasClient);
+        setBookingControlDisabled($selectionMode, false);
+        setBookingControlDisabled($therapist, therapistDisabledByAssignment);
+        setBookingControlDisabled($serviceTime, !hasClient || !hasCategory);
 
-                if (therapistDisabledByAssignment) {
-                    resetBookingSelect($therapist);
-                }
-
-                return;
-            }
-
-            $row.find('.booking-add-child-service').prop('disabled', !hasClient);
-            setBookingControlDisabled($category, !hasClient);
-            setBookingControlDisabled($service, !hasClient || !hasCategory || $service.data('loading') === true);
-            setBookingControlDisabled($selectionMode, false);
-            setBookingControlDisabled($therapist, therapistDisabledByAssignment);
-            setBookingControlDisabled($serviceTime, !hasClient || !hasCategory);
-
-            if (therapistDisabledByAssignment) {
-                resetBookingSelect($therapist);
-            }
-
-            if (!hasClient) {
-                resetBookingSelect($category);
-                resetBookingSelect($service);
-                resetBookingSelect($selectionMode);
-                resetBookingSelect($therapist);
-                resetBookingSelect($serviceTime);
-            } else if (!hasCategory) {
-                resetBookingSelect($service);
-                resetBookingSelect($selectionMode);
-                resetBookingSelect($therapist);
-                resetBookingSelect($serviceTime);
-            }
+        if (therapistDisabledByAssignment) {
+            resetBookingSelect($therapist);
         }
+
+        return;
+    }
+
+    $row.find('.booking-add-child-service').prop('disabled', !hasClient);
+    setBookingControlDisabled($category, !hasClient);
+    setBookingControlDisabled($service, !hasClient || !hasCategory || $service.data('loading') === true);
+    setBookingControlDisabled($selectionMode, false);
+    setBookingControlDisabled($therapist, therapistDisabledByAssignment);
+    setBookingControlDisabled($serviceTime, !hasClient || !hasCategory);
+
+    if (therapistDisabledByAssignment) {
+        resetBookingSelect($therapist);
+    }
+
+    if (!hasClient) {
+        // serviceTime intentionally NOT reset here — it's disabled above
+        // until a client is picked, and doesn't structurally depend on
+        // client/category the way service/therapist do, so there's no
+        // reason to wipe out its pre-filled current-time default.
+        resetBookingSelect($category);
+        resetBookingSelect($service);
+        resetBookingSelect($selectionMode);
+        resetBookingSelect($therapist);
+    } else if (!hasCategory) {
+        resetBookingSelect($service);
+        resetBookingSelect($selectionMode);
+        resetBookingSelect($therapist);
+    }
+}
 
         function getBookingParentRow($row) {
             if (!$row.hasClass('booking-child-service-row')) {
@@ -8911,7 +8913,12 @@ $useEthiopianBookingCalendar = !(
 
         function getCurrentTimeHHMM() {
             const parts = getBookingTimezoneParts();
+
+            console.log(parts);
+
             const hour = parts.hour === '24' ? '00' : parts.hour;
+
+            console.log('timed '+hour + ':' + parts.minute);
 
             return hour + ':' + parts.minute;
         }
@@ -8949,77 +8956,57 @@ $useEthiopianBookingCalendar = !(
         // Idempotent (checks ._flatpickr first) so it's safe to call from
         // every row-clone/reload path that already calls
         // initBookingModalSelects() for the other, select2-based fields.
-        function initBookingServiceTimeFlatpickr($input, presetValue) {
-            if (!$.fn.flatpickr || !$input || !$input.length || $input[0]._flatpickr) {
+function initBookingServiceTimeFlatpickr($input, presetValue) {
+    if (!$.fn.flatpickr || !$input || !$input.length || $input[0]._flatpickr) {
+        return;
+    }
+
+    const use12Hour = bookingTimeFormat === '12h';
+    const inputValue = presetValue || $input.val();
+    const shouldSetCurrentTime = !inputValue;
+    // Feed the current time in as defaultDate at construction time instead of
+    // patching it in afterward via setDate() — flatpickr's own internal
+    // default (when enableTime is true but no defaultDate is given) is a
+    // hardcoded noon/12:00. That default is also what fp.clear() falls back
+    // to later (see applyPastTimeMaskToSelect), so it needs to be correct
+    // from the start, not just patched after the fact.
+    const initialValue = inputValue || undefined;
+    let firingChange = false;
+
+    const fp = $input.flatpickr({
+        enableTime: true,
+        noCalendar: true,
+        appendTo: document.body,
+        time_24hr: !use12Hour,
+        dateFormat: 'H:i',
+        altInput: use12Hour,
+        altFormat: 'h:i K',
+        altInputClass: 'form-control',
+        minuteIncrement: 1,
+        defaultDate: initialValue,
+        onChange: function () {
+            if (firingChange) {
                 return;
             }
 
-            const use12Hour = bookingTimeFormat === '12h';
-            // Falls back to whatever's already sitting in the raw input —
-            // covers every call site (row clone, initial page load, an
-            // Edit modal's fillBookingModalRow() setting .val() before
-            // this ever runs) without each one needing to pass its own
-            // presetValue explicitly.
-            const initialValue = presetValue || $input.val() || undefined;
-            // Reentrancy guard for onChange below — jQuery's .trigger('change')
-            // also reaches flatpickr's own native change/input listener (the
-            // one that parses manually-typed text and calls setDate()),
-            // which fires this same onChange again, which triggers 'change'
-            // again, forever — a real "Maximum call stack size exceeded"
-            // crash, and specifically only once there's already a value to
-            // keep re-parsing (an empty field has nothing to loop on, which
-            // is why a fresh Add row never showed this but every Edit row,
-            // pre-filled from fillBookingModalRow(), did).
-            let firingChange = false;
+            firingChange = true;
+            $input.trigger('change');
+            firingChange = false;
 
-            $input.flatpickr({
-                enableTime: true,
-                noCalendar: true,
-                appendTo: document.body,
-                time_24hr: !use12Hour,
-                dateFormat: 'H:i',
-                altInput: use12Hour,
-                altFormat: 'h:i K',
-                altInputClass: 'form-control',
-                // Free-typed to the minute — per client request, no longer
-                // snapped to the configured segment (see store()'s own
-                // validator, which dropped that same constraint server-
-                // side in favor of a same-client Service Gap check).
-                minuteIncrement: 1,
-                defaultDate: initialValue,
-                onChange: function () {
-                    if (firingChange) {
-                        return;
-                    }
-
-                    // flatpickr's own native change dispatch isn't reliable
-                    // enough inside a table whose rows get cloned/reset —
-                    // trigger it explicitly so the existing validation-
-                    // clearing handler (bound to plain "change") always
-                    // runs. Only fires for a genuine user pick (every
-                    // programmatic pre-fill/clear elsewhere passes
-                    // triggerChange=false to setDate/clear), which is
-                    // exactly the signal the Reschedule modal's own
-                    // touched-tracking needs — same behavior the old
-                    // select2:select handler this replaces relied on.
-                    firingChange = true;
-                    $input.trigger('change');
-                    firingChange = false;
-
-                    $('#bookingModal').data('rescheduleTimeTouched', true);
-                    if (typeof syncRescheduleSaveButtonState === 'function') {
-                        syncRescheduleSaveButtonState();
-                    }
-                }
-            });
-
-            // false — see applyPastTimeMaskToSelect()'s own comment: this is
-            // construction time, so any value already sitting in $input is
-            // either empty (fresh Add) or a genuinely saved one being
-            // restored (Edit), never a stale in-progress pick worth
-            // destroying.
-            applyPastTimeMaskToSelect($input, false);
+            $('#bookingModal').data('rescheduleTimeTouched', true);
+            if (typeof syncRescheduleSaveButtonState === 'function') {
+                syncRescheduleSaveButtonState();
+            }
         }
+    });
+
+    // Set current time for new booking rows that have no preset value
+    if (shouldSetCurrentTime && fp) {
+        fp.setDate(getCurrentTimeHHMM(), false);
+    }
+
+    applyPastTimeMaskToSelect($input, false);
+}
 
         // flatpickr's own outside-click-close should already handle this,
         // but appendTo: document.body puts the calendar outside
@@ -11157,8 +11144,9 @@ $useEthiopianBookingCalendar = !(
                 // already has a value to keep re-parsing (a preset start
                 // time for an existing row, not a brand-new blank one).
                 let firingChange = false;
+                const shouldSetCurrentTime = !presetValue;
 
-                $input.flatpickr({
+                const fp = $input.flatpickr({
                     enableTime: true,
                     noCalendar: true,
                     appendTo: document.body,
@@ -11174,7 +11162,7 @@ $useEthiopianBookingCalendar = !(
                     // same 1-minute freedom.
                     minuteIncrement: 1,
                     minTime: minTime || undefined,
-                    defaultDate: presetValue || minTime || undefined,
+                    defaultDate: presetValue || undefined,
                     onChange: function () {
                         if (firingChange) {
                             return;
@@ -11190,6 +11178,11 @@ $useEthiopianBookingCalendar = !(
                         firingChange = false;
                     }
                 });
+
+                // Set current time for new assignment rows that have no preset value
+                if (shouldSetCurrentTime && fp) {
+                    fp.setDate(getCurrentTimeHHMM(), false);
+                }
             }
 
             // flatpickr's own outside-click-close should already handle this,
@@ -15289,9 +15282,15 @@ $useEthiopianBookingCalendar = !(
                 const fallbackBookingType = activeBookingInfoCard && activeBookingInfoCard.length ? activeBookingInfoCard.data('booking-type') : 'spa';
                 const fallbackBookingDate = activeBookingInfoCard && activeBookingInfoCard.length ? activeBookingInfoCard.data('booking-date') : '';
 
+                // clearBookingForm() already resets both tables internally
+                // (see its own resetBookingTable() calls) — calling it again
+                // here was redundant, and specifically ran resetBookingRow()
+                // twice back-to-back on the form's reused first row (whose
+                // flatpickr instance is preserved across resets, not
+                // recreated — see resetBookingRow()'s own comment on why),
+                // a double-reset the row's own flatpickr instance never
+                // otherwise goes through.
                 clearBookingForm();
-                resetBookingTable($('#spa_table_'));
-                resetBookingTable($('#salone_table_'));
 
                 $('#booking_id').val(booking.id || activeBookingInfoId || '');
                 bookingSetDateFromGregorian(booking.booking_date || fallbackBookingDate || '');
@@ -16749,7 +16748,7 @@ $useEthiopianBookingCalendar = !(
 
             $(document).on('change', '.booking-client-select', function () {
                 const $row = $(this).closest('tr');
-
+               
                 updateBookingRowDependencies($row);
                 let $child = $row.next();
 
