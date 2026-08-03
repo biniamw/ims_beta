@@ -609,7 +609,7 @@ class booking extends Controller
       ->distinct()
       ->pluck('booking_services.categories_id')
       ->all();
-
+  
     $sortCategoriesByActivity = function ($categories) use ($activeCategoryIds) {
       return $categories
         ->sortBy(fn ($category) => in_array($category->id, $activeCategoryIds, true) ? 0 : 1)
@@ -701,12 +701,30 @@ class booking extends Controller
     $spa_employess = $this->assignmentEmployeesByType(54, $attendanceDate);
     $salon_employess = $this->assignmentEmployeesByType(53, $attendanceDate);
 
+    $bookingTimeSetting = $this->getBookingTimeSetting();
+    $timeline = $this->buildBookingTimeline($bookingTimeSetting, (int) $bookingTimeSetting->segment_minutes);
+    $timelineFullTime = $this->buildBookingTimeline($bookingTimeSetting, 60);
+    // Assign modal's Start Time picker needs finer granularity than the
+    // booking form's own segment_minutes slots — every minute, not every
+    // 15/30. buildBookingTimeline() floors stepMinutes at 5 by default for
+    // its other (booking form) callers, so this is the one call site that
+    // overrides that floor down to 1.
+    $timelineMinutes = $this->buildBookingTimeline($bookingTimeSetting, 1, 1);
+
     $bookingEvents = $this->booking_events();
     $bookingAdd = $this->booking_add();
+    $frontdeskSlotKeys = array_column($timeline, 'key');
     $bookingGrid = $bookingAdd
       ->filter(fn($item) => !empty($item['time_key']) && !empty($item['categories_id']))
-      ->groupBy(function ($item) {
-        return $item['time_key'] . '_' . $item['categories_id'];
+      ->groupBy(function ($item) use ($frontdeskSlotKeys) {
+        // Booking Time accepts every minute, while the board contains only
+        // configured timeline rows. Put a free-picked time in its latest
+        // preceding board slot; the card still displays its exact saved time.
+        $slotKey = collect($frontdeskSlotKeys)
+          ->filter(fn($key) => $key <= $item['time_key'])
+          ->last() ?? $frontdeskSlotKeys[0] ?? $item['time_key'];
+
+        return $slotKey . '_' . $item['categories_id'];
       });
     // Same source collection as $bookingGrid, regrouped by therapist instead
     // of category — powers the Therapist tab's grid (one column per
@@ -776,16 +794,6 @@ class booking extends Controller
       ->join('statuses', 'country.statuses_id', '=', 'statuses.id')
       ->select('country.name', 'country.id', 'statuses.StatusName as status')
       ->get();
-
-    $bookingTimeSetting = $this->getBookingTimeSetting();
-    $timeline = $this->buildBookingTimeline($bookingTimeSetting, (int) $bookingTimeSetting->segment_minutes);
-    $timelineFullTime = $this->buildBookingTimeline($bookingTimeSetting, 60);
-    // Assign modal's Start Time picker needs finer granularity than the
-    // booking form's own segment_minutes slots — every minute, not every
-    // 15/30. buildBookingTimeline() floors stepMinutes at 5 by default for
-    // its other (booking form) callers, so this is the one call site that
-    // overrides that floor down to 1.
-    $timelineMinutes = $this->buildBookingTimeline($bookingTimeSetting, 1, 1);
 
     return view('booking.booking', [
       'host' => $host,
