@@ -71,8 +71,8 @@
     'ethiopian-am': ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"]
   };
   const WEEKDAYS = {
-    'gregorian': ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
-    'ethiopian': ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+    'gregorian': ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    'ethiopian': ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     'ethiopian-am': ["እ", "ሰ", "ማ", "ረ", "ሐ", "ዓ", "ቅ"]
   };
 
@@ -95,9 +95,10 @@
 
       let $picker = $input.data('ethioPickerUI');
       if (!$picker) {
+        $input.data('ethioPickerUI', $picker);
         const width = isRange ? '580px' : '300px';
         $picker = $(`
-          <div class="ethio-picker-popup" style="display:none; position:absolute; z-index:99999; background:#ffffff; border:1px solid #cbd5e1; box-shadow:0 10px 25px -5px rgba(0,0,0,0.15); border-radius:8px; padding:12px; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif; width:${width}; box-sizing:border-box;">
+          <div class="ethio-picker-popup" style="display:none; position:absolute; z-index:99999; background:#ffffff; border:1px solid #cbd5e1; box-shadow:0 10px 25px -5px rgba(0,0,0,0.15); border-radius:8px; padding:12px; font-family:'Montserrat', Helvetica, Arial, serif; width:${width}; box-sizing:border-box;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <select class="ethio-cal-mode select2" style="flex:1; padding:6px; font-size:12px; border:1px solid #cbd5e1; border-radius:4px; background:#f8fafc; font-weight:bold; cursor:pointer; margin-right:8px;">
                 <option value="gregorian">Gregorian</option>
@@ -115,7 +116,14 @@
         $input.data('selecting', 'start');
         $input.data('viewJD', null);
         $input.data('viewJD2', null);
+        $input.data('hoverJD', null);
       }
+
+      $(window).off('scroll.ethioPicker').on('scroll.ethioPicker', function () {
+        if ($picker.is(':visible') && window.innerWidth < 640) {
+          $input.trigger('click.ethioPicker');
+        }
+      });
 
       function getTodayJD() {
         const now = new Date();
@@ -158,6 +166,7 @@
         $input.data('startJD', startJD);
         $input.data('endJD', endJD);
         $input.data('selecting', 'start');
+        $input.data('hoverJD', null);
 
         // Always show current month even when nothing is selected
         const todayJD = getTodayJD();
@@ -252,7 +261,7 @@
 
         // Weekday headers – fixed width for alignment
         const headers = WEEKDAYS[currentCal].map(w =>
-          `<th style="padding:3px; font-size:11px; color:#64748b; width:28px; text-align:center;">${w}</th>`
+          `<th style="padding:3px; font-size:12.6px; color:#0000008A; width:39px; text-align:center; font-family:'Montserrat', Helvetica, Arial, serif;">${w}</th>`
         ).join('');
 
         let daysHtml = '';
@@ -264,48 +273,88 @@
         }
 
         for (let dayNum = 1; dayNum <= totalDays; dayNum++) {
-          if (cellCount % 7 === 0 && cellCount > 0) daysHtml += '</tr><tr>';
+          if (cellCount % 7 === 0 && cellCount > 0) {
+            daysHtml += '</tr><tr style="height:0.05rem;"><td colspan="7"></td></tr><tr>'; // horizontal gap between rows
+          }
 
           const thisJD = (currentCal === 'gregorian')
             ? EthCalendar.gregorianToJD(y, m, dayNum)
             : EthCalendar.ethiopianToJD(y, m, dayNum);
 
-          const isStart   = (startJD !== null && thisJD === startJD);
-          const isEnd     = (endJD   !== null && thisJD === endJD);
-          const inRange   = isRange && startJD !== null && endJD !== null && thisJD > startJD && thisJD < endJD;
-          const isDisabled = isRange && selecting === 'end' && startJD !== null && thisJD < startJD;
+          const hoverJD = $input.data('hoverJD');
+          const displayEndJD = (endJD !== null) ? endJD : hoverJD;
 
-          let style = 'cursor:pointer; border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center; color:#1e293b;';
-          let extraClass = '';
+          const isStart = (startJD !== null && thisJD === startJD);
+          const isEnd   = (displayEndJD !== null && thisJD === displayEndJD);
+          const inRange   = isRange && startJD !== null && displayEndJD !== null &&
+                            thisJD > startJD && thisJD < displayEndJD;
+          const isDisabled = isRange && $input.data('selecting') === 'end' &&
+                            startJD !== null && thisJD < startJD;
+          const onlyStart = isStart && displayEndJD === null;
+
+          let tdStyle = 'text-align:center; padding:0; width:39px; height:39px; vertical-align:middle;';
+          let spanStyle = "cursor:pointer; width:39px; height:39px; line-height:39px; display:inline-block; text-align:center; color:#1e293b; border-radius:50%; position:relative; z-index:1; font-family:'Montserrat', Helvetica, Arial, serif;";
+          let extraClass = ' ethio-day-cell';
 
           if (isDisabled) {
-            style = 'border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center; color:#cbd5e1; cursor:not-allowed;';
-            extraClass = ' ethio-disabled';
-          } else if (isStart || isEnd) {
-            style = 'background:#7367f0; color:#ffffff; font-weight:bold; border-radius:50%; width:26px; height:26px; line-height:26px; display:inline-block; text-align:center;';
-          } else if (inRange) {
-            style = 'background:#e9e7fd; color:#5e50ee; border-radius:0; width:100%; height:26px; line-height:26px; display:inline-block; text-align:center;';
+            spanStyle += ' color:#cbd5e1; cursor:not-allowed;';
+            extraClass += ' ethio-disabled';
+          }else if (!isRange && (isStart || isEnd)) {
+            // SINGLE MODE → always full circle
+            tdStyle  += ' background:#7367f0; border-radius:50px;';
+            spanStyle += ' background:#7367f0; color:#fff; border-radius:50px;';
+            extraClass += ' ethio-selected';
+          }else if (onlyStart || (isStart && !isEnd)) {
+            // RANGE start half-circle
+            tdStyle  += ' background:#7367f0; border-radius:50px 0 0 50px;';
+            spanStyle += ' background:#7367f0; color:#fff; border-radius:50px 0 0 50px;';
+            extraClass += ' ethio-selected';
+          } else if (isEnd && !isStart) {
+            // RANGE end half-circle
+            tdStyle  += ' background:#7367f0; border-radius:0 50px 50px 0;';
+            spanStyle += ' background:#7367f0; color:#fff; border-radius:0 50px 50px 0;';
+            extraClass += ' ethio-selected';
+          } else if (isStart && isEnd) {
+            // RANGE same day → full circle
+            tdStyle  += ' background:#7367f0; border-radius:50px;';
+            spanStyle += ' background:#7367f0; color:#fff; border-radius:50px;';
+            extraClass += ' ethio-selected';
+          }else if (inRange) {
+            tdStyle  += ' background:#f3f2fe;';
+            spanStyle += ' color:#6e6b7b; border-radius:0; width:100%; background:transparent;';
+            extraClass += ' ethio-in-range';
           }
 
-          daysHtml += `<td style="text-align:center; padding:1px; width:28px;">
-            <span class="ethio-day-cell${extraClass}" data-day="${dayNum}" data-jd="${thisJD}" data-side="${side}" style="${style}">${dayNum}</span>
+          daysHtml += `<td style="${tdStyle}">
+            <span class="${extraClass.trim()}" data-day="${dayNum}" data-jd="${thisJD}" data-side="${side}" style="${spanStyle}">${dayNum}</span>
           </td>`;
           cellCount++;
         }
 
         return `
-          <div class="ethio-month-panel" data-side="${side}" style="flex:1; min-width:0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:4px;">
+          <div class="ethio-month-panel" data-side="${side}" style="flex:0 0 auto; width:295px; min-width:295px;">
+            <div style="display:flex; align-items:center; gap:4px; margin-bottom:6px;">
+              <button type="button" class="ethio-nav-btn" data-nav="month-prev" data-side="${side}"
+                style="border:none; background:transparent; cursor:pointer; font-size:18px; line-height:1; color:#6e6b7b; padding:0 4px; height:28px; display:flex; align-items:center;">
+                <i class="fas fa-angle-left"></i>
+              </button>
+
               <select class="ethio-month-select" data-side="${side}"
-                style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:55%; cursor:pointer;">
+                style="font-size:12px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:4px; flex:1; cursor:pointer; height:28px; font-family:'Montserrat', Helvetica, Arial, serif;">
                 ${monthOpts}
               </select>
+
               <select class="ethio-year-select" data-side="${side}"
-                style="font-size:12px; padding:3px; border:1px solid #cbd5e1; border-radius:4px; width:42%; cursor:pointer;">
+                style="font-size:12px; padding:3px 4px; border:1px solid #cbd5e1; border-radius:4px; flex:1; cursor:pointer; height:28px; font-family:'Montserrat', Helvetica, Arial, serif;">
                 ${yearOpts}
               </select>
+
+              <button type="button" class="ethio-nav-btn" data-nav="month-next" data-side="${side}"
+                style="border:none; background:transparent; cursor:pointer; font-size:18px; line-height:1; color:#6e6b7b; padding:0 4px; height:28px; display:flex; align-items:center;">
+                <i class="fas fa-angle-right"></i>
+              </button>
             </div>
-            <table style="width:100%; border-collapse:collapse;">
+            <table style="width:295px; min-width:295px; border-collapse:collapse; table-layout:fixed;">
               <thead><tr>${headers}</tr></thead>
               <tbody><tr>${daysHtml}</tr></tbody>
             </table>
@@ -323,40 +372,60 @@
         const startJD = $input.data('startJD');
         const endJD   = $input.data('endJD');
 
+        // Responsive breakpoint
+        const isMobile = window.innerWidth < 767;
+        const useDual  = isRange && !isMobile;   // two calendars only on large screens
+
         let bodyHtml = '';
-        if (isRange) {
+        if (useDual) {
           let viewJD2 = $input.data('viewJD2') || EthCalendar.addMonths(viewJD, currentCal, 1);
           $input.data('viewJD2', viewJD2);
           bodyHtml = `
-            <div style="display:flex; gap:12px;">
+            <div style="display:flex; gap:12px; flex-direction:row;">
               ${buildMonthHtml(viewJD, 'left')}
-              <div style="width:1px; background:#e2e8f0;"></div>
+              <div style="width:1px; background:#e2e8f0; flex-shrink:0;"></div>
               ${buildMonthHtml(viewJD2, 'right')}
             </div>
           `;
+          $picker.css({ width: '640px', maxWidth: 'calc(100vw - 16px)' });
         } else {
+          // single calendar (normal single mode OR range on mobile)
           bodyHtml = buildMonthHtml(viewJD, 'left');
+          $picker.css({ width: '320px', maxWidth: 'calc(100vw - 16px)' });
         }
+
+        const popupW = useDual ? 580 : 300;
+        const left = Math.min($input.offset().left, window.innerWidth - popupW - 8);
+        $picker.css('left', Math.max(8, left));
 
         let ethRange = '—', gregRange = '—';
-        if (startJD !== null && endJD !== null) {
-          const ethCal = (currentCal === 'ethiopian') ? 'ethiopian' : 'ethiopian-am';
-          if (isRange && startJD !== endJD) {
-            ethRange  = `${formatDisplay(startJD, ethCal)} → ${formatDisplay(endJD, ethCal)}`;
-            gregRange = `${formatDisplay(startJD, 'gregorian')} → ${formatDisplay(endJD, 'gregorian')}`;
-          } else {
-            ethRange  = formatDisplay(startJD, ethCal);
-            gregRange = formatDisplay(startJD, 'gregorian');
-          }
+        const ethCal = (currentCal === 'ethiopian') ? 'ethiopian' : 'ethiopian-am';
+
+        if (isRange && startJD !== null && endJD !== null) {
+          // always show both sides, even when start === end
+          ethRange  = `${formatDisplay(startJD, ethCal)} → ${formatDisplay(endJD, ethCal)}`;
+          gregRange = `${formatDisplay(startJD, 'gregorian')} → ${formatDisplay(endJD, 'gregorian')}`;
+        } else if (startJD !== null) {
+          // only start chosen so far, or single mode
+          ethRange  = formatDisplay(startJD, ethCal);
+          gregRange = formatDisplay(startJD, 'gregorian');
         }
 
-        const todayLabel = (currentCal === 'ethiopian-am') ? 'ዛሬ' : 'Today';
+        const clearLabel  = (currentCal === 'ethiopian-am') ? 'Clear' : 'Clear';
+        const todayLabel = (currentCal === 'ethiopian-am') ? 'Today' : 'Today';
         const applyLabel = (currentCal === 'ethiopian-am') ? 'Apply' : 'Apply';
 
         // Today button only in single mode
         const todayBtnHtml = isRange ? '' : `
           <button type="button" class="ethio-today-btn" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:5px 12px; font-size:12px; cursor:pointer; color:#1e293b;">
             ${todayLabel}
+          </button>
+        `;
+
+        const clearBtnHtml = `
+          <button type="button" class="ethio-clear-btn"
+            style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:5px 12px; font-size:12px; cursor:pointer; color:#1e293b;">
+            ${clearLabel}
           </button>
         `;
 
@@ -368,6 +437,7 @@
               <div style="max-width:48%; text-align:right;"><strong>Gregorian:</strong><br>${gregRange}</div>
             </div>
             <div style="text-align:center; margin-top:10px; display:flex; gap:8px; justify-content:center;">
+              ${clearBtnHtml}
               ${todayBtnHtml}
               <button type="button" class="ethio-apply-btn" style="background:#7367f0; border:1px solid #1d4ed8; border-radius:4px; padding:5px 16px; font-size:12px; cursor:pointer; color:#ffffff; font-weight:600;">
                 ${applyLabel}
@@ -383,10 +453,10 @@
         const startJD = $input.data('startJD');
         const endJD   = $input.data('endJD');
 
-        // Range mode: both dates required
         if (isRange) {
-          if (startJD === null || endJD === null || startJD === endJD) {
-                toastrMessage('error',"Please select both a start date and an end date.","Error");
+          // both must be set; same day is OK
+          if (startJD === null || endJD === null) {
+            toastrMessage('error',"Please select both a start date and an end date.","Error");
             return;
           }
         } else {
@@ -396,6 +466,7 @@
         const currentCal = $input.data('currentCal');
         let value;
         if (isRange) {
+          // show range even when start === end
           value = `${formatDate(startJD, currentCal)} to ${formatDate(endJD, currentCal)}`;
         } else {
           value = formatDate(startJD, currentCal);
@@ -412,19 +483,81 @@
       $input.off('.ethioPicker').on('click.ethioPicker focus.ethioPicker', function (e) {
         e.stopPropagation();
         resetFromInput();
-        const offset = $input.offset();
         $('.ethio-picker-popup').hide();
-        $picker.css({
-          top: offset.top + $input.outerHeight() + 6,
-          left: offset.left
-        }).show();
+
+        const isMobile = window.innerWidth < 640;
+        const rect = $input[0].getBoundingClientRect();
+        const gap = 2;
+
+        $picker.css({ visibility: 'hidden', display: 'block', position: isMobile ? 'fixed' : 'absolute' });
         renderGrid();
+
+        const pickerH = $picker.outerHeight();
+        const pickerW = $picker.outerWidth();
+        const viewportH = window.innerHeight;
+        const viewportW = window.innerWidth;
+
+        let top, left;
+
+        if (isMobile) {
+          // fixed → use viewport coordinates only (no scrollY)
+          top = rect.bottom + gap;
+
+          // if not enough space below, open above
+          if (top + pickerH > viewportH - 8) {
+            top = Math.max(8, rect.top - pickerH - gap);
+          }
+
+          left = rect.left;
+          if (left + pickerW > viewportW - 8) {
+            left = viewportW - pickerW - 8;
+          }
+          if (left < 8) left = 8;
+
+          $picker.css({
+            position: 'fixed',
+            top: top + 'px',
+            left: left + 'px',
+            right: 'auto',
+            bottom: 'auto',
+            visibility: 'visible',
+            display: 'block',
+            maxWidth: 'calc(100vw - 16px)',
+            zIndex: 99999
+          });
+        } else {
+          // desktop → absolute with document scroll
+          const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+          const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+          top = rect.bottom + scrollY + gap;
+          left = rect.left + scrollX;
+
+          if (rect.bottom + gap + pickerH > viewportH && rect.top > pickerH + gap) {
+            top = rect.top + scrollY - pickerH - gap;
+          }
+          if (left + pickerW > scrollX + viewportW - 8) {
+            left = scrollX + viewportW - pickerW - 8;
+          }
+          if (left < scrollX + 8) left = scrollX + 8;
+
+          $picker.css({
+            position: 'absolute',
+            top: top + 'px',
+            left: left + 'px',
+            visibility: 'visible',
+            display: 'block',
+            maxWidth: 'calc(100vw - 16px)',
+            zIndex: 99999
+          });
+        }
       });
 
       // Close button (outside click does NOT close)
       $picker.off('click.ethioClose').on('click.ethioClose', '.ethio-close-btn', function (e) {
         e.preventDefault();
         e.stopPropagation();
+        $input.data('hoverJD', null);
         $picker.hide();
       });
 
@@ -478,15 +611,17 @@
       });
 
       // Day click
-      $picker.off('click.ethioDay').on('click.ethioDay', '.ethio-day-cell', function (e) {
+      $picker.off('mousedown.ethioDay click.ethioDay pointerdown.ethioDay')
+        .on('pointerdown.ethioDay', '.ethio-day-cell', function (e) {
         e.preventDefault();
         e.stopPropagation();
 
-        // ignore disabled days
         if ($(this).hasClass('ethio-disabled')) return;
 
         const thisJD = parseInt($(this).data('jd'), 10);
         if (!thisJD) return;
+
+        $input.data('hoverJD', null);
 
         if (!isRange) {
           $input.data('startJD', thisJD);
@@ -495,27 +630,61 @@
           return;
         }
 
-        // Range mode
         let selecting = $input.data('selecting');
-        let startJD = $input.data('startJD');
-        let endJD   = $input.data('endJD');
+        let startJD  = $input.data('startJD');
+        let endJD    = $input.data('endJD');
 
-        if (selecting === 'start' || startJD === null) {
-          // first click → set start
-          startJD = thisJD;
-          endJD   = null;                 // clear previous end
-          $input.data('selecting', 'end');
-        } else {
-          // second click → set end (only allowed if >= start)
-          if (thisJD < startJD) return;   // safety check
+        if (startJD !== null && endJD !== null && startJD !== endJD) {
+          if (thisJD >= startJD) {
+            endJD = thisJD;
+            $input.data('selecting', 'start');
+          } else {
+            startJD = thisJD;
+            endJD   = null;
+            $input.data('selecting', 'end');
+          }
+        } else if (selecting === 'end' && startJD !== null) {
+          // second tap → end date (mobile-friendly)
+          if (thisJD < startJD) return;
           endJD = thisJD;
           $input.data('selecting', 'start');
+        } else {
+          // first tap → start date
+          startJD = thisJD;
+          endJD   = null;
+          $input.data('selecting', 'end');
         }
 
         $input.data('startJD', startJD);
         $input.data('endJD', endJD);
         renderGrid();
       });
+
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      $picker.off('mouseenter.ethioHover mouseleave.ethioHover', '.ethio-day-cell')
+        .off('mouseleave.ethioBody', '.ethio-picker-body');
+
+        if (!isTouchDevice) {
+        // Desktop only – live range preview
+        $picker
+          .on('mouseenter.ethioHover', '.ethio-day-cell:not(.ethio-disabled)', function () {
+            if (!isRange) return;
+            if ($input.data('selecting') !== 'end') return;
+            const startJD = $input.data('startJD');
+            if (startJD === null) return;
+            const thisJD = parseInt($(this).data('jd'), 10);
+            if (!thisJD || thisJD < startJD) return;
+            if ($input.data('hoverJD') === thisJD) return;
+            $input.data('hoverJD', thisJD);
+            renderGrid();
+          })
+          .on('mouseleave.ethioBody', '.ethio-picker-body', function () {
+            if ($input.data('hoverJD') !== null) {
+              $input.data('hoverJD', null);
+              renderGrid();
+            }
+          });
+      }
 
       // Today (single mode only)
       $picker.off('click.ethioToday').on('click.ethioToday', '.ethio-today-btn', function (e) {
@@ -526,6 +695,66 @@
         $input.data('endJD', today);
         $input.data('viewJD', today);
         $input.data('selecting', 'start');
+        renderGrid();
+      });
+
+      // Clear Range
+      $picker.off('click.ethioClear').on('click.ethioClear', '.ethio-clear-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const todayJD = getTodayJD();
+        const currentCal = $input.data('currentCal');
+
+        $input.data('startJD', null);
+        $input.data('endJD', null);
+        $input.data('hoverJD', null);
+        $input.data('selecting', 'start');
+        $input.data('viewJD', todayJD);
+        $input.data('viewJD2', EthCalendar.addMonths(todayJD, currentCal, 1));
+
+        // optional: also clear the input field
+        // $input.val('').trigger('change');
+
+        renderGrid();
+      });
+
+      $picker.off('click.ethioNav').on('click.ethioNav', '.ethio-nav-btn', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const nav  = $(this).data('nav');   // month-prev | month-next
+        const side = $(this).data('side');
+        const currentCal = $input.data('currentCal');
+        const key = (side === 'right') ? 'viewJD2' : 'viewJD';
+        let viewJD = $input.data(key) || getTodayJD();
+
+        let y, m, d;
+        if (currentCal === 'gregorian') {
+          const g = EthCalendar.jdToGregorian(viewJD);
+          y = g.year; m = g.month; d = g.day;
+        } else {
+          const eCal = EthCalendar.jdToEthiopian(viewJD);
+          y = eCal.year; m = eCal.month; d = eCal.day;
+        }
+
+        const maxMonth = (currentCal === 'gregorian') ? 12 : 13;
+
+        if (nav === 'month-prev') {
+          m -= 1;
+          if (m < 1) { m = maxMonth; y -= 1; }
+        } else if (nav === 'month-next') {
+          m += 1;
+          if (m > maxMonth) { m = 1; y += 1; }
+        }
+
+        d = Math.min(d, EthCalendar.getDaysInMonth(currentCal, y, m));
+
+        viewJD = (currentCal === 'gregorian')
+          ? EthCalendar.gregorianToJD(y, m, d)
+          : EthCalendar.ethiopianToJD(y, m, d);
+
+        $input.data(key, viewJD);
         renderGrid();
       });
 
