@@ -284,6 +284,9 @@
                         employee: $('#employee').val(),
                         calendarType: $('#calendarType').val(),
                     },
+                    beforeSend: function() {
+                        blockPage(cardSection, 'Fetching general attendance report...');
+                    },
                     complete: function() {
                         setFocus();
                         $('#general_attendance_report').DataTable().columns.adjust();
@@ -405,6 +408,9 @@
                     header: false,
                     headerOffset: $('.header-navbar').outerHeight(),
                     footer: true
+                },
+                drawCallback: function(settings) {
+                    unblockPage(cardSection);
                 },
                 "initComplete": function(settings, json) {
                     $("#exportdiv").show();

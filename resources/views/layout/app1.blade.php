@@ -144,15 +144,18 @@
     <div class="main-menu menu-fixed menu-light menu-accordion menu-shadow" data-scroll-to-active="true">
         <div class="navbar-header">
             <ul class="nav navbar-nav flex-row">
-                <li class="nav-item mr-auto"><a class="navbar-brand" href="/ims">
-                        <span class="brand-logo">
-                        </span>
+                <li class="nav-item mr-auto">
+                    <a class="navbar-brand" href="/ims">
+                        <span class="brand-logo"></span>
                         <h2 class="brand-text">IMS</h2>
-                    </a></li>
-                <li class="nav-item nav-toggle"><a class="nav-link modern-nav-toggle pr-0" data-toggle="collapse"><i
-                            class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i><i
-                            class="d-none d-xl-block collapse-toggle-icon font-medium-4  text-primary"
-                            data-feather="disc" data-ticon="disc"></i></a></li>
+                    </a>
+                </li>
+                <li class="nav-item nav-toggle">
+                    <a class="nav-link modern-nav-toggle pr-0" data-toggle="collapse">
+                        <i class="d-block d-xl-none text-primary toggle-icon font-medium-4" data-feather="x"></i>
+                        <i class="d-none d-xl-block collapse-toggle-icon font-medium-4 text-primary" data-feather="disc" data-ticon="disc"></i>
+                    </a>
+                </li>
             </ul>
         </div>
         <div class="shadow-bottom"></div>
@@ -204,188 +207,490 @@
                     </ul>
                 </li>
 
-                {{-- ---- --}}
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                            data-feather="shopping-bag"></i><span class="menu-title text-truncate"
-                            data-i18n="Sales & Marketing">Procurment & Purchase</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                    <ul class="menu-content">
-                        @if(auth()->user()->can('PR-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('pr') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="pr">Purchase Request(PR)</span></a>
-                        </li>
-                        @endif
-                        @if(auth()->user()->can('RFQ-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('rfq') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Request For Quote(RFQ)</span></a>
-                        </li>
-                        @endif
-                        @if(auth()->user()->can('PE-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('pe') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Purchase Evaluation(PE)</span></a>
-                        </li>
-                        @endif
-                        @if(auth()->user()->can('PO-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('purchaseorder') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Purchase Order(PO)</span></a>
-                        </li>
-                        @endif
-                        @if(auth()->user()->can('PC-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('pc') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Purchase Contract(PC)</span></a>
-                        </li>
-                        @endif
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('paymentrequest') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Payment Request(PAR)</span></a>
-                        </li>
-                        @if(auth()->user()->can('PIV-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('purchaseinvoice') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="rfq">Purchase Invoice</span></a>
-                        </li>
-                        @endif
-                    </ul>
-                </li>
+                @if(auth()->user()->can('PR-show')  || auth()->user()->can('RFQ-View') || 
+                auth()->user()->can('PE-View') || auth()->user()->can('PO-View') || 
+                auth()->user()->can('PC-View') || auth()->user()->can('PIV-View')||
+                auth()->user()->can('Purchase Order View') || auth()->user()->can('Payment Request View') ||
+                auth()->user()->can('Purchase Invoice View'))
+                    <li class="nav-item">
+                        <a class="d-flex align-items-center" href="#">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="menu-title text-truncate" data-i18n="Procurment & Purchase">Procurment & Purchase</span>
+                        </a>
+                        <ul class="menu-content">
+                            @can('PR-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('pr') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Purchase Request (PR)">Purchase Request (PR)</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('RFQ-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('rfq') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Request for Quote (RFQ)">Request for Quote (RFQ)</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('PE-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('pe') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Purchase Evaluation (PE)">Purchase Evaluation (PE)</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('PO-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('purchaseorder') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Purchase Order (PO)">Purchase Order (PO)</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('PC-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('pc') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Purchase Contract (PC)">Purchase Contract (PC)</span>
+                                </a>
+                            </li>
+                            @endcan
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('paymentrequest') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Payment Request (PAR)">Payment Request (PAR)</span>
+                                </a>
+                            </li>
+                            @can('PIV-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('purchaseinvoice') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Purchase Invoice">Purchase Invoice</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @if (auth()->user()->can('Purchase Order View') || auth()->user()->can('Payment Request View') ||
+                            auth()->user()->can('Purchase Invoice View'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-file-chart-line"></i>
+                                        <span class="menu-title text-truncate" data-i18n="Reports">Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('Purchase Order View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchaseordereport')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Purchase Order Report">Purchase Order Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Payment Request View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('paymentrequestreport')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Payment Request Report">Payment Request Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Purchase Invoice View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchaseinvoicereport')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Purchase Invoice Report">Purchase Invoice Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                    </ul>
+                                </li>
+                            @endif
+                            <hr class="ml-2 mr-2"/>
+                        </ul>
+                    </li>
+                @endif
+                
                 @if(auth()->user()->can('sales-show') || auth()->user()->can('sale-holdView') ||
-                auth()->user()->can('Delivery-Order-View'))
-                <li class="nav-item">
-                    <a class="d-flex align-items-center">
-                        <i data-feather="shopping-bag"></i>
-                        <span class="menu-title text-truncate" data-i18n="Sales & Marketing">Sales &
-                            Marketing</span><span class="badge badge-light-warning badge-pill ml-auto mr-1"></span>
-                    </a>
-                    <ul class="menu-content">
-                        <li>
-                            <a class="d-flex align-items-center" href="{{url('salesorder')}}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Sales">Sales Order</span></a>
-                        </li>
-                        @if(auth()->user()->can('sales-show') || auth()->user()->can('sale-holdView'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{url('sales')}}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Sales">Sales</span></a>
-                        </li>
-                        @endif
-                        <li>
-                            <a class="d-flex align-items-center" href="{{url('proforma')}}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Proforma">Proforma</span></a>
-                        </li>
-                        @if(auth()->user()->can('Delivery-Order-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{url('deliveryorder')}}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Delivery Order">Delivery Order</span></a>
-                        </li>
-                        @endif
-                    </ul>
-                </li>
-                @endif
-                @if(auth()->user()->can('Receiving-View') || auth()->user()->can('Hold-View')||
-                auth()->user()->can('Requisition-View')||
-                auth()->user()->can('Transfer-View')||auth()->user()->can('Approver-Transfer-View') ||
-                auth()->user()->can('Approver-Requisition-View')||auth()->user()->can('Issue-Transfer-View') ||
-                auth()->user()->can('Issue-Requisition-View')|| auth()->user()->can('Adjustment-View') ||
-                auth()->user()->can('Begining-View') || auth()->user()->can('Commodity-Beginning-View') ||
-                auth()->user()->can('Commodity-StockBalance-View') || auth()->user()->can('StoreBalance-View')||
-                auth()->user()->can('Dispatch-View'))
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i data-feather="home"></i><span
-                            class="menu-title text-truncate" data-i18n="Inventory">Warehouse & Inventory</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                    <ul class="menu-content">
-                        @if(auth()->user()->can('Receiving-View') || auth()->user()->can('Hold-View'))
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('receiving') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="GoodsReceiving">Goods Receiving</span></a>
-                        </li>
-                        @endif
-                        @can('Requisition-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('requisition') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="StoreRequisition ">Stock Requisition</span></a>
-                        </li>
-                        @endcan
-                        @can('Transfer-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('transfer') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="StoreTransfer ">Stock Transfer</span></a>
-                        </li>
-                        @endcan
-                        @can('StoreBalance-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('stockbalance') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="stockbalance">Stock Balance</span></a>
-                        </li>
-                        @endcan
-                        @if(auth()->user()->can('Approver-Transfer-View') ||
-                        auth()->user()->can('Approver-Requisition-View'))
+                auth()->user()->can('Delivery-Order-View') || auth()->user()->can('GeneralSales-View') ||
+                auth()->user()->can('SalesDetial-View') || auth()->user()->can('SalesByCustomer-View') || 
+                auth()->user()->can('SalesByItem-View') || auth()->user()->can('ERCA-Sales-Report-View') || 
+                auth()->user()->can('ItemRank-View') || auth()->user()->can('CustomerRank-View') || 
+                auth()->user()->can('Withold-&-VAT') || auth()->user()->can('PLGeneral-View') || 
+                auth()->user()->can('PLByCustomer-View') || auth()->user()->can('PLByItem-View') || 
+                auth()->user()->can('PLByPointofSales-View'))
+                    <li class="nav-item">
+                        <a class="d-flex align-items-center">
+                            <i class="fas fa-cash-register"></i>
+                            <span class="menu-title text-truncate" data-i18n="Sales">Sales</span>
+                        </a>
+                        <ul class="menu-content">
+                            <li>
+                                <a class="d-flex align-items-center" href="{{url('salesorder')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Sales">Sales Order</span>
+                                </a>
+                            </li>
+                            @if(auth()->user()->can('sales-show') || auth()->user()->can('sale-holdView'))
+                            <li>
+                                <a class="d-flex align-items-center" href="{{url('sales')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Sales">Sales</span>
+                                </a>
+                            </li>
+                            @endif
+                            <li>
+                                <a class="d-flex align-items-center" href="{{url('proforma')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Proforma">Proforma</span>
+                                </a>
+                            </li>
+                            @if(auth()->user()->can('Delivery-Order-View'))
+                            <li>
+                                <a class="d-flex align-items-center" href="{{url('deliveryorder')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Delivery Order">Delivery Order</span>
+                                </a>
+                            </li>
+                            @endif
 
-                        @endif
-                        @if(auth()->user()->can('Issue-Transfer-View') || auth()->user()->can('Issue-Requisition-View'))
-
-                        @endif
-                        @can('Adjustment-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('adjustment') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="StoreAdjustment">Stock Adjustment</span></a>
-                        </li>
-                        @endcan
-                        @can('Begining-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('begining') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="StoreBegining">Stock Beginning</span></a>
-                        </li>
-                        @endcan
-                        @can('Begining-View')
-                        <li>
-                            <a class="d-flex align-items-center" href="ending"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Store Ending">Stock Ending</span></a>
-                        </li>
-                        @endcan
-                        @can('Commodity-Beginning-View')
-                        <li>
-                            <a class="d-flex align-items-center ref" href="commoditybeg"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Commodity Beginning">Commodity Beginning</span></a>
-                        </li>
-                        @endcan
-                        @can('Commodity-StockBalance-View')
-                        <li>
-                            <a class="d-flex align-items-center ref" href="comstockbalance"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Commodity Stock Balance">Commodity Stock Balance</span></a>
-                        </li>
-                        @endcan
-                        @can('Dispatch-View')
-                        <li>
-                            <a class="d-flex align-items-center ref" href="dispatch"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Dispatch">Dispatch</span></a>
-                        </li>
-                        @endcan
-                    </ul>
-                </li>
+                            @if (auth()->user()->can('GeneralSales-View') || auth()->user()->can('SalesDetial-View') || 
+                            auth()->user()->can('SalesByCustomer-View') || auth()->user()->can('SalesByItem-View') ||
+                            auth()->user()->can('ERCA-Sales-Report-View') || auth()->user()->can('ItemRank-View') ||
+                            auth()->user()->can('CustomerRank-View') ||auth()->user()->can('Withold-&-VAT') ||
+                            auth()->user()->can('PLGeneral-View') || auth()->user()->can('PLByCustomer-View') ||
+                            auth()->user()->can('PLByItem-View') || auth()->user()->can('PLByPointofSales-View'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-file-chart-line"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Reports">Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('GeneralSales-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('saleReport') }}" style="display:none;">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="General Sales">General Sales</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('SalesDetial-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('salesdetailview') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Sales Detail Report">Sales Detail Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('SalesByCustomer-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('salebycustomer') }}" style="display:none;">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Sales by Customer">Sales by Customer</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('SalesByItem-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('salebyitem') }}" style="display:none;">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Sales by Item Report">Sales by Item Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('ERCA-Sales-Report-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('custom')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="ERCA Sales Report">ERCA Sales Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('ItemRank-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('itemrank')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Rank by Item Report">Rank by Item Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('CustomerRank-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('cusrank')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Rank by Customer Report">Rank by Customer Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Withold-&-VAT')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('witholdView') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Sales Deduct">Sales Deduct</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @if (auth()->user()->can('PLGeneral-View') || auth()->user()->can('PLByCustomer-View') ||
+                                        auth()->user()->can('PLByItem-View') || auth()->user()->can('PLByPointofSales-View'))
+                                            <li class="nav-item">
+                                                <a class="d-flex align-items-center" href="#">
+                                                    <i data-feather="file"></i>
+                                                    <span class="menu-title text-truncate" data-i18n="P & L Reports">P & L Reports</span>
+                                                </a>
+                                                <ul class="menu-content">
+                                                    @can('PLGeneral-View')
+                                                    <li>
+                                                        <a class="d-flex align-items-center" href="{{url('plreport')}}">
+                                                            <i data-feather="circle"></i>
+                                                            <span class="menu-item text-truncate" data-i18n="P & L General Report">P & L General Report</span>
+                                                        </a>
+                                                    </li>
+                                                    @endcan
+                                                    @can('PLByPointofSales-View')
+                                                    <li>
+                                                        <a class="d-flex align-items-center" href="{{url('plreportsum')}}">
+                                                            <i data-feather="circle"></i>
+                                                            <span class="menu-item text-truncate" data-i18n="P & L by POS Report">P & L by POS Report</span>
+                                                        </a>
+                                                    </li>
+                                                    @endcan
+                                                    @can('PLByItem-View')
+                                                    <li>
+                                                        <a class="d-flex align-items-center" href="{{url('plreportitm')}}">
+                                                            <i data-feather="circle"></i>
+                                                            <span class="menu-item text-truncate" data-i18n="P & L by Item Report">P&L by Item Report</span>
+                                                        </a>
+                                                    </li>
+                                                    @endcan
+                                                    @can('PLByCustomer-View')
+                                                    <li>
+                                                        <a class="d-flex align-items-center" href="{{url('plreportcus')}}">
+                                                            <i data-feather="circle"></i>
+                                                            <span class="menu-item text-truncate" data-i18n="P & L by Customer Report">P & L by Customer Report</span>
+                                                        </a>
+                                                    </li>
+                                                    @endcan
+                                                </ul>
+                                            </li>
+                                        @endif
+                                    </ul> 
+                                </li>
+                            @endif
+                            <hr class="ml-2 mr-2"/>
+                        </ul>
+                    </li>
                 @endif
-                <!--<li class="nav-item"><a class="d-flex align-items-center" ><i data-feather="home"></i><span class="menu-title text-truncate" data-i18n="Sales & Marketing">Asset Management</span><span class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>-->
+
+                @if(auth()->user()->can('Receiving-View') || auth()->user()->can('Requisition-View') || 
+                auth()->user()->can('Transfer-View') || auth()->user()->can('StoreBalance-View') ||
+                auth()->user()->can('Adjustment-View') || auth()->user()->can('Begining-View') || 
+                auth()->user()->can('Commodity-Beginning-View') || auth()->user()->can('Commodity-StockBalance-View') ||  
+                auth()->user()->can('Dispatch-View') || auth()->user()->can('GeneralPurchase-View') || 
+                auth()->user()->can('PurchaseDetail-View') || auth()->user()->can('PurchaseBySupplier-View') || 
+                auth()->user()->can('PurchaseByItem-View') || auth()->user()->can('ERCA-Purchase-Report-View') || 
+                auth()->user()->can('ItemMovement-View') ||  auth()->user()->can('StoreBalanceReport-View') || 
+                auth()->user()->can('Inventory-Value-View') || auth()->user()->can('Reorder-View') || 
+                auth()->user()->can('FSNAnalysis-View'))
+                    <li class="nav-item">
+                        <a class="d-flex align-items-center" href="#">
+                            <i class="fas fa-boxes"></i>
+                            <span class="menu-title text-truncate" data-i18n="Inventory">Inventory</span>
+                        </a>
+                        <ul class="menu-content">
+                            @can('Receiving-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('receiving') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Goods Receiving">Goods Receiving</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Requisition-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('requisition') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Store Requisition">Stock Requisition</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Transfer-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('transfer') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="StoreTransfer ">Stock Transfer</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('StoreBalance-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('stockbalance') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Stock Balance">Stock Balance</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Adjustment-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('adjustment') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="StoreAdjustment">Stock Adjustment</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Begining-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('begining') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Stock Beginning">Stock Beginning</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Begining-View')
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('ending') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Store Ending">Stock Ending</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Commodity-Beginning-View')
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{ url('commoditybeg') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Commodity Beginning">Commodity Beginning</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Commodity-StockBalance-View')
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{ url('comstockbalance') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Commodity Stock Balance">Commodity Stock Balance</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Dispatch-View')
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{ url('dispatch') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Dispatch">Dispatch</span>
+                                </a>
+                            </li>
+                            @endcan
+
+                            @if (auth()->user()->can('GeneralPurchase-View') || auth()->user()->can('PurchaseDetail-View') || 
+                            auth()->user()->can('PurchaseBySupplier-View') || auth()->user()->can('PurchaseByItem-View') || 
+                            auth()->user()->can('ERCA-Purchase-Report-View'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-file-chart-line"></i>
+                                        <span class="menu-title text-truncate" data-i18n="Purchase Reports">Purchase Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('GeneralPurchase-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchaseui')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="General Purchase Report">General Purchase Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('PurchaseDetail-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchasedetailui')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Detailed Purchase Report">Detailed Purchase Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('PurchaseBySupplier-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchasebysupplierui')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Purchase by Supplier Report">Purchase by Supplier Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('PurchaseByItem-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('purchasebyitemui')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Purchase by Item Report">Purchase by Item Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('ERCA-Purchase-Report-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{url('prcustom')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="ERCA Purchase Report">ERCA Purchase Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                    </ul>
+                                </li>
+                            @endif
+
+                            @if (auth()->user()->can('ItemMovement-View') || auth()->user()->can('StoreBalanceReport-View') || 
+                            auth()->user()->can('Inventory-Value-View') || auth()->user()->can('Reorder-View') || 
+                            auth()->user()->can('FSNAnalysis-View'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-file-chart-line"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Inventory Reports">Inventory Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('ItemMovement-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('movementui') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Inventory Movement">Inventory Movement</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('StoreBalanceReport-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('balanceui') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Store Balance Report">Store Balance Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Inventory-Value-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('value') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Invetory Value Report">Inventory Value Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Reorder-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('reorder') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Reorder Report">Reorder Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('FSNAnalysis-View')
+                                        <li>
+                                            <a class="d-flex align-items-center" href="{{ url('fsn') }}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="FSN Analysis Report">FSN Analysis Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                    </ul>
+                                </li>
+                            @endif
+
+                            <hr class="ml-2 mr-2"/>
+                        </ul>
+                    </li>
+                @endif
+
+                <!--<li class="nav-item"><a class="d-flex align-items-center"><i data-feather="home"></i><span class="menu-title text-truncate" data-i18n="Sales & Marketing">Asset Management</span><span class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>-->
                 <!--           <ul class="menu-content">-->
                 <!--               <li>-->
                 <!--                   <a class="d-flex align-items-center" href="{{ url('addasset') }}"><i data-feather="circle"></i><span class="menu-item text-truncate" data-i18n="Sales">Add Asset</span></a>-->
@@ -395,254 +700,321 @@
                 <!--               </li>-->
                 <!--           </ul>-->
                 <!--       </li>-->
-                @if (auth()->user()->can('DeadStock-View') ||auth()->user()->can('Direct-StockIN-View') ||
-                auth()->user()->can('Direct-StockOUT-View') || auth()->user()->can('DS-Balance-View')
-                ||auth()->user()->can('DS-Beginning')||auth()->user()->can('DS-Inventory-Movement')||auth()->user()->can('DS-Store-Balance')||auth()->user()->can('DS-Inventory-Value')||auth()->user()->can('DS-General-PullOut')||auth()->user()->can('DS-General-HandIn')||auth()->user()->can('DS-PLGeneral-View')
-                ||auth()->user()->can('DS-PLByCustomer-View') || auth()->user()->can('DS-PLByItem-View') ||
-                auth()->user()->can('DS-PLByPointofSales-View')|| auth()->user()->can('DS-ItemRank-View')||
-                auth()->user()->can('DS-CustomerRank-View')|| auth()->user()->can('DS-FSNAnalysis-View'))
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i data-feather="home"></i><span
-                            class="menu-title text-truncate" data-i18n="DS">D S</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
+
+                @if (auth()->user()->can('DeadStock-View') || auth()->user()->can('Direct-StockIN-View') ||
+                auth()->user()->can('Direct-StockOUT-View') || auth()->user()->can('DS-Balance-View') ||
+                auth()->user()->can('DS-Beginning') || auth()->user()->can('DS-Inventory-Movement') || 
+                auth()->user()->can('DS-Store-Balance')|| auth()->user()->can('DS-Inventory-Value') || 
+                auth()->user()->can('DS-General-PullOut') || auth()->user()->can('DS-General-HandIn') || 
+                auth()->user()->can('DS-PLGeneral-View') || auth()->user()->can('DS-PLByCustomer-View') || 
+                auth()->user()->can('DS-PLByItem-View') || auth()->user()->can('DS-PLByPointofSales-View') || 
+                auth()->user()->can('DS-ItemRank-View') || auth()->user()->can('DS-CustomerRank-View') || 
+                auth()->user()->can('DS-FSNAnalysis-View'))
+                <li class="nav-item">
+                    <a class="d-flex align-items-center" href="#">
+                        <i class="fas fa-boxes"></i>
+                        <span class="menu-title text-truncate" data-i18n="D S">D S</span>
+                    </a>
                     <ul class="menu-content">
                         @can('Direct-StockIN-View')
                         <li>
-                            <a class="d-flex align-items-center ref" href="dstockin"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Stock-IN">Stock-IN</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('dstockin') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Stock-IN">Stock-IN</span>
+                            </a>
                         </li>
                         @endcan
                         @can('Direct-StockOUT-View')
                         <li>
-                            <a class="d-flex align-items-center ref" href="dstockout"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Stock-OUT">Stock-OUT</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('dstockout') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Stock-OUT">Stock-OUT</span>
+                            </a>
                         </li>
                         @endcan
                         @can('DS-Balance-View')
                         <li>
-                            <a class="d-flex align-items-center ref" href="dstockbalance"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Stock Balance">Stock Balance</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('dstockbalance') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Stock Balance">Stock Balance</span>
+                            </a>
                         </li>
                         @endcan
                         @can('DeadStock-View')
                         <li>
-                            <a class="d-flex align-items-center" href="deadstock"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="DS I">DS I</span></a>
+                            <a class="d-flex align-items-center" href="{{ url('deadstock') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="DS I">DS I</span>
+                            </a>
                         </li>
                         @endcan
                         @can('DS-Beginning')
                         <li>
-                            <a class="d-flex align-items-center" href="dsbegining"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="DS Begining">DS Begining</span></a>
+                            <a class="d-flex align-items-center" href="{{ url('dsbegining') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="DS Beginning">DS Beginning</span>
+                            </a>
                         </li>
                         @endcan
-                        @if(auth()->user()->can('DS-Inventory-Movement')||auth()->user()->can('DS-Store-Balance')||auth()->user()->can('DS-Inventory-Value')||auth()->user()->can('DS-General-PullOut')||auth()->user()->can('DS-General-HandIn')||auth()->user()->can('DS-PLGeneral-View')
-                        ||auth()->user()->can('DS-PLByCustomer-View') || auth()->user()->can('DS-PLByItem-View') ||
+
+                        @if(auth()->user()->can('DS-Inventory-Movement') || auth()->user()->can('DS-Store-Balance') || 
+                        auth()->user()->can('DS-Inventory-Value') || auth()->user()->can('DS-General-PullOut') || 
+                        auth()->user()->can('DS-General-HandIn') || auth()->user()->can('DS-PLGeneral-View') || 
+                        auth()->user()->can('DS-PLByCustomer-View') || auth()->user()->can('DS-PLByItem-View') ||
                         auth()->user()->can('DS-PLByPointofSales-View')|| auth()->user()->can('DS-ItemRank-View')||
                         auth()->user()->can('DS-CustomerRank-View')|| auth()->user()->can('DS-FSNAnalysis-View'))
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                    data-feather="file"></i><span class="menu-title text-truncate"
-                                    data-i18n="DS Report">DS Report</span><span
-                                    class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                            <ul class="menu-content">
-                                @can('DS-General-PullOut')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsgenpo"><span
-                                            class="menu-item text-truncate" data-i18n="DS General PullOut Report">DS
-                                            General PullOut Report</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-General-HandIn')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsgenhi"><span
-                                            class="menu-item text-truncate" data-i18n="DS General HandIn Report">DS
-                                            General HandIn Report</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-Inventory-Movement')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsmovement"><span
-                                            class="menu-item text-truncate" data-i18n="DS Item Movement Report">DS Item
-                                            Movement Report</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-Store-Balance')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsbalance"><span
-                                            class="menu-item text-truncate" data-i18n="DS Store Balance Report">DS Store
-                                            Balance Report</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-Inventory-Value')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsvalue"><span
-                                            class="menu-item text-truncate" data-i18n="DS Inventory Value Report">DS
-                                            Inventory Value Report</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-ItemRank-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsitemrank"><span
-                                            class="menu-item text-truncate" data-i18n="DS Rank By Item">DS Rank By
-                                            Item</span></a>
-                                </li>
-                                @endcan
-                                @can('DS-CustomerRank-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dscusrank"><span
-                                            class="menu-item text-truncate" data-i18n="DS Rank By Customer">DS Rank By
-                                            Customer</span></a>
-                                </li>c
-                                @endcan
-                                @can('DS-FSNAnalysis-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="dsfsn"><span
-                                            class="menu-item text-truncate" data-i18n="DS FSN Analysis">DS FSN
-                                            Analysis</span></a>
-                                </li>
-                                @endcan
-                                @if (auth()->user()->can('DS-PLGeneral-View')
-                                ||auth()->user()->can('DS-PLByCustomer-View') || auth()->user()->can('DS-PLByItem-View')
-                                || auth()->user()->can('DS-PLByPointofSales-View'))
+                            <li class="nav-item">
+                                <a class="d-flex align-items-center" href="#">
+                                    <i class="fas fa-file-chart-line"></i>
+                                    <span class="menu-title text-truncate" data-i18n="Reports">Reports</span>
+                                </a>
                                 <ul class="menu-content">
-                                    <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                                data-feather="file"></i><span class="menu-title text-truncate"
-                                                data-i18n="financialreport">DS P&L Report</span><span
-                                                class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                                        <ul class="menu-content">
-                                            @can('DS-PLGeneral-View')
-                                            <li>
-                                                <a class="d-flex align-items-center" href="{{url('dsplreport')}}"><i
-                                                        data-feather="circle"></i><span class="menu-item text-truncate"
-                                                        data-i18n="DS PL General Report">DS P&L General</span></a>
-                                            </li>
-                                            @endcan
-                                            @can('DS-PLByPointofSales-View')
-                                            <li>
-                                                <a class="d-flex align-items-center" href="{{url('dsplreportsum')}}"><i
-                                                        data-feather="circle"></i><span class="menu-item text-truncate"
-                                                        data-i18n="DS PL By POS">DS P&L By POS</span></a>
-                                            </li>
-                                            @endcan
-                                            @can('DS-PLByCustomer-View')
-                                            <li>
-                                                <a class="d-flex align-items-center" href="{{url('dsplreportcus')}}"><i
-                                                        data-feather="circle"></i><span class="menu-item text-truncate"
-                                                        data-i18n="DS PL By Customer">DS P&L By Customer</span></a>
-                                            </li>
-                                            @endcan
-                                            @can('DS-PLByItem-View')
-                                            <li>
-                                                <a class="d-flex align-items-center" href="{{url('dsplreportitm')}}"><i
-                                                        data-feather="circle"></i><span class="menu-item text-truncate"
-                                                        data-i18n="DS PL By Item">DS P&L By Item</span></a>
-                                            </li>
-                                            @endcan
-                                        </ul>
+                                    @can('DS-General-PullOut')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsgenpo') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="General PullOut Report">General PullOut Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-General-HandIn')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsgenhi') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="General HandIn Report">General HandIn Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-Inventory-Movement')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsmovement') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Item Movement Report">Item Movement Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-Store-Balance')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsbalance') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Store Balance Report">Store Balance Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-Inventory-Value')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsvalue') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Inventory Value Report">Inventory Value Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-ItemRank-View')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsitemrank') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Rank by Item Report">Rank by Item Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-CustomerRank-View')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dscusrank') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Rank by Customer Report">Rank by Customer Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('DS-FSNAnalysis-View')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('dsfsn') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="FSN Analysis Report">FSN Analysis Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+
+                                    @if (auth()->user()->can('DS-PLGeneral-View') || auth()->user()->can('DS-PLByCustomer-View') || 
+                                    auth()->user()->can('DS-PLByItem-View') || auth()->user()->can('DS-PLByPointofSales-View'))
+                                        <li class="nav-item">
+                                            <a class="d-flex align-items-center" href="#">
+                                                <i class="fas fa-file-chart-line"></i>
+                                                <span class="menu-title text-truncate" data-i18n="P & L Report">P & L Report</span>
+                                            </a>
+                                            <ul class="menu-content">
+                                                @can('DS-PLGeneral-View')
+                                                <li>
+                                                    <a class="d-flex align-items-center" href="{{url('dsplreport')}}">
+                                                        <i data-feather="circle"></i>
+                                                        <span class="menu-item text-truncate" data-i18n="P & L General Report">P & L General Report</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('DS-PLByPointofSales-View')
+                                                <li>
+                                                    <a class="d-flex align-items-center" href="{{url('dsplreportsum')}}">
+                                                        <i data-feather="circle"></i>
+                                                        <span class="menu-item text-truncate" data-i18n="P & L by POS Report">P & L by POS Report</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('DS-PLByCustomer-View')
+                                                <li>
+                                                    <a class="d-flex align-items-center" href="{{url('dsplreportcus')}}">
+                                                        <i data-feather="circle"></i>
+                                                        <span class="menu-item text-truncate" data-i18n="P & L by Customer Report">P & L by Customer Report</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                                @can('DS-PLByItem-View')
+                                                <li>
+                                                    <a class="d-flex align-items-center" href="{{url('dsplreportitm')}}">
+                                                        <i data-feather="circle"></i>
+                                                        <span class="menu-item text-truncate" data-i18n="P & L by Item Report">P & L by Item Report</span>
+                                                    </a>
+                                                </li>
+                                                @endcan
+                                            </ul>
+                                        </li>
+                                    @endif
                                 </ul>
-                                @endif
-                            </ul>
-                        </li>
+                            </li>
                         @endif
+                        <hr class="ml-2 mr-2"/>
                     </ul>
                 </li>
                 @endif
 
-                @if (auth()->user()->can('Sales-Settlement-View') || auth()->user()->can('Income-Follow-Up-View'))
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i data-feather='star'></i><span
-                            class="menu-title text-truncate" data-i18n="Utility">Utility</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                    <ul class="menu-content">
-                        <li>
-                            <a class="d-flex align-items-center" href="{{ url('creditnote') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Sales">Credit Note</span></a>
-                        </li>
-                        @can('Sales-Settlement-View')
-                        <li>
-                            <a class="d-flex align-items-center ref" href="settlement"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Settlement">Settlement</span></a>
-                        </li>
-                        @endcan
-                        @can('Income-Follow-Up-View')
-                        <li>
-                            <a class="d-flex align-items-center ref" href="closing"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Income Follow-Up">Income
-                                    Follow-Up</span></a>
-                        </li>
-                        @endcan
-                    </ul>
-                </li>
+                @if (auth()->user()->can('Sales-Settlement-View') || auth()->user()->can('Income-Follow-Up-View') || 
+                auth()->user()->can('Bank-Report'))
+                    <li class="nav-item">
+                        <a class="d-flex align-items-center" href="#">
+                            <i class="fas fa-star"></i>
+                            <span class="menu-title text-truncate" data-i18n="Utility">Utility</span>
+                        </a>
+                        <ul class="menu-content">
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('creditnote') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Credit Note">Credit Note</span>
+                                </a>
+                            </li>
+                            @can('Sales-Settlement-View')
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{ url('settlement') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Settlement">Settlement</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @can('Income-Follow-Up-View')
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{ url('closing') }}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Income Follow-Up">Income Follow-Up</span>
+                                </a>
+                            </li>
+                            @endcan
+                            @if (auth()->user()->can('Bank-Report'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-file-chart-line"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Reports">Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('Bank-Report')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{url('bankrep')}}">
+                                                <i data-feather="circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Bank Report">Bank Report</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                    </ul>
+                                </li>
+                            @endif
+                            <hr class="ml-2 mr-2"/>
+                        </ul>
+                    </li>
                 @endif
 
                 @if (auth()->user()->can('BOM-View') || auth()->user()->can('Production-Order-View'))
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i class="fa fa-industry"
-                            aria-hidden="true"></i><span class="menu-title text-truncate"
-                            data-i18n="Production">Production</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                    <ul class="menu-content">
-                        @if (auth()->user()->can('BOM-View'))
-                        <li>
-                            <a class="d-flex align-items-center ref" href="bom"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="BOM">BOM</span></a>
-                        </li>
-                        @endif
-                        @if (auth()->user()->can('Production-Order-View'))
-                        <li>
-                            <a class="d-flex align-items-center ref" href="prdorder"><i data-feather="circle"></i><span
-                                    class="menu-item text-truncate" data-i18n="Production Order">Production
-                                    Order</span></a>
-                        </li>
-                        @endif
-                    </ul>
-                </li>
+                    <li class="nav-item">
+                        <a class="d-flex align-items-center" href="#">
+                            <i class="fa fa-industry" aria-hidden="true"></i>
+                            <span class="menu-title text-truncate" data-i18n="Production">Production</span>
+                        </a>
+                        <ul class="menu-content">
+                            @if (auth()->user()->can('BOM-View'))
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{url('bom')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="BOM">BOM</span>
+                                </a>
+                            </li>
+                            @endif
+                            @if (auth()->user()->can('Production-Order-View'))
+                            <li>
+                                <a class="d-flex align-items-center ref" href="{{url('prdorder')}}">
+                                    <i data-feather="circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Production Order">Production Order</span>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </li>
                 @endif
 
-                <li class="nav-item"><a class="d-flex align-items-center" href="#">
+                <li class="nav-item">
+                    <a class="d-flex align-items-center" href="#">
                         <i class="fa fa-user" aria-hidden="true"></i>
-                        <span class="menu-title text-truncate" data-i18n="HR">HR</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
+                        <span class="menu-title text-truncate" data-i18n="HR">HR</span>
+                    </a>
                     <ul class="menu-content">
                         <li>
-                            <a class="d-flex align-items-center ref" href="{{ url('leavemgt') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Leave Request">Leave Request</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('leavemgt') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Leave Request">Leave Request</span>
+                            </a>
                         </li>
                         @can('Shift-Schedule-View')
                         <li>
-                            <a class="d-flex align-items-center ref" href="{{ url('shiftsch') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Schedule Assignment">Schedule Assignment</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('shiftsch') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Schedule Assignment">Schedule Assignment</span>
+                            </a>
                         </li>
                         @endcan
                         @can('Attendance-View')
                         <li>
-                            <a class="d-flex align-items-center ref" href="{{ url('attendance') }}"><i
-                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                    data-i18n="Attendance">Attendance</span></a>
+                            <a class="d-flex align-items-center ref" href="{{ url('attendance') }}">
+                                <i data-feather="circle"></i>
+                                <span class="menu-item text-truncate" data-i18n="Attendance">Attendance</span>
+                            </a>
                         </li>
                         @endcan
-                        @if (auth()->user()->can('Payroll-Addition-Deduction-View') ||
-                        auth()->user()->can('Payroll-View'))
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                    class="fa-regular fa-credit-card"></i><span class="menu-title text-truncate"
-                                    data-i18n="Payroll">Payroll</span><span
-                                    class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
+
+                        @if (auth()->user()->can('Payroll-Addition-Deduction-View') || auth()->user()->can('Payroll-View'))
+                        <li class="nav-item">
+                            <a class="d-flex align-items-center" href="#">
+                                <i class="fa-regular fa-credit-card"></i>
+                                <span class="menu-title text-truncate" data-i18n="Payroll">Payroll</span>
+                            </a>
                             <ul class="menu-content">
                                 @can('Payroll-Addition-Deduction-View')
                                 <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('payrolladd') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Payroll Addition / Deduction">Payroll Addition /
-                                            Deduction</span></a>
+                                    <a class="d-flex align-items-center ref" href="{{ url('payrolladd') }}">
+                                        <i data-feather="circle"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Payroll Addition / Deduction">Payroll Addition / Deduction</span>
+                                    </a>
                                 </li>
                                 @endcan
                                 @can('Payroll-View')
                                 <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('payroll') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Payroll">Payroll Registration</span></a>
+                                    <a class="d-flex align-items-center ref" href="{{ url('payroll') }}">
+                                        <i data-feather="circle"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Payroll Registration">Payroll Registration</span>
+                                    </a>
                                 </li>
                                 @endcan
                             </ul>
@@ -650,76 +1022,115 @@
                         @endif
 
                         @if(auth()->user()->can('Holiday-View')||auth()->user()->can('Salary-View')||auth()->user()->can('Position-View')||auth()->user()->can('Shift-View')||auth()->user()->can('Timetable-View')||auth()->user()->can('Employee-View')||auth()->user()->can('Leave-Type-View')||auth()->user()->can('Salary-Component-View')||auth()->user()->can('Overtime-Level-View'))
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i class="fa fa-cog"
-                                    aria-hidden="true"></i><span class="menu-title text-truncate" data-i18n="Set Up">Set
-                                    Up</span><span class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                            <ul class="menu-content">
-                                @can('Overtime-Level-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('overtime') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Overtime Level">Overtime Level</span></a>
-                                </li>
-                                @endcan
-                                @can('Holiday-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('holiday') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Holidays">Holidays</span></a>
-                                </li>
-                                @endcan
-                                @can('Leave-Type-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('leavetype') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Leave Type">Leave Type</span></a>
-                                </li>
-                                @endcan
-                                @can('Salary-Component-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('salarytype') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Salary Component">Salary Component</span></a>
-                                </li>
-                                @endcan
-                                @can('Salary-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('salary') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Salary">Salary</span></a>
-                                </li>
-                                @endcan
-                                @can('Position-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('position') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Position">Position</span></a>
-                                </li>
-                                @endcan
-                                @can('Timetable-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('timetable') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Timetable">Timetable</span></a>
-                                </li>
-                                @endcan
-                                @can('Shift-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('shift') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Shift">Shift</span></a>
-                                </li>
-                                @endcan
-                                @can('Employee-View')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{ url('employee') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Employee">Employee</span></a>
-                                </li>
-                                @endcan
-                            </ul>
-                        </li>
+                            <li class="nav-item">
+                                <a class="d-flex align-items-center" href="#">
+                                    <i class="fa fa-cog" aria-hidden="true"></i>
+                                    <span class="menu-title text-truncate" data-i18n="Set Up">Set Up</span>
+                                </a>
+                                <ul class="menu-content">
+                                    @can('Overtime-Level-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('overtime') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Overtime Level">Overtime Level</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Holiday-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('holiday') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Holidays">Holidays</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Leave-Type-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('leavetype') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Leave Type">Leave Type</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Salary-Component-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('salarytype') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Salary Component">Salary Component</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Salary-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('salary') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Salary">Salary</span>
+                                        </a> 
+                                    </li>
+                                    @endcan
+                                    @can('Position-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('position') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Position">Position</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Timetable-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('timetable') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Timetable">Timetable</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Shift-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('shift') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Shift">Shift</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Employee-View')
+                                    <li>
+                                        <a class="d-flex align-items-center ref" href="{{ url('employee') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Employee">Employee</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                </ul>
+                            </li>
                         @endif
+
+                        @if (auth()->user()->can('General-Attendance-Report-View') || auth()->user()->can('Detailed-Attendance-Report-View'))
+                            <li class="nav-item">
+                                <a class="d-flex align-items-center" href="#">
+                                    <i class="fas fa-file-chart-line"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Reports">Reports</span>
+                                </a>
+                                <ul class="menu-content">
+                                    @can('General-Attendance-Report-View')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('general_att_report') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="General Attendance Report">General Attendance Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                    @can('Detailed-Attendance-Report-View')
+                                    <li>
+                                        <a class="d-flex align-items-center" href="{{ url('detailed_att_report') }}">
+                                            <i data-feather="circle"></i>
+                                            <span class="menu-item text-truncate" data-i18n="Detailed Attendance Report">Detailed Attendance Report</span>
+                                        </a>
+                                    </li>
+                                    @endcan
+                                </ul>
+                            </li>
+                        @endif
+                        <hr class="ml-2 mr-2"/>
                     </ul>
                 </li>
 
@@ -769,15 +1180,17 @@
                 </li>
                 @endif
 
-
-                @if(auth()->user()->can('Category-View') ||auth()->user()->can('UOM-View')||
-                auth()->user()->can('Conversion-view') || auth()->user()->can('Item-View')||auth()->user()->can('Customer-View')||
-                auth()->user()->can('Blacklist-View')||auth()->user()->can('Store-View')||auth()->user()->can('Brand-View')
-                ||auth()->user()->can('Bank-View') ||auth()->user()->can('Region-View')
-                ||auth()->user()->can('Zone-View') ||auth()->user()->can('Woreda-View'))
-                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i data-feather="menu"></i><span
-                            class="menu-title text-truncate" data-i18n="Registry">Registry</span><span
-                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
+                @if(auth()->user()->can('Category-View') || auth()->user()->can('UOM-View') ||
+                auth()->user()->can('Conversion-view') || auth()->user()->can('Item-View') || 
+                auth()->user()->can('Customer-View') || auth()->user()->can('Blacklist-View') || 
+                auth()->user()->can('Store-View') || auth()->user()->can('Brand-View') || 
+                auth()->user()->can('Bank-View') || auth()->user()->can('Region-View') ||
+                auth()->user()->can('Zone-View') || auth()->user()->can('Woreda-View'))
+                <li class="nav-item">
+                    <a class="d-flex align-items-center" href="#">
+                        <i class="fas fa-bars"></i>
+                        <span class="menu-title text-truncate" data-i18n="Registry">Registry</span>
+                    </a>
                     <ul class="menu-content">
                         <li>
                             <a class="d-flex align-items-center" href="{{ url('sponsored-customers') }}"><i
@@ -902,296 +1315,15 @@
                     <a class="d-flex align-items-center" href="#"><i data-feather="book-open"></i><span
                             class="menu-title text-truncate" data-i18n="Report">Report</span><span
                             class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                    @if (auth()->user()->can('GeneralPurchase-View') ||auth()->user()->can('PurchaseDetail-View') ||
-                    auth()->user()->can('PurchaseBySupplier-View') || auth()->user()->can('PurchaseByItem-View')||
-                    auth()->user()->can('ERCA-Purchase-Report-View'))
-                    <ul class="menu-content">
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                    data-feather="file"></i><span class="menu-title text-truncate"
-                                    data-i18n="salesreport">Procurement and Purchase Report</span><span
-                                    class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-
-                            <ul class="menu-content">
-                                @can('Purchase Order View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('purchaseordereport')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="pyr">Purchase Order Report</span></a>
-                                </li>
-                                @endcan
-                                @can('Payment Request View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('paymentrequestreport')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="pyr">Payment Request Report</span></a>
-                                </li>
-                                @endcan
-
-                                @can('Purchase Invoice View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('purchaseinvoicereport')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="pyr">Purchase Invoice Report</span></a>
-                                </li>
-                                @endcan
-                            </ul>
-
-                        </li>
-
-                    </ul>
-
-                    <ul class="menu-content">
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                    data-feather="file"></i><span class="menu-title text-truncate"
-                                    data-i18n="salesreport">Purchase Report</span><span
-                                    class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                            <ul class="menu-content">
-                                @can('GeneralPurchase-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('purchaseui')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="General Purchase">General Purchase</span></a>
-                                </li>
-                                @endcan
-                                @can('PurchaseDetail-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="purchasedetailui"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Purchase Detail">Purchase Detail</span></a>
-                                </li>
-                                @endcan
-                                @can('PurchaseBySupplier-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="purchasebysupplierui"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="By Supplier">By Supplier</span></a>
-                                </li>
-                                @endcan
-                                @can('PurchaseByItem-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="purchasebyitemui"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="By Item">By Item</span></a>
-                                </li>
-                                @endcan
-                                @can('ERCA-Purchase-Report-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('prcustom')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="ERCA Purchase Report">ERCA Purchase Report</span></a>
-                                </li>
-                                @endcan
-                            </ul>
-                    </ul>
+                    
                     @endif
 
-                    <ul class="menu-content">
-                        <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                    data-feather="file"></i><span class="menu-title text-truncate"
-                                    data-i18n="salesreport">Sales Report</span><span
-                                    class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                            <ul class="menu-content">
-                                @can('GeneralSales-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('saleReport') }}"
-                                        style="display:none;"><i data-feather="circle"></i><span
-                                            class="menu-item text-truncate" data-i18n="General Sales">General
-                                            Sales</span></a>
-                                </li>
-                                @endcan
-                                @can('SalesDetial-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('salesdetailview') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Sales Detail">Sales Detail</span></a>
-                                </li>
-                                @endcan
-                                @can('SalesByCustomer-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('salebycustomer') }}"
-                                        style="display:none;"><i data-feather="circle"></i><span
-                                            class="menu-item text-truncate" data-i18n="By Customer">By
-                                            Customer</span></a>
-                                </li>
-                                @endcan
-                                @can('SalesByItem-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('salebyitem') }}"
-                                        style="display:none;"><i data-feather="circle"></i><span
-                                            class="menu-item text-truncate" data-i18n="By Item">By Item</span></a>
-                                </li>
-                                @endcan
 
 
-                                @if (auth()->user()->can('ERCA-Sales-Report-View'))
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('custom')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="ERCA Sales Report">ERCA Sales Report</span></a>
-                                </li>
-                                @endif
-                                @can('ItemRank-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('itemrank')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Rank By Item">Rank By Item</span></a>
-                                </li>
-                                @endcan
-                                @can('CustomerRank-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{url('cusrank')}}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Rank By Customer">Rank By Customer</span></a>
-                                </li>
-                                @endcan
-                                @can('Withold-&-VAT')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('witholdView') }}"><i
-                                            data-feather="circle"></i><span class="menu-item text-truncate"
-                                            data-i18n="Sales Deduct">Sales Deduct</span></a>
-                                </li>
-                                @endcan
-                            </ul>
-                            @if (auth()->user()->can('PLGeneral-View') ||auth()->user()->can('PLByCustomer-View') ||
-                            auth()->user()->can('PLByItem-View') || auth()->user()->can('PLByPointofSales-View'))
-                            <ul class="menu-content">
-                                <li class="nav-item"><a class="d-flex align-items-center" href="#"><i
-                                            data-feather="file"></i><span class="menu-title text-truncate"
-                                            data-i18n="financialreport">P&L Report</span><span
-                                            class="badge badge-light-warning badge-pill ml-auto mr-1"></span></a>
-                                    <ul class="menu-content">
-                                        @can('PLGeneral-View')
-                                        <li>
-                                            <a class="d-flex align-items-center" href="{{url('plreport')}}"><i
-                                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                                    data-i18n="PL General">P&L General</span></a>
-                                        </li>
-                                        @endcan
-                                        @can('PLByPointofSales-View')
-                                        <li>
-                                            <a class="d-flex align-items-center" href="{{url('plreportsum')}}"><i
-                                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                                    data-i18n="PL By POS">P&L By POS</span></a>
-                                        </li>
-                                        @endcan
-                                        @can('PLByItem-View')
-                                        <li>
-                                            <a class="d-flex align-items-center" href="{{url('plreportitm')}}"><i
-                                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                                    data-i18n="PL By Item">P&L By Item</span></a>
-                                        </li>
-                                        @endcan
-                                        @can('PLByCustomer-View')
-                                        <li>
-                                            <a class="d-flex align-items-center" href="{{url('plreportcus')}}"><i
-                                                    data-feather="circle"></i><span class="menu-item text-truncate"
-                                                    data-i18n="PL By Customer">P&L By Customer</span></a>
-                                        </li>
-                                        @endcan
-                                    </ul>
-                            </ul>
-                            @endif
-                    </ul>
-                    @endif
-
-                @if (auth()->user()->can('ItemMovement-View') || auth()->user()->can('StoreBalanceReport-View')||auth()->user()->can('Inventory-Value-View')||auth()->user()->can('Reorder-View')||auth()->user()->can('FSNAnalysis-View'))
-                    <ul class="menu-content">
-                        <li>
-                            <a class="d-flex align-items-center" href="#">
-                                <i data-feather="file"></i>
-                                <span class="menu-item text-truncate" data-i18n="Inventory">Inventory Report</span>
-                            </a>
-                            <ul class="menu-content">
-                                @can('ItemMovement-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('movementui') }}">
-                                        <span class="menu-item text-truncate" data-i18n="Inventory Movement">Inventory Movement</span>
-                                    </a>
-                                </li>
-                                @endcan
-                                @can('StoreBalanceReport-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('balanceui') }}">
-                                        <span class="menu-item text-truncate" data-i18n="Store Balance Report">Store Balance Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                                @can('Inventory-Value-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="value">
-                                        <span class="menu-item text-truncate" data-i18n="Invetory Value Report">Inventory Value Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                                @can('Reorder-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="reorder">
-                                        <span class="menu-item text-truncate" data-i18n="Reorder Report">Reorder Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                                @can('FSNAnalysis-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="fsn">
-                                        <span class="menu-item text-truncate" data-i18n="FSN Analysis Report">FSN Analysis Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                            </ul>
-                        </li>
-                    </ul>
-                @endif
-
-                @if (auth()->user()->can('Bank-Report'))
-                    <ul class="menu-content">
-                        <li>
-                            <a class="d-flex align-items-center" href="#">
-                                <i data-feather="file"></i>
-                                <span class="menu-item text-truncate" data-i18n="Fitness Report">Income Follow-Up Report</span>
-                            </a>
-                            <ul class="menu-content">
-                                @can('Bank-Report')
-                                <li>
-                                    <a class="d-flex align-items-center ref" href="{{url('bankrep')}}">
-                                        <i data-feather="circle"></i>
-                                        <span class="menu-item text-truncate" data-i18n="Bank Report">Bank Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                            </ul>
-                        </li>
-                    </ul>
-                @endif
-
-                @if (auth()->user()->can('General-Attendance-Report-View') || auth()->user()->can('Detailed-Attendance-Report-View'))
-                    <ul class="menu-content">
-                        <li>
-                            <a class="d-flex align-items-center" href="#">
-                                <i data-feather="file"></i>
-                                <span class="menu-item text-truncate" data-i18n="HR Report">HR Report</span>
-                            </a>
-                            <ul class="menu-content">
-                                @can('General-Attendance-Report-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('general_att_report') }}">
-                                        <i data-feather="circle"></i>
-                                        <span class="menu-item text-truncate" data-i18n="General Attendance Report">General Attendance Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                                @can('Detailed-Attendance-Report-View')
-                                <li>
-                                    <a class="d-flex align-items-center" href="{{ url('detailed_att_report') }}">
-                                        <i data-feather="circle"></i>
-                                        <span class="menu-item text-truncate" data-i18n="Detailed Attendance Report">Detailed Attendance Report</span>
-                                    </a>
-                                </li>
-                                @endcan
-                            </ul>
-                        </li>
-                    </ul>
-                @endif
-
+                
+                    
+                
+                
                 @if (auth()->user()->can('Log-View-Local-Item')||auth()->user()->can('Log-View-Import-Item'))
                     <ul class="menu-content">
                         <li>
@@ -1269,6 +1401,7 @@
         @yield('content')
     </div>
     <!-- END: Content-->
+
     <!-- BEGIN: Customizer-->
     <div class="customizer d-none d-md-block">
         <div class="customizer-content">
@@ -1408,9 +1541,6 @@
 <script type="text/javascript">
     window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
     window.Laravel.userId = {{auth()->user()->id}};
-    window.AppConfig = {
-        sessionLifetime: {{ config('session.lifetime') * 60 * 1000 }}
-    };
 </script>
 <!-- BEGIN: Vendor JS-->
 <script type="text/javascript" src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
@@ -1518,5 +1648,29 @@
 <script type="text/javascript" src="{{ asset('app-assets/js/image-scripts/js-image-zoom@0.7.0-js-image-zoom.js') }}"></script>
 <script type="text/javascript" src="{{ asset('customjs/jquery.dualCalendar.js') }}"></script>
 <script type="text/javascript" src="{{ asset('customjs/extended-script.js') }}"></script>
+<script type="text/javascript">
+    (function() {
+        // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
+        
+        const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
+
+        // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
+        const redirectTimeoutSec = sessionLifetime;
+
+        // 3. Start the countdown timer
+        let logoutTimer = setTimeout(function() {
+            // Log out the user by redirecting them to your login or explicit logout route
+            window.location.href = "{{ route('login') }}?expired=1";
+        }, redirectTimeoutSec);
+
+        // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
+        $(document).ajaxComplete(function() {
+            clearTimeout(logoutTimer);
+            logoutTimer = setTimeout(function() {
+                window.location.href = "{{ route('login') }}?expired=1";
+            }, redirectTimeoutSec);
+        });
+    })();
+</script>
 @yield('scripts')
 </html>

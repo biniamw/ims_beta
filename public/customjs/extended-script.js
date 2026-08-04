@@ -139,11 +139,11 @@ const yearSelectPlugin = (pluginConfig) => {
         // Only set dropdownParent if the caller did not already supply one
         if (!options.dropdownParent) {
             // Prefer the nearest stable container
-            var $parent = this.closest('.modal, .modal-content, .form-group, .card, .panel, .collapse, .card-datatable, form, body');
+            var $parent = this.closest('.modal, .modal-content, .form-group, .card, .panel, .collapse, .card-datatable, .tab-pane, .row, form, body');
 
             // Fallback to the direct parent if nothing better is found
             if ($parent.length === 0 || $parent.is('body')) {
-            $parent = this.parent();
+                $parent = this.parent();
             }
 
             options.dropdownParent = $parent;
@@ -159,27 +159,4 @@ const yearSelectPlugin = (pluginConfig) => {
     $.fn.select2.amd = originalSelect2.amd;
 })(jQuery);
 
-(function() {
-    // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
-    
-    // const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
-    const sessionLifetime = window.AppConfig.sessionLifetime;
-
-    // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
-    const redirectTimeoutSec = sessionLifetime;
-
-    // 3. Start the countdown timer
-    let logoutTimer = setTimeout(function() {
-        // Log out the user by redirecting them to your login or explicit logout route
-        window.location.href = "{{ route('login') }}?expired=1";
-    }, redirectTimeoutSec);
-
-    // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
-    $(document).ajaxComplete(function() {
-        clearTimeout(logoutTimer);
-        logoutTimer = setTimeout(function() {
-            window.location.href = "{{ route('login') }}?expired=1";
-        }, redirectTimeoutSec);
-    });
-})();
 

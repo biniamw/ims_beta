@@ -83,7 +83,6 @@ class ItemController extends Controller
     }
 
     public function showItemData($type,Request $request){
-
       try {
         // Get request params
         $draw = (int) $request->get('draw', 1);

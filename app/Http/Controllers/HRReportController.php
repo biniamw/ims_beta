@@ -10,6 +10,8 @@ use Andegna\DateTimeFactory;
 use Andegna\DateTime as EthDateTime; 
 use App\Models\companyinfo;
 use Response;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Redis;
 
 class HRReportController extends Controller
 {
@@ -203,95 +205,110 @@ class HRReportController extends Controller
             $end_date = $endDate;
         }
 
-        $query = DB::select("SELECT 
-            CONCAT(st.Date,' (',DAYNAME(st.Date),')') AS Date,
-            COALESCE(s.ShiftName, '') AS Shift,  
-            employees.EmployeeID,employees.name AS employee_name,branches.BranchName AS branch_name,
-            departments.DepartmentName AS department_name,positions.PositionName AS positions_name,
-            CASE WHEN tt.WorkTime > 0 THEN DATE_FORMAT(SEC_TO_TIME(tt.WorkTime * 60), '%HH,%iM') ELSE '-' END AS DutyHour,
-            CASE WHEN tt.id > 1 THEN COALESCE(CONCAT(tt.TimetableName, ' (',tt.OnDutyTime,'-',tt.OffDutyTime,')'), '') ELSE '-' END AS TimetableName,
-            IF(al.Time IS NOT NULL, CONCAT(al.Time,' | ',TIME_FORMAT(al.Time, '%h:%i %p')), '-') AS Time,
-            IF(al.Time IS NOT NULL, CONCAT(
-                COALESCE(
-                    CASE 
-                        WHEN al.PunchType = 1 THEN 'Punch In' 
-                        WHEN al.PunchType = 2 THEN 'Punch Out' 
-                    END, ''
-                ),
-                ' (',
-                CASE 
-                    WHEN al.AttType = 1 THEN 'Manual'
-                    WHEN al.AttType = 2 THEN 'Automated'
-                    WHEN al.AttType = 3 THEN 'Auto-Generate'
-                    ELSE 'Excel-Import'
-                END,
-                ')'
-            ), '-') AS Type,
-            CASE WHEN asu.WorkingTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkingTimeAmount * 60), '%HH,%iM') ELSE '-' END AS WorkingHour,
-            CASE WHEN asu.WorkHourPending  > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkHourPending * 60), '%HH,%iM') ELSE '-' END AS WorkingHourPending,
-            CASE WHEN asu.BreakTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakTimeAmount * 60), '%HH,%iM') ELSE '-' END AS BreakHour,
-            CASE WHEN asu.BreakHourPending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakHourPending * 60), '%HH,%iM') ELSE '-' END AS BreakHourPending,
-            CASE WHEN asu.TotalOvertimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.TotalOvertimeAmount * 60), '%HH,%iM') ELSE '-' END AS Overtime,
-            CASE WHEN asu.OvertimePending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.OvertimePending * 60), '%HH,%iM') ELSE '-' END AS OvertimePending,
-            CASE WHEN asu.BeforeOnDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BeforeOnDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchIn,
-            CASE WHEN asu.LateCheckInTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.LateCheckInTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchIn,
-            CASE WHEN asu.AfterOffDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.AfterOffDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchOut,
-            CASE WHEN asu.EarlyCheckOutTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.EarlyCheckOutTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchOut,
-            CASE WHEN lr.LookupName IS NOT NULL OR lr.LookupName!='' THEN lr.LookupName ELSE '-' END AS AttendanceStatus,
-            asu.*,
-            tt.WorkTime,
-            st.Date,
-            tt.id AS timetable_id
+        $cacheMinutes = 15;
+        $cacheKey = 'att_report:' . md5(implode(',', (array) $employee) . '|' . $start_date . '|' . $end_date);
 
-        FROM
-            (SELECT st.*
-                FROM shiftschedule_timetables st
-                CROSS JOIN (
-                    SELECT MAX(Date) AS max_date 
-                    FROM attendance_summaries
-                    WHERE employees_id IN($employee)
-                ) max_summary
-                WHERE st.have_priority = 1
-                AND st.Date <= max_summary.max_date
-            ) st
+        // Try to get from cache
+        $query = Cache::get($cacheKey);
 
-        -- Join shiftschedules to get employee id
-        JOIN shiftschedules ss ON ss.id = st.shiftschedules_id
+        if ($query === null) {
+            $query = DB::select("
+                SELECT 
+                    CONCAT(st.Date,' (',DAYNAME(st.Date),')') AS Date,
+                    COALESCE(NULLIF(TRIM(s.ShiftName), ''), '-') AS Shift,
+                    employees.EmployeeID,employees.name AS employee_name,branches.BranchName AS branch_name,
+                    departments.DepartmentName AS department_name,positions.PositionName AS positions_name,
+                    CASE WHEN tt.WorkTime > 0 THEN DATE_FORMAT(SEC_TO_TIME(tt.WorkTime * 60), '%HH,%iM') ELSE '-' END AS DutyHour,
+                    CASE WHEN tt.id > 1 THEN COALESCE(CONCAT(tt.TimetableName, ' (',tt.OnDutyTime,'-',tt.OffDutyTime,')'), '') ELSE '-' END AS TimetableName,
+                    IF(al.Time IS NOT NULL, CONCAT(al.Time,' | ',TIME_FORMAT(al.Time, '%h:%i %p')), '-') AS Time,
+                    IF(al.Time IS NOT NULL, CONCAT(
+                        COALESCE(
+                            CASE 
+                                WHEN al.PunchType = 1 THEN 'Punch In' 
+                                WHEN al.PunchType = 2 THEN 'Punch Out' 
+                            END, ''
+                        ),
+                        ' (',
+                        CASE 
+                            WHEN al.AttType = 1 THEN 'Manual'
+                            WHEN al.AttType = 2 THEN 'Automated'
+                            WHEN al.AttType = 3 THEN 'Auto-Generate'
+                            ELSE 'Excel-Import'
+                        END,
+                        ')'
+                    ), '-') AS Type,
+                    CASE WHEN asu.WorkingTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkingTimeAmount * 60), '%HH,%iM') ELSE '-' END AS WorkingHour,
+                    CASE WHEN asu.WorkHourPending  > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.WorkHourPending * 60), '%HH,%iM') ELSE '-' END AS WorkingHourPending,
+                    CASE WHEN asu.BreakTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakTimeAmount * 60), '%HH,%iM') ELSE '-' END AS BreakHour,
+                    CASE WHEN asu.BreakHourPending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BreakHourPending * 60), '%HH,%iM') ELSE '-' END AS BreakHourPending,
+                    CASE WHEN asu.TotalOvertimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.TotalOvertimeAmount * 60), '%HH,%iM') ELSE '-' END AS Overtime,
+                    CASE WHEN asu.OvertimePending > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.OvertimePending * 60), '%HH,%iM') ELSE '-' END AS OvertimePending,
+                    CASE WHEN asu.BeforeOnDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.BeforeOnDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchIn,
+                    CASE WHEN asu.LateCheckInTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.LateCheckInTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchIn,
+                    CASE WHEN asu.AfterOffDutyTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.AfterOffDutyTimeAmount * 60), '%HH,%iM') ELSE '-' END AS LatePunchOut,
+                    CASE WHEN asu.EarlyCheckOutTimeAmount > 0 THEN DATE_FORMAT(SEC_TO_TIME(asu.EarlyCheckOutTimeAmount * 60), '%HH,%iM') ELSE '-' END AS EarlyPunchOut,
+                    CASE WHEN lr.LookupName IS NOT NULL OR lr.LookupName!='' THEN lr.LookupName ELSE '-' END AS AttendanceStatus,
+                    asu.*,
+                    tt.WorkTime,
+                    st.Date,
+                    tt.id AS timetable_id
 
-        LEFT JOIN employees ON ss.employees_id = employees.id
+                FROM
+                    (SELECT st.*
+                        FROM shiftschedule_timetables st
+                        CROSS JOIN (
+                            SELECT MAX(Date) AS max_date 
+                            FROM attendance_summaries
+                            WHERE employees_id IN($employee)
+                        ) max_summary
+                        WHERE st.have_priority = 1
+                        AND st.Date <= max_summary.max_date
+                    ) st
 
-        LEFT JOIN branches ON employees.branches_id = branches.id
+                -- Join shiftschedules to get employee id
+                JOIN shiftschedules ss ON ss.id = st.shiftschedules_id
 
-        LEFT JOIN departments ON employees.departments_id = departments.id
+                LEFT JOIN employees ON ss.employees_id = employees.id
 
-        LEFT JOIN positions ON employees.positions_id = positions.id
+                LEFT JOIN branches ON employees.branches_id = branches.id
 
-        -- Join timetables for timetable info
-        LEFT JOIN timetables tt ON tt.id = st.Timetables_id
+                LEFT JOIN departments ON employees.departments_id = departments.id
 
-        -- Join shifts for shift info
-        LEFT JOIN shifts s ON s.id = st.shifts_id
+                LEFT JOIN positions ON employees.positions_id = positions.id
 
-        -- Join attendance_logs to get time for matching date, timetable and employee
-        LEFT JOIN attendance_logs al 
-            ON al.Date = st.Date
-            AND al.Timetables_id = st.Timetables_id
-            AND al.employees_id = ss.employees_id
-            AND al.is_in_range = 1
-            AND al.employees_id = ss.employees_id
+                -- Join timetables for timetable info
+                LEFT JOIN timetables tt ON tt.id = st.Timetables_id
 
-        -- Join attendance_summaries to get WorkingTimeAmount and Status
-        LEFT JOIN attendance_summaries asu
-            ON asu.Date = st.Date
-            AND asu.employees_id = ss.employees_id
+                -- Join shifts for shift info
+                LEFT JOIN shifts s ON s.id = st.shifts_id
 
-        -- Join lookuprefs for Status name
-        LEFT JOIN lookuprefs lr ON lr.id = asu.Status
+                -- Join attendance_logs to get time for matching date, timetable and employee
+                LEFT JOIN attendance_logs al 
+                    ON al.Date = st.Date
+                    AND al.Timetables_id = st.Timetables_id
+                    AND al.employees_id = ss.employees_id
+                    AND al.is_in_range = 1
+                    AND al.employees_id = ss.employees_id
 
-        WHERE ss.employees_id IN($employee)
-        AND st.Date >= '".$start_date."' AND st.Date <= '".$end_date."'
-        ORDER BY employees.name ASC, st.Date ASC, tt.OnDutyTime ASC, al.Time ASC");
-        
+                -- Join attendance_summaries to get WorkingTimeAmount and Status
+                LEFT JOIN attendance_summaries asu
+                    ON asu.Date = st.Date
+                    AND asu.employees_id = ss.employees_id
+
+                -- Join lookuprefs for Status name
+                LEFT JOIN lookuprefs lr ON lr.id = asu.Status
+
+                WHERE ss.employees_id IN($employee)
+                AND st.Date >= '".$start_date."' AND st.Date <= '".$end_date."'
+                ORDER BY employees.name ASC, st.Date ASC, tt.OnDutyTime ASC, al.Time ASC"
+            );
+
+            Cache::put($cacheKey, $query, now()->addMinutes($cacheMinutes));
+        }
+        else {
+            //Log::info('CACHE HIT: ' . $cacheKey);
+        }
+
         return datatables()->of($query)->addIndexColumn()->toJson();
     }
     //--------------End Detailed Attendance Report------------
