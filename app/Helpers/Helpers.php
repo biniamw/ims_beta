@@ -252,7 +252,13 @@ class Helpers
       return '';
     }
 
-    $carbon = \Carbon\Carbon::parse($time);
+    // Parse time-only values without timezone conversion to avoid shifting
+    // times when displaying booking cards
+    if (preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $time)) {
+      $carbon = \Carbon\Carbon::createFromFormat('H:i:s', strlen($time) === 5 ? $time . ':00' : $time);
+    } else {
+      $carbon = \Carbon\Carbon::parse($time);
+    }
 
     if ($format === 'ethiopian') {
       $eth = self::ethiopianTimeOfDay($carbon->format('H:i'));

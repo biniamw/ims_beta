@@ -807,6 +807,11 @@
     text-align: center;
 }
 
+/* Ensure flatpickr altInput is visible when 12-hour format is enabled */
+#bookingModal .booking-time-cell input[data-flatpickr-source].flatpickr-input[type="hidden"] + .form-control.flatpickr-input {
+    display: block !important;
+}
+
 #bookingModal .booking-action-cell{
     min-width:150px;
 }
@@ -4594,7 +4599,7 @@ $useEthiopianBookingCalendar = !(
                                                                     <span class="booking-group-client-name">{{ $firstGroupEvent['client_name'] ?? 'Client' }}</span>
                                                                     <div class="booking-group-meta">
                                                                         <span>{{ $firstGroupEvent['client_phone'] ?? 'No phone' }}</span>
-                                                                        <span class="booking-group-created-time ml-50">{{ $firstGroupEvent['created_time'] ?? '' }}</span>
+                                                                        <span class="booking-group-created-time ml-50">{{ $firstGroupEvent['display_time'] ?? '' }}</span>
                                                                     </div>
                                                                     <span class="booking-group-count-mode">
                                                                         <span>Clients: {{ $firstGroupEvent['display_client_count'] ?? $firstGroupEvent['booking_client_count'] ?? $datedEvents->count() }}</span>
@@ -4649,7 +4654,7 @@ $useEthiopianBookingCalendar = !(
                                                                 <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                 <div class="booking-card-meta">
                                                                     <span  class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                    <span class="booking-card-created-time">{{ $event['created_time'] ?? '' }}</span>
+                                                                    <span class="booking-card-created-time">{{ $event['display_time'] ?? '' }}</span>
                                                                 </div>
                                                                 <span class="booking-card-count-mode">
                                                                     <span>Clients: {{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}</span>
@@ -4702,7 +4707,7 @@ $useEthiopianBookingCalendar = !(
                                                             <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                             <div class="booking-card-meta">
                                                                 <span  class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                <span class="booking-card-created-time ">{{ $event['created_time'] ?? '' }}</span>
+                                                                <span class="booking-card-created-time ">{{ $event['display_time'] ?? '' }}</span>
                                                             </div>
                                                             <span class="booking-card-count-mode">
                                                                 <span>Clients: {{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}</span>
@@ -4942,7 +4947,7 @@ $useEthiopianBookingCalendar = !(
                                                                     <span class="booking-group-client-name">{{ $firstGroupEvent['client_name'] ?? 'Client' }}</span>
                                                                     <div class="booking-group-meta">
                                                                         <span>{{ $firstGroupEvent['client_phone'] ?? 'No phone' }}</span>
-                                                                        <span class="booking-group-created-time ml-50">{{ $firstGroupEvent['created_time'] ?? '' }}</span>
+                                                                        <span class="booking-group-created-time ml-50">{{ $firstGroupEvent['display_time'] ?? '' }}</span>
                                                                     </div>
                                                                     <span class="booking-group-count-mode">
                                                                         <span>Clients: {{ $firstGroupEvent['display_client_count'] ?? $firstGroupEvent['booking_client_count'] ?? $datedEvents->count() }}</span>
@@ -4997,7 +5002,7 @@ $useEthiopianBookingCalendar = !(
                                                                 <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                                 <div class="booking-card-meta">
                                                                     <span  class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                    <span class="booking-card-created-time ">{{ $event['created_time'] ?? '' }}</span>
+                                                                    <span class="booking-card-created-time ">{{ $event['display_time'] ?? '' }}</span>
                                                                 </div>
                                                                 <span class="booking-card-count-mode">
                                                                     <span>Clients: {{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}</span>
@@ -5050,7 +5055,7 @@ $useEthiopianBookingCalendar = !(
                                                             <span class="booking-card-client-name">{{ $event['client_name'] ?? 'Client' }}</span>
                                                             <div class="booking-card-meta">
                                                                 <span  class="booking-card-phone">{{ $event['client_phone'] ?? 'No phone' }}</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                                                <span class="booking-card-created-time ">{{ $event['created_time'] ?? '' }}</span>
+                                                                <span class="booking-card-created-time ">{{ $event['display_time'] ?? '' }}</span>
                                                             </div>
                                                             <span class="booking-card-count-mode">
                                                                 <span>Clients: {{ $event['display_client_count'] ?? $event['booking_client_count'] ?? 1 }}</span>
@@ -8987,7 +8992,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
         enableTime: true,
         noCalendar: true,
         appendTo: document.body,
-        time_24hr: !use12Hour,
+        time_24hr:false,
         dateFormat: 'H:i',
         altInput: use12Hour,
         altFormat: 'h:i K',
@@ -11160,7 +11165,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     enableTime: true,
                     noCalendar: true,
                     appendTo: document.body,
-                    time_24hr: !use12Hour,
+                    time_24hr: false,
                     dateFormat: 'H:i',
                     altInput: use12Hour,
                     altFormat: 'h:i K',
@@ -14325,6 +14330,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             ];
 
             const bookingStatusNamesById = {
+                3: 'Confirmed',
                 16: 'Booked',
                 17: 'Checked In',
                 18: 'Waiting for Therapist',
@@ -14842,18 +14848,18 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 const statusId = Number(activeBookingInfoStatusId);
                 const statusName = String($('#booking_info_status').data('status-name') || '').trim().toLowerCase();
                 const isBooked = statusId === 16; // Booked
-                const isConfirmed = statusId === 17 && statusName === 'confirmed';
+                const isConfirmed = statusId === 3; // Confirmed
                 const canCheckIn = isBooked || isConfirmed;
-                const isConfirmedOrCheckedIn = [16, 17].includes(statusId); // Booked, Checked In/Confirmed
+                const isConfirmedOrCheckedIn = [3, 16, 17].includes(statusId); // Confirmed, Booked, Checked In
                 const isDirectBooking = !!activeBookingInfoCard
                     && Number(activeBookingInfoCard.data('direct-booking')) === 1;
                 // Reschedule and Undo don't apply to Direct Check-In bookings — hide
                 // both regardless of status for any booking checked in directly.
-                const canUndo = (statusId === 17 || statusId === 26) && !isDirectBooking;
+                const canUndo = (statusId === 3 || statusId === 17 || statusId === 26) && !isDirectBooking;
                 // Cancel is available for Booked bookings, and for any booking that
                 // has reached status 17 (Checked In or Confirmed) — not just the ones
                 // checked in directly.
-                const canCancel = isBooked || statusId === 17;
+                const canCancel = isBooked || statusId === 3 || statusId === 17;
 
                 // A still-active (Booked/Confirmed) booking can be rescheduled once it
                 // is in the past — either the date has passed, or it is today but the
@@ -14892,9 +14898,9 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
 
                 // Name the Undo action after the status it will revert, for clarity.
                 let undoLabel = 'Undo Booking';
-                if (statusId === 17 && statusName === 'confirmed') {
+                if (statusId === 3 || statusName === 'confirmed') {
                     undoLabel = 'Undo Confirmation';
-                } else if (statusId === 17 && statusName === 'checked in') {
+                } else if (statusId === 17 || statusName === 'checked in') {
                     undoLabel = 'Undo Check-in';
                 } else if (statusName === 'checked out' || statusName === 'closed') {
                     undoLabel = 'Undo Check-out';
@@ -15029,27 +15035,29 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     targetStatusId === 17 &&
                     targetStatusLabel === 'checked in';
                 const isUndoToBooked = targetStatusId === 16 && (
+                    (currentStatusId === 3 && ['', 'confirmed'].includes(currentStatusName)) ||
                     (currentStatusId === 17 && ['', 'confirmed', 'checked in'].includes(currentStatusName)) ||
                     (currentStatusId === 26 && ['', 'cancelled'].includes(currentStatusName))
                 );
-                // Cancel is also allowed directly from Checked In/Confirmed (17) to
+                // Cancel is also allowed directly from Confirmed (3) and Checked In (17) to
                 // Cancelled (26) — not just from Booked — alongside the Undo/
                 // Confirm-to-CheckedIn exceptions.
+                const isCancelFromConfirmed = currentStatusId === 3 && targetStatusId === 26;
                 const isCancelFromCheckedIn = currentStatusId === 17 && targetStatusId === 26;
 
                 if (!activeBookingInfoId) {
                     return;
                 }
 
-                if (currentStatusId === 16 && ![17, 26].includes(targetStatusId)) {
+                if (currentStatusId === 16 && ![3, 17, 26].includes(targetStatusId)) {
                     return;
                 }
 
-                if ([17, 26].includes(currentStatusId) && !isUndoToBooked && !isConfirmedToCheckedIn && !isCancelFromCheckedIn) {
+                if ([3, 17, 26].includes(currentStatusId) && !isUndoToBooked && !isConfirmedToCheckedIn && !isCancelFromConfirmed && !isCancelFromCheckedIn) {
                     return;
                 }
 
-                if (![16, 17, 26].includes(currentStatusId)) {
+                if (![3, 16, 17, 26].includes(currentStatusId)) {
                     return;
                 }
 
@@ -15107,6 +15115,11 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         // only place that needs to explicitly ask for a
                         // fresh stat-card count after one of those actions.
                         refreshBookingStatusSummary();
+                        
+                        // Reload the booking info detail tables to show updated status
+                        if (activeBookingInfoId) {
+                            loadBookingInfoDetails(activeBookingInfoId);
+                        }
 
                         if (typeof toastr !== 'undefined') {
                             toastr.success(response.message || fallbackMessage);
@@ -15192,6 +15205,10 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 if (fp) {
                     if (value) {
                         fp.setDate(value, false);
+                        // Force update of altInput display
+                        if (fp.altInput && fp.selectedDates.length) {
+                            fp.altInput.value = fp.formatDate(fp.selectedDates[0], fp.config.altFormat);
+                        }
                     } else {
                         fp.clear(false);
                     }
@@ -15484,7 +15501,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             $('#booking_edit_action').on('click', function (e) {
                 e.preventDefault();
 
-                if (!activeBookingInfoCard || ![16, 17].includes(Number(activeBookingInfoStatusId))) {
+                if (!activeBookingInfoCard || ![3, 16, 17].includes(Number(activeBookingInfoStatusId))) {
                     return;
                 }
 
@@ -15514,7 +15531,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             $('#booking_reschedule_action').on('click', function (e) {
                 e.preventDefault();
 
-                if (!activeBookingInfoCard || ![16, 17].includes(Number(activeBookingInfoStatusId))) {
+                if (!activeBookingInfoCard || ![3, 16, 17].includes(Number(activeBookingInfoStatusId))) {
                     return;
                 }
 
@@ -15645,7 +15662,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         return;
                     }
 
-                    updateBookingInfoStatus(17, 'Checked In', 'Booking confirmed successfully.', $('#booking_confirm_action'), {
+                    updateBookingInfoStatus(3, 'Confirmed', 'Booking confirmed successfully.', $('#booking_confirm_action'), {
                         confirmation_method: bookingConfirmationMethodRequired ? result.value : null,
                         status_label: 'Confirmed'
                     });
@@ -15942,10 +15959,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 // count exactly matched to the active client rows, same as the
                 // Check-In action itself — not just when explicitly checking in.
                 const requiresExactClientCount = !!payload.check_in || !!$('#bookingModal').data('lockBookingModeControls');
-                // A Walk-in/Phone row may be saved without a service — but only when
-                // adding a brand-new booking. Editing an existing booking (plain Edit
-                // or Edit Check-In) always requires a service, regardless of mode.
-                const isEditingBooking = !!payload.booking_id;
 
                 if (!payload.items.length) {
                     const activeType = getActiveBookingType();
@@ -16135,11 +16148,10 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                             hasTableError = true;
                         }
 
-                        // Service is required for Direct Check-in rows always, and for
-                        // every row once editing an existing booking. A plain Walk-in/
-                        // Phone row may still be saved without a service — but only
-                        // when adding a brand-new booking, not when editing one.
-                        if ((isEditingBooking || isDirectBookingChecked(config.type)) && !withoutService && !$row.find('.booking-service-select').val()) {
+                        // Service is required for Direct Check-in rows and the Check In
+                        // action. A normal Edit Booking update may keep a service blank
+                        // until it is selected later.
+                        if ((payload.check_in || isDirectBookingChecked(config.type)) && !withoutService && !$row.find('.booking-service-select').val()) {
                             highlightBookingCell($row.find('.booking-service-select'));
                             hasError = true;
                             hasTableError = true;
