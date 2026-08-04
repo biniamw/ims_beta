@@ -23,7 +23,7 @@
                                     <select class="select2 form-control" name="fiscalyear" id="fiscalyear">
                                         @foreach ($fiscalyears as $fiscalyears)
                                             <option value="{{ $fiscalyears->FiscalYear }}">{{ $fiscalyears->Monthrange }}</option>
-                                        @endforeach 
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-xl-4 col-lg-12">
@@ -104,11 +104,11 @@
                                     <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                         <label strong style="font-size: 14px;">Type <b style="color:red;">*</b></label>
                                         <select class="select2 form-control form-control-lg" name="proformaType" id="proformaType" data-placeholder="select proforma type" onchange="removeTypeValidation()">
-                                            <option selected disabled  value=""></option>  
+                                            <option selected disabled  value=""></option>
                                             @foreach ($proformatype as $proformatype)
                                                 <option value="{{ $proformatype->name }}">{{ $proformatype->name }}</option>
-                                            @endforeach    
-                                            
+                                            @endforeach
+
                                         </select>
                                         <span class="text-danger">
                                             <strong id="proformaType-error"></strong>
@@ -120,7 +120,7 @@
                                         <input type="hidden" name="documentNumber" id="documentNumber">
                                         <div>
                                             <select class="select2 form-control" name="customer" id="customer" data-placeholder="Select customer">
-                                                <option selected disabled  value=""></option>    
+                                                <option selected disabled  value=""></option>
                                                 @foreach ($customerSrc as $customerSrc)
                                                     <option title="{{$customerSrc->id}}" value="{{ $customerSrc->id }}">{{ $customerSrc->Code }} , {{ $customerSrc->Name }}  ,{{ $customerSrc->TinNumber }} </option>
                                                 @endforeach
@@ -152,7 +152,7 @@
                                     <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                         <label strong style="font-size: 14px;">Ordered By <b style="color:red;">*</b></label>
                                         <select class="select2 form-control form-control-lg" name="orderBy" id="orderBy" data-placeholder="Select user" onchange="removevorderByValidation()">
-                                            <option selected disabled  value=""></option>  
+                                            <option selected disabled  value=""></option>
                                             @foreach ($users as $users)
                                                 <option value="{{ $users->FullName }}">{{ $users->FullName }}</option>
                                             @endforeach
@@ -172,7 +172,7 @@
                                         <label strong style="font-size: 14px;">Shop/Store<b style="color:red;">*</b></label>
                                         <div>
                                             <select class="select2 form-control form-control-lg" data-placeholder="select station" name="store" id="store" onchange="removeStoreValidation()">
-                                                <option selected disabled  value=""></option>  
+                                                <option selected disabled  value=""></option>
                                                 @foreach ($storeSrc as $storeSrc)
                                                     <option value="{{ $storeSrc->StoreId }}">{{ $storeSrc->StoreName }}</option>
                                                 @endforeach
@@ -184,7 +184,7 @@
                                             <strong id="store-error"></strong>
                                         </span>
                                     </div>
-                                    
+
                                     <div class="col-xl-2 col-md-6 col-sm-12 mb-2">
                                         <label strong style="font-size: 14px;">Delivery Time</label>
                                         <select class="select2 form-control form-control-lg" name="deliveryTime" id="deliveryTime" data-placeholder="Select delivery time" onchange="removedeliverytimeValidation()">
@@ -239,7 +239,7 @@
                                         <div>
                                             <select class="select2 form-control"  name="proformaFor" data-placeholder="Select customer"
                                                 id="proformaFor" onchange="proformaForremovevalidation()">
-                                                    <option selected disabled  value=""></option>  
+                                                    <option selected disabled  value=""></option>
                                                     @foreach ($customerafall as $customerafall)
                                                         <option value="{{ $customerafall->id }}">{{ $customerafall->Code }} , {{ $customerafall->Name }}, {{ $customerafall->TinNumber }} </option>
                                                     @endforeach
@@ -330,7 +330,7 @@
                                                         </thead>
                                                     </table>
                                             </div>
-                                        </div> 
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -421,7 +421,7 @@
                                                 </table>
                                                     </div>
                                                 </div>
-                                                
+
                                             </div>
                                         </div>
                                     </div>
@@ -517,7 +517,7 @@
                                                                     <td><label strong style="font-size: 12px;">Contact Person:</label></td>
                                                                     <td><b><label id="infoContactPersonName" strong style="font-size: 12px;"></label></b></td>
                                                                 </tr>
-                                                                
+
                                                             </table>
                                                         </div>
                                                     </div>
@@ -553,7 +553,7 @@
                                                                     <td><label strong style="font-size: 12px;">RFQ Number: </label></td>
                                                                     <td><b><label id="infoRfqNum" strong style="font-size: 12px;"></label></b></td>
                                                                 </tr>
-                                                                
+
                                                                 <tr>
                                                                     <td><label strong style="font-size: 12px;">Type: </label></td>
                                                                     <td><b><label id="infotype" strong style="font-size: 12px;"></label></b></td>
@@ -601,7 +601,7 @@
                                                                     <td><label strong style="font-size: 12px;">Undo By: </label></td>
                                                                     <td><b><label id="infoundoby" strong style="font-size: 12px;"></label></b></td>
                                                                 </tr>
-                                                                
+
                                                                 <tr>
                                                                     <td><label strong style="font-size: 12px;">Void By: </label></td>
                                                                     <td><b><label id="infovoidby" strong style="font-size: 12px;"></label></b></td>
@@ -614,7 +614,7 @@
                                                                     <td><label strong style="font-size: 12px;">Memo: </label></td>
                                                                     <td><b><label id="infoMemo" strong style="font-size: 12px;"></label></b></td>
                                                                 </tr>
-                                                                
+
                                                             </table>
                                                         </div>
                                                     </div>
@@ -710,7 +710,7 @@
                                 </tr>
                                 <tr id="infovatTr">
                                     <td style="text-align: right;">
-                                    
+
                                         <label id="infovatTitleLbl" strong style="font-size: 16px;">Vat</label>
                                     </td>
                                     <td style="text-align: center;">
@@ -729,9 +729,9 @@
                                 </tr>
                             </table>
                 </div>
-            </div>   
+            </div>
         </div>
-    </form>   
+    </form>
     </div>
         <div class="modal-footer">
             <div class="col-xl-12 col-lg-12">
@@ -740,40 +740,40 @@
                                 <input type="hidden" placeholder="" class="form-control" name="customeridinfo" id="customeridinfo" readonly="true">
                                 <input type="hidden" placeholder="" class="form-control" name="proformaexpiredate" id="proformaexpiredate" readonly="true">
                             <div class="col-xl-6 col-lg-12">
-                                    @can('Proforma-Edit') 
+                                    @can('Proforma-Edit')
                                         <button type="button" id="proformaeditbutton" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-pen"></i> Edit</button>
                                     @endcan
-                                    
+
                                     <button type="button" id="proformapreviewbutton" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-eye"></i> Preview</button>
-                                    @can('Proforma-Edit') 
+                                    @can('Proforma-Edit')
                                             <button type="button" id="proformavoidbuttoninfo" class="btn btn-outline-dark"><i class="fa-solid fa-trash-xmark"></i> Void</button>
                                             <button type="button" id="proformaundovoidbuttoninfo" class="btn btn-outline-dark"><i class="fa-solid fa-trash-undo"></i> Undo Void</button>
                                     @endcan
-                                    @can('Proforma-Extend') 
+                                    @can('Proforma-Extend')
                                         <button type="button" id="proformaextendbuttoninfo" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-forward"></i> Extend</button>
                                     @endcan
-                            </div>        
+                            </div>
                             <div class="col-xl-2 col-lg-12">
-                                
-                            </div> 
+
+                            </div>
                             <div class="col-xl-4 col-lg-12" style="text-align:right;">
-                                @can('Proforma-Win') 
+                                @can('Proforma-Win')
                                     <button id="winnerbutton" type="button" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-award-simple"></i> <span>Pass</span></button>
                                 @endcan
-                                @can('Proforma-Fail') 
+                                @can('Proforma-Fail')
                                     <button id="failbutton" type="button" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-circle-xmark"></i> <span>Fail</span></button>
                                 @endcan
-                                @can('Proforma-undo') 
+                                @can('Proforma-undo')
                                     <button id="undobutton" type="button" class="btn btn-outline-dark"><i class="fa-solid fa-trash-undo"></i> <span>Undo</span></button>
                                 @endcan
                                 <button id="closebutton" type="button" class="btn btn-outline-danger" onclick="proformatablesrefresh()" data-dismiss="modal"><i class="fa-regular fa-xmark"></i> Close</button>
-                            </div> 
+                            </div>
                         </div>
                     </div>
         </div>
     </div>
     </div>
-</div> 
+</div>
     {{-- end info modal --}}
     <!-- start of memo modal -->
     <div class="modal fade text-left" id="itememomodal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel17" aria-hidden="true">
@@ -793,7 +793,7 @@
                                     <textarea class="form-control char-textarea" id="textareacounter" rows="5" placeholder="Write description here" required></textarea>
                                     <label for="textarea-counter">Write item description here</label>
                                 </div>
-                                
+
                             </div>
                         </div>
                     </div>
@@ -880,7 +880,7 @@
                                                                 <td><label strong style="font-size: 14px;">Sales in 180 days on Goh:</label></td>
                                                                 <td><label id="totalsalesongoh" strong style="font-size: 14px;font-weight:bold;"></label></td>
                                                             </tr>
-                                                            
+
                                                         </table>
                                                     </div>
                                                 </div>
@@ -920,7 +920,7 @@
                                                                             <td><label strong style="font-size: 14px;">Days/ Period Amount</label>&nbsp;<label strong="" style="font-size: 14px;" title="The customer must purchase provided amount within a given day/period in order to continue being a wholesale customer."><i class="fa fa-info" aria-hidden="true"></i>:</label></td>
                                                                             <td><label id="cusinfocreditlimit" strong style="font-size: 14px;font-weight:bold;"></label></td>
                                                                         </tr>
-                                                                        
+
                                                                     </table>
                                                             </div>
                                                         </div>
@@ -1254,9 +1254,9 @@
                     <div class="modal-body">
                         <div class="form-group">
                             <input type="hidden" placeholder="" class="form-control" name="proformaextendid" id="proformaextendid" readonly="true">
-                            
+
                         </div>
-                        
+
                             <div class="row">
                                 <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
                                     <label strong style="font-size: 14px;">Extend Days</label>
@@ -1286,7 +1286,7 @@
                                     </span>
                                 </div>
                             </div>
-                        
+
                     </div>
                     <div class="modal-footer">
                         <button id="proformaextendbutton" type="button" class="btn btn-outline-dark"><i class="fa-sharp fa-solid fa-forward"></i> Extend</button>
@@ -1418,9 +1418,9 @@
                 proformalist(fyear);
             });
             function proformatablesrefresh(){
-                var tabletr = $('#proformatable').DataTable(); 
+                var tabletr = $('#proformatable').DataTable();
                 tabletr.search('');
-                var oTable = $('#proformatable').dataTable(); 
+                var oTable = $('#proformatable').dataTable();
                 oTable.fnDraw(false);
             }
             function showcustomerinformation() {
@@ -1442,7 +1442,7 @@
                     $.each(data.crLimit, function (key, value) {
                         totalsales = value.TotalSales;
                     });
-                    $.each(data.cusHeader, function (key, value) { 
+                    $.each(data.cusHeader, function (key, value) {
                         $('#cusinfoId').text(value.Code);
                         $('#cusinfoName').text(value.Name);
                         $('#customeramehidde').val(value.Name);
@@ -1495,14 +1495,14 @@
                                     break;
                             }
                         $('#totalsalesondemiss').text(numformat(salesamount));
-                        
+
                         if(value.ActiveStatus=="Active"){
                             $("#cusinfostatus").html("<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:14px;'>"+value.ActiveStatus+"</span>");
                         }
                         if(value.ActiveStatus=="Inactive"){
                             $("#cusinfostatus").html("<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:14px;'>"+value.ActiveStatus+"</span>");
                         }
-                        
+
                         switch (settleoutstanding) {
                             case 1:
                                 $('#settleoutstandinginfo').html("Yes");
@@ -1542,7 +1542,7 @@
                                     $('#totalsalesondemisstr').show();
                                     $('#wholesalerule').show();
                                     switch (iswholesale) {
-                                        case 0: 
+                                        case 0:
                                             $('#cusinfodefaultpayment').html("<label class='badge badge-light-warning' strong style='font-size: 14px;'>New Wholesale</label>");
                                             break;
                                         default:
@@ -1562,10 +1562,10 @@
                                 break;
                         }
                     });
-                    $.each(data.settlementdata, function (index, value) { 
+                    $.each(data.settlementdata, function (index, value) {
                         setleamount=value.setleamount;
                     });
-                    $.each(data.totalcredit, function (index, value) { 
+                    $.each(data.totalcredit, function (index, value) {
                         totalcredit=value.totalcredit;
                         totalnetpay=value.totalnetpay;
                     });
@@ -1577,7 +1577,7 @@
                     $('#outstandinglbl').text(numformat(outstandingbalance.toFixed(2)));
                     if(parseFloat(data.creditscore)>=0){
                         $("#creditscoreinfo").html("<span style='color:#1cc88a;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:14px;'>"+data.creditscore+"</span>");
-                        
+
                     } else{
                         $("#creditscoreinfo").html("<span style='color:red;font-weight:bold;text-shadow;1px 1px 10px #1cc88a;font-size:14px;'>"+data.creditscore+"</span>");
                     }
@@ -1591,7 +1591,7 @@
                     }
                 }
             });
-            
+
             $('#cusinfodetail').DataTable({
                 destroy: true,
                 processing: true,
@@ -1615,7 +1615,7 @@
                     url: '/showCustomerDetail/' + recordId,
                     type: 'GET',
                     dataType: "json",
-                    beforeSend: function () { 
+                    beforeSend: function () {
                         cardSection.block({
                             message:
                             '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -1629,7 +1629,7 @@
                             }
                         });
                     },
-                    complete: function () { 
+                    complete: function () {
                         cardSection.block({
                             message:
                                 '',
@@ -1638,8 +1638,8 @@
                                 backgroundColor: '',
                                 color: '',
                                 border: ''
-                                }, 
-                        });     
+                                },
+                        });
                     },
                 },
                 columns: [{
@@ -1647,7 +1647,7 @@
                     name: 'MRCNumber'
                 }, ],
             });
-            
+
             $("#cusInfoModal").modal('show');
             $('#customerinfomodal').modal('show');
         }
@@ -1763,7 +1763,7 @@
                 $.ajax({
                     type: "GET",
                     url: "{{ url('proformaedit') }}/"+id,
-                    beforeSend: function () { 
+                    beforeSend: function () {
                         cardSection.block({
                             message:
                             '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -1777,7 +1777,7 @@
                             }
                         });
                     },
-                    complete: function () { 
+                    complete: function () {
                         cardSection.block({
                             message:
                                 '',
@@ -1786,7 +1786,7 @@
                                 backgroundColor: '',
                                 color: '',
                                 border: ''
-                                }, 
+                                },
                         });
                         $("#docInfoModal").modal('hide');
                         $("#inlineForm").modal('show');
@@ -1847,7 +1847,7 @@
                                 case true:
                                     $("#customer option[value!="+response.proforma.CustomerId+"]").prop('disabled',true);
                                     break;
-                            
+
                                 default:
                                     break;
                             }
@@ -1870,7 +1870,7 @@
                                 case 0:
                                         $('#profomrahistorytableforaddandeditdiv').hide();
                                     break;
-                            
+
                                 default:
                                         $('#profomrahistorytableforaddandeditdiv').show();
                                         listofproformahistory('profomrahistorytableforaddandedit',id);
@@ -1882,7 +1882,7 @@
             });
             function listofwrapupcustomer(customer) {
                 k=0;
-                $.each(customer, function (index, value) { 
+                $.each(customer, function (index, value) {
                     ++k;
                     ++m1;
                     var tr='<tr class="dynamic-added">'+
@@ -1905,7 +1905,7 @@
             }
             function listofproformaitem(items){
                 j=0;
-                $.each(items, function (index, value) { 
+                $.each(items, function (index, value) {
                     ++m;
                     ++j;
                     var beforevat=(value.UnitPrice/1.15).toFixed(2);
@@ -1952,12 +1952,12 @@
                             var options = $("#hiddenitem > option").clone();
                             var options2 = '<option selected value="'+value.id+'">'+value.Code+', '+value.itemname+','+value.SKUNumber+'</option>';
                             var uomoptions='<option selected value="'+value.UOMID+'">'+value.UOM+'</option>';
-                            $('#itemNameSl'+m).append(options); 
+                            $('#itemNameSl'+m).append(options);
                             $("#itemNameSl"+m+" option[title!='"+value.store_id+"']").remove();
                             $("#itemNameSl"+m+" option[value='"+value.itemid+"']").remove();
                             $('#itemNameSl'+m).append(options2);
                             $('#itemNameSl'+m).select2();
-                            $('#uom'+m).append(uomoptions);   
+                            $('#uom'+m).append(uomoptions);
                             $('#uom'+m).select2();
                 });
                 CalculateGrandTotal();
@@ -2020,7 +2020,7 @@
                                 }
                             break;
                         default:
-                            
+
                             var importcostpermission=$('#importcost').val();
                                 switch (importcostpermission) {
                                     case '1':
@@ -2060,8 +2060,8 @@
             }
         }
             function addclasstocost(){
-                $('#mincostbvlbl').html('Access Denied!');  
-                $('#averagecostbvlbl').html('Access Denied!'); 
+                $('#mincostbvlbl').html('Access Denied!');
+                $('#averagecostbvlbl').html('Access Denied!');
                 $('#maxcostbvlbl').html('Access Denied!');
                 $('#mincostlbl').html('Access Denied!');
                 $('#averagecostlbl').html('Access Denied!');
@@ -2097,7 +2097,7 @@
                 $("#maxcostabletr").removeClass("table-success");
                 $("#maxcosttr").removeClass("table-success");
             }
-            
+
             function selectallcheck(){
                 if( $('#selectall').is(':checked') ){
                     $('.proformacheckbox').prop('checked', true);
@@ -2136,7 +2136,7 @@
                         ajax: {
                         url: "{{ url('proformalist') }}/"+fyear,
                         type: 'GET',
-                        beforeSend: function () { 
+                        beforeSend: function () {
                             cardSection.block({
                                 message:
                                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -2150,7 +2150,7 @@
                                 }
                             });
                         },
-                        complete: function () { 
+                        complete: function () {
                             cardSection.block({
                                 message:
                                     '',
@@ -2159,7 +2159,7 @@
                                     backgroundColor: '',
                                     color: '',
                                     border: ''
-                                    }, 
+                                    },
                             });
                             setFocus();
                         },
@@ -2213,22 +2213,22 @@
                     }
                 });
             }
-            function setFocus(){ 
-                $($('#proformatable tbody > tr')[gblIndex]).addClass('selected');  
+            function setFocus(){
+                $($('#proformatable tbody > tr')[gblIndex]).addClass('selected');
             }
             $('#proformatable tbody').on('click', 'tr', function () {
                     $('#proformatable tbody > tr').removeClass('selected');
                     $(this).addClass('selected');
                     gblIndex = $(this).index();
             });
-            
+
             $('.filter-select').change(function(){
                 var search = [];
                 $.each($('.filter-select option:selected'), function(){
                     search.push($(this).val());
                     });
                 search = search.join('|');
-                proformatables.column(8).search(search, true, false).draw(); 
+                proformatables.column(8).search(search, true, false).draw();
             });
             function wrapcustomeredit(id)
             {
@@ -2385,7 +2385,7 @@
                     url: "{{ url('proformaextends') }}",
                     data: formData,
                     dataType: "json",
-                    beforeSend: function () { 
+                    beforeSend: function () {
                             cardSection.block({
                                 message:
                                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -2399,7 +2399,7 @@
                                 }
                             });
                         },
-                        complete: function () { 
+                        complete: function () {
                             cardSection.block({
                                 message:
                                     '',
@@ -2408,7 +2408,7 @@
                                     backgroundColor: '',
                                     color: '',
                                     border: ''
-                                    }, 
+                                    },
                             });
                             $("#proformaextendbuttoninfo").hide();
                         },
@@ -2426,7 +2426,7 @@
                             $("#proformaextendform")[0].reset();
                         }
                         else if(response.errors){
-                            
+
                             if(response.errors.extendDays){
                                 $('#extendDays-error').html( response.errors.extendDays[0])
                             }
@@ -2470,7 +2470,7 @@
                                 border: ''
                                 },
                     });
-                    }  
+                    }
                     ,
                     success: function (response) {
                         if(response.success){
@@ -2506,13 +2506,13 @@
                     var witholdsetle=$('#hidewitholdi').val();
                     var vatsetled=$('#hidevati').val();
                     $('#numberofItemsLbl').html('0');
-                    
+
                     if(customerid!=''){
                     $.ajax({
                         type: "GET",
                         url: "showcustomerproforma/"+customerid,
                         success: function (response) {
-                            $.each(response.customer, function (index, value) { 
+                            $.each(response.customer, function (index, value) {
                                 $('#cname').text(value.Name);
                                 $('#ccategory').text(value.CustomerCategory);
                                 $('#ctinNumber').text(value.TinNumber);
@@ -2554,7 +2554,7 @@
                             "<'row'<'col-sm-12'tr>>" +
                             "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
                             ajax: {
-                                url: "{{ url('proformahistorylistforadd') }}/"+customerid,                   
+                                url: "{{ url('proformahistorylistforadd') }}/"+customerid,
                                 type: 'GET',
                             },
                             columns: [
@@ -2640,7 +2640,7 @@
                             },
                                 success: function (response) {
                                 if(response.errors){
-                                    
+
                                     if(response.errors.customer){
                                         $('#customer-error' ).html( response.errors.customer[0]);
                                     }
@@ -2712,7 +2712,7 @@
                                     $("#Register")[0].reset();
                                     var oTable = $('#proformatable').dataTable();
                                     oTable.fnDraw(false);
-                                    
+
                                     switch (id) {
                                         case 0:
                                             gblIndex=gblIndex+1;
@@ -2728,7 +2728,7 @@
                     }
                 }
             });
-            
+
             $('body').on('click', '.addbutton', function() {
             $("#proformaid").val("");
             $("#documentNumber").val("");
@@ -2786,7 +2786,7 @@
             $("#customer option[value!=0]").prop('disabled',false);
             $("#wrapuptable tbody").empty();
         });
-            
+
             $('body').on('click', '.addRow', function() {
                     var customer=$('#customer').val()||0;
                     switch (customer) {
@@ -2821,13 +2821,13 @@
                                     for(var inc=1;inc<=m1;inc++){
                                         if(($('#custName'+inc).val())!=undefined){
                                             var selectedval=$('#custName'+inc).val();
-                                            $("#custName"+m1+" option[value='"+selectedval+"']").remove();   
+                                            $("#custName"+m1+" option[value='"+selectedval+"']").remove();
                                         }
                                     }
                                     $('#custName'+m1).select2({
                                         placeholder: "select customer",
                                     });
-                                } 
+                                }
                             break;
                     }
             });
@@ -2860,11 +2860,11 @@
                         var options2 ='<option selected disabled value=""></option>';
                         $('#itemNameSl'+m).append(options);
                         $("#itemNameSl"+m+" option[title!='"+sroreidvar+"']").remove();
-                        $('#itemNameSl'+m).append(options2);    
+                        $('#itemNameSl'+m).append(options2);
                         for(var k=1;k<=m;k++){
                             if(($('#itemNameSl'+k).val())!=undefined){
                                 var selectedval=$('#itemNameSl'+k).val();
-                                $("#itemNameSl"+m+" option[value='"+selectedval+"']").remove();   
+                                $("#itemNameSl"+m+" option[value='"+selectedval+"']").remove();
                             }
                         }
                         $('#itemNameSl'+m).select2({
@@ -2942,12 +2942,12 @@
                                     toastrMessage('error','Price must be greater than cost','Error');
                                 }
                                 break;
-                                
+
                             default:
-                            
+
                                 break;
                         }
-                        
+
                     break;
                 default:
                     var unitprice = $(ele).closest('tr').find('.unitprice').val()||0;
@@ -2961,11 +2961,11 @@
                                 toastrMessage('error','Price must be greater than retail price','Error');
                             }
                             break;
-                    
+
                         default:
                             break;
                     }
-                    
+
                     break;
             }
         }
@@ -2983,7 +2983,7 @@
             var value= $(ele).closest('tr').find('.vals').val()||0;
             mainPrice = mainPrice == '' ? 0 : mainPrice;
             if(inputid=='quantity'+value){
-                
+
             }
             if(inputid=='unitprice'+value){
                 var unitprice=$(ele).closest('tr').find('.unitprice').val();
@@ -3478,7 +3478,7 @@
             var len=memo.length;
             $(ele).closest('tr').find('#descriptionCounter').html(len + '/100');
         }
-        
+
         function numformat(val){
         while (/(\d+)(\d{3})/.test(val.toString())){
         val = val.toString().replace(/(\d+)(\d{3})/, '$1'+','+'$2');
@@ -3581,7 +3581,7 @@
             $('#proformaFor').val('').select2();
             $('#store').select2('destroy');
             $('#store').val('').select2();
-            
+
         }
 
     function ValidatePhone(event){
@@ -3603,7 +3603,7 @@
         $("#proformaextendform")[0].reset();
     }
     $(function() {
-            
+
             var masterCheck = $("#selectall");
             masterCheck.on("click", function() {
                 var isMasterChecked = $(this).is(":checked");
@@ -3620,7 +3620,7 @@
                 masterCheck.prop("checked", true);
             }
             else{
-                
+
                 masterCheck.prop("indeterminate", true);
             }
             console.log('totalCheckbox='+totalCheckboxes+'checked='+checkedItems);
@@ -3641,7 +3641,7 @@
                                         url: "{{ url('winnnerstatus') }}",
                                         data: {pid:pid,proformaid:proformaid},
                                         dataType: "json",
-                                        beforeSend: function () { 
+                                        beforeSend: function () {
                                             cardSection.block({
                                                 message:
                                                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3655,7 +3655,7 @@
                                                 }
                                             });
                                         },
-                                        complete: function () { 
+                                        complete: function () {
                                             cardSection.block({
                                                 message:
                                                     '',
@@ -3664,7 +3664,7 @@
                                                     backgroundColor: '',
                                                     color: '',
                                                     border: ''
-                                                    }, 
+                                                    },
                                             });
                                             $('#undobutton').show();
                                             $('#proformaeditbutton').hide();
@@ -3684,7 +3684,7 @@
                                     });
                             break;
                     }
-                    
+
             });
             $('#failbutton').click(function(){
                 var checkedItems  = $('.proformacheckbox').filter(':checked').length;
@@ -3702,7 +3702,7 @@
                         url: "{{ url('failstatus') }}",
                         data: {pid:pid,proformaid:proformaid},
                         dataType: "json",
-                        beforeSend: function () { 
+                        beforeSend: function () {
                             cardSection.block({
                                 message:
                                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3716,7 +3716,7 @@
                                 }
                             });
                         },
-                        complete: function () { 
+                        complete: function () {
                             cardSection.block({
                                 message:
                                     '',
@@ -3725,7 +3725,7 @@
                                     backgroundColor: '',
                                     color: '',
                                     border: ''
-                                    }, 
+                                    },
                             });
                             $('#undobutton').show();
                         },
@@ -3754,7 +3754,7 @@
                     });
                         break;
                 }
-                
+
             });
             $('#undobutton').click(function(){
                 var checkedItems  = $('.proformacheckbox').filter(':checked').length;
@@ -3797,7 +3797,7 @@
                     url: "{{ url('undoproforma') }}",
                     data: {pid:pid,proformaid:proformaid},
                     dataType: "json",
-                    beforeSend: function () { 
+                    beforeSend: function () {
                             cardSection.block({
                                 message:
                                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3811,7 +3811,7 @@
                                 }
                             });
                         },
-                        complete: function () { 
+                        complete: function () {
                             cardSection.block({
                                 message:
                                     '',
@@ -3820,9 +3820,9 @@
                                     backgroundColor: '',
                                     color: '',
                                     border: ''
-                                    }, 
+                                    },
                             });
-                            
+
                         },
                     success: function (response) {
                         toastrMessage('success','Successfully back to pending','Undo!');
@@ -3867,7 +3867,7 @@
             $.ajax({
                 type: "GET",
                 url: "{{ url('getproformainfo') }}/"+recordId,
-                beforeSend: function () { 
+                beforeSend: function () {
                         cardSection.block({
                             message:
                             '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
@@ -3881,7 +3881,7 @@
                             }
                         });
                     },
-                    complete: function () { 
+                    complete: function () {
                         cardSection.block({
                             message:
                                 '',
@@ -3890,7 +3890,7 @@
                                 backgroundColor: '',
                                 color: '',
                                 border: ''
-                                }, 
+                                },
                         });
                         $("#collapseOne").collapse('show');
                         $('#docInfoModal').modal('show');
@@ -3954,7 +3954,7 @@
                                 $('#infowitholdingTr').hide();
                                 $('#infovatTr').show();
                                 $('#infonetpayTr').show();
-                        } else{ 
+                        } else{
                                 $('#infowitholdingTr').hide();
                                 $('#infovatTr').hide();
                                 $('#infonetpayTr').hide();
@@ -3985,7 +3985,7 @@
                                 $('#proformaeditbutton').show();
                                 $('#proformavoidbuttoninfo').show();
                             break;
-                    
+
                         default:
                                 $('#winnerbutton').hide();
                                 $('#failbutton').hide();
@@ -3995,7 +3995,7 @@
                     }
                     $('#undobutton').hide();
                     $('#proformaextendbuttoninfo').hide();
-                    $('#proformaundovoidbuttoninfo').hide();  
+                    $('#proformaundovoidbuttoninfo').hide();
                 break;
             case 'Void':
                 $('#infoStatus').html("<label style='color:#e74a3b;font-weight:bold;text-shadow:1px 1px 10px #e74a3b;'>" +status + "</label>");
@@ -4086,7 +4086,7 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
                 ajax: {
-                    url: "{{ url('proformainfolist') }}/"+recordId,                   
+                    url: "{{ url('proformainfolist') }}/"+recordId,
                     type: 'GET',
                 },
                 columns: [
@@ -4122,7 +4122,7 @@
                                         '</div>';
                                     break;
                             }
-                        return xc; 
+                        return xc;
                         }
                 },
                 {
@@ -4148,7 +4148,7 @@
                                             return '<span style="color:#e74a3b;font-weight:bold;text-shadow:1px 1px 10px #e74a3b;">--</span>';
                                         break;
                                 }
-                        return xc; 
+                        return xc;
                         }
                 }
             ],
@@ -4172,7 +4172,7 @@
                 "<'row'<'col-sm-12'tr>>" +
                 "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
                 ajax: {
-                    url: "{{ url('proformahistorylist') }}/"+recordId,                   
+                    url: "{{ url('proformahistorylist') }}/"+recordId,
                     type: 'GET',
                 },
                 columns: [
@@ -4182,7 +4182,7 @@
                     {data: 'CreatedDate',name:'CreatedDate'},
                     {data: 'username',name:'username'},
                 ],
-                columnDefs: [ 
+                columnDefs: [
                     {
                         targets: 1,
                         orderable:false,
@@ -4193,12 +4193,12 @@
                     }
                 ],
             });
-    } 
+    }
     $('body').on('click', '.enVoice', function () {
         var id = $(this).data('id');
         var link=$(this).data('link');
         window.open(link, 'Sale Report', 'width=1200,height=800,scrollbars=yes');
-    }); 
+    });
         $(document).on('click', '.docDescInfo', function() {
             var itemcode = $(this).data('code');
             var itemname = $(this).data('iname');

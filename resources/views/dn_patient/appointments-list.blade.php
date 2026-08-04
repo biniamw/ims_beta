@@ -1753,7 +1753,7 @@
                                                     <label for="appointment_type">Appointment Type <span
                                                             class="text-danger">*</span></label>
                                                     <select id="appointment_type" name="appointment_type"
-                                                        class="custom-select select2 apt-select-box"
+                                                        class="select2 apt-select-box"
                                                         data-placeholder="Select Appointmanet Type"
                                                         onchange="removeTextfieldValidation(this)">
                                                         @foreach (config('dn_options.appointment_type') as $key => $value)
