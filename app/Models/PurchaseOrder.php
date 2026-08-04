@@ -61,6 +61,12 @@ class PurchaseOrder extends Model
         'commudtysource',
         'commudtystatus',
         'isreviewed',
+        'paymenttype',
+        'ordered_by',
+        'header_text',
+        'footer_text',
+        'documentno',
+        'isforiegner'
     ];
 
     /**

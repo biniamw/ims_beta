@@ -103,7 +103,7 @@
                                         <tr class="text-center">
                                             <th>#</th>
                                             <th>PO#</th>
-                                            <th>Item Type</th>
+                                            <th>Product Type</th>
                                             <th>Ref Type</th>
                                             <th>Ref#</th>
                                             <th>Supplier Name</th>
@@ -164,7 +164,7 @@
                                             <input type="checkbox"
                                                 class="custom-control-input isforiegner-checkbox"
                                                 id="foreignerCheck"
-                                                name="purchasetype"
+                                                name="isforiegner"
                                                 value="1" />
                                             <label class="custom-control-label font-weight-bold pl-25" for="foreignerCheck">
                                                 Is Foreigner
@@ -269,7 +269,7 @@
                                                                 <input type="text" name="documentno" id="documentno" class="form-control" placeholder="Document No"/>
                                                             </div>
                                                             <span class="text-danger">
-                                                                <strong id="directorderdate-error" class="rmerror"></strong>
+                                                                <strong id="documentno-error" class="rmerror"></strong>
                                                             </span>
                                                     </div>
 
@@ -345,39 +345,44 @@
                                                         </div>
 
                                                         <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                            <label style="font-size: 14px; font-weight: 600;">
-                                                                Payment Type <b style="color:red;">*</b>
-                                                            </label>
+                                                        <label style="font-size: 14px;">
+                                                            Payment Type <b style="color:red;">*</b>
+                                                        </label>
 
-                                                            <select class="select2 form-control form-control-lg selectclass w-100" name="paymenttype" id="paymenttype" data-placeholder="Select Payment Term">
-                                                                <option selected disabled value=""></option>
-                                                                @foreach(config('dn_options.payment_type', []) as $key => $value)
-                                                                    <option value="{{ $key }}">{{ $value }}</option>
-                                                                @endforeach
-                                                            </select>
+                                                        <select class="select2 form-control form-control-lg selectclass w-100" name="paymenttype" id="paymenttype" data-placeholder="Select Payment Type">
+                                                            <option value=""></option>
+                                                            @foreach(config('dn_options.payment_type', []) as $key => $value)
+                                                                <option value="{{ $key }}">{{ $value }}</option>
+                                                            @endforeach
+                                                        </select>
 
-                                                            <span class="text-danger">
-                                                                <strong id="paymenttype-error" class="rmerror"></strong>
-                                                            </span>
-                                                        </div>
+                                                        <span class="text-danger">
+                                                            <strong id="paymenttype-error" class="rmerror"></strong>
+                                                        </span>
+                                                    </div>
 
-                                                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
-                                                                <label strong style="font-size: 14px;">Payment Term <b style="color:red;">*</b></label>
-                                                                    <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term" >
-                                                                        <option selected disabled  value=""></option>
-                                                                        <option  value="After Delivery">After Delivery</option>
-                                                                        <option  value="Next 7 days"> Next 7 days</option>
-                                                                        <option  value="Next 15 days"> Next 15 days</option>
-                                                                        <option  value="Next 30 days"> Next 30 days</option>
-                                                                    </select>
-                                                                <span class="text-danger">
-                                                                    <strong id="directpaymenterm-error" class="rmerror"></strong>
-                                                                </span>
-                                                        </div>
+                                                    <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
+                                                        <label style="font-size: 14px;">
+                                                            Payment Term <b style="color:red;">*</b>
+                                                        </label>
+
+                                                        <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term">
+                                                            <option value=""></option>
+                                                            <option value="After Delivery">After Delivery</option>
+                                                            <option value="Next 7 days">Next 7 days</option>
+                                                            <option value="Next 15 days">Next 15 days</option>
+                                                            <option value="Next 30 days">Next 30 days</option>
+                                                        </select>
+
+                                                        <span class="text-danger">
+                                                            <strong id="directpaymenterm-error" class="rmerror"></strong>
+                                                        </span>
+                                                    </div>
+
                                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-2 errorclear">
                                                     <label strong style="font-size: 14px;">Header</label>
                                                     <div class="input-group input-group-merge">
-                                                        <textarea  class="form-control" id="memo" placeholder="Write memo here" name="memo" ></textarea>
+                                                        <textarea  class="form-control" id="headermemo" placeholder="Write memo here" name="headermemo" ></textarea>
                                                     </div>
                                                     <span class="text-danger">
                                                         <strong id="memo-error"></strong>
@@ -387,7 +392,7 @@
                                                 <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-2 errorclear">
                                                     <label strong style="font-size: 14px;">Footer</label>
                                                     <div class="input-group input-group-merge">
-                                                        <textarea  class="form-control" id="memo" placeholder="Write memo here" name="memo" ></textarea>
+                                                        <textarea  class="form-control" id="footermemo" placeholder="Write memo here" name="footermemo" ></textarea>
                                                     </div>
                                                     <span class="text-danger">
                                                         <strong id="memo-error"></strong>
@@ -407,7 +412,7 @@
                                                     <select class="select2 form-control" name="hiddenitem" id="hiddenitem">
                                                             <option selected disabled  value=""></option>
                                                                 @foreach ($item as $key)
-                                                                <option title="{{$key->Type}}" value="{{$key->id}}">{{$key->Code}}  ,  {{$key->Name}} ,   {{$key->SKUNumber}} </option>
+                                                                <option title="{{$key->Type}}" value="{{$key->id}}">{{$key->Code}} {{$key->Name}}  {{$key->SKUNumber}} </option>
                                                                 @endforeach
                                                     </select>
                                                 </div>
@@ -607,7 +612,7 @@
 
                                                     </tr>
                                                     <tr id="directwitholdingTr" style="display: visible;">
-                                                        <td style="text-align: right;"><label id="directwithodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
+                                                        <td style="text-align: right;"><label id="directwithodingTitleLbl" strong style="font-size: 16px;">Withold(3%)</label></td>
                                                         <td style="text-align: center;">
                                                             <label id="directwitholdingAmntLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
                                                         </td>
@@ -761,10 +766,7 @@
                                                                             <td><label class="info_lbl">Payment Term</label></td>
                                                                             <td><label class="info_lbl" id="infopaymenterm" style="font-weight: bold;"></label></td>
                                                                         </tr>
-                                                                        <tr>
-                                                                            <td><label class="info_lbl">Remark</label></td>
-                                                                            <td><label class="info_lbl" id="info_remark" style="font-weight: bold;"></label></td>
-                                                                        </tr>
+
                                                                     </table>
                                                                 </div>
                                                             </div>
@@ -797,6 +799,11 @@
                                                                             <td><label class="info_lbl" id="infosupptin" style="font-weight: bold;"></label></td>
                                                                         </tr>
 
+                                                                        <tr>
+                                                                            <td><label class="info_lbl">Header</label></td>
+                                                                            <td><label class="info_lbl" id="info_header" style="font-weight: bold;"></label></td>
+                                                                        </tr>
+
                                                                     </table>
                                                                 </div>
                                                                 <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
@@ -818,6 +825,11 @@
                                                                         <tr>
                                                                             <td><label class="info_lbl">Vat.</label></td>
                                                                             <td><label class="info_lbl" id="info_vat_percent" style="font-weight: bold;"></label></td>
+                                                                        </tr>
+
+                                                                        <tr>
+                                                                            <td><label class="info_lbl">Footer</label></td>
+                                                                            <td><label class="info_lbl" id="info_footer" style="font-weight: bold;"></label></td>
                                                                         </tr>
 
                                                                     </table>
@@ -942,7 +954,7 @@
                                                             <td style="text-align: center;"><label id="directinfograndtotalLbl" strong style="font-size: 16px; font-weight: bold;" ></label></td>
                                                         </tr>
                                                         <tr id="visibleinfowitholdingTr" style="display: visible;">
-                                                            <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
+                                                            <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(3%)</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfowitholdingAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
                                                             </td>
@@ -1139,7 +1151,7 @@
 
                                                 </tr>
                                                 <tr id="supplierinfowitholdingTr" style="display: none;">
-                                                    <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
+                                                    <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(3%)</label></td>
                                                     <td style="text-align: center;">
                                                         <label id="supplierinfowitholdingAmntLbl" class="formattedNum" strong style="font-size: 16px; font-weight: bold;"></label>
 
@@ -1687,7 +1699,7 @@
 
                                                                 </tr>
                                                                 <tr id="witholdingTr" style="display: none;">
-                                                                    <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(2%)</label></td>
+                                                                    <td style="text-align: right;"><label id="withodingTitleLbl" strong style="font-size: 16px;">Withold(3%)</label></td>
                                                                     <td style="text-align: center;">
                                                                         <label id="witholdingAmntLbl" class="formattedNum lbl" strong style="font-size: 16px; font-weight: bold;"></label>
 
@@ -2754,6 +2766,18 @@
 
     // Clear status display
     $('#statusdisplay').html('');
+
+    $('#purchaseorderegisterform')[0].reset();
+// 3. Find the checked radio button (or default to the first one) and trigger its change handler
+    const selectedRadio = $('input[name="purchaseordertype"]:checked');
+
+    if (selectedRadio.length) {
+        handleLabTypeChange(selectedRadio[0]);
+    } else {
+        // Fallback: check first radio button and trigger
+        $('input[name="purchaseordertype"]').first().prop('checked', true).trigger('change');
+    }
+
 }
 
 function hideElements() {
@@ -2817,7 +2841,6 @@ function resetUI() {
     // Clear tables
     $("#goodsdynamictables > tbody").empty();
     $("#directdynamicTablecommdity > tbody").empty();
-
     // Reset labels and totals
     $('.lbl').html('0.00');
     $('#directnumberofItemsLbl').html('0');
@@ -2893,68 +2916,65 @@ function enableDropdownOptions() {
             showandhidependontype(selectedValue);
         });
         $('#reference').on('change', function () {
-            $('#reference-error').html('');
-            $('#pe').select2('destroy');
-            $('#pe').val(null).select2();
-            $('#supplier').select2('destroy');
-            $('#supplier').val(null).select2();
-            $('#commoditytype').select2('destroy');
-            $('#commoditytype').val(null).select2();
-            $('#coffeesource').select2('destroy');
-            $('#coffeesource').val(null).select2();
-            $('#coffestatus').select2('destroy');
-            $('#coffestatus').val(null).select2();
-            $('#directwarehouse').select2('destroy');
-            $('#directwarehouse').val(null).select2();
-            $('#directpaymenterm').select2('destroy');
-            $('#directpaymenterm').val(null).select2();
-            $('#directorderdate').val('');
-            $('#directdeliverydate').val('');
-            var reference=$('#reference').val();
-            const purchaseordertype=$('#purchaseordertype').val();
-            $('#nofbagtotal').html('');
-            $('#bagweighttotal').html('');
-            $('#kgtotal').html('');
-            $('#tontotal').html('');
-            $('#priceferesula').html('');
-            $('#pricetotal').html('');
-            $('#totalpricetotal').html('');
-            $('#netkgtotal').html('');
+        // 1. Clear error messages and text outputs
+        $('#reference-error').html('');
+        $(
+            '#nofbagtotal, #bagweighttotal, #kgtotal, #tontotal, ' +
+            '#priceferesula, #pricetotal, #totalpricetotal, #netkgtotal'
+        ).html('');
 
-                switch (purchaseordertype) {
-                    case 'Goods':
+        // 2. Reset Select2 dropdowns cleanly without destroying instances
+        const select2Elements = [
+            '#pe', '#supplier', '#commoditytype', '#coffeesource',
+            '#coffestatus', '#directwarehouse', '#directpaymenterm'
+        ];
+        $(select2Elements.join(', ')).val(null).trigger('change');
 
-                        break;
+        // 3. Clear date inputs
+        $('#directorderdate, #directdeliverydate').val('');
 
-                    default:
-                            switch (reference) {
-                                case 'Direct':
-                                    $('#supplierduv').show();
-                                    $('#pediv').hide();
-                                    $('#directdynamicTablecommdity').show();
-                                    $('#directpricetable').show();
-                                    $('.directclass').show();
-                                    $('#pe').select2('destroy');
-                                    $('#pe').val('').select2();
-                                    $('#commoditytype option').prop('disabled', false);
-                                    $('#coffeesource option').prop('disabled', false);
-                                    $('#coffestatus option').prop('disabled', false);
-                                    $('#supplier option').prop('disabled', false);
-                                    $('#directwarehouse option').prop('disabled', false);
-                                    break;
+        // 4. Fetch selected values safely
+        var reference = $(this).val(); // Safe shorthand for $('#reference').val()
 
-                                default:
-                                    $('#supplierduv').show();
-                                    $('#pediv').show();
-                                    $('#directdynamicTablecommdity').show();
-                                    $('#directpricetable').show();
-                                    $('.directclass').show();
-                                    break;
-                            }
-                        break;
-                }
+        // Correct way to read value from a radio button group
+        const purchaseordertype = $('input[name="purchaseordertype"]:checked').val();
 
-        });
+        switch (purchaseordertype) {
+        case 'Goods':
+        case '1':
+            $('#directdynamicTablecommdity').hide();
+            $('#goodsdynamictables, #directpricetable, .directclass').show();
+            break;
+
+        case 'Commodity':
+        case '2':
+        default:
+            $('#directdynamicTablecommdity').show();
+            $('#goodsdynamictables').hide();
+
+            switch (reference) {
+                case 'Direct':
+                    $('#supplierdiv').show();
+                    $('#pediv').hide();
+                    $('#directdynamicTablecommdity, #directpricetable, .directclass').show();
+
+                    $(`
+                        #commoditytype option,
+                        #coffeesource option,
+                        #coffestatus option,
+                        #supplier option,
+                        #directwarehouse option
+                    `).prop('disabled', false);
+                    break;
+
+                default:
+                    $('#supplierdiv, #pediv').show();
+                    $('#directdynamicTablecommdity, #directpricetable, .directclass').show();
+                    break;
+            }
+            break;
+    }
+    });
         $('#pe').on('change', function () {
                 $('#pe-error').html('');
                 var pe =$('#pe').val();
@@ -3867,12 +3887,12 @@ $(document).on('click', function (e) {
                 },
                 },
                 columns: [
-                    { data:'DT_RowIndex'},
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                     { data: 'porderno', name: 'porderno' },
                     { data: 'purchaseordertype', name: 'purchaseordertype' },
                     { data: 'type', name: 'type' },
                     { data: 'documentumber', name: 'documentumber' },
-                    { data: 'supllier', name: 'supllier' },
+                    { data: 'supplier', name: 'supplier' },
                     { data: 'TIN', name: 'TIN' },
                     { data: 'orderdate', name: 'orderdate' },
                     { data: 'deliverydate', name: 'deliverydate' },
@@ -4133,203 +4153,204 @@ $(document).on('click', function (e) {
                 $('#recordIds').val(recordId);
                 poinformations(recordId);
         });
-    function poinformations(recordId) {
-            var status='';
-            var type='';
-            var purchaseordertype='';
-            var poid='';
-            var pono='';
-            var peno='';
-            var peid='';
-            $.ajax({
-            type: "GET",
-            url: "{{ url('poinfo') }}/"+recordId,
-            beforeSend: function () {
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                            },
-                            overlayCSS: {
-                            opacity: 0.5
-                            }
-                        });
-                    },
-                    complete: function () {
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                },
-                        });
-                        $("#collapseOne").collapse('show');
-                        $('#docInfoModal').modal('show');
-                    },
-            success: function (response) {
-                    peno=response.pedocno;
+function poinformations(recordId) {
+    // 1. Pass dn_options mapping directly from Laravel Blade to JS
+    const productTypes = @json(config('dn_options.product_type'));
+    const paymenttypes = @json(config('dn_options.payment_type'));
 
-                    $('#infodocumentdate').html(response.createdAtInAddisAbaba);
-                    var po = response.po;
-                    if (po) {
-                        // Basic Information (with N/A fallback)
-                        $('#inforefernce').text(po.type || 'N/A');
-                        $('#infopo').text(po.porderno || 'N/A');
-                        $('#infopotype').text(po.purchaseordertype || 'N/A');
-                        $('#inforderdate').text(po.orderdate || 'N/A');
-                        $('#info_delivery_date').text(po.deliverydate || 'N/A');
-                        $('#infopaymenterm').text(po.paymenterm || 'N/A');
+    var status = '';
+    var type = '';
+    var purchaseordertype = '';
+    var poid = '';
+    var pono = '';
+    var peno = '';
+    var peid = '';
 
-                        // Commodity & Memo Information
-                        $('#infocommoditype').text(po.commudtytype || 'N/A');
-                        $('#infocommoditysource').text(po.commudtysource || 'N/A');
-                        $('#infocommoditystatus').text(po.commudtystatus || 'N/A');
-                        $('#purchaseorderinfomemo').text(po.memo || 'N/A');
+    $.ajax({
+        type: "GET",
+        url: `{{ url('poinfo') }}/${recordId}`,
+        beforeSend: function () {
+            cardSection.block({
+                message: '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
+                css: {
+                    backgroundColor: 'transparent',
+                    color: '#fff',
+                    border: '0'
+                },
+                overlayCSS: {
+                    opacity: 0.5
+                }
+            });
+        },
+        complete: function () {
+            cardSection.block({
+                message: '',
+                timeout: 1,
+                css: {
+                    backgroundColor: '',
+                    color: '',
+                    border: ''
+                }
+            });
+            $("#collapseOne").collapse('show');
+            $('#docInfoModal').modal('show');
+        },
+        success: function (response) {
+            peno = response.pedocno;
 
-                        // Store Input
-                        $('#storehidden').val(po.store || '');
+            $('#infodocumentdate').html(response.createdAtInAddisAbaba);
+            var po = response.po;
 
-                        // Formatted Pricing Summary
-                        $('#directinfosubtotalLbl').text(po.subtotal ? numformat(po.subtotal) : '0.00');
-                        $('#directinfotaxLbl').text(po.tax ? numformat(po.tax) : '0.00');
-                        $('#directinfograndtotalLbl').text(po.grandtotal ? numformat(po.grandtotal) : '0.00');
-                        $('#directinfowitholdingAmntLbl').text(po.withold ? numformat(po.withold) : '0.00');
-                        $('#directinfovatAmntLbl').text(po.vat ? numformat(po.vat) : (po.withold ? numformat(po.withold) : '0.00')); // Corrected key to po.vat
-                        $('#directinfonetpayLbl').text(po.netpay ? numformat(po.netpay) : '0.00');
+            if (po) {
+                // 2. Map integer keys from config, or preserve string values, falling back to 'N/A'
+                const rawType = po.purchaseordertype;
+                const pmntTypes = po.paymenttype;
+                const mappedType = productTypes[rawType] || rawType || 'N/A';
+                const mappedPaymentType = paymenttypes[pmntTypes] || pmntTypes || 'N/A';
+                $('#info_order_by').text(response.ordered_by_user || 'N/A');
+                $('#info_doc_no').text(po.documentno || 'N/A');
 
-                        // Global / Scope variables assignment
-                        status = po.status;
-                        type = po.type;
-                        purchaseordertype = po.purchaseordertype;
-                        poid = po.id;
-                        pono = po.porderno;
-                        peid = po.purchasevaulation_id;
+                // Basic Information
+                $('#inforefernce').text(po.type || 'N/A');
+                $('#infopo').text(po.porderno || 'N/A');
+                $('#infopotype').text(mappedType);
+                $('#inforderdate').text(po.orderdate || 'N/A');
+                $('#info_delivery_date').text(po.deliverydate || 'N/A');
+                $('#infopaymenterm').text(po.paymenterm || 'N/A');
+                $('#info_payment_type').text(mappedPaymentType || 'N/A');
 
-                        // Toggle Tax Row visibility based on istaxable flag
-                        if (parseInt(po.istaxable) === 1) {
-                            $('#supplierinfotaxtr, #supplierinforandtotaltr').show();
-                        } else {
-                            $('#supplierinfotaxtr, #supplierinforandtotaltr').hide();
-                        }
 
-                        // Toggle Withholding / Net Pay visibility (>= 10,000 threshold)
-                        if (parseFloat(po.subtotal || 0) >= 10000) {
-                            $('#visibleinfowitholdingTr, #directinfonetpayTr').show();
-                        } else {
-                            $('#visibleinfowitholdingTr, #directinfonetpayTr').hide();
-                        }
+                // Commodity & Memo Details
+                $('#infocommoditype').text(po.commudtytype || 'N/A');
+                $('#infocommoditysource').text(po.commudtysource || 'N/A');
+                $('#infocommoditystatus').text(po.commudtystatus || 'N/A');
+                $('#purchaseorderinfomemo').text(po.memo || 'N/A');
+                $('#info_header').text(po.header_text || 'N/A');
+                $('#info_footer').text(po.footer_text || 'N/A');
+
+                // Store Input
+                $('#storehidden').val(po.store || '');
+
+                // Formatted Totals
+                $('#directinfosubtotalLbl').text(po.subtotal ? numformat(po.subtotal) : '0.00');
+                $('#directinfotaxLbl').text(po.tax ? numformat(po.tax) : '0.00');
+                $('#directinfograndtotalLbl').text(po.grandtotal ? numformat(po.grandtotal) : '0.00');
+                $('#directinfowitholdingAmntLbl').text(po.withold ? numformat(po.withold) : '0.00');
+                $('#directinfovatAmntLbl').text(po.vat ? numformat(po.vat) : (po.withold ? numformat(po.withold) : '0.00'));
+                $('#directinfonetpayLbl').text(po.netpay ? numformat(po.netpay) : '0.00');
+
+                // Assignments
+                status = po.status;
+                type = po.type;
+                purchaseordertype = String(mappedType); // Use normalized string label for UI toggles
+                poid = po.id;
+                pono = po.porderno;
+                peid = po.purchasevaulation_id;
+
+                // Toggle Tax Rows
+                if (parseInt(po.istaxable) === 1) {
+                    $('#supplierinfotaxtr, #supplierinforandtotaltr').show();
+                } else {
+                    $('#supplierinfotaxtr, #supplierinforandtotaltr').hide();
+                }
+
+                // Toggle Withholding / Net Pay
+                if (parseFloat(po.subtotal || 0) >= 10000) {
+                    $('#visibleinfowitholdingTr, #directinfonetpayTr').show();
+                } else {
+                    $('#visibleinfowitholdingTr, #directinfonetpayTr').hide();
+                }
+            }
+
+            // Customer details populator
+            if (response.customer) {
+                const c = response.customer;
+                const fields = {
+                    '#infosuppid': c.Code,
+                    '#infsupname': c.Name,
+                    '#info_customer_category': c.CustomerCategory,
+                    '#infosupptin': c.TinNumber,
+                    '#info_vat_no': c.VatNumber,
+                    '#info_customer_phone': c.PhoneNumber,
+                    '#info_vat_percent': c.VatType ? `${c.VatType}%` : null,
+                    '#info_withold_percent': c.Witholding ? `${c.Witholding}%` : null
+                };
+                $.each(fields, (selector, val) => {
+                    $(selector).text(val || 'N/A');
+                });
+            } else {
+                $('#infosuppid, #infsupname, #info_customer_category, #infosupptin, #info_vat_no, #info_customer_phone, #info_vat_percent, #info_withold_percent').text('N/A');
+            }
+
+            // Layout & Content Switching Logic
+            switch (type) {
+                case 'Direct':
+                case 'PE':
+                    peno = (!peno || peno === '--') ? 'EMPTY' : peno;
+
+                    if (peno === 'EMPTY') {
+                        $('.infopetr').hide();
+                    } else {
+                        var peviewpermit = $('#purchasevualationviewpermission').val();
+                        var links = (peviewpermit === '1')
+                            ? `<a href="#" onclick="viewpeinformation(${peid});"><u>${peno}</u></a>`
+                            : peno;
+
+                        $('.infopetr').show();
+                        $('#infope').html(links);
                     }
 
-                    if (response.customer) {
-                    const c = response.customer;
-                    const fields = {
-                        '#infosuppid': c.Code,
-                        '#infsupname': c.Name,
-                        '#info_customer_category': c.CustomerCategory,
-                        '#infosupptin': c.TinNumber,
-                        '#info_vat_no': c.VatNumber,
-                        '#info_customer_phone': c.PhoneNumber,
-                        '#info_vat_percent': c.VatType ? `${c.VatType}%` : null,
-                        '#info_withold_percent': c.Witholding ? `${c.Witholding}%` : null
-                    };
-                    $.each(fields, (selector, val) => {
-                        $(selector).text(val || 'N/A');
-                    });
-                } else {
-                    $('#infosuppid, #infsupname, #info_customer_category, #infosupptin, #info_vat_no, #info_customer_phone, #info_vat_percent, #info_withold_percent').text('N/A');
-                }
+                    // Direct Layout Visibility
+                    $('#directcommuditylistdatabledivinfo, #directsupplyinformationdiv, .infodirect, #directfooter, #ulist').show();
+                    $('#ulistsupplier, #pefooter, #commuditylistdatabledivinfo, #supplyinformationdiv, #itemsdatabledivinfo').hide();
+                    $('#infowarehouse').html(response.storename);
 
-                    switch (type) {
-                    case 'Direct':
-                    case 'PE':
-                            peno = (peno === undefined || peno === null || peno === '' || peno === '--') ? 'EMPTY' : peno;
-                            switch (peno) {
-                                case 'EMPTY':
-                                    $('.infopetr').hide();
-                                    break;
-                                default:
-                                    var peviewpermit= $('#purchasevualationviewpermission').val();
-                                    var links='';
-                                    $('.infopetr').show();
-                                    switch (peviewpermit) {
-                                        case '1':
-                                            links = '<a href="#" onclick="viewpeinformation('+peid+');"><u>'+peno+'</u></a>';
-                                            break;
-                                        default:
-                                            links=peno;
-                                            break;
-                                    }
-                                    $('#infope').html(links);
-                                    ;
-                                    break;
-                            }
-                            $('#directcommuditylistdatabledivinfo').show();
-                            $('#directsupplyinformationdiv').show();
-                            $('.infodirect').show();
-                            $('#directfooter').show();
-                            $('#ulist').show();
-                            $('#ulistsupplier').hide();
-                            $('#pefooter').hide();
-                            $('#commuditylistdatabledivinfo').hide();
-                            $('#supplyinformationdiv').hide();
-                            $('#itemsdatabledivinfo').hide();
-                            $('#infowarehouse').html(response.storename);
-                            switch (purchaseordertype) {
-                                case 'Goods':
-                                        $('.directcommudityinfodatatablesdiv').hide();
-                                        $('.cmdtyclass').hide();
-                                        $('.directgoodsinfodatatablesdiv').show();
-                                        directgoodlist(poid);
-                                    break;
-                                default:
-                                        $('.directgoodsinfodatatablesdiv').hide();
-                                        $('.cmdtyclass').show();
-                                        $('.directcommudityinfodatatablesdiv').show();
-                                        directcommoditylist(poid);
-                                    break;
-                            }
-                        break;
+                    switch (purchaseordertype) {
+                        case 'Goods':
+                        case '1':
+                            $('.directcommudityinfodatatablesdiv, .cmdtyclass').hide();
+                            $('.directgoodsinfodatatablesdiv').show();
+                            directgoodlist(poid);
+                            break;
 
-                    default:
-                        $('#supplyinformationdiv').show();
-                        $('#pefooter').show();
-                        $('.infopetr').show();
-                        $('#ulistsupplier').show();
-                        $('#ulist').hide();
-                        $('.infodirect').hide();
-                        $('#directfooter').hide();
-                        $('#directsupplyinformationdiv').hide();
-                    switch (type) {
-                                case "Goods":
-                                    console.log('goods');
-                                        $('.directgoodsinfodatatablesdiv').show();
-                                        $('.directcommudityinfodatatablesdiv').hide();
-                                    break;
+                        case 'Commodity':
+                        case '2':
+                        default:
+                            $('.directgoodsinfodatatablesdiv').hide();
+                            $('.cmdtyclass, .directcommudityinfodatatablesdiv').show();
+                            directcommoditylist(poid);
+                            break;
+                    }
+                    break;
 
-                                default:
-                                    console.log('Commodity');
+                default:
+                    // Standard Layout Visibility
+                    $('#supplyinformationdiv, #pefooter, .infopetr, #ulistsupplier').show();
+                    $('#ulist, .infodirect, #directfooter, #directsupplyinformationdiv, #directcommuditylistdatabledivinfo').hide();
 
-                                    $('.directgoodsinfodatatablesdiv').hide();
-                                    $('.commuditylistdatabledivinfodiv').show();
-                                    var tables='comuditydocInfoItem';
-                                    directcommoditylist(poid);
-                                    break;
-                            }
-                            $('#directcommuditylistdatabledivinfo').hide();
-                        break;
-                }
+                    switch (purchaseordertype) {
+                        case 'Goods':
+                        case '1':
+                            $('.directgoodsinfodatatablesdiv').show();
+                            $('.directcommudityinfodatatablesdiv').hide();
+                            break;
 
-                showbuttondependonstat(pono,status,type);
-                setminilog(response.actions);
+                        case 'Commodity':
+                        case '2':
+                        default:
+                            $('.directgoodsinfodatatablesdiv').hide();
+                            $('.commuditylistdatabledivinfodiv').show();
+                            directcommoditylist(poid);
+                            break;
+                    }
+                    break;
             }
-        });
-    }
+
+            showbuttondependonstat(pono, status, type);
+            setminilog(response.actions);
+        }
+    });
+}
     function viewpeinformation(id) {
             var prstatus=0;
             var peid=0;
@@ -6964,58 +6985,70 @@ function formatFooterValue(value) {
 
     }
     function CalculateGrandTotal() {
-        var subtotal=0;
-        var tax=0;
-        var grandTotal=0;
-        var vat=0;
-        var withold=0;
-        var netpay=0;
-        $("#financailevdynamicTablecommdity > tbody tr").each(function(i, val){
-            var status=$(this).find('td').eq(12).find('select').val();
-            switch (status) {
-                case 'Confirm':
-                    subtotal += parseFloat($(this).find('td').eq(11).find('input').val()||0);
-                    break;
-                default:
-                    break;
-            }
-        });
-        if ($('#customCheck1').is(':checked')) {
-            aftertax=parseFloat(subtotal) / (1 + (15 / 100));
-            tax=parseFloat(subtotal)-parseFloat(aftertax);
-            subtotal=parseFloat(subtotal)-parseFloat(tax);
-            $('#taxtr').show();
-            $('#grandtotaltr').show();
-        } else {
-            $('#taxtr').hide();
-            $('#grandtotaltr').hide();
-        }
-        if(parseFloat(subtotal)>=10000){
-            withold=(parseFloat(subtotal)*2)/100;
-            $('#witholdingTr').show();
-            $('#netpayTr').show();
-        }
-        else{
-            $('#witholdingTr').hide();
-            $('#netpayTr').hide();
-        }
-        grandTotal=parseFloat(subtotal)+parseFloat(tax);
-        netpay=parseFloat(grandTotal)-parseFloat(vat)-parseFloat(withold);
-        $('#subtotali').val(subtotal.toFixed(2));
-        $('#taxi').val(tax.toFixed(2));
-        $('#grandtotali').val(grandTotal.toFixed(2));
-        $('#witholdingAmntin').val(withold.toFixed(2));
-        $('#vatAmntin').val(vat.toFixed(2));
-        $('#netpayin').val(netpay.toFixed(2));
+    let subtotal = 0;
+    let tax = 0;
+    let grandTotal = 0;
+    let vat = 0;
+    let withold = 0;
+    let netpay = 0;
 
-        $('#subtotalLbl').html(numformat(subtotal.toFixed(2)));
-        $('#taxLbl').html(numformat(tax.toFixed(2)));
-        $('#grandtotalLbl').html(numformat(grandTotal.toFixed(2)));
-        $('#witholdingAmntLbl').html(numformat(withold.toFixed(2)));
-        $('#vatAmntLbl').html(numformat(vat.toFixed(2)));
-        $('#netpayLbl').html(numformat(netpay.toFixed(2)));
+    // Helper function to safely parse numeric values (handles strings with commas or empty inputs)
+    const parseFormattedFloat = (val) => parseFloat(String(val || 0).replace(/,/g, '')) || 0;
 
+    // Iterate through table rows and accumulate totals for 'Confirm' status
+    $("#financailevdynamicTablecommdity > tbody tr").each(function () {
+        const status = $(this).find('td').eq(12).find('select').val();
+
+        if (status === 'Confirm') {
+            const inputValue = $(this).find('td').eq(11).find('input').val();
+            subtotal += parseFormattedFloat(inputValue);
+        }
+    });
+
+    // Handle Taxable / VAT Logic (15% inclusive extraction)
+    if ($('#customCheck1').is(':checked')) {
+        const aftertax = subtotal / 1.15; // Equivalent to subtotal / (1 + 0.15)
+        tax = subtotal - aftertax;
+        subtotal = aftertax; // Base subtotal before tax
+
+        $('#taxtr').show();
+        $('#grandtotaltr').show();
+    } else {
+        $('#taxtr').hide();
+        $('#grandtotaltr').hide();
     }
+
+    // Handle 3% Withholding Tax Threshold (Applicable if subtotal >= 10,000 ETB)
+    if (subtotal >= 20000) {
+        withold = subtotal * 0.03; // Updated to 3%
+        $('#witholdingTr').show();
+        $('#netpayTr').show();
+    } else {
+        withold = 0;
+        $('#witholdingTr').hide();
+        $('#netpayTr').hide();
+    }
+
+    // Calculate Grand Total & Net Pay
+    grandTotal = subtotal + tax;
+    netpay = grandTotal - vat - withold;
+
+    // Update Input Values
+    $('#subtotali').val(subtotal.toFixed(2));
+    $('#taxi').val(tax.toFixed(2));
+    $('#grandtotali').val(grandTotal.toFixed(2));
+    $('#witholdingAmntin').val(withold.toFixed(2));
+    $('#vatAmntin').val(vat.toFixed(2));
+    $('#netpayin').val(netpay.toFixed(2));
+
+    // Update Formatted UI Labels
+    $('#subtotalLbl').html(numformat(subtotal.toFixed(2)));
+    $('#taxLbl').html(numformat(tax.toFixed(2)));
+    $('#grandtotalLbl').html(numformat(grandTotal.toFixed(2)));
+    $('#witholdingAmntLbl').html(numformat(withold.toFixed(2)));
+    $('#vatAmntLbl').html(numformat(vat.toFixed(2)));
+    $('#netpayLbl').html(numformat(netpay.toFixed(2)));
+}
     $('#customCheck1').click(function(){
         if ($('#customCheck1').is(':checked')) {
             $('#istaxable').val('1');
@@ -7024,23 +7057,25 @@ function formatFooterValue(value) {
         }
         CalculateGrandTotal();
     });
-    $('#directcustomCheck1').click(function(){
-        if ($('#directcustomCheck1').is(':checked')) {
-            $('#directistaxable').val('1');
-        } else{
-            $('#directistaxable').val('0');
-        }
-        var type=$('#purchaseordertype').val()||0;
-        switch (type) {
-            case 'Goods':
-                goodCalculateGrandTotal();
-                break;
-            default:
-                directCalculateGrandTotal();
-                break;
-        }
+    $('#directcustomCheck1').on('change', function () {
+    // 1. Update hidden input value based on checked state
+    const isTaxable = this.checked ? '1' : '0';
+    $('#directistaxable').val(isTaxable);
 
-    });
+    // 2. Fetch selected purchase order type (handling radio inputs safely)
+    const type = $('input[name="purchaseordertype"]:checked').val() || $('#purchaseordertype').val() || 0;
+
+    // 3. Recalculate totals based on product type
+    switch (String(type)) {
+        case '1':
+        case 'Goods':
+            goodCalculateGrandTotal();
+            break;
+        default:
+            directCalculateGrandTotal();
+            break;
+    }
+});
 
     function calculatetaxableforeeach() {
             var percentoadd=parseFloat(15/100)+1;
@@ -7074,25 +7109,30 @@ function formatFooterValue(value) {
         }
         return val;
     }
-    $('#savebutton').click(function(){
-        var reference=$('#reference').val();
-        switch (reference) {
-            case 'Direct':
-                    const purchaseType = $('#purchaseordertype').val() || 0;
-                    const $tbody = getTbodyBasedOnPurchaseType(purchaseType);
-                    if (isTableEmpty($tbody)) {
-                        showToastrMessage('error', 'Please add atleast first commodity', 'Error!');
-                    } else{
-                        savederaftdata();
-                    }
 
-                break;
-            default:
+    $('#savebutton').click(function (e) {
+    e.preventDefault(); // Prevent standard HTML form submission if button is type="submit"
+
+    const reference = $('#reference').val();
+
+    switch (reference) {
+        case 'Direct':
+            // Correct way to get selected radio button value with fallback
+            const purchaseType = $('input[name="purchaseordertype"]:checked').val() || '0';
+            const $tbody = getTbodyBasedOnPurchaseType(purchaseType);
+
+            if (isTableEmpty($tbody)) {
+                showToastrMessage('error', 'Please add at least one item before saving.', 'Error!');
+            } else {
                 savederaftdata();
-                break;
-        }
+            }
+            break;
 
-    });
+        default:
+            savederaftdata();
+            break;
+    }
+});
 
     $('#posuppliersavebutton').click(function() {
         const purchaseType = $('#purchaseordertype').val() || 0;
@@ -7107,25 +7147,42 @@ function formatFooterValue(value) {
 function getTbodyBasedOnPurchaseType(purchaseType) {
     switch (purchaseType) {
         case 'Goods':
-            return $('#financailevdynamicTablecommdity  > tbody tr');
+        case '1': // Handles case if passed as string integer '1'
+            return $('#goodsdynamictables tbody tr');
+        case 'Commodity':
+        case '2': // Handles case if passed as string integer '2'
+            return $('#financailevdynamicTablecommdity tbody tr');
         default:
-            return $('#goodsdynamictables  > tbody tr');
+            // Fallback default table
+            return $('#goodsdynamictables tbody tr');
     }
 }
-function isTableEmpty($tbody) {
 
-    const purchaseType = $('#purchaseordertype').val() || 0;
+function isTableEmpty() {
+    // Safely retrieve selected radio button value
+    const purchaseType = $('input[name="purchaseordertype"]:checked').val() || 'Commodity';
+
+    let $rows;
+
     switch (purchaseType) {
-        case "Goods":
-                return $("#goodsdynamictables > tbody tr").length === 0;
+        case 'Goods':
+        case '1':
+            $rows = $('#goodsdynamictables tbody tr');
             break;
 
+        case 'Commodity':
+        case '2':
         default:
-                return $("#directdynamicTablecommdity > tbody tr").length === 0;
+            $rows = $('#directdynamicTablecommdity tbody tr');
             break;
     }
 
+    // Filter out placeholder rows or single-column empty state rows
+    return $rows.filter(function () {
+        return $(this).find('td').length > 1;
+    }).length === 0;
 }
+
 function showToastrMessage(type, message, title) {
     toastrMessage(type, message, title);
 }
@@ -7359,41 +7416,7 @@ function showToastrMessage(type, message, title) {
         });
     }
 
-    $('#poeditbutton').click(function () {
-        const id = $('#recordIds').val();
-        $('#porderid').val(id);
-        $('#directdynamicTablecommdity').hide();
-        $('#directpricetable').hide();
-        const currentdate = $('#currentdate').val();
-        let type = '';
-        let potype='';
-        // Enable all options in select2 dropdowns
-        $(`#purchaseordertype option,#reference option, #directpaymenterm option
-            #commoditytype option,#coffeesource option,#coffestatus option,
-            #directwarehouse option, #supplier option, #pe option`).prop(`disabled`, false);
 
-            $("#savedicon").removeClass("fa-sharp fa-solid fa-floppy-disk");
-            $("#savedicon").removeClass("fa-duotone fa-pen");
-            $("#savedicon").addClass("fa-duotone fa-pen");
-            $("#savebutton").find('span').text("Update");
-
-        $('#exampleModalScrollableTitleadd').html('Edit Purchase Order');
-        $.ajax({
-            type: 'GET',
-            url: `{{ url('poedit') }}/${id}`,
-            dataType: 'json',
-            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-            complete: () => {
-                unblockUI(cardSection);
-                $('#exampleModalScrollable').modal('show');
-                $('#docInfoModal').modal('hide');
-            },
-            error: handleAjaxError,
-            success: function (response) {
-                populateForm(response);
-            },
-        });
-});
 
 // Helper function to handle AJAX errors
 function handleAjaxError(jqXHR, textStatus, errorThrown) {
@@ -7415,55 +7438,215 @@ function handleAjaxError(jqXHR, textStatus, errorThrown) {
     toastrMessage('error', errorMessage, 'Error');
 }
 
+$('#poeditbutton').click(function () {
+    const id = $('#recordIds').val();
+    $('#porderid').val(id);
+    $('#directdynamicTablecommodity').hide();
+    $('#directpricetable').hide();
+
+    // Re-enable radio inputs & Select2 options across the form
+    $('input[name="purchaseordertype"]').prop('disabled', false);
+    $(
+        '#reference option, #directpaymenterm option, ' +
+        '#commoditytype option, #coffeesource option, #coffestatus option, ' +
+        '#directwarehouse option, #supplier option, #pe option'
+    ).prop('disabled', false);
+
+    // Update UI Icons and Action Labels
+    $("#savedicon")
+        .removeClass("fa-sharp fa-solid fa-floppy-disk")
+        .addClass("fa-duotone fa-pen");
+    $("#savebutton").find('span').text("Update");
+    $('#exampleModalScrollableTitleadd').html('Edit Purchase Order');
+
+    // Fetch PO payload via AJAX
+    $.ajax({
+        type: 'GET',
+        url: `{{ url('poedit') }}/${id}`,
+        dataType: 'json',
+        beforeSend: () => blockUI(cardSection, 'Loading, Please Wait...'),
+        complete: () => {
+            unblockUI(cardSection);
+            $('#exampleModalScrollable').modal('show');
+            $('#docInfoModal').modal('hide');
+        },
+        error: handleAjaxError,
+        success: function (response) {
+            populateForm(response);
+        },
+    });
+});
+
 // Helper function to populate form fields
 function populateForm(response) {
-    $.each(response.po, function (index, value) {
-        // Update select2 dropdowns
-        updateSelect2('#purchaseordertype', value.purchaseordertype, true);
+    let type = '';
+    let potype = '';
+
+    const poList = Array.isArray(response.po) ? response.po : [response.po];
+
+    $.each(poList, function (index, value) {
+        // 1. Update Radio Group for purchaseordertype
+        $(`input[name="purchaseordertype"][value="${value.purchaseordertype}"]`)
+            .prop('checked', true)
+            .trigger('change');
+
+        $('#foreignerCheck').prop('checked', parseInt(value.isforiegner, 10) === 1);
+        // 2. Update Select2 dropdowns
         updateSelect2('#reference', value.type, true);
         updateSelect2('#supplier', value.customers_id, true);
         updateSelect2('#directwarehouse', value.store, true);
         updateSelect2('#directpaymenterm', value.paymenterm, false);
-        updateSelect2('#commoditytype', value.commudtytype, true);
-        updateSelect2('#coffeesource', value.commudtysource, true);
-        updateSelect2('#coffestatus', value.commudtystatus, true);
-        // Update date fields
-        flatpickr('#date', { dateFormat: 'Y-m-d', clickOpens: false, minDate: $('#currentdate').val() });
+        updateSelect2('#paymenttype', value.paymenttype, false);
+        updateSelect2('#commoditytype', value.commoditytype || value.commudtytype, true);
+        updateSelect2('#coffeesource', value.commoditysource || value.commudtysource, true);
+        updateSelect2('#coffestatus', value.commoditystatus || value.commudtystatus, true);
+
+        // 3. Update date pickers and text inputs
+        flatpickr('#date', {
+            dateFormat: 'Y-m-d',
+            clickOpens: false,
+            minDate: $('#currentdate').val()
+        });
+
         $('#date').val(value.date);
         $('#documentnumber').val(value.porderno);
+        $('#documentno').val(value.documentno);
         $('#directorderdate').val(value.orderdate);
         $('#directdeliverydate').val(value.deliverydate);
         $('#directistaxable').val(value.istaxable);
-        // Update status display
+        $('#footermemo').val(value.footer_text);
+        $('#headermemo').val(value.header_text);
+
+        // 4. Update status badge & taxable checkbox
         updateStatusDisplay(value.status, value.porderno);
-        // Update taxable checkbox
-        $('#directcustomCheck1').prop('checked', value.istaxable === 1);
+        $('#directcustomCheck1').prop('checked', parseInt(value.istaxable, 10) === 1);
+
         type = value.type;
-        potype=value.purchaseordertype;
+        potype = value.purchaseordertype;
     });
-        handleTypeSpecificLogic(response, type,potype);
-        showandhidependontype(potype);
+
+    handleTypeSpecificLogic(response, type, potype);
+    showandhidependontype(potype);
 }
+
+// Display sections based on type (Goods vs Commodity)
 function showandhidependontype(selectedValue) {
     switch (selectedValue) {
-        case 'Goods':
-            $('#commoditytypediv').hide();
-            $('#coffeesourcediv').hide();
-            $('#coffestatusdiv').hide();
+        case '1':
+            $('#commoditytypediv, #coffeesourcediv, #coffestatusdiv, #directdynamicTablecommodity').hide();
             $('#goodsdynamictables').show();
-            $('#directdynamicTablecommdity').hide();
             $('#dividertext').html('Goods');
             break;
         default:
-            $('#commoditytypediv').show();
-            $('#coffeesourcediv').show();
-            $('#coffestatusdiv').show();
+            $('#commoditytypediv, #coffeesourcediv, #coffestatusdiv, #directdynamicTablecommodity').show();
             $('#goodsdynamictables').hide();
-            $('#directdynamicTablecommdity').show();
             $('#dividertext').html('Commodity');
             break;
     }
 }
+
+// Helper function to update select2 dropdowns safely
+function updateSelect2(selector, value, disableOtherOptions = false) {
+    const $element = $(selector);
+    $element.val(value).trigger('change');
+
+    if (disableOtherOptions) {
+        $element.find(`option[value!="${value}"]`).prop('disabled', true);
+        $element.trigger('change.select2');
+    }
+}
+
+// Helper function to handle type-specific logic
+function handleTypeSpecificLogic(response, type, potype) {
+    // Evaluation (PE) dropdown logic
+    if (type === 'Direct') {
+        $('#pediv').hide();
+        updateSelect2('#pe', '', true);
+        $('#supplier option, #directwarehouse option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', false);
+    } else {
+        $('#pe').find(`option[value="${response.peid}"]`).remove();
+        $('#pe').append(`<option selected value="${response.peid}">${response.pedocno}</option>`);
+        updateSelect2('#pe', response.peid, true);
+        $('#supplier option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', true);
+        $('#pediv').show();
+    }
+
+    // Dynamic table loading logic
+    switch (type) {
+        case 'Direct':
+        case 'PE':
+            if (potype === '1') {
+                directappendgoodlist(response.commoditylist);
+            } else {
+                directappendcommoditylist(response.commoditylist);
+            }
+            $('#itemsdatablediv, #commuditylistdatablediv').hide();
+            $('#supplierdiv, .directclass').show();
+            break;
+
+        default:
+            $('#supplierdiv, .directclass').hide();
+            if (response.type === 'Goods') {
+                $('#itemsdatablediv').show();
+                $('#commuditylistdatablediv').hide();
+            } else {
+                $('#itemsdatablediv').hide();
+                $('#commuditylistdatablediv').show();
+                commoditylist(response.peid, 'comuditydocaddItem');
+            }
+            break;
+    }
+}
+
+// Helper function to populate form fields
+// function populateForm(response) {
+//     $.each(response.po, function (index, value) {
+//         // Update select2 dropdowns
+//         updateSelect2('#purchaseordertype', value.purchaseordertype, true);
+//         updateSelect2('#reference', value.type, true);
+//         updateSelect2('#supplier', value.customers_id, true);
+//         updateSelect2('#directwarehouse', value.store, true);
+//         updateSelect2('#directpaymenterm', value.paymenterm, false);
+//         updateSelect2('#commoditytype', value.commudtytype, true);
+//         updateSelect2('#coffeesource', value.commudtysource, true);
+//         updateSelect2('#coffestatus', value.commudtystatus, true);
+//         // Update date fields
+//         flatpickr('#date', { dateFormat: 'Y-m-d', clickOpens: false, minDate: $('#currentdate').val() });
+//         $('#date').val(value.date);
+//         $('#documentnumber').val(value.porderno);
+//         $('#directorderdate').val(value.orderdate);
+//         $('#directdeliverydate').val(value.deliverydate);
+//         $('#directistaxable').val(value.istaxable);
+//         // Update status display
+//         updateStatusDisplay(value.status, value.porderno);
+//         // Update taxable checkbox
+//         $('#directcustomCheck1').prop('checked', value.istaxable === 1);
+//         type = value.type;
+//         potype=value.purchaseordertype;
+//     });
+//         handleTypeSpecificLogic(response, type,potype);
+//         showandhidependontype(potype);
+// }
+// function showandhidependontype(selectedValue) {
+//     switch (selectedValue) {
+//         case 'Goods':
+//             $('#commoditytypediv').hide();
+//             $('#coffeesourcediv').hide();
+//             $('#coffestatusdiv').hide();
+//             $('#goodsdynamictables').show();
+//             $('#directdynamicTablecommdity').hide();
+//             $('#dividertext').html('Goods');
+//             break;
+//         default:
+//             $('#commoditytypediv').show();
+//             $('#coffeesourcediv').show();
+//             $('#coffestatusdiv').show();
+//             $('#goodsdynamictables').hide();
+//             $('#directdynamicTablecommdity').show();
+//             $('#dividertext').html('Commodity');
+//             break;
+//     }
+// }
 // Helper function to update select2 dropdowns
 function updateSelect2(selector, value, disableOtherOptions = false) {
     $(selector).select2('destroy').val(value).select2();
@@ -7471,6 +7654,56 @@ function updateSelect2(selector, value, disableOtherOptions = false) {
         $(`${selector} option[value!="${value}"]`).prop('disabled', true);
     }
 }
+
+// // Helper function to handle type-specific logic
+// function handleTypeSpecificLogic(response, type, potype) {
+//     switch (type) {
+//         case 'Direct':
+//             $('#pediv').hide();
+//             updateSelect2('#pe', '', true);
+//             $('#supplier option, #directwarehouse option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', false);
+//             break;
+//         default:
+//             $('#pe').find(`option[value="${response.peid}"]`).remove();
+//             $('#pe').append(`<option selected value="${response.peid}">${response.pedocno}</option>`);
+//             updateSelect2('#pe', response.peid, true);
+//             $('#supplier option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', true);
+//             $('#pediv').show();
+//             break;
+//     }
+
+//     switch (type) {
+//         case 'Direct':
+//         case 'PE':
+//             switch (potype) {
+//                 case "Goods":
+//                         directappendgoodlist(response.commoditylist);
+//                     break;
+
+//                 default:
+//                         directappendcommoditylist(response.commoditylist);
+//                     break;
+//             }
+//             $('#itemsdatablediv').hide();
+//             $('#commuditylistdatablediv').hide();
+//             $('#supplierduv').show();
+//             $('.directclass').show();
+//             break;
+//         default:
+//             console.log('logic 2');
+//             $('#supplierduv').hide();
+//             $('.directclass').hide();
+//             if (response.type === 'Goods') {
+//                 $('#itemsdatablediv').show();
+//                 $('#commuditylistdatablediv').hide();
+//             } else {
+//                 $('#itemsdatablediv').hide();
+//                 $('#commuditylistdatablediv').show();
+//                 commoditylist(response.peid, 'comuditydocaddItem');
+//             }
+//             break;
+//     }
+// }
 
 // Helper function to update status display
 function updateStatusDisplay(status, porderno) {
@@ -7489,55 +7722,7 @@ function updateStatusDisplay(status, porderno) {
     $('#statusdisplay').html(statusHtml);
 }
 
-// Helper function to handle type-specific logic
-function handleTypeSpecificLogic(response, type, potype) {
-    switch (type) {
-        case 'Direct':
-            $('#pediv').hide();
-            updateSelect2('#pe', '', true);
-            $('#supplier option, #directwarehouse option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', false);
-            break;
-        default:
-            $('#pe').find(`option[value="${response.peid}"]`).remove();
-            $('#pe').append(`<option selected value="${response.peid}">${response.pedocno}</option>`);
-            updateSelect2('#pe', response.peid, true);
-            $('#supplier option, #commoditytype option, #coffeesource option, #coffestatus option').prop('disabled', true);
-            $('#pediv').show();
-            break;
-    }
 
-    switch (type) {
-        case 'Direct':
-        case 'PE':
-            switch (potype) {
-                case "Goods":
-                        directappendgoodlist(response.commoditylist);
-                    break;
-
-                default:
-                        directappendcommoditylist(response.commoditylist);
-                    break;
-            }
-            $('#itemsdatablediv').hide();
-            $('#commuditylistdatablediv').hide();
-            $('#supplierduv').show();
-            $('.directclass').show();
-            break;
-        default:
-            console.log('logic 2');
-            $('#supplierduv').hide();
-            $('.directclass').hide();
-            if (response.type === 'Goods') {
-                $('#itemsdatablediv').show();
-                $('#commuditylistdatablediv').hide();
-            } else {
-                $('#itemsdatablediv').hide();
-                $('#commuditylistdatablediv').show();
-                commoditylist(response.peid, 'comuditydocaddItem');
-            }
-            break;
-    }
-}
 
     function showbuttondependonstat(pe,status,type) {
         switch (status) {

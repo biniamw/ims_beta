@@ -415,17 +415,54 @@ public function index()
                         ]);
             }
 
-    public function purchaseordelist(){
-            $budget=setting::where('id',1)->first()->budget;
-            $update=PurchaseOrder::where([['subtotal','>',500],['status',2],['isreviewed',0]])->update(['oldstatus'=>DB::raw('status'),'status'=>6]);
-        $po=PurchaseOrder::join('purchasevaulations','purchaseorders.purchasevaulation_id','purchasevaulations.id')
-                        ->join('customers','purchaseorders.customers_id','customers.id')
-                        ->orderby('purchaseorders.id','Desc')
-                        ->get(['purchaseorders.porderno','purchaseorders.purchaseordertype','purchaseorders.type','purchaseorders.orderdate','purchaseorders.deliverydate','customers.TinNumber as TIN','customers.Name as supllier',
-                        'purchasevaulations.documentumber','purchasevaulations.id as peid','purchaseorders.date','purchaseorders.status','purchaseorders.id','purchaseorders.netpay'
-                    ]);
-        return datatables()->of($po)->addIndexColumn()->toJson();
-    }
+public function purchaseordelist()
+{
+    // Retrieve product type mapping array
+    $productTypes = config('dn_options.product_type', [
+        1 => 'Goods',
+        2 => 'Commodity',
+        3 => 'Service',
+    ]);
+
+    // 1. Bulk update threshold status
+    PurchaseOrder::where('subtotal', '>', 500)
+        ->where('status', 2)
+        ->where('isreviewed', 0)
+        ->update([
+            'oldstatus' => DB::raw('status'),
+            'status'    => 6,
+        ]);
+
+    // 2. Query Purchase Orders
+    $po = PurchaseOrder::query()
+        ->leftJoin('purchasevaulations', 'purchaseorders.purchasevaulation_id', '=', 'purchasevaulations.id')
+        ->join('customers', 'purchaseorders.customers_id', '=', 'customers.id')
+        ->orderBy('purchaseorders.id', 'Desc')
+        ->select([
+            'purchaseorders.id',
+            'purchaseorders.porderno',
+            'purchaseorders.purchaseordertype',
+            'purchaseorders.type',
+            'purchaseorders.orderdate',
+            'purchaseorders.deliverydate',
+            'purchaseorders.date',
+            'purchaseorders.status',
+            'purchaseorders.netpay',
+            'customers.TinNumber as TIN',
+            'customers.Name as supplier',
+            'purchasevaulations.documentumber',
+            'purchasevaulations.id as peid',
+        ]);
+
+    return datatables()->of($po)
+    ->addIndexColumn()
+    ->editColumn('purchaseordertype', function ($row) use ($productTypes) {
+        $val = $row->purchaseordertype;
+        return array_key_exists($val, $productTypes) ? $productTypes[$val] : $val;
+    })
+    ->orderColumn('DT_RowIndex', false) // <--- Disables ordering on DT_RowIndex
+    ->toJson();
+}
     public function pocheckreview(){
             $budget=setting::where('id',1)->first()->budget;
             $update=PurchaseOrder::where([['subtotal','>',$budget],['status',2],['isreviewed',0]])->update(['oldstatus'=>DB::raw('status'),'status'=>6]);
@@ -620,7 +657,7 @@ public function index()
 
 
 
-public function poinfo($id)
+public function poinfo(Request $request, $id)
 {
     // 1. Fetch PurchaseOrder (returns 404 automatically if missing)
     $po = PurchaseOrder::findOrFail($id);
@@ -630,21 +667,26 @@ public function poinfo($id)
         ? $po->created_at->copy()->setTimezone('Africa/Addis_Ababa')->format('Y-m-d @ g:i:s A')
         : null;
 
-    // 3. Fetch Purchase Evaluation details
+    // 3. Fetch user who created/ordered the Purchase Order
+    $orderedByUser = User::where('id', $po->ordered_by)->first(['id', 'FullName as name', 'email']);
+
+    // 4. Fetch Purchase Evaluation details
     $pe = Purchasevaulation::find($po->purchasevaulation_id);
     $peid = $pe?->id;
     $type = $pe?->type;
     $pedocno = $pe?->documentumber;
 
-    // 4. Fetch Customer (PascalCase Model name)
-    $customer = customer::where('id', $po->customers_id)
-        ->first(['Code', 'Name', 'TinNumber', 'VatType', 'Witholding', 'CustomerCategory', 'VatNumber', 'PhoneNumber']);
+    // 5. Fetch Customer details
+    $customer = customer::select([
+        'Code', 'Name', 'TinNumber', 'VatType',
+        'Witholding', 'CustomerCategory', 'VatNumber', 'PhoneNumber'
+    ])->find($po->customers_id);
 
-    // 5. Handle Store vs. Supplier logic cleanly
+    // 6. Handle Store vs. Supplier logic cleanly
     $storename = '';
     $supplier = collect();
 
-    if (in_array($po->type, ['Direct', 'PE'])) {
+    if (in_array($po->type, ['Direct', 'PE'], true)) {
         $storename = store::where('id', $po->store)->value('Name') ?? '';
     } elseif ($peid) {
         $supplier = Purchasevaulation::join('pesuplliers', 'purchasevaulations.id', '=', 'pesuplliers.purchasevaulation_id')
@@ -667,19 +709,29 @@ public function poinfo($id)
             ]);
     }
 
-    // 6. Fetch Action history (PascalCase Model name)
+    // 7. Fetch Action history with user-specified sort direction
+    $sortDirection = strtolower($request->input('order_by', 'desc')) === 'asc' ? 'ASC' : 'DESC';
+
     $actions = actions::join('users', 'actions.user_id', '=', 'users.id')
         ->where('actions.pageid', $id)
         ->where('actions.pagename', 'po')
-        ->orderBy('actions.id', 'DESC')
-        ->get(['users.FullName as user', 'actions.action', 'actions.status', 'actions.time', 'actions.reason']);
+        ->orderBy('actions.id', $sortDirection)
+        ->get([
+            'users.FullName as user',
+            'actions.action',
+            'actions.status',
+            'actions.time',
+            'actions.reason'
+        ]);
 
-    // 7. Return JSON response
+    // 8. Return JSON response
     return Response::json([
         'success'               => 200,
         'pedocno'               => $pedocno,
         'createdAtInAddisAbaba' => $createdAtInAddisAbaba,
-        'po'                    => $po, // Unwrapped to maintain original JSON structure
+        'po'                    => $po,
+        'ordered_by_user'       => $orderedByUser?->name ?? 'N/A', // Direct string name fallback
+        'ordered_by_details'    => $orderedByUser,                 // Full user object
         'supplier'              => $supplier,
         'storename'             => $storename,
         'type'                  => $type,
@@ -688,9 +740,9 @@ public function poinfo($id)
         'actions'               => $actions,
     ]);
 }
+
     public function poedit($id){
             $peid=PurchaseOrder::where('id',$id)->first()->purchasevaulation_id;
-            $type=PurchaseOrder::where('id',$id)->first()->type;
             $type=PurchaseOrder::where('id',$id)->first()->type;
             $pedocno=Purchasevaulation::where('id',$peid)->first()->documentumber;
             $po=PurchaseOrder::where('id',$id)->get();
@@ -716,39 +768,78 @@ public function poinfo($id)
                 'commoditylist'=>$commoditylist,
         ]);
     }
-    public function getdirectorderlists($id){
-        $type=PurchaseOrder::where('id',$id)->first()->purchaseordertype;
-            switch ($type) {
-                case 'Goods':
-                    $comiditylist=purchaseOrderDetails::join('regitems','purchaseordersdetails.itemid','regitems.id')
-                    ->join('uoms','purchaseordersdetails.uom','uoms.id')
-                    ->orderby('purchaseordersdetails.itemid','ASC')
-                    ->where('purchaseordersdetails.purchaseorder_id',$id)
-                    ->get([ DB::raw('CONCAT(regitems.Code," ", regitems.Name," ",regitems.SKUNumber) AS item'),
-                            'regitems.id as itemid','regitems.Code','regitems.Name','regitems.SKUNumber','purchaseordersdetails.itemid as goodid','purchaseordersdetails.id as pdetailid',
-                            'purchaseordersdetails.uom','purchaseordersdetails.qty','purchaseordersdetails.price', 'purchaseordersdetails.Total',
-                            'uoms.Name as uomname','uoms.id as uomid','uoms.uomamount'
-                            ]);
-                    break;
 
-                default:
+    public function getdirectorderlists($id)
+{
+    $po = PurchaseOrder::find($id);
 
-                        $comiditylist=purchaseOrderDetails::join('woredas','purchaseordersdetails.itemid','woredas.id')
-                        ->join('zones','woredas.zone_id','zones.id')
-                        ->join('regions','zones.Rgn_Id','regions.id')
-                        ->join('uoms','purchaseordersdetails.uom','uoms.id')
-                        ->orderby('purchaseordersdetails.itemid','ASC')
-                        ->where('purchaseordersdetails.purchaseorder_id',$id)
-                        ->get([ DB::raw('CONCAT(regions.Rgn_Name," ", zones.Zone_Name," ",woredas.Woreda_Name) AS origin'),
-                                'purchaseordersdetails.itemid as supplyworeda','purchaseordersdetails.cropyear','purchaseordersdetails.proccesstype','purchaseordersdetails.uom',
-                                'purchaseordersdetails.qty','purchaseordersdetails.qty','purchaseordersdetails.totalKg','purchaseordersdetails.feresula','purchaseordersdetails.price',
-                                'purchaseordersdetails.Total','purchaseordersdetails.status','purchaseordersdetails.id','purchaseordersdetails.rank',
-                                'uoms.Name as uomname','uoms.id as uomid','uoms.uomamount','uoms.bagweight as uombagweight','purchaseordersdetails.grade','purchaseordersdetails.bagweight','purchaseordersdetails.ton','purchaseordersdetails.netkg'
-                                ]);
-                    break;
-            }
-                            return $comiditylist;
+    if (!$po) {
+        return collect(); // Return empty collection instead of a JsonResponse
     }
+
+    $type = (int) $po->purchaseordertype;
+
+    switch ($type) {
+        case 1:
+            $comiditylist = purchaseOrderDetails::join('regitems', 'purchaseordersdetails.itemid', '=', 'regitems.id')
+                ->join('uoms', 'purchaseordersdetails.uom', '=', 'uoms.id')
+                ->where('purchaseordersdetails.purchaseorder_id', $id)
+                ->orderBy('purchaseordersdetails.itemid', 'ASC')
+                ->get([
+                    DB::raw('CONCAT_WS(" ", regitems.Code, regitems.Name, regitems.SKUNumber) AS item'),
+                    'regitems.id as itemid',
+                    'regitems.Code',
+                    'regitems.Name',
+                    'regitems.SKUNumber',
+                    'purchaseordersdetails.itemid as goodid',
+                    'purchaseordersdetails.id as pdetailid',
+                    'purchaseordersdetails.uom',
+                    'purchaseordersdetails.qty',
+                    'purchaseordersdetails.price',
+                    'purchaseordersdetails.Total',
+                    'uoms.Name as uomname',
+                    'uoms.id as uomid',
+                    'uoms.uomamount'
+                ]);
+            break;
+
+        default:
+            $comiditylist = purchaseOrderDetails::join('woredas', 'purchaseordersdetails.itemid', '=', 'woredas.id')
+                ->join('zones', 'woredas.zone_id', '=', 'zones.id')
+                ->join('regions', 'zones.Rgn_Id', '=', 'regions.id')
+                ->join('uoms', 'purchaseordersdetails.uom', '=', 'uoms.id')
+                ->where('purchaseordersdetails.purchaseorder_id', $id)
+                ->orderBy('purchaseordersdetails.itemid', 'ASC')
+                ->get([
+                    DB::raw('CONCAT_WS(" ", regions.Rgn_Name, zones.Zone_Name, woredas.Woreda_Name) AS origin'),
+                    'purchaseordersdetails.itemid as supplyworeda',
+                    'purchaseordersdetails.cropyear',
+                    'purchaseordersdetails.proccesstype',
+                    'purchaseordersdetails.uom',
+                    'purchaseordersdetails.qty',
+                    'purchaseordersdetails.totalKg',
+                    'purchaseordersdetails.feresula',
+                    'purchaseordersdetails.price',
+                    'purchaseordersdetails.Total',
+                    'purchaseordersdetails.status',
+                    'purchaseordersdetails.id',
+                    'purchaseordersdetails.rank',
+                    'uoms.Name as uomname',
+                    'uoms.id as uomid',
+                    'uoms.uomamount',
+                    'uoms.bagweight as uombagweight',
+                    'purchaseordersdetails.grade',
+                    'purchaseordersdetails.bagweight',
+                    'purchaseordersdetails.ton',
+                    'purchaseordersdetails.netkg'
+                ]);
+            break;
+    }
+
+    // ✅ Return the raw collection/data, NOT response()->json(...)
+    return $comiditylist;
+}
+
     public function showsupplierpo($id){
     $supplier=Purchasevaulation::join('pesuplliers','purchasevaulations.id','=','pesuplliers.purchasevaulation_id')
                 ->join('customers','pesuplliers.customers_id','=','customers.id')
@@ -1483,221 +1574,224 @@ public function supplieraction($headerid,$id,$status){
                             ]);
     }
 
-    public function posavedraftdata(Request $request){
-        $isvalid=0;
-        $type=$request->reference;
-        $validator = Validator::make($request->all(), [
-            'reference' => ['required'],
-            'supplier' => ['required'],
-            'purchaseordertype' => ['required'],
-            'purchasevaulation_id' => ['required_if:reference,PE','nullable',Rule::unique('purchaseorders')->where(function ($query) use($type) {
-                                        return $query->where('type', $type);
-                                    })->ignore($request->porderid)],
-                'directorderdate' => ['required'],
-                'directdeliverydate' => ['required'],
-                'directwarehouse' => ['required'],
-                'directpaymenterm' => ['required'],
-        ]);
+public function posavedraftdata(Request $request)
+{
+    $type = $request->reference;
 
-            $validator->sometimes(['commoditytype', 'coffeesource', 'coffestatus'], 'required', function ($input) {
-                    return $input->purchaseordertype === 'Commodity';
-            });
-            switch ($request->purchaseordertype) {
-                case 'Goods':
-                    $rules2=array(
-                            'row.*.itemid' => 'required',
-                            'row.*.uom' => 'required',
-                            'row.*.qauntity' => 'required',
-                            'row.*.unitprice' => 'required',
-                            );
-                    break;
+    // 1. Base Validation Rules
+    $validator = Validator::make($request->all(), [
+        'reference'            => ['required'],
+        'supplier'             => ['required'],
+        'purchaseordertype'    => ['required'],
+        'purchasevaulation_id' => [
+            'required_if:reference,PE',
+            'nullable',
+            Rule::unique('purchaseorders')->where(function ($query) use ($type) {
+                return $query->where('type', $type);
+            })->ignore($request->porderid)
+        ],
+        'directorderdate'    => ['required'],
+        'directdeliverydate' => ['required'],
+        'directwarehouse'    => ['required'],
+        'directpaymenterm'   => ['required'],
+    ]);
 
-                default:
-                    $rules2=array(
-                        'fevrow.*.evItemId' => 'required',
-                        'fevrow.*.evcropyear' => 'required',
-                        'fevrow.*.coffeproccesstype' => 'required',
-                        'fevrow.*.uom' => 'required',
-                        'fevrow.*.qauntity' => 'required',
-                        'fevrow.*.finalprice' => 'required',
-                        );
-                    break;
-            }
+    // Conditional rule for Commodity purchase types
+    $validator->sometimes(['commoditytype', 'coffeesource', 'coffestatus'], 'required', function ($input) {
+        return in_array((string)$input->purchaseordertype, ['Commodity', '2'], true);
+    });
 
-        $v2= Validator::make($request->all(), $rules2);
-        switch ($request->reference) {
-            case 'Direct':
-            case 'PE':
-                //$pev=1;
-                if (empty($request->purchasevaulation_id)) {
-                    $pev=1;
-                }  else{
-                        $pev=$request->purchasevaulation_id;
-                }
-
-                $supplier=$request->supplier;
-                $subtotal=$request->directsubtotali;
-                $tax=$request->directtaxi;
-                $grandtotal=$request->directgrandtotali;
-                $withold=$request->directwitholdingAmntin;
-                $netpay=$request->directnetpayin;
-            if($validator->passes() && $v2->passes() ){
-                $isvalid=1;
-            } else{
-                if($validator->fails()){
-                    return Response::json(['errors' => $validator->errors()]);
-                }
-                if($v2->fails()){
-                        return Response::json(['errorv2' => $v2->errors()->all()]);
-                    }
-            }
-                break;
-
-            default:
-
-                    $pev=$request->purchasevaulation_id;
-                    $supplier=1;
-                    $subtotal=0;
-                    $tax=0;
-                    $grandtotal=0;
-                    $withold=0;
-                    $netpay=0;
-                    if($validator->passes()){
-                    $isvalid=1;
-                    } else{
-                        return Response::json(['errors' => $validator->errors()]);
-                    }
-                break;
-        }
-        if($isvalid==1){
-            $settingsval = DB::table('settings')->latest()->first();
-            $fiscalyr=$settingsval->FiscalYear;
-            $peaction=new actions();
-            $day = Carbon::createFromFormat('Y-m-d H:i:s', Carbon::now())->settings(['timezone' => 'Africa/Addis_Ababa'])->format('Y-m-d @ g:i:s A');
-            if($request->documentnumber==null){
-                        $year=$fiscalyr-2000;
-                        $addyear=$year+1;
-                        $docPrefix=$settingsval->poprefix;
-                        $docNum=$settingsval->pono;
-                        $numberPadding=sprintf("%06d", $docNum);
-                        $docNumber=$docPrefix.$numberPadding;
-                        $docNumber=$docNumber.'/'.$year.'-'.$addyear;
-                        $inc=$settingsval->pono+1;
-                        $settingUpdate=setting::where('id',1)->update(['pono'=>$inc]);
-                    } else{
-                        $docNumber=$request->documentnumber;
-                    }
-            $po=PurchaseOrder::updateOrCreate(['id' =>$request->porderid], [
-                'purchaseordertype'=>$request->purchaseordertype,
-                'purchasevaulation_id'=>$pev,
-                'customers_id'=>$supplier,
-                'type'=>$request->reference,
-                'porderno'=>$docNumber,
-                'orderdate'=>$request->directorderdate,
-                'deliverydate'=>$request->directdeliverydate,
-                'store'=>$request->directwarehouse,
-                'paymenterm'=>$request->directpaymenterm,
-                'istaxable'=>$request->directistaxable,
-                'subtotal'=>$subtotal,
-                'tax'=>$tax,
-                'grandtotal'=>$grandtotal,
-                'withold'=>$withold,
-                'netpay'=>$netpay,
-                'commudtytype'=>$request->commoditytype,
-                'commudtysource'=>$request->coffeesource,
-                'commudtystatus'=>$request->coffestatus,
-                'memo'=>$request->memo,
-            ]);
-            if (empty($request->porderid)) {
-                        $action='Created';
-                        $stat='Draft';
-                        $poid=PurchaseOrder::latest()->first()->id;
-                    } else {
-                        $status=PurchaseOrder::where('id',$request->porderid)->first()->status;
-                        switch ($status) {
-                            case 0:
-                                $action='Edited';
-                                $stat='Draft';
-                                break;
-                                case 1:
-                                $action='Edited';
-                                $stat='Pending';
-                                break;
-                            default:
-                                $action='Edited';
-                                $stat='Verify';
-                                break;
-                        }
-
-                        $poid=$request->porderid;
-                    }
-            switch ($request->purchaseordertype) {
-                case 'Goods':
-                    $itemdata=[];
-                    foreach ($request->row as $key => $value){
-                                $itemdata[(int)$value['itemid']] =
-                                [
-                                    'uom' =>(int)$value['uom'],
-                                    'qty' =>(int)$value['qauntity'],
-                                    'price'=>(float)$value['unitprice'],
-                                    'Total'=>(float)$value['total'],
-                                ];
-                            }
-                    $po->items()->sync($itemdata);
-                    break;
-
-                default:
-                        switch ($request->reference) {
-                            case 'Direct':
-                            case 'PE':
-                                    if (!empty($request->porderid)) {
-                                        $cerids=[];
-                                        foreach ($request->fevrow as $key => $value){
-                                            $cerids[]=(int)$value['pdetid'];
-                                        }
-                                        purchaseOrderDetails::where('purchaseorder_id',$request->porderid)->whereNotIn('id',$cerids)->delete();
-                                    }
-                                foreach ($request->fevrow as $key => $value){
-                                        $pedetials=purchaseOrderDetails::updateOrCreate(['id' =>(int)$value['pdetid']], [
-                                            'purchaseorder_id'=>$poid,
-                                            'itemid'=>(int)$value['evItemId'],
-                                            'cropyear' =>(int)$value['evcropyear'],
-                                            'proccesstype'=>$value['coffeproccesstype'],
-                                            'uom'=>$value['uom'],
-                                            'qty'=>$value['qauntity'],
-
-                                            'bagweight'=>$value['bagweight'],
-                                            'netkg'=>$value['netkg'],
-                                            'totalkg'=>$value['totalkg'],
-                                            'feresula'=>$value['feresula'],
-                                            'price'=>$value['finalprice'],
-                                            'Total'=>$value['Total'],
-                                            'grade'=>$value['directgrade'],
-                                            'ton'=>$value['ton'],
-
-                                    ]);
-                                }
-                                break;
-
-                            default:
-
-                                break;
-                        }
-
-                    break;
-            }
-
-                    $peaction->action=$action;
-                    $peaction->status=$stat;
-                    $peaction->pagename='po';
-                    $peaction->user_id=Auth()->user()->id;
-                    $peaction->time=$day;
-                    $po->actions()->save($peaction);
-
-            return Response::json(['success' => 200]);
-        }
-
+    if ($validator->fails()) {
+        return Response::json(['errors' => $validator->errors()], 422);
     }
+
+    // 2. Dynamic Array Row Validation Based on Purchase Order Type
+    $rules2 = [];
+    $purchaseType = (string)$request->purchaseordertype;
+
+    switch ($purchaseType) {
+        case 'Goods':
+        case '1':
+            $rules2 = [
+                'row'            => 'required|array|min:1',
+                'row.*.itemid'   => 'required',
+                'row.*.uom'      => 'required',
+                'row.*.qauntity' => 'required|numeric|min:0.01',
+                'row.*.unitprice'=> 'required|numeric',
+            ];
+            break;
+
+        case 'Commodity':
+        case '2':
+        default:
+            if (in_array($request->reference, ['Direct', 'PE'], true)) {
+                $rules2 = [
+                    'fevrow'                    => 'required|array|min:1',
+                    'fevrow.*.evItemId'          => 'required',
+                    'fevrow.*.evcropyear'        => 'required',
+                    'fevrow.*.coffeproccesstype' => 'required',
+                    'fevrow.*.uom'               => 'required',
+                    'fevrow.*.qauntity'          => 'required|numeric|min:0.01',
+                    'fevrow.*.finalprice'        => 'required|numeric',
+                ];
+            }
+            break;
+    }
+
+    if (!empty($rules2)) {
+        $v2 = Validator::make($request->all(), $rules2);
+        if ($v2->fails()) {
+            return Response::json(['errorv2' => $v2->errors()->all()], 422);
+        }
+    }
+
+    // 3. Database Updates inside a Safe Transaction
+    return DB::transaction(function () use ($request, $purchaseType) {
+        // Resolve values based on reference type
+        if (in_array($request->reference, ['Direct', 'PE'], true)) {
+            $pev        = empty($request->purchasevaulation_id) ? 1 : $request->purchasevaulation_id;
+            $supplier   = $request->supplier;
+            $subtotal   = $request->directsubtotali ?? 0;
+            $tax        = $request->directtaxi ?? 0;
+            $grandtotal = $request->directgrandtotali ?? 0;
+            $withold    = $request->directwitholdingAmntin ?? 0;
+            $netpay     = $request->directnetpayin ?? 0;
+        } else {
+            $pev        = $request->purchasevaulation_id;
+            $supplier   = 1;
+            $subtotal   = 0;
+            $tax        = 0;
+            $grandtotal = 0;
+            $withold    = 0;
+            $netpay     = 0;
+        }
+
+        // Generate Document Number if empty
+        if (empty($request->documentnumber)) {
+            $settingsval   = DB::table('settings')->latest()->first();
+            $fiscalyr      = $settingsval->FiscalYear;
+            $year          = $fiscalyr - 2000;
+            $addyear       = $year + 1;
+            $docPrefix     = $settingsval->poprefix;
+            $docNum        = $settingsval->pono;
+            $numberPadding = sprintf("%06d", $docNum);
+            $docNumber     = $docPrefix . $numberPadding . '/' . $year . '-' . $addyear;
+
+            setting::where('id', 1)->increment('pono');
+        } else {
+            $docNumber = $request->documentnumber;
+        }
+
+        // Save Main Purchase Order
+        $po = PurchaseOrder::updateOrCreate(
+            ['id' => $request->porderid],
+            [
+                'purchaseordertype'    => $request->purchaseordertype,
+                'purchasevaulation_id' => $pev,
+                'customers_id'         => $supplier,
+                'type'                 => $request->reference,
+                'porderno'             => $docNumber,
+                'orderdate'            => $request->directorderdate,
+                'deliverydate'         => $request->directdeliverydate,
+                'store'                => $request->directwarehouse,
+                'paymenterm'           => $request->directpaymenterm,
+                'istaxable'            => $request->directistaxable ?? 0,
+                'subtotal'             => $subtotal,
+                'tax'                  => $tax,
+                'grandtotal'           => $grandtotal,
+                'withold'              => $withold,
+                'netpay'               => $netpay,
+                'commudtytype'         => $request->commoditytype,
+                'commudtysource'       => $request->coffeesource,
+                'commudtystatus'       => $request->coffestatus,
+                'isforiegner'          => $request->has('isforiegner') && $request->isforiegner == 1 ? 1 : 0,
+                'documentno'           => $request->documentno,
+                'ordered_by'           => $request->ordered_by,
+                'paymenttype'          => $request->paymenttype,
+                'header_text'          => $request->headermemo,
+                'footer_text'          => $request->footermemo,
+            ]
+        );
+
+        // Resolve Action Audit Status
+        if (empty($request->porderid)) {
+            $action = 'Created';
+            $stat   = 'Draft';
+        } else {
+            $action = 'Edited';
+            $stat   = match ((int)$po->status) {
+                0       => 'Draft',
+                1       => 'Pending',
+                default => 'Verify'
+            };
+        }
+
+        // Save Child Items/Details
+        switch ($purchaseType) {
+            case 'Goods':
+            case '1':
+                $itemdata = [];
+                if (is_array($request->row)) {
+                    foreach ($request->row as $value) {
+                        $itemdata[(int)$value['itemid']] = [
+                            'uom'   => (int)($value['uom'] ?? 0),
+                            'qty'   => (int)($value['qauntity'] ?? 0),
+                            'price' => (float)($value['unitprice'] ?? 0),
+                            'Total' => (float)($value['total'] ?? 0),
+                        ];
+                    }
+                }
+                $po->items()->sync($itemdata);
+                break;
+
+            case 'Commodity':
+            case '2':
+            default:
+                if (in_array($request->reference, ['Direct', 'PE'], true) && is_array($request->fevrow)) {
+                    if (!empty($request->porderid)) {
+                        $cerids = collect($request->fevrow)->pluck('pdetid')->filter()->map(fn($id) => (int)$id)->all();
+                        purchaseOrderDetails::where('purchaseorder_id', $po->id)
+                            ->whereNotIn('id', $cerids)
+                            ->delete();
+                    }
+
+                    foreach ($request->fevrow as $value) {
+                        purchaseOrderDetails::updateOrCreate(
+                            ['id' => (int)($value['pdetid'] ?? 0)],
+                            [
+                                'purchaseorder_id' => $po->id,
+                                'itemid'           => (int)($value['evItemId'] ?? 0),
+                                'cropyear'         => (int)($value['evcropyear'] ?? 0),
+                                'proccesstype'     => $value['coffeproccesstype'] ?? null,
+                                'uom'              => $value['uom'] ?? null,
+                                'qty'              => $value['qauntity'] ?? 0,
+                                'bagweight'        => $value['bagweight'] ?? 0,
+                                'netkg'            => $value['netkg'] ?? 0,
+                                'totalkg'          => $value['totalkg'] ?? 0,
+                                'feresula'         => $value['feresula'] ?? 0,
+                                'price'            => $value['finalprice'] ?? 0,
+                                'Total'            => $value['Total'] ?? 0,
+                                'grade'            => $value['directgrade'] ?? null,
+                                'ton'              => $value['ton'] ?? 0,
+                            ]
+                        );
+                    }
+                }
+                break;
+        }
+
+        // Save Action Log
+        $peaction           = new actions();
+        $peaction->action   = $action;
+        $peaction->status   = $stat;
+        $peaction->pagename = 'po';
+        $peaction->user_id  = auth()->id();
+        $peaction->time     = Carbon::now('Africa/Addis_Ababa')->format('Y-m-d @ g:i:s A');
+        $po->actions()->save($peaction);
+
+        return Response::json(['success' => true, 'message' => 'Data saved successfully.'], 200);
+    });
+}
 
     public function generateUniqueFourDigitNumber(){
         $number = str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT); // Generate random 4-digit number
