@@ -2728,15 +2728,9 @@
             <label for="service_kiosk_item_form_regitem">Item</label>
             <select class="form-control" id="service_kiosk_item_form_regitem"></select>
           </div>
-          <div class="form-row">
-            <div class="form-group col-6">
-              <label for="service_kiosk_item_form_qty">Qty</label>
-              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_qty">
-            </div>
-            <div class="form-group col-6">
-              <label for="service_kiosk_item_form_unit_cost">Unit Cost</label>
-              <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_unit_cost">
-            </div>
+          <div class="form-group">
+            <label for="service_kiosk_item_form_qty">Qty</label>
+            <input type="number" min="0" step="any" class="form-control" id="service_kiosk_item_form_qty">
           </div>
           <div class="custom-control custom-checkbox mb-1">
             <input type="checkbox" class="custom-control-input" id="service_kiosk_item_form_issuable" checked>
@@ -5609,7 +5603,6 @@ $('#frm_add_service_information').on('submit', function(e) {
       // the inline issuable-checkbox toggle and the Add/Edit item form,
       // both of which fire after the initial open.
       var currentKioskItemsServiceId = null;
-      var currentKioskItemsRegitemsList = [];
 
       // The Add/Edit item form likewise opens on top of the Kiosk Items
       // table (both stay visible) rather than hiding it, so closing the
@@ -5694,8 +5687,6 @@ $('#frm_add_service_information').on('submit', function(e) {
               url: `/service_kiosk_items/${serviceId}`,
               method: 'GET',
               success: function (response) {
-                  currentKioskItemsRegitemsList = response.regitems_list || [];
-
                   const service = response.service || {};
                   $('#service_kiosk_items_service_name').text(service.service_name || 'N/A');
                   $('#service_kiosk_items_category').text(service.category_name || 'N/A');
@@ -5753,55 +5744,62 @@ $('#frm_add_service_information').on('submit', function(e) {
           viewActionServiceInformatoin();
       });
 
-      function kioskItemRegitemOptionText(value) {
-          return String(value ?? '')
-              .replace(/&/g, '&amp;')
-              .replace(/"/g, '&quot;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-      }
-
-      // Regitems runs into the thousands — one HTML string built and set
-      // via a single .html() call instead of ~4000 individual jQuery
-      // $('<option>')/.append() calls, which is what made opening Add/Edit
-      // feel slow (especially over a production/cloud connection): that
-      // loop was doing thousands of separate DOM insertions on every open.
-      function populateServiceKioskItemRegitemSelect(selectedRegitemId) {
+      // Regitems runs into the thousands — even with all of them built as
+      // one HTML string (a prior fix for the slow-DOM-insert problem),
+      // ~4000 real <option> elements sitting in the dropdown at once still
+      // made searching and scrolling it feel sluggish. select2's own
+      // "ajax" mode replaces that entirely: nothing is loaded up front,
+      // typing a search term (or just opening the dropdown, for the first
+      // page) fetches 100 matching rows at a time from regitemSearch(),
+      // with more pages loading automatically as the list is scrolled
+      // (select2's built-in infinite scroll).
+      function initServiceKioskItemRegitemSelect2(selectedRegitemId, selectedRegitemText) {
           const $select = $('#service_kiosk_item_form_regitem');
-          const selected = selectedRegitemId ? String(selectedRegitemId) : '';
 
-          // Blank placeholder first and always left selected on Add (no
-          // selectedRegitemId) — without it, the browser defaults a plain
-          // <select> to its first real <option> the instant options are
-          // appended, silently "choosing" an item nobody picked.
-          let html = '<option value="">Select item</option>';
-
-          currentKioskItemsRegitemsList.forEach(function (regitem) {
-              const value = String(regitem.id);
-              html += `<option value="${kioskItemRegitemOptionText(value)}"${value === selected ? ' selected' : ''}>${kioskItemRegitemOptionText(regitem.name)}</option>`;
-          });
-
-          $select.html(html).val(selected);
-
-          // select2 gives this a built-in search box (essential with
-          // thousands of options — scrolling a plain native <select> to
-          // find one by eye isn't workable) — initialized once and just
-          // refreshed afterward, same convention refreshIngredientSelectOptions()
-          // uses for the Edit Service form's own regitem picker. dropdownParent
-          // is required here specifically because this select lives inside a
-          // Bootstrap modal that's itself stacked on top of another modal
-          // (the Treatment Package table) — without it, select2's dropdown
-          // list renders detached from both and ends up clipped/hidden
-          // behind them instead of opening on top where it's actually usable.
           if ($select.hasClass('select2-hidden-accessible')) {
-              $select.trigger('change.select2');
-          } else {
-              $select.select2({
-                  width: '100%',
-                  placeholder: 'Select item',
-                  dropdownParent: $('#service_kiosk_item_form_modal')
-              });
+              $select.select2('destroy');
           }
+          $select.empty();
+
+          // select2's ajax mode has no local data to look up a label from
+          // for whatever's already selected (Edit) — preseed just that one
+          // <option>, already marked selected, so it shows immediately
+          // without waiting on a search.
+          if (selectedRegitemId && selectedRegitemText) {
+              $select.append(new Option(selectedRegitemText, selectedRegitemId, true, true));
+          }
+
+          // dropdownParent is required here specifically because this
+          // select lives inside a Bootstrap modal that's itself stacked on
+          // top of another modal (the Treatment Package table) — without
+          // it, select2's dropdown list renders detached from both and
+          // ends up clipped/hidden behind them instead of opening on top
+          // where it's actually usable.
+          $select.select2({
+              width: '100%',
+              placeholder: 'Select item',
+              dropdownParent: $('#service_kiosk_item_form_modal'),
+              allowClear: true,
+              minimumInputLength: 0,
+              ajax: {
+                  url: "{{ url('/service_kiosk_item_regitem_search') }}",
+                  dataType: 'json',
+                  delay: 250,
+                  data: function (params) {
+                      return {
+                          term: params.term || '',
+                          page: params.page || 1
+                      };
+                  },
+                  processResults: function (data) {
+                      return {
+                          results: data.results,
+                          pagination: { more: !!(data.pagination && data.pagination.more) }
+                      };
+                  },
+                  cache: true
+              }
+          });
       }
 
       function openServiceKioskItemFormModal(item) {
@@ -5813,24 +5811,29 @@ $('#frm_add_service_information').on('submit', function(e) {
               $('#service_kiosk_item_form_title').text('Edit Item');
               $('#service_kiosk_item_form_item_id').val(item.id);
               $('#service_kiosk_item_form_qty').val(item.qty);
-              $('#service_kiosk_item_form_unit_cost').val(item.unit_cost);
               $('#service_kiosk_item_form_issuable').prop('checked', !!item.is_issuable_to_therapist);
               $('#service_kiosk_item_form_status').val(item.is_active === false ? 'inactive' : 'active');
               $('#service_kiosk_item_form_status_group').show();
-              populateServiceKioskItemRegitemSelect(item.regitems_id);
           } else {
               $('#service_kiosk_item_form_title').text('Add Item');
               $('#service_kiosk_item_form_item_id').val('');
               $('#service_kiosk_item_form_qty').val('');
-              $('#service_kiosk_item_form_unit_cost').val('');
               $('#service_kiosk_item_form_issuable').prop('checked', true);
               $('#service_kiosk_item_form_status').val('active');
               // Nothing to choose yet — a brand-new item is always Active.
               $('#service_kiosk_item_form_status_group').hide();
-              populateServiceKioskItemRegitemSelect(null);
           }
 
+          // Modal shown first, regitem select initialized right after —
+          // select2's own init work is still non-trivial, and running it
+          // before modal('show') delayed the modal itself from appearing
+          // at all (felt like it "wasn't opening right away" compared to
+          // every other modal on this page). Deferred a tick so the
+          // slide-in animation is already under way by the time it runs.
           $('#service_kiosk_item_form_modal').modal('show');
+          setTimeout(function () {
+              initServiceKioskItemRegitemSelect2(item ? item.regitems_id : null, item ? item.name : null);
+          }, 0);
       }
 
       $('#service_kiosk_items_add_btn').on('click', function () {
@@ -5855,12 +5858,11 @@ $('#frm_add_service_information').on('submit', function(e) {
           const itemId = $('#service_kiosk_item_form_item_id').val();
           const regitemsId = $('#service_kiosk_item_form_regitem').val();
           const qty = $('#service_kiosk_item_form_qty').val();
-          const unitCost = $('#service_kiosk_item_form_unit_cost').val();
           const isIssuable = $('#service_kiosk_item_form_issuable').is(':checked');
           const status = $('#service_kiosk_item_form_status').val() || 'active';
 
-          if (!regitemsId || qty === '' || unitCost === '') {
-              $('#service_kiosk_item_form_error').text('Item, qty, and unit cost are required.');
+          if (!regitemsId || qty === '') {
+              $('#service_kiosk_item_form_error').text('Item and qty are required.');
               return;
           }
 
@@ -5876,7 +5878,6 @@ $('#frm_add_service_information').on('submit', function(e) {
                   _token: '{{ csrf_token() }}',
                   regitems_id: regitemsId,
                   qty: qty,
-                  unit_cost: unitCost,
                   // jQuery serializes a JS boolean as the literal string
                   // "true"/"false" over the wire — Laravel's `boolean`
                   // validation rule only accepts true/false/0/1/'0'/'1'
@@ -9284,22 +9285,28 @@ function initializeTherapistTotals() {
 
         let ingredientCount = 1;
 
-        // One bulk json_encode instead of ~6 separate per-field Blade
-        // "json" directive calls per item in a loop — same data, cheaper
-        // to generate when regitems has a lot of rows.
-        @php
-            $serviceIngredientOptions = $items->map(function ($item) {
-                return [
-                    'id' => (string) $item->id,
-                    'code' => $item->Code,
-                    'sku' => $item->SKUNumber,
-                    'uomId' => (string) $item->MeasurementId,
-                    'uomName' => $item->uom_name,
-                    'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
-                ];
+        // No longer embedded into the page load itself (previously a
+        // server-rendered block built from a ~4000-row regitems query
+        // index() ran on every /services request, even though nothing
+        // here needs it until the Edit Service modal's Ingredients tab is
+        // actually opened) — fetched here instead, in the background,
+        // right after the rest of the page has already rendered. Starts
+        // empty; any ingredient select already on screen by the time this
+        // resolves gets refreshed with the real options via
+        // refreshIngredientSelectOptions().
+        let serviceIngredientOptionsSource = [];
+
+        $.get("{{ url('/service_regitem_options') }}")
+            .done(function (response) {
+                serviceIngredientOptionsSource = response.options || [];
+
+                if (typeof refreshIngredientSelectOptions === 'function') {
+                    refreshIngredientSelectOptions();
+                }
+            })
+            .fail(function () {
+                console.error('Failed to load regitem options for the Ingredients tab.');
             });
-        @endphp
-        const serviceIngredientOptionsSource = @json($serviceIngredientOptions);
 
         function escapeOptionAttr(value) {
             return String(value ?? '')

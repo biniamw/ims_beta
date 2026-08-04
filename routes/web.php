@@ -179,6 +179,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/service_therapists/{id}', [service_controller::class, 'getTherapists']);
     Route::get('/service_info/{id}', [service_controller::class, 'service_info']);
     Route::get('/ingredients_terapist_info/{id}', [service_controller::class, 'ingredients_terapist_info']);
+    Route::get('/service_regitem_options', [service_controller::class, 'regitemOptions']);
+    Route::get('/service_kiosk_item_regitem_search', [service_controller::class, 'regitemSearch']);
     Route::get('/service_kiosk_items/{id}', [service_controller::class, 'serviceKioskItems']);
     Route::post('/service_kiosk_items/{id}/items', [service_controller::class, 'storeServiceKioskItem']);
     Route::put('/service_kiosk_items/{id}/items/{itemId}', [service_controller::class, 'updateServiceKioskItem']);
@@ -325,6 +327,8 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/assignment-employee-tasks', [booking::class, 'assignmentEmployeeTasks']);
     Route::post('/booking/assignment-add-service', [booking::class, 'addServiceToBooking']);
     Route::post('/booking/assignment-remove-service', [booking::class, 'removeBookingService']);
+    Route::post('/booking/assignment-cancel-service', [booking::class, 'cancelBookingService']);
+    Route::post('/booking/assignment-uncancel-service', [booking::class, 'uncancelBookingService']);
     Route::post('/booking/assignment-assign-therapist', [booking::class, 'assignTherapistToBookingService']);
     Route::post('/booking/assignment-start-service', [booking::class, 'startBookingService']);
     Route::post('/booking/assignment-finish-service', [booking::class, 'finishBookingService']);
@@ -1315,6 +1319,16 @@ Route::post('voidPayrollAddDed','PayrollAdditionController@voidPayrollAddDed');
 Route::post('undovoidPayrollAddDed','PayrollAdditionController@undovoidPayrollAddDed');
 Route::post('rejectPayrollAddDed','PayrollAdditionController@rejectPayrollAddDed');
 //----------------------------End Payroll Addition----------------------------
+
+//----------------------------Start HR Report---------------------------------
+Route::get('/general_att_report','HRReportController@generalAttReportIndex');
+Route::post('fetchGeneralAttRep','HRReportController@fetchGeneralAttRep');
+Route::post('fetchGeneralAtt','HRReportController@fetchGeneralAtt');
+
+Route::get('/detailed_att_report','HRReportController@detailedAttReportIndex');
+Route::post('fetchDetailedAttRep','HRReportController@fetchDetailedAttRep');
+Route::post('fetchDetailedAtt','HRReportController@fetchDetailedAtt');
+//----------------------------End HR Report-----------------------------------
 
 //----------------------------Production Starts-----------------------------
 //----------------------------BOM Starts-----------------------------

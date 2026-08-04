@@ -1,0 +1,13 @@
+.ethio-day-cell:not(.ethio-disabled):not(.ethio-selected):hover {
+  background: #e9e7fd !important;
+  color: #5e50ee !important;
+  border-radius: 50%;
+}
+.ethio-day-cell.ethio-in-range:hover {
+  background: #d4d0f7 !important;
+  color: #5e50ee !important;
+}
+.ethio-day-cell.ethio-selected:hover {
+  background: #7367f0 !important;
+  color: #fff !important;
+}

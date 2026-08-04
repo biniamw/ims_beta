@@ -264,6 +264,7 @@ class clientController extends Controller
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
         'service_gap_minutes' => 30,
+        'require_punch_in_therapist' => true,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -352,6 +353,12 @@ class clientController extends Controller
       } else {
         $setting->service_gap_minutes = (int) $setting->service_gap_minutes;
       }
+
+      if (!property_exists($setting, 'require_punch_in_therapist')) {
+        $setting->require_punch_in_therapist = true;
+      } else {
+        $setting->require_punch_in_therapist = filter_var($setting->require_punch_in_therapist, FILTER_VALIDATE_BOOLEAN);
+      }
     }
 
     return $setting ?:
@@ -361,6 +368,7 @@ class clientController extends Controller
         'end_time' => '20:00:00',
         'segment_minutes' => 30,
         'service_gap_minutes' => 30,
+        'require_punch_in_therapist' => true,
         'use_ethiopian_calendar' => true,
         'auto_cancel_daily_minutes' => null,
         'auto_cancel_past_days_enabled' => false,
@@ -1699,6 +1707,7 @@ class clientController extends Controller
         // between two services for the same therapist, a free 1-100 range
         // rather than a fixed set of slot sizes.
         'service_gap_minutes' => ['required', 'integer', 'min:1', 'max:100'],
+        'require_punch_in_therapist' => ['required', 'boolean'],
         'use_ethiopian_calendar' => ['required', 'boolean'],
         'auto_cancel_daily_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
         'auto_cancel_past_days_enabled' => ['required', 'boolean'],
@@ -1758,6 +1767,7 @@ class clientController extends Controller
       'end_time' => $validated['end_time'] . ':00',
       'segment_minutes' => (int) $validated['segment_minutes'],
       'service_gap_minutes' => (int) $validated['service_gap_minutes'],
+      'require_punch_in_therapist' => filter_var($validated['require_punch_in_therapist'], FILTER_VALIDATE_BOOLEAN),
       'status' => $validated['status'],
       'created_at' => now(),
       'updated_at' => now(),

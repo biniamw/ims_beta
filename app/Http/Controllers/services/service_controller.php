@@ -19,6 +19,7 @@ use App\Models\{
   Service
 };
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Log;
@@ -45,24 +46,111 @@ class service_controller extends Controller
   }
 
   /**
+   * regitems joined with uoms — ~4000 rows, queried independently (and
+   * identically apart from column aliasing) by regitemOptions(),
+   * service_info(), and serviceKioskItems(). Cached so those call sites
+   * share one DB round trip instead of each re-running the same join,
+   * since this list only actually changes when someone adds/edits a
+   * regitem elsewhere (Regitem::clearCache(), fired from the model's own
+   * boot() on create/update/delete, clears this same key).
+   */
+  private function regitemsWithUom()
+  {
+    return Cache::remember('services_regitems_with_uom', now()->addMinutes(15), function () {
+      return DB::table('regitems')
+        ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
+        ->select(
+          'regitems.id',
+          'regitems.Code',
+          'regitems.SKUNumber',
+          'regitems.Name',
+          'regitems.MeasurementId',
+          'uoms.Name as uom_name'
+        )
+        ->get();
+    });
+  }
+
+  /**
+   * Same regitem option list index() used to embed directly into every
+   * /services page load (blocking that whole response on this ~4000-row
+   * query/cache lookup even though it's only actually needed once the
+   * Edit Service modal's Ingredients tab is opened) — fetched by the page
+   * itself in the background instead, right after the rest of the page
+   * has already rendered, so the initial load never waits on this.
+   */
+  public function regitemOptions()
+  {
+    $options = $this->regitemsWithUom()->map(function ($item) {
+      return [
+        'id' => (string) $item->id,
+        'code' => $item->Code,
+        'sku' => $item->SKUNumber,
+        'uomId' => (string) $item->MeasurementId,
+        'uomName' => $item->uom_name,
+        'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+      ];
+    })->values();
+
+    return response()->json(['options' => $options]);
+  }
+
+  /**
+   * select2 "ajax" data source for the Treatment Package Add/Edit Item
+   * form's regitem picker — even with the whole list built as a single
+   * HTML string (see the client-side history of this field), ~4000 real
+   * <option> elements sitting in the DOM at once still made searching and
+   * scrolling the open dropdown feel sluggish. This returns a fixed-size
+   * page (100 rows) filtered by whatever the user's typed so far instead,
+   * paginated (select2's own infinite-scroll loads the next page as they
+   * scroll down) — filtered/sliced in memory from the same 15-minute
+   * cached list regitemsWithUom() already keeps warm, so this never adds
+   * an extra DB query of its own.
+   */
+  public function regitemSearch(Request $request)
+  {
+    $term = trim((string) $request->query('term', ''));
+    $page = max(1, (int) $request->query('page', 1));
+    $perPage = 100;
+
+    $all = $this->regitemsWithUom();
+
+    if ($term !== '') {
+      $needle = strtolower($term);
+      $all = $all->filter(function ($item) use ($needle) {
+        return str_contains(strtolower($item->Name ?? ''), $needle)
+          || str_contains(strtolower($item->Code ?? ''), $needle)
+          || str_contains(strtolower($item->SKUNumber ?? ''), $needle);
+      });
+    }
+
+    $total = $all->count();
+    $pageItems = $all->values()->forPage($page, $perPage);
+
+    $results = $pageItems->map(function ($item) {
+      return [
+        'id' => (string) $item->id,
+        'text' => ($item->Code ? $item->Code . ', ' : '') . $item->Name . ($item->SKUNumber ? ', ' . $item->SKUNumber : ''),
+      ];
+    })->values();
+
+    return response()->json([
+      'results' => $results,
+      'pagination' => ['more' => ($page * $perPage) < $total],
+    ]);
+  }
+
+  /**
    * Display a listing of the resource.
    */
   public function index()
   {
     $host = env('APP_URL');
 
-    $items = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select(
-        'regitems.id',
-        'regitems.Code',
-        'regitems.SKUNumber',
-        'regitems.Name',
-        'regitems.MeasurementId',
-        'uoms.Name as uom_name'
-      )
-      ->get();
-
+    // Regitem options for the Ingredients tab are no longer embedded here
+    // — see regitemOptions(), fetched by the page itself in the
+    // background after load instead of blocking this response on a
+    // ~4000-row query every time.
     $uoms = DB::table('uoms')
       ->select('id', 'Name')
       ->orderBy('Name')
@@ -110,7 +198,6 @@ class service_controller extends Controller
       'clients_total' => $clients_total,
       'host' => $host,
       'spa_categories' => $spa_catagories,
-      'items' => $items,
       'uoms' => $uoms,
       'therapist_roles' => $therapistRoles,
     ]);
@@ -526,6 +613,12 @@ class service_controller extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
               ]);
+              // A raw query-builder insert (not ::create()/->save()), so
+              // RegitemObserver never fires for this one — cleared here
+              // instead so the new item shows up in regitemsWithUom()'s
+              // cached list right away instead of waiting out its 15
+              // minute TTL.
+              Cache::forget('services_regitems_with_uom');
             } catch (\Illuminate\Database\QueryException $e) {
               $sqlState = $e->errorInfo[0] ?? null;
               $driverCode = $e->errorInfo[1] ?? null;
@@ -1548,17 +1641,16 @@ class service_controller extends Controller
       ->first();
 
     // NEW: Fetch full lists for dropdowns
-    $regitems_list = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select(
-        'regitems.id',
-        'regitems.Code as code',
-        'regitems.SKUNumber as sku_number',
-        'regitems.Name as name',
-        'regitems.MeasurementId',
-        'uoms.Name as uom_name'
-      )
-      ->get();
+    $regitems_list = $this->regitemsWithUom()->map(function ($row) {
+      return (object) [
+        'id' => $row->id,
+        'code' => $row->Code,
+        'sku_number' => $row->SKUNumber,
+        'name' => $row->Name,
+        'MeasurementId' => $row->MeasurementId,
+        'uom_name' => $row->uom_name,
+      ];
+    })->values();
     $employes_list = DB::table('employees')
       ->select('id', 'name')
       ->get(); // Adjust 'name' if it's 'Name'
@@ -1644,17 +1736,12 @@ class service_controller extends Controller
         ];
       });
 
-    // Same shape as service_info()'s regitems_list — feeds the Add/Edit
-    // item form's picker so it doesn't need its own round trip.
-    $regitemsList = DB::table('regitems')
-      ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
-      ->select('regitems.id', 'regitems.Name as name', 'regitems.MeasurementId', 'uoms.Name as uom_name')
-      ->get();
-
+    // The Add/Edit Item form's regitem picker no longer needs this
+    // embedded here — it searches/paginates on demand instead (see
+    // regitemSearch()).
     return response()->json([
       'items' => $items,
       'service' => $service,
-      'regitems_list' => $regitemsList,
     ]);
   }
 
@@ -1670,7 +1757,6 @@ class service_controller extends Controller
     $validated = $request->validate([
       'regitems_id' => 'required|integer|exists:regitems,id',
       'qty' => 'required|numeric|min:0',
-      'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
       'status' => 'nullable|in:active,inactive',
     ]);
@@ -1678,17 +1764,21 @@ class service_controller extends Controller
     $regitem = DB::table('regitems')
       ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
       ->where('regitems.id', $validated['regitems_id'])
-      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+      ->first(['regitems.Name as name', 'regitems.averageCost', 'regitems.RetailerPrice', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
+    // No longer a manual field on the Add/Edit Item form — sourced from the
+    // regitem's own recorded cost instead (same averageCost-then-
+    // RetailerPrice fallback ServiceKioskItemsSeeder already uses).
+    $unitCost = (float) ($regitem->averageCost ?: $regitem->RetailerPrice ?: 0);
 
     $item = \App\Models\service_kiosk_item::create([
       'services_id' => $id,
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
-      'unit_cost' => $validated['unit_cost'],
-      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'unit_cost' => $unitCost,
+      'total_cost' => $validated['qty'] * $unitCost,
       'units' => $regitem->uom_name ?? null,
       'statuses_id' => $isActive ? 9 : 10,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
@@ -1721,7 +1811,6 @@ class service_controller extends Controller
     $validated = $request->validate([
       'regitems_id' => 'required|integer|exists:regitems,id',
       'qty' => 'required|numeric|min:0',
-      'unit_cost' => 'required|numeric|min:0',
       'is_issuable_to_therapist' => 'nullable|boolean',
       'status' => 'nullable|in:active,inactive',
     ]);
@@ -1738,16 +1827,20 @@ class service_controller extends Controller
     $regitem = DB::table('regitems')
       ->leftJoin('uoms', 'regitems.MeasurementId', '=', 'uoms.id')
       ->where('regitems.id', $validated['regitems_id'])
-      ->first(['regitems.Name as name', 'uoms.Name as uom_name']);
+      ->first(['regitems.Name as name', 'regitems.averageCost', 'regitems.RetailerPrice', 'uoms.Name as uom_name']);
 
     $isIssuable = $request->boolean('is_issuable_to_therapist', true);
     $isActive = ($validated['status'] ?? 'active') !== 'inactive';
+    // No longer a manual field on the Add/Edit Item form — sourced from the
+    // regitem's own recorded cost instead (same averageCost-then-
+    // RetailerPrice fallback ServiceKioskItemsSeeder already uses).
+    $unitCost = (float) ($regitem->averageCost ?: $regitem->RetailerPrice ?: 0);
 
     DB::table('service_kiosk_items')->where('id', $itemId)->update([
       'regitems_id' => $validated['regitems_id'],
       'qty' => $validated['qty'],
-      'unit_cost' => $validated['unit_cost'],
-      'total_cost' => $validated['qty'] * $validated['unit_cost'],
+      'unit_cost' => $unitCost,
+      'total_cost' => $validated['qty'] * $unitCost,
       'units' => $regitem->uom_name ?? null,
       'is_issuable_to_therapist' => $isIssuable ? 1 : 0,
       'statuses_id' => $isActive ? 9 : 10,
@@ -1761,7 +1854,7 @@ class service_controller extends Controller
         'name' => $regitem->name ?? ('Item #' . $itemId),
         'qty' => $validated['qty'],
         'unit' => $regitem->uom_name ?? null,
-        'unit_cost' => $validated['unit_cost'],
+        'unit_cost' => $unitCost,
         'is_issuable_to_therapist' => $isIssuable,
         'is_active' => $isActive,
       ],

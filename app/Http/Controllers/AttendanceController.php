@@ -489,7 +489,7 @@ class AttendanceController extends Controller
                         $timetableid=$gettimetableid->id;
                     }
 
-                    $data[]=[
+                    $data[] = [
                         'employees_id' => $employeeidval,
                         'timetables_id' => $timetableid,
                         'Date' => $datevalues,
@@ -520,21 +520,18 @@ class AttendanceController extends Controller
                     }
                 }
 
-                return Response::json(['success' =>1]);
+                return Response::json(['success' => 1]);
             }
-            catch(Exception $e)
-            {
+            catch(Exception $e){
                 return Response::json(['dberrors' =>  $e->getMessage()]);
             }
         }
 
-        if($v2->fails())
-        {
+        if($v2->fails()){
             return response()->json(['errorv2'=> $v2->errors()->all()]);
         }
 
-        if($request->row==null)
-        {
+        if($request->row==null){
             return response()->json(['dynamictblerror'=> $v2->errors()->all()]);
         }
         
