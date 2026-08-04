@@ -1417,13 +1417,11 @@
     <script type="text/javascript" src="{{ asset('customjs/moment.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/moment.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/daterangepicker.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/highlight.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/quill.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/jquery-ui.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/jquery.highlight.js') }}"></script>
     <script type="text/javascript" src="{{ asset('customjs/dataTables.searchHighlight.min.js') }}"></script>
     <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/pickers/form-pickers.js') }}"></script>
-    {{-- <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-repeater.js') }}"></script> --}}
     <script type="text/javascript" src="{{ asset('customjs/orgchart.js') }}"></script>
 
 

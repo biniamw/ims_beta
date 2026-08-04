@@ -189,10 +189,6 @@ return [
     'payment_type' => [
         1 => 'Cash',
         2 => 'Credit',
-    ],
-    'payment_type' => [
-        1 => 'Cash',
-        2 => 'Credit',
         3 => 'Cash & Credit',
     ],
     'invoice_status' => [
