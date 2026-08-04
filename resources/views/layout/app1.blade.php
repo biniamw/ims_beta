@@ -20,7 +20,8 @@
     <!-- BEGIN: Vendor CSS-->
     {{--
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css"> --}}
-    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/fixedheader/3.2.2/css/fixedHeader.dataTables.min.css">
+    {{-- <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/fixedheader/3.2.2/css/fixedHeader.dataTables.min.css"> --}}
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/fixedHeader.dataTables.min.css') }}">
     <!-- END: Vendor CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/pickers/pickadate/pickadate.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/vendors/css/pickers/flatpickr/flatpickr.min.css') }}">
@@ -57,7 +58,8 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('fontawesome6/pro/css/all.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/pages/app-invoice.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/style.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/TableExport/3.2.5/css/tableexport.min.css">
+    {{-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/TableExport/3.2.5/css/tableexport.min.css"> --}}
+    <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/tableexport.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/imagepreview.css') }}" />
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/cardcustom.css') }}" />
 
@@ -73,11 +75,14 @@
 
     <!-- BEGIN: Custom CSS-->
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/multiselect.css') }}">
-
+    
     <link rel="stylesheet" type="text/css" href="{{ asset('app-assets/css/core/menu/menu-types/vertical-menu.css') }}">
     @yield('styles')
 
     <link rel="stylesheet" type="text/css" href="{{ asset('customcss/extended-style.css') }}" />
+
+    <link rel="stylesheet" type="text/css" href="{{ asset('customcss/dualCalendar.css') }}" />
+    
 </head>
 <!-- END: Head-->
 
@@ -1397,143 +1402,121 @@
     <footer class="footer footer-static footer-light"></footer>
     <button class="btn btn-primary btn-icon scroll-top" type="button"><i data-feather="arrow-up"></i></button>
     <!-- END: Footer-->
-
-    <script>
-        window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
-        window.Laravel.userId = {{auth()->user()->id}}
-    </script>
-    <!-- BEGIN: Vendor JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
-    <!-- BEGIN Vendor JS-->
-
-    <!-- BEGIN: Page Vendor JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/js/jquery.dataTables.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/dataTables.bootstrap5.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/tables/datatable/dataTables.rowGroup.min.js') }}"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/fixedheader/3.2.2/js/dataTables.fixedHeader.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/dataTables.buttons.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.html5.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/buttons/2.2.2/js/buttons.print.min.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/select/1.3.4/js/dataTables.select.min.js"></script>
-    <!-- END: Page Vendor JS-->
-
-    <!-- BEGIN: Page Vendor JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/extensions/toastr.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/spinner/jquery.bootstrap-touchspin.js') }}"></script>
-    <!-- END: Page Vendor JS-->
-
-    <!-- BEGIN: Theme JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/core/app.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/customizer.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-number-input.js') }}"></script>
-    <!-- END: Theme JS-->
-
-    <!-- BEGIN: Page JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/ui/ui-feather.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-select2.js') }}"></script>
-    <!-- END: Page JS-->
-
-    <!-- BEGIN: Page Vendor JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.date.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.time.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/legacy.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/flatpickr/flatpickr.min.js') }}"></script>
-    <!-- END: Page Vendor JS-->
-
-    <script type="text/javascript" src="{{ asset('app-assets/selectpicker/js/bootstrap-select.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/selectpicker/js/bootstrap-select.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/components/components-collapse.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/extensions/ext-component-blockui.js') }}"></script>
-    
-    <!--Begin Load Custom Javascripts-->
-    <script type="text/javascript" src="{{ asset('app-assets/js/validation.js') }}"></script>
-    <!--End Load Custom Javascripts-->
-    
-    <script type="text/javascript" src="{{ asset('customjs/moment.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/moment.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/daterangepicker.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/highlight.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/quill.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery-ui.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery.highlight.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/dataTables.searchHighlight.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/pickers/form-pickers.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/orgchart.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/pages/app-invoice.js') }}"></script>
-    <!-- END: Page JS-->
-
-    <!-- BEGIN: Page Vendor JS-->
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/cleave/cleave.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/cleave/addons/cleave-phone.us.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-input-mask.js')  }}"></script>
-    <!-- END: Page Vendor JS-->
-
-    <script type="text/javascript" src="{{ asset('customjs/sweetalert2.all.min.js')}}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/table2excel.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery.table2excel.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery-explr-1.4.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery.multiselect.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/scripts/charts/chart-chartjs.js')}}"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/vendors/js/charts/chart.min.js')}}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery.timepicker.min.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/hummingbird-treeview.js') }}"></script>
-    
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script type="text/javascript" src="https://cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
-    <script type="text/javascript" src="{{ asset('js/jquery.plugin.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('js/jquery.calendars.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('js/jquery.calendars.plus.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('js/jquery.calendars.picker.js') }}"></script>
-
-    <!-- spa and salon calender -->
-    <script type="text/javascript" src="js/fullcalender.global.min.js"></script>
-    <script type="text/javascript" src="js/jquery.calendars.ethiopian.js"></script>
-    <script type="text/javascript" src="js/jquery.calendars.ethiopian-am.js"></script>
-    <script type="text/javascript" src="{{ asset('app-assets/js/multiselect.min.js') }}"></script>
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.5.1/dropzone.js"></script>
-    <script type="application/javascript" src="https://unpkg.com/js-image-zoom@0.7.0/js-image-zoom.js"></script>
-    <script type="text/javascript" src="{{ asset('customjs/jquery.dualCalendar.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('customjs/extended-script.js') }}"></script>
-    <script>
-        (function() {
-            // 1. Get the session lifetime from Laravel (converted from minutes to milliseconds)
-            const sessionLifetime = {{ config('session.lifetime') }} * 60 * 1000;
-
-            // 2. Set a warning buffer (e.g., show a warning 30 seconds before logout, or redirect exactly at 0)
-            const redirectTimeoutSec = sessionLifetime;
-
-            // 3. Start the countdown timer
-            let logoutTimer = setTimeout(function() {
-                // Log out the user by redirecting them to your login or explicit logout route
-                window.location.href = "{{ route('login') }}?expired=1";
-            }, redirectTimeoutSec);
-
-            // Optional: Reset timer on AJAX calls (so active users don't get kicked out)
-            $(document).ajaxComplete(function() {
-                clearTimeout(logoutTimer);
-                logoutTimer = setTimeout(function() {
-                    window.location.href = "{{ route('login') }}?expired=1";
-                }, redirectTimeoutSec);
-            });
-        })();
-    </script>
-
-    @yield('scripts')
 </body>
 <!-- END: Body-->
 
+<script type="text/javascript">
+    window.Laravel = {!! json_encode(['csrfToken' => csrf_token(),]) !!};
+    window.Laravel.userId = {{auth()->user()->id}};
+    window.AppConfig = {
+        sessionLifetime: {{ config('session.lifetime') * 60 * 1000 }}
+    };
+</script>
+<!-- BEGIN: Vendor JS-->
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/vendors.min.js') }}"></script>
+<!-- BEGIN Vendor JS-->
+
+<!-- BEGIN: Page Vendor JS-->
+<script type="text/javascript" src="{{ asset('app-assets/js/jquery.dataTables.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/dataTables.bootstrap5.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/tables/datatable/dataTables.rowGroup.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/dataTables.fixedHeader.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/dataTables.fixedColumns.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/dataTables.buttons.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/jszip.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/pdfmake.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/vfs_fonts.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/buttons.html5.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/buttons.print.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/dataTables.select.min.js') }}"></script>
+<!-- END: Page Vendor JS-->
+
+<!-- BEGIN: Page Vendor JS-->
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/extensions/toastr.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/spinner/jquery.bootstrap-touchspin.js') }}"></script>
+<!-- END: Page Vendor JS-->
+
+<!-- BEGIN: Theme JS-->
+<script type="text/javascript" src="{{ asset('app-assets/js/core/app-menu.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/core/app.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/customizer.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-number-input.js') }}"></script>
+<!-- END: Theme JS-->
+
+<!-- BEGIN: Page JS-->
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/ui/ui-feather.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-select2.js') }}"></script>
+<!-- END: Page JS-->
+
+<!-- BEGIN: Page Vendor JS-->
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.date.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/picker.time.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/pickadate/legacy.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/pickers/flatpickr/flatpickr.min.js') }}"></script>
+<!-- END: Page Vendor JS-->
+
+<script type="text/javascript" src="{{ asset('app-assets/selectpicker/js/bootstrap-select.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/selectpicker/js/bootstrap-select.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/components/components-collapse.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/extensions/ext-component-blockui.js') }}"></script>
+
+<!--Begin Load Custom Javascripts-->
+<script type="text/javascript" src="{{ asset('app-assets/js/validation.js') }}"></script>
+<!--End Load Custom Javascripts-->
+
+<script type="text/javascript" src="{{ asset('customjs/moment.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/moment.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/daterangepicker.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/highlight.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/quill.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery-ui.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery.highlight.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/dataTables.searchHighlight.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/pickers/form-pickers.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/orgchart.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/pages/app-invoice.js') }}"></script>
+<!-- END: Page JS-->
+
+<!-- BEGIN: Page Vendor JS-->
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/cleave/cleave.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/forms/cleave/addons/cleave-phone.us.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/forms/form-input-mask.js')  }}"></script>
+<!-- END: Page Vendor JS-->
+
+<script type="text/javascript" src="{{ asset('customjs/sweetalert2.all.min.js')}}"></script>
+<script type="text/javascript" src="{{ asset('customjs/table2excel.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery.table2excel.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery-explr-1.4.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery.multiselect.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/scripts/charts/chart-chartjs.js')}}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/vendors/js/charts/chart.min.js')}}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery.timepicker.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/hummingbird-treeview.js') }}"></script>
+
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/exceljs.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/FileSaver.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/monthSelect.index.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/charts.loader.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/html2canvas.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/jspdf.umd.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/jspdf.plugin.autotable.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/html2pdf.bundle.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/export-scripts/ckeditor.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.plugin.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.calendars.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.calendars.plus.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.calendars.picker.js') }}"></script>
+
+<!-- spa and salon calender -->
+<script type="text/javascript" src="{{ asset('js/fullcalender.global.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.calendars.ethiopian.js') }}"></script>
+<script type="text/javascript" src="{{ asset('js/jquery.calendars.ethiopian-am.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/multiselect.min.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/image-scripts/5.5.1-dropzone.js') }}"></script>
+<script type="text/javascript" src="{{ asset('app-assets/js/image-scripts/js-image-zoom@0.7.0-js-image-zoom.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/jquery.dualCalendar.js') }}"></script>
+<script type="text/javascript" src="{{ asset('customjs/extended-script.js') }}"></script>
+@yield('scripts')
 </html>
