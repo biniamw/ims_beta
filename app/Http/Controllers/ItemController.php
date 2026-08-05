@@ -83,7 +83,6 @@ class ItemController extends Controller
     }
 
     public function showItemData($type,Request $request){
-
       try {
         // Get request params
         $draw = (int) $request->get('draw', 1);
@@ -494,7 +493,6 @@ class ItemController extends Controller
         'images'=>$images,
       ]);
     }
-
 
     public function store(Request $request){
       ini_set('max_execution_time', '30000');

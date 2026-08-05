@@ -230,7 +230,6 @@
                 searchHighlight: true,
                 responsive:true,
                 ordering: false,
-                paging: false,
                 deferRender: true,
                 order: [[16, "asc"], [17, "asc"]],
                 language: {
@@ -253,6 +252,9 @@
                         position: $('#position').val(),
                         employee: $('#employee').val(),
                         calendarType: $('#calendarType').val(),
+                    },
+                    beforeSend: function() {
+                        blockPage(cardSection, 'Fetching detailed attendance report...');
                     },
                     complete: function () {
                         $('#detailed_attendance_report > thead').hide();
@@ -365,7 +367,7 @@
                         if(level === 0){
                             const groupData = rows.data();
                             const firstRow = groupData[0];
-                            var groupId = group.replace(/\s+/g, '_');
+                            var groupId = group ? group.replace(/\s+/g, '_') : 'unknown';
                             var header_group = `
                                 <tr class="group-header-row employee-group" data-group="${groupId}" data-group-name="${group}">
                                     <th class="merged-header text-left" colspan="3" style="background:#f8f9fa;color: #495057;">Branch: ${firstRow.branch_name || 'N/A'}</th>
@@ -379,11 +381,11 @@
                         else if(level === 1){
                             const groupData = rows.data();
                             const secondRow = groupData[0];
-                            var groupId = secondRow.employee_name.replace(/\s+/g, '_');
+                            var groupId = secondRow.employee_name ? secondRow.employee_name.replace(/\s+/g, '_') : 'unknown';
                             var header_group_1 = `
                                 <tr class="group-header-row group-column-headers date-group" data-group="${groupId}" data-group-name="${group}">
                                     <th class="merged-header text-left" colspan="4" style="background:#f8f9fa;color: #495057;">Date: ${group || 'N/A'}</th>
-                                    <th class="merged-header text-left" colspan="8" style="background:#f8f9fa;color: #495057;">Employee Name: ${secondRow.employee_name || 'N/A'}</th>
+                                    <th class="merged-header text-left" colspan="8" style="background:#f8f9fa;color: #495057;">Employee Name: ${secondRow.employee_name || 'N/A'} | Employee ID: ${secondRow.EmployeeID || 'N/A'}</th>
                                     <th class="merged-header text-left" colspan="4" style="background:#f8f9fa;color: #495057;">Status: ${secondRow.AttendanceStatus || 'N/A'}</th>
                                 </tr>
                                 <tr class="column-header-row">
@@ -497,6 +499,7 @@
                             $(this.node()).find('td:first').text(currentIndex++);
                         }
                     }); 
+                    unblockPage(cardSection);
                 },
                 initComplete: function () {
                     $("#exportdiv").show();
@@ -1582,24 +1585,27 @@
         }
 
         function formatDurationFn(value) {
-            if (!value) return '0H,0M';
-    
-            // Clean up the value first
-            var cleaned = value.replace(/\b0+/g, '');
-            
-            // Extract hours and minutes
-            var match = cleaned.match(/(\d*)H,?(\d*)M?/);
-            if (!match) {
-                // Try "HH:MM" format
-                match = value.match(/(\d{2}):(\d{2})/);
-                if (!match) return value;
-            }
-            
-            var hours = match[1] && match[1] !== '' ? parseInt(match[1]) : 0;
-            var minutes = match[2] && match[2] !== '' ? parseInt(match[2]) : 0;
-            
-            return hours + 'H,' + minutes + 'M';
+        // Convert to string first, handle null/undefined
+        var strValue = String(value || '');
+        
+        if (!strValue) return '0H,0M';
+        
+        // Clean up the value first
+        var cleaned = strValue.replace(/\b0+/g, '');
+        
+        // Extract hours and minutes
+        var match = cleaned.match(/(\d*)H,?(\d*)M?/);
+        if (!match) {
+            // Try "HH:MM" format
+            match = strValue.match(/(\d{2}):(\d{2})/);
+            if (!match) return strValue;
         }
+        
+        var hours = match[1] && match[1] !== '' ? parseInt(match[1]) : 0;
+        var minutes = match[2] && match[2] !== '' ? parseInt(match[2]) : 0;
+        
+        return hours + 'H,' + minutes + 'M';
+    }
 
         function mergeWithinDateGroups(table, columnsToMerge) {
             if (!Array.isArray(columnsToMerge)) {
