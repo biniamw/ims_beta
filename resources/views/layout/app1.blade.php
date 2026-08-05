@@ -965,7 +965,7 @@
 
                 <li class="nav-item">
                     <a class="d-flex align-items-center" href="#">
-                        <i class="fa fa-user" aria-hidden="true"></i>
+                        <i class="fas fa-users"></i>
                         <span class="menu-title text-truncate" data-i18n="HR">HR</span>
                     </a>
                     <ul class="menu-content">
@@ -995,7 +995,7 @@
                         @if (auth()->user()->can('Payroll-Addition-Deduction-View') || auth()->user()->can('Payroll-View'))
                         <li class="nav-item">
                             <a class="d-flex align-items-center" href="#">
-                                <i class="fa-regular fa-credit-card"></i>
+                                <i class="fas fa-calculator" style="font-size: 15px;height:15px;width15px;"></i>
                                 <span class="menu-title text-truncate" data-i18n="Payroll">Payroll</span>
                             </a>
                             <ul class="menu-content">
@@ -1026,7 +1026,7 @@
                         auth()->user()->can('Overtime-Level-View'))
                             <li class="nav-item">
                                 <a class="d-flex align-items-center" href="#">
-                                    <i class="fa fa-cog" aria-hidden="true"></i>
+                                    <i class="fas fa-cogs" aria-hidden="true" style="font-size: 15px;height:15px;width15px;"></i>
                                     <span class="menu-title text-truncate" data-i18n="Set Up">Set Up</span>
                                 </a>
                                 <ul class="menu-content">
@@ -1370,7 +1370,7 @@
                 @if(auth()->user()->can('User-View') || auth()->user()->can('Role-View'))
                     <li class="nav-item">
                         <a class="d-flex align-items-center" href="#">
-                            <i class="fas fa-users"></i>
+                            <i class="fas fa-users-cog"></i>
                             <span class="menu-title text-truncate" data-i18n="Account">Account</span>
                         </a>
                         <ul class="menu-content">
