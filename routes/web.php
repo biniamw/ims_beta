@@ -365,7 +365,6 @@ Route::controller('Clinic\DNPatientCardController')->group(function () {
 });
 
     Route::get('/search-relative', 'DNPatientRelativeController@searchRelative')->name('search-relative');
-
     Route::post('/save-relatives/{id}', 'DNPatientRelativeController@saveRelatives')->name('relatives.save');
     Route::get('/patient-relatives/{id}', 'DNPatientRelativeController@getRelatives')->name('patient-relatives.get');
     Route::get('/patient-relative/{id}', 'DNPatientRelativeController@getRelative')->name('patient-relative.get');

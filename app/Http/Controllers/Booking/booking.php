@@ -776,7 +776,7 @@ class booking extends Controller
     // multiple categories has its entered count attributed to each category
     // it touches.
     $confirmedBookingsByCategoryDate = $bookingAdd
-      ->filter(fn($item) => !empty($item['categories_id']) && in_array((int) ($item['status_id'] ?? 0), [16, 17], true))
+      ->filter(fn($item) => !empty($item['categories_id']) && in_array((int) ($item['status_id'] ?? 0), [3, 16, 17], true))
       ->groupBy(fn($item) => $item['categories_id'] . '_' . $item['booking_date'])
       ->map(function ($items) {
         return $items->unique('booking_id')->sum(function ($item) {
@@ -1040,7 +1040,7 @@ class booking extends Controller
   public function updateStatus(Request $request, $bookingId)
   {
     $validated = $request->validate([
-      'status_id' => ['required', 'integer', 'in:16,17,26'],
+      'status_id' => ['required', 'integer', 'in:3,16,17,26'],
       'confirmation_method' => ['nullable', 'in:in_person,phone,sms'],
       'status_label' => ['nullable', 'in:Booked,Confirmed,Checked In,Cancelled'],
       'cancel_reason' => ['nullable', 'string', 'max:1000'],
@@ -1065,10 +1065,15 @@ class booking extends Controller
     $currentStatusLabel = str_replace('-', ' ', strtolower(trim($booking->booking_status_label ?? '')));
     $targetStatusLabel = str_replace('-', ' ', strtolower(trim($validated['status_label'] ?? '')));
     $isConfirmedToCheckedIn = $currentStatusId === 17 && $targetStatusId === 17 && $targetStatusLabel === 'checked in';
-    $isUndoToBooked =
-      $targetStatusId === 16 &&
-      (($currentStatusId === 17 && in_array($currentStatusLabel, ['', 'confirmed', 'checked in'], true)) ||
-        ($currentStatusId === 26 && in_array($currentStatusLabel, ['', 'cancelled'], true)));
+    // Undo can return to either Booked (16) or Confirmed (3) depending on previous status
+    $isUndoOperation =
+      (($targetStatusId === 16 || $targetStatusId === 3) &&
+       (($currentStatusId === 3 && in_array($currentStatusLabel, ['', 'confirmed'], true)) ||
+        ($currentStatusId === 17 && in_array($currentStatusLabel, ['', 'confirmed', 'checked in'], true)) ||
+        ($currentStatusId === 26 && in_array($currentStatusLabel, ['', 'cancelled'], true))));
+    // Cancel is allowed from Confirmed (3) and Checked In (17) to Cancelled (26)
+    $isCancelFromConfirmed = $currentStatusId === 3 && $targetStatusId === 26;
+    $isCancelFromCheckedIn = $currentStatusId === 17 && $targetStatusId === 26;
     // Manage Assignment's own Cancel Booking action allows cancelling once
     // a therapist is Assigned (28) too, not just Booked/Checked In — but
     // only up to that point: once a service has actually started (19) or
@@ -1077,16 +1082,16 @@ class booking extends Controller
     // started/finished" being the cutoff for cancellability.
     $isCancelFromAssigned = $currentStatusId === 28 && $targetStatusId === 26;
 
-    if ($currentStatusId === 16 && !in_array($targetStatusId, [17, 26], true)) {
+    if ($currentStatusId === 16 && !in_array($targetStatusId, [3, 17, 26], true)) {
       return response()->json(
         [
-          'message' => 'Booked appointments can only be checked in or cancelled.',
+          'message' => 'Booked appointments can only be confirmed, checked in or cancelled.',
         ],
         422
       );
     }
 
-    if (in_array($currentStatusId, [17, 26], true) && !$isUndoToBooked && !$isConfirmedToCheckedIn) {
+    if (in_array($currentStatusId, [3, 17, 26], true) && !$isUndoOperation && !$isConfirmedToCheckedIn && !$isCancelFromConfirmed && !$isCancelFromCheckedIn) {
       return response()->json(
         [
           'message' => 'Only undo is allowed for this booking status.',
@@ -1095,7 +1100,7 @@ class booking extends Controller
       );
     }
 
-    if (!in_array($currentStatusId, [16, 17, 26], true) && !$isCancelFromAssigned) {
+    if (!in_array($currentStatusId, [3, 16, 17, 26], true) && !$isCancelFromAssigned) {
       return response()->json(
         [
           'message' => 'This booking status cannot be updated from this action.',
@@ -1112,8 +1117,30 @@ class booking extends Controller
     $virtualStatusNames = [16 => 'Booked', 17 => 'Checked In', 26 => 'Cancelled'];
 
     $isCancel = $targetStatusId === 26;
-    $isUndo = $targetStatusId === 16;
-    $statusLabel = $isUndo ? 'Booked' : ($isCancel ? 'Cancelled' : ($validated['status_label'] ?? $virtualStatusNames[$targetStatusId]));
+    $isUndo = $isUndoOperation;
+    
+    // When undoing check-in, determine the previous status from action logs
+    if ($isUndo && $currentStatusId === 17) {
+      $previousStatus = DB::table('actions')
+        ->where('pageid', $bookingId)
+        ->where('created_at', '<', DB::table('actions')
+          ->where('pageid', $bookingId)
+          ->where('status', 'Checked In')
+          ->max('created_at')
+        )
+        ->whereIn('status', ['Booked', 'Confirmed'])
+        ->orderBy('created_at', 'desc')
+        ->value('status');
+      
+      if ($previousStatus === 'Confirmed') {
+        $targetStatusId = 3;
+        $statusLabel = 'Confirmed';
+      } else {
+        $statusLabel = 'Booked';
+      }
+    } else {
+      $statusLabel = $isUndo ? ($targetStatusId === 3 ? 'Confirmed' : 'Booked') : ($isCancel ? 'Cancelled' : ($validated['status_label'] ?? $virtualStatusNames[$targetStatusId]));
+    }
 
     if ($isCancel && trim($validated['cancel_reason'] ?? '') === '') {
       return response()->json(
@@ -1198,7 +1225,7 @@ class booking extends Controller
           ? 'Confirmed Booking'
           : 'Checked In Booking'));
     $logReason = $isUndo
-      ? 'Booking status returned to booked from booking information actions. Reason: ' . $undoReason
+      ? 'Booking status returned to ' . strtolower($statusLabel) . ' from booking information actions. Reason: ' . $undoReason
       : ($isCancel
         ? 'Booking cancelled from booking information actions. Reason: ' . $cancelReason
         : ($statusLabel === 'Confirmed'
@@ -1209,7 +1236,7 @@ class booking extends Controller
 
     return response()->json([
       'message' => $isUndo
-        ? 'Booking status returned to booked.'
+        ? 'Booking status returned to ' . strtolower($statusLabel) . '.'
         : ($isCancel
           ? 'Booking cancelled successfully.'
           : ($statusLabel === 'Confirmed'
@@ -1246,10 +1273,10 @@ class booking extends Controller
       );
     }
 
-    if (!in_array((int) $serviceRow->statuses_id, [16, 17], true)) {
+    if (!in_array((int) $serviceRow->statuses_id, [3, 16, 17], true)) {
       return response()->json(
         [
-          'message' => 'Only booked or checked-in appointments can be moved.',
+          'message' => 'Only booked, confirmed, or checked-in appointments can be moved.',
         ],
         422
       );
@@ -3625,7 +3652,8 @@ class booking extends Controller
         'booking_services.services_id',
         'booking_services.selection_mode',
         'booking_services.therapists_id',
-        'booking_services.service_time',
+            DB::raw("DATE_FORMAT(booking_services.service_time, '%h:%i %p') as service_time"),
+        // 'booking_services.service_time',
         'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
@@ -3674,7 +3702,8 @@ class booking extends Controller
       ->map(function ($row) use ($bookingTimeSetting) {
         $bookingDate = $this->normalizedBookingGregorianDate($row);
         $ethiopianDate = $row->booking_date_ethiopian ?? $this->gregorianToEthiopianDateString($bookingDate);
-        $timeKey = $row->service_time ? Carbon::parse($row->service_time)->format('H:i') : null;
+        // Extract time without timezone conversion for accurate display
+        $timeKey = $row->service_time ? (preg_match('/^\d{1,2}:\d{2}/', $row->service_time, $match) ? substr($match[0], 0, 5) : Carbon::parse($row->service_time)->format('H:i')) : null;
         $isFullTime = (bool) $row->is_full_time;
 
         $bookingClientCount = (int) ($row->booking_client_count ?: 1);
@@ -3784,7 +3813,7 @@ class booking extends Controller
   public function store(Request $request)
   {
     $this->autoCancelStaleBookings();
-
+      // dd($request->all());
     $validator = Validator::make(
       $request->all(),
       [
@@ -3960,7 +3989,7 @@ class booking extends Controller
             ->where('bookings.booking_date', $bookingDate)
             ->where('booking_services.clients_id', $item['client_id'])
             ->where('booking_services.service_time', $item['service_time'])
-            ->whereIn('bookings.statuses_id', [16, 17])
+            ->whereIn('bookings.statuses_id', [3, 16, 17])
             ->when($currentBookingId, function ($query) use ($currentBookingId) {
               $query->where('booking_services.bookings_id', '<>', $currentBookingId);
             })
@@ -4042,7 +4071,7 @@ class booking extends Controller
           abort(response()->json(['message' => 'Booking not found.'], 404));
         }
 
-        if (!in_array((int) $booking->statuses_id, [16, 17], true)) {
+        if (!in_array((int) $booking->statuses_id, [3, 16, 17], true)) {
           abort(response()->json(['message' => 'Only booked, confirmed, or checked-in appointments can be edited.'], 422));
         }
 
