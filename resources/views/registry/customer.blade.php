@@ -203,7 +203,7 @@
                                     </li>
                                     @can('Supplier-Purchase-Tab-View')
                                     <li class="nav-item formnavitm note major-tab-info info-purchase-tab">
-                                        <a class="nav-link cus-sup-info-tabs info-tab-title" id="cus-sup-info-purchase-tab" data-toggle="tab" href="#cus-sup-info-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
+                                        <a class="nav-link cus-sup-info-tabs info-tab-title" id="cus-sup-info-purchase-tab" data-toggle="tab" href="#cus-sup-info-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                     </li>
                                     @endcan
                                     @can('Customer-Sales-Tab-View')
@@ -748,7 +748,7 @@
                                     </li>
                                     @can('Supplier-Purchase-Tab-Manage')
                                     <li class="nav-item formnavitm note major-tab-form form-purchase-tab">
-                                        <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-purchase-tab" data-toggle="tab" href="#cus-sup-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
+                                        <a class="nav-link cus-sup-tabs tab-title" id="cus-sup-purchase-tab" data-toggle="tab" href="#cus-sup-purchase-view" aria-controls="cus-sup-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                     </li>
                                     @endcan
                                     @can('Customer-Sales-Tab-Manage')

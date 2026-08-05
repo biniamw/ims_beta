@@ -202,7 +202,7 @@
 								@can('Purchase-Tab-View')
 								<li class="nav-item formnavitm note">
 									<a class="nav-link item-info-tabs info-tab-title" id="item-info-purchase-tab" data-toggle="tab" href="#item-info-purchase-view" aria-controls="item-info-purchase-tab" role="tab" aria-selected="true" title="Purchase">
-										<i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span>
+										<i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span>
 									</a>
 								</li>
 								@endcan
@@ -726,7 +726,7 @@
 								@endcan
 								@can('Purchase-Tab-Manage')
 								<li class="nav-item formnavitm note">
-									<a class="nav-link item-tabs tab-title" id="item-purchase-tab" data-toggle="tab" href="#item-purchase-view" aria-controls="item-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-cart-plus"></i><span class="tab-text">Purchase</span></a>
+									<a class="nav-link item-tabs tab-title" id="item-purchase-tab" data-toggle="tab" href="#item-purchase-view" aria-controls="item-purchase-tab" role="tab" aria-selected="true" title="Purchase"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
 								</li>
 								@endcan
 								@can('Sales-Tab-Manage')
@@ -2154,6 +2154,13 @@
 		itemTabMgtFn();
 		unlockContainerFn();
 
+		var item_code_type = $('#ItemCodeType').val();
+		if(parseInt(item_code_type) == 1) {
+			$('#generate_item_code').show();
+		} else {
+			$('#generate_item_code').hide();
+		}
+
 		can_change_prd_class = true;
 		product_class_global_var = "";
 
@@ -2218,15 +2225,15 @@
 				},
 			});
 		} else {
-
+			$('#generate_item_code').hide();
 		}
-		//$('#generate_item_code').hide();
 	}
 
 	function getItemCodeFn(data) {
 		$("#code").val(data.docNumber);
 		$("#codeHidden").val("");
 		$("#ItemCodeMode").val("Generated");
+		$('#generate_item_code').show();
 	}
 
 	function generateItemCodeFn() {
@@ -2245,6 +2252,9 @@
 		var optype = $("#operationType").val();
 		var progress_text = "";
 		$.ajax({
+			headers: {
+				'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+			},
 			type: "POST",
 			url: "{{ url('saveitems') }}",
 			data: formData,

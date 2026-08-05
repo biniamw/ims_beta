@@ -957,7 +957,6 @@ Route::get('/catinfos/{id}','CategoryController@catinfos');
 Route::post('/fetchParentCategory','CategoryController@fetchParentCategory');
 //-------------------------Category Routes Ends-------------------------
 
-
 //UOM Routes Start
 Route::get('/uom','UomController@index');
 Route::delete('/uomdata','UomController@showUOMData');

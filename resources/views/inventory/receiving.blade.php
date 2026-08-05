@@ -16,7 +16,7 @@
                                     <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-6" style="text-align: center !important;">
                                         <ul class="nav nav-tabs justify-content-center" role="tablist"> 
                                             <li class="nav-item">
-                                                <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-dolly"></i><span class="tab-text">Purchase</span></a>
+                                                <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                             </li>
                                             <li class="nav-item">
                                                 <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>                                
@@ -43,7 +43,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-secondary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -58,7 +58,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-warning mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -73,7 +73,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-primary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -88,7 +88,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-success mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -103,7 +103,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-danger mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -118,7 +118,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-secondary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-dolly"></i>
+                                                                <i class="fas fa-shopping-cart"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -372,7 +372,7 @@
                                                 <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 info_common_div" id="info_purchase_div">
                                                     <div class="card shadow-none border m-0">
                                                         <div class="card-body mb-0">
-                                                            <h6 class="card-title mb-0"><i class="fas fa-dolly"></i> Purchase Information</h6>
+                                                            <h6 class="card-title mb-0"><i class="fas fa-shopping-cart"></i> Purchase Information</h6>
                                                             <hr class="my-50">
                                                             <div class="row">
                                                                 <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12">
