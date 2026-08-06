@@ -2949,12 +2949,16 @@ class booking extends Controller
     // therapist, so the usual spacing rule doesn't apply.
     $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
     $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
+    $bookingTimeSetting = $this->getBookingTimeSetting();
 
     // Only meaningful for a booking dated today — a future-dated booking
     // has no "past" yet. Mirrors the booking form's own past-time masking
     // (applyPastTimeMaskToSelect() client-side), enforced here too since a
-    // disabled <option> is only ever a UX nicety, not a guarantee.
-    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
+    // disabled <option> is only ever a UX nicety, not a guarantee — but
+    // only when the shop actually wants that enforced (Prevent Past Times
+    // in Booking Time Setting); some spas deliberately backdate a
+    // service's start time to match when the therapist actually began.
+    if ($bookingTimeSetting->prevent_past_times_enabled && Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
       return response()->json(['message' => 'Start time cannot be in the past.'], 422);
     }
 
@@ -2969,7 +2973,6 @@ class booking extends Controller
       ->whereDate('bookings.booking_date', $bookingDate)
       ->pluck('booking_services.planned_start_time');
 
-    $bookingTimeSetting = $this->getBookingTimeSetting();
     $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
     $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
 
@@ -3132,13 +3135,16 @@ class booking extends Controller
     $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
     $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
     $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
+    $bookingTimeSetting = $this->getBookingTimeSetting();
 
-    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
+    // Only enforced when the shop actually wants past times blocked
+    // (Prevent Past Times in Booking Time Setting) — see
+    // assignTherapistToBookingService()'s own identical check for why.
+    if ($bookingTimeSetting->prevent_past_times_enabled && Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
       return response()->json(['message' => 'Start time cannot be in the past.'], 422);
     }
 
     $isRequest = $service->selection_mode === 'request';
-    $bookingTimeSetting = $this->getBookingTimeSetting();
     $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
     $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
 
