@@ -1232,6 +1232,50 @@ class booking extends Controller
 
     $this->applyBookingStatusChange($relatedBookingIds, $targetStatusId, $statusLabel, $logAction, $logReason);
 
+    // A whole-booking Cancel is supposed to take every service on the
+    // booking down with it (see cancelBookingService()'s own docblock),
+    // but only the bookings row itself was ever updated above — the
+    // booking_services rows stayed untouched, still showing as pending/
+    // assigned everywhere they're read from. That let a booking already
+    // marked Cancelled get re-selected and re-submitted for Cancel from
+    // Manage Assignment, which then failed with "Only undo is allowed for
+    // this booking status." Mirrors cancelBookingService()'s own field
+    // wipe per row; Undo below is the symmetric reverse. Started/finished
+    // services are already unreachable here (bumping the booking's overall
+    // status past what this endpoint accepts), so no need to guard those.
+    if ($isCancel) {
+      $cancellableServices = DB::table('booking_services')
+        ->whereIn('bookings_id', $relatedBookingIds)
+        ->whereNull('cancelled_at')
+        ->whereNull('service_start_time')
+        ->whereNull('service_finish_time')
+        ->get(['id', 'selection_mode', 'therapists_id']);
+
+      foreach ($cancellableServices as $cancellableService) {
+        DB::table('booking_services')->where('id', $cancellableService->id)->update([
+          'cancelled_at' => now(),
+          'cancel_reason' => $cancelReason,
+          'therapists_id' => $cancellableService->selection_mode === 'request' ? $cancellableService->therapists_id : null,
+          'floor' => null,
+          'spa_rooms_id' => null,
+          'planned_start_time' => null,
+          'selection_mode' => $cancellableService->selection_mode === 'request' ? 'request' : 'assignment',
+          'assignment_remark' => null,
+          'ticket_no' => null,
+          'updated_at' => now(),
+        ]);
+      }
+    } elseif ($isUndo && $currentStatusId === 26) {
+      DB::table('booking_services')
+        ->whereIn('bookings_id', $relatedBookingIds)
+        ->whereNotNull('cancelled_at')
+        ->update([
+          'cancelled_at' => null,
+          'cancel_reason' => null,
+          'updated_at' => now(),
+        ]);
+    }
+
     return response()->json([
       'message' => $isUndo
         ? 'Booking status returned to ' . strtolower($statusLabel) . '.'
