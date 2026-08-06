@@ -10613,17 +10613,40 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 return minutes + ' min';
             }
 
+            // planned_start_time is a bare "HH:MM:SS" TIME column (the time
+            // staff picked at Assign), not a full datetime — formatAssignmentDateTime()
+            // below can't parse that (new Date("14:30:00") is invalid), so
+            // this reads the hour/minute directly instead of going through
+            // Date at all.
+            function formatAssignmentPlannedTime(value) {
+                const match = /^(\d{2}):(\d{2})/.exec(String(value || ''));
+
+                if (!match) {
+                    return null;
+                }
+
+                const hour24 = parseInt(match[1], 10);
+                const period = hour24 >= 12 ? 'PM' : 'AM';
+                const hour12 = ((hour24 + 11) % 12) + 1;
+
+                return hour12 + ':' + match[2] + ' ' + period;
+            }
+
             // service_start_time is only set once Start Service actually
-            // runs — shown as N/A until then, even though an already-
-            // Assigned row has a planned_start_time (the time staff picked
-            // at Assign) sitting on it, so this column never reads as the
-            // service already being under way before it actually is.
+            // runs — before that, an already-Assigned row shows its
+            // planned_start_time (the time staff picked at Assign) instead,
+            // read-only, labeled "(planned)" so it doesn't read as the
+            // service already being under way.
             function assignmentStartTimeCell(item) {
                 if (item.service_start_time) {
                     return bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'));
                 }
 
-                return 'N/A';
+                const planned = formatAssignmentPlannedTime(item.planned_start_time);
+
+                return planned
+                    ? bookingInfoEscape(planned) + ' <span class="text-muted small">(planned)</span>'
+                    : 'N/A';
             }
 
 
@@ -10949,20 +10972,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
                     </a>`;
 
-                // Assigned-but-not-started is the only state a start time is
-                // still just a plan, not history — clickable here to adjust
-                // it (opens a flatpickr, saves immediately via
-                // initAssignmentPlannedTimeFlatpickr below) instead of
-                // read-only text. Once actually Started/Finished/Cancelled,
-                // assignmentStartTimeCell(item) below shows the real
-                // service_start_time (or N/A) same as everywhere else —
-                // editing that here wouldn't make sense; Undo Start Service
-                // is what steps that back.
-                const startTimeFieldHtml = state === 'assigned'
-                    ? '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-planned-time-input" data-service-id="' + item.id + '" placeholder="N/A" autocomplete="off">' +
-                      '<small class="text-danger d-block assignment-therapist-planned-time-error"></small>'
-                    : assignmentStartTimeCell(item);
-
                 const $row = $(
                     '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '" data-clients-id="' + (item.clients_id || '') + '">' +
                         '<div class="card-body">' +
@@ -10986,7 +10995,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                                     : '')) +
                                 assignmentTherapistField('Floor', bookingInfoEscape(item.floor || 'N/A')) +
                                 assignmentTherapistField('Room', bookingInfoEscape(item.room_name || 'N/A')) +
-                                assignmentTherapistField('Start Time', startTimeFieldHtml) +
+                                assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
                                 // Grouped into one grid cell (see
                                 // .assignment-therapist-field-combo) so Time
                                 // Used always renders right beside Finish
@@ -11006,25 +11015,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         '</div>' +
                     '</div>'
                 );
-
-                if (state === 'assigned') {
-                    // Same "not before now / not before this client's own
-                    // check-in" floor renderAssignmentTherapistItems() computes
-                    // for a still-pending row's own Start Time picker — recomputed
-                    // here since this function doesn't share that scope.
-                    const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
-                    const isTodayForPlannedTime = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
-                    const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
-                    const plannedTimeFloorCandidates = [];
-                    if (isTodayForPlannedTime) { plannedTimeFloorCandidates.push(getCurrentTimeHHMM()); }
-                    if (checkInMatch) { plannedTimeFloorCandidates.push(checkInMatch[1]); }
-                    const plannedTimeMin = plannedTimeFloorCandidates.length
-                        ? plannedTimeFloorCandidates.sort().slice(-1)[0]
-                        : null;
-                    const plannedTimePreset = item.planned_start_time ? String(item.planned_start_time).slice(0, 5) : null;
-
-                    initAssignmentPlannedTimeFlatpickr($row.find('.assignment-therapist-planned-time-input'), plannedTimeMin, plannedTimePreset);
-                }
 
                 return $row;
             }
@@ -11243,75 +11233,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 });
             }
 
-            // Start Time on an already-Assigned (not yet Started) row's card
-            // — unlike initAssignmentStartTimeFlatpickr() above (which just
-            // stages a value for the pending row's own "Assign" submit),
-            // picking a time here saves immediately via AJAX, since there's
-            // no separate submit step for an existing row.
-            function initAssignmentPlannedTimeFlatpickr($input, minTime, presetValue) {
-                if (!$.fn.flatpickr || !$input || !$input.length) {
-                    return;
-                }
-
-                const serviceId = $input.data('service-id');
-                const $error = $input.siblings('.assignment-therapist-planned-time-error');
-                const use12Hour = bookingTimeFormat === '12h';
-                let savedValue = presetValue || null;
-
-                const fp = $input.flatpickr({
-                    enableTime: true,
-                    noCalendar: true,
-                    appendTo: document.body,
-                    time_24hr: false,
-                    dateFormat: 'H:i',
-                    altInput: use12Hour,
-                    altFormat: 'h:i K',
-                    altInputClass: 'form-control form-control-sm',
-                    minuteIncrement: 1,
-                    minTime: minTime || undefined,
-                    defaultDate: presetValue || undefined,
-                    onChange: function (selectedDates, dateStr) {
-                        if (!dateStr || dateStr === savedValue) {
-                            return;
-                        }
-
-                        $error.text('');
-
-                        $.post("{{ url('/booking/assignment-update-start-time') }}", {
-                            _token: $('input[name="_token"]').first().val(),
-                            booking_service_id: serviceId,
-                            start_time: dateStr
-                        }).done(function (response) {
-                            savedValue = dateStr;
-
-                            const item = (activeAssignmentBookingItems || []).find(function (row) {
-                                return String(row.id) === String(serviceId);
-                            });
-                            if (item) {
-                                item.planned_start_time = dateStr + ':00';
-                            }
-
-                            if (typeof toastr !== 'undefined') {
-                                toastr.success(response.message || 'Start time updated.');
-                            }
-                        }).fail(function (xhr) {
-                            const message = xhr.responseJSON?.message || 'Failed to update start time.';
-                            $error.text(message);
-                            if (typeof toastr !== 'undefined') {
-                                toastr.error(message);
-                            }
-                            // Revert to whatever was last actually saved rather
-                            // than leaving the field showing a pick that failed.
-                            if (savedValue) {
-                                fp.setDate(savedValue, false);
-                            } else {
-                                fp.clear(false);
-                            }
-                        });
-                    }
-                });
-            }
-
             // flatpickr's own outside-click-close should already handle this,
             // but appendTo: document.body puts the calendar outside
             // #assignment_therapist_modal's own DOM subtree — Bootstrap's
@@ -11333,15 +11254,12 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     return;
                 }
 
-                // The pending-row Start Time field, the "+ Add Service" row's
-                // own Booking Time field, and an already-Assigned row's own
-                // editable Start Time all use the same appendTo:document.body
-                // flatpickr setup (see initAssignmentStartTimeFlatpickr(),
-                // addNewAssignmentTherapistRow(), and
-                // initAssignmentPlannedTimeFlatpickr()) — every one of them
-                // needs covering here, or its calendar stays open no matter
-                // where else you click.
-                $('#assignment_therapist_items_container .assignment-therapist-item-start-time, #assignment_therapist_items_container .assignment-therapist-item-new-booked-time, #assignment_therapist_items_container .assignment-therapist-planned-time-input').each(function () {
+                // The pending-row Start Time field and the "+ Add Service" row's
+                // own Booking Time field both use the same appendTo:document.body
+                // flatpickr setup (see initAssignmentStartTimeFlatpickr() and
+                // addNewAssignmentTherapistRow()) — both need covering here,
+                // or their calendar stays open no matter where else you click.
+                $('#assignment_therapist_items_container .assignment-therapist-item-start-time, #assignment_therapist_items_container .assignment-therapist-item-new-booked-time').each(function () {
                     const fp = this._flatpickr;
                     if (fp && fp.isOpen) {
                         fp.close();
