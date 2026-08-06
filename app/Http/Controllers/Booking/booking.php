@@ -2795,11 +2795,6 @@ class booking extends Controller
   public function uncancelBookingService(Request $request)
   {
     $serviceRowId = $request->input('booking_service_id');
-    $reason = trim((string) $request->input('reason', ''));
-
-    if ($reason === '') {
-      return response()->json(['message' => 'A reason is required.'], 422);
-    }
 
     $service = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
@@ -2823,11 +2818,14 @@ class booking extends Controller
       'updated_at' => now(),
     ]);
 
+    // No reason to log — unlike undoing an assign/start/finish (something
+    // that actually happened to the client), undoing a Cancel just
+    // restores a service that was never actually touched.
     $this->logBookingAction(
       $service->bookings_id,
       'Uncancelled Service',
       $service->booking_status_label ?: 'Checked In',
-      $reason
+      ''
     );
 
     return response()->json([

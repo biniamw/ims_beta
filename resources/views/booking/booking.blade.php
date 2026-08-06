@@ -13420,7 +13420,12 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     progressMessage: 'Undoing Please Wait...',
                     pastTenseLabel: 'reverted',
                     label: label,
-                    requireReason: true,
+                    // Every other step-back here undoes something that was
+                    // actually done to the client (assigned/started/
+                    // finished), worth a reason for the record — undoing a
+                    // Cancel just restores a service that was never
+                    // actually touched, so there's nothing to explain.
+                    requireReason: state !== 'cancelled',
                     triggerId: 'assignment_therapist_undo_assign_action',
                     confirmTitle: label,
                     confirmMessage: stepCopy.message,
