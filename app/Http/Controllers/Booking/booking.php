@@ -278,13 +278,11 @@ class booking extends Controller
           ]);
         }
 
-        $serviceName = optional(DB::table('services')->where('id', $servicesId)->first())->ServiceName;
-
         $this->logBookingAction(
           $bookingsId,
           'Material Issue Requested',
           'In Service',
-          "Auto-created material issue request ({$lines->count()} item(s)) for service '{$serviceName}'."
+          ''
         );
       });
     } catch (\Throwable $e) {
@@ -326,7 +324,7 @@ class booking extends Controller
           $bookingsId,
           'Material Issue Auto-Rejected',
           'Checked In',
-          "Material issue request auto-rejected because the therapist assignment was undone. Reason: {$undoReason}"
+          $undoReason
         );
       });
     } catch (\Throwable $e) {
@@ -971,7 +969,7 @@ class booking extends Controller
             26,
             'Cancelled',
             'Auto-Cancelled Booking (Daily Basis)',
-            'Auto-cancelled: booking not checked in within ' . $dailyMinutes . ' minutes after its scheduled time.'
+            ''
           );
         }
       }
@@ -991,7 +989,7 @@ class booking extends Controller
           26,
           'Cancelled',
           'Auto-Cancelled Booking (Past Date)',
-          'Auto-cancelled: booking date has passed without check-in.'
+          ''
         );
       }
     }
@@ -1119,23 +1117,32 @@ class booking extends Controller
     $isCancel = $targetStatusId === 26;
     $isUndo = $isUndoOperation;
     
-    // When undoing check-in, determine the previous status from action logs
-    if ($isUndo && $currentStatusId === 17) {
+    // When undoing check-in or a cancellation, determine the actual previous
+    // status from the action log instead of always collapsing back to a
+    // fixed status — e.g. a booking cancelled while already Confirmed (or
+    // Checked In) should undo back to that, not always plain Booked.
+    if ($isUndo && ($currentStatusId === 17 || $currentStatusId === 26)) {
+      $undoFromStatusLabel = $currentStatusId === 17 ? 'Checked In' : 'Cancelled';
+
       $previousStatus = DB::table('actions')
         ->where('pageid', $bookingId)
         ->where('created_at', '<', DB::table('actions')
           ->where('pageid', $bookingId)
-          ->where('status', 'Checked In')
+          ->where('status', $undoFromStatusLabel)
           ->max('created_at')
         )
-        ->whereIn('status', ['Booked', 'Confirmed'])
+        ->whereIn('status', ['Booked', 'Confirmed', 'Checked In'])
         ->orderBy('created_at', 'desc')
         ->value('status');
-      
+
       if ($previousStatus === 'Confirmed') {
         $targetStatusId = 3;
         $statusLabel = 'Confirmed';
+      } elseif ($previousStatus === 'Checked In') {
+        $targetStatusId = 17;
+        $statusLabel = 'Checked In';
       } else {
+        $targetStatusId = 16;
         $statusLabel = 'Booked';
       }
     } else {
@@ -1193,15 +1200,6 @@ class booking extends Controller
       }
     }
 
-    $confirmationMethodLabels = [
-      'in_person' => 'in person',
-      'phone' => 'by phone',
-      'sms' => 'by SMS',
-    ];
-    $confirmationMethod = $validated['confirmation_method'] ?? null;
-    $confirmationReason = $confirmationMethod
-      ? ' Confirmation method: ' . $confirmationMethodLabels[$confirmationMethod] . '.'
-      : '';
     $cancelReason = trim($validated['cancel_reason'] ?? '');
     $undoReason = trim($validated['undo_reason'] ?? '');
 
@@ -1225,12 +1223,8 @@ class booking extends Controller
           ? 'Confirmed Booking'
           : 'Checked In Booking'));
     $logReason = $isUndo
-      ? 'Booking status returned to ' . strtolower($statusLabel) . ' from booking information actions. Reason: ' . $undoReason
-      : ($isCancel
-        ? 'Booking cancelled from booking information actions. Reason: ' . $cancelReason
-        : ($statusLabel === 'Confirmed'
-            ? 'Booking confirmed from booking information actions.'
-            : 'Booking checked in from booking information actions.') . $confirmationReason);
+      ? $undoReason
+      : ($isCancel ? $cancelReason : '');
 
     $this->applyBookingStatusChange($relatedBookingIds, $targetStatusId, $statusLabel, $logAction, $logReason);
 
@@ -1348,7 +1342,7 @@ class booking extends Controller
       $serviceRow->bookings_id,
       'Moved Booking Service',
       'Booked',
-      'Moved service to ' . ($categoryName ?: 'selected category') . ' at ' . $serviceTime->format('g:i A')
+      ''
     );
 
     return response()->json([
@@ -2478,6 +2472,27 @@ class booking extends Controller
   }
 
   /**
+   * "Client Name (phone)" for the client-gap conflict message below —
+   * naming who the conflict is actually about instead of the vague "This
+   * client", which matters once staff are batch-assigning several rows at
+   * once and a plain "This client" doesn't say which one tripped the rule.
+   * Falls back to "This client" if the membership record is somehow gone.
+   */
+  private function clientLabelForConflict($clientsId): string
+  {
+    $client = DB::table('memberships')->where('id', $clientsId)->first();
+
+    if (!$client) {
+      return 'This client';
+    }
+
+    $phone = $client->Mobile ?: $client->Phone;
+    $name = trim((string) $client->Name) ?: 'This client';
+
+    return $phone ? "{$name} ({$phone})" : $name;
+  }
+
+  /**
    * Adds an extra service for the same client under an EXISTING booking
    * (same booking code) — e.g. a customer already checked in for a
    * Massage decides they also want a Nail service. Always chained as a
@@ -2592,7 +2607,7 @@ class booking extends Controller
       $reference->bookings_id,
       'Added Service',
       $reference->booking_status_label ?: 'Checked In',
-      "Added {$service->ServiceName} to booking {$reference->booking_code} after check-in."
+      ''
     );
 
     return response()->json([
@@ -2676,7 +2691,7 @@ class booking extends Controller
       $service->bookings_id,
       'Removed Service',
       $service->booking_status_label ?: 'Checked In',
-      "Removed {$serviceName} from booking {$service->booking_code}. Reason: {$reason}"
+      $reason
     );
 
     return response()->json([
@@ -2730,6 +2745,24 @@ class booking extends Controller
     DB::table('booking_services')->where('id', $serviceRowId)->update([
       'cancelled_at' => now(),
       'cancel_reason' => $reason,
+      // Wipe every assignment-stage field a cancelled service shouldn't
+      // still be holding — otherwise its floor/room stay "occupied" as far
+      // as availability checks are concerned even though the service
+      // itself is cancelled. categories_id/services_id (what was actually
+      // booked) are deliberately left alone — those aren't assignment
+      // data, and clearing them would erase the record of what this
+      // cancelled row even was. therapists_id/selection_mode are handled
+      // separately below — 'request' means the client specifically asked
+      // for that therapist, worth keeping (both which therapist and the
+      // fact it was requested) for whoever re-assigns this service later;
+      // only the ordinary 'assignment' case clears the therapist too.
+      'therapists_id' => $service->selection_mode === 'request' ? $service->therapists_id : null,
+      'floor' => null,
+      'spa_rooms_id' => null,
+      'planned_start_time' => null,
+      'selection_mode' => $service->selection_mode === 'request' ? 'request' : 'assignment',
+      'assignment_remark' => null,
+      'ticket_no' => null,
       'updated_at' => now(),
     ]);
 
@@ -2737,7 +2770,7 @@ class booking extends Controller
       $service->bookings_id,
       'Cancelled Service',
       $service->booking_status_label ?: 'Cancelled',
-      "Cancelled {$serviceName} on booking {$service->booking_code}. Reason: {$reason}"
+      $reason
     );
 
     return response()->json([
@@ -2746,13 +2779,18 @@ class booking extends Controller
   }
 
   /**
-   * Undoes cancelBookingService() — clears cancelled_at/cancel_reason so
-   * the service goes back to whatever stage its floor/start/finish fields
-   * still say it's at (typically Checked In, since a service can only be
-   * cancelled before it's started). Shares Manage Assignment's Undo
-   * button with the assigned/started/finished steps (see
-   * assignmentUndoLabels' 'cancelled' entry client-side), not a separate
-   * action, since it's the same "step back one stage" concept.
+   * Undoes cancelBookingService() — clears cancelled_at/cancel_reason.
+   * cancelBookingService() now also wipes the row's floor/room/placement
+   * fields (see its own comment for why), so this lands back at Checked
+   * In with the placement gone — a floor/room has to be assigned again
+   * either way. The therapist itself only survives that wipe when
+   * selection_mode was 'request' (the client had specifically asked for
+   * them), so a request-mode row comes back still pointing at that same
+   * therapist awaiting placement; an ordinary assignment-mode row comes
+   * back fully unassigned. Shares Manage Assignment's Undo button with
+   * the assigned/started/finished steps (see assignmentUndoLabels'
+   * 'cancelled' entry client-side), not a separate action, since it's the
+   * same "step back one stage" concept.
    */
   public function uncancelBookingService(Request $request)
   {
@@ -2789,7 +2827,7 @@ class booking extends Controller
       $service->bookings_id,
       'Uncancelled Service',
       $service->booking_status_label ?: 'Checked In',
-      "Uncancelled {$serviceName} on booking {$service->booking_code}. Reason: {$reason}"
+      $reason
     );
 
     return response()->json([
@@ -2961,18 +2999,19 @@ class booking extends Controller
         ->where('booking_services.id', '!=', $serviceRowId)
         ->where('bookings.statuses_id', '!=', 26)
         ->whereDate('bookings.booking_date', $bookingDate)
-        ->pluck('booking_services.planned_start_time');
+        ->select('booking_services.planned_start_time', 'bookings.booking_code')
+        ->get();
 
-      foreach ($otherClientServicesToday as $otherStartTime) {
-        if (!$otherStartTime) {
+      foreach ($otherClientServicesToday as $otherRow) {
+        if (!$otherRow->planned_start_time) {
           continue;
         }
 
-        $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+        $otherMinutes = ((int) substr($otherRow->planned_start_time, 0, 2)) * 60 + (int) substr($otherRow->planned_start_time, 3, 2);
 
         if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
           return response()->json([
-            'message' => "This client already has another service starting within {$gapMinutes} minutes of {$startTime}.",
+            'message' => "{$this->clientLabelForConflict($service->clients_id)} already has another service (Booking {$otherRow->booking_code}) starting within {$gapMinutes} minutes of {$startTime}.",
           ], 422);
         }
       }
@@ -3000,7 +3039,6 @@ class booking extends Controller
       ? "{$therapist->name} is already assigned to another service today — consider giving another therapist a chance."
       : null;
 
-    $ticketNo = $service->ticket_no ?: $this->generateAssignmentTicketNo($service->booking_type);
     $assignedAt = now();
 
     DB::table('booking_services')
@@ -3008,7 +3046,6 @@ class booking extends Controller
       ->update([
         'therapists_id' => $therapist->id,
         'selection_mode' => $selectionMode,
-        'ticket_no' => $ticketNo,
         'assignment_remark' => $remark,
         'floor' => $floor,
         'spa_rooms_id' => $room->id ?? null,
@@ -3019,23 +3056,23 @@ class booking extends Controller
     // Assigning a therapist/floor/room only stages the service — it moves
     // to In Service (and the service clock starts) once Start Service is
     // triggered separately, so Front Desk can prep an assignment ahead of
-    // the therapist actually beginning.
-    $roomNote = $room ? ", Room: {$room->name}" : '';
+    // the therapist actually beginning. The ticket number itself isn't
+    // generated until finishBookingService() — nothing to print until the
+    // service has actually happened.
     $this->applyBookingStatusChange(
       [$service->bookings_id],
       28,
       'Assigned',
       'Therapist Assigned',
-      "Assigned {$therapist->name} (Ticket {$ticketNo}), Floor: {$floor}{$roomNote}. Remark: {$remark}"
+      $remark
     );
 
     $this->autoCreateMaterialIssueRequest($serviceRowId, $service->bookings_id, $service->services_id);
 
     return response()->json([
-      'message' => "Assigned {$therapist->name}. Ticket {$ticketNo}.",
+      'message' => "Assigned {$therapist->name}.",
       'therapist_id' => $therapist->id,
       'therapist_name' => $therapist->name,
-      'ticket_no' => $ticketNo,
       'assignment_remark' => $remark,
       'floor' => $floor,
       'room_name' => $room->name ?? null,
@@ -3044,6 +3081,127 @@ class booking extends Controller
       'status_id' => 28,
       'status_name' => 'Assigned',
       'warning' => $repeatAssignmentWarning,
+    ]);
+  }
+
+  /**
+   * Adjusts an already-Assigned (not yet Started) service's planned start
+   * time — everything else about the assignment (therapist/floor/room)
+   * stays put. Reuses the exact same past-time, therapist-gap, and
+   * client-gap rules assignTherapistToBookingService() enforces at the
+   * initial Assign, just scoped to this one field instead of the whole
+   * assignment.
+   */
+  public function updateAssignmentPlannedStartTime(Request $request)
+  {
+    $serviceRowId = $request->input('booking_service_id');
+    $startTime = trim((string) $request->input('start_time', ''));
+
+    if (!preg_match('/^\d{2}:\d{2}$/', $startTime)) {
+      return response()->json(['message' => 'Start time is required.'], 422);
+    }
+
+    $service = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->where('booking_services.id', $serviceRowId)
+      ->select('booking_services.*', 'bookings.statuses_id as booking_status_id')
+      ->first();
+
+    if (!$service) {
+      return response()->json(['message' => 'Booking service not found.'], 404);
+    }
+
+    if ($service->cancelled_at) {
+      return response()->json(['message' => 'This service has been cancelled.'], 422);
+    }
+
+    if ((int) $service->booking_status_id === 26) {
+      return response()->json(['message' => 'This booking has been cancelled.'], 422);
+    }
+
+    if ($service->service_start_time) {
+      return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
+    }
+
+    if (empty($service->therapists_id) || empty($service->floor)) {
+      return response()->json(['message' => 'Assign a therapist, floor, and room before setting a start time.'], 422);
+    }
+
+    $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
+    $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
+    $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
+
+    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
+      return response()->json(['message' => 'Start time cannot be in the past.'], 422);
+    }
+
+    $isRequest = $service->selection_mode === 'request';
+    $bookingTimeSetting = $this->getBookingTimeSetting();
+    $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
+    $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
+
+    if (!$isRequest) {
+      $otherAssignedToday = DB::table('booking_services')
+        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+        ->where('booking_services.therapists_id', $service->therapists_id)
+        ->where('booking_services.id', '!=', $serviceRowId)
+        ->where('bookings.statuses_id', '!=', 26)
+        ->whereNull('booking_services.cancelled_at')
+        ->whereDate('bookings.booking_date', $bookingDate)
+        ->pluck('booking_services.planned_start_time');
+
+      foreach ($otherAssignedToday as $otherStartTime) {
+        if (!$otherStartTime) {
+          continue;
+        }
+
+        $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
+
+        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
+          return response()->json([
+            'message' => "{$therapist->name} already has another service starting within {$gapMinutes} minutes of {$startTime}.",
+          ], 422);
+        }
+      }
+    }
+
+    if (!empty($service->clients_id)) {
+      $otherClientServicesToday = DB::table('booking_services')
+        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+        ->where('booking_services.clients_id', $service->clients_id)
+        ->where('booking_services.id', '!=', $serviceRowId)
+        ->where('bookings.statuses_id', '!=', 26)
+        ->whereDate('bookings.booking_date', $bookingDate)
+        ->select('booking_services.planned_start_time', 'bookings.booking_code')
+        ->get();
+
+      foreach ($otherClientServicesToday as $otherRow) {
+        if (!$otherRow->planned_start_time) {
+          continue;
+        }
+
+        $otherMinutes = ((int) substr($otherRow->planned_start_time, 0, 2)) * 60 + (int) substr($otherRow->planned_start_time, 3, 2);
+
+        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
+          return response()->json([
+            'message' => "{$this->clientLabelForConflict($service->clients_id)} already has another service (Booking {$otherRow->booking_code}) starting within {$gapMinutes} minutes of {$startTime}.",
+          ], 422);
+        }
+      }
+    }
+
+    DB::table('booking_services')
+      ->where('id', $serviceRowId)
+      ->update([
+        'planned_start_time' => $startTime,
+        'updated_at' => now(),
+      ]);
+
+    $this->logBookingAction($service->bookings_id, 'Updated Start Time', 'Assigned', '');
+
+    return response()->json([
+      'message' => 'Start time updated.',
+      'planned_start_time' => $startTime,
     ]);
   }
 
@@ -3096,7 +3254,6 @@ class booking extends Controller
       return response()->json(['message' => 'This therapist is already in another service — finish it before starting this one.'], 422);
     }
 
-    $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
     $startTime = now();
 
     DB::table('booking_services')
@@ -3111,7 +3268,7 @@ class booking extends Controller
       19,
       'In Service',
       'Service Started',
-      'Service started for ' . ($therapist->name ?? 'assigned therapist') . '.'
+      ''
     );
 
     return response()->json([
@@ -3149,11 +3306,17 @@ class booking extends Controller
     }
 
     $finishTime = now();
+    // Generated here rather than at Assign — nothing to print until the
+    // service has actually happened. Reuses an existing ticket_no if one
+    // is somehow already on the row (e.g. finish undone and redone)
+    // rather than burning a fresh sequential number for the same service.
+    $ticketNo = $service->ticket_no ?: $this->generateAssignmentTicketNo($service->booking_type);
 
     DB::table('booking_services')
       ->where('id', $serviceRowId)
       ->update([
         'service_finish_time' => $finishTime,
+        'ticket_no' => $ticketNo,
         'updated_at' => $finishTime,
       ]);
 
@@ -3162,12 +3325,13 @@ class booking extends Controller
       20,
       'Service Completed',
       'Service Finished',
-      'Service marked as completed.'
+      ''
     );
 
     return response()->json([
-      'message' => 'Service marked as completed.',
+      'message' => "Service marked as completed. Ticket {$ticketNo}.",
       'service_finish_time' => $finishTime->toDateTimeString(),
+      'ticket_no' => $ticketNo,
       'status_id' => 20,
       'status_name' => 'Service Completed',
     ]);
@@ -3209,8 +3373,6 @@ class booking extends Controller
       return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
     }
 
-    $therapistName = optional(DB::table('employees')->where('id', $service->therapists_id)->first())->name;
-
     // therapists_id is deliberately left intact — a Request-mode row can
     // already carry one while still "pending" (see the Therapist &
     // Placement table's own !floor check), and re-showing the same
@@ -3247,14 +3409,12 @@ class booking extends Controller
       $statusName = $anyStarted ? 'In Service' : 'Assigned';
     }
 
-    $logReason = ($therapistName ? "Unassigned {$therapistName}." : 'Therapist assignment undone.') . " Reason: {$reason}";
-
     $this->applyBookingStatusChange(
       [$service->bookings_id],
       $statusId,
       $statusName,
       'Undo Assign Therapist',
-      $logReason
+      $reason
     );
 
     $this->autoRejectMaterialIssueRequest($serviceRowId, $service->bookings_id, $reason);
@@ -3392,7 +3552,7 @@ class booking extends Controller
       19,
       'In Service',
       'Undo Finish Service',
-      "Service completion undone. Reason: {$reason}"
+      $reason
     );
 
     return response()->json([
@@ -3457,7 +3617,7 @@ class booking extends Controller
       $statusId,
       $statusName,
       'Undo Start Service',
-      "Service start undone. Reason: {$reason}"
+      $reason
     );
 
     return response()->json([
@@ -4087,13 +4247,7 @@ class booking extends Controller
           $bookingId,
           $isCheckIn ? 'Checked In Booking' : ($isReschedule ? 'Rescheduled Booking' : 'Edited Booking'),
           $marksCheckedIn ? 'Checked In' : 'Booked',
-          $isCheckIn
-            ? 'Booking checked in from booking information actions'
-            : ($isReschedule
-              ? 'Booking rescheduled and reset to Booked'
-              : ($hasDirectBooking
-                ? 'Booking edited and checked in from direct booking'
-                : 'Booking edited from booking information actions'))
+          ''
         );
       } else {
         $bookingCode = $this->generateBookingCode();
@@ -4115,9 +4269,7 @@ class booking extends Controller
           $bookingId,
           'Created Booking',
           $hasDirectBooking ? 'Checked In' : 'Booked',
-          $hasDirectBooking
-            ? 'Booking created and checked in from direct booking'
-            : 'Booking created from booking add form'
+          ''
         );
       }
 

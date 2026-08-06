@@ -9201,24 +9201,24 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
         }
 
         // Reschedule reuses the Edit modal pre-filled with the booking's existing
-        // Date/Time (rather than blank fields) — but the Update button must stay
-        // disabled until the user has explicitly picked EITHER the Date or a
-        // Time through the pickers, even if what they pick turns out to be the
-        // same value the booking already had. Tracked as "touched" flags (set
-        // only by genuine user interaction — see bookingToggleEthPicker's select
+        // Date/Time (rather than blank fields), and the user must explicitly pick
+        // EITHER the Date or a Time through the pickers before Update actually
+        // reschedules anything — even if what they pick turns out to be the same
+        // value the booking already had. Tracked as "touched" flags (set only by
+        // genuine user interaction — see bookingToggleEthPicker's select
         // callback, the native #booking_date change handler, and Booking Time's
         // own flatpickr onChange (initBookingServiceTimeFlatpickr) rather than
         // comparing values, so a re-confirmed original date/time still counts
         // as an explicit choice.
+        //
+        // This used to hard-disable #saveBookingBtn via the disabled property
+        // instead of just tracking state — but a genuinely disabled button never
+        // fires a click event at all in the browser, so clicking it did nothing
+        // and never showed the user any explanation. validateBookingPayload()
+        // now enforces this same rule (see its own rescheduleMode check) and
+        // toasts a real message, so the button stays clickable and this
+        // function is just bookkeeping.
         function syncRescheduleSaveButtonState() {
-            if (!$('#bookingModal').data('rescheduleMode')) {
-                return;
-            }
-
-            const dateTouched = !!$('#bookingModal').data('rescheduleDateTouched');
-            const timeTouched = !!$('#bookingModal').data('rescheduleTimeTouched');
-
-            $('#saveBookingBtn').prop('disabled', !(dateTouched || timeTouched));
         }
 
         function bookingPositionEthPicker() {
@@ -10620,43 +10620,17 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 return minutes + ' min';
             }
 
-            // planned_start_time is a bare "HH:MM:SS" TIME column (the time
-            // staff picked at Assign), not a full datetime — formatAssignmentDateTime()
-            // above can't parse that (new Date("14:30:00") is invalid), so
-            // this reads the hour/minute directly instead of going through
-            // Date at all.
-            function formatAssignmentPlannedTime(value) {
-                const match = /^(\d{2}):(\d{2})/.exec(String(value || ''));
-
-                if (!match) {
-                    return null;
-                }
-
-                const hour24 = parseInt(match[1], 10);
-                const period = hour24 >= 12 ? 'PM' : 'AM';
-                const hour12 = ((hour24 + 11) % 12) + 1;
-
-                return hour12 + ':' + match[2] + ' ' + period;
-            }
-
             // service_start_time is only set once Start Service actually
-            // runs — before that, an already-Assigned/read-only row has a
-            // planned_start_time (the time staff picked at Assign) instead,
-            // so a "Start Time" cell doesn't sit at "N/A" for the entire
-            // Assigned/In-Service-pending window even though a time was in
-            // fact chosen. "(planned)" distinguishes it from an actual
-            // start so it doesn't read as the service already being under
-            // way.
+            // runs — shown as N/A until then, even though an already-
+            // Assigned row has a planned_start_time (the time staff picked
+            // at Assign) sitting on it, so this column never reads as the
+            // service already being under way before it actually is.
             function assignmentStartTimeCell(item) {
                 if (item.service_start_time) {
                     return bookingInfoEscape(formatAssignmentDateTime(item.service_start_time, 'time'));
                 }
 
-                const planned = formatAssignmentPlannedTime(item.planned_start_time);
-
-                return planned
-                    ? bookingInfoEscape(planned) + ' <span class="text-muted small">(planned)</span>'
-                    : 'N/A';
+                return 'N/A';
             }
 
 
@@ -10982,7 +10956,21 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         <i class="fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i>
                     </a>`;
 
-                return $(
+                // Assigned-but-not-started is the only state a start time is
+                // still just a plan, not history — clickable here to adjust
+                // it (opens a flatpickr, saves immediately via
+                // initAssignmentPlannedTimeFlatpickr below) instead of
+                // read-only text. Once actually Started/Finished/Cancelled,
+                // assignmentStartTimeCell(item) below shows the real
+                // service_start_time (or N/A) same as everywhere else —
+                // editing that here wouldn't make sense; Undo Start Service
+                // is what steps that back.
+                const startTimeFieldHtml = state === 'assigned'
+                    ? '<input type="text" class="form-control form-control-sm flatpickr-time assignment-therapist-planned-time-input" data-service-id="' + item.id + '" placeholder="N/A" autocomplete="off">' +
+                      '<small class="text-danger d-block assignment-therapist-planned-time-error"></small>'
+                    : assignmentStartTimeCell(item);
+
+                const $row = $(
                     '<div class="card assignment-therapist-item-block assignment-therapist-existing-row" data-service-id="' + item.id + '" data-state="' + state + '" data-clients-id="' + (item.clients_id || '') + '">' +
                         '<div class="card-body">' +
                             '<div class="assignment-therapist-card-header">' +
@@ -11005,7 +10993,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                                     : '')) +
                                 assignmentTherapistField('Floor', bookingInfoEscape(item.floor || 'N/A')) +
                                 assignmentTherapistField('Room', bookingInfoEscape(item.room_name || 'N/A')) +
-                                assignmentTherapistField('Start Time', assignmentStartTimeCell(item)) +
+                                assignmentTherapistField('Start Time', startTimeFieldHtml) +
                                 // Grouped into one grid cell (see
                                 // .assignment-therapist-field-combo) so Time
                                 // Used always renders right beside Finish
@@ -11025,6 +11013,27 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         '</div>' +
                     '</div>'
                 );
+
+                if (state === 'assigned') {
+                    // Same "not before now / not before this client's own
+                    // check-in" floor renderAssignmentTherapistItems() computes
+                    // for a still-pending row's own Start Time picker — recomputed
+                    // here since this function doesn't share that scope.
+                    const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
+                    const isTodayForPlannedTime = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
+                    const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
+                    const plannedTimeFloorCandidates = [];
+                    if (isTodayForPlannedTime) { plannedTimeFloorCandidates.push(getCurrentTimeHHMM()); }
+                    if (checkInMatch) { plannedTimeFloorCandidates.push(checkInMatch[1]); }
+                    const plannedTimeMin = plannedTimeFloorCandidates.length
+                        ? plannedTimeFloorCandidates.sort().slice(-1)[0]
+                        : null;
+                    const plannedTimePreset = item.planned_start_time ? String(item.planned_start_time).slice(0, 5) : null;
+
+                    initAssignmentPlannedTimeFlatpickr($row.find('.assignment-therapist-planned-time-input'), plannedTimeMin, plannedTimePreset);
+                }
+
+                return $row;
             }
 
             // Hidden by default, only shown when the currently-checked
@@ -11055,7 +11064,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 // uncancelBookingService()) — but it shares this same
                 // single Undo button/click handler rather than a separate
                 // one, so it lives in this map too.
-                cancelled: 'Uncancel'
+                cancelled: 'Undo Cancel Service'
             };
 
             // Which "bucket" a card's checkbox belongs to for same-status
@@ -11073,48 +11082,74 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             }
 
             function syncAssignmentTherapistActionsVisibility() {
-                const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
-                const $checkedBlock = $checked.length ? $checked.closest('.assignment-therapist-item-block') : null;
-                const state = $checkedBlock ? $checkedBlock.data('state') : null;
-                const isNewRow = !!$checkedBlock && $checkedBlock.hasClass('assignment-therapist-new-row');
+                try {
+                    const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
+                    const $checkedBlocks = $checked.length ? $checked.closest('.assignment-therapist-item-block') : $();
+                    
+                    // Determine the state(s) of checked rows
+                    const checkedStates = new Set();
+                    $checkedBlocks.each(function() {
+                        checkedStates.add($(this).data('state'));
+                    });
+                    
+                    // For single-state operations, use the first checked block's state
+                    const $firstCheckedBlock = $checkedBlocks.first();
+                    const state = $firstCheckedBlock.length ? $firstCheckedBlock.data('state') : null;
+                    const isNewRow = !!$firstCheckedBlock.length && $firstCheckedBlock.hasClass('assignment-therapist-new-row');
+                    
+                    // Mixed state: pending + assigned (both cancellable)
+                    const isMixedCancellableState = checkedStates.size > 1 && 
+                        (checkedStates.has('pending') || checkedStates.has('assigned')) &&
+                        !checkedStates.has('started') && !checkedStates.has('finished') && !checkedStates.has('cancelled');
 
-                $('#assignment_therapist_start_service_action').toggle(state === 'assigned');
-                $('#assignment_therapist_finish_service_action').toggle(state === 'started');
-                $('#assignment_therapist_undo_assign_action')
-                    .toggle(!!assignmentUndoLabels[state])
-                    .html('<i class="fa-solid fa-rotate-left mr-50"></i> ' + (assignmentUndoLabels[state] || 'Undo'));
+                    // Start/Finish/Undo require same state
+                    $('#assignment_therapist_start_service_action').toggle(checkedStates.size === 1 && state === 'assigned');
+                    $('#assignment_therapist_finish_service_action').toggle(checkedStates.size === 1 && state === 'started');
+                    $('#assignment_therapist_undo_assign_action')
+                        .toggle(checkedStates.size === 1 && !!assignmentUndoLabels[state])
+                        .html('<i class="fa-solid fa-rotate-left mr-50"></i> ' + (assignmentUndoLabels[state] || 'Undo'));
 
-                // Same rule as Start/Finish/Undo above — Assign only ever acts
-                // on checked rows sharing one state (see the change handler
-                // below), so it only makes sense to show it once at least
-                // one is actually checked (or there's just the one row,
-                // pre-checked for you) and that state is something Assign
-                // can act on: still-pending, or a brand-new "+ Add Service"
-                // row (which has no data-state
-                // of its own yet since it isn't a real service until saved).
-                $('#assignment_therapist_confirm_btn')
-                    .toggle(state === 'pending' || isNewRow)
-                    .html('<i class="fa-solid fa-user-check mr-50"></i> ' + (isNewRow ? 'Save' : 'Assign'));
+                    // Assign only for pending/new rows (same state)
+                    $('#assignment_therapist_confirm_btn')
+                        .toggle(checkedStates.size === 1 && (state === 'pending' || isNewRow))
+                        .html('<i class="fa-solid fa-user-check mr-50"></i> ' + (isNewRow ? 'Save' : 'Assign'));
 
-                // Row-scoped (see cancelBookingService()) — exactly one
-                // row checked, not a brand-new unsaved "+ Add Service" row,
-                // and not yet started/finished/already-cancelled
-                // (cancelling something already in progress or already
-                // cancelled isn't what this is for; Undo above covers both
-                // walking a started/finished row back and restoring an
-                // already-cancelled one).
-                $('#assignment_therapist_cancel_booking_action')
-                    .toggle($checked.length === 1 && !isNewRow && state !== 'started' && state !== 'finished' && state !== 'cancelled');
+                    // Multi-select enabled for cancel — when all non-cancelled rows
+                    // are selected, show "Booking Cancel" and cancel the entire booking.
+                    // When only some rows are selected, show "Service Cancel" and cancel
+                    // only those services. Not shown for started/finished/already-cancelled rows.
+                    const $allRows = $('#assignment_therapist_items_container .assignment-therapist-item-block').not('.assignment-therapist-new-row');
+                    const $nonCancelledRows = $allRows.filter(function() {
+                        const rowState = $(this).data('state');
+                        return rowState !== 'cancelled' && rowState !== 'started' && rowState !== 'finished';
+                    });
+                    const allNonCancelledSelected = $nonCancelledRows.length > 0 && 
+                        $checked.length === $nonCancelledRows.length &&
+                        $nonCancelledRows.filter(function() { 
+                            return $(this).find('.assignment-therapist-item-select-row').is(':checked');
+                        }).length === $nonCancelledRows.length;
+                    
+                    const showCancelButton = $checked.length >= 1 && !isNewRow && 
+                        (state === 'assigned' || state === 'pending' || isMixedCancellableState);
+                    const cancelButtonText = allNonCancelledSelected ? 'Booking Cancel' : 'Service Cancel';
+                    
+                    $('#assignment_therapist_cancel_booking_action')
+                        .toggle(showCancelButton)
+                        .html('<i class="fa-solid fa-ban mr-50"></i> ' + cancelButtonText)
+                        .data('is-full-booking-cancel', allNonCancelledSelected);
 
-                // Only one card in the whole list (the same "nothing to
-                // choose between" case the pre-check above cares about) —
-                // hide its Remove Service button too, since removing the
-                // only service left on the booking isn't something to
-                // offer one click away (the backend's own remove-service
-                // endpoint blocks it outright anyway; this just keeps the
-                // button from being visible when it can never actually work).
-                const totalCards = $('#assignment_therapist_items_container .assignment-therapist-item-block').length;
-                $('#assignment_therapist_items_container .assignment-therapist-remove-row-btn').closest('.assignment-therapist-card-action').toggle(totalCards > 1);
+                    // Only one card in the whole list (the same "nothing to
+                    // choose between" case the pre-check above cares about) —
+                    // hide its Remove Service button too, since removing the
+                    // only service left on the booking isn't something to
+                    // offer one click away (the backend's own remove-service
+                    // endpoint blocks it outright anyway; this just keeps the
+                    // button from being visible when it can never actually work).
+                    const totalCards = $('#assignment_therapist_items_container .assignment-therapist-item-block').length;
+                    $('#assignment_therapist_items_container .assignment-therapist-remove-row-btn').closest('.assignment-therapist-card-action').toggle(totalCards > 1);
+                } catch (error) {
+                    console.error('Error in syncAssignmentTherapistActionsVisibility:', error);
+                }
             }
 
             // Start Time is a free time picker (same flatpickr-time pattern
@@ -11159,9 +11194,8 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 // already has a value to keep re-parsing (a preset start
                 // time for an existing row, not a brand-new blank one).
                 let firingChange = false;
-                const shouldSetCurrentTime = !presetValue;
 
-                const fp = $input.flatpickr({
+                $input.flatpickr({
                     enableTime: true,
                     noCalendar: true,
                     appendTo: document.body,
@@ -11177,6 +11211,10 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // same 1-minute freedom.
                     minuteIncrement: 1,
                     minTime: minTime || undefined,
+                    // No auto-filled "now" default for a blank field anymore
+                    // — stays empty until staff actually pick a time, same as
+                    // Start Time everywhere else in this modal now shows N/A
+                    // rather than a value nobody chose yet.
                     defaultDate: presetValue || undefined,
                     onChange: function () {
                         if (firingChange) {
@@ -11193,11 +11231,75 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         firingChange = false;
                     }
                 });
+            }
 
-                // Set current time for new assignment rows that have no preset value
-                if (shouldSetCurrentTime && fp) {
-                    fp.setDate(getCurrentTimeHHMM(), false);
+            // Start Time on an already-Assigned (not yet Started) row's card
+            // — unlike initAssignmentStartTimeFlatpickr() above (which just
+            // stages a value for the pending row's own "Assign" submit),
+            // picking a time here saves immediately via AJAX, since there's
+            // no separate submit step for an existing row.
+            function initAssignmentPlannedTimeFlatpickr($input, minTime, presetValue) {
+                if (!$.fn.flatpickr || !$input || !$input.length) {
+                    return;
                 }
+
+                const serviceId = $input.data('service-id');
+                const $error = $input.siblings('.assignment-therapist-planned-time-error');
+                const use12Hour = bookingTimeFormat === '12h';
+                let savedValue = presetValue || null;
+
+                const fp = $input.flatpickr({
+                    enableTime: true,
+                    noCalendar: true,
+                    appendTo: document.body,
+                    time_24hr: false,
+                    dateFormat: 'H:i',
+                    altInput: use12Hour,
+                    altFormat: 'h:i K',
+                    altInputClass: 'form-control form-control-sm',
+                    minuteIncrement: 1,
+                    minTime: minTime || undefined,
+                    defaultDate: presetValue || undefined,
+                    onChange: function (selectedDates, dateStr) {
+                        if (!dateStr || dateStr === savedValue) {
+                            return;
+                        }
+
+                        $error.text('');
+
+                        $.post("{{ url('/booking/assignment-update-start-time') }}", {
+                            _token: $('input[name="_token"]').first().val(),
+                            booking_service_id: serviceId,
+                            start_time: dateStr
+                        }).done(function (response) {
+                            savedValue = dateStr;
+
+                            const item = (activeAssignmentBookingItems || []).find(function (row) {
+                                return String(row.id) === String(serviceId);
+                            });
+                            if (item) {
+                                item.planned_start_time = dateStr + ':00';
+                            }
+
+                            if (typeof toastr !== 'undefined') {
+                                toastr.success(response.message || 'Start time updated.');
+                            }
+                        }).fail(function (xhr) {
+                            const message = xhr.responseJSON?.message || 'Failed to update start time.';
+                            $error.text(message);
+                            if (typeof toastr !== 'undefined') {
+                                toastr.error(message);
+                            }
+                            // Revert to whatever was last actually saved rather
+                            // than leaving the field showing a pick that failed.
+                            if (savedValue) {
+                                fp.setDate(savedValue, false);
+                            } else {
+                                fp.clear(false);
+                            }
+                        });
+                    }
+                });
             }
 
             // flatpickr's own outside-click-close should already handle this,
@@ -11221,13 +11323,15 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     return;
                 }
 
-                // Both the pending-row Start Time field and the brand-new
-                // "+ Add Service" row's own Booking Time field use this
-                // same flatpickr setup (see initAssignmentStartTimeFlatpickr()
-                // and addNewAssignmentTherapistRow()) — only the former was
-                // covered here before, which is why a new row's calendar
-                // stayed open no matter where else you clicked.
-                $('#assignment_therapist_items_container .assignment-therapist-item-start-time, #assignment_therapist_items_container .assignment-therapist-item-new-booked-time').each(function () {
+                // The pending-row Start Time field, the "+ Add Service" row's
+                // own Booking Time field, and an already-Assigned row's own
+                // editable Start Time all use the same appendTo:document.body
+                // flatpickr setup (see initAssignmentStartTimeFlatpickr(),
+                // addNewAssignmentTherapistRow(), and
+                // initAssignmentPlannedTimeFlatpickr()) — every one of them
+                // needs covering here, or its calendar stays open no matter
+                // where else you click.
+                $('#assignment_therapist_items_container .assignment-therapist-item-start-time, #assignment_therapist_items_container .assignment-therapist-item-new-booked-time, #assignment_therapist_items_container .assignment-therapist-planned-time-input').each(function () {
                     const fp = this._flatpickr;
                     if (fp && fp.isOpen) {
                         fp.close();
@@ -11307,7 +11411,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
                     const nowHHMMForAssign = getCurrentTimeHHMM();
 
-                    // Already-assigned/started/finished rows render read-only
+                    // Already-assigned/started/finished/cancelled rows render read-only
                     // (see renderAssignmentTherapistExistingRow above) and
                     // aren't added to the returned `blocks` array: only
                     // pending rows go through the therapist/floor/room AJAX
@@ -11315,7 +11419,8 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // selectable (for the footer's Start/Finish/Undo
                     // buttons) but not submitted the same way.
                     combined.forEach(function (item) {
-                        if (item.floor) {
+                        // Cancelled services or services with floor assignment render as existing/read-only rows
+                        if (item.floor || item.cancelled_at) {
                             $container.append(renderAssignmentTherapistExistingRow(item, ++rowNumber));
                             return;
                         }
@@ -12409,22 +12514,37 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             // on every one of them; checking a row in a different state
             // clears whatever was checked before, since a batch action can
             // only ever run against rows sharing one state at a time.
+            // Exception: pending and assigned can be checked together for
+            // multi-service/booking cancel operations.
             $(document).on('change', '#assignment_therapist_items_container .assignment-therapist-item-select-row', function () {
-                if ($(this).is(':checked')) {
-                    const groupKey = assignmentRowGroupKey($(this).closest('.assignment-therapist-item-block'));
+                try {
+                    if ($(this).is(':checked')) {
+                        const $thisBlock = $(this).closest('.assignment-therapist-item-block');
+                        const groupKey = assignmentRowGroupKey($thisBlock);
+                        const thisState = $thisBlock.data('state');
 
-                    $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
-                        .not(this)
-                        .each(function () {
-                            const $otherBlock = $(this).closest('.assignment-therapist-item-block');
+                        $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked')
+                            .not(this)
+                            .each(function () {
+                                const $otherBlock = $(this).closest('.assignment-therapist-item-block');
+                                const otherGroupKey = assignmentRowGroupKey($otherBlock);
+                                const otherState = $otherBlock.data('state');
+                                
+                                // Allow pending and assigned to be checked together (for cancel)
+                                const bothCancellable = 
+                                    ((thisState === 'pending' || thisState === 'assigned') && 
+                                     (otherState === 'pending' || otherState === 'assigned'));
 
-                            if (assignmentRowGroupKey($otherBlock) !== groupKey) {
-                                $(this).prop('checked', false);
-                            }
-                        });
+                                if (otherGroupKey !== groupKey && !bothCancellable) {
+                                    $(this).prop('checked', false);
+                                }
+                            });
+                    }
+
+                    syncAssignmentTherapistActionsVisibility();
+                } catch (error) {
+                    console.error('Error in assignment checkbox change handler:', error);
                 }
-
-                syncAssignmentTherapistActionsVisibility();
             });
 
             $('#assignment_therapist_confirm_btn').on('click', function () {
@@ -13298,41 +13418,55 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 });
             });
 
-            // Row-scoped, like Remove Service — cancels just the one
-            // checked service (see cancelBookingService()), not the whole
-            // booking the way this used to work (bookings.statuses_id = 26,
-            // taking every service down with it). Only ever visible (see
-            // syncAssignmentTherapistActionsVisibility()) with exactly one
-            // row checked and not yet started, since cancelling something
-            // already in progress isn't what this is for. Rebuilds the
-            // cards in place on success (refreshAfterAssignmentServiceAction)
-            // instead of closing the modal — the other services on this
-            // booking, if any, are untouched and still belong here.
+            // Multi-select cancel — when all non-cancelled rows are selected,
+            // cancels the entire booking (bookings.statuses_id = 26). When only
+            // some rows are selected, cancels just those specific services (see
+            // cancelBookingService()). Rebuilds the cards in place on success
+            // (refreshAfterAssignmentServiceAction) instead of closing the modal.
             $('#assignment_therapist_cancel_booking_action').on('click', function (e) {
                 e.preventDefault();
 
                 const $checked = $('#assignment_therapist_items_container .assignment-therapist-item-select-row:checked');
+                const isFullBookingCancel = $(this).data('is-full-booking-cancel');
 
-                if ($checked.length !== 1) {
+                if ($checked.length < 1) {
                     return;
                 }
 
-                const $block = $checked.closest('.assignment-therapist-item-block');
-                const serviceId = $block.data('service-id');
+                const $blocks = $checked.closest('.assignment-therapist-item-block');
+                const serviceIds = [];
+                const serviceNames = [];
 
-                if (!serviceId) {
-                    return;
-                }
-
-                const item = (activeAssignmentBookingItems || []).find(function (row) {
-                    return String(row.id) === String(serviceId);
+                $blocks.each(function() {
+                    const serviceId = $(this).data('service-id');
+                    if (serviceId) {
+                        serviceIds.push(serviceId);
+                        const item = (activeAssignmentBookingItems || []).find(function (row) {
+                            return String(row.id) === String(serviceId);
+                        });
+                        if (item && item.service_name) {
+                            serviceNames.push(bookingInfoEscape(item.service_name));
+                        }
+                    }
                 });
-                const serviceName = item ? bookingInfoEscape(item.service_name || 'this service') : 'this service';
+
+                if (serviceIds.length === 0) {
+                    return;
+                }
+
+                const title = isFullBookingCancel ? 'Cancel Booking' : 'Cancel Service' + (serviceIds.length > 1 ? 's' : '');
+                const message = isFullBookingCancel 
+                    ? 'Are you sure you want to cancel this entire booking? All services will be cancelled.'
+                    : 'Are you sure you want to cancel ' + 
+                      (serviceIds.length === 1 
+                        ? serviceNames[0] || 'this service'
+                        : serviceIds.length + ' service(s)') + 
+                      '? This can\'t be undone from here.';
 
                 showBookingActionConfirmation({
-                    title: 'Cancel Service',
-                    message: 'Are you sure you want to cancel ' + serviceName + '? This can\'t be undone from here.',
-                    confirmText: 'Cancel Service',
+                    title: title,
+                    message: message,
+                    confirmText: title,
                     requireReason: true,
                     reasonPlaceholder: 'Enter cancel reason',
                     reasonError: 'Cancel reason is required.',
@@ -13341,24 +13475,77 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         $action.addClass('disabled').attr('aria-disabled', 'true');
                         blockUI(assignmentModalBlockTarget(), 'Cancelling Please Wait...');
 
-                        $.post("{{ url('/booking/assignment-cancel-service') }}", {
-                            _token: $('input[name="_token"]').first().val(),
-                            booking_service_id: serviceId,
-                            reason: reason
-                        }).done(function (response) {
-                            if (typeof toastr !== 'undefined') {
-                                toastr.success(response.message || 'Service cancelled.');
-                            }
+                        if (isFullBookingCancel && activeAssignmentBookingId) {
+                            // Full booking cancel via status update endpoint
+                            $.post("{{ url('/booking') }}/" + encodeURIComponent(activeAssignmentBookingId) + "/status", {
+                                _token: $('input[name="_token"]').first().val(),
+                                status_id: 26,
+                                status_label: 'Cancelled',
+                                cancel_reason: reason
+                            }).done(function (response) {
+                                if (typeof toastr !== 'undefined') {
+                                    toastr.success(response.message || 'Booking cancelled.');
+                                }
 
-                            refreshAfterAssignmentServiceAction();
-                        }).fail(function (xhr) {
-                            if (typeof toastr !== 'undefined') {
-                                toastr.error(xhr.responseJSON?.message || 'Failed to cancel service.');
-                            }
-                        }).always(function () {
-                            $action.removeClass('disabled').removeAttr('aria-disabled');
-                            unblockUI(assignmentModalBlockTarget());
-                        });
+                                // Close the modal and refresh everything
+                                $('#assignment_therapist_modal').modal('hide');
+                                if (assignmentCustomersTable) {
+                                    assignmentCustomersTable.ajax.reload(null, false);
+                                }
+                                refreshAssignmentAttendanceForDate(currentAssignmentDate);
+                                refreshFrontdeskGridLive({ date: currentAssignmentDate });
+                                
+                                if (activeBookingInfoId && String(activeBookingInfoId) === String(activeAssignmentBookingId) && $('#booking_info_modal').hasClass('show')) {
+                                    loadBookingInfoDetails(activeBookingInfoId);
+                                }
+                            }).fail(function (xhr) {
+                                if (typeof toastr !== 'undefined') {
+                                    toastr.error(xhr.responseJSON?.message || 'Failed to cancel booking.');
+                                }
+                            }).always(function () {
+                                $action.removeClass('disabled').removeAttr('aria-disabled');
+                                unblockUI(assignmentModalBlockTarget());
+                            });
+                        } else {
+                            // Service-level cancel (one or more services)
+                            let remaining = serviceIds.length;
+                            let successCount = 0;
+
+                            serviceIds.forEach(function(serviceId) {
+                                $.post("{{ url('/booking/assignment-cancel-service') }}", {
+                                    _token: $('input[name="_token"]').first().val(),
+                                    booking_service_id: serviceId,
+                                    reason: reason
+                                }).done(function (response) {
+                                    successCount++;
+                                }).fail(function (xhr) {
+                                    if (typeof toastr !== 'undefined') {
+                                        toastr.error(xhr.responseJSON?.message || 'Failed to cancel service.');
+                                    }
+                                }).always(function () {
+                                    remaining--;
+                                    if (remaining === 0) {
+                                        if (successCount > 0 && typeof toastr !== 'undefined') {
+                                            toastr.success(successCount + ' service(s) cancelled.');
+                                        }
+
+                                        // Refresh all assignment tables and modals
+                                        refreshAfterAssignmentServiceAction();
+                                        
+                                        // Also refresh the therapist timing tables explicitly
+                                        if (assignmentAttendanceSpaTable) {
+                                            assignmentAttendanceSpaTable.ajax.reload(null, false);
+                                        }
+                                        if (assignmentAttendanceSalonTable) {
+                                            assignmentAttendanceSalonTable.ajax.reload(null, false);
+                                        }
+
+                                        $action.removeClass('disabled').removeAttr('aria-disabled');
+                                        unblockUI(assignmentModalBlockTarget());
+                                    }
+                                });
+                            });
+                        }
                     }
                 });
             });
@@ -13457,7 +13644,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     const tasks = response.tasks || [];
                     currentEmployeeInfoTasks = tasks;
 
-                    $('#employee_info_title').text('Employee Information — ' + (employee.name || ''));
+                    $('#employee_info_title').text('Therapist Assignment Information — ' + (employee.name || ''));
                     $('#employee_info_therapist').text(employee.name || 'N/A');
                     $('#employee_info_date').text(response.date || 'N/A');
                     $('#employee_info_task_count').text(tasks.length);
@@ -14853,9 +15040,14 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 const isConfirmedOrCheckedIn = [3, 16, 17].includes(statusId); // Confirmed, Booked, Checked In
                 const isDirectBooking = !!activeBookingInfoCard
                     && Number(activeBookingInfoCard.data('direct-booking')) === 1;
-                // Reschedule and Undo don't apply to Direct Check-In bookings — hide
-                // both regardless of status for any booking checked in directly.
-                const canUndo = (statusId === 3 || statusId === 17 || statusId === 26) && !isDirectBooking;
+                // Reschedule and "Undo Confirmation"/"Undo Check-in" don't apply to
+                // Direct Check-In bookings — hide those regardless of status for any
+                // booking checked in directly, since Direct Check-in skips the normal
+                // Booked -> Confirmed -> Checked In flow those undo. "Undo Cancelled"
+                // (status 26) is independent of that flow and applies either way —
+                // every cancelled booking in production so far happens to be a direct
+                // one, and excluding it here was hiding Undo for all of them.
+                const canUndo = statusId === 26 || ((statusId === 3 || statusId === 17) && !isDirectBooking);
                 // Cancel is available for Booked bookings, and for any booking that
                 // has reached status 17 (Checked In or Confirmed) — not just the ones
                 // checked in directly.
@@ -15697,14 +15889,23 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
 
                 showBookingActionConfirmation({
                     title: undoLabel + ' Status',
-                    message: 'Are you sure you want to return this booking to Booked?',
+                    // The actual restored status (Booked, Confirmed, or Checked
+                    // In) depends on what it was right before — the server
+                    // works that out from the action log, so this can't name
+                    // it up front without a round trip of its own.
+                    message: 'Are you sure you want to undo this? The booking will return to its status from before.',
                     confirmText: undoLabel,
                     requireReason: true,
                     reasonPlaceholder: 'Enter undo reason',
                     reasonError: 'Undo reason is required.',
                     actionSelector: '#booking_undo_action',
                     onConfirm: function ($action, confirmationMethod, reason) {
-                        updateBookingInfoStatus(16, 'Booked', 'Booking status returned to booked.', $action, {
+                        // 16/'Booked' here are just the fallback if the server
+                        // response is ever missing status_id/message — the
+                        // server (see updateStatus()'s own previous-status
+                        // lookup) is what actually decides Booked vs Confirmed
+                        // vs Checked In for a real request.
+                        updateBookingInfoStatus(16, 'Booked', 'Booking status reverted.', $action, {
                             undo_reason: reason
                         });
                     }
@@ -15942,12 +16143,34 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 let hasError = false;
                 let hasTableError = false;
 
+                // Reschedule reuses this same Edit modal pre-filled with the
+                // booking's existing Date/Time — Update must not silently
+                // no-op a reschedule where nothing was actually changed, so
+                // require the user to have touched at least one of the two
+                // pickers first (see syncRescheduleSaveButtonState()'s own
+                // comment on why this is tracked as "touched" flags rather
+                // than compared against the original values).
+                if ($('#bookingModal').data('rescheduleMode')) {
+                    const rescheduleDateTouched = !!$('#bookingModal').data('rescheduleDateTouched');
+                    const rescheduleTimeTouched = !!$('#bookingModal').data('rescheduleTimeTouched');
+
+                    if (!rescheduleDateTouched && !rescheduleTimeTouched) {
+                        return 'Please select a new booking date or time to reschedule.';
+                    }
+                }
+
                 if (!payload.booking_date) {
                     $('#booking_date-error').text('Booking date is required');
-                    hasError = true;
+                    // Returned directly (not just hasError = true) so this
+                    // actually toasts — falling through to the generic
+                    // end-of-function return would show nothing at all
+                    // unless a table-row error happened to also be present
+                    // (see hasTableError below), leaving a missing date
+                    // silently blocking Save with no visible explanation.
+                    return 'Booking date is required.';
                 } else if (payload.booking_date < getTodayDateString()) {
                     $('#booking_date-error').text('Backdate booking is not allowed');
-                    hasError = true;
+                    return 'Backdate booking is not allowed.';
                 }
 
                 const bookingTables = [
