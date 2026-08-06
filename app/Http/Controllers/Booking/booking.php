@@ -1158,7 +1158,11 @@ class booking extends Controller
       );
     }
 
-    if ($isUndo && trim($validated['undo_reason'] ?? '') === '') {
+    // Undo Confirmation/Check-in reverses something that actually happened
+    // to the client — worth a reason for the record. Undo Cancelled just
+    // restores a booking that was never actually touched, same reasoning
+    // as uncancelBookingService()'s own Undo Cancel Service.
+    if ($isUndo && $currentStatusId !== 26 && trim($validated['undo_reason'] ?? '') === '') {
       return response()->json(
         [
           'message' => 'Undo reason is required.',

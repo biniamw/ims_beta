@@ -15112,7 +15112,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 } else if (statusName === 'checked out' || statusName === 'closed') {
                     undoLabel = 'Undo Check-out';
                 } else if (statusId === 26 || statusName === 'cancelled') {
-                    undoLabel = 'Undo Cancelled';
+                    undoLabel = 'Undo Cancel';
                 }
                 $('#booking_undo_action').html('<i class="fa-solid fa-rotate-left"></i> ' + undoLabel);
             }
@@ -15910,7 +15910,12 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // it up front without a round trip of its own.
                     message: 'Are you sure you want to undo this? The booking will return to its status from before.',
                     confirmText: undoLabel,
-                    requireReason: true,
+                    // Undo Confirmation/Check-in reverses something that
+                    // actually happened to the client — worth a reason for
+                    // the record. Undo Cancelled just restores a booking
+                    // that was never actually touched, same reasoning as
+                    // Manage Assignment's own Undo Cancel Service.
+                    requireReason: Number(activeBookingInfoStatusId) !== 26,
                     reasonPlaceholder: 'Enter undo reason',
                     reasonError: 'Undo reason is required.',
                     actionSelector: '#booking_undo_action',
