@@ -6917,7 +6917,7 @@ $useEthiopianBookingCalendar = !(
                                       <label class="booking-action-check d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Mark this client for booking">
                                           <input type="checkbox" class="booking-client-mark-check">
                                       </label>
-                                      <label class="booking-action-check booking-without-service-option d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Book without service" >
+                                      <label class="booking-action-check booking-without-service-option d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Book without service" hidden>
                                           <input type="checkbox" class="booking-without-service-check">
                                           <span>W/O</span>
                                       </label>
@@ -7027,7 +7027,7 @@ $useEthiopianBookingCalendar = !(
                                     <label class="booking-action-check d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Mark this client for booking">
                                           <input type="checkbox" class="booking-client-mark-check">
                                       </label>
-                                      <label class="booking-action-check booking-without-service-option d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Book without service" >
+                                      <label class="booking-action-check booking-without-service-option d-inline-flex align-items-center mb-0 mr-50 small text-muted" title="Book without service" hidden >
                                           <input type="checkbox" class="booking-without-service-check">
                                           <span>W/O</span>
                                       </label>
