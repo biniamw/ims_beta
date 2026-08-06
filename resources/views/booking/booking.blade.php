@@ -15903,7 +15903,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 const undoLabel = $(this).text().trim() || 'Undo Booking';
 
                 showBookingActionConfirmation({
-                    title: undoLabel + ' Status',
+                    title: undoLabel === 'Undo Cancel' ? undoLabel : undoLabel + ' Status',
                     // The actual restored status (Booked, Confirmed, or Checked
                     // In) depends on what it was right before — the server
                     // works that out from the action log, so this can't name
