@@ -30,159 +30,20 @@ class DeviceController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request)
-    {
-        ini_set('max_execution_time', '30000');
-        ini_set("pcre.backtrack_limit", "500000000");
+    {        
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
         $currentdate = Carbon::today()->toDateString();
-        $country = Country::where("name","Ethiopia")->get(["name", "id"]);
-        $countrynat = Country::get(["name", "id"]);
-        $city = City::get(["city_name", "id"]);
-        $subcity=Subcity::orderBy("subcity_name","ASC")->get(["city_id","subcity_name", "id"]);
-        $departments = department::orderBy("DepartmentName","ASC")->where("Status","Active")->get(["DepartmentName", "id"]);
-        $devices = device::where("Status","Active")->whereIn("devicetype",[1])->get(["id", "DeviceName"]);
-        $services = service::orderBy("ServiceName","ASC")->where("Status","Active")->get(["ServiceName", "id"]);
-        
-        
-        $settings = DB::table('settings')->latest()->first();
-        $rprefix=$settings->EmployeePrefix;
-        $rnumber=$settings->EmployeeNumber;
-        $defpic=$settings->defaultpic;
-        $rnumberPadding=sprintf("%06d", $rnumber);
-        $employeeid=$rprefix.$rnumberPadding;
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $host = request()->getSchemeAndHttpHost(); 
-        
-        try
-        {
-            $gender;
-            $persontype;
-            $picdata;
-            $enrolldev = 5;
-            $mquuid = Str::uuid()->toString();
-            $mqt=new mqttmessage;
-            $mqtt = MQTT::connection();
-            $dev = device::findorFail($enrolldev);
-            $devid = $dev->DeviceId;
-            $devip = $dev->IpAddress;
-            $devport = $dev->Port;
-            $devuname = $dev->Username;
-            $devpass = $dev->Password;
-            $topic = "mqtt/face/".$devid;
-            $topicrec = "mqtt/face/".$devid."/Ack";
-            $starttime = "11:59:59";
-            $endtime = "23:59:59";
-            
-            $employee_list=DB::select('SELECT DISTINCT appconsolidates.memberships_id AS MemberIdVal,devices.*,appconsolidates.*,memberships.* FROM appconsolidates LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id between 2576 and 2580 AND appconsolidates.Status="Active" AND memberships.Picture IS NOT NULL ORDER BY appconsolidates.memberships_id ASC');
-            
-            foreach($employee_list as $row){
-                $uuid = Str::uuid()->toString();
-                //$memid="E".$row->id;
-                if($row->Gender=="Male"){
-                    $gender=0;
-                }
-                if($row->Gender=="Female"){
-                    $gender=1;
-                }
-    
-                if($row->Status=="Active"){
-                    $persontype=0;
-                }
-                if($row->Status!="Active"){
-                    $persontype=1;
-                }
-                
-                if($row->Picture == ''){
-                    $picdata = $defpic;
-                }
-                if($row->Picture != ''){
-                    $imagepath = public_path().'/storage/uploads/MemberPicture/'.$row->Picture;
-                    $picdata = "data:image/jpeg;base64,".base64_encode(file_get_contents($imagepath));
-                }
-    
-                $msgs='{
-                    "operator": "EditPerson",
-                    "messageId":"MessageID-EditPerson-'.$row->PersonUUID.'",
-                    "info":
-                    {
-                        "facesluiceId":"'.$devid.'",
-                        "customId":"'.$row->MemberIdVal.'",
-                        "tempCardType":2,
-                        "personType":"'.$persontype.'",
-                        "name":"'.$row->Name.'",
-                        "gender":"'.$gender.'",
-                        "birthday":"'.$row->DOB.'",
-                        "telnum1":"'.$row->Mobile." , ".$row->Phone.'",
-                        "address":"'.$row->Location.'",
-                        "RFCardMode":0,
-                        "RFIDCard":"'.$row->Mobile.'",
-                        "PersonUUID":"'.$row->PersonUUID.'",
-                        "cardValidBegin":"2026-03-31 10:00:00",
-                        "cardValidEnd":"2026-03-31 23:59:59",
-                        "picURI":"'.$host."/storage/uploads/MemberPicture/".$row->Picture.'"
-                    },
-                }';
-    
-                $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 10) {
-                        $mqtts->interrupt();
-                    }
-                });
-    
-                $mqtt->publish($topic,$msgs,2);
-                $mqtt->loop(true);
-                
-                $fpmquuid = Str::uuid()->toString();
-                $fpmsgs='{
-                    "operator": "SetFingerprints",
-                    "messageId":"MessageID-SetFingerprints-'.$uuid.'",
-                    "info":
-                    {
-                        "facesluiceId":"'.$devid.'",
-                        "IdType":2,
-                        "PersonUUID":"'.$row->MemberIdVal.'",
-                        "LeftThumb": "'.$row->LeftThumb.'",
-                        "LeftIndex": "'.$row->LeftIndex.'",
-                        "LeftMiddle": "'.$row->LeftMiddle.'",
-                        "LeftRing": "'.$row->LeftRing.'",
-                        "LeftPinky": "'.$row->LeftPinky.'",
-                        "RightThumb": "'.$row->RightThumb.'",
-                        "RightIndex": "'.$row->RightIndex.'",
-                        "RightMiddle": "'.$row->RightMiddle.'",
-                        "RightRing": "'.$row->RightRing.'",
-                        "RightPinky": "'.$row->RightPinky.'",
-                    },
-                }';
-                
-                $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 10) {
-                        $mqtts->interrupt();
-                    }
-                });
-                
-                $mqtt->publish($topic,$fpmsgs,2);
-                $mqtt->loop(true);
-            }
-            $mqtt->disconnect();
-            
-        }
-        catch(Exception $e)
-        {
-            return Response::json(['dberrors' =>  $e->getMessage()]);
-        }
-        
-        dd("Done!!");
-        
-        
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $currentdate=Carbon::today()->toDateString();
-        $branchs=DB::select('SELECT id,BranchName FROM branches WHERE branches.Status="Active" ORDER BY branches.BranchName ASC');
+        $branchs = DB::select('SELECT id,BranchName FROM branches WHERE branches.Status="Active" ORDER BY branches.BranchName ASC');
+        $device_data = [
+            'branchs' => $branchs
+        ];
+
         if($request->ajax()) {
-            return view('registry.device',['branchs'=>$branchs])->renderSections()['content'];
+            return view('registry.device',$device_data)->renderSections()['content'];
         }
         else{
-            return view('registry.device',['branchs'=>$branchs]);
+            return view('registry.device',$device_data);
         }
     }
 

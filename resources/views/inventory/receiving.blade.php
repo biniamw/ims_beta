@@ -11,7 +11,7 @@
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                 <div class="row">
                                     <div class="col-xl-4 col-lg-4 col-md-4 col-sm-4 col-3" style="text-align: left !important;align-items: center;padding: 10px 5px;">
-                                        <h3 class="card-title form_title">Goods Receiving</h3>
+                                        <h3 class="card-title form_title">Receiving</h3>
                                     </div>
                                     <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-6" style="text-align: center !important;">
                                         <ul class="nav nav-tabs justify-content-center" role="tablist"> 
@@ -19,7 +19,7 @@
                                                 <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                             </li>
                                             <li class="nav-item">
-                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>                                
+                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry-alt"></i><span class="tab-text">Production</span></a>                                
                                             </li>
                                         </ul>
                                     </div>
@@ -188,7 +188,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-secondary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -203,7 +203,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-warning mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -218,7 +218,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-primary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -233,7 +233,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-success mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -248,7 +248,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-danger mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -263,7 +263,7 @@
                                                     <div class="media">
                                                         <div class="avatar bg-light-secondary mr-1">
                                                             <div class="avatar-content">
-                                                                <i class="fas fa-industry"></i>
+                                                                <i class="fas fa-industry-alt"></i>
                                                             </div>
                                                         </div>
                                                         <div class="media-body my-auto mr-1">
@@ -461,7 +461,7 @@
                                                 <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 info_common_div" id="info_production_div">
                                                     <div class="card shadow-none border m-0">
                                                         <div class="card-body">
-                                                            <h6 class="card-title mb-0"><i class="fas fa-industry"></i> Production Information</h6>
+                                                            <h6 class="card-title mb-0"><i class="fas fa-industry-alt"></i> Production Information</h6>
                                                             <hr class="my-50">
                                                             <table class="infotbl" style="width:100%;font-size:12px;">
                                                                 <tr>
@@ -532,7 +532,7 @@
                                     <div class="tab-pane rec_info_tab tab-view" id="info-rec-view" role="tabpanel" aria-labelledby="info-rec-view">
                                         <ul class="nav nav-tabs nav-fill" role="tablist">
                                             <li class="nav-item formnavitm note">
-                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Items"><i class="fas fa-list-ul"></i><span class="tab-text">Items</span></a>                                
+                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Products"><i class="fas fa-list-ul"></i><span class="tab-text">Products</span></a>                                
                                             </li>
                                             <li class="nav-item formnavitm note">
                                                 <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab" data-toggle="tab" href="#info_rec_doc_view" aria-controls="info_rec_doc_tab" role="tab" aria-selected="true" title="Documents"><i class="fas fa-file-alt"></i><span class="tab-text">Documents</span></a>                                
@@ -541,6 +541,11 @@
                                         <div class="tab-content formtabcon" style="margin-top:-14px;">
                                             <div class="tab-pane receiving-view active tab-view active-tab-view border" id="info_rec_item_view" aria-labelledby="info_rec_item_view" role="tabpanel">
                                                 <div class="row mt-0 mr-1 ml-1 mb-1">
+                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+                                                        <div class="breadcrumb-path">
+                                                            <div class="crumb active"><a>Products</a></div>
+                                                        </div>
+                                                    </div>
                                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                                         <div class="table-responsive scroll scrdiv">
                                                             <div class="row infoRecDiv">
@@ -551,8 +556,8 @@
                                                                                 <th style="display: none;"></th>
                                                                                 <th style="width: 2%"></th>
                                                                                 <th style="width: 3%">#</th>
-                                                                                <th style="width: 10%">Item Code</th>
-                                                                                <th style="width: 20%">Item Name</th>
+                                                                                <th style="width: 10%">Code</th>
+                                                                                <th style="width: 20%">Name</th>
                                                                                 <th style="width: 10%" title="Barcode Number">Barcode No.</th>
                                                                                 <th style="width: 7%" title="Unit of Measurement">UOM</th>
                                                                                 <th style="width: 7%">Quantity</th>
@@ -637,6 +642,11 @@
                                             </div>
                                             <div class="tab-pane receiving-view tab-view border" id="info_rec_doc_view" aria-labelledby="info_rec_doc_view" role="tabpanel">
                                                 <div class="row mt-0 mr-1 ml-1 mb-1">
+                                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+                                                        <div class="breadcrumb-path">
+                                                            <div class="crumb active"><a>Documents</a></div>
+                                                        </div>
+                                                    </div>
                                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" id="document_div" style="display: none;">
                                                         <table id="info-document-datatable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable" style="width: 100%;">
                                                             <thead>
@@ -1007,7 +1017,7 @@
                                         <thead>
                                             <tr>
                                                 <th class="form_lbl" style="width:3%;">#</th>
-                                                <th class="form_lbl" style="width:21%">Item Name<b style="color: red; font-size:16px;">*</b></th>
+                                                <th class="form_lbl" style="width:21%">Name<b style="color: red; font-size:16px;">*</b></th>
                                                 <th class="form_lbl" style="width:11%" title="Unit of Measurement">UOM</th>
                                                 <th class="form_lbl proc_module" style="width:12%" title="Ordered Quantity">Ordered Qty.</th>
                                                 <th class="form_lbl proc_module" style="width:12%" title="Remaining Quantity">Remaining Qty.</th>
@@ -1562,7 +1572,7 @@
                     search: '', 
                     searchPlaceholder: "Search here"
                 },
-                scrollY:'100%',
+                scrollY:'100vh',
                 scrollX: true,
                 scrollCollapse: true, 
                 deferRender: true,
@@ -2204,6 +2214,13 @@
             getProductionData(fyears);
         });
         //End page load
+
+        function getTableScrollHeight() {
+            // Adjust the subtracted values for your page header, filters, margins, etc.
+            const windowHeight = $(window).height();
+            const otherElementsHeight = 180; // header + search + buttons + margins + DT info/pagination area
+            return Math.max(200, windowHeight - otherElementsHeight) + 'px';
+        }
 
         $('#laravel-datatable-crud tbody').on('click', 'tr', function () {
             $('#laravel-datatable-crud tbody > tr').removeClass('selected');
