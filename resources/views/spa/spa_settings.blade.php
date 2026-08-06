@@ -3315,12 +3315,12 @@
                                                               <div class="row align-items-end">
                                                                   <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
                                                                       <label class="font-weight-bold" for="booking_time_start"><span id="booking_time_start_label">Start Time</span></label>
-                                                                      <input type="time" class="form-control" id="booking_time_start">
+                                                                      <input type="text" class="form-control" id="booking_time_start" placeholder="Select time" autocomplete="off">
                                                                       <small class="text-danger" id="booking_time_start-error"></small>
                                                                   </div>
                                                                   <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
                                                                       <label class="font-weight-bold" for="booking_time_end"><span id="booking_time_end_label">End Time</span></label>
-                                                                      <input type="time" class="form-control" id="booking_time_end">
+                                                                      <input type="text" class="form-control" id="booking_time_end" placeholder="Select time" autocomplete="off">
                                                                       <small class="text-danger" id="booking_time_end-error"></small>
                                                                   </div>
                                                                   <div class="col-xl-2 col-lg-2 col-md-6 col-sm-12 mb-1">
@@ -6360,6 +6360,31 @@ function saveTicketSetting() {
 $('#ticket_spa_prefix, #ticket_salon_prefix, #ticket_digit_length').on('input', updateTicketSettingPreview);
 $('#save_ticket_setting_btn').on('click', saveTicketSetting);
 
+// Shop-wide operating hours — dateFormat stays plain 24h "HH:mm" (the
+// underlying value, matching what the native <input type="time"> this
+// replaces already stored and what the backend validates), but shown as
+// 12h with AM/PM via altInput, same convention booking.blade.php's own
+// flatpickr time fields use (initBookingServiceTimeFlatpickr) — time_24hr:
+// false also switches the popup's own hour/minute spinner to 12h + AM/PM
+// toggle, not just the text field. Deliberately NOT using appendTo:
+// document.body — confirmed elsewhere on this exact page that body itself
+// has a layout issue (the admin theme's content wrapper clips anything
+// appended straight to it), which is why select2 dropdowns on this page
+// avoid body too. Leaving appendTo unset uses flatpickr's own default of
+// appending next to the input instead.
+['#booking_time_start', '#booking_time_end'].forEach(function (selector) {
+  $(selector).flatpickr({
+    enableTime: true,
+    noCalendar: true,
+    time_24hr: false,
+    dateFormat: 'H:i',
+    altInput: true,
+    altFormat: 'h:i K',
+    altInputClass: 'form-control',
+    minuteIncrement: 1
+  });
+});
+
 function setBookingTimeSetting(setting) {
   bookingTimeSetting = setting || {
     start_time: '08:00:00',
@@ -6384,16 +6409,21 @@ function setBookingTimeSetting(setting) {
   const serviceGapValue = String(parseInt(bookingTimeSetting.service_gap_minutes, 10) || 30);
 
   const isEthiopianTimeFormat = bookingTimeSetting.time_format === 'ethiopian';
-  $('#booking_time_start').val(
-    isEthiopianTimeFormat
-      ? gregorianToEthiopianRawTime(bookingTimeSetting.start_time)
-      : normalizeBookingTimeValue(bookingTimeSetting.start_time)
-  );
-  $('#booking_time_end').val(
-    isEthiopianTimeFormat
-      ? gregorianToEthiopianRawTime(bookingTimeSetting.end_time)
-      : normalizeBookingTimeValue(bookingTimeSetting.end_time)
-  );
+  // Raw .val() doesn't sync flatpickr's own internal state (selectedDates) —
+  // same reason booking.blade.php's own flatpickr fields go through
+  // fp.setDate() instead. false = don't fire change (this is a
+  // programmatic load, not a user edit).
+  const startFp = $('#booking_time_start')[0] && $('#booking_time_start')[0]._flatpickr;
+  const endFp = $('#booking_time_end')[0] && $('#booking_time_end')[0]._flatpickr;
+  const startValue = isEthiopianTimeFormat
+    ? gregorianToEthiopianRawTime(bookingTimeSetting.start_time)
+    : normalizeBookingTimeValue(bookingTimeSetting.start_time);
+  const endValue = isEthiopianTimeFormat
+    ? gregorianToEthiopianRawTime(bookingTimeSetting.end_time)
+    : normalizeBookingTimeValue(bookingTimeSetting.end_time);
+
+  if (startFp) { startFp.setDate(startValue, false); } else { $('#booking_time_start').val(startValue); }
+  if (endFp) { endFp.setDate(endValue, false); } else { $('#booking_time_end').val(endValue); }
   $('#booking_time_segment')
     .find('option')
     .prop('selected', false)
