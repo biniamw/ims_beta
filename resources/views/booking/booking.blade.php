@@ -6267,8 +6267,10 @@ $useEthiopianBookingCalendar = !(
                                 <div class="row mb-0">
                                     <div class="col-md-6 col-12"><strong>Requested Date:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12"><strong>Requested By:</strong> <span id="assignment_material_issue_requested_by" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>                                    
                                     <div class="col-md-6 col-12" id="assignment_material_issue_issuer_row" style="display:none;"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
-                                    <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_received_date_row" style="display:none;"><strong>Received Date:</strong> <span id="assignment_material_issue_received_date" class="text-secondary"></span></div>
+                                    
                                     <div class="col-md-6 col-12" id="assignment_material_issue_receiver_row" style="display:none;"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12" id="assignment_material_issue_received_qty_row" style="display:none;"><strong>Received Qty:</strong> <span id="assignment_material_issue_received_qty" class="text-secondary"></span></div>
                                 </div>
@@ -6277,26 +6279,18 @@ $useEthiopianBookingCalendar = !(
                     </div>
                     <div class="card booking-info-summary-card mb-0">
                         <div class="card-header booking-info-details-header">
-                            <span>Issue Status</span>
+                            <span>Items</span>
                         </div>
                         <div class="card-body">
-                            <div id="assignment_material_issue_issued_block" style="display:none;">
-                                <div class="mb-1"><strong>Approved By:</strong> <span id="assignment_material_issue_approved_by" class="text-secondary"></span></div>
-                                <div class="mb-1"><strong>Approved At:</strong> <span id="assignment_material_issue_approved_at" class="text-secondary"></span></div>
-                            </div>
-                            <div id="assignment_material_issue_awaiting_receiver_note" class="text-info small mb-1" style="display:none;">
-                                Awaiting receiver confirmation.
-                            </div>
-                            <div id="assignment_material_issue_received_block" style="display:none;">
-                                <div class="mb-1"><strong>Received By:</strong> <span id="assignment_material_issue_received_by" class="text-secondary"></span></div>
-                                <div class="mb-1"><strong>Received At:</strong> <span id="assignment_material_issue_received_at" class="text-secondary"></span></div>
-                            </div>
+                            <!-- Approved By/At and Received By/At are shown up in Basic
+                                 Information now (Issued By/Date, Received By/Date) —
+                                 kept here only for Rejected, which isn't shown anywhere
+                                 else. -->
                             <div id="assignment_material_issue_rejected_block" style="display:none;">
                                 <div class="mb-1"><strong>Reason:</strong> <span id="assignment_material_issue_rejected_reason" class="text-secondary"></span></div>
                                 <div class="mb-1"><strong>Rejected At:</strong> <span id="assignment_material_issue_rejected_at" class="text-secondary"></span></div>
+                                <hr>
                             </div>
-                            <hr>
-                            <strong>Items:</strong>
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered mt-50 mb-0">
                                     <thead>
@@ -8614,42 +8608,35 @@ function updateBookingRowDependencies($row) {
             $row.find('option').removeAttr('data-select2-id');
 
             // Booking Time is flatpickr-backed (see
-            // initBookingServiceTimeFlatpickr()) — cleared through
-            // flatpickr's own API first so its internal state (selectedDates/
-            // altInput) doesn't go stale the way the generic raw .val('')
-            // below would leave it on a row that already had flatpickr
-            // attached (e.g. resetBookingTable() reusing the form's very
-            // first row rather than a freshly cloned one). A newly cloned
-            // row has no flatpickr instance yet either way, so the generic
-            // clear below still covers that case on its own.
+            // initBookingServiceTimeFlatpickr()) — a live instance on the
+            // form's reused first row (resetBookingTable() never clones/
+            // recreates it) has occasionally been observed stuck showing
+            // its raw 24h value with no altInput at all, for reasons that
+            // haven't been pinned down despite this being tested correct
+            // in isolation. fp.clear(false) alone can't recover from that —
+            // it leaves whatever's already broken about the instance
+            // exactly as broken. So instead of trusting the existing
+            // instance, its state is torn down manually here (NOT via
+            // fp.destroy() — that call was tried once and left the whole
+            // Edit modal unable to open at all, for equally unclear
+            // reasons) so initBookingServiceTimeFlatpickr()'s guard sees no
+            // _flatpickr and rebuilds a genuinely fresh instance below,
+            // the same way every cloned row already reliably does.
             $row.find('[data-flatpickr-source]').each(function () {
                 const $source = $(this);
-                const fp = this._flatpickr;
 
-                if (fp) {
-                    // A live instance already owns this exact input (the
-                    // reused first row on every resetBookingTable() call) —
-                    // its real altInput is still attached and working, just
-                    // clear the value through flatpickr's own API and leave
-                    // the DOM alone. Stripping it here would orphan the
-                    // instance: _flatpickr staying set makes
-                    // initBookingServiceTimeFlatpickr() skip re-init (see its
-                    // guard clause), so nothing would ever rebuild the
-                    // altInput we just removed.
-                    fp.clear(false);
-                    return;
+                if (this._flatpickr) {
+                    this._flatpickr = undefined;
                 }
 
-                // No instance on THIS input, but it may still be a row
-                // freshly .clone()'d from a source that already had flatpickr
-                // attached — clone() copies whatever altInput DOM was
-                // sitting next to it at the time (as plain markup, since
-                // clone() has no idea that sibling was JS-generated) without
-                // copying the _flatpickr expando itself. Same idea as the
-                // .select2-container removal above: strip that leftover
-                // sibling so the upcoming initBookingModalSelects() call
-                // builds one clean altInput instead of leaving a second,
-                // inert one sitting next to it.
+                // Strip any altInput sibling left over from a live instance
+                // (just torn down above) or copied in by .clone() from a
+                // source that had one (clone() has no idea that sibling was
+                // JS-generated, so it copies the markup without the
+                // _flatpickr expando) — otherwise the upcoming
+                // initBookingModalSelects() call would build a fresh
+                // altInput and leave the old, inert one still sitting next
+                // to it.
                 $source.siblings('input').remove();
                 $source.removeAttr('style').prop('type', 'text');
             });
@@ -10193,7 +10180,22 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         { data: 'floor', name: 'floor' },
                         { data: 'room_name', name: 'room_name' },
                         { data: 'selection_mode', name: 'selection_mode' },
-                        { data: 'therapist_name', name: 'therapist_name' },
+                        {
+                            data: 'therapist_name',
+                            name: 'therapist_name',
+                            // Same info icon the Assign modal's own Therapist
+                            // field and the Assignment Booking Info modal's
+                            // Client Assignment table already use — opens
+                            // Employee Information (today's work-done history)
+                            // for whichever therapist this row has, via the
+                            // .assignment-employee-info-btn delegated handler.
+                            render: function (data, type, row) {
+                                const name = bookingInfoEscape(data || 'N/A');
+                                return row.therapists_id
+                                    ? `<a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${row.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a> ${name}`
+                                    : name;
+                            }
+                        },
                         { data: 'service_start_time', name: 'service_start_time' },
                         { data: 'service_finish_time', name: 'service_finish_time' },
                         {
@@ -11216,6 +11218,23 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // Start Time everywhere else in this modal now shows N/A
                     // rather than a value nobody chose yet.
                     defaultDate: presetValue || undefined,
+                    // Without a selected value, flatpickr's hour/minute
+                    // spinners start at its own hardcoded default (noon)
+                    // instead of anything meaningful — this points them at
+                    // the actual current time instead, recomputed on every
+                    // open (not just once at construction) since a field
+                    // initialized early in the page's life could otherwise
+                    // open hours later still showing whatever "now" was at
+                    // page load. Only a starting position for the spinners,
+                    // not a selection — selectedDates stays empty and
+                    // nothing is picked until staff actually choose a time.
+                    onOpen: function (selectedDates, dateStr, instance) {
+                        if (!selectedDates.length) {
+                            const now = new Date();
+                            instance.set('defaultHour', now.getHours());
+                            instance.set('defaultMinute', now.getMinutes());
+                        }
+                    },
                     onChange: function () {
                         if (firingChange) {
                             return;
@@ -12347,38 +12366,29 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         const isStoreConfirmed = res.status === 'store_confirmed';
                         const isRejected = res.status === 'rejected';
 
-                        // Who/when the store confirmed is known — and worth
-                        // showing — in both the awaiting-receiver state and
-                        // the fully-issued state.
-                        $('#assignment_material_issue_issued_block').toggle(isIssued || isStoreConfirmed);
-                        $('#assignment_material_issue_awaiting_receiver_note').toggle(isStoreConfirmed);
-                        $('#assignment_material_issue_received_block').toggle(isIssued);
                         $('#assignment_material_issue_rejected_block').toggle(isRejected);
 
-                        // Issuer/Receiver/Received Qty in Basic Information
-                        // — same toggle conditions and values as the Issue
-                        // Status card's own Approved By/Received By below
-                        // (and each item's own Received Qty in the table),
-                        // just surfaced up top too so they're visible
-                        // without scrolling past the item list.
+                        // Issuer/Issued Date/Receiver/Received Date/Received
+                        // Qty in Basic Information — Approved By/At and
+                        // Received By/At used to have their own separate
+                        // block below (same values, different labels); that
+                        // block is gone now that these live up here instead.
                         $('#assignment_material_issue_issuer_row').toggle(isIssued || isStoreConfirmed);
                         $('#assignment_material_issue_issued_date_row').toggle(isIssued || isStoreConfirmed);
                         $('#assignment_material_issue_receiver_row').toggle(isIssued);
+                        $('#assignment_material_received_date_row').toggle(isIssued);
                         $('#assignment_material_issue_received_qty_row').toggle(isIssued);
 
                         if (isIssued || isStoreConfirmed) {
                             const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
-                            $('#assignment_material_issue_approved_by').text((res.approved_by || 'Not identified') + via);
-                            $('#assignment_material_issue_approved_at').text(res.approved_at || 'N/A');
                             $('#assignment_material_issue_issuer').text((res.approved_by || 'Not identified') + via);
                             $('#assignment_material_issue_issued_date').text(res.approved_at || 'N/A');
                         }
 
                         if (isIssued) {
                             const receivedVia = res.received_via === 'signature' ? ' (via signature)' : (res.received_via === 'pin' ? ' (via PIN)' : '');
-                            $('#assignment_material_issue_received_by').text((res.received_by || 'Not identified') + receivedVia);
-                            $('#assignment_material_issue_received_at').text(res.received_at || 'N/A');
                             $('#assignment_material_issue_receiver').text((res.received_by || 'Not identified') + receivedVia);
+                            $('#assignment_material_issue_received_date').text(res.received_at || 'N/A');
 
                             // One item per request in practice, but joined
                             // as "Name: qty unit" per item (not just a bare
@@ -16551,7 +16561,8 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         return {
                             id: String(item.client_id).trim(),
                             name: $clientSelect.find('option:selected').text().trim() || 'Client',
-                            rowNum: idx + 1
+                            rowNum: idx + 1,
+                            $clientSelect: $clientSelect
                         };
                     });
 
@@ -16562,7 +16573,8 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         return {
                             id: String(item.client_id).trim(),
                             name: $clientSelect.find('option:selected').text().trim() || 'Client',
-                            rowNum: idx + 1
+                            rowNum: idx + 1,
+                            $clientSelect: $clientSelect
                         };
                     });
 
@@ -16574,6 +16586,12 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     const clientName = conflictingClient.name;
                     const spaClientRow = conflictingClient.rowNum;
                     const salonClientRow = conflictingSalonClient ? conflictingSalonClient.rowNum : '?';
+
+                    highlightBookingCell(conflictingClient.$clientSelect);
+                    if (conflictingSalonClient) {
+                        highlightBookingCell(conflictingSalonClient.$clientSelect);
+                    }
+
                     if (typeof toastr !== 'undefined') {
                         toastr.warning(`${clientName} appears in both Spa row ${spaClientRow} and Salon row ${salonClientRow}. The same client is booked in both Spa and Salon.`);
                     }
