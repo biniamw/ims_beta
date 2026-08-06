@@ -3096,7 +3096,7 @@
                                                                 aria-selected="false">
 
                                                                 <i class="fas fa-door-open mr-50"></i>
-                                                                Room Management
+                                                                Room
 
                                                             </a>
                                                         </li>
@@ -3488,7 +3488,7 @@
                                                       <div class="row">
                                                           <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 pb-1 section-path">
                                                               <div class="breadcrumb-path">
-                                                                  <div class="crumb active"><a>Room Management</a></div>
+                                                                  <div class="crumb active"><a>Room</a></div>
                                                               </div>
                                                           </div>
                                                       </div>
@@ -4645,8 +4645,8 @@ let spaRoomTherapistOptions = @json(($spa_room_therapists ?? collect())->values(
           .addClass(getStatusBadgeClass(safeStatus))
           .text(safeStatus);
       }
-
-        $(document).ready(function() {
+$(document).ready(function() {
+$('#booking_use_ethiopian_calendar').select2();
 // Keep DataTables header/body aligned on tab switch and media/viewport changes
 const adjustVisibleDataTables = () => {
   if (!$.fn.dataTable) return;
@@ -7208,7 +7208,7 @@ $(document)
             $('#add_consent_modal').on('show.bs.modal', function() {
                   resetQuestionForm();
             });
-            $('#service_type').select2().trigger('change');
+            $('#service_type').select2({ dropdownParent: $('#formContainer') }).trigger('change');
 
 
             const table = $('#concentTable').DataTable({
@@ -7276,7 +7276,7 @@ $(document)
                     $('#question_status').prop('disabled', false).trigger('change');
                     $('#service_type').prop('disabled', false).trigger('change');
                     $('#addQuestionBtn').show();
-                    $('#question_status').select2().trigger('change');
+                    $('#question_status').select2({ dropdownParent: $('#formContainer') }).trigger('change');
                     $('#question_status').val(9).trigger('change');
                     $('#service_type').val('').trigger('change');
                     $('#add_consent_modal').removeClass('right-slide');
@@ -8238,8 +8238,16 @@ $(document)
       });
 
       // Initialize Select2 with change handler
-      $('select').select2({
-          width: '100%'
+      // Scoped to #formContainer (this page's Add Consent Modal form) — was
+      // $('select') with no scoping and no dropdownParent at all, meaning
+      // it re-initialized (or fought with) every select on the whole
+      // Settings page, not just this modal's own fields, which is what
+      // caused dropdowns misaligning site-wide on this page. dropdownParent
+      // here matches the same #formContainer every other select2 call in
+      // this modal already uses.
+      $('#formContainer select').select2({
+          width: '100%',
+          dropdownParent: $('#formContainer')
       }).on('change', function() {
           $(this).removeClass('is-invalid');
           $(this).next('.select2-container').find('.select2-selection').removeClass('is-invalid');
@@ -10151,7 +10159,8 @@ $(document)
           // Initialize Select2 for the status dropdown
           const $statusSelect = $row.find('select[name="ranges[status][]"]').select2({
               minimumResultsForSearch: -1,
-              width: '100%'
+              width: '100%',
+              dropdownParent: $('#formContainer_range')
           });
 
           // Allow enabling/disabling inputs dynamically based on status
@@ -10775,7 +10784,8 @@ function addRangeRow() {
         // Initialize Select2 for the new row
     $tbody.find('select[name="ranges[status][]"]').last().select2({
         minimumResultsForSearch: -1,
-        width: '100%'
+        width: '100%',
+        dropdownParent: $('#formContainer_range')
     });
     renumberRows();
 }
