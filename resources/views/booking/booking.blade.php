@@ -10182,9 +10182,17 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                             // Employee Information (today's work-done history)
                             // for whichever therapist this row has, via the
                             // .assignment-employee-info-btn delegated handler.
+                            // Suppressed for a Request-mode row still only
+                            // Checked In — that therapist is just the
+                            // client's preference from booking time, not an
+                            // actual assignment yet (no floor set), so
+                            // there's no real "work info" to show for them
+                            // here.
                             render: function (data, type, row) {
                                 const name = bookingInfoEscape(data || 'N/A');
-                                return row.therapists_id
+                                const isUnassignedRequest = String(row.selection_mode || '').toLowerCase() === 'request'
+                                    && String(row.status_name || '').toLowerCase() === 'checked in';
+                                return (row.therapists_id && !isUnassignedRequest)
                                     ? `<a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${row.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a> ${name}`
                                     : name;
                             }
@@ -10442,15 +10450,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             // Information card can show Booking #/Date/Status/Remark
             // without a second round-trip to /booking/{id}/details.
             let activeAssignmentBookingInfo = null;
-            // "Back to Checked In" (undo-assign-therapist) clears floor/
-            // room/start time from the row so it can render as pending
-            // (editable) again — see the backend for why that can't be
-            // avoided — but the values it clears are stashed here (keyed by
-            // booking_service_id, from the undo endpoint's own response) so
-            // the reopened pending row can be pre-filled with what was
-            // there before instead of starting blank. One-shot: consumed
-            // and deleted the moment that row's pending card is built.
-            let assignmentUndoPreservedValues = {};
 
             // Start Service / Finish Service / Undo Assignment moved into
             // the Assign modal's own footer buttons, operating on whichever
@@ -10500,10 +10499,15 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // — .assignment-employee-info-btn's delegated click handler
                     // already opens the Employee Info modal for whatever
                     // employee id it's given, this just gives it a row to
-                    // attach to here.
+                    // attach to here. Suppressed for a Request-mode row
+                    // still only Checked In — that therapist is just the
+                    // client's preference from booking time, not an actual
+                    // assignment yet (no floor set).
+                    const isUnassignedRequest = String(item.selection_mode || '').toLowerCase() === 'request'
+                        && assignmentServiceStatusLabel(item) === 'Checked In';
                     const therapistText = isWithoutService
                         ? '<span class="text-muted">—</span>'
-                        : bookingInfoEscape(item.therapist_name || 'N/A') + (item.therapists_id
+                        : bookingInfoEscape(item.therapist_name || 'N/A') + ((item.therapists_id && !isUnassignedRequest)
                             ? ` <a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${item.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a>`
                             : '');
                     const statusCell = isWithoutService
@@ -11385,16 +11389,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                             ? startTimeFloorCandidates.sort().slice(-1)[0]
                             : null;
 
-                        // Just undone via "Back to Checked In" — pre-fill
-                        // Start Time (and, below, Floor/Room) with what was
-                        // there before instead of blank. One-shot: cleared
-                        // right after reading so it doesn't leak into a
-                        // later, unrelated re-render of the same row.
-                        const preservedValues = assignmentUndoPreservedValues[item.id] || null;
-                        const startTimePreset = preservedValues && preservedValues.planned_start_time
-                            ? String(preservedValues.planned_start_time).slice(0, 5)
-                            : null;
-
                         const $block = $(
                             '<div class="card assignment-therapist-item-block" data-service-id="' + item.id + '" data-state="pending" data-clients-id="' + (item.clients_id || '') + '">' +
                                 '<div class="card-body">' +
@@ -11448,9 +11442,8 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         );
 
                         $container.append($block);
-                        initAssignmentStartTimeFlatpickr($block.find('.assignment-therapist-item-start-time'), startTimeMin, startTimePreset);
-                        blocks.push({ item: item, $block: $block, unavailable: false, preservedValues: preservedValues });
-                        delete assignmentUndoPreservedValues[item.id];
+                        initAssignmentStartTimeFlatpickr($block.find('.assignment-therapist-item-start-time'), startTimeMin, null);
+                        blocks.push({ item: item, $block: $block, unavailable: false });
                     });
 
                     if (pendingCount && $.fn.selectpicker) {
@@ -11641,16 +11634,10 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                             refreshSelectpicker($select);
                         });
 
-                    // Just undone via "Back to Checked In" — preselect
-                    // Floor/Room with what was there before instead of
-                    // leaving them on their blank defaults (see
-                    // assignmentUndoPreservedValues above).
-                    const preserved = block.preservedValues || null;
-
                     return $.when(
                         therapistsPromise,
-                        loadAssignmentRoomOptionsInto(serviceId, $room, preserved ? preserved.spa_rooms_id : null),
-                        loadAssignmentFloorOptionsInto($floor, preserved ? preserved.floor : null)
+                        loadAssignmentRoomOptionsInto(serviceId, $room, null),
+                        loadAssignmentFloorOptionsInto($floor, null)
                     );
                 });
 
@@ -13164,18 +13151,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         }, extraData || {}))
                             .done(function (response) {
                                 successCount++;
-
-                                // Only assignment-undo-therapist's response
-                                // carries these — stash them so the row's
-                                // reopened pending card can restore floor/
-                                // room/start time instead of starting blank.
-                                if (response && 'previous_floor' in response) {
-                                    assignmentUndoPreservedValues[row.serviceId] = {
-                                        floor: response.previous_floor,
-                                        spa_rooms_id: response.previous_spa_rooms_id,
-                                        planned_start_time: response.previous_planned_start_time
-                                    };
-                                }
                             })
                             .fail(function (xhr) {
                                 // The booking number, not row.serviceId (an

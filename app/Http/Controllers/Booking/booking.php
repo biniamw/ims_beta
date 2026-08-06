@@ -3309,12 +3309,11 @@ class booking extends Controller
     // unassigned instead — "Back to Checked In" means genuinely checked
     // in, not still silently holding a therapist nobody can see was ever
     // picked; the reopened pending row starts from a real, fresh pick.
-    // floor/room/start time always clear either way — a service can't go
-    // back to being editable in the Therapist & Placement table (which
-    // decides pending vs. already-assigned purely from floor being set)
-    // otherwise — their previous values are handed back below instead,
-    // purely so the reopened row can be pre-filled with what was there
-    // before.
+    // floor/room/start time always clear too — a service can't go back to
+    // being editable in the Therapist & Placement table (which decides
+    // pending vs. already-assigned purely from floor being set) otherwise,
+    // and the reopened pending row starts genuinely blank rather than
+    // pre-filled with the values just undone.
     DB::table('booking_services')
       ->where('id', $serviceRowId)
       ->update([
@@ -3356,9 +3355,6 @@ class booking extends Controller
       'message' => 'Therapist assignment undone.',
       'status_id' => $statusId,
       'status_name' => $statusName,
-      'previous_floor' => $service->floor,
-      'previous_spa_rooms_id' => $service->spa_rooms_id,
-      'previous_planned_start_time' => $service->planned_start_time,
     ]);
   }
 
