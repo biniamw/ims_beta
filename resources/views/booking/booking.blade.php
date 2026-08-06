@@ -15908,7 +15908,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // In) depends on what it was right before — the server
                     // works that out from the action log, so this can't name
                     // it up front without a round trip of its own.
-                    message: 'Are you sure you want to undo this? The booking will return to its status from before.',
+                    message: 'Are you sure you want to undo this booking ?',
                     confirmText: undoLabel,
                     // Undo Confirmation/Check-in reverses something that
                     // actually happened to the client — worth a reason for
