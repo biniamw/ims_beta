@@ -8907,12 +8907,7 @@ function updateBookingRowDependencies($row) {
 
         function getCurrentTimeHHMM() {
             const parts = getBookingTimezoneParts();
-
-            console.log(parts);
-
             const hour = parts.hour === '24' ? '00' : parts.hour;
-
-            console.log('timed '+hour + ':' + parts.minute);
 
             return hour + ':' + parts.minute;
         }
@@ -8967,14 +8962,13 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
 
     const use12Hour = bookingTimeFormat === '12h';
     const inputValue = presetValue || $input.val();
-    const shouldSetCurrentTime = !inputValue;
     // Feed the current time in as defaultDate at construction time instead of
     // patching it in afterward via setDate() — flatpickr's own internal
     // default (when enableTime is true but no defaultDate is given) is a
     // hardcoded noon/12:00. That default is also what fp.clear() falls back
     // to later (see applyPastTimeMaskToSelect), so it needs to be correct
     // from the start, not just patched after the fact.
-    const initialValue = inputValue || undefined;
+    const initialValue = inputValue || getCurrentTimeHHMM();
     let firingChange = false;
 
     const fp = $input.flatpickr({
@@ -9003,11 +8997,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             }
         }
     });
-
-    // Set current time for new booking rows that have no preset value
-    if (shouldSetCurrentTime && fp) {
-        fp.setDate(getCurrentTimeHHMM(), false);
-    }
 
     applyPastTimeMaskToSelect($input, false);
 }
@@ -13364,7 +13353,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
             // tab, deliberately not duplicated here.
             const assignmentUndoStepCopy = {
                 assigned: {
-                    message: 'This reverts the selected service back to Checked In so it can be reassigned — the therapist, floor, and room are kept as defaults for the next assignment instead of being cleared.'
+                    message: 'Reverts to Checked In; therapist, floor, and room stay as defaults for reassignment.'
                 },
                 started: {
                     message: 'This clears the start time for the selected service, reverting it back to Assigned — the therapist, floor, and room stay intact.'

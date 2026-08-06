@@ -3381,19 +3381,24 @@ class booking extends Controller
       return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
     }
 
-    // therapists_id is deliberately left intact — a Request-mode row can
-    // already carry one while still "pending" (see the Therapist &
-    // Placement table's own !floor check), and re-showing the same
-    // therapist preselected means staff don't have to look them up again
-    // just to redo an assignment mistake. floor/room/start time do have to
-    // clear — a service can't go back to being editable in the Therapist &
-    // Placement table (which decides pending vs. already-assigned purely
-    // from floor being set) otherwise — their previous values are handed
-    // back below instead, purely so the reopened row can be pre-filled
-    // with what was there before.
+    // therapists_id only survives this for a Request-mode row — the client
+    // specifically asked for that therapist, and re-showing them
+    // preselected means staff don't have to look them up again just to
+    // redo an assignment mistake (same reasoning cancelBookingService()
+    // already uses). An ordinary Assignment-mode row goes back to fully
+    // unassigned instead — "Back to Checked In" means genuinely checked
+    // in, not still silently holding a therapist nobody can see was ever
+    // picked; the reopened pending row starts from a real, fresh pick.
+    // floor/room/start time always clear either way — a service can't go
+    // back to being editable in the Therapist & Placement table (which
+    // decides pending vs. already-assigned purely from floor being set)
+    // otherwise — their previous values are handed back below instead,
+    // purely so the reopened row can be pre-filled with what was there
+    // before.
     DB::table('booking_services')
       ->where('id', $serviceRowId)
       ->update([
+        'therapists_id' => $service->selection_mode === 'request' ? $service->therapists_id : null,
         'ticket_no' => null,
         'service_start_time' => null,
         'floor' => null,
