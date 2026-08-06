@@ -4947,6 +4947,7 @@ $useEthiopianBookingCalendar = !(
                                                                     <span class="booking-group-client-name">{{ $firstGroupEvent['client_name'] ?? 'Client' }}</span>
                                                                     <div class="booking-group-meta">
                                                                         <span>{{ $firstGroupEvent['client_phone'] ?? 'No phone' }}</span>
+                                                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                                                                         <span class="booking-group-created-time ml-50">{{ $firstGroupEvent['display_time'] ?? '' }}</span>
                                                                     </div>
                                                                     <span class="booking-group-count-mode">
