@@ -16165,7 +16165,7 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     const rescheduleTimeTouched = !!$('#bookingModal').data('rescheduleTimeTouched');
 
                     if (!rescheduleDateTouched && !rescheduleTimeTouched) {
-                        return 'Please select a new booking date or time to reschedule.';
+                        return 'To work this button, first change Booking Date or Booking Time';
                     }
                 }
 

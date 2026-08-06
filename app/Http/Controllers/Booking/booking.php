@@ -3812,8 +3812,19 @@ class booking extends Controller
         'booking_services.services_id',
         'booking_services.selection_mode',
         'booking_services.therapists_id',
-            DB::raw("DATE_FORMAT(booking_services.service_time, '%h:%i %p') as service_time"),
-        // 'booking_services.service_time',
+        // Raw "HH:MM:SS" (NOT SQL-formatted to 12h) — $timeKey below parses
+        // this assuming plain 24h and uses it to snap the card onto the
+        // Frontdesk grid's own timeline slots (08:00-20:00 etc.); a 12h
+        // string like "04:21 PM" here made every afternoon booking's
+        // $timeKey come out as e.g. "04:21" with no AM/PM info, which is
+        // earlier than every grid slot and silently fell back to the very
+        // first one (08:00) regardless of the booking's real time.
+        // formatBookingTime() below still produces the correct "4:21 PM"
+        // display either way — it explicitly parses raw "H:i:s" input via
+        // Carbon::createFromFormat, not just Carbon::parse()'s general
+        // fallback (which is the only reason the 12h SQL string didn't
+        // visibly break display_time too).
+        'booking_services.service_time',
         'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
