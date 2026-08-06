@@ -14,12 +14,12 @@
                                         <h3 class="card-title form_title">Goods Receiving</h3>
                                     </div>
                                     <div class="col-xl-5 col-lg-5 col-md-5 col-sm-5 col-6" style="text-align: center !important;">
-                                        <ul class="nav nav-tabs justify-content-center" role="tablist"> 
+                                        <ul class="nav nav-tabs justify-content-center" role="tablist">
                                             <li class="nav-item">
                                                 <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                             </li>
                                             <li class="nav-item">
-                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>                                
+                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>
                                             </li>
                                         </ul>
                                     </div>
@@ -27,12 +27,12 @@
                                         <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="refreshReceivingDataFn()"><i class="fas fa-sync-alt"></i></button>
                                         @if (auth()->user()->can('Receiving-Add'))
                                         <button type="button" class="btn btn-gradient-info btn-sm addrecbutton header-prop" id="addrecbutton"><i class="fas fa-plus"></i><span class="header-text">&nbsp Add</span></button>
-                                        @endcan 
+                                        @endcan
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="card-datatable">
                             <div class="tab-content">
                                 <div class="tab-pane active pur-view receiving-tab-view" id="purchase-view" aria-labelledby="purchase-view" role="tabpanel">
@@ -143,7 +143,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>      
+                                        </div>
                                     </div>
                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                         <div class="row main_datatable" id="receiving_tbl" style="display: none;">
@@ -158,7 +158,7 @@
                                                             <th style="width: 15%;">Reference</th>
                                                             <th style="width: 7%;">Product Type</th>
                                                             <th style="width: 14%;">Supplier Name</th>
-                                                            <th style="width: 7%;" title="Taxpayer Identification Number">TIN</th> 
+                                                            <th style="width: 7%;" title="Taxpayer Identification Number">TIN</th>
                                                             <th style="width: 7%;">Payment Type</th>
                                                             <th style="width: 11%;">Station</th>
                                                             <th style="width: 6%;">Invoice Type</th>
@@ -179,7 +179,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="tab-pane prd-view receiving-tab-view" id="production-view" aria-labelledby="production-view" role="tabpanel">
                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                         <div class="row mt-1 border-bottom">
@@ -273,7 +273,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                        </div>      
+                                        </div>
                                     </div>
                                     <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                         <div class="row main_datatable" id="prd_tbl">
@@ -319,7 +319,7 @@
                     <div class="row">
                         <div style="text-align: right;" class="form_title info_modal_title_lbl" id="statustitles"></div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    </div>  
+                    </div>
                 </div>
                 <form id="receivingInfoForm">
                     @csrf
@@ -339,7 +339,7 @@
                                         </div>
                                         <div class="collapse show infoscl shadow pl-1 pr-1">
                                             <div class="row mb-1">
-                                                
+
                                                 <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
                                                     <div class="card shadow-none border m-0">
                                                         <div class="card-body">
@@ -532,10 +532,10 @@
                                     <div class="tab-pane rec_info_tab tab-view" id="info-rec-view" role="tabpanel" aria-labelledby="info-rec-view">
                                         <ul class="nav nav-tabs nav-fill" role="tablist">
                                             <li class="nav-item formnavitm note">
-                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Items"><i class="fas fa-list-ul"></i><span class="tab-text">Items</span></a>                                
+                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Items"><i class="fas fa-list-ul"></i><span class="tab-text">Items</span></a>
                                             </li>
                                             <li class="nav-item formnavitm note">
-                                                <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab" data-toggle="tab" href="#info_rec_doc_view" aria-controls="info_rec_doc_tab" role="tab" aria-selected="true" title="Documents"><i class="fas fa-file-alt"></i><span class="tab-text">Documents</span></a>                                
+                                                <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab" data-toggle="tab" href="#info_rec_doc_view" aria-controls="info_rec_doc_tab" role="tab" aria-selected="true" title="Documents"><i class="fas fa-file-alt"></i><span class="tab-text">Documents</span></a>
                                             </li>
                                         </ul>
                                         <div class="tab-content formtabcon" style="margin-top:-14px;">
@@ -689,12 +689,12 @@
                                     <input type="hidden" class="form-control" name="newForwardStatusValue" id="newForwardStatusValue" readonly="true">
                                     <input type="hidden" class="form-control" name="forwarkBtnTextValue" id="forwarkBtnTextValue" readonly="true">
                                     <input type="hidden" class="form-control" name="forwardActionValue" id="forwardActionValue" readonly="true">
-                                    
+
                                     <button id="closebuttonrec" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
                                 </div>
                             </div>
                         </div>
-                        
+
                     </div>
                 </form>
             </div>
@@ -711,12 +711,12 @@
                     <div class="row">
                         <div style="text-align: right;" id="statusdisplay"></div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    </div>   
+                    </div>
                 </div>
                 <form id="RegisterRec">
                     {{ csrf_field() }}
                     <div class="modal-body">
-                        <div class="row"> 
+                        <div class="row">
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mt-0 mb-1">
                                 <div class="demo-inline-spacing">
                                     <div class="custom-control custom-radio mt-0">
@@ -771,7 +771,7 @@
                                                     <div class="form-check form-check-inline">
                                                         <div class="custom-control custom-control-primary custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="VisibleCost" name="VisibleCost"/>
-                                                            <label class="custom-control-label form_lbl" for="VisibleCost">Show Cost Columns</label>                                  
+                                                            <label class="custom-control-label form_lbl" for="VisibleCost">Show Cost Columns</label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -807,7 +807,7 @@
                                                     <div class="form-check form-check-inline mb-1">
                                                         <div class="custom-control custom-control-primary custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" title="If checked purchase have receipt else no receipt found!" id="VoucherSt" name="VoucherStatus" checked/>
-                                                            <label class="custom-control-label form_lbl" for="VoucherSt"></label>                                  
+                                                            <label class="custom-control-label form_lbl" for="VoucherSt"></label>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -911,7 +911,7 @@
                             <div class="col-xl-3 col-lg-4 col-md-12 col-sm-12 col-12 mb-1 global_class">
                                 <fieldset class="fset">
                                     <legend>General Data</legend>
-                                    <div class="row">  
+                                    <div class="row">
                                         <div class="col-xl-6 col-lg-12 col-md-6 col-sm-6 col-12 mb-1">
                                             <label class="form_lbl">Station<b style="color: red; font-size:16px;">*</b></label>
                                             <select class="select2 form-control" name="store" id="store" onchange="stationFn()">
@@ -1000,7 +1000,7 @@
                             </div>
                         </div>
                         <hr class="mb-1"/>
-                        <div class="row receiving_child_data_div"> 
+                        <div class="row receiving_child_data_div">
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                 <div class="table-responsive pr-0 pl-0" style="width: 100%;overflow-x: auto;-webkit-overflow-scrolling: touch;margin: 0 0rem;padding: 0 1rem;">
                                     <table id="dynamicTable" class="mb-0 rtable form_dynamic_table fit-content" style="width:100%;min-width: 950px;">
@@ -1077,7 +1077,7 @@
                                             <label id="netpayLbl" class="formattedNum form_lbl form_reset_cls" style="font-weight: bold;"></label>
                                             <input type="hidden" class="form-control" name="netpayin" id="netpayin" readonly="true" value="0" />
                                         </td>
-                                    </tr>  
+                                    </tr>
                                     <tr style="display: none;">
                                         <td style="text-align: right;">
                                             <label class="form_lbl">No. of Items</label>
@@ -1094,7 +1094,7 @@
                                                 <div class="form-check form-check-inline" id="hideGRV">
                                                     <div class="custom-control custom-control-primary custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="hideGRVCBX" name="hideGRVCBX"/>
-                                                        <label class="custom-control-label mr-1" for="hideGRVCBX" style="font-size:12px">Hide GRV</label>                                  
+                                                        <label class="custom-control-label mr-1" for="hideGRVCBX" style="font-size:12px">Hide GRV</label>
                                                     </div>
                                                     <input type="hidden" class="form-control" name="hidegrvcheckbox" id="hidegrvcheckbox" readonly="true" value="0" />
                                                 </div>
@@ -1102,7 +1102,7 @@
                                             <div class="form-check form-check-inline" id="printgrvdiv">
                                                 <div class="custom-control custom-control-primary custom-checkbox ml-1">
                                                     <input type="checkbox" class="custom-control-input" id="printGRVCBX" name="printGRVCBX" checked/>
-                                                    <label class="custom-control-label" for="printGRVCBX" style="font-size:12px">Print GRV</label>                                  
+                                                    <label class="custom-control-label" for="printGRVCBX" style="font-size:12px">Print GRV</label>
                                                 </div>
                                                 <input type="hidden" class="form-control" name="checkboxVali" id="checkboxVali" readonly="true" value="" />
                                             </div>
@@ -1124,7 +1124,7 @@
                                 <option selected disabled value=""></option>
                                 @foreach ($itemSrcs as $itm)
                                     <option data-type="{{ $itm->Type }}" value="{{ $itm->id }}">{{ $itm->items }}</option>
-                                @endforeach 
+                                @endforeach
                             </select>
                             <select class="select2 form-control" name="supplier_default" id="supplier_default">
                                 <option selected disabled value=""></option>
@@ -1232,7 +1232,7 @@
 
     <!-- start manage withold modal-->
     <div class="modal modal-slide-in event-sidebar fade fit-content" id="witholdManageModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="witholdManageModal" aria-hidden="true">
-        <form id="ManageWitholdForm">    
+        <form id="ManageWitholdForm">
             <div class="modal-dialog sidebar-xl withholding_mgt_modal" style="width: 50%;">
                 <div class="modal-content p-0">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
@@ -1263,7 +1263,7 @@
                                                         <th style="width: 4%;">
                                                             <div class="text-center custom-control custom-control-primary custom-checkbox" style="padding: 0px 2px 0px 2px !important;">
                                                                 <input type="checkbox" class="custom-control-input" data-id="settle_all_grv" id="settle_all_grv" name="settle_all_grv[]"/>
-                                                                <label class="custom-control-label" for="settle_all_grv" style="font-size:0px"></label>                                  
+                                                                <label class="custom-control-label" for="settle_all_grv" style="font-size:0px"></label>
                                                             </div>
                                                         </th>
                                                     </thead>
@@ -1335,7 +1335,7 @@
                                            <div class="col-xl-2 col-lg-2 col-md-2 col-sm-2 col-12"></div>
                                         </div>
                                     </div>
-                                </div> 
+                                </div>
                             </div>
 
                             <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12" style="display: none;">
@@ -1351,7 +1351,7 @@
                                             <div class="col-xl-6 col-lg-7 col-md-7 col-sm-8 col-12 mt-1" id="current_rec_pricing_canvas" style="text-align: right;"></div>
                                         </div>
                                     </div>
-                                </div>                                
+                                </div>
                             </div>
 
                         </div>
@@ -1360,7 +1360,7 @@
                         <input type="hidden" class="form-control" name="currRecId" id="currRecId" readonly="true"/>
                         <input type="hidden" class="form-control" name="witholdRecFlag" id="witholdRecFlag" readonly="true"/>
                         <input type="hidden" class="form-control" name="settWitholdPercent" id="settWitholdPercent" readonly="true"/>
-                        <button id="closebutton-withold" type="button" class="btn btn-danger" data-dismiss="modal">Close</button> 
+                        <button id="closebutton-withold" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
                     </div>
                 </div>
             </div>
@@ -1370,7 +1370,7 @@
 
     <!-- start manage document modal-->
     <div class="modal modal-slide-in event-sidebar fade fit-content" id="manageDocumentModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="manageDocumentModal" aria-hidden="true">
-        <form id="ManageDocumentForm">    
+        <form id="ManageDocumentForm">
             <div class="modal-dialog sidebar-xl" style="width: 95%;">
                 <div class="modal-content p-0">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #ea5455 !important;font-weight:bold;">x</button>
@@ -1420,14 +1420,14 @@
                             <input type="hidden" class="form-control" name="uploadReceivingDoc" id="uploadReceivingDoc" readonly="true">
                         </div>
                         <button id="uploadDocButton" type="submit" class="btn btn-info form_btn">Upload</button>
-                        <button id="closebutton-doc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button> 
+                        <button id="closebutton-doc" type="button" class="btn btn-danger form_btn" data-dismiss="modal">Close</button>
                     </div>
                 </div>
             </div>
         </form>
     </div>
     <!--/ end manage document modal-->
-    
+
     @include('layout.universal-component')
 
 @endsection
@@ -1558,13 +1558,13 @@
                 "order": [[ 2, "desc" ]],
                 "lengthMenu": [25,50,100,250,500],
                 "pagingType": "simple",
-                language: { 
-                    search: '', 
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 scrollY:'100%',
                 scrollX: true,
-                scrollCollapse: true, 
+                scrollCollapse: true,
                 deferRender: true,
                 dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1 custom-1'><'col-sm-3 col-md-2 col-6 mt-1 custom-2'><'col-sm-3 col-md-2 col-6 mt-1 custom-3'><'col-sm-3 col-md-2 col-6 mt-1 custom-4'><'col-sm-3 col-md-2 col-6 mt-1 custom-5'>>" +
                     "<'row'<'col-sm-12 margin_top_class'tr>>" +
@@ -1575,10 +1575,10 @@
                     },
                     url: '/receivingtable/1/'+fyears,
                     type: 'DELETE',
-                    beforeSend: function () { 
+                    beforeSend: function () {
                         blockPage(cardSection, 'Loading receiving data...');
                     },
-                    complete: function () { 
+                    complete: function () {
                         setPurFocus('#laravel-datatable-crud');
                         $('#laravel-datatable-crud').DataTable().columns.adjust();
                     },
@@ -1651,8 +1651,8 @@
                         data: 'VoucherNumber',
                         name: 'VoucherNumber',
                         "render": function ( data, type, row, meta ) {
-                            return  row.IsSeparatelySettled == 1 ? 
-                                        `${data} <b title="Withholding Settled" style="color:#28c76f;font-size:9px">(WS)</b>` 
+                            return  row.IsSeparatelySettled == 1 ?
+                                        `${data} <b title="Withholding Settled" style="color:#28c76f;font-size:9px">(WS)</b>`
                                     : (row.IsSeparatelySettled != 1 && parseFloat(row.WitholdAmount) > 0 ? `${data} <b title="Withholding Not Settled" style="color:#ff9f43;font-size:9px">(NS)</b>` : data)
                                 ;
                         },
@@ -1725,17 +1725,17 @@
                         "visible": visibility_flag,
                     },
                 ],
-                drawCallback: function () { 
+                drawCallback: function () {
                     this.api().columns().every(function() {
                         var column = this;
                         var header = $(column.header()).text().trim();
-                        
+
                         $(column.nodes()).each(function() {
                             $(this).attr('data-title', header);
                         });
                     });
 
-                    unblockPage(cardSection);  
+                    unblockPage(cardSection);
 
                     $('#receiving_tbl').show();
                     $('#laravel-datatable-crud').DataTable().columns.adjust();
@@ -1769,11 +1769,11 @@
             $('#receiving_fy')
             .selectpicker()
             .selectpicker('val', fyears)
-            .off('changed.bs.select') 
+            .off('changed.bs.select')
             .on('changed.bs.select', function () {
                 let fyear = $(this).val();
                 countReceivingStatusFn(fyear,"pur");
-                getReceivingData(fyear); 
+                getReceivingData(fyear);
             });
 
             if(receivng_md == 0){
@@ -1797,8 +1797,8 @@
             $("#reference_type_filter").selectpicker('selectAll');
             $('#reference_type_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#reference_type_filter option:selected');
                 var search = [];
 
@@ -1830,8 +1830,8 @@
             $('.custom-3').html(product_type_filter);
             $('#product_type_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#product_type_filter option:selected');
                 var search = [];
 
@@ -1861,8 +1861,8 @@
             $('.custom-4').html(store_filter);
             $('#receiving_store_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#receiving_store_filter option:selected');
                 var search = [];
 
@@ -1894,8 +1894,8 @@
             $('.custom-5').html(status_filter);
             $('#receiving_status_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#receiving_status_filter option:selected');
                 var search = [];
 
@@ -1924,8 +1924,8 @@
                 "order": [[ 2, "desc" ]],
                 "lengthMenu": [25,50,100,250,500],
                 "pagingType": "simple",
-                language: { 
-                    search: '', 
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 scrollY:'100%',
@@ -1942,7 +1942,7 @@
                     },
                     url: '/receivingtable/2/'+fyears,
                     type: 'DELETE',
-                    complete: function () { 
+                    complete: function () {
                         setPrdFocus('#laravel-datatable-crud-prd');
                         $('#laravel-datatable-crud-prd').DataTable().columns.adjust();
                     },
@@ -1976,7 +1976,7 @@
                         data: 'StoreName',
                         name: 'StoreName',
                         width:"16%"
-                    },                
+                    },
                     {
                         data: 'TransactionDate',
                         name: 'TransactionDate',
@@ -2018,16 +2018,16 @@
                         'visible': false
                     },
                 ],
-                drawCallback: function () { 
+                drawCallback: function () {
                     this.api().columns().every(function() {
                         var column = this;
                         var header = $(column.header()).text().trim();
-                        
+
                         $(column.nodes()).each(function() {
                             $(this).attr('data-title', header);
                         });
                     });
-                    $('#prd_tbl').show();  
+                    $('#prd_tbl').show();
                     $('#laravel-datatable-crud-prd').DataTable().columns.adjust();
                 },
                 fixedHeader: {
@@ -2036,7 +2036,7 @@
                 },
             });
             appendPrdFilterFn(fyears);
-        } 
+        }
 
         $('#production-tab').on('shown.bs.tab', function () {
             $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
@@ -2056,10 +2056,10 @@
             $('#prd_fy')
             .selectpicker()
             .selectpicker('val', fyears)
-            .off('changed.bs.select') 
+            .off('changed.bs.select')
             .on('changed.bs.select', function () {
                 let year = $(this).val();
-                getProductionData(year); 
+                getProductionData(year);
             });
 
             var store_filter = $(`
@@ -2073,8 +2073,8 @@
             $('.prd-custom-2').html(store_filter);
             $('#prd_store_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#prd_store_filter option:selected');
                 var search = [];
 
@@ -2106,8 +2106,8 @@
             $('.prd-custom-3').html(status_filter);
             $('#prd_rec_status_filter')
             .selectpicker()
-            .off('changed.bs.select') 
-            .on('changed.bs.select', function () {  
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
                 var selected = $('#prd_rec_status_filter option:selected');
                 var search = [];
 
@@ -2131,7 +2131,7 @@
             var fyear = 0;
             var pur_void_cnt = 0;
             var prd_void_cnt = 0;
-            
+
             $.ajax({
                 url: '/countReceivingStatus',
                 type: 'POST',
@@ -2267,7 +2267,7 @@
 
                     $("#beforeAfterTax").html("Total Cost");
                     $("#subGrandTotalLbl").html("Grand Total");
-                    
+
                     $(".purchase_input").val("");
                     $(".purchase_error").html("");
                     $('.purchase_select').val(null).select2({placeholder: "Select value here..."});
@@ -2307,14 +2307,14 @@
             if (isOpening) {
                 const originalHeader = `<i class="far fa-info-circle"></i> Basic Information`;
                 infoTarget.html(originalHeader);
-            } 
+            }
             else {
                 // Section is COLLAPSING: Show the data summary
                 const source_type = container.find('#info_source_type').text().trim();
                 const station = container.find('#infoDocReceivingStore').text().trim();
                 const supplier_name = `Supplier Name: <b>${container.find('#infoDocCustomerName').text().trim()}</b>, `;
                 const summaryHtml = `
-                    Source Type: <b>${source_type}</b>, 
+                    Source Type: <b>${source_type}</b>,
                     ${source_type == "Purchase" ? supplier_name : ""}
                     Station: <b>${station}</b>`;
                 infoTarget.html(summaryHtml);
@@ -2363,7 +2363,7 @@
                                 $("#voucherType option[value=Declarasion]").hide();
                                 $("#netpayin").val($("#netpayLbl").text());
                                 $("#witholdingAmntin").val($("#witholdingAmntLbl").text());
-                            } 
+                            }
                             else if (supCategoryVar === "Foreigner-Supplier") {
                                 $('#invoicenumberdiv').hide();
                                 $('#MrcNumber').val(null).trigger('change');
@@ -2374,7 +2374,7 @@
                                 $("#netpayTr").hide();
                                 $("#netpayin").val("0");
                                 $("#witholdingAmntin").val("0");
-                            } 
+                            }
                             else {
                                 //$('#MrcNumber').val(null).trigger('change');
                                 $("#voucherType option[value=Fiscal-Receipt]").show();
@@ -2458,12 +2458,12 @@
         function itemFn(ele) {
             var idval = $(ele).closest('tr').find('.vals').val();
             var item_id = $(`#itemNameSl${idval}`).val();
-            
+
             var arr = [];
             var found = 0;
             var reqsn = "";
             var reqed = "";
-            $('.itemName').each (function(){ 
+            $('.itemName').each (function(){
                 var name = $(this).val();
                 if(arr.includes(name)){
                     found++;
@@ -2472,7 +2472,7 @@
                     arr.push(name);
                 }
             });
-            
+
             if(found){
                 $(`#quantity${idval}`).val("");
                 $(`#unitcost${idval}`).val("");
@@ -2489,7 +2489,7 @@
             else{
                 fetchItemInfoFn(idval);
                 fetchUOMListFn(idval);
-                
+
                 $(`#select2-itemNameSl${idval}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%","background-color":"white"});
                 $(`#select2-uom${idval}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%","background-color":"white"});
             }
@@ -2506,7 +2506,7 @@
             var itm = $(`#itemNameSl${indx}`).val() || 0;
 
             $.ajax({
-                url: '/fetchItemInfo', 
+                url: '/fetchItemInfo',
                 type: 'POST',
                 data:{
                     itemid: $(`#itemNameSl${indx}`).val() || 0,
@@ -2516,13 +2516,13 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Fetching item data...');
                 },
-                complete: function () { 
+                complete: function () {
                     unblockPage(cardSection);
                 },
                 success: function(data) {
                     $(`#unitcost${indx}`).val(data.avg_unit_cost);
                     $.each(data.item_info, function(key, value) {
-                        
+
                         reqsn = value.RequireSerialNumber;
                         reqed = value.RequireExpireDate;
 
@@ -2627,7 +2627,7 @@
             var uomdefval = $(ele).closest('tr').find('.DefaultUOMId').val();
             if (parseFloat(uomnewval) == parseFloat(uomdefval)) {
                 $(ele).closest('tr').find('.ConversionAmount').val("1");
-            } 
+            }
             else if (parseFloat(uomnewval) != parseFloat(uomdefval)) {
                 var registerForm = $("#RegisterRec");
                 var formData = registerForm.serialize();
@@ -2667,7 +2667,7 @@
                 $('#InvoiceNumber').val("");
                 $('#invoiceNumber-error').html("");
                 $('#docinfolbl').html("FS Number");
-            } 
+            }
             else if (($('#categoryInfoLbl').text() == "Supplier" || $('#categoryInfoLbl').text() =="Customer&Supplier") && voucherTypeVar == "Fiscal-Receipt") {
                 $('#mrcDiv').show();
                 $('#invoicenumberdiv').show();
@@ -2698,7 +2698,7 @@
             $('.storeid').val(sroreidvar);
         });
         //End Store events
-        
+
         $("#adds").click(function() {
             var voucherst = $('#VoucherStatus').val()||0;
             var reference_type = $('#ReferenceType').val();
@@ -2720,7 +2720,7 @@
                 ++i;
                 ++m;
                 j += 1;
-                
+
                 $("#dynamicTable > tbody").append(`<tr>
                     <td style="font-weight:bold;text-align:center;width:3%">${j}</td>
                     <td style="display:none;"><input type="hidden" name="row[${m}][vals]" id="vals${m}" class="vals form-control" readonly="true" style="font-weight:bold;" value="${m}"/></td>
@@ -2757,12 +2757,12 @@
                     options = $("#item_default > option").clone();
                     $(`#itemNameSl${m}`).append(options);
                 }
-                
+
                 $('#dynamicTable > tbody > tr').each(function(index, tr) {
                     let item_id = $(this).find('.itemName').val();
-                    $(`#itemNameSl${m} option[value="${item_id}"]`).remove(); 
+                    $(`#itemNameSl${m} option[value="${item_id}"]`).remove();
                 });
-                
+
                 $(`#itemNameSl${m}`).append(default_option);
                 $(`#itemNameSl${m}`).select2
                 ({
@@ -2778,7 +2778,7 @@
 
                 $(`#select2-itemNameSl${m}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
                 $(`#select2-uom${m}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
-            
+
                 CalculateGrandTotal();
                 renumberRows();
             }
@@ -2857,7 +2857,7 @@
                     url: '/saveReceiving',
                     type: 'POST',
                     data: formData,
-                    beforeSend: function() { 
+                    beforeSend: function() {
                         if(parseInt(optype) == 1){
                             $('#savebutton').text('Saving...');
                             $('#savebutton').prop("disabled", true);
@@ -2871,8 +2871,8 @@
 
                         blockPage(cardSection,progress_text);
                     },
-                    complete: function () { 
-                        unblockPage(cardSection);     
+                    complete: function () {
+                        unblockPage(cardSection);
                     },
                     success: function(data) {
                         if (data.errors) {
@@ -2962,7 +2962,7 @@
                                 $('#savebutton').prop("disabled", false);
                             }
                             toastrMessage('error',"Check your inputs","Error");
-                        } 
+                        }
                         else if (data.errorv2) {
                             var error_html = '';
                             var selecteditemsvar = '';
@@ -3013,7 +3013,7 @@
                                             selecteditemsvar += `${this.text} </br>`;
                                         });
                                         error_html = ` and insert serial number or expire date for</br>${selecteditemsvar}`;
-                                    } 
+                                    }
                                 }
                             });
                             if(parseInt(optype) == 1){
@@ -3025,7 +3025,7 @@
                                 $('#savebutton').prop("disabled", false);
                             }
                             toastrMessage('error',"Please insert valid data on highlighted fields!</br>"+error_html,"Error");
-                        } 
+                        }
                         else if (data.dberrors) {
                             if(parseInt(optype) == 1){
                                 $('#savebutton').text('Save');
@@ -3047,7 +3047,7 @@
                                 $('#savebutton').prop("disabled", false);
                             }
                             toastrMessage('error',"Please add atleast one item","Error");
-                        } 
+                        }
                         else if(data.empty_table){
                             if(parseInt(optype) == 1){
                                 $('#savebutton').text('Save');
@@ -3073,7 +3073,7 @@
                                 $('#savebutton').prop("disabled", false);
                             }
                             toastrMessage('error',`These items cannot be updated, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
-                        } 
+                        }
                         else if (data.success) {
                             toastrMessage('success',"Successful","Success");
                             $(".receiving-tab-view").removeClass("active");
@@ -3104,7 +3104,7 @@
         //End save receiving
 
         //Start get hold number value
-        $('#addrecbutton').click(function(){ 
+        $('#addrecbutton').click(function(){
             $.get("/getHoldNumber", function(data) {
                 $('#holdnumberi').val(data.holdnum);
                 $('#receivingnumberi').val(data.recnum);
@@ -3186,12 +3186,12 @@
             $("#operationtypes").val("1");
             $("#witholdingTr").hide();
             $("#netpayTr").hide();
-            
+
             $('#docinfolbl').html("FS No.");
             $("#voucherType option[value=Declarasion]").hide();
             $("#voucherType option[value=Manual-Receipt]").show();
             $('#invoicenumberdiv').hide();
-            $('.invprop').show(); 
+            $('.invprop').show();
             $('.vatproperty').show();
             $('#beforeAfterTax').html("Before Tax");
             $('#subGrandTotalLbl').html("Sub Total");
@@ -3206,7 +3206,7 @@
             $(".major_class").hide();
             $(".receipt_data_div").hide();
             $("#document_no_div").hide();
-            $('.cost_visibility_div').hide(); 
+            $('.cost_visibility_div').hide();
 
             $("#purchase_deliver_lbl").html("Purchased By");
             $("#invoice_deliver_lbl").html("Date<b style='color: red; font-size:16px;'>*</b>");
@@ -3239,11 +3239,11 @@
             if(receivng_md == 0){
                 $('#ReferenceType').empty().append(reference_option.find(`option[value="503"]`).clone());
                 $('#ReferenceType').trigger('change').select2({minimumResultsForSearch: -1});
-                $('.cost_visibility_div').show(); 
+                $('.cost_visibility_div').show();
             }
             else if(receivng_md == 1){
                 $('#ReferenceType').empty().append(reference_option.find(`option[value!=503]`).clone());
-                //$('.cost_visibility_div').hide(); 
+                //$('.cost_visibility_div').hide();
 
                 $('#ReferenceType').val(null).select2({
                     placeholder: "Select reference type here",
@@ -3267,7 +3267,7 @@
         }
 
         function showCostColumnFn(){
-            var receivng_type = $("#ReferenceType").val(); 
+            var receivng_type = $("#ReferenceType").val();
             var isChecked = $('#VisibleCost').is(':checked');
             $('#VoucherSt').prop('checked', false);
             if(isChecked){
@@ -3335,7 +3335,7 @@
             var total = 0;
             var linetotal = 0;
             var taxpercent = 0;
-            
+
             if(parseInt(vstatus) == 1){
                 for(var i = 0;i <= m;i++){
                     var taxpercent = $(`#tax${i}`).val()||0;
@@ -3358,7 +3358,7 @@
                     unitcost = unitcost == '' ? 0 : unitcost;
                     quantity = quantity == '' ? 0 : quantity;
                     total = parseFloat(unitcost) * parseFloat(quantity);
-                    
+
                     $(`#beforetax${i}`).val(total.toFixed(2));
                     $(`#taxamounts${i}`).val("0");
                     $(`#total${i}`).val(total.toFixed(2));
@@ -3377,12 +3377,12 @@
             var wholeseller = $(ele).closest('tr').find('.Wholeseller').val();
             var reqexp = $(ele).closest('tr').find('.RequireExpireDate').val();
             var reqser = $(ele).closest('tr').find('.RequireSerialNumber').val();
-            
+
             unitcost = unitcost == '' ? 0 : unitcost;
             quantity = quantity == '' ? 0 : quantity;
             retailerprice = retailerprice == '' ? 0 : retailerprice;
             wholeseller = wholeseller == '' ? 0 : wholeseller;
-            
+
             if (!isNaN(unitcost) && !isNaN(quantity)) {
                 var total = parseFloat(unitcost) * parseFloat(quantity);
                 var taxamount = (parseFloat(total) * parseFloat(taxpercent) / 100);
@@ -3451,12 +3451,12 @@
                 if (cc === "Foreigner-Supplier" || cc === "Person") {
                     $("#witholdingTr").hide();
                     $("#netpayTr").hide();
-                } 
+                }
                 else if (parseFloat(subtotal.toFixed(2)) >= parseFloat(witholdam) && parseFloat(witholdpr) > 0) {
                     $("#witholdingTr").show();
                     $("#netpayTr").show();
                 }
-            } 
+            }
             else if (parseFloat(subtotal.toFixed(2)) < parseFloat(witholdam) || parseFloat(witholdpr) == 0 || cc ==="Foreigner-Supplier" || cc === "Person") {
                 resWitholdCalcFn();
             }
@@ -3500,7 +3500,7 @@
             $('#convertedqi').val(convertedq);
         }
 
-        //Start withold settle 
+        //Start withold settle
         $('#settlewitholdbtn').click(function(){
             var receipt_num = $('#ReceiptNumber').val();
             var receipt_date = $('#ReceiptDate').val();
@@ -3511,7 +3511,7 @@
                     text: 'Are you sure you want to settle the withholding receipts for the selected records?',
                     icon: confirmation_icon,
                     showCloseButton: true,
-                    showCancelButton: true,      
+                    showCancelButton: true,
                     allowOutsideClick: false,
                     confirmButtonText: 'Settle',
                     cancelButtonText: 'Close',
@@ -3541,7 +3541,7 @@
         function settleWitholdRecFn(){
             var registerForm = $('#ManageWitholdForm');
             var formData = registerForm.serialize();
-            
+
             $.ajax({
                 url: '/settleWitholdFn',
                 type: 'POST',
@@ -3549,8 +3549,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Settling withholding...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection);    
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.recerror) {
@@ -3580,7 +3580,7 @@
             });
         }
 
-        //Start withold settle 
+        //Start withold settle
         $('#separateSettleBtn').click(function(){
             var registerForm = $('#sepwitholdSettleForm');
             var formData = registerForm.serialize();
@@ -3664,11 +3664,11 @@
                 type: "get",
                 url: "{{url('recevingedit')}}"+"/"+recIdVar,
                 dataType: "json",
-                beforeSend: function () { 
+                beforeSend: function () {
                     blockPage(cardSection, 'Fetching receiving record...');
                 },
                 complete: function () {
-                    unblockPage(cardSection);    
+                    unblockPage(cardSection);
                 },
                 success: function (data) {
                     customercat = data.cuscatdata;
@@ -3676,15 +3676,15 @@
                     var fyearrec = data.recData.fiscalyear;
                     var fyearcurr = data.fiscalyr;
                     var fyearstore = data.fiscalyrval;
-                    
+
                     $.each(data.recData, function(key, value) {
                         source_type = value.source_type;
                         reference_type = value.Type;
                         product_type = value.ProductType;
-                        
+
                         $(`input[name="SourceType"][value="${value.source_type}"]`).prop('checked', true);
                         //$('#source_type').val(value.source_type).select2({minimumResultsForSearch: -1});
-                        
+
                         if(receivng_md == 0){
                             $('#ReferenceType').empty().append(reference_option.find(`option[value="503"]`).clone());
                         }
@@ -3692,7 +3692,7 @@
                             $('#ReferenceType').empty().append(reference_option.find(`option[value!=503]`).clone());
                         }
 
-                        $(`#ReferenceType option[value="${value.Type}"]`).remove(); 
+                        $(`#ReferenceType option[value="${value.Type}"]`).remove();
                         $('#ReferenceType').append(`<option selected value="${value.Type}">${value.reference_type}</option>`).select2({minimumResultsForSearch: -1});
 
                         if(value.Type == 500 || value.Type == 503){
@@ -3720,7 +3720,7 @@
                                 $('#voucherType').val(value.VoucherType).select2({minimumResultsForSearch: -1});
                                 $('#VoucherNumber').val(value.VoucherNumber);
                                 $('#InvoiceNumber').val(value.InvoiceNumber);
-                                $(`#MrcNumber option[value="${value.CustomerMRC}"]`).remove(); 
+                                $(`#MrcNumber option[value="${value.CustomerMRC}"]`).remove();
                                 $('#MrcNumber').append(`<option selected value="${value.CustomerMRC}">${value.CustomerMRC}</option>`).select2();
                                 $('#date').val(value.TransactionDate);
 
@@ -3768,7 +3768,7 @@
                                 expiry_flag_color = "#5e5873";
                                 expiry_info = "";
                             }
-                  
+
                             $("#reference_date_lbl").html(`Expiry Date: <b style="color:${expiry_flag_color}">${value.deliverydate}</b> ${expiry_info}`);
                             $("#src_expiry_date").show();
                         }
@@ -3822,14 +3822,14 @@
                             $('#invoicenumberdiv').show();
                             $('#invoiceNumber-error').html("");
                             $('#docinfolbl').html("FS Number");
-                        } 
+                        }
                         else if (customercat == "") {
                             $('#mrcDiv').hide();
                             $('#MrcNumber').val(null).trigger('change');
                             $('#invoicenumberdiv').hide();
                             $('#invoiceNumber-error').html("");
                             $('#docinfolbl').html("Doc. Number");
-                        } 
+                        }
                         else {
                             $('#mrcDiv').hide();
                             $('#MrcNumber').val(null).trigger('change');
@@ -3900,7 +3900,7 @@
 
                         $('#dynamicTable > tbody > tr').each(function(index, tr) {
                             let item_id = $(this).find('.itemName').val();
-                            $(`#itemNameSl${m} option[value="${value.ItemId}"]`).remove(); 
+                            $(`#itemNameSl${m} option[value="${value.ItemId}"]`).remove();
                         });
                         $(`#itemNameSl${m} option[value="${value.ItemId}"]`).remove();
 
@@ -3943,14 +3943,14 @@
         function fetchReferenceDataEditFn(ref_type,ref_id){
             var reference_type = null;
             var reference_id = null;
-            $.ajax({ 
-                url: '/fetchReceivingRefData', 
+            $.ajax({
+                url: '/fetchReceivingRefData',
                 type: 'POST',
                 data:{
                     reference_type : ref_type,
                     reference_id : ref_id,
                 },
-                
+
                 success: function(data) {
                     if(ref_type == 501){
                         populateProcItemFn(data.purchase_detail_data);
@@ -3965,7 +3965,7 @@
             $.each(detail_data, function(key, value) {
                 remaining_qty = (parseFloat(value.qty) - parseFloat(value.receivedqty)) + parseFloat(value.receivedqty);
                 if(parseFloat(remaining_qty) > 0){
-                    item_options += `<option value="${value.itemid}">${value.items}</option>`; 
+                    item_options += `<option value="${value.itemid}">${value.items}</option>`;
                 }
             });
 
@@ -3981,16 +3981,16 @@
 
         function createReceivingInfoFn(recordId,vStatus){
             $("#statusid").val(recordId);
-            $("#recordIds").val(recordId); 
+            $("#recordIds").val(recordId);
             $('.info_common_div').hide();
             $('.withold_lbl').hide();
-            $('.infowitholdrectr').hide();  
+            $('.infowitholdrectr').hide();
             $('.delivery_info_cl').hide();
             $('.receipt_data_cl').hide();
             $('.receipt_data_total_price').hide();
             $('.procurement_cl').hide();
-            $('.infoRecDiv').hide();  
-            $('.purchase_tr').hide();  
+            $('.infoRecDiv').hide();
+            $('.purchase_tr').hide();
             var visibilitymode = false;
             var withold_count = null;
             infoTblIndex = -1;
@@ -4010,7 +4010,7 @@
                 @can("Receiving-Edit")
                     <li>
                         <a class="dropdown-item editReceivingRecord" href="javascript:void(0)" onclick="editReceivingFn(${recordId})" data-id="editReceivingLink${recordId}" id="editReceivingLink${recordId}" title="Edit record">
-                        <span><i class="fa-solid fa-pencil"></i> Edit</span>  
+                        <span><i class="fa-solid fa-pencil"></i> Edit</span>
                         </a>
                     </li>
                 @endcan`;
@@ -4019,16 +4019,16 @@
                 @can("Withold-Settle")
                     <li>
                         <a class="dropdown-item witholdRecevingRecord" href="javascript:void(0)" onclick="witholdReceivingFn(${recordId})" data-id="witholdRecevingLink${recordId}" id="witholdRecevingLink${recordId}" title="Manage withold">
-                        <span><i class="fas fa-sliders-h"></i> Manage Withholding</span>  
+                        <span><i class="fas fa-sliders-h"></i> Manage Withholding</span>
                         </a>
                     </li>
                 @endcan`;
-            
+
             var void_link = `
                 @can("Receiving-Void")
                     <li>
                         <a class="dropdown-item voidlnbtn" href="javascript:void(0)" onclick="voidReceivingFn(${recordId})" data-id="voidReceivingLink${recordId}" id="voidReceivingLink${recordId}" title="Void record">
-                        <span><i class="fa-solid fa-ban"></i> Void</span>  
+                        <span><i class="fa-solid fa-ban"></i> Void</span>
                         </a>
                     </li>
                 @endcan`;
@@ -4037,7 +4037,7 @@
                 @can("Receiving-Void")
                 <li>
                     <a class="dropdown-item undovoidlnbtn" href="javascript:void(0)" onclick="undoReceivingFn(${recordId})" data-id="undovoidlink${recordId}" id="undovoidlink${recordId}" title="Undo void record">
-                    <span><i class="fa fa-undo"></i> Undo Void</span>  
+                    <span><i class="fa fa-undo"></i> Undo Void</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4046,7 +4046,7 @@
                 @can("Receiving-Hide")
                 <li>
                     <a class="dropdown-item showreceivinglink" href="javascript:void(0)" onclick="showReceivingFn(${recordId})" data-id="showreceivinglink${recordId}" id="showreceivinglink${recordId}" title="Show receiving record">
-                    <span><i class="fa fa-eye"></i> Show</span>  
+                    <span><i class="fa fa-eye"></i> Show</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4055,7 +4055,7 @@
                 @can("Receiving-Hide")
                 <li>
                     <a class="dropdown-item hideModal" href="javascript:void(0)" onclick="hideReceivingFn(${recordId})" data-id="hidereceivinglink${recordId}" id="hidereceivinglink${recordId}" title="Hide receiving record">
-                    <span><i class="fa fa-eye-slash"></i> Hide</span>  
+                    <span><i class="fa fa-eye-slash"></i> Hide</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4064,7 +4064,7 @@
                 @can("Receiving-ChangeToPending")
                 <li>
                     <a class="dropdown-item changetopending" onclick="forwardReceivingFn()" id="changetopending" title="Change record to pending">
-                    <span><i class="fa-solid fa-forward"></i> Change to Pending</span>  
+                    <span><i class="fa-solid fa-forward"></i> Change to Pending</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4073,7 +4073,7 @@
                 @can("Receiving-ChangeToPending")
                 <li>
                     <a class="dropdown-item receivingbackward" id="backtodraft" title="Change record to draft">
-                    <span><i class="fa-solid fa-backward"></i> Back to Draft</span>  
+                    <span><i class="fa-solid fa-backward"></i> Back to Draft</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4082,7 +4082,7 @@
                 @can("Receiving-Check")
                 <li>
                     <a class="dropdown-item checkreceiving" onclick="forwardReceivingFn()" id="checkreceiving" title="Change record to checked">
-                    <span><i class="fa-solid fa-forward"></i> Check</span>  
+                    <span><i class="fa-solid fa-forward"></i> Check</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4091,7 +4091,7 @@
                 @can("Receiving-Check")
                 <li>
                     <a class="dropdown-item receivingbackward" id="backtopending" title="Change record to pending">
-                    <span><i class="fa-solid fa-backward"></i> Back to Pending</span>  
+                    <span><i class="fa-solid fa-backward"></i> Back to Pending</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4100,7 +4100,7 @@
                 @can("Receiving-Confirm")
                 <li>
                     <a class="dropdown-item confirmreceiving" onclick="forwardReceivingFn()" id="confirmreceiving" title="Change record to confirmed">
-                    <span><i class="fa-solid fa-forward"></i> Confirm</span>  
+                    <span><i class="fa-solid fa-forward"></i> Confirm</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4109,7 +4109,7 @@
                 @can("Receiving-Confirm")
                 <li>
                     <a class="dropdown-item receivingbackward" id="backtocheck" title="Change record to checked">
-                    <span><i class="fa-solid fa-backward"></i> Back to Checked</span>  
+                    <span><i class="fa-solid fa-backward"></i> Back to Checked</span>
                     </a>
                 </li>
                 @endcan`;
@@ -4127,21 +4127,21 @@
             var print_purchase_link = `
                 <li>
                     <a class="dropdown-item printGrnLink" href="javascript:void(0)" data-link="/grv/${recordId}" data-id="printgrnlink${recordId}" id="printgrnlink${recordId}" title="Print GRV Attachment">
-                    <span><i class="fa fa-file"></i> Print GRV</span>  
+                    <span><i class="fa fa-file"></i> Print GRV</span>
                     </a>
                 </li>`;
 
             var print_batch_serial_link = `
                 <li>
                     <a class="dropdown-item printGrnLink" href="javascript:void(0)" data-link="/grv_batch/${recordId}" data-id="printgrnlink${recordId}" id="printgrnlink${recordId}" title="Print GRV Attachment">
-                    <span><i class="fa fa-file"></i> Print GRV with Batch & Serial No.</span>  
+                    <span><i class="fa fa-file"></i> Print GRV with Batch & Serial No.</span>
                     </a>
                 </li>`;
 
             var print_production_link = `
                 <li>
                     <a class="dropdown-item printGrnLink" href="javascript:void(0)" data-link="/grv_prd/${recordId}" data-id="printgrnprdlink${recordId}" id="printgrnprdlink${recordId}" title="Print GRV Attachment">
-                    <span><i class="fa fa-file"></i> Print GRV</span>  
+                    <span><i class="fa fa-file"></i> Print GRV</span>
                     </a>
                 </li>`;
 
@@ -4161,8 +4161,8 @@
                 type: "get",
                 url: "{{url('showRecDataRec')}}"+'/'+recordId,
                 dataType: "json",
-                beforeSend: function () { 
-                    blockPage(cardSection, 'Fetching receiving record...');                    
+                beforeSend: function () {
+                    blockPage(cardSection, 'Fetching receiving record...');
                 },
                 complete: function () {
                     visibilitymode = parseInt(vStatus) == 1 ? true : false;
@@ -4196,9 +4196,9 @@
                         $('#infoCusCode').html(value.Code);
                         $('#infoCusCategory').html(value.CustomerCategory);
                         $('#infoCusTin').html(value.TinNumber);
-                        $('#infoCusVat').html(value.VatNumber); 
-                        $('#infoCusPhone').html(value.phone_number); 
-                        
+                        $('#infoCusVat').html(value.VatNumber);
+                        $('#infoCusPhone').html(value.phone_number);
+
                         $('#infoDocDocNo').html(value.DocumentNumber);
                         $('#infoDocPaymentType').html(value.PaymentType);
                         $('#infoVoucherStatus').html(value.VoucherStatusName);
@@ -4216,12 +4216,12 @@
                         $('#info_received_date').html(value.ReceivedDate);
                         $('.info_delivered_by').html(value.DeliveredBy);
                         $('#info_plate_no').html(value.TruckPlateNo);
-                        
+
                         $('#infoWitholdReceiptLbl').html(value.WitholdReceipt);
                         $('#infoWitholdDateLbl').html(value.withhold_receipt_date);
 
                         value.WitholdReceipt != null ? $('.infowitholdrectr').show() : $('.infowitholdrectr').hide();
-                        
+
                         $('#infotinnumberlbl').html(value.TinNumber);
                         $('#infovatnumberlbl').html(value.VatNumber);
                         $('#witholdreceiptlbl').html(`Withholding Receipt: ${value.WitholdReceipt}`);
@@ -4231,18 +4231,18 @@
                         $("#statusIds").val(value.Status);
                         $("#currentStatus").val(value.Status);
 
-                        $("#info_source_types").val(value.source_type); 
-                        $("#info_reference_type").val(value.Type); 
-                        $("#info_cost_visibility").val(value.is_cost_shown); 
-                        $("#info_voucher_status").val(value.VoucherStatus); 
-                        
+                        $("#info_source_types").val(value.source_type);
+                        $("#info_reference_type").val(value.Type);
+                        $("#info_cost_visibility").val(value.is_cost_shown);
+                        $("#info_voucher_status").val(value.VoucherStatus);
+
                         if(value.source_type == "Purchase"){
                             $('.purchase_tr').show();
                             $('#info_purchase_div').show();
                             $('.delivery_info_cl').show();
                             $('#invoice_deliver_date').html(value.VoucherStatus == 1 ? "Invoice Date" : "Date");
                             $('#purchase_deliver_infolbl').html("Purchased By");
-                            
+
                             if(value.Type == 500){
                                 $('#reference_td').hide();
                                 value.is_cost_shown == 1 ? $('.receipt_data_total_price').show() : $('.receipt_data_total_price').hide();
@@ -4252,7 +4252,7 @@
                                 $('.receipt_data_cl').show();
                                 $('.receipt_data_total_price').show();
                                 //value.VoucherStatus == 1 ? $('.receipt-prop').show() : $('.receipt-prop').hide();
-                                
+
                                 if(parseInt(value.VoucherStatus) == 1){
                                     $('.receipt-prop').show();
                                     $('.vatpropinfo').show();
@@ -4295,7 +4295,7 @@
                         $('#infocreateddate').text(value.created_at);
                         $('#infowitholdingTitle').html(`Witholding(${value.WitholdPercent}%)`);
 
-                        value.IsSeparatelySettled == 1 ? $('.withhold_sett_lbl').show() : $('.withhold_notsett_lbl').show();    
+                        value.IsSeparatelySettled == 1 ? $('.withhold_sett_lbl').show() : $('.withhold_notsett_lbl').show();
 
                         withold_btn_link = value.Type == 503 && withold_count > 0 && parseFloat(subtotal) >= parseFloat(withold_min_amount) && srctype_value == "Purchase" && receiving_type == 1 ? withold_link : "";
 
@@ -4369,7 +4369,7 @@
                         action_links = `
                         <li>
                             <a class="dropdown-item viewReceivingAction" onclick="viewReceivingActionFn(${recordId})" data-id="view_receiving_actionbtn${recordId}" id="view_receiving_actionbtn${recordId}" title="View user log">
-                            <span><i class="fa-solid fa-eye"></i> View User Log</span>  
+                            <span><i class="fa-solid fa-eye"></i> View User Log</span>
                             </a>
                         </li>
                         ${major_btn_link}
@@ -4395,7 +4395,7 @@
                         if (parseFloat(withold_amnt) > 0 && parseFloat(withold_percent) > 0 && customer_category != "Foreigner-Supplier" && customer_category != "Person") {
                             $("#infowitholdingTr").show();
                             $("#infonetpayTr").show();
-                        } 
+                        }
                         else if (parseFloat(withold_amnt) == 0 || parseFloat(withold_percent) == 0 || customer_category ==="Foreigner-Supplier" || customer_category === "Person") {
                             $("#infowitholdingTr").hide();
                             $("#infonetpayTr").hide();
@@ -4403,7 +4403,7 @@
 
                         if (settlementType == "Settled") {
                             $('#settledLabel').show();
-                        } 
+                        }
                         else {
                             $('#notsettledLabelPr').show();
                         }
@@ -4459,11 +4459,11 @@
         function tabMgtFn(){
             $(".tab-title").removeClass("active");
             $(".tab-view").removeClass("active");
-            
+
             $(".active-tab-title").addClass("active");
             $(".active-tab-view").addClass("active");
         }
-        
+
         function getReceivingItemFn(recordId,visibilitymode){
             var src_type = $('#info_source_types').val();
             var ref_type = $('#info_reference_type').val();
@@ -4512,8 +4512,8 @@
                 searchHighlight: true,
                 searching: true,
                 "order": [[ 0, "asc" ]],
-                language: { 
-                    search: '', 
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 autoWidth: false,
@@ -4527,7 +4527,7 @@
                     },
                     url: '/showrecDetail/' + recordId,
                     type: 'DELETE',
-                    complete: function () { 
+                    complete: function () {
                         setFocusInfoTable('#docRecInfoItem');
                     },
                 },
@@ -4572,7 +4572,7 @@
                         "render": function ( data, type, row, meta ) {
                             $('#info_tax_pricing_tbl').text(`Tax (${row.TaxTypeId}%)`);
                             return `<div>${data}</div>`;
-                        } 
+                        }
                     },
                     {
                         data: 'SKUNumber',
@@ -4613,7 +4613,7 @@
                         name: 'TotalCost',
                         width:'10%',
                         render: $.fn.dataTable.render.number(',', '.', 2, '')
-                    },   
+                    },
                     {
                         data: null,
                         name: 'action',
@@ -4628,12 +4628,12 @@
                                     fore_color = "#ff9f43";
                                 }
                                 return `<div class="text-center">
-                                            <a 
-                                                class="addsernum" 
-                                                href="javascript:void(0)" 
-                                                onclick="mngBatchSerialExpireFn(${row.id},${row.HeaderId},${row.ItemId},${row.Quantity},${row.trn_type})" 
-                                                data-id="addsernum${row.id}" 
-                                                id="addsernum${row.id}" 
+                                            <a
+                                                class="addsernum"
+                                                href="javascript:void(0)"
+                                                onclick="mngBatchSerialExpireFn(${row.id},${row.HeaderId},${row.ItemId},${row.Quantity},${row.trn_type})"
+                                                data-id="addsernum${row.id}"
+                                                id="addsernum${row.id}"
                                                 title="Add batch number, serial number, expiry date for ${row.ItemName} item!">
                                                 <i class="fa fa-plus fa-xl" style="color:${fore_color};"></i>
                                             </a>
@@ -4662,9 +4662,9 @@
                         "visible": visibility_flag,
                     },
                 ],
-                drawCallback: function () { 
+                drawCallback: function () {
                     unblockPage(cardSection);
-                    $('.infoRecDiv').show();  
+                    $('.infoRecDiv').show();
                 },
             });
 
@@ -4699,18 +4699,18 @@
 
             $(container).find('td').each(function() {
                 let $td = $(this);
-                
+
                 // Store original HTML if not already stored
                 if (!$td.attr('data-original')) {
                     $td.attr('data-original', $td.html());
                 }
-                
+
                 // Get original HTML
                 let originalHtml = $td.attr('data-original');
-                
+
                 // Create a temporary div to manipulate DOM
                 let $temp = $('<div>').html(originalHtml);
-                
+
                 // Function to highlight text in text nodes only
                 function highlightTextNodes(element) {
                     $(element).contents().each(function() {
@@ -4720,13 +4720,13 @@
                             if (newText !== text) {
                                 $(this).replaceWith(newText);
                             }
-                        } else if (this.nodeType === Node.ELEMENT_NODE && 
+                        } else if (this.nodeType === Node.ELEMENT_NODE &&
                                 !['SCRIPT', 'STYLE', 'MARK'].includes(this.tagName)) {
                             highlightTextNodes(this);
                         }
                     });
                 }
-                
+
                 highlightTextNodes($temp[0]);
                 $td.html($temp.html());
             });
@@ -4735,14 +4735,14 @@
         $('#docRecInfoItem tbody').on('click', 'td.dt-show-1', async function () {
             let tr = $(this).closest('tr');
             let row = $('#docRecInfoItem').DataTable().row(tr);
-            
+
             if (row.child.isShown()) {
                 row.child.hide();
                 $(this).html('<i class="fas fa-caret-right fa-xl"></i>');
             } else {
                 let data = row.data();
                 let html = await formatLevel1Fn(data.HeaderId,data.ItemId);
-                
+
                 if(html != undefined){
                     row.child('Loading...').show();
                     row.child(html).show();
@@ -4756,9 +4756,9 @@
             var itemId = null;
             var is_batch_req = null;
             var is_expiry_req = null;
-            
-            let response = await $.ajax({ 
-                url: '/getItemBactchData', 
+
+            let response = await $.ajax({
+                url: '/getItemBactchData',
                 type: 'POST',
                 data:{
                     headerId : header_id,
@@ -4786,7 +4786,7 @@
             $.each(response.batch_data, function (index, value) {
                 var class_name = "";
                 var batch_id = "";
-                
+
                 if(value.RequireSerialNumber == 'Required'){
                     class_name = "dt-show-2";
                     batch_id = '<i class="fas fa-caret-right fa-xl"></i>';
@@ -4851,14 +4851,14 @@
                 }
                 catch(e){
                     tr.next('.child-level-2').html(`<td colspan="8" style="color:red;">Error loading data</td>`);
-                }  
+                }
             }
         });
 
         async function formatLevel2Fn(batch_id) {
             var batchId = null;
-            let response = await $.ajax({ 
-                url: '/getItemSerialData', 
+            let response = await $.ajax({
+                url: '/getItemSerialData',
                 type: 'POST',
                 data:{
                     batchId : batch_id,
@@ -4891,7 +4891,7 @@
                 if (!data) continue;
 
                 if(data.RequireSerialNumber != "Not-Require" || data.RequireExpireDate != "Not-Require"){
-                
+
                     // 🔥 FIX: ensure HTML exists
                     let html = await formatLevel1Fn(data.HeaderId, data.ItemId);
 
@@ -4963,8 +4963,8 @@
                 info:false,
                 searchHighlight: true,
                 "order": [[ 0, "asc" ]],
-                language: { 
-                    search: '', 
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 autoWidth: false,
@@ -4987,12 +4987,12 @@
                     {
                         data:'DT_RowIndex',
                         width:'3%',
-                    },    
+                    },
                     {
                         data: 'doc_type',
                         name: 'doc_type',
                         width:'13%',
-                    },   
+                    },
                     {
                         data: 'date',
                         name: 'date',
@@ -5004,7 +5004,7 @@
                         width:'40%',
                         "render": function ( data, type, row, meta ) {
                             return `<a style="text-decoration:underline;color:blue;" onclick=openDocFn("${row.id}","${row.doc_name}","${row.upload_type}")>${data}</a>`;
-                        } 
+                        }
                     },
                     {
                         data: 'remark',
@@ -5026,7 +5026,7 @@
                         width:"10%"
                     },
                 ],
-                drawCallback: function () { 
+                drawCallback: function () {
                     $('#document_div').show();
                 },
             });
@@ -5038,7 +5038,7 @@
                 text: 'Are you sure you want to show this record? It will be visible to all users with viewing permissions.',
                 icon: confirmation_icon,
                 showCloseButton: true,
-                showCancelButton: true,      
+                showCancelButton: true,
                 allowOutsideClick: false,
                 confirmButtonText: 'Show',
                 cancelButtonText: 'Close',
@@ -5053,7 +5053,7 @@
                 else if (result.dismiss === Swal.DismissReason.cancel) {}
             });
         }
-        
+
         function showReceivingRecordFn(recordId){
             var registerForm = $("#receivingInfoForm");
             var formData = registerForm.serialize();
@@ -5064,8 +5064,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Showing receiving record...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection);   
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.dberrors) {
@@ -5090,7 +5090,7 @@
                 text: 'Are you sure you want to hide this record? It will no longer be visible to all users.',
                 icon: confirmation_icon,
                 showCloseButton: true,
-                showCancelButton: true,      
+                showCancelButton: true,
                 allowOutsideClick: false,
                 confirmButtonText: 'Hide',
                 cancelButtonText: 'Close',
@@ -5116,8 +5116,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Hiding receiving record...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection);     
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.dberrors) {
@@ -5153,7 +5153,7 @@
                 text: transition.message,
                 icon: confirmation_icon,
                 showCloseButton: true,
-                showCancelButton: true,      
+                showCancelButton: true,
                 allowOutsideClick: false,
                 confirmButtonText: transition.text,
                 cancelButtonText: 'Close',
@@ -5180,8 +5180,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Forwarding receiving record...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection); 
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.dberrors) {
@@ -5243,7 +5243,7 @@
                     $('#backwardActionBtn').text('Changing...');
                     $('#backwardActionBtn').prop("disabled", true);
                 },
-                complete: function () { 
+                complete: function () {
                     unblockPage(cardSection);
 
                     $('#backwardActionBtn').text(btntxt);
@@ -5253,7 +5253,7 @@
                     if (data.errors) {
                         if (data.errors.CommentOrReason) {
                             var text = data.errors.CommentOrReason[0];
-                            text = text.replace("comment or ", "");       
+                            text = text.replace("comment or ", "");
                             $('#commentres-error').html(text);
                         }
                         $('#backwardActionBtn').text(btntxt);
@@ -5287,7 +5287,7 @@
             $('#commentres-error').html("");
         }
 
-        //Start Void Modal With Value 
+        //Start Void Modal With Value
         function voidReceivingFn(recordId){
             $('.Reason').val("");
             var fiscal_year_current = null;
@@ -5332,10 +5332,10 @@
                 }
             });
         }
-        //End Void Modal With Value 
+        //End Void Modal With Value
 
         //Start void
-        $('#voidbtn').click(function(){    
+        $('#voidbtn').click(function(){
             var registerForm = $("#voidreasonform");
             var formData = registerForm.serialize();
             var recordId = $('#voidid').val();
@@ -5376,8 +5376,8 @@
                                 $('#voidbtn').text('Voiding...');
                                 $('#voidbtn').prop("disabled", true);
                             },
-                            complete: function () { 
-                                unblockPage(cardSection);   
+                            complete: function () {
+                                unblockPage(cardSection);
                             },
                             success: function(data) {
                                 if (data.errors) {
@@ -5396,7 +5396,7 @@
                                     $('#voidbtn').text('Void');
                                     $('#voidbtn').prop("disabled", false);
                                     toastrMessage('error',`These items cannot be void, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
-                                } 
+                                }
                                 else if (data.dberrors) {
                                     $('#voidbtn').text('Void');
                                     $('#voidbtn').prop("disabled", false);
@@ -5455,7 +5455,7 @@
                             text: undo_void_confirmation,
                             icon: confirmation_icon,
                             showCloseButton: true,
-                            showCancelButton: true,      
+                            showCancelButton: true,
                             allowOutsideClick: false,
                             confirmButtonText: 'Undo Void',
                             cancelButtonText: 'Close',
@@ -5497,8 +5497,8 @@
                             beforeSend: function() {
                                 blockPage(cardSection, 'Restoring receiving record...');
                             },
-                            complete: function () { 
-                                unblockPage(cardSection);    
+                            complete: function () {
+                                unblockPage(cardSection);
                             },
                             success: function(data) {
                                 if(data.undoerror){
@@ -5569,8 +5569,8 @@
                 info:false,
                 searchHighlight: true,
                 "order": [[ 1, "asc" ]],
-                language: { 
-                    search: '', 
+                language: {
+                    search: '',
                     searchPlaceholder: "Search here"
                 },
                 autoWidth: false,
@@ -5670,7 +5670,7 @@
                         "render": function ( data, type, row, meta ) {
                            return `<div class="text-center custom-control custom-control-primary custom-checkbox" style="padding: 0px 2px 0px 2px !important;">
                                         <input type="checkbox" class="custom-control-input settleSeparateCbx" data-id="settle_grv${row.id}" id="settle_grv${row.id}" value="${row.id}" name="settleSeparateCbx[]"/>
-                                        <label class="custom-control-label" for="settle_grv${row.id}" style="font-size:0px"></label>                                  
+                                        <label class="custom-control-label" for="settle_grv${row.id}" style="font-size:0px"></label>
                                     </div>`;
                         },
                         orderable: false,
@@ -5678,7 +5678,7 @@
                         width:'4%'
                     },
                 ],
-                
+
                 "fnRowCallback": function(nRow, aData, iDisplayIndex,iDisplayIndexFull) {
                     if (aData.IsSeparatelySettled == 1) {
                         for (var i = 0;i <= 5;i++){
@@ -5742,7 +5742,7 @@
         function updateSelectAllState() {
             const totalRows = with_table.rows({ search: 'applied' }).count();
             const checkedRows = with_table.$('input.settleSeparateCbx:checked', { search: 'applied' }).length;
-            
+
             if (checkedRows === 0) {
                 // No rows selected
                 selectAllCheckbox.prop('checked', false);
@@ -5763,19 +5763,19 @@
         $('#settle_all_grv').on('click', function() {
             const isChecked = $(this).prop('checked');
             const checkboxes = with_table.$('input.settleSeparateCbx', { search: 'applied' });
-            
+
             // Check/uncheck all visible checkboxes
             checkboxes.each(function() {
                 $(this).prop('checked', isChecked);
             });
-            
+
             // Update DataTable's selection state
             if (isChecked) {
                 with_table.rows({ search: 'applied' }).select();
             } else {
                 with_table.rows({ search: 'applied' }).deselect();
             }
-            
+
             // Remove indeterminate state
             selectAllCheckbox.prop('indeterminate', false);
 
@@ -5784,13 +5784,13 @@
 
         $(document).on("change", ".settleSeparateCbx", function () {
             const row = with_table.row($(this).closest('tr'));
-            
+
             if ($(this).prop('checked')) {
                 row.select();
             } else {
                 row.deselect();
             }
-            
+
             updateSelectAllState();
         });
 
@@ -5802,16 +5802,16 @@
             $(table.table().node()).find('.' + checkboxClass + ':checked').each(function() {
                 const row = table.row($(this).closest('tr'));
                 const rowData = row.data();
-                
+
                 if (rowData) {
                     // Get cell data from the DataTable API
                     const cellData = table.cell(row.index(), columnIndex).data();
-                    
+
                     // Parse numeric value (remove non-numeric characters)
                     const numericValue = parseFloat(
                         String(cellData).replace(/[^0-9.-]+/g, '')
                     ) || 0;
-                    
+
                     sum += numericValue;
                 }
             });
@@ -5834,16 +5834,16 @@
             $(table.table().node()).find('.' + checkboxClass + ':checked').each(function() {
                 const row = table.row($(this).closest('tr'));
                 const rowData = row.data();
-                
+
                 if (rowData) {
                     // Get cell data from the DataTable API
                     const cellData = table.cell(row.index(), columnIndex).data();
-                    
+
                     // Parse numeric value (remove non-numeric characters)
                     const numericValue = parseFloat(
                         String(cellData).replace(/[^0-9.-]+/g, '')
                     ) || 0;
-                    
+
                     total_checked += numericValue;
                 }
             });
@@ -5851,16 +5851,16 @@
             $(table.table().node()).find('.' + checkboxClass + ':not(:checked)').each(function() {
                 const row = table.row($(this).closest('tr'));
                 const rowData = row.data();
-                
+
                 if (rowData) {
                     // Get cell data from the DataTable API
                     const cellData = table.cell(row.index(), columnIndex).data();
-                    
+
                     // Parse numeric value (remove non-numeric characters)
                     const numericValue = parseFloat(
                         String(cellData).replace(/[^0-9.-]+/g, '')
                     ) || 0;
-                    
+
                     total_unchecked += numericValue;
                 }
             });
@@ -5875,16 +5875,16 @@
             $(table.table().node()).find('.' + checkboxClass + ':checked').each(function() {
                 const row = table.row($(this).closest('tr'));
                 const rowData = row.data();
-                
+
                 if (rowData) {
                     // Get cell data from the DataTable API
                     const cellData = table.cell(row.index(), columnIndex).data();
-                    
+
                     // Parse numeric value (remove non-numeric characters)
                     const numericValue = parseFloat(
                         String(cellData).replace(/[^0-9.-]+/g, '')
                     ) || 0;
-                    
+
                     count += numericValue;
                 }
             });
@@ -5892,7 +5892,7 @@
             return count;
         }
 
-        $('#unSettlewitholdbtn').click(function(){   
+        $('#unSettlewitholdbtn').click(function(){
             var is_valid_to_unsettle = getUnselectedColumnSum(with_table, 7, checkboxClass = 'settleSeparateCbx');
             var unsettle_count = getUnselectedColumnCount(with_table, 8, checkboxClass = 'settleSeparateCbx');
             var count = $('.settleSeparateCbx:checked').length;
@@ -5912,7 +5912,7 @@
                     text: 'Are you sure you want to unsettle the selected records?',
                     icon: confirmation_icon,
                     showCloseButton: true,
-                    showCancelButton: true,      
+                    showCancelButton: true,
                     allowOutsideClick: false,
                     confirmButtonText: 'Unsettle',
                     cancelButtonText: 'Close',
@@ -5932,7 +5932,7 @@
         function unSettleWitholdRecFn(){
             var registerForm = $('#ManageWitholdForm');
             var formData = registerForm.serialize();
-            
+
             $.ajax({
                 url: '/unsettleWithold',
                 type: 'POST',
@@ -5940,8 +5940,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Unsettling withholding...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection);   
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.dberrors) {
@@ -5967,7 +5967,7 @@
         }
 
         //hide receiving btn starts
-        $('#removeReceiptBtn').click(function(){    
+        $('#removeReceiptBtn').click(function(){
             $('#removeReceiptBtn').prop("disabled", true);
             var recordId = $('#unsettledid').val();
             var registerForm = $("#showunsettledform");
@@ -6064,7 +6064,7 @@
             $('.unorder_price_col').show();
 
             if((parseInt(voucherst) == 0 || parseInt(voucherst) == 1) && source_type == "Purchase"){
-               $('.invprop').show(); 
+               $('.invprop').show();
                $('.vatproperty').show();
                $('.with_rec').show();
                $('#invdatelbl').html("Invoice Date");
@@ -6076,7 +6076,7 @@
                 $('.invprop').hide();
                 $('.vatproperty').hide();
                 $('.with_rec').hide();
-                
+
                 $('#invdatelbl').html("Purchase Date");
                 $('#beforeAfterTax').html("Total Cost");
                 $('#subGrandTotalLbl').html("Grand Total");
@@ -6086,7 +6086,7 @@
                 $('.with_input').val("");
                 $('.with_select').val(null).select2({placeholder: "Select value here..."});
             }
-            
+
             $('#voucherstatus-error').html("");
             calculateVat(voucherst);
         }
@@ -6103,7 +6103,7 @@
             $('.default_hidden_div').hide();
             $('.source_data_dynamic_div').hide();
             $('.receipt_data_div').hide();
-            
+
             $('.unorder_pricing_div').hide();
             $('.unorder_price_col').hide();
             fillProductTypeDataFn(reference_type);
@@ -6169,8 +6169,8 @@
         function fetchReceivingRefDocFn(){
             var reference_type = null;
             var options = null;
-            $.ajax({ 
-                url: '/fetchReceivingRefDoc', 
+            $.ajax({
+                url: '/fetchReceivingRefDoc',
                 type: 'POST',
                 data:{
                     reference_type:$('#ReferenceType').val(),
@@ -6178,7 +6178,7 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Fetching references...');
                 },
-                complete: function () { 
+                complete: function () {
                     unblockPage(cardSection);
                 },
                 success: function(data) {
@@ -6212,8 +6212,8 @@
             var product_type_option = null;
             var ref_type = $('#ReferenceType').val();
             var block_ui_message = "";
-            $.ajax({ 
-                url: '/fetchReceivingRefData', 
+            $.ajax({
+                url: '/fetchReceivingRefData',
                 type: 'POST',
                 data:{
                     reference_type:$('#ReferenceType').val(),
@@ -6228,7 +6228,7 @@
                     }
                     blockPage(cardSection, `Fetching ${block_ui_message} data...`);
                 },
-                complete: function () { 
+                complete: function () {
                     unblockPage(cardSection);
                 },
                 success: function(data) {
@@ -6236,7 +6236,7 @@
                         $.each(data.purchase_order_data, function(key, value) {
                             supplier_option = `<option selected value="${value.supplier_id}">${value.supplier}</option>`;
                             product_type_option = `<option selected value="${value.purchaseordertype}">${value.purchaseordertype}</option>`;
-                            
+
                             var expiry_flag_color = "";
                             var expiry_info = "";
                             var delivery_date = new Date(value.deliverydate);
@@ -6251,9 +6251,9 @@
                                 expiry_info = "";
                             }
 
-                            
+
                             $("#reference_date_lbl").html(`Expiry Date: <b style="color:${expiry_flag_color}">${value.deliverydate}</b> ${expiry_info}`);
-                            
+
                         });
 
                         listPurchaseOrderDetailFn(data.purchase_detail_data);
@@ -6323,7 +6323,7 @@
                     $(`#select2-itemNameSl${m}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
                     $(`#select2-uom${m}-container`).parent().css({"position":"relative","z-index":"2","display":"grid","table-layout":"fixed","width":"100%"});
 
-                    item_options += `<option value="${value.itemid}">${value.items}</option>`; 
+                    item_options += `<option value="${value.itemid}">${value.items}</option>`;
 
                     var is_batch_req = value.RequireExpireDate == "Require-BatchNumber" || value.RequireExpireDate == "Require-Both" ? "Yes" : "No";
                     var is_expiry_req = value.RequireExpireDate == "Require-ExpireDate" || value.RequireExpireDate == "Require-Both" ? "Yes" : "No";
@@ -6468,21 +6468,21 @@
         $('.phone_number').on('input', function (e) {
             let input = $(this);
             let v = input.val();
-            
+
             // If user is deleting and the current value starts with "+251"
-            if ((e.originalEvent?.inputType === 'deleteContentBackward' || 
+            if ((e.originalEvent?.inputType === 'deleteContentBackward' ||
                 e.originalEvent?.inputType === 'deleteContentForward') &&
                 v.startsWith('+251')) {
-                
+
                 // Get digits only (without "+" and "-")
                 let digits = v.replace(/\D/g, '');
-                
+
                 // If we have only country code digits or less, clear everything
                 if (digits.length <= 3) {
                     input.val('');
                     return;
                 }
-                
+
                 // If we have more than country code, just remove the last digit
                 // Keep going with normal formatting below
                 v = digits;
@@ -6490,22 +6490,22 @@
                 // Normal case: get digits only
                 v = v.replace(/\D/g, '');
             }
-            
+
             // If empty after cleaning, clear field
             if (v === '') {
                 input.val('');
                 return;
             }
-            
+
             // Remove leading 251 if user typed it (we'll add it back)
             v = v.replace(/^251/, '');
-            
+
             // Add country code
             v = '251' + v;
-            
+
             // Limit to 12 digits (251 + 9 digits)
             v = v.substring(0, 12);
-            
+
             // Validate first digit after country code
             if (v.length > 3) {
                 let firstDigit = v.charAt(3);
@@ -6513,14 +6513,14 @@
                     v = v.substring(0, 3);
                 }
             }
-            
+
             // Format with dashes
             let formatted = '+251';
             if (v.length > 3) formatted += '-' + v.substring(3, 6);
             if (v.length > 6) formatted += '-' + v.substring(6, 8);
             if (v.length > 8) formatted += '-' + v.substring(8, 10);
             if (v.length > 10) formatted += '-' + v.substring(10, 12);
-            
+
             input.val(formatted);
         });
 
@@ -6534,7 +6534,7 @@
             var receiving_id = null;
             var default_date = "1900-01-01";
             $.ajax({
-                url: '/fetchReceivingDoc', 
+                url: '/fetchReceivingDoc',
                 type: 'POST',
                 data:{
                     receiving_id:rec_id,
@@ -6542,8 +6542,8 @@
                 beforeSend: function() {
                     blockPage(cardSection, 'Fetching documents...');
                 },
-                complete: function () { 
-                    unblockPage(cardSection);    
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     $("#documentDynamicTable > tbody").empty();
@@ -6571,17 +6571,17 @@
                         </tr>`);
 
                         var default_document_type = `<option selected value="${value.document_type}">${value.doc_type}</option>`;
-                        
+
                         var doc_type_opt = $("#DocumentTypeDefault > option").clone();
                         $(`#document_type${z3}`).append(doc_type_opt);
-                        $(`#document_type${z3} option[value="${value.document_type}"]`).remove(); 
+                        $(`#document_type${z3} option[value="${value.document_type}"]`).remove();
                         $(`#document_type${z3}`).append(default_document_type);
                         $(`#document_type${z3}`).select2({dropdownCssClass : 'cusprop'});
 
                         var statusdefopt = `<option selected value="${value.status}">${value.status}</option>`;
                         var statusopt = '<option value="Active">Active</option><option value="Inactive">Inactive</option>';
                         $(`#doc_status${z3}`).append(statusopt);
-                        $(`#doc_status${z3} option[value="${value.status}"]`).remove(); 
+                        $(`#doc_status${z3} option[value="${value.status}"]`).remove();
                         $(`#doc_status${z3}`).append(statusdefopt).select2({minimumResultsForSearch: -1});
 
                         flatpickr(`#upload_date${z3}`, { dateFormat: 'Y-m-d',allowInput: true,clickOpens:true,minDate:default_date,maxDate:currentdate});
@@ -6598,7 +6598,7 @@
             $('#manageDocumentModal').modal('show');
         }
 
-        $("#docmnt_btn").click(function() { 
+        $("#docmnt_btn").click(function() {
             var last_row_id = $('#documentDynamicTable > tbody tr:last').find('td').eq(1).find('input').val();
             var default_date = "1900-01-01";
             ++y3;
@@ -6698,7 +6698,7 @@
                 file_inp = `cont_document${indx}`;
                 document_folder = "Contracts";
             }
-             
+
             const features = 'width=1000,height=700,scrollbars=yes,resizable=yes,location=yes,toolbar=yes,menubar=yes';
 
             // =========================
@@ -6762,8 +6762,8 @@
                     $('#uploadDocButton').text('Uploading...');
                     $('#uploadDocButton').prop("disabled", true);
                 },
-                complete: function () { 
-                    unblockPage(cardSection);    
+                complete: function () {
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.errorv2) {
@@ -6773,7 +6773,7 @@
                             var doc_date = $(`#upload_date${k}`).val();
                             var docuplaod = $(`#doc_upload${k}`).val();
                             var doc_upload = $(`#contract_hidden${k}`).val();
-                            
+
                             if(isNaN(parseFloat(doc_type)) || parseFloat(doc_type) == 0){
                                 $(`#select2-document_type${k}-container`).parent().css('background-color',errorcolor);
                             }
@@ -6786,7 +6786,7 @@
                                 $(`#doc_upload${k}`).css("background", errorcolor);
                             }
                         });
-                        
+
                         $('#uploadDocButton').text('Upload');
                         $('#uploadDocButton').prop("disabled", false);
                         toastrMessage('error',"Please fill all highlighted required fields","Error");
@@ -6800,14 +6800,14 @@
                         $('#uploadDocButton').text('Upload');
                         $('#uploadDocButton').prop("disabled", false);
                         toastrMessage('error',"You should add atleast one document","Error");
-                    } 
+                    }
                     else if(data.success){
                         toastrMessage('success',"Successful","Success");
                         createReceivingInfoFn(data.rec_id,data.vstatus);
 
                         $(".tab-title").removeClass("active");
                         $(".tab-view").removeClass("active");
-                        
+
                         $("#info_rec_doc_tab").addClass("active");
                         $("#info_rec_doc_view").addClass("active");
                         $("#manageDocumentModal").modal('hide');
@@ -6816,19 +6816,19 @@
             });
         });
         //----------Document ends---------------
-        
+
         function generateUUIDv4Fn() {
             // Generate random bytes
             var bytes = new Uint8Array(16);
             crypto.getRandomValues(bytes);
-            
+
             // Set version (4) and variant bits
             bytes[6] = (bytes[6] & 0x0f) | 0x40; // Version 4
             bytes[8] = (bytes[8] & 0x3f) | 0x80; // Variant
-            
+
             // Convert to hex string
             var hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-            
+
             // Format as UUID
             return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
         }
