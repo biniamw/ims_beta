@@ -3918,8 +3918,12 @@
 
 /* W/O (without-service) is a data flag used by the booking logic (Walk-in/
    Phone rows may still be saved without a service, but only on Add Booking —
-   see validateBookingPayload) but is not exposed as a checkbox in the UI. */
-.booking-without-service-option {
+   see validateBookingPayload) but is not exposed as a checkbox in the UI —
+   kept hidden via the hidden attribute on the label itself. Needs its own
+   !important here because the label's own d-inline-flex utility class is
+   also !important and otherwise beats the plain (non-important) [hidden]
+   user-agent style. */
+.booking-without-service-option[hidden] {
     display: none !important;
 }
 #selection_mode + .select2 .select2-selection__clear {
@@ -6269,11 +6273,10 @@ $useEthiopianBookingCalendar = !(
                                 <div class="row mb-0">
                                     <div class="col-md-6 col-12"><strong>Requested Date:</strong> <span id="assignment_material_issue_requested_at" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12"><strong>Requested By:</strong> <span id="assignment_material_issue_requested_by" class="text-secondary"></span></div>
-                                    <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row" style="display:none;"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>                                    
-                                    <div class="col-md-6 col-12" id="assignment_material_issue_issuer_row" style="display:none;"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
-                                    <div class="col-md-6 col-12" id="assignment_material_received_date_row" style="display:none;"><strong>Received Date:</strong> <span id="assignment_material_issue_received_date" class="text-secondary"></span></div>
-                                    
-                                    <div class="col-md-6 col-12" id="assignment_material_issue_receiver_row" style="display:none;"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_issued_date_row"><strong>Issued Date:</strong> <span id="assignment_material_issue_issued_date" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_issuer_row"><strong>Issued By:</strong> <span id="assignment_material_issue_issuer" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_received_date_row"><strong>Received Date:</strong> <span id="assignment_material_issue_received_date" class="text-secondary"></span></div>
+                                    <div class="col-md-6 col-12" id="assignment_material_issue_receiver_row"><strong>Received By:</strong> <span id="assignment_material_issue_receiver" class="text-secondary"></span></div>
                                     <div class="col-md-6 col-12" id="assignment_material_issue_received_qty_row" style="display:none;"><strong>Received Qty:</strong> <span id="assignment_material_issue_received_qty" class="text-secondary"></span></div>
                                 </div>
                             </div>
@@ -8035,7 +8038,6 @@ function updateBookingRowDependencies($row) {
             const $table = getBookingTableByType(bookingType);
 
             $table.toggleClass('direct-booking-active', directChecked);
-            $table.find('.booking-without-service-option').toggle(!directChecked);
 
             if (directChecked) {
                 $table.find('tbody.booking-service-body tr:not(.booking-child-service-row)').each(function () {
@@ -11361,7 +11363,14 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                         // checked_in_at "HH:mm" (stored as wall-clock, same
                         // convention formatAssignmentDateTime relies on), on
                         // top of the shared "not before now" floor above.
-                        const checkInMatch = /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '');
+                        // Both floors are gated by preventPastTimesEnabled —
+                        // with that setting off, staff can freely backdate a
+                        // start time earlier than check-in too (e.g.
+                        // correcting a late check-in record), not just
+                        // earlier than the current clock time.
+                        const checkInMatch = preventPastTimesEnabled
+                            ? /(\d{2}:\d{2})/.exec(String(item.checked_in_at || '').split(' ')[1] || '')
+                            : null;
                         const checkInHHMM = checkInMatch ? checkInMatch[1] : null;
                         // Free time picker now (see initAssignmentStartTimeFlatpickr
                         // above) instead of a fixed-slot dropdown — the floor is
@@ -11699,7 +11708,9 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                 const assignBookingDate = (activeAssignmentBookingInfo && activeAssignmentBookingInfo.booking_date) || '';
                 const isAssignBookingToday = preventPastTimesEnabled && assignBookingDate === getTodayDateString();
                 const nowHHMMForAssign = getCurrentTimeHHMM();
-                const checkInMatchForNewRow = groupRootItem ? /(\d{2}:\d{2})/.exec(String(groupRootItem.checked_in_at || '').split(' ')[1] || '') : null;
+                // Both floors are gated by preventPastTimesEnabled — with that setting off,
+                // staff can freely backdate earlier than check-in too, not just earlier than now.
+                const checkInMatchForNewRow = (preventPastTimesEnabled && groupRootItem) ? /(\d{2}:\d{2})/.exec(String(groupRootItem.checked_in_at || '').split(' ')[1] || '') : null;
                 const checkInHHMMForNewRow = checkInMatchForNewRow ? checkInMatchForNewRow[1] : null;
                 const startTimeFloorCandidatesForNewRow = [];
                 if (isAssignBookingToday) { startTimeFloorCandidatesForNewRow.push(nowHHMMForAssign); }
@@ -12277,28 +12288,22 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
 
                         $('#assignment_material_issue_rejected_block').toggle(isRejected);
 
-                        // Issuer/Issued Date/Receiver/Received Date/Received
-                        // Qty in Basic Information — Approved By/At and
-                        // Received By/At used to have their own separate
-                        // block below (same values, different labels); that
-                        // block is gone now that these live up here instead.
-                        $('#assignment_material_issue_issuer_row').toggle(isIssued || isStoreConfirmed);
-                        $('#assignment_material_issue_issued_date_row').toggle(isIssued || isStoreConfirmed);
-                        $('#assignment_material_issue_receiver_row').toggle(isIssued);
-                        $('#assignment_material_received_date_row').toggle(isIssued);
+                        // Issuer/Issued Date/Receiver/Received Date always show in
+                        // Basic Information now (N/A until issued/received) — Approved
+                        // By/At and Received By/At used to have their own separate
+                        // block below (same values, different labels); that block is
+                        // gone now that these live up here instead.
                         $('#assignment_material_issue_received_qty_row').toggle(isIssued);
 
-                        if (isIssued || isStoreConfirmed) {
-                            const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
-                            $('#assignment_material_issue_issuer').text((res.approved_by || 'Not identified') + via);
-                            $('#assignment_material_issue_issued_date').text(res.approved_at || 'N/A');
-                        }
+                        const via = res.approved_via === 'signature' ? ' (via signature)' : (res.approved_via === 'pin' ? ' (via PIN)' : '');
+                        $('#assignment_material_issue_issuer').text((isIssued || isStoreConfirmed) ? ((res.approved_by || 'Not identified') + via) : 'N/A');
+                        $('#assignment_material_issue_issued_date').text((isIssued || isStoreConfirmed) ? (res.approved_at || 'N/A') : 'N/A');
+
+                        const receivedVia = res.received_via === 'signature' ? ' (via signature)' : (res.received_via === 'pin' ? ' (via PIN)' : '');
+                        $('#assignment_material_issue_receiver').text(isIssued ? ((res.received_by || 'Not identified') + receivedVia) : 'N/A');
+                        $('#assignment_material_issue_received_date').text(isIssued ? (res.received_at || 'N/A') : 'N/A');
 
                         if (isIssued) {
-                            const receivedVia = res.received_via === 'signature' ? ' (via signature)' : (res.received_via === 'pin' ? ' (via PIN)' : '');
-                            $('#assignment_material_issue_receiver').text((res.received_by || 'Not identified') + receivedVia);
-                            $('#assignment_material_issue_received_date').text(res.received_at || 'N/A');
-
                             // One item per request in practice, but joined
                             // as "Name: qty unit" per item (not just a bare
                             // number) in case there's ever more than one —
@@ -13418,9 +13423,20 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                                 }
                                 refreshAssignmentAttendanceForDate(currentAssignmentDate);
                                 refreshFrontdeskGridLive({ date: currentAssignmentDate });
-                                
+
                                 if (activeBookingInfoId && String(activeBookingInfoId) === String(activeAssignmentBookingId) && $('#booking_info_modal').hasClass('show')) {
                                     loadBookingInfoDetails(activeBookingInfoId);
+                                }
+
+                                // #assignment_therapist_modal is opened from on top of
+                                // #assignment_booking_info_modal (Manage Assignment's own
+                                // "Assignment Information" panel, not the Frontdesk one
+                                // above) — hiding it just reveals that one again underneath,
+                                // still showing the pre-cancel rows/status unless refreshed
+                                // here too, same as every other action already does via
+                                // refreshAfterAssignmentServiceAction().
+                                if (activeAssignmentBookingId) {
+                                    openAssignmentBookingInfoModal(activeAssignmentBookingId, activeAssignmentTypeLabel, activeAssignmentServiceId);
                                 }
                             }).fail(function (xhr) {
                                 if (typeof toastr !== 'undefined') {
@@ -13568,7 +13584,6 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     const tasks = response.tasks || [];
                     currentEmployeeInfoTasks = tasks;
 
-                    $('#employee_info_title').text('Therapist Assignment Information — ' + (employee.name || ''));
                     $('#employee_info_therapist').text(employee.name || 'N/A');
                     $('#employee_info_date').text(response.date || 'N/A');
                     $('#employee_info_task_count').text(tasks.length);
