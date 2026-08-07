@@ -298,11 +298,6 @@ Treatment Package
                 </section>
 
                 <section class="mt-1">
-                    <div class="d-flex align-items-center mb-1 border-bottom pb-50">
-                        <h5 class="mb-0 form_title">
-                            <i class="fas fa-boxes-stacked mr-50"></i> Items
-                        </h5>
-                    </div>
                     <div class="card card-profile shadow-none border rounded-lg mb-0">
                         <div class="table-responsive">
                             <table class="table table-sm mb-0 tp-items-table" id="tp_items_table">
