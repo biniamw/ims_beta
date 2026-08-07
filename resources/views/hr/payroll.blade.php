@@ -1,41 +1,46 @@
 @extends('layout.app1')
-
 @section('title')
 @endsection
-
 @section('content')
-
-    @can('Payroll-View')
+@can('Payroll-View')
     <div class="app-content content">
         <section id="responsive-datatable">
             <div class="row">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header border-bottom">
-                            <h3 class="card-title">Payroll</h3>
-                            @can('Payroll-Add')
-                            <button type="button" class="btn btn-gradient-info btn-sm addpayrollreg" data-toggle="modal">Add</button>
-                            @endcan
+                        <div class="card-header border-bottom fit-content mb-0 pb-0">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <div class="row">
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: left !important;align-items: center;padding: 10px 5px;">
+                                        <h3 class="card-title form_title">Payroll Registration</h3>
+                                    </div>
+                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: right !important;align-items: center;padding: 10px 5px;">
+                                        <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="refreshMainDatatbleFn()"><i class="fas fa-sync-alt"></i></button>
+                                        @if (auth()->user()->can('Payroll-Add'))
+                                        <button type="button" class="btn btn-gradient-info btn-sm addpayrollreg header-prop" id="addpayrollreg"><i class="fas fa-plus"></i><span class="header-text">&nbsp Add</span></button>
+                                        @endcan 
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="card-datatable">
                             <div style="width:99%; margin-left:0.5%;">
-                                <div style="display: none;" id="payrollDiv">
-                                    <table id="laravel-datatable-crud" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0" style="width: 100%">
-                                        <thead>
-                                            <tr>
-                                                <th style="display: none;"></th>
-                                                <th style="width:3%;">#</th>
-                                                <th style="width:15%;">ID</th>
-                                                <th style="width:15%;">Type</th>
-                                                <th style="width:22%;">Branch</th>
-                                                <th style="width:21%;">Pay Range</th>
-                                                <th style="width:20%;">Status</th>
-                                                <th style="width:4%;">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="table table-sm"></tbody>
-                                    </table>
-                                </div>
+                                <table id="laravel-datatable-crud" class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt" style="width: 100%">
+                                    <thead>
+                                        <tr>
+                                            <th style="display: none;"></th>
+                                            <th style="width:3%;">#</th>
+                                            <th style="width:15%;">ID</th>
+                                            <th style="width:13%;">Type</th>
+                                            <th style="width:15%;">Branch</th>
+                                            <th style="width:20%;">Gregorian Pay Rannge</th>
+                                            <th style="width:20%;">Ethiopian Pay Rannge</th>
+                                            <th style="width:10%;">Status</th>
+                                            <th style="width:4%;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="table table-sm"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -43,13 +48,13 @@
             </div>
         </section>
     </div>
-    @endcan
+@endcan
 
     <div class="modal fade text-left" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="overtimelbl" aria-hidden="true" style="overflow-y: scroll;">
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title" id="modaltitle">Add Payroll Addition</h4>
+                    <h4 class="modal-title" id="payrollformtitle">Add Payroll</h4>
                     <div class="row">
                         <div style="text-align: right;" class="errordatalabel" id="statusdisplay"></div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="closeRegisterModal()">
@@ -62,185 +67,188 @@
                     {{ csrf_field() }}
                     <div class="modal-body">
                         <div class="row">
-                            <div class="col-xl-6 col-md-6 col-sm-12 mb-1" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                <div class="divider">
-                                    <div class="divider-text">Employee Selection</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                        <div class="tree-container">
-                                            <div class="search-container">
-                                                <input type="text" class="search-box" placeholder="Search...">
-                                                <span style="color: #ea5455" class="clear-search">&times;</span>
-                                            </div>
-                                            <div class="master-checkbox">
-                                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="text-align: left;">
-                                                    <input type="checkbox" id="masterCheckbox">
-                                                    <label for="masterCheckbox"><b>Select All</b></label></br>
-                                                    <span class="text-danger">
-                                                        <strong id="employeelist-error" class="errordatalabel"></strong>
-                                                        <strong id="employee-error" class="errordatalabel"></strong>
-                                                    </span>
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
+                                <fieldset class="fset">
+                                    <legend>Employee</legend>
+                                    <div class="row">
+                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                            <div class="tree-container">
+                                                <div class="search-container">
+                                                    <input type="text" class="search-box" placeholder="Search employee here...">
+                                                    <span style="color: #ea5455" class="clear-search">&times;</span>
                                                 </div>
-                                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6" style="text-align: right;">
-                                                    <label style="font-size: 14px;" id="selectedEmployee"></label>
+                                                <div class="master-checkbox">
+                                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: left;">
+                                                        <input type="checkbox" id="masterCheckbox">
+                                                        <label class="form_lbl" for="masterCheckbox"><b>Select All</b></label></br>
+                                                        <span class="text-danger">
+                                                            <strong id="employeelist-error" class="errordatalabel"></strong>
+                                                            <strong id="employee-error" class="errordatalabel"></strong>
+                                                        </span>
+                                                    </div>
+                                                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align: right;">
+                                                        <label class="form_lbl" id="selectedEmployee"></label>
+                                                    </div>
+                                                </div>
+                                                <div class="scrdivhor scrollhor" style="margin-left: -20px;overflow-y: scroll;height:15rem">
+                                                    <div class="loading_employee_tree">Loading employee data...</div>
+                                                    <div class="no-results">No matching results found</div>
+                                                    <ul class="tree" id="treeRoot"></ul>
                                                 </div>
                                             </div>
-                                            <div class="scrdivhor scrollhor" style="margin-left: -20px;overflow-y: scroll;height:15rem">
-                                                <div class="loading_employee_tree">Loading employee data...</div>
-                                                <div class="no-results">No matching results found</div>
-                                                <ul class="tree" id="treeRoot"></ul>
+                                        </div>
+                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12" style="display: none;">
+                                            <div class="input-group mb-1">
+                                                <span class="input-group-text"><i class="fa fa-search" aria-hidden="true"></i></span>
+                                                <input type="text" class="form-control mainforminp" name="SearchEmployee" id="SearchEmployee" placeholder="Search Employee here..." aria-label="Search Employee here..." aria-describedby="button-addon">
+                                                <button class="btn btn-outline-danger waves-effect btn-sm" type="button" id="button-addon"><i class="fa fa-times fa-1x" aria-hidden="true"></i></button>
                                             </div>
+                                            
+                                            <div id="selectalldiv">
+                                                <label style="font-size:14px;font-weight:bold;"><input class="hummingbird-end-node" style="width:16px;height:16px;" id="selectalldep" class="selectalldep" type="checkbox"/>  Select All</label>
+                                            </div>
+                                            <div id="orgtree" class="hummingbird-treeview scrollhor" style="overflow-y: scroll;height:15rem;"></div>
                                         </div>
                                     </div>
-                                    <div class="col-lg-12 col-md-12 col-12" style="display: none;">
-                                        <div class="input-group mb-1">
-                                            <span class="input-group-text"><i class="fa fa-search" aria-hidden="true"></i></span>
-                                            <input type="text" class="form-control mainforminp" name="SearchEmployee" id="SearchEmployee" placeholder="Search Employee here..." aria-label="Search Employee here..." aria-describedby="button-addon">
-                                            <button class="btn btn-outline-danger waves-effect btn-sm" type="button" id="button-addon"><i class="fa fa-times fa-1x" aria-hidden="true"></i></button>
-                                        </div>
-                                        
-                                        <div id="selectalldiv">
-                                            <label style="font-size:14px;font-weight:bold;"><input class="hummingbird-end-node" style="width:16px;height:16px;" id="selectalldep" class="selectalldep" type="checkbox"/>  Select All</label>
-                                        </div>
-                                        <div id="orgtree" class="hummingbird-treeview scrollhor" style="overflow-y: scroll;height:15rem;"></div>
-                                    </div>
-                                    <div style="display: none;">
-                                        <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
-                                            <label style="font-size: 14px;">Branch</label><label style="color: red; font-size:16px;">*</label>
-                                            <select class="select2 form-control" name="Branch[]" id="Branch" multiple>
-                                                @foreach ($branchlist as $branchlist)
-                                                <option value="{{$branchlist->branches_id}}">{{$branchlist->BranchName}}</option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="branch-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
-                                            <label style="font-size: 14px;">Department</label><label style="color: red; font-size:16px;">*</label>
-                                            <select class="select2 form-control" name="Department" id="Department" onchange="departmentFn()"></select>
-                                            <span class="text-danger">
-                                                <strong id="department-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
-                                            <label style="font-size: 14px;">Position</label><label style="color: red; font-size:16px;">*</label>
-                                            <select class="select2 form-control" name="Position" id="Position" onchange="positionFn()"></select>
-                                            <span class="text-danger">
-                                                <strong id="position-error" class="errordatalabel"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-12 col-md-12 col-sm-12 mb-1">
-                                            <label style="font-size: 14px;">Employee</label><label style="color: red; font-size:16px;">*</label>
-                                            <select class="select2 form-control" multiple name="Employee[]" id="Employee"></select>
-                                            <input type="checkbox" id="selectAll"> <label id="selectAllLbl" for="selectAll" style="font-size:14px;font-weight:bold;">Select All</label></br>
-                                            <span class="text-danger">
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-xl-6 col-md-6 col-sm-12 mb-1">
-                                <div class="divider">
-                                    <div class="divider-text">Payment Period</div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-xl-6 col-md-6 col-sm-12 mb-1">
-                                        <div class="row">
+                                    <div class="row" style="display: none;">
+                                        <div>
+                                            <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
+                                                <label style="font-size: 14px;">Branch</label><label style="color: red; font-size:16px;">*</label>
+                                                <select class="select2 form-control" name="Branch[]" id="Branch" multiple>
+                                                    @foreach ($branchlist as $branchlist)
+                                                    <option value="{{$branchlist->branches_id}}">{{$branchlist->BranchName}}</option>
+                                                    @endforeach
+                                                </select>
+                                                <span class="text-danger">
+                                                    <strong id="branch-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
+                                                <label style="font-size: 14px;">Department</label><label style="color: red; font-size:16px;">*</label>
+                                                <select class="select2 form-control" name="Department" id="Department" onchange="departmentFn()"></select>
+                                                <span class="text-danger">
+                                                    <strong id="department-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
+                                            <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
+                                                <label style="font-size: 14px;">Position</label><label style="color: red; font-size:16px;">*</label>
+                                                <select class="select2 form-control" name="Position" id="Position" onchange="positionFn()"></select>
+                                                <span class="text-danger">
+                                                    <strong id="position-error" class="errordatalabel"></strong>
+                                                </span>
+                                            </div>
                                             <div class="col-xl-12 col-md-12 col-sm-12 mb-1">
-                                                <label style="font-size: 14px;">Pay Range</label><label style="color: red; font-size:16px;">*</label>
-                                                <div>
-                                                    <table style="width: 100%">
+                                                <label style="font-size: 14px;">Employee</label><label style="color: red; font-size:16px;">*</label>
+                                                <select class="select2 form-control" multiple name="Employee[]" id="Employee"></select>
+                                                <input type="checkbox" id="selectAll"> <label id="selectAllLbl" for="selectAll" style="font-size:14px;font-weight:bold;">Select All</label></br>
+                                                <span class="text-danger">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </fieldset>
+                            </div>
+
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
+                                <fieldset class="fset">
+                                    <legend>Payment Period</legend>
+                                    <div class="row">
+                                        <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
+                                            <label class="form_lbl" id="range_lbl">Pay Range<b style="color: red; font-size:16px;">*</b></label>
+                                            <input type="text" id="PayRange" name="PayRange" class="form-control mainforminp" readonly placeholder="YYYY-MM-DD to YYYY-MM-DD"/>
+                                            <span class="text-danger">
+                                                <strong id="monthrange-error" class="errordatalabel"></strong>
+                                            </span>
+                                            <div class="d-none">
+                                                <table style="width: 100%">
+                                                    <tr>
+                                                        <td style="width: 49%">
+                                                            <select class="select2 form-control fromdatecls" name="FromMonthRange" id="FromMonthRange" onchange="fromMonthRangeFn()">
+                                                                <option value=""></option>
+                                                                @foreach ($fromMonthData as $fromMonthData)
+                                                                    <option value="{{$fromMonthData->month_year}}">{{$fromMonthData->month_yearfullformat}}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        </td>
+                                                        <td style="width: 2%">
+                                                            <label style="font-size: 14px;font-weight:bold;">to</label>
+                                                        </td>
+                                                        <td style="width: 49%">
+                                                            <select class="select2 form-control todatecls" name="ToMonthRange" id="ToMonthRange" onchange="toMonthRangeFn()"></select>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
+                                            <label class="form_lbl">Remark</label>
+                                            <textarea type="text" placeholder="Enter remark here..." class="form-control mainforminp" rows="2" name="Remark" id="Remark" onkeyup="remarkFn()"></textarea>
+                                            <span class="text-danger">
+                                                <strong id="remark-error" class="errordatalabel"></strong>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="row d-none">
+                                        <div class="col-xl-6 col-md-6 col-sm-12 mb-1 d-none">
+                                            <label style="font-size: 14px;"></label>
+                                            <div>
+                                                <table class="rtable" style="width: 100%">
+                                                    <thead>
                                                         <tr>
-                                                            <td style="width: 49%">
-                                                                <select class="select2 form-control fromdatecls" name="FromMonthRange" id="FromMonthRange" onchange="fromMonthRangeFn()">
-                                                                    <option value=""></option>
-                                                                    @foreach ($fromMonthData as $fromMonthData)
-                                                                        <option value="{{$fromMonthData->month_year}}">{{$fromMonthData->month_yearfullformat}}</option>
-                                                                    @endforeach
-                                                                </select>
+                                                            <th colspan="2" style="text-align: center">Pay Range Information</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr style="display: none;">
+                                                            <td colspan="2" style="text-align: center">Gregorian Calendar</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="width: 23%">
+                                                                <label style="font-size: 14px;">Start Date</label>
                                                             </td>
-                                                            <td style="width: 2%">
-                                                                <label style="font-size: 14px;font-weight:bold;">to</label>
-                                                            </td>
-                                                            <td style="width: 49%">
-                                                                <select class="select2 form-control todatecls" name="ToMonthRange" id="ToMonthRange" onchange="toMonthRangeFn()"></select>
+                                                            <td style="width: 77%">
+                                                                <label id="grgStartDate" style="font-size: 14px;font-weight:bold;"></label>
                                                             </td>
                                                         </tr>
-                                                    </table>
-                                                </div>
-                                                <span class="text-danger">
-                                                    <strong id="monthrange-error" class="errordatalabel"></strong>
-                                                </span>
-                                            </div>
-                                            <div class="col-xl-12 col-md-12 col-sm-12 mb-1">
-                                                <label style="font-size: 14px;">Remark</label>
-                                                <div>
-                                                    <textarea type="text" placeholder="Write Remark here..." class="form-control mainforminp" rows="2" name="Remark" id="Remark" onkeyup="remarkFn()"></textarea>
-                                                </div>
-                                                <span class="text-danger">
-                                                    <strong id="remark-error" class="errordatalabel"></strong>
-                                                </span>
+                                                        <tr>
+                                                            <td>
+                                                                <label style="font-size: 14px;">End Date</label>
+                                                            </td>
+                                                            <td>
+                                                                <label id="grgEndDate" style="font-size: 14px;font-weight:bold;"></label>
+                                                            </td>
+                                                        </tr>
+                                                        <tr style="display: none;">
+                                                            <td colspan="2" style="text-align: center">Ethiopian Calendar</td>
+                                                        </tr>
+                                                        <tr style="display: none;">
+                                                            <td>
+                                                                <label style="font-size: 14px;">Start Date</label>
+                                                            </td>
+                                                            <td>
+                                                                <label id="ethStartDate" style="font-size: 14px;font-weight:bold;"></label>
+                                                            </td>
+                                                        </tr>
+                                                        <tr style="display: none;">
+                                                            <td>
+                                                                <label style="font-size: 14px;">End Date</label>
+                                                            </td>
+                                                            <td>
+                                                                <label id="ethEndDate" style="font-size: 14px;font-weight:bold;"></label>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-xl-6 col-md-6 col-sm-12 mb-1">
-                                        <label style="font-size: 14px;"></label>
-                                        <div>
-                                            <table class="rtable" style="width: 100%">
-                                                <thead>
-                                                    <tr>
-                                                        <th colspan="2" style="text-align: center">Pay Range Information</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr style="display: none;">
-                                                        <td colspan="2" style="text-align: center">Gregorian Calendar</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 23%">
-                                                            <label style="font-size: 14px;">Start Date</label>
-                                                        </td>
-                                                        <td style="width: 77%">
-                                                            <label id="grgStartDate" style="font-size: 14px;font-weight:bold;"></label>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <label style="font-size: 14px;">End Date</label>
-                                                        </td>
-                                                        <td>
-                                                            <label id="grgEndDate" style="font-size: 14px;font-weight:bold;"></label>
-                                                        </td>
-                                                    </tr>
-                                                    <tr style="display: none;">
-                                                        <td colspan="2" style="text-align: center">Ethiopian Calendar</td>
-                                                    </tr>
-                                                    <tr style="display: none;">
-                                                        <td>
-                                                            <label style="font-size: 14px;">Start Date</label>
-                                                        </td>
-                                                        <td>
-                                                            <label id="ethStartDate" style="font-size: 14px;font-weight:bold;"></label>
-                                                        </td>
-                                                    </tr>
-                                                    <tr style="display: none;">
-                                                        <td>
-                                                            <label style="font-size: 14px;">End Date</label>
-                                                        </td>
-                                                        <td>
-                                                            <label id="ethEndDate" style="font-size: 14px;font-weight:bold;"></label>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
+                                </fieldset>
                             </div>
+                                
                         </div>
-                        <hr class="m-1"/>
+
                         <div class="row">
                             <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12" id="dynamicTableDiv">
                                 <table id="dynamicPayrollTable" class="mb-0 rtable dynamicColumnTable" style="text-align:center;width: 100%;">
@@ -285,6 +293,7 @@
                         <input type="hidden" class="form-control" name="operationtypes" id="operationtypes" readonly="true"/>
                         <input type="hidden" class="form-control" name="startDateVal" id="startDateVal" readonly="true"/>
                         <input type="hidden" class="form-control" name="endDateVal" id="endDateVal" readonly="true"/>
+                        <input type="hidden" class="form-control" name="calendarType" id="calendarType" readonly="true"/>
                         <button id="savebutton" type="button" class="btn btn-info">Save</button>
                         <button id="closebutton" type="button" class="btn btn-danger" onclick="closeRegisterModal()" data-dismiss="modal">Close</button>
                     </div>
@@ -1028,14 +1037,23 @@
 
 @section('scripts')
     <script type="text/javascript">
-        var errorcolor="#ffcccc";
-        $(function () {
-            cardSection = $('#page-block');
+        $("#PayRange").dualDatePicker({
+            calendar: 'gregorian',
+            mode: 'range',
+            onSelect: function (value, cal, startJD, endJD) {
+                var calendar_type = cal == "gregorian" ? "Gregorian" : "Ethiopian";
+                $('#calendarType').val(calendar_type);
+                $('#range_lbl').html(`Pay Range <i>(${calendar_type})</i><b style="color: red; font-size:16px;">*</b>`);
+                getEmpSalaryList();
+                $('#monthrange-error').html("");
+            }
         });
-
-        var j=0;
-        var i=0;
-        var m=0;
+        var errorcolor = "#ffcccc";
+        var ctable;
+        var gblIndex = -1;
+        var j = 0;
+        var i = 0;
+        var m = 0;
         var globalFlg = 0;
         var payrollColumns = {}; // Store columns globally
         var employeeIdList = [];
@@ -1137,47 +1155,65 @@
             });
         }
         
-        $(document).ready(function() {
+        $(document).ready(async function() {
+            await getPayrollDataFn();
             
-            var ctable=$('#laravel-datatable-crud').DataTable({
-                destroy: true,
+            await getPayrollColumns();
+            await getRangeData();
+
+            // Initialize the tree
+            await getEmployeeTreeData();
+
+            await updateCheckedCount();
+        });
+
+        function getPayrollDataFn(){
+            ctable = $('#laravel-datatable-crud').DataTable({
+                destroy:true,
                 processing: true,
                 serverSide: true,
                 searchHighlight: true,
                 "order": [[ 0, "desc" ]],
+                "lengthMenu": [25,50,100,250,500],
                 "pagingType": "simple",
-                language: { search: '', searchPlaceholder: "Search here"},
-                "dom": "<'row'<'col-lg-10 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-8'>>" +
-                "<'row'<'col-sm-12'tr>>" +
-                "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
+                language: { 
+                    search: '', 
+                    searchPlaceholder: "Search here"
+                },
+                scrollY:'100%',
+                scrollX: true,
+                scrollCollapse: true, 
+                autoWidth: false,
+                deferRender: true,
+                fixedHeader:true,
+                dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1 custom-1'><'col-sm-3 col-md-2 col-6 mt-1 custom-2'><'col-sm-3 col-md-2 col-6 mt-1 custom-3'>>" +
+                    "<'row'<'col-sm-12 margin_top_class'tr>>" +
+                    "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
                 ajax: {
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     url: '/payrollList',
-                    type: 'DELETE',
+                    type: 'POST',
                     beforeSend: function () { 
-                        cardSection.block({
-                            message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                            css: {
-                                backgroundColor: 'transparent',
-                                color: '#fff',
-                                border: '0'
-                            },
-                            overlayCSS: {
-                                opacity: 0.5
-                            }
-                        });
+                        blockPage(cardSection, 'Loading payroll data...');
+                    },
+                    complete: function () {
+                        setFocus();
+                        $('#laravel-datatable-crud').DataTable().columns.adjust();
+                    },
+                    error: function() {
+                        unblockPage(cardSection);
                     },
                 },
                 columns: [
                     { data: 'id', name: 'id', 'visible': false},
                     { data:'DT_RowIndex',width:"3%"},
                     { data: 'DocumentNumber', name: 'DocumentNumber',width:"15%"},
-                    { data: 'Ptype', name: 'Ptype',width:"15%"},
-                    { data: 'Branch', name: 'Branch',width:"22%"},
-                    { data: 'PayRange', name: 'PayRange',width:"21%"},
+                    { data: 'Ptype', name: 'Ptype',width:"13%"},
+                    { data: 'Branch', name: 'Branch',width:"15%"},
+                    { data: 'PayRange', name: 'PayRange',width:"20%"},
+                    { data: 'PayRange', name: 'PayRange',width:"20%"},
                     { data: 'Status', name: 'Status',
                         "render": function ( data, type, row, meta ) {
                             if(data == "Draft"){
@@ -1198,321 +1234,332 @@
                             else{
                                 return `<span class="badge bg-danger bg-glow">${data}</span>`;
                             }
-                        },width:"20%"},
+                        },
+                        width:"10%"
+                    },
                     { data: 'action', name: 'action',width:"4%"}
                 ],
-                drawCallback: function(settings) {
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                    $('#payrollDiv').show();
+                "initComplete": function(settings, json) {
+                    unblockPage(cardSection);
+                },
+                drawCallback: function() {
+                    this.api().columns().every(function() {
+                        var column = this;
+                        var header = $(column.header()).text().trim();
+
+                        $(column.nodes()).each(function() {
+                            $(this).attr('data-title', header);
+                        });
+                    });
+                    $('#laravel-datatable-crud').DataTable().columns.adjust();
+                    unblockPage(cardSection);
+                },
+                fixedHeader: {
+                    header: true,
+                    headerOffset: $('.header-navbar').outerHeight(),
                 },
             });
+        }
 
-            getPayrollColumns();
-            getRangeData();
+        function buildHierarchy(data) {
+            const tree = [];
+            const branchesMap = {};
+            const departmentsMap = {};
+            const positionsMap = {};
+            
+            // First pass: organize by branches
+            data.forEach(employee => {
+                if (!branchesMap[employee.branches_id]) {
+                    branchesMap[employee.branches_id] = {
+                        id: employee.branches_id,
+                        label: employee.BranchName,
+                        children: []
+                    };
+                    tree.push(branchesMap[employee.branches_id]);
+                }
 
-            function buildHierarchy(data) {
-                const tree = [];
-                const branchesMap = {};
-                const departmentsMap = {};
-                const positionsMap = {};
+                var departmentid = `${employee.branches_id}${employee.departments_id}`;
                 
-                // First pass: organize by branches
-                data.forEach(employee => {
-                    if (!branchesMap[employee.branches_id]) {
-                        branchesMap[employee.branches_id] = {
-                            id: employee.branches_id,
-                            label: employee.BranchName,
-                            children: []
-                        };
-                        tree.push(branchesMap[employee.branches_id]);
-                    }
-
-                    var departmentid = `${employee.branches_id}${employee.departments_id}`;
-                    
-                    // Second level: departments
-                    if (departmentid && !departmentsMap[departmentid]) {
-                        departmentsMap[departmentid] = {
-                            id: departmentid,
-                            label: employee.DepartmentName,
-                            children: []
-                        };
-                        branchesMap[employee.branches_id].children.push(departmentsMap[departmentid]);
-                    }
-                    
-                    var positionid = `${employee.branches_id}${employee.departments_id}${employee.positions_id}`;
-
-                    // Third level: positions
-                    if (positionid && !positionsMap[positionid]) {
-                        positionsMap[positionid] = {
-                            id: positionid,
-                            label: employee.PositionName,
-                            children: []
-                        };
-                        departmentsMap[departmentid].children.push(positionsMap[positionid]);
-                    }
-                    
-                    // Fourth level: employees
-                    if (employee.employees_id) {
-                        positionsMap[positionid].children.push({
-                            id: employee.employees_id,
-                            label: employee.employees_name
-                        });
-                    }
-                });
+                // Second level: departments
+                if (departmentid && !departmentsMap[departmentid]) {
+                    departmentsMap[departmentid] = {
+                        id: departmentid,
+                        label: employee.DepartmentName,
+                        children: []
+                    };
+                    branchesMap[employee.branches_id].children.push(departmentsMap[departmentid]);
+                }
                 
-                return tree;
-            }
+                var positionid = `${employee.branches_id}${employee.departments_id}${employee.positions_id}`;
 
-            // Load data via AJAX
-            function getEmployeeTreeData(){
-                $.ajax({ 
-                    url: '/getEmployeeTree',
-                    type: 'POST',
-                    dataType: 'json',
-                    success: function(data) {
-                        $('.loading_employee_tree').hide();
+                // Third level: positions
+                if (positionid && !positionsMap[positionid]) {
+                    positionsMap[positionid] = {
+                        id: positionid,
+                        label: employee.PositionName,
+                        children: []
+                    };
+                    departmentsMap[departmentid].children.push(positionsMap[positionid]);
+                }
+                
+                // Fourth level: employees
+                if (employee.employees_id) {
+                    positionsMap[positionid].children.push({
+                        id: employee.employees_id,
+                        label: employee.employees_name
+                    });
+                }
+            });
+            
+            return tree;
+        }
 
-                        if (!Array.isArray(data.employeetree)) {
-                            $('.loading_employee_tree').text('Error: Invalid data format').css('color', 'red');
-                            return;
-                        }
-                        if (data.employeetree.length === 0) {
-                            $('.loading_employee_tree').text('No employee data found').css('color', '#650');
-                            return;
-                        }
-                        const treeData = buildHierarchy(data.employeetree);
-                        buildTree(treeData, $('#treeRoot'));
-                    },
-                    error: function(xhr, status, error) {
-                        $('.loading_employee_tree').text('Error loading data: ' + error).css('color', 'red');
+        // Load data via AJAX
+        function getEmployeeTreeData(){
+            $.ajax({ 
+                url: '/getEmployeeTree',
+                type: 'POST',
+                dataType: 'json',
+                success: function(data) {
+                    $('.loading_employee_tree').hide();
+
+                    if (!Array.isArray(data.employeetree)) {
+                        $('.loading_employee_tree').text('Error: Invalid data format').css('color', 'red');
+                        return;
                     }
+                    if (data.employeetree.length === 0) {
+                        $('.loading_employee_tree').text('No employee data found').css('color', '#650');
+                        return;
+                    }
+                    const treeData = buildHierarchy(data.employeetree);
+                    buildTree(treeData, $('#treeRoot'));
+                },
+                error: function(xhr, status, error) {
+                    $('.loading_employee_tree').text('Error loading data: ' + error).css('color', 'red');
+                }
+            });
+        }
+
+        // Build the tree UI
+        function buildTree(data, parent, level = 1) {
+            data.forEach(item => {
+                const li = $('<li>').addClass('level-' + level + ' collapsed');
+                
+                const nodeContent = $('<div>').addClass('node-content');
+                
+                // Add toggle button for expandable items
+                if (item.children && item.children.length > 0) {
+                    nodeContent.append(
+                        $('<div>').addClass('toggle').html('<i class="fas"></i>')
+                    );
+                } else {
+                    nodeContent.append(
+                        $('<div>').addClass('toggle').html('&nbsp;')
+                    );
+                }
+                
+                // Add checkbox (now before icon)
+                const checkbox = $('<input>')
+                    .addClass(`checkbox  ${level == 4 ? "employeecls" : ""}`)
+                    .attr('type', 'checkbox')
+                    .attr('id', item.id)
+                    .attr('name', level == 4 ? "pemployee[]" : "empheader")
+                    .attr('value', item.id)
+                    .data('item', item);
+                nodeContent.append(checkbox);
+                
+                // Add appropriate icon based on level
+                //const icon = $('<div>').addClass('icon');
+                const icon = $('<div>')
+                .addClass('icon')
+                .click(function() {
+                    checkbox.prop('checked', !checkbox.prop('checked')).trigger('change');
                 });
-            }
 
-            // Build the tree UI
-            function buildTree(data, parent, level = 1) {
-                data.forEach(item => {
-                    const li = $('<li>').addClass('level-' + level + ' collapsed');
-                    
-                    const nodeContent = $('<div>').addClass('node-content');
-                    
-                    // Add toggle button for expandable items
-                    if (item.children && item.children.length > 0) {
-                        nodeContent.append(
-                            $('<div>').addClass('toggle').html('<i class="fas"></i>')
-                        );
-                    } else {
-                        nodeContent.append(
-                            $('<div>').addClass('toggle').html('&nbsp;')
-                        );
-                    }
-                    
-                    // Add checkbox (now before icon)
-                    const checkbox = $('<input>')
-                        .addClass(`checkbox  ${level == 4 ? "employeecls" : ""}`)
-                        .attr('type', 'checkbox')
-                        .attr('id', item.id)
-                        .attr('name', level == 4 ? "pemployee[]" : "empheader")
-                        .attr('value', item.id)
-                        .data('item', item);
-                    nodeContent.append(checkbox);
-                    
-                    // Add appropriate icon based on level
-                    //const icon = $('<div>').addClass('icon');
-                    const icon = $('<div>')
-                    .addClass('icon')
+                if (level <= 3) {
+                    icon.html('<i class="fas fa-folder"></i>');
+                } else {
+                    icon.html('<i class="fas fa-user"></i>');
+                }
+                nodeContent.append(icon);
+                
+                // Add label
+                const label = $('<span>')
+                    .addClass('label')
+                    .text(item.label)
+                    .attr('for', item.id)
                     .click(function() {
                         checkbox.prop('checked', !checkbox.prop('checked')).trigger('change');
                     });
-
-                    if (level <= 3) {
-                        icon.html('<i class="fas fa-folder"></i>');
-                    } else {
-                        icon.html('<i class="fas fa-user"></i>');
-                    }
-                    nodeContent.append(icon);
-                    
-                    // Add label
-                    const label = $('<span>')
-                        .addClass('label')
-                        .text(item.label)
-                        .attr('for', item.id)
-                        .click(function() {
-                            checkbox.prop('checked', !checkbox.prop('checked')).trigger('change');
-                        });
-                    nodeContent.append(label);
-                    
-                    li.append(nodeContent);
-
-                    // Process children if they exist
-                    if (item.children && item.children.length > 0) {
-                        const childrenUl = $('<ul>').addClass('children');
-                        buildTree(item.children, childrenUl, level + 1);
-                        li.append(childrenUl);
-                    }
-
-                    parent.append(li);
-                });
-            }
-
-            // Initialize the tree
-            getEmployeeTreeData();
-
-            // Toggle expand/collapse
-            $(document).on('click', '.toggle', function(e) {
-                e.stopPropagation();
-                const li = $(this).closest('li');
-                li.toggleClass('expanded');
-                li.toggleClass('collapsed');
-            });
-
-            // Checkbox change handler
-            $(document).on('change', '.checkbox', function() {
-                const checkbox = $(this);
-                const isChecked = checkbox.prop('checked');
+                nodeContent.append(label);
                 
-                // Update children
-                checkbox.closest('li').find('.checkbox').prop('checked', isChecked);
-                
-                // Update parents
-                updateParentCheckboxes(checkbox);
-                
-                // Update master checkbox
-                updateMasterCheckbox();
-                updateCheckedCount();
-                getEmpSalaryList();
-                $('#employee-error').html("");
-            });
+                li.append(nodeContent);
 
-            // Update parent checkboxes based on child states
-            function updateParentCheckboxes(checkbox) {
-                const parentLi = checkbox.closest('li').parent().closest('li');
-                if (parentLi.length) {
-                    const parentCheckbox = parentLi.find('> .node-content .checkbox');
-                    const childCheckboxes = parentLi.find('ul .checkbox');
-                    
-                    const checkedCount = childCheckboxes.filter(':checked').length;
-                    const indeterminateCount = childCheckboxes.filter(function() {
-                        return $(this).prop('indeterminate');
-                    }).length;
-                    
-                    if (checkedCount === 0 && indeterminateCount === 0) {
-                        parentCheckbox.prop('checked', false);
-                        parentCheckbox.prop('indeterminate', false);
-                    } else if (checkedCount === childCheckboxes.length) {
-                        parentCheckbox.prop('checked', true);
-                        parentCheckbox.prop('indeterminate', false);
-                    } else {
-                        parentCheckbox.prop('indeterminate', true);
-                        parentCheckbox.prop('checked', false);
-                    }
-                    
-                    // Propagate up the tree
-                    updateParentCheckboxes(parentCheckbox);
+                // Process children if they exist
+                if (item.children && item.children.length > 0) {
+                    const childrenUl = $('<ul>').addClass('children');
+                    buildTree(item.children, childrenUl, level + 1);
+                    li.append(childrenUl);
                 }
-            }
 
-            // Update master checkbox based on all checkboxes
-            function updateMasterCheckbox() {
-                const allCheckboxes = $('.checkbox:not(#masterCheckbox)');
-                const checkedCount = allCheckboxes.filter(':checked').length;
-                const indeterminateCount = allCheckboxes.filter(function() {
+                parent.append(li);
+            });
+        }
+
+        // Toggle expand/collapse
+        $(document).on('click', '.toggle', function(e) {
+            e.stopPropagation();
+            const li = $(this).closest('li');
+            li.toggleClass('expanded');
+            li.toggleClass('collapsed');
+        });
+
+        // Checkbox change handler
+        $(document).on('change', '.checkbox', function() {
+            const checkbox = $(this);
+            const isChecked = checkbox.prop('checked');
+            
+            // Update children
+            checkbox.closest('li').find('.checkbox').prop('checked', isChecked);
+            
+            // Update parents
+            updateParentCheckboxes(checkbox);
+            
+            // Update master checkbox
+            updateMasterCheckbox();
+            updateCheckedCount();
+            getEmpSalaryList();
+            $('#employee-error').html("");
+        });
+
+        // Update parent checkboxes based on child states
+        function updateParentCheckboxes(checkbox) {
+            const parentLi = checkbox.closest('li').parent().closest('li');
+            if (parentLi.length) {
+                const parentCheckbox = parentLi.find('> .node-content .checkbox');
+                const childCheckboxes = parentLi.find('ul .checkbox');
+                
+                const checkedCount = childCheckboxes.filter(':checked').length;
+                const indeterminateCount = childCheckboxes.filter(function() {
                     return $(this).prop('indeterminate');
                 }).length;
                 
                 if (checkedCount === 0 && indeterminateCount === 0) {
-                    $('#masterCheckbox').prop('checked', false);
-                    $('#masterCheckbox').prop('indeterminate', false);
-                } else if (checkedCount === allCheckboxes.length) {
-                    $('#masterCheckbox').prop('checked', true);
-                    $('#masterCheckbox').prop('indeterminate', false);
+                    parentCheckbox.prop('checked', false);
+                    parentCheckbox.prop('indeterminate', false);
+                } else if (checkedCount === childCheckboxes.length) {
+                    parentCheckbox.prop('checked', true);
+                    parentCheckbox.prop('indeterminate', false);
                 } else {
-                    $('#masterCheckbox').prop('indeterminate', true);
-                    $('#masterCheckbox').prop('checked', false);
+                    parentCheckbox.prop('indeterminate', true);
+                    parentCheckbox.prop('checked', false);
                 }
+                
+                // Propagate up the tree
+                updateParentCheckboxes(parentCheckbox);
             }
+        }
 
-            // Master checkbox handler
-            $('#masterCheckbox').change(function() {
-                const isChecked = $(this).prop('checked');
-                $('.checkbox').prop('checked', isChecked).prop('indeterminate', false);
-                updateCheckedCount();
-                getEmpSalaryList();
-                $('#employee-error').html("");
-            });
+        // Update master checkbox based on all checkboxes
+        function updateMasterCheckbox() {
+            const allCheckboxes = $('.checkbox:not(#masterCheckbox)');
+            const checkedCount = allCheckboxes.filter(':checked').length;
+            const indeterminateCount = allCheckboxes.filter(function() {
+                return $(this).prop('indeterminate');
+            }).length;
+            
+            if (checkedCount === 0 && indeterminateCount === 0) {
+                $('#masterCheckbox').prop('checked', false);
+                $('#masterCheckbox').prop('indeterminate', false);
+            } else if (checkedCount === allCheckboxes.length) {
+                $('#masterCheckbox').prop('checked', true);
+                $('#masterCheckbox').prop('indeterminate', false);
+            } else {
+                $('#masterCheckbox').prop('indeterminate', true);
+                $('#masterCheckbox').prop('checked', false);
+            }
+        }
 
-            // Search functionality
-            $('.search-box').on('input', function() {
-                const searchTerm = $(this).val().toLowerCase();
-                let hasMatches = false;
-                
-                if (searchTerm === '') {
-                    $('.label').each(function() {
-                        $(this).html($(this).text());
-                    });
-                    $('.tree li').show();
-                    $('.no-results').hide();
-                    $('.clear-search').hide();
-                    return;
-                }
-                
-                $('.clear-search').show();
-                
-                // First hide all items
-                $('.tree li').hide();
-                
-                $('.label').each(function() {
-                    const labelText = $(this).text();
-                    const index = labelText.toLowerCase().indexOf(searchTerm);
-                    
-                    if (index >= 0) {
-                        hasMatches = true;
-                        const highlightedText = 
-                            labelText.substring(0, index) +
-                            '<span class="highlight">' + 
-                            labelText.substring(index, index + searchTerm.length) + 
-                            '</span>' +
-                            labelText.substring(index + searchTerm.length);
-                        
-                        $(this).html(highlightedText);
-                        
-                        // Show this item and all its parents
-                        $(this).closest('li').show()
-                            .parents('li').show()
-                            .addClass('expanded').removeClass('collapsed');
-                    } else {
-                        $(this).html(labelText);
-                    }
-                });
-                
-                if (hasMatches) {
-                    $('.no-results').hide();
-                } else {
-                    $('.no-results').show();
-                }
-            });
-
-            // Clear search button
-            $('.clear-search').click(function() {
-                $('.search-box').val('').trigger('input');
-                $(this).hide();
-            });
-
-            // Show/hide clear button based on input
-            $('.search-box').on('input', function() {
-                $('.clear-search').toggle($(this).val().length > 0);
-            });
-
+        // Master checkbox handler
+        $('#masterCheckbox').change(function() {
+            const isChecked = $(this).prop('checked');
+            $('.checkbox').prop('checked', isChecked).prop('indeterminate', false);
             updateCheckedCount();
+            getEmpSalaryList();
+            $('#employee-error').html("");
+        });
+
+        // Search functionality
+        $('.search-box').on('input', function() {
+            const searchTerm = $(this).val().toLowerCase();
+            let hasMatches = false;
+            
+            if (searchTerm === '') {
+                $('.label').each(function() {
+                    $(this).html($(this).text());
+                });
+                $('.tree li').show();
+                $('.no-results').hide();
+                $('.clear-search').hide();
+                return;
+            }
+            
+            $('.clear-search').show();
+            
+            // First hide all items
+            $('.tree li').hide();
+            
+            $('.label').each(function() {
+                const labelText = $(this).text();
+                const index = labelText.toLowerCase().indexOf(searchTerm);
+                
+                if (index >= 0) {
+                    hasMatches = true;
+                    const highlightedText = 
+                        labelText.substring(0, index) +
+                        '<span class="highlight">' + 
+                        labelText.substring(index, index + searchTerm.length) + 
+                        '</span>' +
+                        labelText.substring(index + searchTerm.length);
+                    
+                    $(this).html(highlightedText);
+                    
+                    // Show this item and all its parents
+                    $(this).closest('li').show()
+                        .parents('li').show()
+                        .addClass('expanded').removeClass('collapsed');
+                } else {
+                    $(this).html(labelText);
+                }
+            });
+            
+            if (hasMatches) {
+                $('.no-results').hide();
+            } else {
+                $('.no-results').show();
+            }
+        });
+
+        // Clear search button
+        $('.clear-search').click(function() {
+            $('.search-box').val('').trigger('input');
+            $(this).hide();
+        });
+
+        // Show/hide clear button based on input
+        $('.search-box').on('input', function() {
+            $('.clear-search').toggle($(this).val().length > 0);
+        });
+
+        function setFocus(){ 
+            $($('#laravel-datatable-crud tbody > tr')[gblIndex]).addClass('selected');  
+        }
+
+        $('#laravel-datatable-crud tbody').on('click', 'tr', function () {
+            $('#laravel-datatable-crud tbody > tr').removeClass('selected');
+            $(this).addClass('selected');
+            gblIndex = $(this).index();
+                    
         });
 
         function updateCheckedCount() {
@@ -1611,8 +1658,8 @@
         function getEmpSalaryList(){
             var recId = $('#recId').val();
             const count = $('.tree .employeecls:checked').not('#masterCheckbox').length;
-            var toMonthRange = $('#ToMonthRange').val();
-            if(parseInt(count) == 0 || toMonthRange == null || toMonthRange == ""){
+            var PayRange = $('#PayRange').val();
+            if(parseInt(count) == 0 || PayRange == null || PayRange == ""){
                 $('#dynamicPayrollTable > tbody').empty();
                 calculateFooter();
                 return;
@@ -1629,7 +1676,8 @@
             calculateFooter();
             
             var emplist = "";
-            var month = "";
+            var range = "";
+            var calendarType = "";
             var checkedValues = [];
             var nonFoundIds = [];
             $('.employeecls:checked').each(function() {
@@ -1649,190 +1697,180 @@
                 type: 'POST',
                 data:{
                     emplist: checkedValues,
-                    month: $('#ToMonthRange').val(),
+                    range: $('#PayRange').val(),
+                    calendarType: $('#calendarType').val(),
                 },
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                        },
-                        overlayCSS: {
-                            opacity: 0.5
-                        }
-                    });
+                    blockPage(cardSection, 'Fetching selected employees...');
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                            }, 
-                    });     
-                },
-                success: function(data) {
-                    
-                    data.forEach((employee, index) => {
-                        var tbody = '';
-                        tbody += `<tr data-key="${employee.id}" id="${employee.id}">`;
-
-                        // Static columns (e.g. Numbering, Name, 5 extra)
-                        tbody += `<td>${index + 1}</td>`;
-                        tbody += `<td>${employee.name}</br>(${employee.EmployeeID})</td>`;
-                        tbody += `<td>${employee.BranchName}</td>`;
-                        tbody += `<td>${employee.DepartmentName}</td>`;
-                        tbody += `<td>${employee.PositionName}</td>`;
-
-                        tbody += `
-                            <td id="staticTd_${i}_emp_${employee.id}">
-                                <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}">${employee.PresentDay} of ${employee.daysInMonth}</label>
-                                <input type="text" id="staticInp_${i}_emp_${employee.id}" name="working_day_emp_${employee.id}" value="${employee.PresentDay}" hidden>
-                            </td>
-                            
-                            <td id="staticTd_${i}_emp_${employee.id}">
-                                <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}">${employee.perHourSalary}</label>
-                                <input type="text" id="perHourSalary_emp_${employee.id}" name="perhrsalary_emp_${employee.id}" value="${employee.perHourSalary}" hidden>
-                            </td>
-                            <td id="staticTd_${i}_emp_${employee.id}" style="padding: 0;">
-                                <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}" hidden></label>
-                                <input type="text" id="lateabshidd_emp_${employee.id}" name="static_${i}_emp_${employee.id}" value="${employee.lateabsenthr}" hidden>
-                                <textarea type="number" step="any" rows="1" id="lateabs_emp_${employee.id}" name="lateabs_emp_${employee.id}" class="form-control" style="display: block; height: 100%;width: 100%;border-radius: 0;box-sizing: border-box;" onkeyup="lateabsFn(${employee.id})" onkeypress="return ValidateNum(event);" readonly @can('Payroll-Amend-LateAbsent-Hour') ondblclick="editLateAbsentValFn(${employee.id});" @endcan>${employee.lateabsenthr}</textarea>
-                            </td>`;
-                        
-                        // Earnings
-                        payrollColumns.earnings.forEach(col => {
-                            var value = 0;
-                            const salaryTypeId = parseInt(col.key.replace('salarytype_', ''));
-                            value += employee.salaries[salaryTypeId] ?? '0';
-                            
-                            tbody += `
-                                <td id="td_emp_${employee.id}_${col.key}">
-                                    <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
-                                    <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>`;
-                        });
-
-                        // Overtimes
-                        payrollColumns.overtimes.forEach(col => {
-                            var wordsToRemove = ["overtime_"];
-                            var regex = new RegExp(wordsToRemove.join("|"), "g");
-
-                            const salaryTypeId = col.key.replace(regex, '');
-                            
-                            const value = employee.otData[salaryTypeId] ?? '0';
-
-                            tbody += `
-                                <td id="td_emp_${employee.id}_${col.key}">
-                                    <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
-                                    <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>`;
-                        });
-
-                        // Additional Earning
-                        payrollColumns.additionalearnings.forEach(col => {
-                            var wordsToMatch  = ["TO1","TA1", "NT1", "DN1", "OE1"];
-                            var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
-
-                            const salaryTypeId = col.key.replace(regex, `${employee.id}$1`);
-                            const value = employee.addsalaries[salaryTypeId] ?? '0';
-                            tbody += `
-                                <td id="td_emp_${employee.id}_${col.key}">
-                                    <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
-                                    <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>`;
-                        });
-
-                        // Deductions
-                        payrollColumns.deductions.forEach(col => {
-                            var othershidd = 0;
-                            var wordsToRemove = ["pension_","salarytype_","other_deduction_","total_deduction_"];
-                            var regex = new RegExp(wordsToRemove.join("|"), "g");
-
-                            const salaryTypeId = col.key.replace(regex, '');
-                            
-                            const value = employee.deductionData[salaryTypeId] ?? '0';
-
-                            if(salaryTypeId == 0 || salaryTypeId == 6 || salaryTypeId == "ab"){
-                                othershidd = value;
-                            }
-                            else{
-                                othershidd = 0;
-                            }
-                            
-                            tbody += `
-                                <td id="td_emp_${employee.id}_${col.key}">
-                                    <input type="text" id="emp_${employee.id}_${col.key}_oth" name="other_deduction_main_${employee.id}" value="${othershidd}" hidden>
-                                    <label style="font-size:10px;" id="emp_lbl_${employee.id}_${col.key}" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
-                                    <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>`;
-                        });
-
-                        // Static Deduction
-                        payrollColumns.staticDeduction.forEach(col => {
-                            var wordsToMatch  = ["OD1"];
-                            var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
-
-                            const salaryTypeId = col.key.replace(regex, `${employee.id}$1`);
-                            const value = employee.addsalaries[salaryTypeId] ?? '0';
-                            tbody += `
-                                <td id="td_emp_${employee.id}_${col.key}">
-                                    <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
-                                    <input type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>`;
-                        });
-
-                        // Net Pay
-                        payrollColumns.lastStaticColumns.forEach(col => {
-                            var wordsToMatch  = ["NP1"];
-                            var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
-                            var keyword = "NP1";
-                            const salaryTypeId = keyword.replace(regex, `${employee.id}$1`);
-                            const value = employee.netPayData[salaryTypeId] ?? '0';
-                            var penaltyVisible = $(`#SalaryTypeHidd option[value=6]`).attr('data-is_shown_on_payroll');
-
-                            tbody += `
-                                <td id="td_emp_${employee.id}_NP">
-                                    <a style="text-decoration:underline;color:blue;font-size:10px;" id="emp_lbl_${employee.id}_NP" onclick=netPayFn(${employee.id}) for="emp_${employee.id}_NP">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</a>
-                                    <input type="text" id="emp_${employee.id}_NP_oth" name="emp_${employee.id}_NP" value="${parseFloat(value).toFixed(2)}" hidden>
-                                    <input class="inp_NP" type="text" id="emp_${employee.id}_NP" name="emp_${employee.id}_NP" value="${parseFloat(value).toFixed(2)}" hidden>
-                                </td>
-                                <td style="display:none;">
-                                    <input type="text" id="penaltyFlag_${employee.id}" value="${penaltyVisible}">
-                                    <input type="text" id="lateabsent_penalty_${employee.id}" value="${employee.lateabsentpenalty}">
-                                    <input type="text" id="unpaid_leave_${employee.id}" value="${employee.unpaidleave}">
-
-                                </td>`;
-                        });
-
-                        tbody += `</tr>`;
-
-                        $('#payrollBody').append(tbody);
-                    });
-
-                    $.each(lateabsent, function(index, values) {
-                        var lateabsenthr = parseFloat(values.lateabs || 0);
-                        $(`#lateabs_emp_${values.id}`).val(parseFloat(values.lateabs || 0));
-                        calculatePenalty(values.id);
-                    });
-
-                    populateFooter();
-                    calculateFooter();
-
-                    if(recId != null && globalFlg == 1){
-                        getLateAbsentFn(recId);
-                    }
+                success:async function(data) {       
+                    await getSelectedEmpSalaryFn(data,lateabsent,payrollColumns);
+                    unblockPage(cardSection);
                 },
                 error: function(xhr, status, error) {
-                    console.log("Error");
+                    unblockPage(cardSection);
                 }
             });
+        }
+
+        function getSelectedEmpSalaryFn(data,lateabsent,payrollColumns){
+            var recId = $('#recId').val();
+            data.forEach((employee, index) => {
+                var tbody = '';
+                tbody += `<tr data-key="${employee.id}" id="${employee.id}">`;
+
+                // Static columns (e.g. Numbering, Name, 5 extra)
+                tbody += `<td>${index + 1}</td>`;
+                tbody += `<td>${employee.name}</br>(${employee.EmployeeID})</td>`;
+                tbody += `<td>${employee.BranchName}</td>`;
+                tbody += `<td>${employee.DepartmentName}</td>`;
+                tbody += `<td>${employee.PositionName}</td>`;
+
+                tbody += `
+                    <td id="staticTd_${i}_emp_${employee.id}">
+                        <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}">${employee.PresentDay} of ${employee.WorkingDay}</label>
+                        <input type="text" id="staticInp_${i}_emp_${employee.id}" name="working_day_emp_${employee.id}" value="${employee.PresentDay}" hidden>
+                    </td>
+                    <td id="staticTd_${i}_emp_${employee.id}">
+                        <label style="font-size:10px;" id="duty_hr_${i}_emp_${employee.id}" for="duty_${i}_emp_${employee.id}">${employee.WorkHour}</label>
+                        <input type="text" id="duty_hr_emp_${employee.id}" name="duty_hr_emp_${employee.id}" value="${employee.WorkHour}" hidden>
+                    </td>
+                    <td id="staticTd_${i}_emp_${employee.id}">
+                        <label style="font-size:10px;" id="actual_work_hr_${i}_emp_${employee.id}" for="duty_${i}_emp_${employee.id}">${employee.ActualWorkHour}</label>
+                        <input type="text" id="actual_work_hr_emp_${employee.id}" name="actual_work_hr_emp_${employee.id}" value="${employee.ActualWorkHour}" hidden>
+                    </td>
+                    <td id="staticTd_${i}_emp_${employee.id}">
+                        <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}">${employee.perHourSalary}</label>
+                        <input type="text" id="perHourSalary_emp_${employee.id}" name="perhrsalary_emp_${employee.id}" value="${employee.perHourSalary}" hidden>
+                    </td>
+                    <td id="staticTd_${i}_emp_${employee.id}" style="padding: 0;">
+                        <label style="font-size:10px;" id="staticLbl_${i}_emp_${employee.id}" for="static_${i}_emp_${employee.id}" hidden></label>
+                        <input type="text" id="lateabshidd_emp_${employee.id}" name="static_${i}_emp_${employee.id}" value="${employee.lateabsenthr}" hidden>
+                        <textarea type="number" step="any" rows="1" id="lateabs_emp_${employee.id}" name="lateabs_emp_${employee.id}" class="form-control" style="display: block; height: 100%;width: 100%;border-radius: 0;box-sizing: border-box;" onkeyup="lateabsFn(${employee.id})" onkeypress="return ValidateNum(event);" readonly @can('Payroll-Amend-LateAbsent-Hour') ondblclick="editLateAbsentValFn(${employee.id});" @endcan>${employee.lateabsenthr}</textarea>
+                    </td>`;
+                
+                // Earnings
+                payrollColumns.earnings.forEach(col => {
+                    var value = 0;
+                    const salaryTypeId = parseInt(col.key.replace('salarytype_', ''));
+                    value += employee.salaries[salaryTypeId] ?? '0';
+                    
+                    tbody += `
+                        <td id="td_emp_${employee.id}_${col.key}">
+                            <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
+                            <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>`;
+                });
+
+                // Overtimes
+                payrollColumns.overtimes.forEach(col => {
+                    var wordsToRemove = ["overtime_"];
+                    var regex = new RegExp(wordsToRemove.join("|"), "g");
+
+                    const salaryTypeId = col.key.replace(regex, '');
+                    
+                    const value = employee.otData[salaryTypeId] ?? '0';
+
+                    tbody += `
+                        <td id="td_emp_${employee.id}_${col.key}">
+                            <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
+                            <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>`;
+                });
+
+                // Additional Earning
+                payrollColumns.additionalearnings.forEach(col => {
+                    var wordsToMatch  = ["TO1","TA1", "NT1", "DN1", "OE1"];
+                    var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
+
+                    const salaryTypeId = col.key.replace(regex, `${employee.id}$1`);
+                    const value = employee.addsalaries[salaryTypeId] ?? '0';
+                    tbody += `
+                        <td id="td_emp_${employee.id}_${col.key}">
+                            <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
+                            <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>`;
+                });
+
+                // Deductions
+                payrollColumns.deductions.forEach(col => {
+                    var othershidd = 0;
+                    var wordsToRemove = ["pension_","salarytype_","other_deduction_","total_deduction_"];
+                    var regex = new RegExp(wordsToRemove.join("|"), "g");
+
+                    const salaryTypeId = col.key.replace(regex, '');
+                    
+                    const value = employee.deductionData[salaryTypeId] ?? '0';
+
+                    if(salaryTypeId == 0 || salaryTypeId == 6 || salaryTypeId == "ab"){
+                        othershidd = value;
+                    }
+                    else{
+                        othershidd = 0;
+                    }
+                    
+                    tbody += `
+                        <td id="td_emp_${employee.id}_${col.key}">
+                            <input type="text" id="emp_${employee.id}_${col.key}_oth" name="other_deduction_main_${employee.id}" value="${othershidd}" hidden>
+                            <label style="font-size:10px;" id="emp_lbl_${employee.id}_${col.key}" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
+                            <input class="inp_${col.key}" type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>`;
+                });
+
+                // Static Deduction
+                payrollColumns.staticDeduction.forEach(col => {
+                    var wordsToMatch  = ["OD1"];
+                    var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
+
+                    const salaryTypeId = col.key.replace(regex, `${employee.id}$1`);
+                    const value = employee.addsalaries[salaryTypeId] ?? '0';
+                    tbody += `
+                        <td id="td_emp_${employee.id}_${col.key}">
+                            <label style="font-size:10px;" for="emp_${employee.id}_${col.key}">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</label>
+                            <input type="text" id="emp_${employee.id}_${col.key}" name="emp_${employee.id}_${col.key}" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>`;
+                });
+
+                // Net Pay
+                payrollColumns.lastStaticColumns.forEach(col => {
+                    var wordsToMatch  = ["NP1"];
+                    var regex = new RegExp("\\b(" + wordsToMatch.join("|") + ")\\b", "g");
+                    var keyword = "NP1";
+                    const salaryTypeId = keyword.replace(regex, `${employee.id}$1`);
+                    const value = employee.netPayData[salaryTypeId] ?? '0';
+                    var penaltyVisible = $(`#SalaryTypeHidd option[value=6]`).attr('data-is_shown_on_payroll');
+
+                    tbody += `
+                        <td id="td_emp_${employee.id}_NP">
+                            <a style="text-decoration:underline;color:blue;font-size:10px;" id="emp_lbl_${employee.id}_NP" onclick=netPayFn(${employee.id}) for="emp_${employee.id}_NP">${parseFloat(value) > 0 ? numformat(parseFloat(value).toFixed(2)) : ''}</a>
+                            <input type="text" id="emp_${employee.id}_NP_oth" name="emp_${employee.id}_NP" value="${parseFloat(value).toFixed(2)}" hidden>
+                            <input class="inp_NP" type="text" id="emp_${employee.id}_NP" name="emp_${employee.id}_NP" value="${parseFloat(value).toFixed(2)}" hidden>
+                        </td>
+                        <td style="display:none;">
+                            <input type="text" id="penaltyFlag_${employee.id}" value="${penaltyVisible}">
+                            <input type="text" id="lateabsent_penalty_${employee.id}" value="${employee.lateabsentpenalty}">
+                            <input type="text" id="unpaid_leave_${employee.id}" value="${employee.unpaidleave}">
+
+                        </td>`;
+                });
+
+                tbody += `</tr>`;
+
+                $('#payrollBody').append(tbody);
+            });
+
+            $.each(lateabsent, function(index, values) {
+                var lateabsenthr = parseFloat(values.lateabs || 0);
+                $(`#lateabs_emp_${values.id}`).val(parseFloat(values.lateabs || 0));
+                calculatePenalty(values.id);
+            });
+
+            populateFooter();
+            calculateFooter();
+
+            if(recId != null && globalFlg == 1){
+                getLateAbsentFn(recId);
+            }
         }
 
         function populateFooter() {
@@ -2026,7 +2064,7 @@
             //$('#dynamicTableDiv').css({'height': '0rem','overflow-y':'auto','padding':'0','overflow-x':'auto'});
             $('#selectalldep').prop('checked',false);
             $('#selectalldep').prop('indeterminate',false);
-            $("#modaltitle").html("Add Payroll");
+            $("#payrollformtitle").html("Add Payroll");
             $('#totalnumemployee').html("");
             $('#statusdisplay').html("");
             $('#totalamountlbl').html("Total amount of addition for each employees");
@@ -3633,118 +3671,97 @@
             var optype = $("#operationtypes").val();
             var registerForm = $("#Register");
             var formData = registerForm.serialize();
-            var depmame="";
-            var lastdep="";
+            var depmame = "";
+            var lastdep = "";
+            var progress_text = "";
             $.ajax({
                 url: '/savePayroll',
                 type: 'POST',
                 data: formData,
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                    if(parseFloat(optype)==1){
+                    if(parseFloat(optype) == 1){
                         $('#savebutton').text('Saving...');
                         $('#savebutton').prop("disabled", true);
+                        progress_text = "Saving payroll...";
                     }
-                    else if(parseFloat(optype)==2){
+                    else if(parseFloat(optype) == 2){
                         $('#savebutton').text('Updating...');
                         $('#savebutton').prop("disabled", true);
+                        progress_text = "Updating payroll...";
                     }
+                    blockPage(cardSection, progress_text);
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
+                success:async function(data) {
+                    await savePayrollDataFn(data);
                 },
-
-                success: function(data) {
-                    if (data.errors) {
-                        if (data.errors.pemployee) {
-                            $('#employee-error').html("Atleast one employee(s) should be selected");
-                        }
-                        if (data.errors.ToMonthRange) {
-                            $('#monthrange-error').html(data.errors.ToMonthRange[0]);
-                        }
-                        if (data.errors.FromMonthRange) {
-                            $('#monthrange-error').html(data.errors.FromMonthRange[0]);
-                        }
-
-                        if(parseFloat(optype)==1){
-                            $('#savebutton').text('Save');
-                            $('#savebutton').prop("disabled", false);
-                        }
-                        if(parseFloat(optype)==2){
-                            $('#savebutton').text('Update');
-                            $('#savebutton').prop("disabled", false);
-                        }  
-                        toastrMessage('error',"Please check your input","Error");
-                    }
-                    
-                    else if (data.dberrors) {
-                        if(parseFloat(optype)==1){
-                            $('#savebutton').text('Save');
-                            $('#savebutton').prop("disabled",false);
-                        }
-                        else if(parseFloat(optype)==2){
-                            $('#savebutton').text('Update');
-                            $('#savebutton').prop("disabled",false);
-                        }
-                        toastrMessage('error',"Please contact administrator","Error");
-                    }
-                    else if(data.emperror)
-                    {
-                        var employeelist="";
-                        if(parseFloat(optype)==1){
-                            $('#savebutton').text('Save');
-                            $('#savebutton').prop("disabled", false);
-                        }
-                        else if(parseFloat(optype)==2){
-                            $('#savebutton').text('Update');
-                            $('#savebutton').prop("disabled", false);
-                        }
-
-                        $.each(data.emplists, function(key, value) {
-                            ++key;
-                            employeelist+="<b>"+key+".</b> "+value.EmployeeID+",   "+value.name+"</br>"
-                        });
-
-                        toastrMessage('error',"The payroll has been processed for the selected pay range for the following employees. </br>------------</br>"+employeelist,"Error");
-                    } 
-                    else if(data.success){
-                        if(parseFloat(optype)==1){
-                            $('#savebutton').text('Save');
-                            $('#savebutton').prop("disabled", false);
-                        }
-                        else if(parseFloat(optype)==2){
-                            $('#savebutton').text('Update');
-                            $('#savebutton').prop("disabled", false);
-                        }
-                        toastrMessage('success',"Successful","Success");
-                        closeRegisterModal();
-                        var oTable = $('#laravel-datatable-crud').dataTable();
-                        oTable.fnDraw(false);
-                        $("#inlineForm").modal('hide');
-                    }
-                }
+                error: function () { 
+                    unblockPage(cardSection);
+                },
             });
         });
+
+        function savePayrollDataFn(data){
+            var optype = $("#operationtypes").val();
+            if (data.errors) {
+                if (data.errors.pemployee) {
+                    $('#employee-error').html("Atleast one employee(s) should be selected");
+                }
+                if (data.errors.PayRange) {
+                    $('#monthrange-error').html(data.errors.PayRange[0]);
+                }
+
+                if(parseInt(optype) == 1){
+                    $('#savebutton').text('Save');
+                    $('#savebutton').prop("disabled", false);
+                }
+                if(parseInt(optype) == 2){
+                    $('#savebutton').text('Update');
+                    $('#savebutton').prop("disabled", false);
+                }  
+                unblockPage(cardSection);
+                toastrMessage('error',"Please check your input","Error");
+            }
+            else if (data.dberrors) {
+                if(parseInt(optype) == 1){
+                    $('#savebutton').text('Save');
+                    $('#savebutton').prop("disabled",false);
+                }
+                else if(parseInt(optype) == 2){
+                    $('#savebutton').text('Update');
+                    $('#savebutton').prop("disabled",false);
+                }
+                unblockPage(cardSection);
+                toastrMessage('error',"Please contact administrator","Error");
+            }
+            else if(data.emperror){
+                var employeelist = "";
+                $.each(data.emplists, function(key, value) {
+                    ++key;
+                    employeelist += `<b>${key}.</b> ${value.EmployeeID}, ${value.name}</br>`;
+                });
+                if(parseInt(optype) == 1){
+                    $('#savebutton').text('Save');
+                    $('#savebutton').prop("disabled", false);
+                }
+                else if(parseInt(optype) == 2){
+                    $('#savebutton').text('Update');
+                    $('#savebutton').prop("disabled", false);
+                }
+                unblockPage(cardSection);
+                toastrMessage('error',"The payroll has been made for the selected pay range for the following employees. </br>------------</br>"+employeelist,"Error");
+            } 
+            else if(data.success){
+                toastrMessage('success','Successful','Success');
+                if(parseInt(optype) == 1){
+                    
+                }
+                else if(parseInt(optype) == 2){
+                    
+                }
+                refreshMainDatatbleFn();
+                $("#inlineForm").modal('hide');
+            }
+        }
 
         $('#voidbtn').click(function() {
             var registerForm = $("#voidform");
@@ -3886,118 +3903,110 @@
                     parentCheckbox.prop('indeterminate', true);
                     parentCheckbox.prop('checked', false);
                 }
-                
+  
                 // Propagate up the tree
                 updateParentCheckboxEdit(parentCheckbox);
             }
         }
 
         function payrollEditFn(recordId) { 
-            $('.select2').select2();
-            $("#operationtypes").val("2");
-            $("#recId").val(recordId);
-            $('#recInfoId').val("");
-            var employeeData=[];
-            var checkedValues=[];
-            var numberOfChecked=0;
-            var numberOfCheckbox=0;
-            var lateabsentedit = [];
-            j=0;
-            globalFlg = 1;
             $("#dynamicTableDiv").hide();
             $("#dynamicPayrollTable > tbody").empty();
             $.ajax({
                 url: '/showPayrollData'+'/'+recordId,
                 type: 'GET',
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                        },
-                        overlayCSS: {
-                            opacity: 0.5
-                        }
-                    });
+                    blockPage(cardSection, 'Fetching payroll data...');
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                            }, 
-                    });     
+                error: function () { 
+                    unblockPage(cardSection); 
                 },
-                success: function(data) {
-                    $('#masterCheckbox').prop('checked',false); 
-                    $('#masterCheckbox').prop('indeterminate',false);
-                    $('.checkbox').prop('checked',false); 
-                    checkedValues=[];
-                    $.each(data.payrolldata, function(key, value) {
-                        $('#FromMonthRange').val(value.PayRangeFrom).trigger('change').select2();
-                        $('#ToMonthRange').val(value.PayRangeTo).select2();
-                        $('#Remark').val(value.Remark);
-
-                        if(value.Status == "Draft"){
-                            forecolor = "#82868b";
-                        }
-                        else if(value.Status == "Pending"){
-                            forecolor = "#ff9f43";
-                        }
-                        else if(value.Status == "Verified"){
-                            forecolor = "#7367f0";
-                        }
-                        else if(value.Status == "Approved"){
-                            forecolor = "#28c76f";
-                        }
-                        $("#statusdisplay").html(`<span style='color:${forecolor};font-weight:bold;font-size:16px;text-align:right;'>${value.DocumentNumber}, ${value.Status}</span>`);
-                    });
-
-                    $.each(data.empdata, function(key, value) {
-                        checkedValues.push(value.employees_id);
-                        lateabsentedit.push({id: value.employees_id, lateabs: value.lateabsent_hr});
-                    });
-
-                    $('.employeecls').each(function(index, element){
-                        var checkboxValue = parseInt($(this).val());
-                        if (checkedValues.includes(checkboxValue)) {
-                            $(this).prop('checked', true);
-                            const checkbox = $(this);
-                            const isChecked = checkbox.prop('checked');
-                            
-                            // Update children
-                            checkbox.closest('li').find('.checkbox').prop('checked', isChecked);
-                            
-                            // Update parents
-                            updateParentCheckboxEdit(checkbox);
-                            updateCheckedCount();
-                        }
-                    });
-
-                    numberOfChecked = $('.employeecls:checked').length;
-                    numberOfCheckbox = $('.employeecls').length;
-
-                    if(parseInt(numberOfChecked)==parseInt(numberOfCheckbox)){
-                        $('#masterCheckbox').prop('checked',true); 
-                    }
-                    else if(parseInt(numberOfChecked)!=parseInt(numberOfCheckbox)){
-                        $('#masterCheckbox').prop('indeterminate',true);
-                    }
+                success:async function(data) {
+                    await payrollDataEditFn(data);
+                    await getEmpSalaryList();
                 }
             });
 
-            $("#modaltitle").html("Edit Payroll");
+            $("#operationtypes").val(2);
+            $("#recId").val(recordId);
+            $('#recInfoId').val("");
+            $("#payrollformtitle").html("Edit Payroll");
             $('#savebutton').text('Update');
             $('#savebutton').prop("disabled",false);
-            $('#savenewbutton').hide();
             $("#inlineForm").modal('show'); 
+        }
+
+        function payrollDataEditFn(data){
+            var employeeData = [];
+            var checkedValues = [];
+            var numberOfChecked = 0;
+            var numberOfCheckbox = 0;
+            var lateabsentedit = [];
+            j = 0;
+            globalFlg = 1;
+
+            $('#masterCheckbox').prop('checked',false); 
+            $('#masterCheckbox').prop('indeterminate',false);
+            $('.checkbox').prop('checked',false); 
+            checkedValues = [];
+            $.each(data.payrolldata, function(key, value) {
+                var pay_range = "";
+                if(value.calendar_type == "Ethiopian"){
+                    pay_range = `${value.pay_range_from_eth} to ${value.pay_range_to_eth}`;
+                }
+                else{
+                    pay_range = `${value.PayRangeFrom} to ${value.PayRangeTo}`
+                }
+                $('#PayRange').val(pay_range);
+                $('#Remark').val(value.Remark);
+
+                if(value.Status == "Draft"){
+                    forecolor = "#82868b";
+                }
+                else if(value.Status == "Pending"){
+                    forecolor = "#ff9f43";
+                }
+                else if(value.Status == "Verified"){
+                    forecolor = "#7367f0";
+                }
+                else if(value.Status == "Approved"){
+                    forecolor = "#28c76f";
+                }
+                $("#statusdisplay").html(`<span style='color:${forecolor};font-weight:bold;font-size:16px;text-align:right;'>${value.DocumentNumber}, ${value.Status}</span>`);
+
+                
+            });
+
+            $.each(data.empdata, function(key, value) {
+                checkedValues.push(value.employees_id);
+                lateabsentedit.push({id: value.employees_id, lateabs: value.lateabsent_hr});
+            });
+
+            $('.employeecls').each(function(index, element){
+                var checkboxValue = parseInt($(this).val());
+                if (checkedValues.includes(checkboxValue)) {
+                    $(this).prop('checked', true);
+                    const checkbox = $(this);
+                    const isChecked = checkbox.prop('checked');
+                    
+                    // Update children
+                    checkbox.closest('li').find('.checkbox').prop('checked', isChecked);
+                    
+                    // Update parents
+                    updateParentCheckboxEdit(checkbox);
+                    updateCheckedCount();
+                }
+            });
+
+            numberOfChecked = $('.employeecls:checked').length;
+            numberOfCheckbox = $('.employeecls').length;
+
+            if(parseInt(numberOfChecked) == parseInt(numberOfCheckbox)){
+                $('#masterCheckbox').prop('checked',true); 
+            }
+            else if(parseInt(numberOfChecked) != parseInt(numberOfCheckbox)){
+                $('#masterCheckbox').prop('indeterminate',true);
+            }
         }
 
         function getLateAbsentFn(recordId){
@@ -4912,56 +4921,56 @@
             $('#employee-error').html('');
         });
 
-        function fromMonthRangeFn() {
-            var fromMonthRangeId=$('#FromMonthRange').val();
-            var fromMonRange=null;
-            $('#dynamicPayrollTable > tbody').empty();
-            $.ajax({
-                url: '/getPayrollFromMonthRange',
-                type: 'POST',
-                data:{
-                    fromMonRange:$('#FromMonthRange').val(),
-                },
-                beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                },
-                success: function(data) {
-                    $('#grgStartDate').html(data.fday);
-                    var defOption='<option selected value='+data.edayvalue+'>'+data.edayname+'</option>';
-                    $('#ToMonthRange').empty();
-                    $('#ToMonthRange').append(defOption).select2({minimumResultsForSearch:-1});
-                    $('#grgEndDate').html(data.eday);
-                    $('#startDateVal').val(data.startDate);
-                    $('#endDateVal').val(data.endDate);
-                    getEmpSalaryList();
-                }
-            });
+        // function fromMonthRangeFn() {
+        //     var fromMonthRangeId=$('#FromMonthRange').val();
+        //     var fromMonRange=null;
+        //     $('#dynamicPayrollTable > tbody').empty();
+        //     $.ajax({
+        //         url: '/getPayrollFromMonthRange',
+        //         type: 'POST',
+        //         data:{
+        //             fromMonRange:$('#FromMonthRange').val(),
+        //         },
+        //         beforeSend: function() {
+        //             cardSection.block({
+        //                 message:
+        //                 '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
+        //                 css: {
+        //                 backgroundColor: 'transparent',
+        //                 color: '#fff',
+        //                 border: '0'
+        //                 },
+        //                 overlayCSS: {
+        //                 opacity: 0.5
+        //                 }
+        //             });
+        //         },
+        //         complete: function () { 
+        //             cardSection.block({
+        //                 message:
+        //                     '',
+        //                     timeout: 1,
+        //                     css: {
+        //                     backgroundColor: '',
+        //                     color: '',
+        //                     border: ''
+        //                     }, 
+        //             });     
+        //         },
+        //         success: function(data) {
+        //             $('#grgStartDate').html(data.fday);
+        //             var defOption='<option selected value='+data.edayvalue+'>'+data.edayname+'</option>';
+        //             $('#ToMonthRange').empty();
+        //             $('#ToMonthRange').append(defOption).select2({minimumResultsForSearch:-1});
+        //             $('#grgEndDate').html(data.eday);
+        //             $('#startDateVal').val(data.startDate);
+        //             $('#endDateVal').val(data.endDate);
+        //             getEmpSalaryList();
+        //         }
+        //     });
             
-            $('#monthrange-error').html('');
-        }
+        //     $('#monthrange-error').html('');
+        // }
 
         function toMonthRangeFn() {
             var toMonthRangeId=$('#ToMonthRange').val();
@@ -5008,12 +5017,16 @@
             $('#monthrange-error').html('');
         }
 
+        function refreshMainDatatbleFn() {
+            var oTable = $('#laravel-datatable-crud').dataTable();
+            oTable.fnDraw(false);
+        }
+
         function editLateAbsentValFn(empid){
             $(`#lateabs_emp_${empid}`).prop("readonly", false); 
         }
 
-        function voidReason()
-        {
+        function voidReason(){
             $('#void-error').html("");
         }
 

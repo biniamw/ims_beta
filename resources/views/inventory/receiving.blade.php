@@ -1439,7 +1439,6 @@
     <!--/ end manage document modal-->
 
     @include('layout.universal-component')
-
 @endsection
 
 @section('scripts')

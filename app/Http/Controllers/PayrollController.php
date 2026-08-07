@@ -28,6 +28,8 @@ use Exception;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Jenssegers\Date\Date;
+use Andegna\DateTimeFactory;
+use Andegna\DateTime as EthDateTime; 
 
 class PayrollController extends Controller
 {
@@ -274,7 +276,7 @@ class PayrollController extends Controller
         $deductions[] = ['key' => 'total_deduction_ab', 'label' => 'Total Deduction'];
 
         return response()->json([
-            'firstStaticColumns' => ['#','Employee Name</br>(ID)','Branch','Department','Position', 'Working Day','Suppose to Work Hour','Actual Work Hour','Per hour Salary','Late</br>+</br>Absent Hour'],
+            'firstStaticColumns' => ['#','Employee Name</br>(ID)','Branch','Department','Position', 'Working Day','Duty Hour','Actual Work Hour','Per hour Salary','Late</br>+</br>Absent Hour'],
             'earnings' => $earnings,
             'additionalearnings' => $additionalearnings,
             'overtimes' => $overtimeColumns,
@@ -297,9 +299,26 @@ class PayrollController extends Controller
         $payrollDeduction = 0;
         $basicSalary = 0;
         $totalOt = 0;
+        $start_date = null;
+        $end_date = null;
         $empidlist = $_POST['emplist']; 
-        $month = $_POST['month'];
-        $daysInMonth = Carbon::parse($month . '-01')->daysInMonth;
+        $range = $_POST['range'];
+        $calendarType = $_POST['calendarType'];
+
+        $dateFormat = explode(' to ', $range);
+        $startDate = $dateFormat[0]; 
+        $endDate = $dateFormat[1];
+
+        if($calendarType == "Ethiopian"){
+            $start_date = $this->convertToGregorianDateFn($startDate, 0);
+            $end_date = $this->convertToGregorianDateFn($endDate, 0);
+        }
+        else{
+            $start_date = $startDate;
+            $end_date = $endDate;
+        }
+
+        $daysInMonth = $this->getDaysBetweenFn($start_date,$end_date, true); 
         $salarytypeot = salarytype::where('id',5)->first();
 
         $settings = DB::table('settings')->latest()->first();
@@ -314,15 +333,17 @@ class PayrollController extends Controller
         ->leftJoin('departments','employees.departments_id','departments.id')
         ->leftJoin('positions','employees.positions_id','positions.id')
         ->orderBy('employees.name','ASC')
-        ->get(['employees.id','employees.name','employees.EmployeeID','employees.salaries_id','branches.BranchName','departments.DepartmentName','positions.PositionName',
-            DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status IN(2,3,11) AND attendance_summaries.is_unpaid_leave = 0) AS PresentDay'),
-            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 0) AS FullDayLeave'),
-            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 1) AS HalfDayLeave'),
-            DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND DATE_FORMAT(shiftschedule_timetables.Date,"%Y-%m")="'.$month.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkHour'),
-            DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND DATE_FORMAT(shiftschedule_timetables.Date,"%Y-%m")="'.$month.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.Status=1)) AbsentHour'),
-            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status IN(2,3)) AS ActualWorkHour'),
-            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.LateCheckInTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status NOT IN(1)) AS LateCheckIn'),
-            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.EarlyCheckOutTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status NOT IN(1)) AS EarlyCheckOut')
+        ->get(['employees.id','employees.name','employees.EmployeeID','employees.salaries_id','employees.monthly_work_hour','employees.PensionPercent','employees.CompanyPensionPercent','branches.BranchName','departments.DepartmentName','positions.PositionName',
+            DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(2,3,11) AND attendance_summaries.is_unpaid_leave = 0) AS PresentDay'),
+            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 0) AS FullDayLeave'),
+            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 1) AS HalfDayLeave'),
+            DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkHour'),
+            DB::raw('(SELECT COUNT(*) FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkingDay'),
+            DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Status=1)) AbsentHour'),
+            DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Status=8)) - (SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(8)) IncompletePunch'),
+            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(2,3)) AS ActualWorkHour'),
+            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.LateCheckInTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status NOT IN(1)) AS LateCheckIn'),
+            DB::raw('(SELECT COALESCE(SUM(attendance_summaries.EarlyCheckOutTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status NOT IN(1)) AS EarlyCheckOut')
         ]);
 
         $salaryDetails = DB::table('salarydetails')->get(); // Load all salary details once
@@ -332,12 +353,17 @@ class PayrollController extends Controller
 
         $result = $employees->map(function ($employee) use (
             $detailsBySalaryId,$daysInMonth,$taxableEarning,$nonTaxableEarning,$totalDeduction,
-            $payrollEarnings,$payrollDeduction,$month,$basicSalary,$totalOt,$salarytypeot,
+            $payrollEarnings,$payrollDeduction,$start_date,$end_date,$basicSalary,$totalOt,$salarytypeot,
             $companyPension,$pension,$workhour
             ) {
             $details = $detailsBySalaryId[$employee->salaries_id] ?? collect();
 
             // Map salarytypes_id => amount
+
+            $workhour = $employee->monthly_work_hour ?? 0;
+            $pension = $employee->PensionPercent ?? 0;
+            $companyPension = $employee->CompanyPensionPercent ?? 0;
+
             $salaryMap = [];
             $addAndOther = [];
             $otData = [];
@@ -373,7 +399,7 @@ class PayrollController extends Controller
                 }
             }
 
-            $getAdditionOrDeduction=DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$employee->id.' AND payrolladditions.Status="Approved" AND "'.$month.'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
+            $getAdditionOrDeduction = DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$employee->id.' AND payrolladditions.Status="Approved" AND payrolladditions.PayRangeFrom >= "'.Carbon::parse($start_date)->format('Y-m').'" AND payrolladditions.PayRangeTo <= "'.Carbon::parse($end_date)->format('Y-m').'"');
             foreach($getAdditionOrDeduction as $pad){
                 $salarytypeprop = salarytype::where('id',$pad->salarytypes_id)->first();
                 if($salarytypeprop->show_on_payroll == 1){
@@ -421,7 +447,7 @@ class PayrollController extends Controller
                 }
             }
             
-            $getOvertimeData=DB::select('SELECT attendance_overtimes.overtime_id,attendance_overtimes.Rate,COALESCE(SUM(attendance_overtimes.OtDurationMin), 0)/60 AS TotalOT FROM attendance_overtimes LEFT JOIN overtimes ON attendance_overtimes.overtime_id=overtimes.id WHERE attendance_overtimes.employees_id='.$employee->id.' AND DATE_FORMAT(attendance_overtimes.Date,"%Y-%m")="'.$month.'" GROUP BY attendance_overtimes.overtime_id');
+            $getOvertimeData=DB::select('SELECT attendance_overtimes.overtime_id,attendance_overtimes.Rate,COALESCE(SUM(attendance_overtimes.OtDurationMin), 0)/60 AS TotalOT FROM attendance_overtimes LEFT JOIN overtimes ON attendance_overtimes.overtime_id=overtimes.id WHERE attendance_overtimes.employees_id='.$employee->id.' AND attendance_overtimes.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" GROUP BY attendance_overtimes.overtime_id');
             foreach ($getOvertimeData as $ot) {
                 $perhoursalary = $workhour > 0 ? round(($basicSalary / $workhour),2) : 0;
                 $overtime = $ot->TotalOT * $perhoursalary * $ot->Rate;
@@ -479,8 +505,8 @@ class PayrollController extends Controller
             $incomeTax = ($totalTaxableEarning * $taxRate) - $deduction;
 
             $perhrsalary = $workhour > 0 ? round(($basicSalary / $workhour),2) : 0;
-            $lateabshr = $workhour - $employee->ActualWorkHour > 0 ? round(($workhour - $employee->ActualWorkHour),2) : 0;
-            //$lateabshr = round(($employee->LateCheckIn + $employee->EarlyCheckOut + $employee->AbsentHour),2);
+            //$lateabshr = $workhour - $employee->ActualWorkHour > 0 ? round(($workhour - $employee->ActualWorkHour),2) : 0;
+            $lateabshr = round(($employee->LateCheckIn + $employee->EarlyCheckOut + $employee->AbsentHour + $employee->IncompletePunch),2);
             $lateabspenalty = round(($lateabshr * $perhrsalary),2);
             $unpaidleave = round((($employee->FullDayLeave + $employee->HalfDayLeave) * $perhrsalary),2);
 
@@ -517,6 +543,7 @@ class PayrollController extends Controller
                 'PositionName' => $employee->PositionName,
                 'PresentDay' => $employee->PresentDay,
                 'WorkHour' => $workhour,
+                'WorkingDay' => $employee->WorkingDay,
                 'ActualWorkHour' => round($employee->ActualWorkHour,2),
                 'daysInMonth' => $daysInMonth,
                 'perHourSalary' => $perhrsalary,
@@ -772,67 +799,107 @@ class PayrollController extends Controller
      * @return \Illuminate\Http\Response
      */
     
-    public function store(Request $request)
-    {
+    public function store(Request $request){
         $settings = DB::table('settings')->latest()->first();
-        $documentNumber=$settings->PayrollPrefix.sprintf("%06d",$settings->PayrollNumber);
-        $companyPension = $settings->CompPensionPercent;
-        $pension = $settings->PensionPercent;
-        $workminute = $settings->WorkingMinute;
-        $workhour = round(($settings->WorkingMinute / 60),2);
-        $types=1;
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $headerid=$request->recId;
-        $findid=$request->recId;
-        $payrollid= $request->recId ?? 0;
-        $fromMonthRange=$request->FromMonthRange;
-        $createdAt=null;
-        $detailData=[];
-        $emplistId=[];
+        $documentNumber = $settings->PayrollPrefix.sprintf("%06d",$settings->PayrollNumber);
+        $types = 1;
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $headerid = $request->recId;
+        $findid = $request->recId;
+        $payrollid = $request->recId ?? 0;
+        $fromMonthRange = $request->FromMonthRange;
+        $companyPension = 0;
+        $pension = 0;
+        $workminute = 0;
+        $workhour = 0;
+        $createdAt = null;
+        $detailData = [];
+        $emplistId = [];
 
-        $payrollemployeedata=[];
-        $payrollsalarydata=[];
-        $payrolltaxdata=[];
-        $payrollpensiondata=[];
-        $payrolltaxabledata=[];
+        $payrollemployeedata = [];
+        $payrollsalarydata = [];
+        $payrolltaxdata = [];
+        $payrollpensiondata = [];
+        $payrolltaxabledata = [];
         $employeeid = [];
         $payrolldetail = [];
         $payrollsalaries = [];
         $employeeids = [];
         $empcount = 0;
 
+        $start_date = null;
+        $end_date = null;
+        $eth_start_date = null;
+        $eth_end_date = null;
+
+        $range = $request->PayRange;
+        $calendarType = $request->calendarType;
+
+        if($range != null && $range != ""){
+            $dateFormat = explode(' to ', $range);
+            $startDate = $dateFormat[0]; 
+            $endDate = $dateFormat[1];
+
+            if($calendarType == "Ethiopian"){
+                $start_date = $this->convertToGregorianDateFn($startDate, 0);
+                $end_date = $this->convertToGregorianDateFn($endDate, 0);
+                $eth_start_date = $startDate;
+                $eth_end_date = $endDate;
+            }
+            else{
+                $start_date = $startDate;
+                $end_date = $endDate;
+                $eth_start_date = $this->convertToEthiopianDateFn($startDate, 0);
+                $eth_end_date = $this->convertToEthiopianDateFn($endDate, 0);
+            }
+        }
+
         $validator = Validator::make($request->all(), [
             'pemployee' => ['required'],
-            'ToMonthRange' => ['required'],
-            'FromMonthRange' => ['required'],
+            'PayRange' => ['required'],
         ]);
 
-        if($request->input('pemployee') != null && $fromMonthRange != null){
+        if($request->input('pemployee') != null && $range != null){
             $pmonth = Carbon::parse($fromMonthRange)->format('Y-m');
             foreach($request->input('pemployee') as $row){
-                $payrollempdata=DB::select('SELECT COUNT(payrolldetails.id) AS EmpCount FROM payrolldetails LEFT JOIN payrolls ON payrolldetails.payrolls_id=payrolls.id WHERE payrolldetails.employees_id='.$row.' AND "'.$pmonth.'" BETWEEN payrolls.PayRangeFrom AND payrolls.PayRangeTo AND payrolldetails.payrolls_id!='.$payrollid.'');
+                $payrollempdata = DB::select('
+                    SELECT COUNT(payrolldetails.id) AS EmpCount 
+                    FROM payrolldetails 
+                    LEFT JOIN payrolls ON payrolldetails.payrolls_id = payrolls.id 
+                    WHERE payrolldetails.employees_id = ? 
+                    AND (
+                        (payrolls.PayRangeFrom >= ? AND payrolls.PayRangeFrom <= ?) OR
+                        (payrolls.PayRangeTo >= ? AND payrolls.PayRangeTo <= ?) OR
+                        (payrolls.PayRangeFrom <= ? AND payrolls.PayRangeTo >= ?)
+                    )
+                    AND payrolldetails.payrolls_id != ?
+                ', [$row, $start_date, $end_date, $start_date, $end_date, $start_date, $end_date, $payrollid]);
+
                 $empcount += $payrollempdata[0]->EmpCount;
                 if($payrollempdata[0]->EmpCount > 0){
-                    $emplistId[]=$row;
+                    $emplistId[] = $row;
                 }
             }
         }
 
-        if ($validator->passes() && $empcount == 0){
-            
+        if ($validator->passes() && $empcount == 0){  
             DB::beginTransaction();
             $month = Carbon::parse($request->startDateVal)->format('Y-m');
+
             try{
                 $BasicVal = [
                     'type' => $types,
-                    'PayRangeFrom' => $request->FromMonthRange,
-                    'PayRangeTo' => $request->ToMonthRange,
+                    'calendar_type' => $calendarType,
+                    'PayRangeFrom' => $start_date,
+                    'PayRangeTo' => $end_date,
+                    'pay_range_from_eth' => $eth_start_date,
+                    'pay_range_to_eth' => $eth_end_date,
                     'Remark' => $request->Remark,
                 ];
                 $DbData = payroll::where('id', $findid)->first();
                 $CreatedBy = ['DocumentNumber' => $documentNumber,'Status' => "Draft"];
-                $LastUpdatedBy = ['updated_at'=>Carbon::now()];
+                $LastUpdatedBy = ['updated_at' => Carbon::now()];
             
                 $payrolldatas = payroll::updateOrCreate(['id' => $findid],
                     array_merge($BasicVal, $DbData ? $LastUpdatedBy : $CreatedBy),
@@ -840,19 +907,27 @@ class PayrollController extends Controller
 
                 foreach($request->input('pemployee') as $empid){
                     $employeeprop = employee::where('id',$empid)->first();
+                    $companyPension = $employeeprop->CompanyPensionPercent ?? 0;
+                    $pension = $employeeprop->PensionPercent ?? 0;
+                    $workminute = $employeeprop->WorkingMinute ?? 0;
+                    $workhour = $employeeprop->monthly_work_hour ?? 0;
                     $salarydetail = DB::table('salarydetails')->where('salarydetails.salaries_id',$employeeprop->salaries_id)->get();
                     
                     $employeesattprop = employee::where('employees.id',$empid)
                     ->leftJoin('salaries','employees.salaries_id','salaries.id')
-                    ->get(['employees.id','employees.name','employees.EmployeeID','employees.salaries_id',
-                        DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status IN(2,3,11) AND attendance_summaries.is_unpaid_leave = 0) AS PresentDay'),
-                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 0) AS FullDayLeave'),
-                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 1) AS HalfDayLeave'),
-                        DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND DATE_FORMAT(shiftschedule_timetables.Date,"%Y-%m")="'.$month.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkHour'),
-                        DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND DATE_FORMAT(shiftschedule_timetables.Date,"%Y-%m")="'.$month.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.Status=1)) AbsentHour'),
-                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status IN(2,3)) AS ActualWorkHour'),
-                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.LateCheckInTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status NOT IN(1)) AS LateCheckIn'),
-                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.EarlyCheckOutTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND DATE_FORMAT(attendance_summaries.Date,"%Y-%m")="'.$month.'" AND attendance_summaries.Status NOT IN(1)) AS EarlyCheckOut')
+                    ->get(['employees.id','employees.name','employees.EmployeeID','employees.salaries_id','employees.monthly_work_hour','employees.PensionPercent','employees.CompanyPensionPercent',
+                        DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(2,3,11) AND attendance_summaries.is_unpaid_leave = 0) AS PresentDay'),
+                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 0) AS FullDayLeave'),
+                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 1) AS HalfDayLeave'),
+                        DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkHour'),
+                        DB::raw('(SELECT COUNT(*) FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1) WorkingDay'),
+                        DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Status=1)) AbsentHour'),
+                        DB::raw('(SELECT COALESCE(SUM(timetables.WorkTime), 0)/60 FROM shiftschedule_timetables LEFT JOIN shiftschedules ON shiftschedule_timetables.shiftschedules_id = shiftschedules.id LEFT JOIN timetables ON shiftschedule_timetables.timetables_id = timetables.id WHERE shiftschedules.employees_id = employees.id AND shiftschedule_timetables.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND shiftschedule_timetables.have_priority=1 AND shiftschedule_timetables.isworkday=1 AND shiftschedule_timetables.Date IN(SELECT attendance_summaries.Date FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Status=8)) - (SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(8)) IncompletePunch'),
+                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.WorkingTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(2,3)) AS ActualWorkHour'),
+                        DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(11) AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 0) AS FullDayLeave'),
+                        DB::raw('(SELECT COUNT(employees_id) FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status IN(11) AND attendance_summaries.is_unpaid_leave = 1 AND attendance_summaries.is_leave_half_day = 1) AS HalfDayLeave'),
+                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.LateCheckInTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status NOT IN(1)) AS LateCheckIn'),
+                        DB::raw('(SELECT COALESCE(SUM(attendance_summaries.EarlyCheckOutTimeAmount), 0)/60 FROM attendance_summaries WHERE attendance_summaries.employees_id=employees.id AND attendance_summaries.Date BETWEEN "'.$start_date.'" AND "'.$end_date.'" AND attendance_summaries.Status NOT IN(1)) AS EarlyCheckOut')
                     ]);
 
                     $fulldayleave = $employeesattprop[0]->FullDayLeave;
@@ -1109,8 +1184,8 @@ class PayrollController extends Controller
                         "payrolls_id" => $payrolldatas->id,
                         "employees_id" => $empid,
                         "working_day" => (float) $request->input('working_day_emp_' . $empid),
-                        "suppose_to_work_hr" => (float) $request->input('supposetoworkhr_emp_' . $empid),
-                        "actual_work_hr" => (float) $request->input('actualworkhr_emp_' . $empid),
+                        "suppose_to_work_hr" => (float) $request->input('duty_hr_emp_' . $empid),
+                        "actual_work_hr" => (float) $request->input('actual_work_hr_emp_' . $empid),
                         "per_hr_salary" => (float) $request->input('perhrsalary_emp_' . $empid),
                         "lateabsent_hr" => $lateabsent,
                         "total_earning" => $total_earning,
@@ -1138,61 +1213,68 @@ class PayrollController extends Controller
                 ->where(DB::raw('DATE_FORMAT(attendance_overtimes.Date,"%Y-%m")'),$month)
                 ->update(['IsPayrollClosed' => 1]);
                 
-                if($findid==null){
-                    $updn=DB::select('UPDATE settings SET PayrollNumber=PayrollNumber+1 WHERE id=1');
+                if($findid == null){
+                    DB::select('UPDATE settings SET PayrollNumber=PayrollNumber+1 WHERE id=1');
                 }
 
                 $action = $findid == null ? "Created" : "Edited";
 
-                DB::table('actions')->insert(['user_id'=>$userid,'pageid'=>$payrolldatas->id,'pagename'=>"payroll",'action'=>"$action",'status'=>"$action",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'reason'=>"",'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $payrolldatas->id,
+                    'pagename' => "payroll",
+                    'action' => "$action",
+                    'status' => "$action",
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'reason' => "",
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
                 DB::commit();
-                return Response::json(['success' =>1]);
+                return Response::json(['success' => 1,'record_id' => $payrolldatas->id]);
             }
-            catch(Exception $e)
-            {
+            catch(Exception $e){
                 DB::rollBack();
                 return Response::json(['dberrors' =>  $e->getMessage()]);
             }
         }
 
-        if($empcount > 0)
-        {
-            $emplistId=implode(',', $emplistId);
-            $emplists=DB::select('SELECT employees.name,employees.EmployeeID FROM employees WHERE employees.id IN('.$emplistId.')');
-            return Response::json(['emperror'=>462,'emplists'=>$emplists]);
+        else if($empcount > 0){
+            $emplistId = implode(',', $emplistId);
+            $emplists = DB::select('SELECT employees.name,employees.EmployeeID FROM employees WHERE employees.id IN('.$emplistId.')');
+            return Response::json(['emperror' => 462,'emplists' => $emplists]);
         }
-        if($validator->fails())
-        {
-            return Response::json(['errors'=> $validator->errors()]);
+        else if($validator->fails()){
+            return Response::json(['errors' => $validator->errors()]);
         }
     }
 
     public function showPayrollData($id){
-        $countdata=0;
-        $totalbasicsalary=0;
-        $totalotherearning=0;
-        $totalearnings=0;
-        $totaltaxablearnings=0;
-        $totalincometax=0;
-        $totalpension=0;
-        $totalcompension=0;
-        $totalotherdeduction=0;
-        $totaldeductions=0;
-        $totalnetpay=0;
+        $countdata = 0;
+        $totalbasicsalary = 0;
+        $totalotherearning = 0;
+        $totalearnings = 0;
+        $totaltaxablearnings = 0;
+        $totalincometax = 0;
+        $totalpension = 0;
+        $totalcompension = 0;
+        $totalotherdeduction = 0;
+        $totaldeductions = 0;
+        $totalnetpay = 0;
 
         $currentdatetimeAA = Carbon::createFromFormat('Y-m-d H:i:s',Carbon::now())->settings(['timezone' => 'Africa/Addis_Ababa'])->format('Y-m-d @ g:i:s A');
 
         $companyinfo = DB::table('companyinfos')->latest()->first();
         $company_name = $companyinfo->Name;
-        $recdata=payroll::findorFail($id);
+        $recdata = payroll::findorFail($id);
         
-        $firstDayOfMonth = Carbon::createFromFormat('Y-m',$recdata->PayRangeFrom)->firstOfMonth();
-        $formattedFirstDay = $firstDayOfMonth->format('F-d-Y');
+        $firstDayOfMonth = $recdata->PayRangeFrom;
+        $formattedFirstDay = Carbon::parse($firstDayOfMonth)->format('F-d-Y');
 
-        $endDayOfMonth = Carbon::createFromFormat('Y-m',$recdata->PayRangeTo)->endOfMonth();
-        $formattedEndDay = $endDayOfMonth->format('F-d-Y');
-        $carbon = Carbon::createFromFormat('Y-m', $recdata->PayRangeFrom);
-        $formatted_month = $carbon->format('F-Y'); 
+        $endDayOfMonth = $recdata->PayRangeTo;
+        $formattedEndDay = Carbon::parse($endDayOfMonth)->format('F-d-Y');
+        $carbon = Carbon::createFromFormat('Y-m-d', $recdata->PayRangeFrom);
+        $formatted_month = Carbon::parse($firstDayOfMonth)->format('F-Y');
 
         $data = payroll::where('payrolls.id', $id)
         ->get(['payrolls.*',
@@ -1206,13 +1288,20 @@ class PayrollController extends Controller
         ->where('payrolldetails.payrolls_id', $id)
         ->get(['payrolldetails.*','employees.name AS EmployeeName','employees.EmployeeID']);
 
-        $activitydata=actions::join('users','actions.user_id','users.id')
+        $activitydata = actions::join('users','actions.user_id','users.id')
             ->where('actions.pagename',"payroll")
             ->where('pageid',$id)
             ->orderBy('actions.id','DESC')
             ->get(['actions.*','users.FullName','users.username']);
 
-        return response()->json(['payrolldata'=>$data,'empdata'=>$empdata,'activitydata'=>$activitydata,'company_name'=>$company_name,'formatted_month'=>$formatted_month,'currentdatetimeAA'=>$currentdatetimeAA]);       
+        return response()->json([
+            'payrolldata' => $data,
+            'empdata' => $empdata,
+            'activitydata' => $activitydata,
+            'company_name' => $company_name,
+            'formatted_month' => $formatted_month,
+            'currentdatetimeAA' => $currentdatetimeAA
+        ]);       
     }
 
     public function payrollForwardAction(Request $request)
@@ -1872,5 +1961,65 @@ class PayrollController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    private function convertToGregorianDateFn(string $dateString, int $offset){
+
+        $dateParts = explode('-', $dateString);
+        if (count($dateParts) !== 3) {
+            throw new \InvalidArgumentException('Date must be in YYYY-MM-DD format');
+        }
+        
+        list($year, $month, $day) = array_map('intval', $dateParts);
+        
+        // Validate Ethiopian calendar dates
+        if ($month < 1 || $month > 13 || $day < 1 || $day > 30) {
+            throw new \InvalidArgumentException('Invalid Ethiopian date provided');
+        }
+        
+        // Create Ethiopian date and convert to Gregorian
+        $ethDate = DateTimeFactory::of($year, $month, $day);
+        $gregorianDate = Carbon::instance($ethDate->toGregorian())->addDays($offset);
+        
+        return $gregorianDate->format('Y-m-d'); // Returns Carbon instance
+    }
+
+    private function convertToEthiopianDateFn(string $dateString, int $offset = 0){
+        // Parse the Gregorian date string
+        $dateParts = explode('-', $dateString);
+        if (count($dateParts) !== 3) {
+            throw new \InvalidArgumentException('Date must be in YYYY-MM-DD format');
+        }
+        
+        list($year, $month, $day) = array_map('intval', $dateParts);
+        
+        // Validate Gregorian calendar dates
+        if (!checkdate($month, $day, $year)) {
+            throw new \InvalidArgumentException('Invalid Gregorian date provided');
+        }
+        
+        // Create Carbon instance from Gregorian date
+        $gregorianDate = Carbon::create($year, $month, $day);
+        
+        // Add offset if needed (in days)
+        if ($offset !== 0) {
+            $gregorianDate = $gregorianDate->addDays($offset);
+        }
+        
+        // Convert Gregorian to Ethiopian
+        $ethiopianDate = DateTimeFactory::fromDateTime($gregorianDate);
+        
+        // Return as formatted string
+        return $ethiopianDate->format('Y-m-d');
+    }
+
+    private function getDaysBetweenFn($startDate,$endDate, bool $inclusive = false) {
+        
+        $startDate = Carbon::parse($startDate);
+        $endDate = Carbon::parse($endDate);
+
+        $days = $startDate->diffInDays($endDate);
+        
+        return $inclusive ? $days + 1 : $days;
     }
 }

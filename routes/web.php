@@ -1279,7 +1279,7 @@ Route::post('deleteotlevel','OvertimeController@deleteotlevelcon');
 
 //----------------------------Start Payroll--------------------------
 Route::get('/payroll','PayrollController@index');
-Route::delete('/payrollList','PayrollController@payrollList');
+Route::post('/payrollList','PayrollController@payrollList');
 Route::get('/payrolldep','PayrollController@departmentlist');
 Route::get('/showPayrollData/{id}','PayrollController@showPayrollData');
 Route::delete('/showEmployeePayroll/{id}','PayrollController@showEmployeePayroll');
