@@ -1158,7 +1158,11 @@ class booking extends Controller
       );
     }
 
-    if ($isUndo && trim($validated['undo_reason'] ?? '') === '') {
+    // Undo Confirmation/Check-in reverses something that actually happened
+    // to the client — worth a reason for the record. Undo Cancelled just
+    // restores a booking that was never actually touched, same reasoning
+    // as uncancelBookingService()'s own Undo Cancel Service.
+    if ($isUndo && $currentStatusId !== 26 && trim($validated['undo_reason'] ?? '') === '') {
       return response()->json(
         [
           'message' => 'Undo reason is required.',
@@ -1227,6 +1231,50 @@ class booking extends Controller
       : ($isCancel ? $cancelReason : '');
 
     $this->applyBookingStatusChange($relatedBookingIds, $targetStatusId, $statusLabel, $logAction, $logReason);
+
+    // A whole-booking Cancel is supposed to take every service on the
+    // booking down with it (see cancelBookingService()'s own docblock),
+    // but only the bookings row itself was ever updated above — the
+    // booking_services rows stayed untouched, still showing as pending/
+    // assigned everywhere they're read from. That let a booking already
+    // marked Cancelled get re-selected and re-submitted for Cancel from
+    // Manage Assignment, which then failed with "Only undo is allowed for
+    // this booking status." Mirrors cancelBookingService()'s own field
+    // wipe per row; Undo below is the symmetric reverse. Started/finished
+    // services are already unreachable here (bumping the booking's overall
+    // status past what this endpoint accepts), so no need to guard those.
+    if ($isCancel) {
+      $cancellableServices = DB::table('booking_services')
+        ->whereIn('bookings_id', $relatedBookingIds)
+        ->whereNull('cancelled_at')
+        ->whereNull('service_start_time')
+        ->whereNull('service_finish_time')
+        ->get(['id', 'selection_mode', 'therapists_id']);
+
+      foreach ($cancellableServices as $cancellableService) {
+        DB::table('booking_services')->where('id', $cancellableService->id)->update([
+          'cancelled_at' => now(),
+          'cancel_reason' => $cancelReason,
+          'therapists_id' => $cancellableService->selection_mode === 'request' ? $cancellableService->therapists_id : null,
+          'floor' => null,
+          'spa_rooms_id' => null,
+          'planned_start_time' => null,
+          'selection_mode' => $cancellableService->selection_mode === 'request' ? 'request' : 'assignment',
+          'assignment_remark' => null,
+          'ticket_no' => null,
+          'updated_at' => now(),
+        ]);
+      }
+    } elseif ($isUndo && $currentStatusId === 26) {
+      DB::table('booking_services')
+        ->whereIn('bookings_id', $relatedBookingIds)
+        ->whereNotNull('cancelled_at')
+        ->update([
+          'cancelled_at' => null,
+          'cancel_reason' => null,
+          'updated_at' => now(),
+        ]);
+    }
 
     return response()->json([
       'message' => $isUndo
@@ -2795,11 +2843,6 @@ class booking extends Controller
   public function uncancelBookingService(Request $request)
   {
     $serviceRowId = $request->input('booking_service_id');
-    $reason = trim((string) $request->input('reason', ''));
-
-    if ($reason === '') {
-      return response()->json(['message' => 'A reason is required.'], 422);
-    }
 
     $service = DB::table('booking_services')
       ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
@@ -2823,11 +2866,14 @@ class booking extends Controller
       'updated_at' => now(),
     ]);
 
+    // No reason to log — unlike undoing an assign/start/finish (something
+    // that actually happened to the client), undoing a Cancel just
+    // restores a service that was never actually touched.
     $this->logBookingAction(
       $service->bookings_id,
       'Uncancelled Service',
       $service->booking_status_label ?: 'Checked In',
-      $reason
+      ''
     );
 
     return response()->json([
@@ -2947,12 +2993,16 @@ class booking extends Controller
     // therapist, so the usual spacing rule doesn't apply.
     $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
     $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
+    $bookingTimeSetting = $this->getBookingTimeSetting();
 
     // Only meaningful for a booking dated today — a future-dated booking
     // has no "past" yet. Mirrors the booking form's own past-time masking
     // (applyPastTimeMaskToSelect() client-side), enforced here too since a
-    // disabled <option> is only ever a UX nicety, not a guarantee.
-    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
+    // disabled <option> is only ever a UX nicety, not a guarantee — but
+    // only when the shop actually wants that enforced (Prevent Past Times
+    // in Booking Time Setting); some spas deliberately backdate a
+    // service's start time to match when the therapist actually began.
+    if ($bookingTimeSetting->prevent_past_times_enabled && Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
       return response()->json(['message' => 'Start time cannot be in the past.'], 422);
     }
 
@@ -2967,7 +3017,6 @@ class booking extends Controller
       ->whereDate('bookings.booking_date', $bookingDate)
       ->pluck('booking_services.planned_start_time');
 
-    $bookingTimeSetting = $this->getBookingTimeSetting();
     $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
     $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
 
@@ -3081,127 +3130,6 @@ class booking extends Controller
       'status_id' => 28,
       'status_name' => 'Assigned',
       'warning' => $repeatAssignmentWarning,
-    ]);
-  }
-
-  /**
-   * Adjusts an already-Assigned (not yet Started) service's planned start
-   * time — everything else about the assignment (therapist/floor/room)
-   * stays put. Reuses the exact same past-time, therapist-gap, and
-   * client-gap rules assignTherapistToBookingService() enforces at the
-   * initial Assign, just scoped to this one field instead of the whole
-   * assignment.
-   */
-  public function updateAssignmentPlannedStartTime(Request $request)
-  {
-    $serviceRowId = $request->input('booking_service_id');
-    $startTime = trim((string) $request->input('start_time', ''));
-
-    if (!preg_match('/^\d{2}:\d{2}$/', $startTime)) {
-      return response()->json(['message' => 'Start time is required.'], 422);
-    }
-
-    $service = DB::table('booking_services')
-      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
-      ->where('booking_services.id', $serviceRowId)
-      ->select('booking_services.*', 'bookings.statuses_id as booking_status_id')
-      ->first();
-
-    if (!$service) {
-      return response()->json(['message' => 'Booking service not found.'], 404);
-    }
-
-    if ($service->cancelled_at) {
-      return response()->json(['message' => 'This service has been cancelled.'], 422);
-    }
-
-    if ((int) $service->booking_status_id === 26) {
-      return response()->json(['message' => 'This booking has been cancelled.'], 422);
-    }
-
-    if ($service->service_start_time) {
-      return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
-    }
-
-    if (empty($service->therapists_id) || empty($service->floor)) {
-      return response()->json(['message' => 'Assign a therapist, floor, and room before setting a start time.'], 422);
-    }
-
-    $therapist = DB::table('employees')->where('id', $service->therapists_id)->first();
-    $bookingDate = DB::table('bookings')->where('id', $service->bookings_id)->value('booking_date');
-    $now = Carbon::now(config('app.display_timezone', 'Africa/Addis_Ababa'));
-
-    if (Carbon::parse($bookingDate)->isSameDay($now) && $startTime < $now->format('H:i')) {
-      return response()->json(['message' => 'Start time cannot be in the past.'], 422);
-    }
-
-    $isRequest = $service->selection_mode === 'request';
-    $bookingTimeSetting = $this->getBookingTimeSetting();
-    $gapMinutes = (int) $bookingTimeSetting->service_gap_minutes;
-    $requestedMinutes = ((int) substr($startTime, 0, 2)) * 60 + (int) substr($startTime, 3, 2);
-
-    if (!$isRequest) {
-      $otherAssignedToday = DB::table('booking_services')
-        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
-        ->where('booking_services.therapists_id', $service->therapists_id)
-        ->where('booking_services.id', '!=', $serviceRowId)
-        ->where('bookings.statuses_id', '!=', 26)
-        ->whereNull('booking_services.cancelled_at')
-        ->whereDate('bookings.booking_date', $bookingDate)
-        ->pluck('booking_services.planned_start_time');
-
-      foreach ($otherAssignedToday as $otherStartTime) {
-        if (!$otherStartTime) {
-          continue;
-        }
-
-        $otherMinutes = ((int) substr($otherStartTime, 0, 2)) * 60 + (int) substr($otherStartTime, 3, 2);
-
-        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
-          return response()->json([
-            'message' => "{$therapist->name} already has another service starting within {$gapMinutes} minutes of {$startTime}.",
-          ], 422);
-        }
-      }
-    }
-
-    if (!empty($service->clients_id)) {
-      $otherClientServicesToday = DB::table('booking_services')
-        ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
-        ->where('booking_services.clients_id', $service->clients_id)
-        ->where('booking_services.id', '!=', $serviceRowId)
-        ->where('bookings.statuses_id', '!=', 26)
-        ->whereDate('bookings.booking_date', $bookingDate)
-        ->select('booking_services.planned_start_time', 'bookings.booking_code')
-        ->get();
-
-      foreach ($otherClientServicesToday as $otherRow) {
-        if (!$otherRow->planned_start_time) {
-          continue;
-        }
-
-        $otherMinutes = ((int) substr($otherRow->planned_start_time, 0, 2)) * 60 + (int) substr($otherRow->planned_start_time, 3, 2);
-
-        if (abs($otherMinutes - $requestedMinutes) < $gapMinutes) {
-          return response()->json([
-            'message' => "{$this->clientLabelForConflict($service->clients_id)} already has another service (Booking {$otherRow->booking_code}) starting within {$gapMinutes} minutes of {$startTime}.",
-          ], 422);
-        }
-      }
-    }
-
-    DB::table('booking_services')
-      ->where('id', $serviceRowId)
-      ->update([
-        'planned_start_time' => $startTime,
-        'updated_at' => now(),
-      ]);
-
-    $this->logBookingAction($service->bookings_id, 'Updated Start Time', 'Assigned', '');
-
-    return response()->json([
-      'message' => 'Start time updated.',
-      'planned_start_time' => $startTime,
     ]);
   }
 
@@ -3373,19 +3301,23 @@ class booking extends Controller
       return response()->json(['message' => 'This service has already been started — undo the start first.'], 422);
     }
 
-    // therapists_id is deliberately left intact — a Request-mode row can
-    // already carry one while still "pending" (see the Therapist &
-    // Placement table's own !floor check), and re-showing the same
-    // therapist preselected means staff don't have to look them up again
-    // just to redo an assignment mistake. floor/room/start time do have to
-    // clear — a service can't go back to being editable in the Therapist &
-    // Placement table (which decides pending vs. already-assigned purely
-    // from floor being set) otherwise — their previous values are handed
-    // back below instead, purely so the reopened row can be pre-filled
-    // with what was there before.
+    // therapists_id only survives this for a Request-mode row — the client
+    // specifically asked for that therapist, and re-showing them
+    // preselected means staff don't have to look them up again just to
+    // redo an assignment mistake (same reasoning cancelBookingService()
+    // already uses). An ordinary Assignment-mode row goes back to fully
+    // unassigned instead — "Back to Checked In" means genuinely checked
+    // in, not still silently holding a therapist nobody can see was ever
+    // picked; the reopened pending row starts from a real, fresh pick.
+    // floor/room/start time always clear too — a service can't go back to
+    // being editable in the Therapist & Placement table (which decides
+    // pending vs. already-assigned purely from floor being set) otherwise,
+    // and the reopened pending row starts genuinely blank rather than
+    // pre-filled with the values just undone.
     DB::table('booking_services')
       ->where('id', $serviceRowId)
       ->update([
+        'therapists_id' => $service->selection_mode === 'request' ? $service->therapists_id : null,
         'ticket_no' => null,
         'service_start_time' => null,
         'floor' => null,
@@ -3423,9 +3355,6 @@ class booking extends Controller
       'message' => 'Therapist assignment undone.',
       'status_id' => $statusId,
       'status_name' => $statusName,
-      'previous_floor' => $service->floor,
-      'previous_spa_rooms_id' => $service->spa_rooms_id,
-      'previous_planned_start_time' => $service->planned_start_time,
     ]);
   }
 
@@ -3812,8 +3741,19 @@ class booking extends Controller
         'booking_services.services_id',
         'booking_services.selection_mode',
         'booking_services.therapists_id',
-            DB::raw("DATE_FORMAT(booking_services.service_time, '%h:%i %p') as service_time"),
-        // 'booking_services.service_time',
+        // Raw "HH:MM:SS" (NOT SQL-formatted to 12h) — $timeKey below parses
+        // this assuming plain 24h and uses it to snap the card onto the
+        // Frontdesk grid's own timeline slots (08:00-20:00 etc.); a 12h
+        // string like "04:21 PM" here made every afternoon booking's
+        // $timeKey come out as e.g. "04:21" with no AM/PM info, which is
+        // earlier than every grid slot and silently fell back to the very
+        // first one (08:00) regardless of the booking's real time.
+        // formatBookingTime() below still produces the correct "4:21 PM"
+        // display either way — it explicitly parses raw "H:i:s" input via
+        // Carbon::createFromFormat, not just Carbon::parse()'s general
+        // fallback (which is the only reason the 12h SQL string didn't
+        // visibly break display_time too).
+        'booking_services.service_time',
         'booking_services.planned_start_time',
         'booking_services.service_start_time',
         'booking_services.service_finish_time',
