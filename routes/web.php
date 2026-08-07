@@ -339,7 +339,13 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/booking/{booking}/actions', [booking::class, 'actions']);
     Route::get('/booking/{booking}/details', [booking::class, 'details']);
     Route::get('/booking/services-by-category/{categoryId}', [booking::class, 'services_by_category']);
-
+    Route::get('/treatment_package', [booking::class, 'treatment_package_index']);
+    Route::get('/treatment_package/list', [booking::class, 'treatmentPackageList']);
+    Route::get('/treatment_package/datatable', [booking::class, 'treatmentPackageDataTable']);
+    Route::get('/treatment_package/{id}/details', [booking::class, 'treatmentPackageDetails']);
+    Route::post('/treatment_package/{id}/update-items', [booking::class, 'treatmentPackageUpdateItems']);
+    Route::post('/treatment_package/{id}/issue', [booking::class, 'treatmentPackageIssue']);
+    Route::get('/treatment_package/{id}/log', [booking::class, 'treatmentPackageActionLog']);
     // patients' module routes
     Route::get('/patients', 'Clinic\DNPatientController@patients')->name('patients');
     Route::get('/patient-cards', 'Clinic\DNPatientController@getPatientCardsDataTable')->name('patients.cards');
