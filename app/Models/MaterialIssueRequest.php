@@ -17,17 +17,31 @@ class MaterialIssueRequest extends Model
      * Lifecycle: PENDING -> STORE_CONFIRMED (store officer confirmed, stock
      * deducted) -> ISSUED (receiving therapist also confirmed — ISSUED now
      * means "fully complete", not just "store approved"). REJECTED is only
-     * reachable from PENDING.
+     * reachable from PENDING. RETURNED is the reverse of a full ISSUED/
+     * RECEIVED — items physically came back to the store, so stock is
+     * restored via a reversing stock_ledger_entries row per item (see
+     * booking.php@treatmentPackageReturn).
+     *
+     * RECEIVED (36) is the Treatment Package page's own label for the same
+     * "fully complete" end state ISSUED (32) already means — the physical
+     * Store Kiosk device flow (StoreKioskController) still writes 32 as
+     * before; only booking.php@treatmentPackageIssue writes 36, as a final
+     * override right after reusing the same finalizeStoreConfirmation()/
+     * finalizeReceiptConfirmation() logic. Both are treated as "fully
+     * complete" everywhere they're checked (undo/return eligibility, etc).
      */
     public const STATUS_PENDING = 1;
     public const STATUS_ISSUED = 32;
     public const STATUS_REJECTED = 33;
     public const STATUS_STORE_CONFIRMED = 34;
+    public const STATUS_RETURNED = 35;
+    public const STATUS_RECEIVED = 36;
 
     protected $casts = [
         'approved_at' => 'datetime',
         'rejected_at' => 'datetime',
         'received_at' => 'datetime',
+        'returned_at' => 'datetime',
     ];
 
     protected $fillable = [
@@ -45,6 +59,8 @@ class MaterialIssueRequest extends Model
         'received_by_employees_id',
         'received_at',
         'received_signature_data',
+        'returned_by_employees_id',
+        'returned_at',
     ];
 
     public function items()

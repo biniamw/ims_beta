@@ -550,8 +550,12 @@ class StoreKioskController extends Controller
      * Receiver's step — purely a second sign-off, no ledger writes. Only
      * reachable while STORE_CONFIRMED (still PENDING => store hasn't acted
      * yet; already ISSUED => already fully received).
+     *
+     * Public: also called from Booking\booking's treatmentPackageIssue(),
+     * chained right after finalizeStoreConfirmation() — see that method's
+     * own docblock.
      */
-    private function finalizeReceiptConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName)
+    public function finalizeReceiptConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName)
     {
         $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName) {
             $issueRequest = MaterialIssueRequest::where('id', $requestId)->lockForUpdate()->first();
