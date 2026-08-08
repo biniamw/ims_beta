@@ -1,11 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ItemController;
-use App\Http\Controllers\ZoneController;
-use App\Http\Controllers\RegionController;
-use App\Http\Controllers\PurchaseContractController;
+use App\Http\Controllers\{PurchaseOrderController,CategoryController,ItemController,
+ZoneController,RegionController,PurchaseContractController};
 use App\Http\Controllers\spa\clientController;
 use App\Http\Controllers\services\service_controller;
 use App\Http\Controllers\range\range;
@@ -708,6 +705,7 @@ Route::get('checksync','salesController@checksync');
     Route::post('purchaseordereportdispaly','PurchaseOrderController@purchaseordereportdispaly');
     Route::get('goodsuom/{item}','PurchaseOrderController@goodsuom');
     Route::get('getgoodstorebalance/{item}/{store}','PurchaseOrderController@getgoodstorebalance');
+    Route::get('/purchase-order/get-items-ajax', [PurchaseOrderController::class, 'getItemsAjax'])->name('po.items.ajax');
 // end porder route
 
 //srart porder route
