@@ -31,12 +31,13 @@
                                             <th style="display: none;"></th>
                                             <th style="width:3%;">#</th>
                                             <th style="width:15%;">ID</th>
-                                            <th style="width:13%;">Type</th>
-                                            <th style="width:15%;">Branch</th>
-                                            <th style="width:20%;">Gregorian Pay Rannge</th>
-                                            <th style="width:20%;">Ethiopian Pay Rannge</th>
+                                            <th style="width:20%;">Branch</th>
+                                            <th style="width:24%;">Gregorian Pay Range</th>
+                                            <th style="width:24%;">Ethiopian Pay Range</th>
                                             <th style="width:10%;">Status</th>
                                             <th style="width:4%;">Action</th>
+                                            <th style="display: none"></th>
+                                            <th style="display: none"></th>
                                         </tr>
                                     </thead>
                                     <tbody class="table table-sm"></tbody>
@@ -46,11 +47,142 @@
                     </div>
                 </div>
             </div>
+            <div class="d-none">
+                <input type="hidden" class="form-control" name="currentdateval" id="currentdateval" value="{{$current_date}}" readonly/>
+                <input type="hidden" class="form-control" name="eth_currentdateval" id="eth_currentdateval" value="{{$eth_current_date}}" readonly/>
+            </div>
         </section>
     </div>
 @endcan
 
-    <div class="modal fade text-left" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="overtimelbl" aria-hidden="true" style="overflow-y: scroll;">
+    <!--Start Information Modal -->
+    <div class="modal fade fit-content" id="informationmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel35" aria-hidden="true" style="overflow-y: scroll;">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Payroll Information</h4>
+                    <div class="row">
+                        <div style="text-align: right" class="form_title info_modal_title_lbl" id="statustitles"></div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                </div>
+                <form id="InformationForm">
+                    {{ csrf_field() }}
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <section id="card-text-alignment">
+                                    <div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom" data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
+                                        <h5 class="mb-0 form_title payroll_header_info">
+                                            <i class="fas fa-database"></i> General Information</h5>
+                                        <div class="d-flex align-items-center header-tab">
+                                            <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
+                                            <div class="collapse-icon">
+                                                <i class="fas text-secondary fa-minus-circle"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="collapse show infoscl shadow p-1">
+                                        <div class="row">
+                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                <div class="card shadow-none border m-0">
+                                                    <div class="card-body">
+                                                        <div class="row">
+                                                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                                                <table class="infotbl" style="width:100%;font-size:12px;">
+                                                                    <tr class="d-none">
+                                                                        <td><label class="info_lbl">ID</label></td>
+                                                                        <td><label class="info_lbl" id="payrollIdInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr class="d-none">
+                                                                        <td><label class="info_lbl">Type</label></td>
+                                                                        <td><label class="info_lbl" id="typeInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Branch</label></td>
+                                                                        <td><label class="info_lbl" id="branchInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Calendar Type</label></td>
+                                                                        <td><label class="info_lbl" id="calendar_type_lbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Gregorian Pay Range</label></td>
+                                                                        <td><label class="info_lbl" id="payrangeInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Ethiopian Pay Range</label></td>
+                                                                        <td><label class="info_lbl" id="ethPayrangeInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td><label class="info_lbl">Remark</label></td>
+                                                                        <td><label class="info_lbl" id="remarkInfoLbl" style="font-weight:bold;"></label></td>
+                                                                    </tr>
+                                                                </table>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                                <div class="table-responsive scroll scrdiv">
+                                    <table id="infoPayrollTable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable" style="width: 100%;">
+                                        <thead id="infoPayroll-header" class="dynamicHeader table table-sm" style="font-size: 11px;"></thead>
+                                        <tbody id="infoPayrollBody" class="table table-sm" style="text-align: left"></tbody>
+                                        <tfoot id="infoPayrollFooter" class="dynamicFooter"></tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="row">
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:left">
+                                    <div class="btn-group dropup">
+                                        <button type="button" class="btn btn-outline-info dropdown-toggle hide-arrow action-btn form_btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <i class="fa-sharp fa-solid fa-caret-up fa-xl"></i>
+                                            <span class="btn-text">&nbsp Actions</span>
+                                        </button>
+                                        <ul class="dropdown-menu" id="payroll_action_ul"></ul>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-6" style="text-align:right">
+                                    <div style="display: none;">
+                                        <input type="hidden" class="form-control" name="undovoidid" id="undovoidid" readonly="true"/> 
+                                        <input type="hidden" class="form-control" name="company_name_val" id="company_name_val" readonly="true"/> 
+                                        <input type="hidden" class="form-control" name="pay_period" id="pay_period" readonly="true"/> 
+                                        <input type="hidden" class="form-control" name="current_date_time" id="current_date_time" readonly="true"/> 
+                                        <input type="hidden" class="form-control recordidcls" name="recInfoId" id="recInfoId" readonly="true"/> 
+                                        <input type="hidden" class="form-control fromdatecls" name="fromdateinfo" id="fromdateinfo" readonly="true"/> 
+                                        <input type="hidden" class="form-control todatecls" name="todateinfo" id="todateinfo" readonly="true"/> 
+                                        <input type="hidden" class="form-control" name="from_date_fullformat" id="from_date_fullformat" readonly="true"/>
+                                        <input type="hidden" class="form-control" name="to_date_fullformat" id="to_date_fullformat" readonly="true"/>
+                                        <input type="hidden" class="form-control" name="currentStatus" id="currentStatus" readonly="true">
+                                        <input type="hidden" class="form-control" name="forwardReqId" id="forwardReqId" readonly="true">
+                                        <input type="hidden" class="form-control" name="newForwardStatusValue" id="newForwardStatusValue" readonly="true">
+                                        <input type="hidden" class="form-control" name="forwarkBtnTextValue" id="forwarkBtnTextValue" readonly="true">
+                                        <input type="hidden" class="form-control" name="forwardActionValue" id="forwardActionValue" readonly="true">
+                                    </div>
+                                    <button id="closebuttonk" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>    
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!--End Information Modal -->
+
+    <div class="modal fade fit-content" id="inlineForm" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="overtimelbl" aria-hidden="true" style="overflow-y: scroll;">
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -115,8 +247,8 @@
                                             <div class="col-xl-4 col-md-4 col-sm-12 mb-1">
                                                 <label style="font-size: 14px;">Branch</label><label style="color: red; font-size:16px;">*</label>
                                                 <select class="select2 form-control" name="Branch[]" id="Branch" multiple>
-                                                    @foreach ($branchlist as $branchlist)
-                                                    <option value="{{$branchlist->branches_id}}">{{$branchlist->BranchName}}</option>
+                                                    @foreach ($branchlist as $branch_ls)
+                                                    <option value="{{$branch_ls->branches_id}}">{{$branch_ls->BranchName}}</option>
                                                     @endforeach
                                                 </select>
                                                 <span class="text-danger">
@@ -146,7 +278,6 @@
                                             </div>
                                         </div>
                                     </div>
-
                                 </fieldset>
                             </div>
 
@@ -160,26 +291,6 @@
                                             <span class="text-danger">
                                                 <strong id="monthrange-error" class="errordatalabel"></strong>
                                             </span>
-                                            <div class="d-none">
-                                                <table style="width: 100%">
-                                                    <tr>
-                                                        <td style="width: 49%">
-                                                            <select class="select2 form-control fromdatecls" name="FromMonthRange" id="FromMonthRange" onchange="fromMonthRangeFn()">
-                                                                <option value=""></option>
-                                                                @foreach ($fromMonthData as $fromMonthData)
-                                                                    <option value="{{$fromMonthData->month_year}}">{{$fromMonthData->month_yearfullformat}}</option>
-                                                                @endforeach
-                                                            </select>
-                                                        </td>
-                                                        <td style="width: 2%">
-                                                            <label style="font-size: 14px;font-weight:bold;">to</label>
-                                                        </td>
-                                                        <td style="width: 49%">
-                                                            <select class="select2 form-control todatecls" name="ToMonthRange" id="ToMonthRange" onchange="toMonthRangeFn()"></select>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </div>
                                         </div>
                                         <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
                                             <label class="form_lbl">Remark</label>
@@ -276,11 +387,6 @@
                                 <option label="{{$emplist->branches_id}}" title="{{$emplist->positions_id}}" value="{{$emplist->id}}">{{$emplist->name}}</option>
                                 @endforeach
                             </select>
-                            <select class="select2 form-control" name="ToMonthRangeHidd" id="ToMonthRangeHidd">
-                                @foreach ($toMonthData as $toMonthData)
-                                <option value="{{$toMonthData->month_year}}">{{$toMonthData->month_yearfullformat}}</option>
-                                @endforeach
-                            </select>
                             <select class="select2 form-control" name="SalaryTypeHidd" id="SalaryTypeHidd">
                                 <option title="Earnings" selected value="0"></option>
                                 <option title="Deductions" selected value="0"></option>
@@ -301,130 +407,6 @@
             </div>
         </div>
     </div>
-
-    <!--Start Information Modal -->
-    <div class="modal fade" id="informationmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel35" aria-hidden="true" style="overflow-y: scroll;">
-        <div class="modal-dialog modal-xl" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Payroll Information</h4>
-                    <div class="row">
-                        <div style="text-align: right" id="statustitles"></div>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    </div>
-                </div>
-                <form id="InformationForm">
-                    {{ csrf_field() }}
-                    <div class="modal-body">
-                        <div class="col-lg-12 col-xl-12 col-md-12 col-sm-12">
-                            <section id="collapsible">
-                                <div class="card collapse-icon">
-                                    <div class="collapse-default">
-                                        <div class="card">
-                                            <div id="headingCollapse1" class="card-header" data-toggle="collapse" role="button" data-target=".infoscl" aria-expanded="false" aria-controls="collapse1">
-                                                <span class="lead collapse-title">Payroll Basic & Action Information</span>
-                                                <div id="statustitlesA"></div>
-                                            </div>
-                                            <div id="collapse1" role="tabpanel" aria-labelledby="headingCollapse1" class="collapse infoscl">
-                                                <div class="card-body">
-                                                    <div class="row">
-                                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12" style="border-right-style: solid;border-right-color:rgba(34, 41, 47, 0.2);border-right-width: 1px;">
-                                                            <div class="card">
-                                                                <div class="card-header">
-                                                                    <h6 class="card-title">Basic Information</h6>
-                                                                </div>
-                                                                <div class="card-body">
-                                                                    <table style="width: 100%;">
-                                                                        <tr style="display: none">
-                                                                            <td style="width: 22%"><label style="font-size: 14px;">ID</label></td>
-                                                                            <td style="width: 78%"><label id="payrollIdInfoLbl" style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td style="width: 20%"><label style="font-size: 14px;">Type</label></td>
-                                                                            <td style="width: 80%"><label id="typeInfoLbl" style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label style="font-size: 14px;">Branch</label></td>
-                                                                            <td><label id="branchInfoLbl" style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label style="font-size: 14px;">Pay Range</label></td>
-                                                                            <td><label id="payrangeInfoLbl" style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                        </tr>
-                                                                        <tr>
-                                                                            <td><label style="font-size: 14px;">Remark</label></td>
-                                                                            <td><label id="remarkInfoLbl" style="font-size: 14px;font-weight:bold;"></label></td>
-                                                                        </tr>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12">
-                                                            <div class="card">
-                                                                <div class="card-header">
-                                                                    <h6 class="card-title">Action Information</h6>
-                                                                </div>
-                                                                <div class="card-body">
-                                                                    <div class="row">
-                                                                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 scrdivhor scrollhor" style="overflow-y: scroll;height:13rem">
-                                                                            <ul id="actiondiv" class="timeline mb-0 mt-0"></ul>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-                            <hr class="m-0"/>
-                            <div class="row">
-                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
-                                    <div class="table-responsive scroll scrdiv">
-                                        <table id="infoPayrollTable" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable" style="width: 100%;">
-                                            <thead id="infoPayroll-header" class="dynamicHeader table table-sm" style="font-size: 11px;"></thead>
-                                            <tbody id="infoPayrollBody" class="table table-sm" style="text-align: left"></tbody>
-                                            <tfoot id="infoPayrollFooter" class="dynamicFooter"></tfoot>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <input type="hidden" class="form-control" name="company_name_val" id="company_name_val" readonly="true"/> 
-                        <input type="hidden" class="form-control" name="pay_period" id="pay_period" readonly="true"/> 
-                        <input type="hidden" class="form-control" name="current_date_time" id="current_date_time" readonly="true"/> 
-                        <input type="hidden" class="form-control recordidcls" name="recInfoId" id="recInfoId" readonly="true"/> 
-                        <input type="hidden" class="form-control fromdatecls" name="fromdateinfo" id="fromdateinfo" readonly="true"/> 
-                        <input type="hidden" class="form-control todatecls" name="todateinfo" id="todateinfo" readonly="true"/> 
-                        <input type="hidden" class="form-control" name="from_date_fullformat" id="from_date_fullformat" readonly="true"/>
-                        <input type="hidden" class="form-control" name="to_date_fullformat" id="to_date_fullformat" readonly="true"/>
-                        <input type="hidden" class="form-control" name="currentStatus" id="currentStatus" readonly="true">
-                        @can('Payroll-ChangeToPending')
-                        <button id="changetopending" type="button" onclick="forwardActionFn()" class="btn btn-info actionpropbtn">Change to Pending</button>
-                        <button id="backtodraft" type="button" class="btn btn-info backwardbtn actionpropbtn">Back to Draft</button>
-                        @endcan
-                        @can('Payroll-Verify')
-                        <button id="verifybtn" type="button" onclick="forwardActionFn()" class="btn btn-info actionpropbtn">Verify Payroll</button>
-                        <button id="backtopending" type="button" class="btn btn-info backwardbtn actionpropbtn">Back to Pending</button>
-                        @endcan
-                        @can('Payroll-Approve')
-                        <button id="approvebtn" type="button" onclick="forwardActionFn()" class="btn btn-info actionpropbtn">Approve Payroll</button>
-                        <button id="backtoverify" type="button" class="btn btn-info backwardbtn actionpropbtn">Back to Verify</button>
-                        <button id="rejectbtn" type="button" class="btn btn-info backwardbtn actionpropbtn">Reject</button>
-                        @endcan
-
-                        <button id="closebuttonk" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!--End Information Modal -->
 
     <!--Start delete modal -->
     <div class="modal fade text-left" id="deletemodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel35" aria-hidden="true">
@@ -454,39 +436,8 @@
     </div>
     <!-- End delete modal -->
 
-    <!--Start forward action modal -->
-    <div class="modal fade text-left" id="forwardActionModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">Confirmation</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form id="forwardActionForm">
-                    @csrf
-                    <div class="modal-body" id="modalBodyId">
-                        <label style="font-size: 16px;font-weight:bold;" id="forwardActionLabel"></label>
-                        <div class="form-group">
-                            <input type="hidden" class="form-control" name="forwardReqId" id="forwardReqId" readonly="true">
-                            <input type="hidden" class="form-control" name="newForwardStatusValue" id="newForwardStatusValue" readonly="true">
-                            <input type="hidden" class="form-control" name="forwarkBtnTextValue" id="forwarkBtnTextValue" readonly="true">
-                            <input type="hidden" class="form-control" name="forwardActionValue" id="forwardActionValue" readonly="true">
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button id="forwardActionBtn" type="button" class="btn btn-info"></button>
-                        <button id="closebuttonforwardAction" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    <!-- End forward action modal -->
-
     <!--Start backward action modal -->
-    <div class="modal fade text-left" id="backwardActionModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
+    <div class="modal fade text-left fit-content" id="backwardActionModal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -498,9 +449,9 @@
                 <form id="backwardActionForm">
                     @csrf
                     <div class="modal-body">
-                        <label style="font-size: 14px;" id="backwardActionLabel"></label>
+                        <label class="form_lbl" id="backwardActionLabel"></label>
                         <div class="form-group">
-                            <textarea type="text" placeholder="Write Comment/Reason here..." class="form-control" rows="3" name="CommentOrReason" id="CommentOrReason" onkeyup="commentValFn()"></textarea>
+                            <textarea type="text" placeholder="Enter reason or comment here..." class="form-control" rows="3" name="CommentOrReason" id="CommentOrReason" onkeyup="commentValFn()"></textarea>
                             <span class="text-danger">
                                 <strong id="commentres-error"></strong>
                             </span>
@@ -827,6 +778,36 @@
     </div>
     <!-- End Payroll modal -->
 
+    <!--Start Void modal -->
+    <div class="modal fade text-left fit-content" id="voidmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="voidreasonmodal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="void-title">Confirmation</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="voidform">
+                    @csrf
+                    <div class="modal-body">
+                        <label class="form_lbl">Reason</label>
+                        <textarea type="text" placeholder="Enter reason here..." class="form-control Reason" rows="3" name="Reason" id="Reason" onkeyup="voidReasonFn()"></textarea>
+                        <span class="text-danger">
+                            <strong id="void-error"></strong>
+                        </span>
+                    </div>
+                    <div class="modal-footer">
+                        <input type="hidden" class="form-control voidId" name="voidId" id="voidId" readonly="true">
+                        <button id="voidbtn" type="button" class="btn btn-info">Void</button>
+                        <button id="closebuttoni" type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- End Void modal -->
+
     <!--Start Payroll Information Modal -->
     <div class="modal modal-slide-in event-sidebar fade" id="paddinformationmodal" data-keyboard="false" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel35" aria-hidden="true" style="overflow-y: scroll;">
         <form id="PayrollInformationForm">
@@ -1033,21 +1014,14 @@
     <div id="pdfLoading" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#00000080;color:white;z-index:9999;text-align:center;padding-top:20%;">
         <div style="font-size:20px;font-weight:bold;">Preparing Report...</div>
     </div>
+
+    @include('layout.universal-component')
 @endsection
 
 @section('scripts')
     <script type="text/javascript">
-        $("#PayRange").dualDatePicker({
-            calendar: 'gregorian',
-            mode: 'range',
-            onSelect: function (value, cal, startJD, endJD) {
-                var calendar_type = cal == "gregorian" ? "Gregorian" : "Ethiopian";
-                $('#calendarType').val(calendar_type);
-                $('#range_lbl').html(`Pay Range <i>(${calendar_type})</i><b style="color: red; font-size:16px;">*</b>`);
-                getEmpSalaryList();
-                $('#monthrange-error').html("");
-            }
-        });
+        var current_date_var = $("#currentdateval").val();
+        var eth_current_date_var = $("#eth_currentdateval").val();
         var errorcolor = "#ffcccc";
         var ctable;
         var gblIndex = -1;
@@ -1061,6 +1035,9 @@
         var lateabsent = {};
         var footersKey = [];
         var taxRanges = [];
+        var originalData = null;
+        var currentGrgDateRange = null;
+
 
         var statusTransitions = {
             'Draft': {
@@ -1068,7 +1045,7 @@
                     status: 'Pending',
                     text: 'Change to Pending',
                     action: 'Change to Pending',
-                    message: 'Do you really want to change payroll to pending?',
+                    message: 'Are you sure you want to change the status of this record to Pending?',
                     forecolor: '#6e6b7b',
                     backcolor: '#f6c23e'
                 }
@@ -1078,7 +1055,7 @@
                     status: 'Verified',
                     text: 'Verify',
                     action: 'Verified',
-                    message: 'Do you really want to verify payroll?',
+                    message: 'Are you sure you want to change the status of this record to Verified?',
                     forecolor: '#6e6b7b',
                     backcolor: '#f6c23e'
                 },
@@ -1094,7 +1071,7 @@
                     status: 'Approved',
                     text: 'Approve',
                     action: 'Approved',
-                    message: 'Do you really want to approve payroll?',
+                    message: 'Are you sure you want to change the status of this record to Approved?',
                     forecolor: '#FFFFFF',
                     backcolor: '#28c76f'
                 },
@@ -1130,7 +1107,7 @@
                     status: 'Approved',
                     text: 'Approve',
                     action: 'Approved',
-                    message: 'Do you really want to approve payroll?',
+                    message: 'Are you sure you want to change the status of this record to Approved?',
                     forecolor: '#FFFFFF',
                     backcolor: '#28c76f'
                 }
@@ -1157,6 +1134,7 @@
         
         $(document).ready(async function() {
             await getPayrollDataFn();
+            await dtFilter();
             
             await getPayrollColumns();
             await getRangeData();
@@ -1186,7 +1164,7 @@
                 autoWidth: false,
                 deferRender: true,
                 fixedHeader:true,
-                dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1 custom-1'><'col-sm-3 col-md-2 col-6 mt-1 custom-2'><'col-sm-3 col-md-2 col-6 mt-1 custom-3'>>" +
+                dom: "<'row'<'col-sm-3 col-md-2 col-6'f><'col-sm-3 col-md-2 col-6 mt-1 payroll-custom-1'><'col-sm-3 col-md-2 col-6 mt-1 payroll-custom-2'><'col-sm-3 col-md-2 col-6 mt-1 payroll-custom-3'>>" +
                     "<'row'<'col-sm-12 margin_top_class'tr>>" +
                     "<'row'<'col-sm-4 col-md-4 col-4'l><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'p>>",
                 ajax: {
@@ -1210,10 +1188,14 @@
                     { data: 'id', name: 'id', 'visible': false},
                     { data:'DT_RowIndex',width:"3%"},
                     { data: 'DocumentNumber', name: 'DocumentNumber',width:"15%"},
-                    { data: 'Ptype', name: 'Ptype',width:"13%"},
-                    { data: 'Branch', name: 'Branch',width:"15%"},
-                    { data: 'PayRange', name: 'PayRange',width:"20%"},
-                    { data: 'PayRange', name: 'PayRange',width:"20%"},
+                    { data: 'Branch', name: 'Branch',width:"20%"},
+                    { data: 'PayRange', name: 'PayRange',width:"24%"},
+                    { data: 'EthiopianDateFrom', name: 'EthiopianDateFrom',
+                        "render": function ( data, type, row, meta ) {
+                            return `${data} to ${row.EthiopianDateTo}`;
+                        },
+                        width:"24%"
+                    },
                     { data: 'Status', name: 'Status',
                         "render": function ( data, type, row, meta ) {
                             if(data == "Draft"){
@@ -1223,7 +1205,7 @@
                                 return `<span class="badge bg-warning bg-glow">${data}</span>`;
                             }
                             else if(data == "Verified"){
-                                return '<span class="badge bg-primary bg-glow">'+data+'</span>';
+                                return `<span class="badge bg-primary bg-glow">${data}</span>`;
                             }
                             else if(data == "Approved"){
                                 return `<span class="badge bg-success bg-glow">${data}</span>`;
@@ -1237,10 +1219,20 @@
                         },
                         width:"10%"
                     },
-                    { data: 'action', name: 'action',width:"4%"}
+                    { data: 'action', name: 'action',
+                        "render": function ( data, type, row, meta ) {
+                            return `<div class="text-center"><a class="payrollAddInfo" href="javascript:void(0)" onclick="payrollInfoFn(${row.id})" data-id="${row.id}" id="payroll_id${row.id}" title="Open payroll information page"><i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a></div>`;
+                        },
+                        width:"4%"
+                    },
+                    { data: 'branches_id', name: 'branches_id', 'visible': false},
+                    { data: 'PayRangeFrom', name: 'PayRangeFrom', 'visible': false},
+                    { data: 'PayRangeTo', name: 'PayRangeTo', 'visible': false},
                 ],
                 "initComplete": function(settings, json) {
                     unblockPage(cardSection);
+                    
+                    originalData = ctable.rows().data().toArray();
                 },
                 drawCallback: function() {
                     this.api().columns().every(function() {
@@ -1259,7 +1251,139 @@
                     headerOffset: $('.header-navbar').outerHeight(),
                 },
             });
+
+            appendPayrollFilterFn();
         }
+
+        function dtFilter(){
+            // Global variable
+            
+
+            // Register custom filter (put this once, after DataTable is created)
+            $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+
+                // Only for this table
+                if (settings.nTable !== ctable.table().node()) {
+                    return true;
+                }
+
+                // No date range selected → show all
+                if (!currentGrgDateRange || !currentGrgDateRange.includes(' to ')) {
+                    return true;
+                }
+
+                var parts = currentGrgDateRange.split(' to ');
+                var filterFrom = parts[0].trim();
+                var filterTo   = parts[1].trim();
+
+                // Get the real data of the row
+                var row = ctable.row(dataIndex).data();
+
+                // ===== CHANGE THESE TWO FIELD NAMES =====
+                var rowFrom = String(row.PayRangeFrom || '').substring(0, 10);
+                var rowTo   = String(row.PayRangeTo || '').substring(0, 10);
+                // =======================================
+
+                console.warn(rowFrom+"    *  "+rowTo);
+
+                if (!rowFrom || !rowTo) {
+                    return false;
+                }
+
+                // Overlap logic
+                // Show the row only if it overlaps
+                return (rowFrom <= filterTo && rowTo >= filterFrom);
+            });
+        }
+
+        
+            // Call this function when the date range changes
+        function filterByGrgDateRangeFn(dateRange) {
+            currentGrgDateRange = dateRange || null;
+
+            // Force DataTables to re-filter
+            ctable.draw();
+        }
+
+        function appendPayrollFilterFn(){
+            var branch_filter = $(`
+                <select class="selectpicker form-control dropdownclass" id="branch_filter" name="branch_filter[]" title="Select branch here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Branch ({0})">
+                    @foreach ($branchlist as $branch_fl)
+                        <option selected value="{{ $branch_fl->branches_id }}">{{ $branch_fl->BranchName }}</option>
+                    @endforeach
+                </select>
+            `);
+
+            $('.payroll-custom-1').html(branch_filter);
+            $("#branch_filter").selectpicker('selectAll');
+            $('#branch_filter')
+            .selectpicker()
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
+                var selected = $('#branch_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    ctable.column(8).search('^$', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    var searchRegex = search.join('|'); // OR-separated values for regex
+                    ctable.column(8).search(searchRegex, true, false).draw();
+                }
+            });
+
+            var pay_range_filter = (`<input type="text" id="PayRangeFilter" name="PayRangeFilter" class="form-control" readonly placeholder="YYYY-MM-DD to YYYY-MM-DD"/>`);
+            $('.payroll-custom-2').html(pay_range_filter);
+            $("#PayRangeFilter").dualDatePicker({
+                calendar: 'gregorian',
+                mode: 'range',
+                lockCalendar: false,
+                onSelect: function (value, cal, startJD, endJD) {
+                    filterByGrgDateRangeFn(value);
+                }
+            });
+
+            var status_filter = $(`
+                <select class="selectpicker form-control dropdownclass" id="payroll_status_filter" name="payroll_status_filter[]" title="Select status here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" data-actions-box="true" multiple data-selected-text-format="count" data-count-selected-text="Status ({0})">
+                    <option selected value="Draft">Draft</option>
+                    <option selected value="Pending">Pending</option>
+                    <option selected value="Verified">Verified</option>
+                    <option selected value="Approved">Approved</option>
+                    <option selected value="Rejected">Rejected</option>
+                    <option selected value="Void">Void</option>
+                </select>
+            `);
+
+            $('.payroll-custom-3').html(status_filter);
+            $('#payroll_status_filter')
+            .selectpicker()
+            .off('changed.bs.select')
+            .on('changed.bs.select', function () {
+                var selected = $('#payroll_status_filter option:selected');
+                var search = [];
+
+                // Collect selected option values
+                $.each(selected, function() {
+                    search.push($(this).val());
+                });
+
+                if (search.length === 0) {
+                    // No option selected: force DataTable to return no data
+                    ctable.column(6).search('^$', true, false).draw(); // Match an impossible pattern
+                } else {
+                    // Options selected: build regex for filtering
+                    var searchRegex = search.join('|'); // OR-separated values for regex
+                    ctable.column(6).search(searchRegex, true, false).draw();
+                }
+            });
+        }
+
 
         function buildHierarchy(data) {
             const tree = [];
@@ -2030,26 +2154,20 @@
         }
 
         $('.addpayrollreg').click(function(){
-            $('.mainforminp').val("");
-            $('.errordatalabel').html('');
-            $('#selectalldiv').show();
+            resetPayrollFormFn();
+            $("#inlineForm").modal('show');
+        });
 
+        function resetPayrollFormFn(){
+            $('#selectalldiv').show();
             $('#recId').val("");
             $('.search-box').val('').trigger('input');
-            $('#operationtypes').val("1");
-
+            
             $('#dynamicPayrollTable > tbody').empty();
             calculateFooter();
 
-            $('#FromMonthRange').val(null).select2({
-                placeholder:"Select from pay range"
-            });
-            $('#ToMonthRange').val(null).select2({
-                placeholder:"Select to pay range"
-            });
             $('#dynamicTable > tbody').empty();
             $('#selectAll').prop('checked',false); 
-            $('#Remark').val(""); 
             $('#grgStartDate').html(""); 
             $('#grgEndDate').html(""); 
             
@@ -2061,7 +2179,19 @@
             });
             $('.checkbox').prop('checked', false).prop('indeterminate', false);
             updateCheckedCount();
-            //$('#dynamicTableDiv').css({'height': '0rem','overflow-y':'auto','padding':'0','overflow-x':'auto'});
+            $('.mainforminp').val("");
+            $('.errordatalabel').html("");
+            $("#PayRange").dualDatePicker({
+                calendar: 'gregorian',
+                mode: 'range',
+                maxDate: current_date_var,
+                lockCalendar: false,
+                onSelect: function (value, cal, startJD, endJD) {
+                    payRangeFn(value, cal, startJD, endJD);
+                }
+            });
+            $('#range_lbl').html(`Pay Range<b style="color: red; font-size:16px;">*</b>`);
+            $('#operationtypes').val(1);
             $('#selectalldep').prop('checked',false);
             $('#selectalldep').prop('indeterminate',false);
             $("#payrollformtitle").html("Add Payroll");
@@ -2074,8 +2204,15 @@
             $('#masterCheckbox').prop('indeterminate', false);
             $('#masterCheckbox').prop('checked', false);
             $("#dynamicTableDiv").show();
-            $("#inlineForm").modal('show');
-        });
+        }
+
+        function payRangeFn(value, cal, startJD, endJD){
+            var calendar_type = cal == "gregorian" ? "Gregorian" : "Ethiopian";
+            $('#calendarType').val(calendar_type);
+            $('#range_lbl').html(`Pay Range <i>(${calendar_type})</i><b style="color: red; font-size:16px;">*</b>`);
+            getEmpSalaryList();
+            $('#monthrange-error').html("");
+        }
 
         function getAllEmployee(){
             $("#orgtree").empty();
@@ -3682,12 +3819,12 @@
                     if(parseFloat(optype) == 1){
                         $('#savebutton').text('Saving...');
                         $('#savebutton').prop("disabled", true);
-                        progress_text = "Saving payroll...";
+                        progress_text = "Saving payroll record...";
                     }
                     else if(parseFloat(optype) == 2){
                         $('#savebutton').text('Updating...');
                         $('#savebutton').prop("disabled", true);
-                        progress_text = "Updating payroll...";
+                        progress_text = "Updating payroll record...";
                     }
                     blockPage(cardSection, progress_text);
                 },
@@ -3756,7 +3893,7 @@
                     
                 }
                 else if(parseInt(optype) == 2){
-                    
+                    createPayrollInfoFn(data.record_id);
                 }
                 refreshMainDatatbleFn();
                 $("#inlineForm").modal('hide');
@@ -3766,41 +3903,20 @@
         $('#voidbtn').click(function() {
             var registerForm = $("#voidform");
             var formData = registerForm.serialize();
-            var depmame="";
-            var lastdep="";
+            var depmame = "";
+            var lastdep = "";
             $.ajax({
                 url: '/voidPayroll',
                 type: 'POST',
                 data: formData,
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
                     $('#voidbtn').text('Voiding...');
                     $('#voidbtn').prop("disabled", true);
+                    blockPage(cardSection, "Voiding payroll record...");
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
+                error: function () { 
+                    unblockPage(cardSection);     
                 },
-
                 success: function(data) {
                     if (data.errors) {
                         if (data.errors.Reason) {
@@ -3808,75 +3924,20 @@
                         }
                         $('#voidbtn').text('Void');
                         $('#voidbtn').prop("disabled", false);
+                        unblockPage(cardSection);
                         toastrMessage('error',"Please check your input","Error");
                     }
                     else if (data.dberrors) {
                         $('#voidbtn').text('Void');
                         $('#voidbtn').prop("disabled", false);
+                        unblockPage(cardSection);
                         toastrMessage('error',"Please contact administrator","Error");
                     }
                     else if(data.success){
                         toastrMessage('success',"Successful","Success");
-                        var oTable = $('#laravel-datatable-crud').dataTable();
-                        oTable.fnDraw(false);
+                        createPayrollInfoFn(data.record_id);
+                        refreshMainDatatbleFn();
                         $("#voidmodal").modal('hide');
-                        $("#informationmodal").modal('hide');
-                    }
-                }
-            });
-        });
-
-        $('#undovoidbtn').click(function() {
-            var registerForm = $("#undovoidform");
-            var formData = registerForm.serialize();
-            var depmame="";
-            var lastdep="";
-            $.ajax({
-                url: '/undovoidPayroll',
-                type: 'POST',
-                data: formData,
-                beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                    $('#undovoidbtn').text('Changing...');
-                    $('#undovoidbtn').prop("disabled", true);
-                },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                },
-
-                success: function(data) {
-                    if (data.dberrors) {
-                        $('#undovoidbtn').text('Undo Void');
-                        $('#undovoidbtn').prop("disabled", false);
-                        toastrMessage('error',"Please contact administrator","Error");
-                    }
-                    
-                    else if(data.success){
-                        toastrMessage('success',"Successful","Success");
-                        var oTable = $('#laravel-datatable-crud').dataTable();
-                        oTable.fnDraw(false);
-                        $("#undovoidmodal").modal('hide');
-                        $("#informationmodal").modal('hide');
                     }
                 }
             });
@@ -3916,7 +3977,7 @@
                 url: '/showPayrollData'+'/'+recordId,
                 type: 'GET',
                 beforeSend: function() {
-                    blockPage(cardSection, 'Fetching payroll data...');
+                    blockPage(cardSection, 'Fetching payroll record...');
                 },
                 error: function () { 
                     unblockPage(cardSection); 
@@ -3951,13 +4012,27 @@
             checkedValues = [];
             $.each(data.payrolldata, function(key, value) {
                 var pay_range = "";
-                if(value.calendar_type == "Ethiopian"){
+                var cal_type = value.calendar_type;
+                $('#calendarType').val(cal_type);
+                $('#range_lbl').html(`Pay Range <i>(${cal_type})</i><b style="color: red; font-size:16px;">*</b>`);
+                if(cal_type == "Ethiopian"){
                     pay_range = `${value.pay_range_from_eth} to ${value.pay_range_to_eth}`;
+                    cal_type = "ethiopian-am";
                 }
                 else{
-                    pay_range = `${value.PayRangeFrom} to ${value.PayRangeTo}`
+                    pay_range = `${value.PayRangeFrom} to ${value.PayRangeTo}`;
+                    cal_type = "gregorian";
                 }
                 $('#PayRange').val(pay_range);
+                $("#PayRange").dualDatePicker({
+                    calendar: cal_type,
+                    mode: 'range',
+                    maxDate: current_date_var,
+                    lockCalendar: false,
+                    onSelect: function (value, cal, startJD, endJD) {
+                        payRangeFn(value, cal, startJD, endJD);
+                    }
+                });
                 $('#Remark').val(value.Remark);
 
                 if(value.Status == "Draft"){
@@ -3973,8 +4048,6 @@
                     forecolor = "#28c76f";
                 }
                 $("#statusdisplay").html(`<span style='color:${forecolor};font-weight:bold;font-size:16px;text-align:right;'>${value.DocumentNumber}, ${value.Status}</span>`);
-
-                
             });
 
             $.each(data.empdata, function(key, value) {
@@ -4025,7 +4098,12 @@
             $("#dynamicTableDiv").show();
         }
 
-        function payrollInfoFn(recordId) { 
+        function payrollInfoFn(recordId){
+            createPayrollInfoFn(recordId);
+            $("#informationmodal").modal('show');
+        }
+
+        function createPayrollInfoFn(recordId) { 
             $("#recInfoId").val(recordId);
             var forecolor = "";
             var employeeids = [];
@@ -4040,110 +4118,13 @@
                 type: 'GET',
                 async: false, 
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                        },
-                        overlayCSS: {
-                            opacity: 0.5
-                        }
-                    });
+                    blockPage(cardSection, 'Fetching payroll record...');
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                            }, 
-                    });     
+                error: function () { 
+                    unblockPage(cardSection);     
                 },
-                success: function(data) {
-                    $.each(data.payrolldata, function(key, value) {
-                        $('#payrollIdInfoLbl').html(value.DocumentNumber);
-                        $('#typeInfoLbl').html(value.PType);
-                        $('#branchInfoLbl').html(value.Branch);
-                        $('#payrangeInfoLbl').html(value.PayRange+"  <i>("+value.FirstDayofMonth+"   to   "+value.LastDayofMonth+")</i>");
-                        $('#remarkInfoLbl').html(value.Remark);
-                        $('#currentStatus').val(value.Status);
-                        $('#fromdateinfo').val(value.PayRangeFrom);
-                        $('#todateinfo').val(value.PayRangeTo);
-                        $('#from_date_fullformat').val(value.FirstDayofMonth);
-                        $('#to_date_fullformat').val(value.LastDayofMonth);
-                        $('#company_name_val').val(data.company_name);
-                        $('#pay_period').val(data.formatted_month);
-                        $('#current_date_time').val(data.currentdatetimeAA);
-                        
-                        if(value.Status == "Draft"){
-                            $("#changetopending").show();
-                            forecolor = "#82868b";
-                        }
-                        else if(value.Status == "Pending"){
-                            $("#backtodraft").show();
-                            $("#verifybtn").show();
-                            forecolor = "#ff9f43";
-                        }
-                        else if(value.Status == "Verified"){
-                            $("#approvebtn").show();
-                            $("#backtopending").show();
-                            $("#rejectbtn").show();
-                            forecolor = "#7367f0";
-                        }
-                        else if(value.Status == "Approved"){
-                            $("#backtoverify").show();
-                            forecolor = "#28c76f";
-                        }
-                        else if(value.Status == "Rejected"){
-                            $("#approvebtn").show();
-                            forecolor = "#ea5455";
-                        }
-                        else if(value.Status == "Void" || value.Status == "Void(Draft)" || value.Status == "Void(Pending)" || value.Status == "Void(Verified)" || value.Status == "Void(Approved)"){
-                            $(".actionpropbtn").hide();
-                            forecolor = "#ea5455";
-                        }
-                        else{
-                            $(".actionpropbtn").hide();
-                            forecolor = "#ea5455";
-                        }
-                        $("#statustitles").html(`<span style='color:${forecolor};font-weight:bold;font-size:16px;text-align:right;'>${value.DocumentNumber}, ${value.Status}</span>`);
-                    });
-
-                    $.each(data.activitydata, function(key, value) {
-                        var classes="";
-                        var reasonbody="";
-                        if(value.action == "Edited" || value.action == "Change to Pending"){
-                            classes="warning";
-                        }
-                        else if(value.action == "Verified"){
-                            classes="primary";
-                        }
-                        else if(value.action == "Created" || value.action == "Back to Draft" || value.action == "Back to Pending" || value.action == "Back to Verify" || value.action == "Undo Void"){
-                            classes="secondary";
-                        }
-                        else if(value.action == "Approved"){
-                            classes="success";
-                        }
-                        else if(value.action == "Void" || value.action=="Void(Draft)" || value.action=="Void(Pending)" || value.action=="Void(Verified)" || value.action=="Void(Approved)" || value.action=="Rejected"){
-                            classes="danger";
-                        }
-
-                        if(value.reason!=null && value.reason!=""){
-                            reasonbody='</br><span class="text-muted"><b>Reason:</b> '+value.reason+'</span>';
-                        }
-                        else{
-                            reasonbody="";
-                        }
-                        lidata+=`<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span>${reasonbody}</br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
-                    });
-                    $("#actiondiv").empty();
-                    $('#actiondiv').append(lidata);
+                success: async function(data) {
+                    await getPayrollInfoDataFn(data,recordId)
                 }
             });
 
@@ -4163,20 +4144,7 @@
                 data:{
                     recId: recordId,
                 },
-                beforeSend: function() {
-                    cardSection.block({
-                        message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
-                        },
-                        overlayCSS: {
-                            opacity: 0.5
-                        }
-                    });
-                },
+                
                 success: function(response) {
                     let rawData = response.data;
                     let columns = [];
@@ -4236,6 +4204,7 @@
                         footerHtml += '</tr>';
                         $('#infoPayrollFooter').html(footerHtml);
                     }
+
                     $('#infoPayrollTable').DataTable({
                         destroy: true,
                         responsive: true,        
@@ -4246,14 +4215,13 @@
                         searchHighlight: true, 
                         "order": [[ 1, "asc" ]],       
                         "pagingType": "simple",
-                        "lengthMenu": [50,100],
                         language: {
                             search: '',
                             searchPlaceholder: "Search here"
                         },          
-                        "dom": "<'row'<'col-sm-12 col-md-4'f><'col-sm-12 col-md-6'><'col-sm-12 col-md-2 custom-buttons'>>" +
+                        "dom": "<'row'<'col-sm-12 col-md-4'f><'col-sm-12 col-md-6'><'col-sm-12 col-md-2 mt-1 d-flex justify-content-end payroll-custom-button'>>" +
                         "<'row'<'col-sm-12'tr>>" +
-                        "<'row'<'col-sm-12 col-md-4'i><'col-sm-12 col-md-5'><'col-sm-12 col-md-3'p>>",
+                        "<'row'<'col-sm-4 col-md-4 col-4'><'col-sm-4 col-md-4 col-4 d-flex justify-content-center'i><'col-sm-4 col-md-4 col-4 d-flex justify-content-end'>>",
                         data: rawData,
                         columns: columns,
 
@@ -4301,23 +4269,7 @@
                             });
                         },
                         "initComplete": function () {
-                            $('.custom-buttons').html(`
-                                <button id="payroll_printtable" type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm printattlog" title="Print" style="color: #4B5563"><i class="fa-solid fa-print fa-lg" aria-hidden="true"></i></button>
-                                <button id="payroll_exporttoexcel" type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm exportattlogtoexcel" title="Export to Excel" style="color: #15803D"><i class="fa-solid fa-file-excel fa-lg" aria-hidden="true"></i></button>
-                                <button id="payroll_exportpdf" type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm exportattlogtopdf" title="Export to PDF" style="color: #B91C1C"><i class="fa-solid fa-file-pdf fa-lg" aria-hidden="true"></i></button>
-                            `);
-                        },
-                        drawCallback: function () { 
-                            cardSection.block({
-                                message:
-                                    '',
-                                    timeout: 1,
-                                    css: {
-                                        backgroundColor: '',
-                                        color: '',
-                                        border: ''
-                                    }, 
-                            });     
+                            unblockPage(cardSection);
                         },
                     });
                 },
@@ -4328,7 +4280,212 @@
             });
 
             $(".infoscl").collapse('show');
-            $("#informationmodal").modal('show');
+        }
+
+        function getPayrollInfoDataFn(data,recordId){
+            var lidata = "";
+            var action_links = "";
+            var forecolor = "";
+            var major_buttons = `<li><hr class="dropdown-divider"></li>`;
+            var status_buttons = `<li><hr class="dropdown-divider"></li>`;
+            var print_link = `<li>
+                <a class="dropdown-item printattlog" data-id="payroll_printtable" id="payroll_printtable" title="Print payroll data">
+                    <span><i class="fas fa-print"></i> Print</span>  
+                </a>
+            </li>`;
+            var excel_export_link = `<li>
+                <a class="dropdown-item exportattlogtoexcel" data-id="payroll_exporttoexcel" id="payroll_exporttoexcel" title="Export paroll data to Excel">
+                    <span><i class="fas fa-file-excel"></i> Export to Excel</span>  
+                </a>
+            </li>`;
+            var pdf_export_link = `<li>
+                <a class="dropdown-item exportattlogtopdf" data-id="payroll_exportpdf" id="payroll_exportpdf" title="Export payroll data to PDF">
+                    <span><i class="fas fa-file-pdf"></i> Export to PDF</span>  
+                </a>
+            </li>`;
+            var edit_link = `@can("Payroll-Edit")
+                <li>
+                    <a class="dropdown-item payrolladdedit" href="javascript:void(0)" onclick="payrollEditFn(${recordId})" data-id="payroll_edit_${recordId}" id="payroll_edit_${recordId}" title="Edit record">
+                        <span><i class="fa-solid fa-pencil"></i> Edit</span>
+                    </a>
+                </li>
+            @endcan`;
+            var void_link = `@can("Payroll-Void")
+                <li>
+                    <a class="dropdown-item payrolladdVoid" href="javascript:void(0)" onclick="payrolladdVoidFn(${recordId})" data-id="payroll_void_${recordId}" id="payroll_void_${recordId}" title="Void record">
+                        <span><i class="fa-solid fa-ban"></i> Void</span>
+                    </a>
+                </li>
+            @endcan`;
+            var undo_void_link = `@can("Payroll-Void")
+                <li>
+                    <a class="dropdown-item payrollundovoid" href="javascript:void(0)" onclick="payrollundovoidFn(${recordId})" data-id="payroll_undo_void_${recordId}" id="payroll_undo_void_${recordId}" title="Undo void record">
+                        <span><i class="fa fa-undo"></i> Undo Void</span>
+                    </a>
+                </li>
+            @endcan`;
+
+            var change_to_pending_link = `@can("Payroll-ChangeToPending")
+                <li>
+                    <a class="dropdown-item changetopending" onclick="forwardActionFn()" id="changetopending" title="Change record to pending">
+                        <span><i class="fa-solid fa-forward"></i> Change to Pending</span>
+                    </a>
+                </li>
+            @endcan`;
+            var back_to_draft_link = `@can("Payroll-ChangeToPending")
+                <li>
+                    <a class="dropdown-item backwardbtn" id="backtodraft" title="Change record to draft">
+                        <span><i class="fa-solid fa-backward"></i> Back to Draft</span>
+                    </a>
+                </li>
+            @endcan`;
+            var verify_link = `@can("Payroll-Verify")
+                <li>
+                    <a class="dropdown-item verifybtn" onclick="forwardActionFn()" id="verifybtn" title="Change record to verified">
+                        <span><i class="fa-solid fa-forward"></i> Verify</span>
+                    </a>
+                </li>
+            @endcan`;
+            var back_to_pending_link = `@can("Payroll-Verify")
+                <li>
+                    <a class="dropdown-item backwardbtn" id="backtopending" title="Change record to pending">
+                        <span><i class="fa-solid fa-backward"></i> Back to Pending</span>
+                    </a>
+                </li>
+            @endcan`;
+            var approve_link = `@can("Payroll-Approve")
+                <li>
+                    <a class="dropdown-item approvebtn" onclick="forwardActionFn()" id="approvebtn" title="Change record to approved">
+                        <span><i class="fa-solid fa-forward"></i> Approve</span>
+                    </a>
+                </li>
+            @endcan`;
+            var reject_link = `@can("Payroll-Approve")
+                <li>
+                    <a class="dropdown-item backwardbtn" id="rejectbtn" title="Reject this record">
+                        <i class="fas fa-do-not-enter"></i> Reject</span>
+                    </a>
+                </li>
+            @endcan`;
+            var back_to_verify_link = `@can("Payroll-Approve")
+                <li>
+                    <a class="dropdown-item backwardbtn" id="backtoverify" title="Change record to verified">
+                        <span><i class="fa-solid fa-backward"></i> Back to Verified</span>
+                    </a>
+                </li>
+            @endcan`;
+
+            $.each(data.payrolldata, function(key, value) {
+                $('#payrollIdInfoLbl').html(value.DocumentNumber);
+                $('#typeInfoLbl').html(value.PType);
+                $('#branchInfoLbl').html(value.Branch);
+                $('#calendar_type_lbl').html(value.calendar_type);
+                $('#payrangeInfoLbl').html(`${value.PayRange} <i>(${value.FirstDayofMonth} to ${value.LastDayofMonth})</i>`);
+                $('#remarkInfoLbl').html(value.Remark);
+                $('#currentStatus').val(value.Status);
+                $('#fromdateinfo').val(value.PayRangeFrom);
+                $('#todateinfo').val(value.PayRangeTo);
+                $('#from_date_fullformat').val(value.FirstDayofMonth);
+                $('#to_date_fullformat').val(value.LastDayofMonth);
+                $('#company_name_val').val(data.company_name);
+                $('#pay_period').val(data.formatted_month);
+                $('#current_date_time').val(data.currentdatetimeAA);
+                
+                if(value.Status == "Draft"){
+                    forecolor = "#82868b";
+                    major_buttons += edit_link;
+                    major_buttons += void_link;
+                    status_buttons += change_to_pending_link;
+                }
+                else if(value.Status == "Pending"){
+                    forecolor = "#ff9f43";
+                    major_buttons += edit_link;
+                    major_buttons += void_link;
+                    status_buttons += back_to_draft_link;
+                    status_buttons += verify_link;
+                }
+                else if(value.Status == "Verified"){
+                    forecolor = "#7367f0";
+                    major_buttons += edit_link;
+                    major_buttons += void_link;
+                    status_buttons += back_to_pending_link;
+                    status_buttons += approve_link;
+                    status_buttons += reject_link;
+                }
+                else if(value.Status == "Approved"){
+                    forecolor = "#28c76f";
+                    major_buttons += void_link;
+                    //status_buttons += back_to_verify_link;
+                    status_buttons = "";
+                }
+                else if(value.Status == "Rejected"){
+                    forecolor = "#ea5455";
+                    major_buttons = "";
+                    status_buttons += approve_link;
+                }
+                else if(value.Status == "Void" || value.Status == "Void(Draft)" || value.Status == "Void(Pending)" || value.Status == "Void(Verified)" || value.Status == "Void(Approved)"){
+                    $(".actionpropbtn").hide();
+                    forecolor = "#ea5455";
+                    major_buttons += undo_void_link;
+                    status_buttons = "";
+                }
+                else{
+                    $(".actionpropbtn").hide();
+                    forecolor = "#ea5455";
+                    major_buttons = "";
+                    status_buttons = "";
+                }
+                $(".info_modal_title_lbl").html(`<span style='color:${forecolor};font-weight:bold;font-size:16px;text-align:right;'>${value.DocumentNumber}, ${value.Status}</span>`);
+            });
+
+            $.each(data.activitydata, function(key, value) {
+                var classes = "";
+                var reasonbody = "";
+                if(value.action == "Edited" || value.action == "Change to Pending"){
+                    classes = "warning";
+                }
+                else if(value.action == "Verified"){
+                    classes = "primary";
+                }
+                else if(value.action == "Back to Draft" || value.action == "Back to Pending" || value.action == "Back to Verify" || value.action == "Undo Void"){
+                    classes = "secondary";
+                }
+                else if(value.action == "Created" || value.action == "Approved"){
+                    classes = "success";
+                }
+                else if(value.action == "Void" || value.action=="Void(Draft)" || value.action=="Void(Pending)" || value.action=="Void(Verified)" || value.action=="Void(Approved)" || value.action=="Rejected"){
+                    classes = "danger";
+                }
+
+                if(value.reason != null && value.reason != ""){
+                    reasonbody = `</br><span class="text-muted"><b>Reason:</b> ${value.reason}</span>`;
+                }
+                else{
+                    reasonbody = "";
+                }
+                lidata += `<li class="timeline-item"><span class="timeline-point timeline-point-${classes} timeline-point-indicator"></span><div class="timeline-header mb-sm-0 mb-0"><h6 class="mb-0">${value.action}</h6><span class="text-muted"><i class="fa-regular fa-user"></i> ${value.FullName}</span>${reasonbody}</br><span class="text-muted"><i class="fa-regular fa-clock"></i> ${value.time}</span></div></li>`;
+            });
+            $("#universal-action-log-canvas").empty().append(lidata);
+
+            action_links = `
+                <li>
+                    <a class="dropdown-item viewItemAction" onclick="viewPayrollFn(${recordId})" data-id="viewactionbtn${recordId}" id="viewactionbtn${recordId}" title="View user log">
+                        <span><i class="fa-solid fa-eye"></i> View User Log</span>  
+                    </a>
+                </li>
+                ${major_buttons}
+                ${status_buttons}
+                <li><hr class="dropdown-divider"></li>
+                ${print_link}
+                ${excel_export_link}
+                ${pdf_export_link}`;
+
+            $("#payroll_action_ul").empty().append(action_links);
+        }
+
+        function viewPayrollFn(recordId) {
+            $("#action-log-title").html("User Log Information");
+            $("#action-log-universal-modal").modal('show');
         }
 
         function forwardActionFn() {
@@ -4342,13 +4499,30 @@
             $('#forwarkBtnTextValue').val(transition.text);
             $('#forwardActionBtn').text(transition.text);
             $('#forwardActionValue').val(transition.action);
-            $("#modalBodyId").css({"background-color":transition.backcolor});
-            $("#forwardActionLabel").css({'color':transition.forecolor});
-            $('#forwardActionModal').modal('show');
+
+            Swal.fire({
+                title: confirmation_title,
+                text: transition.message,
+                icon: confirmation_icon,
+                showCloseButton: true,
+                showCancelButton: true,
+                allowOutsideClick: false,
+                confirmButtonText: transition.text,
+                cancelButtonText: 'Close',
+                customClass: {
+                    confirmButton: 'btn btn-info',
+                    cancelButton: 'btn btn-danger'
+                }
+            }).then(function (result) {
+                if (result.value) {
+                    payrollForwardActionFn();
+                }
+                else if (result.dismiss === Swal.DismissReason.cancel) {}
+            });
         }
 
-        $('#forwardActionBtn').click(function() {
-            var forwardForm = $("#forwardActionForm");
+        function payrollForwardActionFn(){
+            var forwardForm = $("#InformationForm");
             var formData = forwardForm.serialize();
             var btntxt = $('#forwarkBtnTextValue').val();
             $.ajax({
@@ -4356,54 +4530,26 @@
                 type: 'POST',
                 data: formData,
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
-                    $('#forwardActionBtn').text('Changing...');
-                    $('#forwardActionBtn').prop("disabled", true);
+                    blockPage(cardSection, 'Forwarding payroll record...');
                 },
-                complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
-                    $('#forwardActionBtn').text(btntxt);
-                    $('#forwardActionBtn').prop("disabled",false);
+                error: function () { 
+                    unblockPage(cardSection);
                 },
                 success: function(data) {
                     if (data.dberrors) {
-                        $('#forwardActionBtn').text(btntxt);
-                        $('#forwardActionBtn').prop("disabled",false);
-                        $("#forwardActionModal").modal('hide');
+                        unblockPage(cardSection);
                         toastrMessage('error',"Please contact administrator","Error");
                     }
                     else if (data.success) {
                         toastrMessage('success',"Successful","Success");
-                        var oTable = $('#laravel-datatable-crud').dataTable();
-                        oTable.fnDraw(false);
-                        $("#forwardActionModal").modal('hide');
-                        $("#informationmodal").modal('hide');
+                        createPayrollInfoFn(data.record_id);
+                        refreshMainDatatbleFn();
                     }
                 }
             });
-        });
+        }
 
-        $('.backwardbtn').click(function(){
+        $(document).on('click', '.backwardbtn', function(){
             const requestId = $('#recInfoId').val();
             const currentStatus = $('#currentStatus').val();
 
@@ -4430,33 +4576,13 @@
                 type: 'POST',
                 data: formData,
                 beforeSend: function() {
-                    cardSection.block({
-                        message:
-                        '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
-                        css: {
-                        backgroundColor: 'transparent',
-                        color: '#fff',
-                        border: '0'
-                        },
-                        overlayCSS: {
-                        opacity: 0.5
-                        }
-                    });
+                    blockPage(cardSection, 'Backwarding payroll record...');
 
                     $('#backwardActionBtn').text('Changing...');
                     $('#backwardActionBtn').prop("disabled", true);
                 },
                 complete: function () { 
-                    cardSection.block({
-                        message:
-                            '',
-                            timeout: 1,
-                            css: {
-                            backgroundColor: '',
-                            color: '',
-                            border: ''
-                            }, 
-                    });     
+                    unblockPage(cardSection);   
                     $('#backwardActionBtn').text(btntxt);
                     $('#backwardActionBtn').prop("disabled", false);
                 },
@@ -4478,10 +4604,9 @@
                     }
                     else if(data.success){
                         toastrMessage('success',"Successful","Success");
-                        var oTable = $('#laravel-datatable-crud').dataTable();
-                        oTable.fnDraw(false);
                         $('#backwardActionModal').modal('hide');
-                        $('#informationmodal').modal('hide');
+                        createPayrollInfoFn(data.record_id);
+                        refreshMainDatatbleFn();
                     }
                 }
             });
@@ -4491,16 +4616,61 @@
             $("#voidId").val(recordId);
             $('#Reason').val("");
             $('#void-error').html("");
-            $('#voidmodal').modal('show');
             $('#voidbtn').text("Void");
             $('#voidbtn').prop("disabled", false );
+            $('#voidmodal').modal('show');
         }
 
-        function payrollundovoidFn(recordId) { 
+        function payrollundovoidFn(recordId){
             $("#undovoidid").val(recordId);
-            $('#undovoidmodal').modal('show');
-            $('#undovoidbtn').text("Undo Void");
-            $('#undovoidbtn').prop("disabled", false );
+            Swal.fire({
+                title: confirmation_title,
+                text: undo_void_confirmation,
+                icon: confirmation_icon,
+                showCloseButton: true,
+                showCancelButton: true,
+                allowOutsideClick: false,
+                confirmButtonText: 'Undo Void',
+                cancelButtonText: 'Close',
+                customClass: {
+                    confirmButton: 'btn btn-info',
+                    cancelButton: 'btn btn-danger'
+                }
+            }).then(function (result) {
+                if (result.value) {
+                    undoVoidPayrollFn(recordId);
+                }
+                else if (result.dismiss === Swal.DismissReason.cancel) {}
+            });
+        }
+
+        function undoVoidPayrollFn(recordId){
+            var registerForm = $("#InformationForm");
+            var formData = registerForm.serialize();
+            var depmame = "";
+            var lastdep = "";
+            $.ajax({
+                url: '/undovoidPayroll',
+                type: 'POST',
+                data: formData,
+                beforeSend: function() {
+                   blockPage(cardSection, 'Restoring payroll record...');
+                },
+                error: function () { 
+                    unblockPage(cardSection);  
+                },
+                success: function(data) {
+                    if (data.dberrors) {
+                        toastrMessage('error',"Please contact administrator","Error");
+                        unblockPage(cardSection);
+                    }
+                    else if(data.success){
+                        toastrMessage('success',"Successful","Success");
+                        createPayrollInfoFn(data.record_id);
+                        refreshMainDatatbleFn();
+                    }
+                }
+            });
         }
 
         function payrollAddDedInfoFn(recordId) { 
@@ -5017,6 +5187,37 @@
             $('#monthrange-error').html('');
         }
 
+        //------Start collapsible------
+        $(document).on('show.bs.collapse hide.bs.collapse', '.collapse', function (e) {
+            e.stopPropagation();
+            const collapse = $(this);
+            const container = collapse.closest('.card, .modal-content, .row');
+            const infoTarget = container.find('.payroll_header_info');
+            const collapseId = collapse.attr('id');
+            const trigger = $(`[data-target="#${collapseId}"], [data-bs-target="#${collapseId}"]`);
+
+            const isOpening = e.type === 'show';
+
+            $('.toggle-text-label').html(isOpening ? 'Collapse' : 'Expand');
+            $('.collapse-icon').html(isOpening ? '<i class="fas text-secondary fa-minus-circle"></i>' : '<i class="fas text-secondary fa-plus-circle"></i>');
+
+            if (isOpening) {
+                const originalHeader = `<i class="fas fa-database"></i> General Information`;
+                infoTarget.html(originalHeader);
+            } 
+            else {
+                // Section is COLLAPSING: Show the data summary
+                const branch_name = container.find('#branchInfoLbl').text().trim();
+                const grg_pay_range = container.find('#payrangeInfoLbl').text().trim();
+                const eth_pay_range = container.find('#ethPayrangeInfoLbl').text().trim();
+                const summaryItem = `
+                    Branch: <b>${branch_name}</b>`;
+
+                infoTarget.html(summaryItem);
+            }
+        });
+        //------End collapsible------
+
         function refreshMainDatatbleFn() {
             var oTable = $('#laravel-datatable-crud').dataTable();
             oTable.fnDraw(false);
@@ -5026,7 +5227,7 @@
             $(`#lateabs_emp_${empid}`).prop("readonly", false); 
         }
 
-        function voidReason(){
+        function voidReasonFn(){
             $('#void-error').html("");
         }
 

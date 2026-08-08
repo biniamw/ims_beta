@@ -43,14 +43,16 @@ class PayrollController extends Controller
         //
         $currentdate = Carbon::today()->format('d-M');
         $settings = DB::table('settings')->latest()->first();
-        $fyear=$settings->FiscalYear;
-        $fiscayearnext=$fyear+1;
-        $fromdaterange=$fyear."-07-01";
-        $lastdatecurrfy=$fiscayearnext."-07-01";
+        $fyear = $settings->FiscalYear;
+        $fiscayearnext = $fyear+1;
+        $fromdaterange = $fyear."-07-01";
+        $lastdatecurrfy = $fiscayearnext."-07-01";
 
         $date = Carbon::now();
         $date->setLocale('am');
         $formattedDate = $date->format('j F Y');
+        $current_date = Carbon::today()->toDateString();
+        $eth_current_date = $this->convertToEthiopianDateFn($current_date, 0);
 
         $branchlist = employee::join('branches','employees.branches_id','branches.id')->where('branches.Status',"Active")->where('employees.Status',"Active")->distinct()->orderBy('employees.name','ASC')->get(['branches.BranchName','employees.branches_id']);
         $deplist = employee::join('departments','employees.departments_id','departments.id')->where('departments.Status',"Active")->where('employees.Status',"Active")->where('employees.departments_id','>',1)->distinct()->orderBy('employees.name','ASC')->get(['departments.DepartmentName','employees.departments_id','employees.branches_id','employees.positions_id']);
@@ -58,21 +60,23 @@ class PayrollController extends Controller
         $emplist = employee::where('employees.Status',"Active")->where('employees.id','>',1)->orderBy('employees.name','ASC')->get(['employees.id','employees.name','employees.departments_id','employees.branches_id','employees.positions_id']);
         $salarytypes = salarytype::where('salarytypes.Status',"Active")->where('salarytypes.id','>',2)->orderBy('salarytypes.SalaryTypeName','ASC')->get();
         
-        $fromMonthData=DB::select("SELECT DISTINCT DATE_FORMAT(attendance_summaries.Date, '%Y-%m') AS month_year,DATE_FORMAT(attendance_summaries.Date, '%Y-%M') AS month_yearfullformat FROM attendance_summaries ORDER BY attendance_summaries.Date ASC");
-
-        $toMonthData=DB::select("SELECT DISTINCT DATE_FORMAT(attendance_summaries.Date, '%Y-%m') AS month_year,DATE_FORMAT(attendance_summaries.Date, '%Y-%M') AS month_yearfullformat FROM attendance_summaries ORDER BY attendance_summaries.Date ASC");
-
+        $payrollData = [
+            'deplist' => $deplist,'emplist' => $emplist,'branchlist' => $branchlist,
+            'positionlist' => $positionlist,'salarytypes' => $salarytypes,
+            'current_date' => $current_date,'eth_current_date' => $eth_current_date
+        ];
+        
         if($request->ajax()) {
-            return view('hr.payroll',['deplist'=>$deplist,'emplist'=>$emplist,'branchlist'=>$branchlist,'positionlist'=>$positionlist,'fromMonthData'=>$fromMonthData,'toMonthData'=>$toMonthData,'salarytypes'=>$salarytypes])->renderSections()['content'];
+            return view('hr.payroll',$payrollData)->renderSections()['content'];
         }
         else{
-            return view('hr.payroll',['deplist'=>$deplist,'emplist'=>$emplist,'branchlist'=>$branchlist,'positionlist'=>$positionlist,'fromMonthData'=>$fromMonthData,'toMonthData'=>$toMonthData,'salarytypes'=>$salarytypes]);
+            return view('hr.payroll',$payrollData);
         }
     }
 
     public function getEmployeeTree(){
-        $employeetree=DB::select('SELECT employees.branches_id,branches.BranchName,employees.departments_id,departments.DepartmentName,employees.positions_id,positions.PositionName,employees.id AS employees_id,employees.name AS employees_name FROM employees LEFT JOIN branches ON employees.branches_id=branches.id LEFT JOIN departments ON employees.departments_id=departments.id LEFT JOIN positions ON employees.positions_id=positions.id WHERE employees.Status="Active" AND employees.id>1 ORDER BY branches.BranchName ASC,departments.DepartmentName ASC,positions.PositionName ASC,employees.name ASC');
-        return response()->json(['employeetree'=>$employeetree]);
+        $employeetree = DB::select('SELECT employees.branches_id,branches.BranchName,employees.departments_id,departments.DepartmentName,employees.positions_id,positions.PositionName,employees.id AS employees_id,employees.name AS employees_name FROM employees LEFT JOIN branches ON employees.branches_id=branches.id LEFT JOIN departments ON employees.departments_id=departments.id LEFT JOIN positions ON employees.positions_id=positions.id WHERE employees.Status="Active" AND employees.id>1 ORDER BY branches.BranchName ASC,departments.DepartmentName ASC,positions.PositionName ASC,employees.name ASC');
+        return response()->json(['employeetree' => $employeetree]);
     }
 
     /**
@@ -93,88 +97,87 @@ class PayrollController extends Controller
         return response()->json(['deplist'=>$deplist,'emplist'=>$emplist,'branchlist'=>$branchlist,'positionlist'=>$positionlist]);
     }
 
-    public function payrollList()
-    {
-        $childids=[0];
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $empid=Auth()->user()->empid;
-        $users=Auth()->user();
-        $payrolllist=DB::select('SELECT payrolls.id,payrolls.DocumentNumber,CASE WHEN payrolls.type=1 THEN "Regular" WHEN payrolls.type=2 THEN "Others" END AS Ptype,(SELECT GROUP_CONCAT(DISTINCT " ",branches.BranchName) FROM payrolldetails LEFT JOIN employees ON payrolldetails.employees_id=employees.id LEFT JOIN branches ON employees.branches_id=branches.id WHERE payrolldetails.payrolls_id=payrolls.id) AS Branch,CONCAT(DATE_FORMAT(CONCAT(payrolls.PayRangeFrom,"-01"),"%Y-%M")," to ",DATE_FORMAT(CONCAT(payrolls.PayRangeTo,"-01"),"%Y-%M")) AS PayRange,payrolls.Status FROM payrolls ORDER BY payrolls.id DESC');
+    public function payrollList(){
+        $childids = [0];
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $empid = Auth()->user()->empid;
+        $users = Auth()->user();
+        $payrolllist = DB::select('SELECT
+            payrolls.id,
+            payrolls.DocumentNumber,
+            (
+            SELECT
+                GROUP_CONCAT(DISTINCT " ", branches.BranchName)
+            FROM
+                payrolldetails
+            LEFT JOIN employees ON payrolldetails.employees_id = employees.id
+            LEFT JOIN branches ON employees.branches_id = branches.id
+            WHERE
+                payrolldetails.payrolls_id = payrolls.id
+        ) AS Branch,
+        (SELECT GROUP_CONCAT(DISTINCT " ", employees.branches_id) FROM employees) AS branches_id,
+        CONCAT(DATE_FORMAT(payrolls.PayRangeFrom,"%M-%d-%Y")," to ",DATE_FORMAT(payrolls.PayRangeTo,"%M-%d-%Y")) AS PayRange,
+        CONCAT(
+            CASE 
+                WHEN MONTH(payrolls.pay_range_from_eth) = 01 THEN "መስከረም"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 02 THEN "ጥቅምት"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 03 THEN "ህዳር"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 04 THEN "ታህሳስ"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 05 THEN "ጥር"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 06 THEN "የካቲት"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 07 THEN "መጋቢት"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 08 THEN "ሚያዝያ"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 09 THEN "ግንቦት"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 10 THEN "ሰኔ"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 11 THEN "ሐምሌ"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 12 THEN "ነሀሴ"
+                WHEN MONTH(payrolls.pay_range_from_eth) = 13 THEN "ጳጉሜ"
+                ELSE "Unknown"
+            END,
+            "-", LPAD(DAY(payrolls.pay_range_from_eth), 2, "0"),
+            "-", YEAR(payrolls.pay_range_from_eth)
+        ) AS EthiopianDateFrom,
+        CONCAT(
+            CASE 
+                WHEN MONTH(payrolls.pay_range_to_eth) = 01 THEN "መስከረም"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 02 THEN "ጥቅምት"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 03 THEN "ህዳር"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 04 THEN "ታህሳስ"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 05 THEN "ጥር"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 06 THEN "የካቲት"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 07 THEN "መጋቢት"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 08 THEN "ሚያዝያ"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 09 THEN "ግንቦት"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 10 THEN "ሰኔ"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 11 THEN "ሐምሌ"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 12 THEN "ነሀሴ"
+                WHEN MONTH(payrolls.pay_range_to_eth) = 13 THEN "ጳጉሜ"
+                ELSE "Unknown"
+            END,
+            "-", LPAD(DAY(payrolls.pay_range_to_eth), 2, "0"),
+            "-", YEAR(payrolls.pay_range_to_eth)
+        ) AS EthiopianDateTo,
+        payrolls.PayRangeFrom,
+        payrolls.PayRangeTo,
+        payrolls.pay_range_from_eth,
+        payrolls.pay_range_to_eth,
+        payrolls.Status
+        FROM
+            payrolls
+        ORDER BY
+            payrolls.id
+        DESC');
+
         if(request()->ajax()) {
             return datatables()->of($payrolllist)
             ->addIndexColumn()
-            ->addColumn('action', function($data)
-            {
-                $user=Auth()->user();
-                $payedit='';
-                $voidpayroll='';
-                $undopayroll='';
-                $rejectpayroll='';
-                $undorejpayroll='';
-                if($data->Status=='Draft' || $data->Status=='Pending' || $data->Status=='Verified')
-                {
-                    if($user->can('Payroll-Void')){
-                        $voidpayroll='<a class="dropdown-item payrolladdVoid" onclick="payrolladdVoidFn('.$data->id.')" data-id="'.$data->id.'" id="dtdeletebtn" title="Open payroll void confirmation">
-                                <i class="fa fa-trash"></i><span> Void</span>  
-                            </a>';
-                    }
-                    
-                    if($user->can('Payroll-Edit')){
-                        $payedit=' <a class="dropdown-item payrolladdedit" onclick="payrollEditFn('.$data->id.')" data-id="'.$data->id.'" id="dteditbtn" title="Open payroll page"> <i class="fa fa-edit"></i><span> Edit</span></a>'; 
-                    }
-                    $undopayroll='';
-                }
-                else if($data->Status=='Approved')
-                {
-                    if($user->can('Payroll-Void')){
-                        $voidpayroll='<a class="dropdown-item payrolladdVoid" onclick="payrolladdVoidFn('.$data->id.')" data-id="'.$data->id.'" id="dtdeletebtn" title="Open payroll void confirmation">
-                                <i class="fa fa-trash"></i><span> Void</span>  
-                            </a>';
-                    }
-                    
-                    $undopayroll='';
-                }
-                
-                else if($data->Status=='Rejected')
-                {
-                    $payedit='';
-                    $voidpayroll='';
-                    $undopayroll='';
-                    $rejectpayroll='';
-                }
-                if($data->Status=='Void' || $data->Status=='Void(Draft)' || $data->Status=='Void(Pending)' || $data->Status=='Void(Verified)' || $data->Status=='Void(Approved)')
-                {
-                    $voidpayroll='';
-                    if($user->can('Payroll-Void')){
-                        $undopayroll='<a class="dropdown-item payrollundovoid" onclick="payrollundovoidFn('.$data->id.')" data-id="'.$data->id.'" id="dtdeletebtn" title="Open payroll undo void confirmation">
-                                <i class="fa fa-undo"></i><span>Undo Void</span>  
-                            </a>';
-                    }
-                }
-                
-                $btn='<div class="btn-group dropleft">
-                <button type="button" class="btn btn-sm dropdown-toggle hide-arrow" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <i class="fa fa-ellipsis-v"></i>
-                </button>
-                    <div class="dropdown-menu">
-                        <a class="dropdown-item payrollAddInfo" onclick="payrollInfoFn('.$data->id.')" data-id="'.$data->id.'" id="dtinfobtn" title="Open payroll information page">
-                            <i class="fa fa-info"></i><span> Info</span>  
-                        </a>
-                        '.$payedit.'
-                        '.$voidpayroll.'
-                        '.$undopayroll.'
-                    </div>
-                </div>';
-                return $btn;
-            })
             ->rawColumns(['action'])
             ->make(true);
         }
     }
 
-    public function getPayrollColumns()
-    {
+    public function getPayrollColumns(){
         $settings = DB::table('settings')->latest()->first();
 
         $salaryTypes = DB::table('salarytypes')
@@ -581,10 +584,10 @@ class PayrollController extends Controller
         $salarytypeot = salarytype::where('id',5)->first();
 
         $settings = DB::table('settings')->latest()->first();
-        $companyPension = $settings->CompPensionPercent;
-        $pension = $settings->PensionPercent;
-        $workminute = $settings->WorkingMinute;
-        $workhour = round(($settings->WorkingMinute / 60),2);
+        $companyPension = null;
+        $pension = null;
+        $workminute = null;
+        $workhour = null;
 
         $employees = payrolldetail::where('payrolldetails.payrolls_id',$recId)
             ->leftJoin('employees','payrolldetails.employees_id','employees.id')
@@ -593,6 +596,7 @@ class PayrollController extends Controller
             ->leftJoin('positions','employees.positions_id','positions.id')
             ->orderBy('employees.name','ASC')
             ->get(['employees.id','employees.name','employees.EmployeeID','employees.salaries_id',
+                'employees.CompanyPensionPercent','employees.PensionPercent','employees.WorkingMinute','employees.monthly_work_hour',
                 'branches.BranchName','departments.DepartmentName','positions.PositionName',
                 'payrolldetails.working_day AS PresentDay',
                 'payrolldetails.suppose_to_work_hr AS WorkHour',
@@ -612,7 +616,11 @@ class PayrollController extends Controller
             ) {
             $details = $detailsBySalaryId[$employee->employees_id][$employee->payrolls_id] ?? collect();
 
-            // Map salarytypes_id => amount
+            $companyPension = $employee->CompanyPensionPercent;
+            $pension = $employee->PensionPercent;
+            $workminute = $employee->WorkingMinute;
+            $workhour = $employee->monthly_work_hour;
+
             $salaryMap = [];
             $addAndOther = [];
             $otData = [];
@@ -656,6 +664,9 @@ class PayrollController extends Controller
                             }
     
                             if($d->salarytypes_id != 5){
+                                $salaryMap[$d->salarytypes_id] = $d->earning_amount;
+                            }
+                            else{
                                 $salaryMap[$d->salarytypes_id] = $d->earning_amount;
                             }
                         }
@@ -719,6 +730,16 @@ class PayrollController extends Controller
                     if($d->salarytypes_id == 4){
                         $compensionamount = $d->deduction_amount ?? 0;
                     }
+                }
+            }
+
+            $visibleSalaryType = DB::select("SELECT salarytypes.id,salarytypes.SalaryType FROM salarytypes WHERE salarytypes.show_on_payroll=1 AND salarytypes.id NOT IN(SELECT payrollsalaries.salarytypes_id FROM payrollsalaries WHERE payrollsalaries.employees_id='".$employee->employees_id."')");
+            foreach($visibleSalaryType as $visRow){
+                if($visRow->SalaryType == "Earnings" && $visRow->id > 5){
+                    $salaryMap[$visRow->id] = "";
+                }
+                if($visRow->SalaryType == "Deductions"){
+
                 }
             }
 
@@ -898,7 +919,12 @@ class PayrollController extends Controller
                     'Remark' => $request->Remark,
                 ];
                 $DbData = payroll::where('id', $findid)->first();
-                $CreatedBy = ['DocumentNumber' => $documentNumber,'Status' => "Draft"];
+                $CreatedBy = [
+                    'DocumentNumber' => $documentNumber,
+                    'PreparedBy' => $user,
+                    'PreparedDate' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'Status' => "Draft"
+                ];
                 $LastUpdatedBy = ['updated_at' => Carbon::now()];
             
                 $payrolldatas = payroll::updateOrCreate(['id' => $findid],
@@ -1304,75 +1330,101 @@ class PayrollController extends Controller
         ]);       
     }
 
-    public function payrollForwardAction(Request $request)
-    {
+    public function payrollForwardAction(Request $request){
         DB::beginTransaction();
         try{
-            $user=Auth()->user()->username;
-            $userid=Auth()->user()->id;
+            $user = Auth()->user()->username;
+            $userid = Auth()->user()->id;
 
-            $findid=$request->forwardReqId;
-            $proll=payroll::find($findid);
+            $findid = $request->forwardReqId;
+            $proll = payroll::find($findid);
             $currentStatus = $proll->Status;
-            $newStatus=$request->newForwardStatusValue;
-            $action=$request->forwardActionValue;
-            $proll->Status=$newStatus;
+            $newStatus = $request->newForwardStatusValue;
+            $action = $request->forwardActionValue;
+            $proll->Status = $newStatus;
+
+            if($newStatus == "Verified"){
+                $proll->VerifiedBy = $user;
+                $proll->VerifiedDate = Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
+            }
+            if($newStatus == "Approved"){
+                $proll->ApprovedBy = $user;
+                $proll->ApprovedDate = Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
+            }
+
             $proll->save();
 
-            DB::table('actions')->insert(['user_id'=>$userid,'pageid'=>$findid,'pagename'=>"payroll",'action'=>"$action",'status'=>"$action",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);
+            DB::table('actions')->insert([
+                'user_id' => $userid,
+                'pageid' => $findid,
+                'pagename' => "payroll",
+                'action' => $action,
+                'status' => $action,
+                'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
             
             DB::commit();
-            return Response::json(['success' => '1']);
+            return Response::json(['success' => 1,'record_id' => $findid]);
         }
-        catch(Exception $e)
-        {
+        catch(Exception $e){
             DB::rollBack();
-            return Response::json(['dberrors' =>  $e->getMessage()]);
+            return Response::json(['dberrors' => $e->getMessage()]);
         }
     }
 
-    public function payrollBackwardAction(Request $request)
-    {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $findid=$request->backwardReqId;
-        $action=$request->backwardActionValue;
-        $newStatus=$request->newBackwardStatusValue;
-        $proll=payroll::find($findid);
+    public function payrollBackwardAction(Request $request){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $findid = $request->backwardReqId;
+        $action = $request->backwardActionValue;
+        $newStatus = $request->newBackwardStatusValue;
+        $proll = payroll::find($findid);
         $validator = Validator::make($request->all(), [
             'CommentOrReason'=>"required",
         ]);
 
-        if($validator->passes()) 
-        {
+        if($validator->passes()) {
             DB::beginTransaction();
-
             try{
-                $proll->Status=$newStatus;
+                $proll->Status = $newStatus;
+                if($newStatus == "Rejected"){
+                    $proll->RejectBy = $user;
+                    $proll->RejectDate = Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
+                }
                 $proll->save();
 
-                DB::table('actions')->insert(['user_id'=>$userid,'pageid'=>$findid,'pagename'=>"payroll",'action'=>"$action",'status'=>"$action",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'reason'=>"$request->CommentOrReason",'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $findid,
+                    'pagename' => "payroll",
+                    'action' => $action,
+                    'status' => $action,
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'reason' => $request->CommentOrReason,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
                 
                 DB::commit();
-                return Response::json(['success' => '1']);
+                return Response::json(['success' => 1,'record_id' => $findid]);
             }
             catch(Exception $e){
                 DB::rollBack();
-                return Response::json(['dberrors' =>  $e->getMessage()]);
+                return Response::json(['dberrors' => $e->getMessage()]);
             }  
         }
-
-        if($validator->fails()){
+        else if($validator->fails()){
             return Response::json(['errors' => $validator->errors()]);
         }
     }
 
-    public function voidPayroll(Request $request)
-    {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $headerid=$request->voidId;
-        $findid=$request->voidId;
+    public function voidPayroll(Request $request){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $headerid = $request->voidId;
+        $findid = $request->voidId;
 
         $validator = Validator::make($request->all(), [
             'Reason' => ['required'],
@@ -1383,55 +1435,71 @@ class PayrollController extends Controller
             DB::beginTransaction();
             try{
                 $payrolldatas = payroll::where('id', $findid)->first();
-                $oldstatus=$payrolldatas->Status;
+                $oldstatus = $payrolldatas->Status;
 
-                $pdata=payroll::find($findid);
-                $pdata->Status="Void(".$oldstatus.")";
-                $pdata->OldStatus=$oldstatus;
+                $pdata = payroll::find($findid);
+                $pdata->Status = "Void";
+                $pdata->OldStatus = $oldstatus;
                 $pdata->save();
 
-                DB::table('actions')->insert(['user_id'=>$userid,'pageid'=>$findid,'pagename'=>"payroll",'action'=>"Void",'status'=>"Void",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'reason'=>"$request->Reason",'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);
+                DB::table('actions')->insert([
+                    'user_id' => $userid,
+                    'pageid' => $findid,
+                    'pagename' => "payroll",
+                    'action' => "Void",
+                    'status' => "Void",
+                    'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                    'reason' => $request->Reason,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now()
+                ]);
 
                 DB::commit();
-                return Response::json(['success' =>1]);
+                return Response::json(['success' => 1,'record_id' => $findid]);
             }
-            catch(Exception $e)
-            {
+            catch(Exception $e){
                 DB::rollBack();
-                return Response::json(['dberrors' =>  $e->getMessage()]);
+                return Response::json(['dberrors' => $e->getMessage()]);
             }
         }
 
-        if($validator->fails())
-        {
-            return Response::json(['errors'=> $validator->errors()]);
+        else if($validator->fails()){
+            return Response::json(['errors' => $validator->errors()]);
         }
     }
 
-    public function undovoidPayroll(Request $request)
-    {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $findid=$request->undovoidid;
+    public function undovoidPayroll(Request $request){
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $findid = $request->undovoidid;
         $payrolldatas = payroll::where('id', $findid)->first();
-        $status=$payrolldatas->OldStatus;
+        $status = $payrolldatas->OldStatus;
 
         DB::beginTransaction();
         try{
-            $pdata=payroll::find($findid);
-            $pdata->Status=$status;
-            $pdata->OldStatus=$status;
+            $pdata = payroll::find($findid);
+            $pdata->Status = $status;
+            $pdata->OldStatus = $status;
             $pdata->save();
 
-            DB::table('actions')->insert(['user_id'=>$userid,'pageid'=>$findid,'pagename'=>"payroll",'action'=>"Undo Void",'status'=>"Undo Void",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'reason'=>"",'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);
+            DB::table('actions')->insert([
+                'user_id' => $userid,
+                'pageid' => $findid,
+                'pagename' => "payroll",
+                'action' => "Undo Void",
+                'status' => "Undo Void",
+                'time' => Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),
+                'reason' => "",
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now()
+            ]);
             
             DB::commit();
-            return Response::json(['success' => '1']);
+            return Response::json(['success' => 1, 'record_id' => $findid]);
         }
-        catch(Exception $e)
-        {
+        catch(Exception $e){
             DB::rollBack();
-            return Response::json(['dberrors' =>  $e->getMessage()]);
+            return Response::json(['dberrors' => $e->getMessage()]);
         }
     }
 

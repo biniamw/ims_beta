@@ -66,7 +66,7 @@ class ReceivingController extends Controller
         if($recpage == 0){
             $brand = DB::select('SELECT brands.*,CONCAT_WS(", ",CASE WHEN country.Name="--" THEN NULL ELSE country.Name END,NULLIF(brands.manufacturer,""),NULLIF(brands.Name,"")) AS brand_name FROM brands LEFT JOIN country ON brands.countries_id=country.id WHERE brands.ActiveStatus="Active" AND brands.IsDeleted=1 ORDER BY brands.Name ASC');
             $models = DB::select('SELECT models.*,IFNULL(models.Name,"") AS model_name FROM models WHERE models.ActiveStatus="Active" AND models.IsDeleted=1 ORDER BY models.Name ASC');
-            $itemSrcs = DB::select('SELECT regitems.id,regitems.Type,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS items FROM regitems WHERE regitems.ActiveStatus="Active" AND regitems.Type!="Service" AND regitems.IsDeleted=1 ORDER BY regitems.Name ASC');
+            $itemSrcs = DB::select('SELECT regitems.id,regitems.Type,CONCAT_WS(", ", NULLIF(regitems.Code, ""), NULLIF(regitems.Name, ""), NULLIF(regitems.SKUNumber, "")) AS items FROM regitems WHERE regitems.ActiveStatus="Active" AND regitems.Type!="Service" AND regitems.IsDeleted=1 ORDER BY regitems.Name ASC LIMIT 500');
             $storefilter = DB::select('SELECT DISTINCT StoreId AS store_id,stores.Name AS store_name FROM storeassignments INNER JOIN stores ON storeassignments.StoreId=stores.id WHERE storeassignments.UserId="'.$userid.'" AND storeassignments.Type=1 AND stores.IsDeleted=1');
             $ref_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=100 AND lookuprefs.Status=1 ORDER BY lookuprefs.LookupName ASC'); 
             $doc_type_data = DB::select('SELECT * FROM lookuprefs WHERE lookuprefs.Type=101 AND lookuprefs.Status=1 ORDER BY lookuprefs.id ASC'); 
@@ -2503,9 +2503,9 @@ class ReceivingController extends Controller
 
     public function updateChecked(Request $request)
     {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $findid=$request->checkedid;
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $findid = $request->checkedid;
         
         $getCheckedVal=DB::select('SELECT COUNT(ItemId) AS ItemCount FROM receivingdetails INNER JOIN regitems ON receivingdetails.ItemId=regitems.id WHERE HeaderId='.$findid.' AND receivingdetails.Quantity!=(SELECT COUNT(ItemId) FROM serialandbatchnums WHERE serialandbatchnums.header_id=receivingdetails.HeaderId AND serialandbatchnums.item_id=receivingdetails.ItemId) AND (regitems.RequireSerialNumber!="Not-Require" OR regitems.RequireExpireDate!="Not-Require")');
         foreach($getCheckedVal as $row)
@@ -2520,7 +2520,7 @@ class ReceivingController extends Controller
         else{
             $rec=receiving::find($findid);
             $rec->CheckedBy= $user;
-            $rec->CheckedDate=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
+            $rec->CheckedDate = Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
             $rec->Status="Verified";
             $rec->save();
             actions::insert(['user_id'=>$userid,'pageid'=>$findid,'pagename'=>"receiving",'action'=>"Verified",'status'=>"Verified",'time'=>Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A'),'created_at'=>Carbon::now(),'updated_at'=>Carbon::now()]);

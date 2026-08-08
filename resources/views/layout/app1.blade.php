@@ -1381,7 +1381,7 @@
                 @if(auth()->user()->can('User-View') || auth()->user()->can('Role-View'))
                     <li class="nav-item">
                         <a class="d-flex align-items-center" href="#">
-                            <i class="fas fa-users-cog"></i>
+                            <i class="fas fa-user-cog"></i>
                             <span class="menu-title text-truncate" data-i18n="Account">Account</span>
                         </a>
                         <ul class="menu-content">
