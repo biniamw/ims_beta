@@ -26,6 +26,7 @@
 
                                 <!-- Hidden Inputs -->
                                 <input type="hidden" name="currentdate" id="currentdate" value="{{ $todayDate }}" />
+                                <input type="hidden" name="WitholdMinimumAmount" id="WitholdMinimumAmount" value="{{ $WitholdMinimumAmount }}" />
                                 <input type="hidden" name="technicalviewpermission" id="technicalviewpermission"
                                     value="{{ auth()->user()->can('TE-View') ? 1 : 0 }}" />
                                 <input type="hidden" name="purchasevualationviewpermission"
@@ -295,7 +296,7 @@
                                                     </div>
 
                                                     <div class="col-xl-6 col-md-6 col-sm-12 mb-2 errorclear">
-                                                        <label strong style="font-size: 14px;">Document NO </label>
+                                                        <label strong style="font-size: 14px;">Document No</label>
                                                         <div class="input-group input-group-merge">
                                                             <input type="text" name="documentno" id="documentno"
                                                                 class="form-control" placeholder="Document No" />
@@ -313,199 +314,205 @@
                             <div class="col-xl-5 col-lg-6 col-md-6 col-sm-12 col-12">
                                 <fieldset class="fset">
                                     <legend>General Data</legend>
+
                                     <div class="row">
-                                        <div class="row">
-                                            <!-- Hidden Continue Field -->
-                                            <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
-                                                <label for="continue" style="font-weight: bold; font-size: 14px;">
-                                                    Continue <b style="color:red;">*</b>
-                                                </label>
-                                                <select class="select2 form-control form-control-lg selectclass" name="continue" id="continue" data-placeholder="Select continue">
-                                                    <option value="" selected disabled></option>
-                                                    <option value="Confirm">Confirm</option>
-                                                    <option value="Cancel">Cancel</option>
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="continue-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Order By -->
-                                            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                <label for="ordered_by" style="font-size: 14px;">Order By</label>
-                                                <select name="ordered_by" id="ordered_by" class="form-control form-control-lg select2" data-placeholder="Select order by">
-                                                    @foreach ($users as $user)
-                                                        <option value="{{ $user->id }}" {{ $user->id == $currentUserId ? 'selected' : '' }}>
-                                                            {{ $user->FullName }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="ordered_by-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Order Date -->
-                                            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                <label for="directorderdate" style="font-weight: bold; font-size: 14px;">
-                                                    Order Date <b style="color:red;">*</b>
-                                                </label>
-                                                <div class="input-group input-group-merge">
-                                                    <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="YYYY-MM-DD" />
-                                                </div>
-                                                <span class="text-danger">
-                                                    <strong id="directorderdate-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Delivery Date -->
-                                            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                <label for="directdeliverydate" style="font-weight: bold; font-size: 14px;">
-                                                    Delivery Date <b style="color:red;">*</b>
-                                                </label>
-                                                <div class="input-group input-group-merge">
-                                                    <input type="text" name="directdeliverydate" id="directdeliverydate" class="form-control dr" placeholder="YYYY-MM-DD" />
-                                                </div>
-                                                <span class="text-danger">
-                                                    <strong id="directdeliverydate-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Delivery Station -->
-                                            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                <label for="directwarehouse" style="font-weight: bold; font-size: 14px;">
-                                                    Delivery Station <b style="color:red;">*</b>
-                                                </label>
-                                                <select class="select2 form-control form-control-lg selectclass" name="directwarehouse" id="directwarehouse" data-placeholder="Select station">
-                                                    <option selected disabled value=""></option>
-                                                    @foreach ($stores as $key)
-                                                        <option value="{{ $key->id }}">{{ $key->Name }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="directwarehouse-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Payment Type -->
-                                            <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                                <label for="paymenttype" style="font-size: 14px;">
-                                                    Payment Type <b style="color:red;">*</b>
-                                                </label>
-                                                <select class="select2 form-control form-control-lg selectclass w-100" name="paymenttype" id="paymenttype" data-placeholder="Select Payment Type">
-                                                    <option value=""></option>
-                                                    @foreach (config('dn_options.payment_type', []) as $key => $value)
-                                                        <option value="{{ $key }}">{{ $value }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="paymenttype-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
-                                            <!-- Payment Term -->
-                                            <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
-                                                <label for="directpaymenterm" style="font-size: 14px;">
-                                                    Payment Term <b style="color:red;">*</b>
-                                                </label>
-                                                <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term">
-                                                    <option value=""></option>
-                                                    <option value="After Delivery">After Delivery</option>
-                                                    <option value="Next 7 days">Next 7 days</option>
-                                                    <option value="Next 15 days">Next 15 days</option>
-                                                    <option value="Next 30 days">Next 30 days</option>
-                                                </select>
-                                                <span class="text-danger">
-                                                    <strong id="directpaymenterm-error" class="rmerror"></strong>
-                                                </span>
-                                            </div>
-
+                                        <!-- Hidden Continue Field -->
+                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
+                                            <label for="continue" style="font-weight: bold; font-size: 14px;">
+                                                Continue <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="continue" id="continue" data-placeholder="Select continue">
+                                                <option value="" selected disabled></option>
+                                                <option value="Confirm">Confirm</option>
+                                                <option value="Cancel">Cancel</option>
+                                            </select>
+                                            <span class="text-danger">
+                                                <strong id="continue-error" class="rmerror"></strong>
+                                            </span>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Commodity <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control" name="hiddencommudity"
-                                                id="hiddencommudity">
+
+                                        <!-- Order By -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="ordered_by" style="font-size: 14px;">Order By</label>
+                                            <select name="ordered_by" id="ordered_by" class="form-control form-control-lg select2" data-placeholder="Select order by">
+                                                @foreach ($users as $user)
+                                                    <option value="{{ $user->id }}" {{ $user->id == $currentUserId ? 'selected' : '' }}>
+                                                        {{ $user->FullName }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            <span class="text-danger">
+                                                <strong id="ordered_by-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Order Date -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="directorderdate" style="font-size: 14px;">
+                                                Order Date <b style="color:red;">*</b>
+                                            </label>
+                                            <div class="input-group input-group-merge">
+                                                <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="YYYY-MM-DD" />
+                                            </div>
+                                            <span class="text-danger">
+                                                <strong id="directorderdate-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Delivery Date -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="directdeliverydate" style="font-size: 14px;">
+                                                Delivery Date <b style="color:red;">*</b>
+                                            </label>
+                                            <div class="input-group input-group-merge">
+                                                <input type="text" name="directdeliverydate" id="directdeliverydate" class="form-control dr" placeholder="YYYY-MM-DD" />
+                                            </div>
+                                            <span class="text-danger">
+                                                <strong id="directdeliverydate-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Delivery Station -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="directwarehouse" style="font-size: 14px;">
+                                                Delivery Station <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="directwarehouse" id="directwarehouse" data-placeholder="Select station">
+                                                <option selected disabled value=""></option>
+                                                @foreach ($stores as $key)
+                                                    <option value="{{ $key->id }}">{{ $key->Name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <span class="text-danger">
+                                                <strong id="directwarehouse-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Payment Type -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="paymenttype" style="font-size: 14px;">
+                                                Payment Type <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass w-100" name="paymenttype" id="paymenttype" data-placeholder="Select Payment Type">
+                                                <option value=""></option>
+                                                @foreach (config('dn_options.payment_type', []) as $key => $value)
+                                                    <option value="{{ $key }}">{{ $value }}</option>
+                                                @endforeach
+                                            </select>
+                                            <span class="text-danger">
+                                                <strong id="paymenttype-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Payment Term -->
+                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+                                            <label for="directpaymenterm" style="font-size: 14px;">
+                                                Payment Term <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term">
+                                                <option value=""></option>
+                                                <option value="After Delivery">After Delivery</option>
+                                                <option value="Next 7 days">Next 7 days</option>
+                                                <option value="Next 15 days">Next 15 days</option>
+                                                <option value="Next 30 days">Next 30 days</option>
+                                            </select>
+                                            <span class="text-danger">
+                                                <strong id="directpaymenterm-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Hidden Commodity -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;" id="docfslabel">
+                                                Commodity <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control" name="hiddencommudity" id="hiddencommudity">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($woreda as $key)
                                                     <option title="{{ $key->id }}" value="{{ $key->id }}">
-                                                        {{ $key->Rgn_Name }}, {{ $key->Zone_Name }},
-                                                        {{ $key->Woreda_Name }}</option>
+                                                        {{ $key->Rgn_Name }}, {{ $key->Zone_Name }}, {{ $key->Woreda_Name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
 
+                                        <!-- Hidden UOM -->
                                         <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
-                                            <label strong style="font-size: 14px;">UOM<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="uom" id="uom" data-placeholder="select uom">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                UOM <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="uom" id="uom" data-placeholder="Select UOM">
                                                 <option value="" selected disabled></option>
                                                 @foreach ($uom as $key)
-                                                    <option value="{{ $key->id }}"
-                                                        bagwieght={{ $key->bagweight }}
-                                                        title="{{ $key->uomamount }}">{{ $key->Name }}</option>
+                                                    <option value="{{ $key->id }}" data-bagweight="{{ $key->bagweight }}" title="{{ $key->uomamount }}">
+                                                        {{ $key->Name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                             <span class="text-danger">
                                                 <strong id="uom-error" class="rmerror"></strong>
                                             </span>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display: none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">UOM <b
-                                                    style="color:red;">*</b></label>
+
+                                        <!-- Secondary Hidden UOM -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display: none;">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                UOM <b style="color:red;">*</b>
+                                            </label>
                                             <select class="select2 form-control" name="hiddenuom" id="hiddenuom">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($uom as $key)
                                                     <option title="{{ $key->Name }}" value="{{ $key->id }}">
-                                                        {{ $key->Name }} </option>
+                                                        {{ $key->Name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Preparation</label>
-                                            <select class="select2 form-control" name="coffeeproccesstype"
-                                                id="coffeeproccesstype" data-placeholder="Proccess type">
-                                                <option selected disabled value=""></option>
 
+                                        <!-- Hidden Process Type -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">Preparation</label>
+                                            <select class="select2 form-control" name="coffeeproccesstype" id="coffeeproccesstype" data-placeholder="Process type">
+                                                <option selected disabled value=""></option>
                                                 @foreach ($proccesstype as $key)
                                                     <option value="{{ $key->ProcessTypeValue }}">
-                                                        {{ $key->ProcessType }}</option>
+                                                        {{ $key->ProcessType }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" id="cropYeardiv" style="display: none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Crop Year<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control sr" name="cropYear" id="cropYear"
-                                                data-placeholder="crop year">
+
+                                        <!-- Hidden Crop Year -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" id="cropYeardiv" style="display: none;">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                Crop Year <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control sr" name="cropYear" id="cropYear" data-placeholder="Crop year">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($cropyear as $key)
-                                                    <option value="{{ $key->CropYear }}">{{ $key->CropYear }}
-                                                    </option>
+                                                    <option value="{{ $key->CropYear }}">{{ $key->CropYear }}</option>
                                                 @endforeach
                                             </select>
                                             <span class="text-danger">
                                                 <strong id="year-error" class="rmerror"></strong>
                                             </span>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Coffee Grade
-                                            </label>
-                                            <select class="select2 form-control" name="coffeegrade" id="coffeegrade"
-                                                data-placeholder="coffee type">
+
+                                        <!-- Hidden Coffee Grade -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">Coffee Grade</label>
+                                            <select class="select2 form-control" name="coffeegrade" id="coffeegrade" data-placeholder="Coffee grade">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($grade as $key)
-                                                    <option value="{{ $key->GradeValue }}">{{ $key->Grade }}
-                                                    </option>
+                                                    <option value="{{ $key->GradeValue }}">{{ $key->Grade }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">PE Commodity
-                                            </label>
-                                            <select class="select2 form-control" name="pecommodity" id="pecommodity"
-                                                data-placeholder="Commodity">
+
+                                        <!-- Hidden PE Commodity -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">PE Commodity</label>
+                                            <select class="select2 form-control" name="pecommodity" id="pecommodity" data-placeholder="Commodity">
                                             </select>
                                         </div>
                                     </div>
@@ -601,7 +608,7 @@
                                                 <tr>
                                                     <th scope="col">#</th>
                                                     <th scope="col">
-                                                        Item Name <span class="text-danger">*</span>
+                                                        Product Name <span class="text-danger">*</span>
                                                     </th>
                                                     <th scope="col">
                                                         UOM <span class="text-danger">*</span>
@@ -614,14 +621,15 @@
                                                     </th>
                                                     <th scope="col">
                                                         Sub Total
-                                                        <i class="fa fa-info-circle text-muted ms-1"
-                                                        data-bs-toggle="tooltip"
-                                                        data-bs-placement="top"
-                                                        title="Qty × Unit Price"></i>
+                                                        <i class="fas fa-info-circle" title="Qty × Unit Price"></i>
                                                     </th>
-                                                    <th scope="col">Tax Amount</th>
+                                                    <th scope="col">
+                                                        Tax Amount
+                                                        <i class="fas fa-info-circle" title="(Sub Total × Tax %) [0.00 if Taxable is unchecked]"></i>
+                                                    </th>
                                                     <th scope="col">
                                                         Total Amount
+                                                        <i class="fas fa-info-circle" title="Sub Total + Tax Amount"></i>
                                                     </th>
                                                     <th scope="col" aria-label="Actions"></th>
                                                 </tr>
@@ -633,7 +641,7 @@
                                                 <tr>
                                                     <td colspan="2" class="text-start bg-transparent border-0 p-0">
                                                         <button type="button" name="goodadds" id="goodadds" class="btn btn-success btn-sm">
-                                                            <i data-feather="plus"></i> Add
+                                                            <i data-feather="plus"></i> Add New
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -648,71 +656,45 @@
                             <div class="col-xl-9 col-lg-12">
                             </div>
                             <div class="col-xl-3 col-lg-12">
-                                <table style="width:100%;" id="directpricetable" class="rtable">
-                                    <tr>
-                                        <td style="text-align: right; width:50%;"><label strong
-                                                style="font-size: 16px;">Sub Total</label></td>
-                                        <td style="text-align: center; width:50%;"><label id="directsubtotalLbl"
-                                                class="lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label></td>
-                                    </tr>
-                                    <tr id="directtaxtr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong
-                                                style="font-size: 16px;">Tax(15%)</label></td>
-                                        <td style="text-align: center;"><label id="directtaxLbl" strong
-                                                style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directgrandtotaltr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">Grand
-                                                Total</label></td>
-                                        <td style="text-align: center;"><label id="directgrandtotalLbl" strong
-                                                style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directwitholdingTr" style="display: visible;">
-                                        <td style="text-align: right;"><label id="directwithodingTitleLbl" strong
-                                                style="font-size: 16px;">Withold(3%)</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="directwitholdingAmntLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directvatTr" style="display: visible;">
-                                        <td style="text-align: right;"><label id="vatTitleLbl" strong
-                                                style="font-size: 16px;">Vat</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="vatAmntLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directnetpayTr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">Net
-                                                Pay</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="directnetpayLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">No. of
-                                                Items</label></td>
-                                        <td style="text-align: center;"><label id="directnumberofItemsLbl" strong
-                                                style="font-size: 16px; font-weight: bold;">0</label></td>
-                                    </tr>
-                                    <tr id="hidewitholdTr">
-                                        <td colspan="3" style="text-align: center;">
-                                            <div class="demo-inline-spacing">
-                                                <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" class="custom-control-input"
-                                                        id="directcustomCheck1" />
-                                                    <label class="custom-control-label"
-                                                        for="directcustomCheck1">Taxable</label>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </table>
+                                    <!-- Price Summary Table -->
+                                    <table style="width:100%; font-size: 12px;" id="directpricetable" class="rtable table-bordered m-0">
+                                        <tr>
+                                            <td style="text-align: right; width:50%;"><label class="form_lbl">Sub Total</label></td>
+                                            <td style="text-align: center; width:50%;"><label id="directsubtotalLbl" class="form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+                                        <tr id="directtaxtr">
+                                            <td style="text-align: right;"><label class="form_lbl">Tax (15%)</label></td>
+                                            <td style="text-align: center;"><label id="directtaxLbl" style="font-weight: bold;" class="form_lbl">0.00</label></td>
+                                        </tr>
+                                        <tr id="directgrandtotaltr">
+                                            <td style="text-align: right;"><label class="form_lbl">Grand Total</labelstyle=></td>
+                                            <td style="text-align: center;"><label id="directgrandtotalLbl" style="font-weight: bold;" class="form_lbl">0.00</label></td>
+                                        </tr>
+                                        <tr id="directwitholdingTr">
+                                            <td style="text-align: right;"><label id="directwithodingTitleLbl" class="form_lbl">Withholding (3%)</label></td>
+                                            <td style="text-align: center;"><label id="directwitholdingAmntLbl" class="formattedNum form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+                                        <tr id="directnetpayTr">
+                                            <td style="text-align: right;"><label class="form_lbl">Net Pay</label></td>
+                                            <td style="text-align: center;"><label id="directnetpayLbl" class="formattedNum form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+
+                                    </table>
+                                    <!-- Checkbox Controls (Placed at the end of the Table) -->
+                                    <div class="d-flex align-items-center justify-content-center gap-1 mt-1 pt-1">
+                                        <div class="custom-control custom-checkbox mr-3">
+                                            <input type="checkbox" class="custom-control-input" id="directcustomCheck1" onchange="goodCalculateGrandTotal()" checked />
+                                            <label class="custom-control-label font-weight-bold" for="directcustomCheck1">Taxable (15%)</label>
+                                        </div>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox"
+                                                class="custom-control-input"
+                                                id="directcustomCheck2"
+                                                onchange="goodCalculateGrandTotal()"
+                                                disabled />
+                                            <label class="custom-control-label font-weight-bold" for="directcustomCheck2">Withholding (3%)</label>
+                                        </div>
+                                    </div>
                             </div>
                         </div>
                     </div>
@@ -738,11 +720,11 @@
             </div>
             <div class="modal-footer">
                 @can('PE-Add')
-                    <button id="savebutton" type="button" class="btn btn-outline-dark"><i id="savedicon"
-                            class="fa-sharp fa-solid fa-floppy-disk"></i> <span>Save</span></button>
+                    <button id="savebutton" type="button" class="btn btn-info">
+                        <span>Save</span>
+                    </button>
                 @endcan
-                <button type="button" class="btn btn-outline-danger" data-dismiss="modal"><i
-                        class="fa-regular fa-xmark"></i> Close</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
@@ -783,7 +765,7 @@
                                     </div>
                                     <div class="collapse show infoscl shadow pl-1 pr-1">
                                         <div class="row mb-1">
-                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0">
@@ -835,7 +817,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 allinfo">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 allinfo">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0"><i class="fas fa-user"></i>
@@ -892,18 +874,14 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-xl-6 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0"><i class="fas fa-database"></i>
                                                             General Information</h6>
                                                         <hr class="my-50">
-                                                        <div class="row">
-
-                                                            <div class="col-xl-4 col-lg-6 col-md-12 col-sm-12 col-12">
                                                                 <table class="infotbl"
                                                                     style="width:100%;font-size:12px;">
-
                                                                     <tr>
                                                                         <td><label class="info_lbl">Order By</label>
                                                                         </td>
@@ -926,7 +904,6 @@
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
-
                                                                     <tr>
                                                                 <td><label class="info_lbl">Station</label>
                                                                 </td>
@@ -934,7 +911,6 @@
                                                                         style="font-weight: bold;"></label>
                                                                 </td>
                                                             </tr>
-
                                                                     <tr class="fl_class info_direct_ref">
                                                                         <td><label class="info_lbl">Payment
                                                                                 Type</label></td>
@@ -951,40 +927,7 @@
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
-
                                                                 </table>
-                                                            </div>
-                                                            <div class="col-xl-8 col-12">
-                                                                <div class="row">
-                                                                    <!-- Section Divider -->
-                                                                    <div class="col-12">
-                                                                        <div class="divider">
-                                                                            <div class="divider-text fw-bold">Terms and Conditions</div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <!-- Header Info Display -->
-                                                                    <div class="col-md-6 col-12">
-                                                                        <span class="form-label fw-bold d-block">Header</span>
-                                                                        <div id="info_header"
-                                                                            class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
-                                                                            style="white-space: pre-line; max-height: 80px; min-height: 60px;">
-                                                                            <!-- Header content dynamically inserted here -->
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <!-- Footer Info Display -->
-                                                                    <div class="col-md-6 col-12">
-                                                                        <span class="form-label fw-bold d-block">Footer</span>
-                                                                        <div id="info_footer"
-                                                                            class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
-                                                                            style="white-space: pre-line; max-height: 80px; min-height: 60px;">
-                                                                            <!-- Footer content dynamically inserted here -->
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1011,7 +954,7 @@
                                                 data-toggle="tab" href="#info_do_doc_view"
                                                 aria-controls="info_do_doc_tab" role="tab" aria-selected="true"
                                                 title="Documents"><i class="fas fa-file-alt"></i><span
-                                                    class="tab-text">Documents</span></a>
+                                                    class="tab-text">Others</span></a>
                                         </li>
                                     </ul>
                                     <div class="tab-content formtabcon" style="margin-top:-14px;">
@@ -1027,31 +970,22 @@
                                                 </div>
                                                 <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                                     <div class="directgoodsinfodatatablesdiv">
-                                                        <table id="directgoodsinfodatatables"
-                                                            class="display table-bordered table-striped table-hover dt-responsive mb-0">
+                                                        <table id="directgoodsinfodatatables" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width: 100%;">
                                                             <thead>
                                                                 <tr>
                                                                     <th>#</th>
-                                                                    <th>Item Code</th>
-                                                                    <th>Item Name</th>
+                                                                    <th>Product Code</th>
+                                                                    <th>Product Name</th>
                                                                     <th>Barcode</th>
                                                                     <th>UOM</th>
                                                                     <th>QTY.</th>
                                                                     <th>Unit Price</th>
-                                                                    <th>Total</th>
-                                                                    <th></th>
+                                                                    <th>Subtotal <i class="fas fa-info-circle" title="Qty × Unit Price"></i></th>
+                                                                    <th>Tax <i class="fas fa-info-circle" title="(Sub Total × Tax %) [0.00 if Taxable is unchecked]"></i></th>
+                                                                    <th>Total <i class="fas fa-info-circle" title="Sub Total + Tax Amount"></i></th>
+                                                                    <th>Action</th>
                                                                 </tr>
                                                             </thead>
-                                                            <tfoot>
-                                                                <tr>
-                                                                    <th colspan="5" style="text-align: right;">
-                                                                        Total</th>
-                                                                    <th id="infoqtytotal"></th>
-                                                                    <th id="infounitpreicetotal"></th>
-                                                                    <th id="infototal"></th>
-                                                                    <th></th>
-                                                                </tr>
-                                                            </tfoot>
                                                         </table>
                                                     </div>
 
@@ -1110,63 +1044,55 @@
                                                         class="rtable">
                                                         <tr>
                                                             <td style="text-align: right; width:50%;"><label strong
-                                                                    style="font-size: 16px;">Sub Total</label></td>
+                                                                    >Sub Total</label></td>
                                                             <td style="text-align: center; width:50%;"><label
                                                                     id="directinfosubtotalLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="supplierinfotaxtr" style="display: visible;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Tax(15%)</label></td>
+                                                                >Tax(15%)</label></td>
                                                             <td style="text-align: center;"><label
                                                                     id="directinfotaxLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="supplierinforandtotaltr" style="display: visible;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Grand Total</label></td>
+                                                                    >Grand Total</label></td>
                                                             <td style="text-align: center;"><label
                                                                     id="directinfograndtotalLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="visibleinfowitholdingTr" style="display: visible;">
                                                             <td style="text-align: right;"><label
                                                                     id="withodingTitleLbl" strong
-                                                                    style="font-size: 16px;">Withold(3%)</label></td>
+                                                                    >Withold(3%)</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfowitholdingAmntLbl"
                                                                     class="formattedNum" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="directinfovatTr" style="display: none;">
                                                             <td style="text-align: right;"><label
                                                                     id="supplierinfovatTitleLbl" strong
-                                                                    style="font-size: 16px;">Vat</label></td>
+                                                                    >Vat</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfovatAmntLbl" class="formattedNum"
                                                                     strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="directinfonetpayTr" style="display: none;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Net Pay</label></td>
+                                                                    >Net Pay</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfonetpayLbl" class="formattedNum"
-                                                                    strong style="font-size: 16px; font-weight: bold;"
+                                                                    strong style="font-weight: bold;"
                                                                     class="lbl"></label>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">No. of Items</label></td>
-                                                            <td style="text-align: center;"><label
-                                                                    id="directinfonumberofItemsLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;">0</label>
                                                             </td>
                                                         </tr>
                                                     </table>
@@ -1174,34 +1100,107 @@
                                             </div>
                                         </div>
 
-                                        <div class="tab-pane do-view tab-view border" id="info_do_doc_view"
-                                            aria-labelledby="info_do_doc_view" role="tabpanel">
-                                            <div class="row mt-0 pr-1 pl-1 pb-1">
-                                                <div
-                                                    class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
-                                                    <div class="breadcrumb-path">
-                                                        <div class="crumb active"><a>Documents</a></div>
+                                        <div class="tab-pane do-view tab-view border" id="info_do_doc_view" aria-labelledby="info_do_doc_view" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-12 col-md-3 col-lg-2 col-xl-2 border-right bg-light-50">
+                                                        <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100 p-1"
+                                                            id="v-tabs-modules" role="tablist"
+                                                            aria-orientation="vertical">
+                                                            <a class="nav-link mod-vertical-tab verticalinfo tab-title active-tab-title ver-cus-tab"
+                                                                id="v-pills-documents-tab"
+                                                                data-toggle="tab"
+                                                                href="#v-pills-documents"
+                                                                role="tab"
+                                                                aria-controls="v-pills-documents"
+                                                                aria-selected="true"
+                                                                title="Consultation">
+                                                                    <i class="fas fa-user-md" aria-hidden="true"></i>
+                                                                    <span class="tab-text">Documents</span>
+                                                            </a>
+                                                            <a class="nav-link active mod-vertical-tab verticalinfo tab-title ver-cus-tab"
+                                                                id="v-pills-terms-tab"
+                                                                data-toggle="tab"
+                                                                href="#v-pills-terms" role="tab"
+                                                                aria-controls="general-tab"
+                                                                aria-selected="false"
+                                                                title="Terms and Conditions">
+                                                                <i class="fas fa-notes-medical"></i>
+                                                                <span class="tab-text">Terms and Conditions</span>
+                                                            </a>
+
+                                                        </div>
+                                                    </div>
+                                                    <!-- Right Tab Content Area -->
+                                                    <div class="col-md-9 col-12 mt-1">
+                                                        <div class="tab-content" id="v-pills-tabContent">
+                                                            <!-- Panel 1: Documents -->
+                                                            <div class="tab-pane fade show active" id="v-pills-documents" role="tabpanel" aria-labelledby="v-pills-documents-tab">
+                                                                <div class="row mt-0 pr-1 pl-1 pb-1">
+                                                                    <div class="col-12 section-path pl-1 pr-1">
+                                                                        <div class="breadcrumb-path mb-2">
+                                                                            <div class="crumb active"><a>Documents</a></div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <table id="info-document-datatable"
+                                                                            class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
+                                                                            style="width: 100%;">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th style="display: none;"></th>
+                                                                                    <th style="width:3%;">#</th>
+                                                                                    <th style="width:13%;">Type</th>
+                                                                                    <th style="width:10%;">Date</th>
+                                                                                    <th style="width:40%;">Document</th>
+                                                                                    <th style="width:24%;">Remark</th>
+                                                                                    <th style="width:10%;">Status</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody class="table table-sm"></tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- Panel 2: Terms and Conditions -->
+                                                            <div class="tab-pane fade" id="v-pills-terms" role="tabpanel" aria-labelledby="v-pills-terms-tab">
+                                                                <div class="row mt-0 pr-1 pl-1 pb-1">
+                                                                    <div class="col-12 section-path pl-1 pr-1">
+                                                                        <div class="breadcrumb-path mb-2">
+                                                                            <div class="crumb active"><a>Others Documents</a></div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <div class="row">
+                                                                            <div class="col-12 mb-2">
+                                                                                <div class="divider">
+                                                                                    <div class="divider-text fw-bold">Terms and Conditions</div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- Header Info Display -->
+                                                                            <div class="col-md-6 col-12">
+                                                                                <span class="form-label fw-bold d-block">Header</span>
+                                                                                <div id="info_header"
+                                                                                    class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
+                                                                                    style="white-space: pre-line; max-height: 80px; min-height: 60px;">
+                                                                                    <!-- Header content dynamically inserted here -->
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- Footer Info Display -->
+                                                                            <div class="col-md-6 col-12">
+                                                                                <span class="form-label fw-bold d-block">Footer</span>
+                                                                                <div id="info_footer"
+                                                                                    class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
+                                                                                    style="white-space: pre-line; max-height: 80px; min-height: 60px;">
+                                                                                    <!-- Footer content dynamically inserted here -->
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                    <table id="info-document-datatable"
-                                                        class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
-                                                        style="width: 100%;">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="display: none;"></th>
-                                                                <th style="width:3%;">#</th>
-                                                                <th style="width:13%;">Type</th>
-                                                                <th style="width:10%;">Date</th>
-                                                                <th style="width:40%;">Document</th>
-                                                                <th style="width:24%;">Remark</th>
-                                                                <th style="width:10%;">Status</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody class="table table-sm"></tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -3069,9 +3068,6 @@ function assigncheckboxstatus(status) {
             // Show modal and set title
             $("#add-purchase-order-modal").modal('show');
             $('#add-purchase-order-modalTitleadd').html('Add Purchase Order');
-            $("#savedicon").removeClass("fa-sharp fa-solid fa-floppy-disk");
-            $("#savedicon").removeClass("fa-duotone fa-pen");
-            $("#savedicon").addClass("fa-duotone fa-pen");
             $("#savebutton").find('span').text("Save");
             // Hide unnecessary elements
             hideElements();
@@ -3167,7 +3163,7 @@ function assigncheckboxstatus(status) {
             $("#directdynamicTablecommdity > tbody").empty();
             // Reset labels and totals
             $('.lbl').html('0.00');
-            $('#directnumberofItemsLbl').html('0');
+
             $('#directpricetable').hide();
         }
 
@@ -3397,43 +3393,53 @@ function assigncheckboxstatus(status) {
             renumberRows('Commodity');
         });
 
-        $("#goodadds").on('click', function() {
-            var tdValue = -1;
-            var inputValue = -1;
-            const lastRowValues = [];
-            const lastRow = $('#goodsdynamictables > tbody tr:last');
-            lastRow.find('td').each(function() { // Get the value of the <td> element
-                tdValue = $(this).text().trim(); // For text content
-                inputValue = $(this).find('input, select')
-            .val(); // If the <td> contains an input, select, or other form element, get its value instead
-                lastRowValues.push(inputValue || tdValue); // Push the value to the array
-            });
-            if (inputValue != -1) {
-
-                var itemids = $('#itemNameSl' + inputValue).val() || 0;
-                if (itemids == 0) {
-                    $('#select2-itemNameSl' + inputValue + '-container').parent().css('background-color',
-                        errorcolor);
-                    toastrMessage('error', 'Please select item from highlighted field', 'Error');
-                } else {
-                    appendynamictables();
+$("#goodadds").on('click', function () {
+    let hasError = false;
+    // 1. Validate Reference Dropdown (#reference)
+    const $refSelect = $('#reference');
+    const refValue = $refSelect.val();
+    if (!refValue || refValue === '') {
+        $refSelect.next('.select2-container').find('.select2-selection').css('background-color', errorcolor);
+        hasError = true;
+    } else {
+        $refSelect.next('.select2-container').find('.select2-selection').css('background-color', '');
+    }
+    // 2. Validate Item Selection in the Last Row (if a row exists)
+    const $lastRow = $('#goodsdynamictables > tbody tr:last');
+    if ($lastRow.length > 0) {
+        const $itemSelect = $lastRow.find('.eName');
+        const itemId = $itemSelect.val() || 0;
+        if (!itemId || itemId == 0) {
+            $itemSelect.next('.select2-container').find('.select2-selection').css('background-color', errorcolor);
+            hasError = true;
+        } else {
+            $itemSelect.next('.select2-container').find('.select2-selection').css('background-color', '');
+        }
+    }
+    // 3. Halt execution if validation fails
+    if (hasError) {
+        toastr.error(
+                'Please select both Reference to add the products.',
+                'Error',
+                {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 6000,
+                    extendedTimeOut: 2000,
+                    preventDuplicates: true,
+                    preventOpenDuplicates: true
                 }
-            } else {
-                appendynamictables();
-            }
-        });
-
+            );
+        return;
+    }
+    // 4. Append new row if all validation passes
+    appendynamictables();
+});
         function appendynamictables() {
             ++jj;
             ++mm;
             goodsappendtable(jj, mm);
             renumberRows('Goods');
-            for (let k = 1; k <= mm; k++) {
-                const selectedVal = $('#itemNameSl' + k).val();
-                if (selectedVal) {
-                    $('#itemNameSl' + mm + " option[value='" + selectedVal + "']").remove();
-                }
-            }
         }
         $(document).on('click', '.remove-tr', function() {
             $(this).parents('tr').remove();
@@ -3451,7 +3457,6 @@ function assigncheckboxstatus(status) {
                 case 'Goods':
                     $('#goodsdynamictables > tbody > tr').each(function(index, el) {
                         $(this).children('td').first().text(++index);
-                        $('#directnumberofItemsLbl').html(index);
                         ind = index;
                         jj = ind;
                     });
@@ -3459,7 +3464,6 @@ function assigncheckboxstatus(status) {
                 default:
                     $('#directdynamicTablecommdity > tbody > tr').each(function(index, el) {
                         $(this).children('td').first().text(++index);
-                        $('#directnumberofItemsLbl').html(index);
                         ind = index;
                         jj = ind;
                     });
@@ -3479,7 +3483,7 @@ function goodsappendtable(jj, mm) {
 function buildGoodsTableRowHtml(jj, mm) {
     return `
         <tr id="row${jj}">
-            <td style="text-align:center;">${jj}</td>
+            <td style="text-align:center; width: 2%;">${jj}</td>
             <td style="min-width: 220px; width: 25%;">
                 <select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select>
             </td>
@@ -3501,12 +3505,13 @@ function buildGoodsTableRowHtml(jj, mm) {
             <td style="width: 10%;">
                 <input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" class="goodtotal form-control" readonly/>
             </td>
-            <td style="text-align:center; background-color:#efefef; width: 80px;">
+            <td style="text-align:center; width: 80px;">
                 <a type="button" data-toggle="modal" data-target="#itemInfoModal" data-backdrop="static">
-                    <i class="fa fa-info-circle text-primary viewiteminfo" title="Item Information"></i>
+                    <i class="fas fa-info-circle viewiteminfo" title="Item Information" style="color: #82868b;"></i>
                 </a>
-                <button type="button" class="btn btn-light btn-sm goodsremove-tr">
+                <button type="button" class="btn btn-light btn-sm goodsremove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF">
                     <i class="fa-sharp fa-solid fa-x" style="color: #f03000;"></i>
+
                 </button>
             </td>
             <td style="display:none;">
@@ -3514,11 +3519,6 @@ function buildGoodsTableRowHtml(jj, mm) {
             </td>
         </tr>`;
 }
-
-/**
- * Configures the Item Name Select2 dropdown with AJAX pagination.
- * @param {number|string} mm - Row identifier
- */
 function initItemNameSelect2(mm) {
     $(`#itemNameSl${mm}`).select2({
         placeholder: "Select Goods",
@@ -3529,9 +3529,19 @@ function initItemNameSelect2(mm) {
             dataType: 'json',
             delay: 300,
             data: function (params) {
+                // Collect all currently selected item IDs from other rows
+                let selectedItems = [];
+                $('.eName').not(`#itemNameSl${mm}`).each(function () {
+                    let val = $(this).val();
+                    if (val) {
+                        selectedItems.push(val);
+                    }
+                });
+
                 return {
                     term: params.term,
-                    page: params.page || 1
+                    page: params.page || 1,
+                    selected_ids: selectedItems // Send array of selected IDs to backend
                 };
             },
             processResults: function (data, params) {
@@ -3545,7 +3555,14 @@ function initItemNameSelect2(mm) {
             },
             cache: true
         },
-        minimumInputLength: 0
+        minimumInputLength: 0,
+        // Attach the tax_type_id directly to the option element's data attribute
+        templateSelection: function (container) {
+            if (container.element && container.tax_type_id !== undefined) {
+                $(container.element).attr('data-taxtypeid', container.tax_type_id);
+            }
+            return container.text;
+        }
     });
 }
 
@@ -3667,38 +3684,38 @@ function initUomSelect2(mm) {
 
         }
 
-        /**
- * Populates the dynamic goods table with existing data (Edit Mode).
- * @param {Array} params - Array of row items fetched from backend
- */
 function directappendgoodlist(params) {
     let jj = 0;
     const $tbody = $("#goodsdynamictables > tbody");
-    $tbody.empty(); // Clear existing rows
+    $tbody.empty();
 
     if (!Array.isArray(params) || params.length === 0) {
-        updateUI();
+        if (typeof updateUI === 'function') updateUI();
         return;
     }
 
     $.each(params, function (index, value) {
         ++jj;
-        ++mm; // Global row counter tracking unique field IDs
+        ++mm;
 
-        // 1. Append HTML Row
+        // 1. Append Row
         const tableRow = generateTableRow(jj, mm, value);
         $tbody.append(tableRow);
 
-        // 2. Configure Select2 Dropdowns
+        // 2. Configure Dropdowns
         configureItemDropdown(mm, value);
         configureUomDropdown(mm, value);
 
-        // 3. Trigger Row Calculations (Populates Subtotal, Tax Amount & Total)
+        // 3. Check tax checkbox if tax > 0 on any loaded item
+        if (parseFloat(value.tax) > 0) {
+            $('#directcustomCheck1').prop('checked', true);
+        }
+
+        // 4. Trigger total calculation preserving existing tax amount
         const $rowQtyInput = $(`#goodqty${mm}`);
-        goodCalculateTotal($rowQtyInput);
+        goodCalculateTotal($rowQtyInput, true); // <--- Pass `isInit = true`
     });
 
-    // 4. Update Overall Grand Totals & Form Summaries
     if (typeof goodCalculateGrandTotal === 'function') {
         goodCalculateGrandTotal();
     }
@@ -3715,14 +3732,13 @@ function generateTableRow(jj, mm, value) {
     // Parse numeric values with fallbacks
     const qty = parseFloat(value.qty) || 0;
     const price = parseFloat(value.price) || 0;
-    // Fallback subtotal calculation if beforetax is 0/undefined
     const subtotal = parseFloat(value.beforetax) || (qty * price);
     const taxamount = parseFloat(value.tax) || 0;
-    const total = parseFloat(value.Total ) || (subtotal + taxamount);
-    console.log('taxamount:', taxamount, 'subtotal:', subtotal, 'total:', total);
+    const total = parseFloat(value.Total) || (subtotal + taxamount);
+
     return `
         <tr id="row${jj}">
-            <td style="text-align:center;">${jj}</td>
+            <td style="text-align:center; width:2%;">${jj}</td>
             <td style="min-width: 220px; width: 25%;">
                 <select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select>
             </td>
@@ -3730,10 +3746,10 @@ function generateTableRow(jj, mm, value) {
                 <select id="uom${mm}" class="select2 form-control uom" onchange="goodchanges(this)" name="row[${mm}][uom]"></select>
             </td>
             <td style="width: 10%;">
-                <input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" value="${qty}" class="goodqty form-control" onkeypress="return ValidateNum(event);"/>
+                <input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" value="${qty}" class="goodqty form-control" onkeypress="return ValidateNum(event);" oninput="goodCalculateTotal(this)"/>
             </td>
             <td style="width: 10%;">
-                <input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" value="${price}" class="goodprice form-control" onkeypress="return ValidateNum(event);"/>
+                <input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" value="${price}" class="goodprice form-control" onkeypress="return ValidateNum(event);" oninput="goodCalculateTotal(this)"/>
             </td>
             <td style="width: 10%;">
                 <input type="text" name="row[${mm}][beforetax]" placeholder="Sub Total" id="goodbeforetax${mm}" value="${subtotal.toFixed(2)}" class="goodbeforetax form-control" readonly/>
@@ -3744,11 +3760,11 @@ function generateTableRow(jj, mm, value) {
             <td style="width: 10%;">
                 <input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" value="${total.toFixed(2)}" class="goodtotal form-control" readonly/>
             </td>
-            <td style="text-align:center; background-color:#efefef; width: 80px;">
+            <td style="text-align:center; width: 80px;">
                 <a type="button" data-toggle="modal" data-target="#itemInfoModal" data-backdrop="static">
-                    <i class="fa fa-info-circle text-primary viewiteminfo" title="Item Information"></i>
+                    <i class="fas fa-info-circle viewiteminfo" title="Item Information" style="color: #82868b;"></i>
                 </a>
-                <button type="button" class="btn btn-light btn-sm goodsremove-tr">
+                <button type="button" class="btn btn-light btn-sm goodsremove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF">
                     <i class="fa-sharp fa-solid fa-x" style="color: #f03000;"></i>
                 </button>
             </td>
@@ -3759,36 +3775,33 @@ function generateTableRow(jj, mm, value) {
 }
 
 /**
- * Sets up and populates the Item Name Select2 dropdown cleanly.
+ * Configures the Item Name Select2 dropdown using dynamic AJAX search (po.items.ajax).
  */
 function configureItemDropdown(mm, value) {
     const $itemDropdown = $(`#itemNameSl${mm}`);
-    const $hiddenOptions = $("#hiddenitem > option").clone();
 
-    // Clear dropdown and append clones
-    $itemDropdown.empty().append($hiddenOptions);
-
-    // If item option doesn't exist in hidden template, inject it dynamicallly
-    if (value.itemid && $itemDropdown.find(`option[value="${value.itemid}"]`).length === 0) {
-        $itemDropdown.append(new Option(value.item || 'Selected Item', value.itemid, true, true));
+    if (typeof initItemNameSelect2 === 'function') {
+        initItemNameSelect2(mm);
     }
 
-    // Initialize Select2 control
-    $itemDropdown.select2({
-        placeholder: "Select Goods",
-        allowClear: true,
-        dropdownParent: $('#add-purchase-order-modal') // Adjust modal ID if needed
-    });
+    if (value && value.itemid) {
+        const itemText = value.item || 'Selected Item';
 
-    // Programmatically select value
-    if (value.itemid) {
-        $itemDropdown.val(value.itemid).trigger('change.select2');
+        // 1. Resolve tax rate from TaxTypeId or calculate implicit tax rate if missing
+        let taxTypeId = parseFloat(value.TaxTypeId || value.taxtypeid) || 0;
+
+        // Fallback: If tax exists in the record (e.g. 300 tax on 2000 subtotal), infer tax rate (15%)
+        if (taxTypeId === 0 && parseFloat(value.tax) > 0 && parseFloat(value.beforetax) > 0) {
+            taxTypeId = (parseFloat(value.tax) / parseFloat(value.beforetax)) * 100;
+        }
+
+        // 2. Append option with data-taxtypeid
+        const preSelectedOption = new Option(itemText, value.itemid, true, true);
+        $(preSelectedOption).attr('data-taxtypeid', taxTypeId);
+
+        $itemDropdown.append(preSelectedOption).trigger('change');
     }
 }
-
-/**
- * Sets up and populates the UOM Select2 dropdown.
- */
 function configureUomDropdown(mm, value) {
     const $uomDropdown = $(`#uom${mm}`);
     const $uomOptions = $("#hiddenuom > option").clone();
@@ -3803,33 +3816,20 @@ function configureUomDropdown(mm, value) {
     if (selectedUomId && $uomDropdown.find(`option[value="${selectedUomId}"]`).length === 0) {
         $uomDropdown.append(new Option(selectedUomText, selectedUomId, true, true));
     }
-
     // Initialize Select2 control
     $uomDropdown.select2({
         placeholder: "Select UOM",
         dropdownParent: $('#add-purchase-order-modal') // Adjust modal ID if needed
     });
-
     // Programmatically select value
     if (selectedUomId) {
         $uomDropdown.val(selectedUomId).trigger('change.select2');
     }
-
-    // If restricted mode (lock options except selected):
-    /*
-    $uomDropdown.find('option').not(':selected').prop('disabled', true);
-    $uomDropdown.on('select2:opening', function(e) {
-        if ($(this).find('option:enabled').length <= 1) {
-            e.preventDefault();
-        }
-    });
-    */
 }
 
         function updateUI() {
             const count = $("#goodsdynamictables > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
             goodCalculateGrandTotal(); // Recalculate totals
         }
 
@@ -3966,7 +3966,6 @@ function configureUomDropdown(mm, value) {
             $('#directdynamicTablecommdity').show();
             var count = $("#directdynamicTablecommdity > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
         }
 
         $(document).on('click', '.viewiteminfo, .goodsinfo', function() {
@@ -4167,7 +4166,7 @@ function configureUomDropdown(mm, value) {
             $('#directdynamicTablecommdity').show();
             var count = $("#directdynamicTablecommdity > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
+
         }
 
         function calculateaftervat(ele) {
@@ -5910,103 +5909,76 @@ function configureUomDropdown(mm, value) {
 
             });
         }
+function directgoodlist(id) {
+    const tableId = '#directgoodsinfodatatables';
+    const cardSection = $(tableId).closest('.card');
+    const renderNumber = $.fn.dataTable.render.number(',', '.', 2, '').display;
 
-        function directgoodlist(id) {
-            const tableId = '#directgoodsinfodatatables';
-            const cardSection = $(tableId).closest('.card'); // Assuming the table is inside a card
-            const renderNumber = $.fn.dataTable.render.number(',', '.', 2, '').display;
-            const suptables = $(tableId).DataTable({
-                responsive: true,
-                processing: true,
-                serverSide: true,
-                searching: true,
-                paging: false,
-                ordering: false,
-                info: false,
-                searchHighlight: true,
-                destroy: true,
-                autoWidth: true, // Enable autoWidth
-                pagingType: "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                dom: "<'row'<'col-lg-5 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-5'>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
-                ajax: {
-                    url: `{{ url('directgoodlist') }}/${id}`,
-                    type: 'GET',
-                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                    complete: () => unblockUI(cardSection),
-                },
-                columns: [{
-                        data: 'DT_RowIndex'
-                    },
-                    {
-                        data: 'Code',
-                        name: 'Code'
-                    },
-                    {
-                        data: 'Name',
-                        name: 'Name'
-                    },
-                    {
-                        data: 'SKUNumber',
-                        name: 'SKUNumber'
-                    },
-                    {
-                        data: 'uomname',
-                        name: 'uomname'
-                    },
-                    {
-                        data: 'qty',
-                        name: 'qty',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'price',
-                        name: 'price',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'Total',
-                        name: 'Total',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'goodid',
-                        name: 'goodid'
-                    },
-                ],
-                columnDefs: [{
-                    targets: 8,
-                    render: function(data, type, row, meta) {
-                        return `
-                            <i class="fa fa-info-circle text-primary goodsinfo"
-                            data-itemid="${data}"
-                            title="Item Information">
-                            </i>
-                        `;
-                    }
-                }, ],
-                initComplete: function(settings, json) {
-                    const totalRows = suptables.rows().count();
-                    $('#directinfonumberofItemsLbl').html(totalRows);
-                },
-                footerCallback: function(row, data, start, end, display) {
-                    const api = this.api();
-                    const intVal = (i) => typeof i === 'string' ? i.replace(/[\$,]/g, '') * 1 : typeof i ===
-                        'number' ? i : 0;
-                    const qty = api.column(5).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    const unitprice = api.column(6).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    const total = api.column(7).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    $('#infoqtytotal').html(formatFooterValue(qty));
-                    $('#infounitpreicetotal').html(formatFooterValue(unitprice));
-                    $('#infototal').html(formatFooterValue(total));
-                },
-            });
+    const suptables = $(tableId).DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        searching: true,
+        paging: false,
+        ordering: false,
+        info: false,
+        searchHighlight: true,
+        destroy: true,
+        autoWidth: true,
+        pagingType: "simple",
+        language: {
+            search: '',
+            searchPlaceholder: "Search here"
+        },
+        dom: "<'row'<'col-lg-5 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-5'>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
+        ajax: {
+            url: `{{ url('directgoodlist') }}/${id}`,
+            type: 'GET',
+            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+            complete: () => unblockUI(cardSection),
+        },
+        columns: [
+            { data: 'DT_RowIndex' },
+            { data: 'Code', name: 'Code' },
+            { data: 'Name', name: 'Name' },
+            { data: 'SKUNumber', name: 'SKUNumber' },
+            { data: 'uomname', name: 'uomname' },
+            { data: 'qty', name: 'qty', render: renderNumber },
+            { data: 'price', name: 'price', render: renderNumber },
+            { data: 'subtotal', name: 'subtotal', defaultContent: '0.00' }, // Subtotal
+            { data: 'tax', name: 'tax', render: renderNumber },
+            { data: 'Total', name: 'Total', render: renderNumber },
+            { data: 'goodid', name: 'goodid' } // Action
+        ],
+        columnDefs: [
+            {
+                targets: 7, // Subtotal Column (Qty * Price)
+                render: function(data, type, row, meta) {
+                    const qty = parseFloat(row.qty) || 0;
+                    const price = parseFloat(row.price) || 0;
+                    const subtotal = qty * price;
+                    return typeof renderNumber === 'function' ? renderNumber(subtotal) : subtotal.toFixed(2);
+                }
+            },
+            {
+                targets: 10, // Action Column shifted to index 10
+                render: function(data, type, row, meta) {
+                    return `
+                        <i class="fas fa-info-circle goodsinfo"
+                        data-itemid="${data}"
+                        title="Item Information" style="color: #82868b;">
+                        </i>
+                    `;
+                }
+            }
+        ],
+        initComplete: function(settings, json) {
+            
         }
+    });
+}
 
         // Helper function to block UI
         function blockUI(element, message) {
@@ -6169,8 +6141,7 @@ function configureUomDropdown(mm, value) {
                     }
                 }, ],
                 "initComplete": function(settings, json) {
-                    var totalRows = suptables.rows().count();
-                    $('#directinfonumberofItemsLbl').html(totalRows);
+                
                 },
                 "footerCallback": function(row, data, start, end, display) {
                     var api = this.api();
@@ -8071,28 +8042,32 @@ function configureUomDropdown(mm, value) {
         goodCalculateTotal(this);
     });
 
-function goodCalculateTotal(ele) {
-    const $row = $(ele).closest('tr');
-    const qty = parseFloat($row.find('.goodqty').val()) || 0;
-    const unitPrice = parseFloat($row.find('.goodprice').val()) || 0;
-
-    // 1. Subtotal (Before Tax)
-    const subtotal = qty * unitPrice;
-    $row.find('.goodbeforetax').val(subtotal.toFixed(2));
-
-    // 2. Tax Amount (15% VAT if tax checkbox is selected)
-    let taxAmount = 0;
-    if ($('#directcustomCheck1').is(':checked')) {
-        taxAmount = subtotal * 0.15;
-    }
-    $row.find('.goodtaxamount').val(taxAmount.toFixed(2));
-
-    // 3. Row Total (Subtotal + Tax)
-    const rowTotal = subtotal + taxAmount;
-    $row.find('.goodtotal').val(rowTotal.toFixed(2));
-
-    // Recalculate summary totals
-    goodCalculateGrandTotal();
+function goodCalculateTotal(ele, isInit = false) {
+        const $row = $(ele).closest('tr');
+        const qty = parseFloat($row.find('.goodqty').val()) || 0;
+        const unitPrice = parseFloat($row.find('.goodprice').val()) || 0;
+        // Subtotal (Before Tax)
+        const subtotal = qty * unitPrice;
+        $row.find('.goodbeforetax').val(subtotal.toFixed(2));
+        let taxAmount = 0;
+        if (isInit) {
+            // Keep existing loaded tax value on initial page edit render
+            taxAmount = parseFloat($row.find('.goodtaxamount').val()) || 0;
+        } else {
+            // Dynamic recalculation when user changes values manually
+            const $selectedOption = $row.find('.eName option:selected');
+            const taxTypeId = parseFloat($selectedOption.attr('data-taxtypeid')) || 0;
+            if ($('#directcustomCheck1').is(':checked') && taxTypeId > 0) {
+                taxAmount = subtotal * (taxTypeId / 100);
+            }
+        }
+        $row.find('.goodtaxamount').val(taxAmount.toFixed(2));
+        // Row Total
+        const rowTotal = subtotal + taxAmount;
+        $row.find('.goodtotal').val(rowTotal.toFixed(2));
+        if (typeof goodCalculateGrandTotal === 'function') {
+            goodCalculateGrandTotal();
+        }
 }
 
         function directCalculateTotal(ele) {
@@ -8158,76 +8133,88 @@ function goodCalculateTotal(ele) {
             CalculateGrandTotal();
         }
 function goodCalculateGrandTotal() {
-    let subtotal = 0;
-    let totalTax = 0;
-    let grandTotal = 0;
-    let withold = 0;
-    let netpay = 0;
-    let totalQty = 0;
-    let totalUnitPrice = 0;
+    let grandSubtotal = 0;
+    let grandTax = 0;
+    let itemCount = 0;
 
-    $("#goodsdynamictables > tbody tr").each(function () {
-        const rowQty = parseFloat($(this).find('.goodqty').val()) || 0;
-        const rowPrice = parseFloat($(this).find('.goodprice').val()) || 0;
-        const rowSubtotal = parseFloat($(this).find('.goodbeforetax').val()) || 0;
-        const rowTax = parseFloat($(this).find('.goodtaxamount').val()) || 0;
-        const rowTotal = parseFloat($(this).find('.goodtotal').val()) || 0;
+    // Retrieve withholding minimum threshold from hidden input (defaults to 0 if missing/invalid)
+    const withholdMinimumAmount = parseFloat($('#WitholdMinimumAmount').val()) || 0;
+    const isTaxable = $('#directcustomCheck1').is(':checked');
 
-        totalQty += rowQty;
-        totalUnitPrice += rowPrice;
-        subtotal += rowSubtotal;
-        totalTax += rowTax;
-        grandTotal += rowTotal;
+    // Process each dynamic table row
+    $('#goodsdynamictables tbody tr').each(function () {
+        itemCount++;
+        const $row = $(this);
+        const qty = parseFloat($row.find('.goodqty').val()) || 0;
+        const unitPrice = parseFloat($row.find('.goodprice').val()) || 0;
+
+        // 1. Calculate row subtotal
+        const rowSubtotal = qty * unitPrice;
+        $row.find('.goodbeforetax').val(rowSubtotal.toFixed(2));
+        grandSubtotal += rowSubtotal;
+
+        // 2. Calculate row tax (Explicitly set to 0.00 if isTaxable is false)
+        let rowTax = 0;
+
+        if (isTaxable) {
+            const $selectedOption = $row.find('.eName option:selected');
+            const taxTypeId = parseFloat($selectedOption.attr('data-taxtypeid')) || 0;
+            if (taxTypeId > 0) {
+                rowTax = rowSubtotal * (taxTypeId / 100);
+            }
+        }
+
+        // Force reset the input field value to 0.00 when isTaxable is false
+        $row.find('.goodtaxamount').val(rowTax.toFixed(2));
+        grandTax += rowTax;
+
+        // 3. Recalculate row total (Subtotal + Tax)
+        const rowTotal = rowSubtotal + rowTax;
+        $row.find('.goodtotal').val(rowTotal.toFixed(2));
     });
 
-    // Toggle Tax display rows
-    if ($('#directcustomCheck1').is(':checked')) {
-        $('#directtaxtr').show();
-        $('#directgrandtotaltr').show();
-    } else {
-        $('#directtaxtr').hide();
-        $('#directgrandtotaltr').hide();
+    // 4. Handle Withholding Checkbox State based on Threshold
+    const $withholdingCheckbox = $('#directcustomCheck2');
+    const meetsWithholdCriteria = grandSubtotal >= withholdMinimumAmount && grandSubtotal > 0;
+
+    // Enable if criteria met, otherwise disable
+    $withholdingCheckbox.prop('disabled', !meetsWithholdCriteria);
+
+    // Uncheck if criteria is no longer met (e.g., user lowered quantity or price)
+    if (!meetsWithholdCriteria) {
+        $withholdingCheckbox.prop('checked', false);
     }
 
-    // Withholding Tax Rule (2% if Subtotal >= 10,000 ETB)
-    if (subtotal >= 10000) {
-        withold = subtotal * 0.02;
-        $('#directwitholdingTr').show();
-        $('#directnetpayTr').show();
-        $('#directvatTr').hide();
-    } else {
-        $('#directwitholdingTr').hide();
-        $('#directnetpayTr').hide();
-        $('#directvatTr').hide();
-    }
+    // Read checkbox state AFTER evaluating criteria & state update
+    const isWithholding = $withholdingCheckbox.is(':checked');
 
-    netpay = grandTotal - withold;
+    // 5. Calculate Summary Totals
+    const grandTotal = grandSubtotal + grandTax;
+    const withholdingApplies = isWithholding && meetsWithholdCriteria;
+    const withholdingAmount = withholdingApplies ? (grandSubtotal * 0.03) : 0;
+    const netPay = grandTotal - withholdingAmount;
 
-    // Helper for safe number formatting check
-    const formatVal = (val) => (typeof numformat === 'function' ? numformat(val.toFixed(2)) : val.toFixed(2));
+    // 6. Toggle Row Visibility
+    $('#directtaxtr,#directgrandtotaltr').toggle(isTaxable && grandTax > 0);
+    $('#directwitholdingTr, #directnetpayTr').toggle(withholdingApplies);
 
-    // Update Table Summary / Footer UI elements if present
-    $('#qtytotal').html(totalQty > 0 ? totalQty : '');
-    $('#unitpricetotal').html(totalUnitPrice > 0 ? formatVal(totalUnitPrice) : '');
-    $('#beforetaxtotal').html(subtotal > 0 ? formatVal(subtotal) : '');
-    $('#taxamounttotal').html(totalTax > 0 ? formatVal(totalTax) : '');
-    $('#goodpricetotal').html(grandTotal > 0 ? formatVal(grandTotal) : '');
+    // Helper for formatting UI display numbers
+    const fmt = (num) => num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // Update Form Text Labels
-    $('#directsubtotalLbl').text(formatVal(subtotal));
-    $('#directtaxLbl').text(formatVal(totalTax));
-    $('#directgrandtotalLbl').text(formatVal(grandTotal));
-    $('#directwitholdingAmntLbl').text(formatVal(withold));
-    $('#directnetpayLbl').text(formatVal(netpay));
-
-    // Update Form Inputs (for backend POST requests)
-    $('#directsubtotali').val(subtotal.toFixed(2));
-    $('#directtaxi').val(totalTax.toFixed(2));
+    // 7. Update Summary UI Labels
+    $('#directsubtotalLbl').text(fmt(grandSubtotal));
+    $('#directtaxLbl').text(fmt(grandTax));
+    $('#directgrandtotalLbl').text(fmt(grandTotal));
+    $('#directwitholdingAmntLbl').text(fmt(withholdingAmount));
+    $('#directnetpayLbl').text(fmt(netPay));
+    // 8. Update Hidden Form Inputs
+    $('#directistaxable').val(isTaxable ? 1 : 0);
+    $('#directsubtotali').val(grandSubtotal.toFixed(2));
+    $('#directtaxi').val(grandTax.toFixed(2));
     $('#directgrandtotali').val(grandTotal.toFixed(2));
-    $('#directwitholdingAmntin').val(withold.toFixed(2));
-    $('#directnetpayin').val(netpay.toFixed(2));
+    $('#directwitholdingAmntin').val(withholdingAmount.toFixed(2));
+    $('#directnetpayin').val(netPay.toFixed(2));
 }
-
         function directCalculateGrandTotal() {
             var subtotal = 0;
             var tax = 0;
@@ -8378,25 +8365,6 @@ function goodCalculateGrandTotal() {
             }
             CalculateGrandTotal();
         });
-        $('#directcustomCheck1').on('change', function() {
-            // 1. Update hidden input value based on checked state
-            const isTaxable = this.checked ? '1' : '0';
-            $('#directistaxable').val(isTaxable);
-
-            // 2. Fetch selected purchase order type (handling radio inputs safely)
-            const type = $('input[name="purchaseordertype"]:checked').val() || $('#purchaseordertype').val() || 0;
-
-            // 3. Recalculate totals based on product type
-            switch (String(type)) {
-                case '1':
-                case 'Goods':
-                    goodCalculateGrandTotal();
-                    break;
-                default:
-                    directCalculateGrandTotal();
-                    break;
-            }
-        });
 
         function calculatetaxableforeeach() {
             var percentoadd = parseFloat(15 / 100) + 1;
@@ -8508,80 +8476,71 @@ function goodCalculateGrandTotal() {
             toastrMessage(type, message, title);
         }
 
-        function savederaftdata() {
-            const registerForm = $("#purchaseorderegisterform");
-            const formdata = registerForm.serialize();
-            const id = $('#porderid').val() || 0;
-            $.ajax({
-                type: "POST",
-                url: "{{ url('posavedraftdata') }}",
-                data: formdata,
-                dataType: "json",
-                beforeSend: showLoadingSpinner,
-                complete: hideLoadingSpinner,
-                error: handleAjaxError,
-                success: handleAjaxSuccess
-            });
-        }
+function savederaftdata() {
+    const registerForm = $("#purchaseorderegisterform");
+    const formdata = registerForm.serialize();
+    const id = $('#porderid').val() || 0;
+    $.ajax({
+        type: "POST",
+        url: "{{ url('posavedraftdata') }}",
+        data: formdata,
+        dataType: "json",
+        beforeSend: () => blockPage(cardSection, "Please wait..."),
+        complete: () => unblockPage(cardSection),
+        error: handleAjaxError,
+        success: handleAjaxSuccess
+    });
+}
+function handleAjaxError(jqXHR, textStatus, errorThrown) {
+    // 1. Catch HTTP 422 Validation Errors
+    if (jqXHR.status === 422) {
+        const response = jqXHR.responseJSON || {};
+        // Route validation payload into your existing success handler
+        handleAjaxSuccess(response);
+        return;
+    }
 
-        function showLoadingSpinner() {
-            cardSection.block({
-                message: `
-                <div class="d-flex justify-content-center align-items-center">
-                    <p class="mr-50 mb-50">Loading Please Wait...</p>
-                    <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
-                </div>`,
-                css: {
-                    backgroundColor: 'transparent',
-                    color: '#fff',
-                    border: '0'
-                },
-                overlayCSS: {
-                    opacity: 0.5
-                }
-            });
-        }
+    // 2. Handle actual network / server crashes (500, timeout, 404, etc.)
+    const errorMessages = {
+        timeout: 'The request timed out. Please try again later',
+        error: `An error occurred: ${errorThrown}`,
+        abort: 'The request was aborted.',
+        parsererror: 'Parsing JSON request failed.',
+        default: `AJAX Error: ${textStatus}, ${errorThrown}`
+    };
 
-        function hideLoadingSpinner() {
-            cardSection.block({
-                message: '',
-                timeout: 1,
-                css: {
-                    backgroundColor: '',
-                    color: '',
-                    border: ''
-                }
-            });
+    toastr.error(
+        errorMessages[textStatus] || errorMessages.default,
+        'Error',
+        {
+            closeButton: true,
+            progressBar: true,
+            timeOut: 6000,
+            extendedTimeOut: 2000,
+            preventDuplicates: true,
+            preventOpenDuplicates: true
         }
+    );
+}
+function handleAjaxSuccess(response) {
+    if (response.success) {
+        handleSuccessResponse(response);
+    } else if (response.errors) {
+        handleValidationErrors(response.errors);
+    } else if (response.errorv2) {
+        // Fetch the value and parse to integer/string safely
+        const ptype = parseInt($('input[name="purchaseordertype"]:checked').val(), 10) || 0;
 
-        function handleAjaxError(jqXHR, textStatus, errorThrown) {
-            const errorMessages = {
-                timeout: 'The request timed out. Please try again later',
-                error: `An error occurred: ${errorThrown}`,
-                abort: 'The request was aborted.',
-                parsererror: 'Parsing JSON request failed.',
-                default: `AJAX Error: ${textStatus}, ${errorThrown}`
-            };
-            toastrMessage('error', errorMessages[textStatus] || errorMessages.default, 'Error');
+        switch (ptype) {
+            case 1:
+                handleGoodsDynamicValidationErrors(response.errorv2);
+                break;
+            default:
+                handleDynamicValidationErrors(response.errorv2);
+                break;
         }
-
-        function handleAjaxSuccess(response) {
-            if (response.success) {
-                handleSuccessResponse(response);
-            } else if (response.errors) {
-                handleValidationErrors(response.errors);
-            } else if (response.errorv2) {
-                const ptype = $('#purchaseordertype').val() || 0;
-                switch (ptype) {
-                    case 'Goods':
-                        handleGoodsDynamicValidationErrors();
-                        break;
-                    default:
-                        handleDynamicValidationErrors();
-                        break;
-                }
-            }
-        }
+    }
+}
 
         function handleSuccessResponse(response) {
             var id = $('#porderid').val() || 0;
@@ -8591,6 +8550,69 @@ function goodCalculateGrandTotal() {
             const oTable = $('#purchaordetables').dataTable();
             oTable.fnDraw(false);
         }
+function handleValidationErrors(errors) {
+    // 1. Clear previous error messages
+    $('[id$="-error"]').html('');
+
+    // 2. Define error field mappings
+    const errorMapping = {
+        purchaseordertype: '#purchaseordertype-error',
+        reference: '#reference-error',
+        purchasevaulation_id: {
+            selector: '#pe-error',
+            replace: {
+                from: "purchasevaulation id",
+                to: "Evaluation"
+            }
+        },
+        date: '#date-error',
+        commoditytype: '#commoditytype-error',
+        coffeesource: '#coffeesource-error',
+        coffestatus: '#coffestatus-error',
+        supplier: '#supplier-error',
+        directorderdate: {
+            selector: '#directorderdate-error',
+            replace: {
+                from: "directorderdate",
+                to: "order date"
+            }
+        },
+        directdeliverydate: {
+            selector: '#directdeliverydate-error',
+            replace: {
+                from: "directdeliverydate",
+                to: "delivery date"
+            }
+        },
+        directwarehouse: {
+            selector: '#directwarehouse-error',
+            replace: {
+                from: "directwarehouse",
+                to: "warehouse"
+            }
+        },
+        directpaymenterm: {
+            selector: '#directpaymenterm-error',
+            replace: {
+                from: "directpaymenterm",
+                to: "payment term"
+            }
+        }
+    };
+
+    // 3. Render validation messages to corresponding DOM elements
+    for (const [key, config] of Object.entries(errorMapping)) {
+        if (errors[key]) {
+            const rawMessage = errors[key][0];
+            const selector = typeof config === 'string' ? config : config.selector;
+            const errorMessage = config.replace
+                ? rawMessage.replace(config.replace.from, config.replace.to)
+                : rawMessage;
+
+            $(selector).html(errorMessage);
+        }
+    }
+}
 
         function handleValidationErrors(errors) {
             const errorMapping = {
@@ -8677,6 +8699,36 @@ function goodCalculateGrandTotal() {
                 highlightErrorField('#directfevqauntity' + k, quantity === 0);
                 highlightErrorField('#directfinalprice' + k, finalprice === 0);
             }
+        }
+
+        function showLoadingSpinner() {
+            cardSection.block({
+                message: `
+                <div class="d-flex justify-content-center align-items-center">
+                    <p class="mr-50 mb-50">Loading Please Wait...</p>
+                    <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
+                </div>`,
+                css: {
+                    backgroundColor: 'transparent',
+                    color: '#fff',
+                    border: '0'
+                },
+                overlayCSS: {
+                    opacity: 0.5
+                }
+            });
+        }
+
+        function hideLoadingSpinner() {
+            cardSection.block({
+                message: '',
+                timeout: 1,
+                css: {
+                    backgroundColor: '',
+                    color: '',
+                    border: ''
+                }
+            });
         }
 
         function highlightErrorField(selector, condition) {
@@ -8804,14 +8856,9 @@ function goodCalculateGrandTotal() {
                 '#commoditytype option, #coffeesource option, #coffestatus option, ' +
                 '#directwarehouse option, #supplier option, #pe option'
             ).prop('disabled', false);
-
             // Update UI Icons and Action Labels
-            $("#savedicon")
-                .removeClass("fa-sharp fa-solid fa-floppy-disk")
-                .addClass("fa-duotone fa-pen");
             $("#savebutton").find('span').text("Update");
             $('#add-purchase-order-modalTitleadd').html('Edit Purchase Order');
-
             // Fetch PO payload via AJAX
             $.ajax({
                 type: 'GET',
@@ -8929,9 +8976,9 @@ function goodCalculateGrandTotal() {
                 case 'Direct':
                 case 'PE':
                     if (potype === '1') {
-                        directappendgoodlist(response.commoditylist);
+                        directappendgoodlist(response.itemlist);
                     } else {
-                        directappendcommoditylist(response.commoditylist);
+                        directappendcommoditylist(response.itemlist);
                     }
                     $('#itemsdatablediv, #commuditylistdatablediv').hide();
                     $('#supplierdiv, .directclass').show();
