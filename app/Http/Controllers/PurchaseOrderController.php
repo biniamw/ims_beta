@@ -20,6 +20,7 @@ class PurchaseOrderController extends Controller
 public function index()
 {
     $settingsval = DB::table('settings')->latest()->first();
+    $WitholdMinimumAmount = $settingsval->WitholdMinimumAmount;
     $fiscalyr = $settingsval->FiscalYear;
     $fiscalyears = DB::select('select * from fiscalyear where fiscalyear.FiscalYear<='.$fiscalyr.' order by fiscalyear.FiscalYear DESC');
 
@@ -59,17 +60,23 @@ public function index()
         'proccesstype'  => $proccesstype,
         'users'         => $users,         // Added users list
         'currentUserId' => $currentUserId, // Added current user ID
+        'WitholdMinimumAmount' => $WitholdMinimumAmount, // Added WitholdMinimumAmount
     ]);
 }
 public function getItemsAjax(Request $request)
 {
     $search = $request->term;
     $page = $request->input('page', 1);
+    $selectedIds = $request->input('selected_ids', []);
     $perPage = 30;
 
     $items = Regitem::query()
         ->join('categories', 'regitems.CategoryId', '=', 'categories.id')
         ->where('regitems.id', '>', 1)
+        // Exclude previously selected items from current or other rows
+        ->when(!empty($selectedIds) && is_array($selectedIds), function ($query) use ($selectedIds) {
+            return $query->whereNotIn('regitems.id', $selectedIds);
+        })
         ->when($search, function ($query, $search) {
             $escapedSearch = addcslashes($search, '%_');
 
@@ -88,6 +95,7 @@ public function getItemsAjax(Request $request)
             'regitems.Name',
             'regitems.SKUNumber',
             'regitems.Type',
+            'regitems.TaxTypeId',
             'categories.name as category_name',
         ])
         ->paginate($perPage, ['*'], 'page', $page);
@@ -97,14 +105,15 @@ public function getItemsAjax(Request $request)
         ->groupBy('category_name')
         ->map(function ($groupItems, $categoryName) {
             return [
-                'text'     => $categoryName, // Group Heading
+                'text'     => $categoryName,
                 'children' => $groupItems->map(function ($item) {
                     $labelParts = array_filter([$item->Code, $item->Name, $item->SKUNumber]);
 
                     return [
-                        'id'    => $item->id,
-                        'text'  => implode(' - ', $labelParts),
-                        'title' => $item->Type
+                        'id'          => $item->id,
+                        'text'        => implode(' - ', $labelParts),
+                        'title'       => $item->Type,
+                        'tax_type_id' => $item->TaxTypeId ?? 0,
                     ];
                 })->values()->toArray()
             ];
@@ -682,18 +691,35 @@ public function purchaseordelist()
         ]);
 
     }
-    public function directgoodlist($id){
-                $comiditylist=purchaseOrderDetails::join('regitems','purchaseordersdetails.itemid','regitems.id')
-                    ->join('uoms','purchaseordersdetails.uom','uoms.id')
-                    ->orderby('purchaseordersdetails.itemid','ASC')
-                    ->where('purchaseordersdetails.purchaseorder_id',$id)
-                    ->get([ DB::raw('CONCAT(regitems.Code," ", regitems.Name," ",regitems.SKUNumber) AS item'),
-                            'regitems.Code','regitems.Name','regitems.SKUNumber','purchaseordersdetails.itemid as goodid','purchaseordersdetails.id as pdetailid',
-                            'purchaseordersdetails.uom','purchaseordersdetails.qty','purchaseordersdetails.price', 'purchaseordersdetails.Total',
-                            'uoms.Name as uomname','uoms.id as uomid','uoms.uomamount'
-                            ]);
-                        return datatables()->of($comiditylist)->addIndexColumn()->toJson();
-    }
+public function directgoodlist($id)
+{
+    $comiditylist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+        ->join('regitems', 'pod.itemid', '=', 'regitems.id')
+        ->join('uoms', 'pod.uom', '=', 'uoms.id')
+        ->where('pod.purchaseorder_id', $id)
+        ->orderBy('pod.itemid', 'ASC')
+        ->get([
+            DB::raw('CONCAT_WS(" ", regitems.Code, regitems.Name, regitems.SKUNumber) AS item'),
+            'regitems.Code',
+            'regitems.Name',
+            'regitems.SKUNumber',
+            'pod.itemid as goodid',
+            'pod.id as pdetailid',
+            'pod.uom',
+            'pod.qty',
+            'pod.price',
+            'pod.beforetax',
+            'pod.tax', // <--- Added tax column
+            'pod.Total',
+            'uoms.Name as uomname',
+            'uoms.id as uomid',
+            'uoms.uomamount'
+        ]);
+
+    return DataTables::of($comiditylist)
+        ->addIndexColumn()
+        ->toJson();
+}
 
     public function directcommoditylist($id){
                 $comiditylist=purchaseOrderDetails::join('woredas','purchaseordersdetails.itemid','woredas.id')
@@ -808,11 +834,11 @@ public function poinfo(Request $request, $id)
             switch ($type) {
                 case 'Direct':
                 case 'PE':
-                    $commoditylist=$this->getdirectorderlists($id);
+                    $itemlist=$this->getdirectorderlists($id);
                     break;
 
                 default:
-                    $commoditylist=0;
+                    $itemlist=0;
                     break;
             }
 
@@ -823,7 +849,7 @@ public function poinfo(Request $request, $id)
                 'po'=>$po,
                 'type'=>$type,
                 'peid'=>$peid,
-                'commoditylist'=>$commoditylist,
+                'itemlist'=>$itemlist,
         ]);
     }
 
@@ -838,7 +864,7 @@ public function getdirectorderlists($id)
     switch ($type) {
         case 1:
             // Type 1: Goods / Standard Items
-            $comiditylist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+            $itemlist = purchaseOrderDetails::from('purchaseordersdetails as pod')
                 ->join('regitems', 'pod.itemid', '=', 'regitems.id')
                 ->join('uoms', 'pod.uom', '=', 'uoms.id')
                 ->where('pod.purchaseorder_id', $id)
@@ -849,6 +875,7 @@ public function getdirectorderlists($id)
                     'regitems.Code',
                     'regitems.Name',
                     'regitems.SKUNumber',
+                    'regitems.TaxTypeId', // <--- MAKE SURE THIS IS SELECTED
                     'pod.itemid as goodid',
                     'pod.id as pdetailid',
                     'pod.uom',
@@ -864,7 +891,7 @@ public function getdirectorderlists($id)
             break;
         default:
             // Type Default: Commodity / Location Origin Items
-            $comiditylist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+            $itemlist = purchaseOrderDetails::from('purchaseordersdetails as pod')
                 ->join('woredas', 'pod.itemid', '=', 'woredas.id')
                 ->join('zones', 'woredas.zone_id', '=', 'zones.id')
                 ->join('regions', 'zones.Rgn_Id', '=', 'regions.id')
@@ -896,7 +923,7 @@ public function getdirectorderlists($id)
                 ]);
             break;
     }
-    return $comiditylist ?? collect();
+    return $itemlist ?? collect();
 }
 
     public function showsupplierpo($id){
@@ -1660,8 +1687,11 @@ public function posavedraftdata(Request $request)
         return in_array((string)$input->purchaseordertype, ['Commodity', '2'], true);
     });
 
-    if ($validator->fails()) {
-        return Response::json(['errors' => $validator->errors()], 422);
+if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'errors'  => $validator->errors(), // or 'errorv2' => $validator->errors()
+        ], 200); // <-- Must be 200 for $.ajax to trigger success()
     }
 
     // 2. Dynamic Array Row Validation Based on Purchase Order Type
@@ -1700,7 +1730,8 @@ public function posavedraftdata(Request $request)
     if (!empty($rules2)) {
         $v2 = Validator::make($request->all(), $rules2);
         if ($v2->fails()) {
-            return Response::json(['errorv2' => $v2->errors()->all()], 422);
+            // Returns HTTP 422 with validation errors
+            return response()->json(['errorv2' => $v2->errors()->all()], 200);
         }
     }
 
