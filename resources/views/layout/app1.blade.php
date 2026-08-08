@@ -1174,6 +1174,12 @@
                                     <i class="fas fa-dot-circle"></i>
                                     <span class="menu-item text-truncate" data-i18n="Booking">Booking</span></a>
                             </li>
+                            <li>
+                                <a class="d-flex align-items-center" href="{{ url('treatment_package') }}">
+                                    <i class="fas fa-dot-circle"></i>
+                                    <span class="menu-item text-truncate" data-i18n="Treatment Package">Treatment  package</span></a>
+                            </li>                            
+
                             @can('SpaSetting-View')
                             <li>
                                 <a class="d-flex align-items-center" href="{{ url('spa_settings') }}">

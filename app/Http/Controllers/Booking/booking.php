@@ -6,6 +6,7 @@ use App\Helpers\Helpers;
 use App\Http\Controllers\Controller;
 use App\Models\MaterialIssueItem;
 use App\Models\MaterialIssueRequest;
+use App\Models\StockLedgerEntry;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -4267,5 +4268,617 @@ class booking extends Controller
         ->value('booking_code'),
       'events' => $this->booking_events($bookingId),
     ]);
+  }
+  public function treatment_package_index()
+  {
+    // Same shape as DNAppointmentController@appointments' own $summary (the
+    // stat cards at the top of appointments-list.blade.php) — status id ->
+    // count, keyed by the same slugs treatmentPackageStatusSlugs() already
+    // uses everywhere else on this page.
+    $counts = DB::table('material_issue_requests')
+      ->select('statuses_id', DB::raw('count(*) as total'))
+      ->groupBy('statuses_id')
+      ->pluck('total', 'statuses_id');
+
+    $summary = [
+      'pendingCount' => $counts->get(MaterialIssueRequest::STATUS_PENDING, 0),
+      'storeConfirmedCount' => $counts->get(MaterialIssueRequest::STATUS_STORE_CONFIRMED, 0),
+      'issuedCount' => $counts->get(MaterialIssueRequest::STATUS_ISSUED, 0),
+      'receivedCount' => $counts->get(MaterialIssueRequest::STATUS_RECEIVED, 0),
+      'rejectedCount' => $counts->get(MaterialIssueRequest::STATUS_REJECTED, 0),
+      'returnedCount' => $counts->get(MaterialIssueRequest::STATUS_RETURNED, 0),
+    ];
+
+    return view('booking.treatment_package', compact('summary'));
+  }
+
+  /**
+   * Status ids <-> the slugs the Treatment Package page's JS filters/badges
+   * key off — same three-way mapping repeated across the endpoints below,
+   * pulled into one place instead of copy-pasted per method.
+   */
+  private function treatmentPackageStatusSlugs(): array
+  {
+    return [
+      MaterialIssueRequest::STATUS_PENDING => 'pending',
+      MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'store_confirmed',
+      MaterialIssueRequest::STATUS_ISSUED => 'issued',
+      MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+      MaterialIssueRequest::STATUS_RETURNED => 'returned',
+      MaterialIssueRequest::STATUS_RECEIVED => 'received',
+    ];
+  }
+
+  private function treatmentPackageNumber(int $requestId): string
+  {
+    return 'TP-' . str_pad((string) $requestId, 6, '0', STR_PAD_LEFT);
+  }
+
+  private function treatmentPackageStatusLabels(): array
+  {
+    return [
+      MaterialIssueRequest::STATUS_PENDING => 'Pending',
+      MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'Store Confirmed',
+      MaterialIssueRequest::STATUS_ISSUED => 'Issued',
+      MaterialIssueRequest::STATUS_REJECTED => 'Rejected',
+      MaterialIssueRequest::STATUS_RETURNED => 'Returned',
+      MaterialIssueRequest::STATUS_RECEIVED => 'Received',
+    ];
+  }
+
+  /**
+   * Shared by both the Grid view (treatmentPackageList(), a plain JSON
+   * list) and the List view (treatmentPackageDataTable(), Yajra) — same
+   * joins/columns, just consumed two different ways.
+   */
+  private function treatmentPackageBaseQuery()
+  {
+    return DB::table('material_issue_requests')
+      ->join('booking_services', 'material_issue_requests.booking_service_id', '=', 'booking_services.id')
+      ->join('bookings', 'material_issue_requests.bookings_id', '=', 'bookings.id')
+      ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoin('employees', 'booking_services.therapists_id', '=', 'employees.id')
+      ->select(
+        'material_issue_requests.id',
+        'material_issue_requests.statuses_id',
+        'material_issue_requests.created_at',
+        'bookings.booking_code',
+        DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as type_label"),
+        'services.ServiceName as service_name',
+        'categories.name as category_name',
+        'booking_services.floor',
+        'spa_rooms.name as room_name',
+        'memberships.Name as client_name',
+        'employees.name as therapist_name',
+        'booking_services.planned_start_time',
+        'booking_services.service_start_time'
+      );
+  }
+
+  /**
+   * Same "actually started, else planned, else N/A" convention Manage
+   * Assignment's own assignmentStartTimeCell()/formatAssignmentPlannedTime()
+   * use — service_start_time is a full datetime, planned_start_time is a
+   * bare "HH:MM:SS" TIME column picked at Assign, so each needs its own
+   * parse path.
+   */
+  private function treatmentPackageStartTimeDisplay($row): string
+  {
+    if (!empty($row->service_start_time)) {
+      return Carbon::parse($row->service_start_time)->format('g:i A');
+    }
+
+    // Regex, not createFromFormat — a TIME column reliably comes back as
+    // "HH:MM:SS" but this stays defensive against a bare "HH:MM" too,
+    // same tolerance the JS side's formatAssignmentPlannedTime() has.
+    if (!empty($row->planned_start_time) && preg_match('/^(\d{2}):(\d{2})/', $row->planned_start_time, $match)) {
+      return Carbon::createFromTime((int) $match[1], (int) $match[2])->format('g:i A') . ' (planned)';
+    }
+
+    return 'N/A';
+  }
+
+  /**
+   * Card grid data for the Treatment Package page — one row per
+   * material_issue_requests row (a "TP"), joined out to the booking/
+   * service/client fields the card shows. Filterable by status and a
+   * free-text search across booking #/client/service.
+   */
+  public function treatmentPackageList(Request $request)
+  {
+    $statusMap = array_flip($this->treatmentPackageStatusSlugs());
+    // Same multi-select shape as the List view's own status_filter (the
+    // page's one #tp_status_filter dropdown drives both views identically).
+    $statusFilter = array_values(array_intersect((array) $request->query('status', []), array_keys($statusMap)));
+    $search = trim((string) $request->query('search', ''));
+    $page = max(1, (int) $request->query('page', 1));
+    $perPage = 24;
+
+    $query = $this->treatmentPackageBaseQuery();
+
+    if (!empty($statusFilter)) {
+      $query->whereIn('material_issue_requests.statuses_id', array_map(fn ($slug) => $statusMap[$slug], $statusFilter));
+    }
+
+    if ($search !== '') {
+      $like = "%{$search}%";
+      $query->where(function ($q) use ($like) {
+        $q->where('bookings.booking_code', 'like', $like)
+          ->orWhere('memberships.Name', 'like', $like)
+          ->orWhere('services.ServiceName', 'like', $like);
+      });
+    }
+
+    $total = (clone $query)->count();
+    $rows = $query->orderByDesc('material_issue_requests.id')
+      ->forPage($page, $perPage)
+      ->get();
+
+    $statusSlugs = $this->treatmentPackageStatusSlugs();
+    $statusLabels = $this->treatmentPackageStatusLabels();
+
+    $data = $rows->map(function ($row) use ($statusSlugs, $statusLabels) {
+      return [
+        'id' => $row->id,
+        'tp_number' => $this->treatmentPackageNumber($row->id),
+        'booking_code' => $row->booking_code,
+        'type_label' => $row->type_label,
+        'service_name' => $row->service_name ?: 'N/A',
+        'category_name' => $row->category_name ?: 'N/A',
+        'floor' => $row->floor ?: 'N/A',
+        'room_name' => $row->room_name ?: 'N/A',
+        'client_name' => $row->client_name ?: 'N/A',
+        'therapist_name' => $row->therapist_name ?: 'N/A',
+        'start_time' => $this->treatmentPackageStartTimeDisplay($row),
+        'status' => $statusSlugs[$row->statuses_id] ?? 'pending',
+        'status_label' => $statusLabels[$row->statuses_id] ?? 'Pending',
+        'requested_at' => $row->created_at ? Carbon::parse($row->created_at)->format('M d, Y g:i A') : 'N/A',
+      ];
+    })->values();
+
+    return response()->json([
+      'data' => $data,
+      'total' => $total,
+      'page' => $page,
+      'per_page' => $perPage,
+      'has_more' => ($page * $perPage) < $total,
+    ]);
+  }
+
+  /**
+   * Server-side Yajra DataTable for the page's List view — same data as
+   * treatmentPackageList() (the Grid view's cards), just as a sortable/
+   * paginated table instead, matching appointments-list.blade.php's own
+   * Grid/List split (#grid vs #list tab panes).
+   */
+  public function treatmentPackageDataTable(Request $request)
+  {
+    $statusMap = array_flip($this->treatmentPackageStatusSlugs());
+    $query = $this->treatmentPackageBaseQuery();
+
+    $statusFilter = array_values(array_intersect(
+      (array) $request->input('status_filter', []),
+      array_keys($statusMap)
+    ));
+    if (!empty($statusFilter)) {
+      $query->whereIn('material_issue_requests.statuses_id', array_map(fn ($slug) => $statusMap[$slug], $statusFilter));
+    }
+
+    $statusSlugs = $this->treatmentPackageStatusSlugs();
+    $statusLabels = $this->treatmentPackageStatusLabels();
+
+    return DataTables::of($query)
+      ->filter(function ($query) {
+        $search = trim((string) request()->input('search.value', ''));
+
+        if ($search === '') {
+          return;
+        }
+
+        $like = "%{$search}%";
+        $query->where(function ($q) use ($like) {
+          $q->where('bookings.booking_code', 'like', $like)
+            ->orWhere('memberships.Name', 'like', $like)
+            ->orWhere('services.ServiceName', 'like', $like);
+        });
+      })
+      ->addColumn('tp_number', fn ($row) => $this->treatmentPackageNumber($row->id))
+      ->editColumn('service_name', fn ($row) => $row->service_name ?: 'N/A')
+      ->editColumn('category_name', fn ($row) => $row->category_name ?: 'N/A')
+      ->editColumn('floor', fn ($row) => $row->floor ?: 'N/A')
+      ->editColumn('room_name', fn ($row) => $row->room_name ?: 'N/A')
+      ->editColumn('client_name', fn ($row) => $row->client_name ?: 'N/A')
+      ->addColumn('status_label', function ($row) use ($statusSlugs, $statusLabels) {
+        $slug = $statusSlugs[$row->statuses_id] ?? 'pending';
+        $label = $statusLabels[$row->statuses_id] ?? 'Pending';
+
+        return '<span class="tp-badge status-' . e($slug) . '">' . e($label) . '</span>';
+      })
+      ->editColumn('created_at', fn ($row) => $row->created_at ? Carbon::parse($row->created_at)->format('M d, Y g:i A') : 'N/A')
+      ->addColumn('action', function ($row) {
+        return '<a href="javascript:void(0)" class="tp-open-details" data-id="' . $row->id . '" title="View">'
+          . '<i class="fa-regular fa-circle-info fa-lg" style="color:#7367f0;"></i></a>';
+      })
+      ->rawColumns(['status_label', 'action'])
+      ->make(true);
+  }
+
+  /**
+   * Basic Information + Items table for the Treatment Package Information
+   * modal — scoped to one specific request id (unlike
+   * assignmentMaterialIssueStatus(), which always looks up the latest
+   * request for a service; this page lists every request historically, so
+   * it needs to show exactly the one whose TP # was clicked).
+   */
+  public function treatmentPackageDetails($id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    $service = DB::table('booking_services')
+      ->join('bookings', 'booking_services.bookings_id', '=', 'bookings.id')
+      ->leftJoin('memberships', 'booking_services.clients_id', '=', 'memberships.id')
+      ->leftJoin('categories', 'booking_services.categories_id', '=', 'categories.id')
+      ->leftJoin('services', 'booking_services.services_id', '=', 'services.id')
+      ->leftJoin('spa_rooms', 'booking_services.spa_rooms_id', '=', 'spa_rooms.id')
+      ->leftJoin('employees', 'booking_services.therapists_id', '=', 'employees.id')
+      ->where('booking_services.id', $issueRequest->booking_service_id)
+      ->select(
+        'bookings.booking_code',
+        DB::raw("IF(LOWER(booking_services.booking_type) = 'salon', 'Salon', 'Spa') as type_label"),
+        'services.ServiceName as service_name',
+        'categories.name as category_name',
+        'booking_services.floor',
+        'spa_rooms.name as room_name',
+        'memberships.Name as client_name',
+        'booking_services.therapists_id',
+        'employees.name as therapist_name',
+        'booking_services.planned_start_time',
+        'booking_services.service_start_time',
+        'booking_services.service_finish_time',
+        'booking_services.cancelled_at'
+      )
+      ->first();
+
+    // Same stage-derivation booking_add()'s own $serviceStatusName uses for
+    // the Frontdesk/Assignment tables — this is the underlying SPA/SALON
+    // service's own progress (Assigned/In Service/...), a different concept
+    // than the material issue request's own status shown elsewhere on this
+    // modal.
+    $serviceStatus = 'Checked In';
+    if ($service) {
+      if ($service->cancelled_at) {
+        $serviceStatus = 'Cancelled';
+      } elseif ($service->service_finish_time) {
+        $serviceStatus = 'Service Completed';
+      } elseif ($service->service_start_time) {
+        $serviceStatus = 'In Service';
+      } elseif ($service->floor) {
+        $serviceStatus = 'Assigned';
+      }
+    }
+
+    $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
+    $itemRows = $items->map(function (MaterialIssueItem $item) {
+      $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+      $formatQty = fn ($value) => rtrim(rtrim(sprintf('%.3f', (float) $value), '0'), '.');
+      $unitCost = (float) ($item->unit_cost_snapshot ?? 0);
+      $qtyForTotal = $item->qty_issued !== null ? (float) $item->qty_issued : (float) $item->qty_requested;
+
+      return [
+        'id' => $item->id,
+        'name' => $regitem->Name ?? ('Item #' . $item->regitems_id),
+        'code' => $regitem->Code ?? '',
+        'qty_requested' => $formatQty($item->qty_requested),
+        'qty_issued' => $item->qty_issued !== null ? $formatQty($item->qty_issued) : null,
+        'unit' => $item->unit_label ?: '',
+        'unit_cost' => $unitCost > 0 ? number_format($unitCost, 2) : null,
+        'total_cost' => $unitCost > 0 ? number_format($unitCost * $qtyForTotal, 2) : null,
+      ];
+    })->values();
+
+    $approvedByName = $issueRequest->approved_by_employees_id
+      ? optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name
+      : null;
+    $receivedByName = $issueRequest->received_by_employees_id
+      ? optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name
+      : null;
+    $requestedByName = $issueRequest->created_by_user_id
+      ? optional(DB::table('users')->where('id', $issueRequest->created_by_user_id)->first())->FullName
+      : null;
+
+    $status = $this->treatmentPackageStatusSlugs()[$issueRequest->statuses_id] ?? 'pending';
+
+    return response()->json([
+      'id' => $issueRequest->id,
+      'tp_number' => $this->treatmentPackageNumber($issueRequest->id),
+      'status' => $status,
+      'can_issue' => $status === 'pending',
+      'can_undo_issue' => in_array($status, ['issued', 'received'], true),
+      'can_return' => in_array($status, ['issued', 'received'], true),
+      'booking_code' => $service->booking_code ?? 'N/A',
+      'type_label' => $service->type_label ?? 'Spa',
+      'client_name' => $service->client_name ?: 'N/A',
+      'category_name' => $service->category_name ?: 'N/A',
+      'service_name' => $service->service_name ?: 'N/A',
+      'floor' => $service->floor ?: 'N/A',
+      'room_name' => $service->room_name ?: 'N/A',
+      'therapist_id' => $service->therapists_id,
+      'therapist_name' => $service->therapist_name ?: 'N/A',
+      'start_time' => $this->treatmentPackageStartTimeDisplay($service),
+      'service_status' => $serviceStatus,
+      'items' => $itemRows,
+      'requested_at' => optional($issueRequest->created_at)->format('M d, Y g:i A'),
+      'requested_by' => $requestedByName ?: 'N/A',
+      'approved_by' => $approvedByName,
+      'approved_at' => optional($issueRequest->approved_at)->format('M d, Y g:i A'),
+      'received_by' => $receivedByName,
+      'received_at' => optional($issueRequest->received_at)->format('M d, Y g:i A'),
+      'rejected_reason' => $issueRequest->reason,
+      'rejected_at' => optional($issueRequest->rejected_at)->format('M d, Y g:i A'),
+    ]);
+  }
+
+  /**
+   * Issue action — the Treatment Package page's own admin-side equivalent
+   * of the Store Kiosk device's full two-step confirm (store officer, then
+   * receiving therapist), collapsed into one submit since here they happen
+   * in the same physical handoff instead of two separate kiosk visits:
+   *
+   *  1. finalizeStoreConfirmation() — PENDING -> STORE_CONFIRMED, applies
+   *     the per-item issue qty adjustments and deducts stock. The logged-in
+   *     user's own employee record (users.empid, the app's existing
+   *     users<->employees bridge — see PayrollController/
+   *     LeaveManagementController for the same lookup) stands in for a PIN/
+   *     signature here: this page is already behind an authenticated admin
+   *     session, not an anonymous walk-up kiosk device, so there's nothing
+   *     separate to collect for this step.
+   *  2. finalizeReceiptConfirmation() — STORE_CONFIRMED -> ISSUED, signed by
+   *     the therapist assigned to the booking service (the actual recipient
+   *     standing at the handoff), using the signature captured in the
+   *     Issue modal's pad.
+   *
+   * Both methods are reused as-is from StoreKioskController rather than
+   * re-implementing the stock-ledger math a second time.
+   */
+  public function treatmentPackageIssue(Request $request, $id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    $validated = $request->validate([
+      'items' => ['required', 'array', 'min:1'],
+      'items.*.id' => ['required', 'integer'],
+      'items.*.qty_issued' => ['required', 'numeric', 'min:0'],
+      'signature' => ['required', 'string', 'starts_with:data:image/'],
+    ]);
+
+    $therapistId = DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->value('therapists_id');
+
+    if (empty($therapistId)) {
+      return response()->json(['message' => 'No therapist is assigned to this booking service to receive it.'], 422);
+    }
+
+    $therapistName = DB::table('employees')->where('id', $therapistId)->value('name');
+
+    $itemAdjustments = collect($validated['items'])
+      ->keyBy(fn ($row) => (int) $row['id'])
+      ->map(fn ($row) => (float) $row['qty_issued']);
+
+    $adminEmployeeId = Auth::user()->empid ?? null;
+    $adminEmployeeName = $adminEmployeeId
+      ? optional(DB::table('employees')->where('id', $adminEmployeeId)->first())->name
+      : null;
+    $adminEmployeeName = $adminEmployeeName ?: (Auth::user()->FullName ?? Auth::user()->username ?? null);
+
+    $kiosk = app(\App\Http\Controllers\Store\StoreKioskController::class);
+
+    $storeConfirmResponse = $kiosk->finalizeStoreConfirmation($id, $adminEmployeeId, null, $adminEmployeeName, $itemAdjustments);
+
+    if ($storeConfirmResponse->getStatusCode() !== 200) {
+      return $storeConfirmResponse;
+    }
+
+    $receiptResponse = $kiosk->finalizeReceiptConfirmation($id, $therapistId, $validated['signature'], $therapistName);
+
+    if ($receiptResponse->getStatusCode() !== 200) {
+      return $receiptResponse;
+    }
+
+    // finalizeReceiptConfirmation() just wrote STATUS_ISSUED (32, the Store
+    // Kiosk device's own wording) — override to this page's own "Received"
+    // (36) label for the same fully-complete state. Only this Treatment
+    // Package flow does this; the physical kiosk's own routes still end at
+    // Issued as before.
+    $issueRequest->update(['statuses_id' => MaterialIssueRequest::STATUS_RECEIVED]);
+
+    return response()->json(['message' => "Received by {$therapistName}."]);
+  }
+
+  /**
+   * Fully undoes a completed Issue — ISSUED all the way back to PENDING,
+   * not just one stage back to STORE_CONFIRMED. Both confirmations (store
+   * officer's and receiving therapist's) are cleared, and the stock
+   * deduction from the store-confirm step is reversed the same way
+   * treatmentPackageReturn() reverses it (a positive stock_ledger_entries
+   * row per item) — this is "the whole issue was a mistake, restart from
+   * scratch", so the request goes back to awaiting a fresh store
+   * confirmation, not just re-awaiting receipt. Requires a reason —
+   * something that actually happened (materials were deducted and marked
+   * received) is being fully reversed.
+   */
+  public function treatmentPackageUndoIssue(Request $request, $id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    if (!in_array($issueRequest->statuses_id, [MaterialIssueRequest::STATUS_ISSUED, MaterialIssueRequest::STATUS_RECEIVED], true)) {
+      return response()->json(['message' => 'Only a fully issued request can have its issue undone.'], 422);
+    }
+
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Undo reason is required.'], 422);
+    }
+
+    $employeeId = Auth::user()->empid ?? null;
+
+    DB::transaction(function () use ($issueRequest, $reason, $employeeId) {
+      $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)
+        ->where('qty_issued', '>', 0)
+        ->get();
+
+      foreach ($items as $item) {
+        $lastEntry = DB::table('stock_ledger_entries')
+          ->where('regitems_id', $item->regitems_id)
+          ->orderByDesc('id')
+          ->lockForUpdate()
+          ->first();
+
+        $previousBalance = $lastEntry->balance_after ?? 0;
+        $newBalance = $previousBalance + (float) $item->qty_issued;
+
+        StockLedgerEntry::create([
+          'regitems_id' => $item->regitems_id,
+          'material_issue_request_id' => $issueRequest->id,
+          'material_issue_item_id' => $item->id,
+          'transaction_type' => 'material_issue_undo',
+          'quantity' => (float) $item->qty_issued,
+          'balance_after' => $newBalance,
+          'employees_id' => $employeeId,
+          'remark' => $reason,
+        ]);
+
+        $item->update(['qty_issued' => null]);
+      }
+
+      $issueRequest->update([
+        'statuses_id' => MaterialIssueRequest::STATUS_PENDING,
+        'approved_by_employees_id' => null,
+        'approved_at' => null,
+        'signature_data' => null,
+        'received_by_employees_id' => null,
+        'received_at' => null,
+        'received_signature_data' => null,
+      ]);
+    });
+
+    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Undo Issue', 'In Service', $reason);
+
+    return response()->json(['message' => 'Issue undone — back to Pending, stock restored.']);
+  }
+
+  /**
+   * The items physically came back to the store — unlike Undo Issue, this
+   * actually reverses the stock deduction (a positive stock_ledger_entries
+   * row per item, mirroring finalizeStoreConfirmation()'s own negative one)
+   * and closes the request out as RETURNED rather than stepping it back to
+   * an earlier stage — there's no earlier stage to return to once the
+   * goods are back, the transaction is simply over.
+   */
+  public function treatmentPackageReturn(Request $request, $id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    if (!in_array($issueRequest->statuses_id, [MaterialIssueRequest::STATUS_ISSUED, MaterialIssueRequest::STATUS_RECEIVED], true)) {
+      return response()->json(['message' => 'Only a fully issued request can be returned.'], 422);
+    }
+
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Return reason is required.'], 422);
+    }
+
+    $employeeId = Auth::user()->empid ?? null;
+
+    DB::transaction(function () use ($issueRequest, $reason, $employeeId) {
+      $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)
+        ->where('qty_issued', '>', 0)
+        ->get();
+
+      foreach ($items as $item) {
+        $lastEntry = DB::table('stock_ledger_entries')
+          ->where('regitems_id', $item->regitems_id)
+          ->orderByDesc('id')
+          ->lockForUpdate()
+          ->first();
+
+        $previousBalance = $lastEntry->balance_after ?? 0;
+        $newBalance = $previousBalance + (float) $item->qty_issued;
+
+        StockLedgerEntry::create([
+          'regitems_id' => $item->regitems_id,
+          'material_issue_request_id' => $issueRequest->id,
+          'material_issue_item_id' => $item->id,
+          'transaction_type' => 'material_return',
+          'quantity' => (float) $item->qty_issued,
+          'balance_after' => $newBalance,
+          'employees_id' => $employeeId,
+          'remark' => $reason,
+        ]);
+      }
+
+      $issueRequest->update([
+        'statuses_id' => MaterialIssueRequest::STATUS_RETURNED,
+        'returned_by_employees_id' => $employeeId,
+        'returned_at' => now(),
+        'reason' => $reason,
+      ]);
+    });
+
+    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Returned', 'In Service', $reason);
+
+    return response()->json(['message' => 'Treatment package marked as returned — stock restored.']);
+  }
+
+  /**
+   * User Action Log for the Treatment Package Information modal — reuses
+   * bookingActions()'s same `actions` table read, filtered down to just
+   * this request's Material Issue events (Requested/Store Confirmed/
+   * Received/Rejected/Edited) rather than every unrelated booking action.
+   */
+  public function treatmentPackageActionLog($id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    $log = DB::table('actions')
+      ->leftJoin('users', 'actions.user_id', '=', 'users.id')
+      ->where('actions.pagename', 'booking')
+      ->where('actions.pageid', $issueRequest->bookings_id)
+      ->where('actions.action', 'like', 'Material Issue%')
+      ->orderByDesc('actions.id')
+      ->get(['actions.action', 'actions.reason', 'actions.time', 'actions.user_id', 'users.username as user'])
+      ->map(function ($row) {
+        return [
+          'action' => $row->action,
+          'reason' => $row->reason,
+          'time' => $row->time,
+          'user' => $row->user ?: ($row->user_id ? 'User #' . $row->user_id : 'System'),
+        ];
+      });
+
+    return response()->json(['log' => $log]);
   }
 }

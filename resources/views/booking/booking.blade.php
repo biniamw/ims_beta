@@ -10182,17 +10182,15 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                             // Employee Information (today's work-done history)
                             // for whichever therapist this row has, via the
                             // .assignment-employee-info-btn delegated handler.
-                            // Suppressed for a Request-mode row still only
-                            // Checked In — that therapist is just the
-                            // client's preference from booking time, not an
-                            // actual assignment yet (no floor set), so
-                            // there's no real "work info" to show for them
-                            // here.
+                            // Suppressed for Request-mode rows entirely — the
+                            // icon exists to let staff compare a candidate's
+                            // workload before assigning, which never applies
+                            // to Request mode (the client already named the
+                            // therapist at booking time, nothing to compare).
                             render: function (data, type, row) {
                                 const name = bookingInfoEscape(data || 'N/A');
-                                const isUnassignedRequest = String(row.selection_mode || '').toLowerCase() === 'request'
-                                    && String(row.status_name || '').toLowerCase() === 'checked in';
-                                return (row.therapists_id && !isUnassignedRequest)
+                                const isRequestMode = String(row.selection_mode || '').toLowerCase() === 'request';
+                                return (row.therapists_id && !isRequestMode)
                                     ? `<a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${row.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a> ${name}`
                                     : name;
                             }
@@ -10499,15 +10497,15 @@ function initBookingServiceTimeFlatpickr($input, presetValue) {
                     // — .assignment-employee-info-btn's delegated click handler
                     // already opens the Employee Info modal for whatever
                     // employee id it's given, this just gives it a row to
-                    // attach to here. Suppressed for a Request-mode row
-                    // still only Checked In — that therapist is just the
-                    // client's preference from booking time, not an actual
-                    // assignment yet (no floor set).
-                    const isUnassignedRequest = String(item.selection_mode || '').toLowerCase() === 'request'
-                        && assignmentServiceStatusLabel(item) === 'Checked In';
+                    // attach to here. Suppressed for Request-mode rows
+                    // entirely — the icon exists to let staff compare a
+                    // candidate's workload before assigning, which never
+                    // applies to Request mode (the client already named the
+                    // therapist at booking time, nothing to compare).
+                    const isRequestMode = String(item.selection_mode || '').toLowerCase() === 'request';
                     const therapistText = isWithoutService
                         ? '<span class="text-muted">—</span>'
-                        : bookingInfoEscape(item.therapist_name || 'N/A') + ((item.therapists_id && !isUnassignedRequest)
+                        : bookingInfoEscape(item.therapist_name || 'N/A') + ((item.therapists_id && !isRequestMode)
                             ? ` <a href="javascript:void(0)" class="assignment-employee-info-btn" data-employee-id="${item.therapists_id}" title="Therapist Work Info"><i class="fa-regular fa-circle-info"></i></a>`
                             : '');
                     const statusCell = isWithoutService
