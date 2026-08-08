@@ -4269,6 +4269,7 @@ class booking extends Controller
       'events' => $this->booking_events($bookingId),
     ]);
   }
+
   public function treatment_package_index()
   {
     // Same shape as DNAppointmentController@appointments' own $summary (the

@@ -1617,44 +1617,76 @@ Treatment Package
                 </tr>`;
         }
 
-        // Shared by the Issue/Receive/Return modals' own collapsible Basic
+        function tpInfoRow(label, value) {
+            return '<tr><td><label class="info_lbl">' + label + '</label></td>' +
+                '<td><label class="info_lbl" style="font-weight:bold;">' +
+                (value ? escapeHtml(value) : '<span class="text-muted">N/A</span>') +
+                '</label></td></tr>';
+        }
+
+        // Shared by the Issue/Return modals' own collapsible Basic
         // Information section — same fields the main info modal's two
         // cards show, just flattened into one table since these panels are
         // narrower right-slide sheets, not a full-width modal.
         function renderModalInfoTable(details) {
-            function row(label, value) {
-                return '<tr><td><label class="info_lbl">' + label + '</label></td>' +
-                    '<td><label class="info_lbl" style="font-weight:bold;">' +
-                    (value ? escapeHtml(value) : '<span class="text-muted">N/A</span>') +
-                    '</label></td></tr>';
-            }
+            return tpInfoRow('Package #', details.tp_number) +
+                tpInfoRow('Booking #', details.booking_code) +
+                tpInfoRow('Client', details.client_name) +
+                tpInfoRow('Service Type', details.type_label) +
+                tpInfoRow('Category', details.category_name) +
+                tpInfoRow('Service', details.service_name) +
+                tpInfoRow('Therapist', details.therapist_name) +
+                tpInfoRow('Service Status', details.service_status) +
+                tpInfoRow('Floor', details.floor) +
+                tpInfoRow('Room', details.room_name) +
+                tpInfoRow('Date Request', details.requested_at) +
+                tpInfoRow('Service Time', details.service_time) +
+                tpInfoRow('Requested By', details.requested_by) +
+                tpInfoRow('Issued By', details.approved_by) +
+                tpInfoRow('Received By', details.received_by);
+        }
 
-            return row('Package #', details.tp_number) +
-                row('Booking #', details.booking_code) +
-                row('Client', details.client_name) +
-                row('Service Type', details.type_label) +
-                row('Category', details.category_name) +
-                row('Service', details.service_name) +
-                row('Therapist', details.therapist_name) +
-                row('Service Status', details.service_status) +
-                row('Floor', details.floor) +
-                row('Room', details.room_name) +
-                row('Date Request', details.requested_at) +
-                row('Service Time', details.service_time) +
-                row('Requested By', details.requested_by) +
-                row('Issued By', details.approved_by) +
-                row('Received By', details.received_by);
+        // tp_receive_modal shows Basic Information as the same two
+        // side-by-side sections (Booking Information / Package Status
+        // Information) the main info modal uses, expanded by default —
+        // Receive is the step where reviewing full context before signing
+        // matters most, so it isn't tucked behind a collapsed/flattened
+        // summary the way Issue/Return's own basic info is.
+        function renderBookingInfoSection(details) {
+            return tpInfoRow('Booking #', details.booking_code) +
+                tpInfoRow('Client', details.client_name) +
+                tpInfoRow('Service Type', details.type_label) +
+                tpInfoRow('Category', details.category_name) +
+                tpInfoRow('Service', details.service_name) +
+                tpInfoRow('Therapist', details.therapist_name) +
+                tpInfoRow('Service Status', details.service_status) +
+                tpInfoRow('Floor', details.floor) +
+                tpInfoRow('Room', details.room_name) +
+                tpInfoRow('Date Request', details.requested_at) +
+                tpInfoRow('Service Time', details.service_time);
+        }
+
+        function renderPackageStatusSection(details) {
+            return tpInfoRow('Package #', details.tp_number) +
+                tpInfoRow('Requested By', details.requested_by) +
+                tpInfoRow('Requested Date', details.requested_at) +
+                tpInfoRow('Issued By', details.approved_by) +
+                tpInfoRow('Issued Date', details.approved_at) +
+                tpInfoRow('Received By', details.received_by) +
+                tpInfoRow('Received Date', details.received_at);
         }
 
         // Same title/number/status-badge header the main info modal shows,
         // applied to any of the action modals via their own id prefix
-        // (tp_issue_/tp_receive_/tp_return_).
+        // (tp_issue_/tp_receive_/tp_return_). Basic-info body population is
+        // each caller's own responsibility since tp_receive_modal's layout
+        // (two sections) differs from tp_issue_modal/tp_return_modal's
+        // (one flat table).
         function applyModalHeader(details, prefix) {
             $('#' + prefix + '_number_label').text(details.tp_number);
             $('#' + prefix + '_status_label')
                 .text(statusLabels[details.status] || details.status)
                 .attr('class', 'form_title ml-1 font-weight-bolder ' + (statusTextClasses[details.status] || 'text-secondary'));
-            $('#' + prefix + '_basic_info_body').html(renderModalInfoTable(details));
         }
 
         let activeDetails = null;
@@ -2093,6 +2125,7 @@ Treatment Package
         function openIssueModal(details) {
             resetIssueModal();
             applyModalHeader(details, 'tp_issue');
+            $('#tp_issue_basic_info_body').html(renderModalInfoTable(details));
             $('#tp_issue_items_body').html((details.items || []).map(issueItemRow).join(''));
             $('#tp_issue_modal').modal('show');
         }
@@ -2220,6 +2253,8 @@ Treatment Package
 
             resetReceiveModal();
             applyModalHeader(details, 'tp_receive');
+            $('#tp_receive_booking_info_body').html(renderBookingInfoSection(details));
+            $('#tp_receive_status_info_body').html(renderPackageStatusSection(details));
             $('#tp_receive_receiver_name').text(details.therapist_name);
             $('#tp_receive_modal').modal('show');
         }
@@ -2294,6 +2329,7 @@ Treatment Package
             $('#tp_return_reason').val('');
             $('#tp_return_reason_error').hide();
             applyModalHeader(details, 'tp_return');
+            $('#tp_return_basic_info_body').html(renderModalInfoTable(details));
             $('#tp_return_items_body').html((details.items || []).map(returnItemRow).join(''));
             $('#tp_return_modal').modal('show');
         }
