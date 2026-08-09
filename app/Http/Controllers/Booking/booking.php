@@ -4589,8 +4589,11 @@ class booking extends Controller
       })
       ->editColumn('created_at', fn ($row) => $row->created_at ? Carbon::parse($row->created_at)->format('M d, Y g:i A') : 'N/A')
       ->addColumn('action', function ($row) {
-        return '<a href="javascript:void(0)" class="tp-open-details" data-id="' . $row->id . '" title="View">'
-          . '<i class="fa-regular fa-circle-info fa-lg" style="color:#7367f0;"></i></a>';
+        // Same info-icon convention spa_settings.blade.php's own "View
+        // Details" link uses (fa-sharp fa-regular fa-circle-info fa-xl,
+        // theme cyan) instead of a filled button icon.
+        return '<a href="javascript:void(0)" class="tp-open-details" data-id="' . $row->id . '" title="View Details">'
+          . '<i class="fa-sharp fa-regular fa-circle-info fa-xl" style="color: #00cfe8;"></i></a>';
       })
       ->rawColumns(['status_label', 'action'])
       ->make(true);
@@ -4736,10 +4739,15 @@ class booking extends Controller
     $mpdf = new \Mpdf\Mpdf([
       'margin_left' => 0,
       'margin_right' => 0,
-      'margin_top' => 40,
-      'margin_bottom' => 40,
-      'margin_header' => 0,
-      'margin_footer' => 0,
+      'margin_top' => 30,
+      'margin_bottom' => 20,
+      // A non-zero gap from the literal page edge before the header/footer
+      // starts drawing — 0 worked for the old full-bleed banner image
+      // (designed to touch the edge), but the text+logo letterhead needs
+      // real breathing room or it renders right at the physical edge,
+      // print-clipped by any real printer's unprintable margin.
+      'margin_header' => 8,
+      'margin_footer' => 6,
       'setAutoBottomMargin' => 'pad',
       'orientation' => 'P',
     ]);
@@ -4748,6 +4756,8 @@ class booking extends Controller
 
     $mpdf->SetTitle("Treatment Package - {$details['tp_number']}");
     $mpdf->SetAuthor('Designed By RAK Computer Technology');
+    $mpdf->SetWatermarkText('Treatment Package Verified');
+    $mpdf->showWatermarkText = true;
 
     $mpdf->WriteHTML($html);
 

@@ -4,8 +4,8 @@
         @page {
             header: html_myheader;
             footer: html_myfooter;
-            margin-top: 40mm;
-            margin-bottom: 40mm;
+            margin-top: 30mm;
+            margin-bottom: 20mm;
             margin-left: 0;
             margin-right: 0;
         }
@@ -17,17 +17,6 @@
             margin-right: 15mm;
         }
 
-        .img-container {
-            width: 100%;
-            margin: 0;
-            padding: 0;
-        }
-
-        .full-width-img {
-            width: 100%;
-            display: block;
-        }
-
         .bordertables { border: 1px solid black; border-collapse: collapse; width: 100%; }
         .bordertables td, .bordertables th { border: 1px solid black; padding: 6px; }
         .bg-light { background-color: #f2f2f2; font-weight: bold; text-align: center; }
@@ -37,15 +26,29 @@
 
 <body>
     <htmlpageheader name="myheader">
-        <div class="img-container">
-            <img src="../../../image/header1.PNG" class="full-width-img">
-        </div>
+        <table style="width: 100%; border-bottom: 2px solid #c9a75c; padding-bottom: 6px; margin: 0 15mm;">
+            <tr>
+                <td style="width: 60px; vertical-align: middle;">
+                    <img src="{{ public_path('image/rome_beauty_spa_logo_flat.png') }}" style="width: 50px; height: 50px;">
+                </td>
+                <td style="vertical-align: middle; padding-left: 10px;">
+                    <div style="font-size: 20px; font-weight: bold; color: #333333;">Rome Beauty Spa</div>
+                    <div style="font-size: 11px; font-style: italic; color: #888888;">Where elegance meets serenity</div>
+                </td>
+            </tr>
+        </table>
     </htmlpageheader>
 
     <htmlpagefooter name="myfooter">
-        <div class="img-container">
-            <img src="../../../image/footer1.PNG" class="full-width-img">
-        </div>
+        <table style="width: 100%; border-top: 1px solid #c9a75c; padding-top: 4px; margin: 0 15mm;">
+            <tr>
+                <td style="text-align: center; font-size: 9px; color: #666666;">
+                    British Embassy, Addis Ababa, Ethiopia &nbsp;|&nbsp;
+                    +251 911 80 77 69, +251 977 69 77 69, +251 116 67 42 02 &nbsp;|&nbsp;
+                    romebeautyspa.com
+                </td>
+            </tr>
+        </table>
     </htmlpagefooter>
 
     <sethtmlpagefooter name="myfooter" value="on" />

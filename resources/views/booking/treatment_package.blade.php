@@ -1402,7 +1402,7 @@ Treatment Package
                             <tbody>
                                 <tr>
                                     <td class="p-0" style="vertical-align: middle;">
-                                        <a href="javascript:void(0)" class="tp-open-details text-info font-small-3" data-id="${item.id}" title="View Treatment Package" style="display: inline-block; text-decoration: underline;">
+                                        <a href="javascript:void(0)" class="tp-open-details text-info font-small-3" data-id="${item.id}" title="View Details" style="display: inline-block; text-decoration: underline;">
                                             <i class="fa-solid fa-hashtag"></i>${escapeHtml(item.tp_number)}
                                         </a>
                                         <div class="mt-25 d-flex align-items-center flex-wrap gap-25">
