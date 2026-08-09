@@ -26,6 +26,7 @@
 
                                 <!-- Hidden Inputs -->
                                 <input type="hidden" name="currentdate" id="currentdate" value="{{ $todayDate }}" />
+                                <input type="hidden" name="WitholdMinimumAmount" id="WitholdMinimumAmount" value="{{ $WitholdMinimumAmount }}" />
                                 <input type="hidden" name="technicalviewpermission" id="technicalviewpermission"
                                     value="{{ auth()->user()->can('TE-View') ? 1 : 0 }}" />
                                 <input type="hidden" name="purchasevualationviewpermission"
@@ -120,13 +121,13 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="exampleModalScrollable" tabindex="-1" role="dialog"
-    aria-labelledby="exampleModalScrollableTitleadd" data-backdrop="static" aria-hidden="true"
+<div class="modal fade" id="add-purchase-order-modal" tabindex="-1" role="dialog"
+    aria-labelledby="add-purchase-order-modalTitleadd" data-backdrop="static" aria-hidden="true"
     style="overflow-y: scroll;">
     <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalScrollableTitleadd">Purchase Order</h5>
+                <h5 class="modal-title" id="add-purchase-order-modalTitleadd">Purchase Order</h5>
                 <div class="row">
                     <div style="text-align: right;" id="statusdisplay"></div>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -161,163 +162,222 @@
                                             id="foreignerCheck" name="isforiegner" value="1" />
                                         <label class="custom-control-label font-weight-bold pl-25"
                                             for="foreignerCheck">
-                                            Is Foreigner Purchase Order
+                                            Is Foreign Purchase Order
                                         </label>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
+                            <div class="col-xl-7 col-lg-6 col-md-6 col-sm-12 col-12">
                                 <fieldset class="fset">
                                     <legend>Purchase Data</legend>
                                     <div class="row">
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Reference Type <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg" name="reference"
-                                                id="reference" data-placeholder="Select Reference">
-                                                <option selected disabled value=""></option>
-                                                <option value="Direct">Direct</option>
-                                                <option value="PE">RFQ</option>
-                                                <option value="PE">PE</option>
-                                                <option value="PE">PR</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="reference-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
-                                            id="pediv">
-                                            <label strong style="font-size: 14px;">Reference No<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="purchasevaulation_id" id="pe"
-                                                data-placeholder="Select Reference#">
-                                                <option></option>
-                                                @foreach ($pe as $key)
-                                                    <option value="{{ $key->id }}">
-                                                        {{ $key->documentumber }},{{ $key->Name }},{{ $key->TinNumber }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="pe-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
-                                            id="commoditytypediv">
-                                            <label strong style="font-size: 14px;">Commodity Type <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="commoditytype" id="commoditytype"
-                                                data-placeholder="Select Commodity Type">
-                                                <option selected disabled value=""></option>
-                                                <option value="Coffee">Coffee</option>
-                                                <option value="Sesame Seeds">Sesame Seeds</option>
-                                                <option value="White PeaBeans">White PeaBeans</option>
-                                                <option value="Live Animals">Live Animals</option>
-                                                <option value="Soya Beans">Soya Beans</option>
-                                                <option value="Green Mung">Green Mung</option>
-                                                <option value="Red Kidney Bean">Red Kidney Bean</option>
-                                                <option value="Pinto Bean">Pinto Bean</option>
-                                                <option value="White/Bulla Pea Beans">White/Bulla Pea Beans</option>
-                                                <option value="Sprilinked Kidney Beans">Sprilinked Kidney Beans
-                                                </option>
-                                                <option value="Pigeon pea beans">Pigeon pea beans</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="commoditytype-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 errorclear"
-                                            id="coffeesourcediv">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Commodity Source <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control sr" name="coffeesource"
-                                                id="coffeesource" data-placeholder="Commodity Source">
-                                                <option selected disabled value=""></option>
-                                                <option value="Commercial">Commercial</option>
-                                                <option value="Horizontol">Horizontol</option>
-                                                <option value="ECX">ECX</option>
-                                                <option value="Grower">Grower</option>
-                                                <option value="Vertical">Vertical</option>
-                                                <option value="Union">Union</option>
-                                                <option value="Farmer">Farmer</option>
-                                                <option value="Value-Added">Value Added</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="coffeesource-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 errorclear"
-                                            id="coffestatusdiv">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Commodity Status <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control sr" name="coffestatus"
-                                                id="coffestatus" data-placeholder="Commodity Status">
-                                                <option selected disabled value=""></option>
-                                                <option value="Green Bean">Green Bean</option>
-                                                <option value="Roast and Grind">Roast and Grind</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="coffestatus-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
-                                            id="supplierduv">
-                                            <label strong style="font-size: 14px;">Supplier <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="supplier" id="supplier" data-placeholder="Select Supplier">
-                                                <option></option>
-                                                @foreach ($customer as $key)
-                                                    <option value="{{ $key->id }}">
-                                                        {{ $key->Name }},{{ $key->TinNumber }},{{ $key->PhoneNumber }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="supplier-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Document NO </label>
-                                            <div class="input-group input-group-merge">
-                                                <input type="text" name="documentno" id="documentno"
-                                                    class="form-control" placeholder="Document No" />
+                                        <div class="col-12 mb-1">
+                                            <div class="divider" style="margin-top:-1rem;">
+                                                <div class="divider-text"><b>Source Data</b></div>
                                             </div>
+                                            <div class="row" style="margin-top:-1rem;">
+                                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                                    <label strong style="font-size: 14px;">Reference Type <b
+                                                            style="color:red;">*</b></label>
+                                                    <select class="select2 form-control form-control-lg" name="reference"
+                                                        id="reference" data-placeholder="Select Reference">
+                                                        <option selected disabled value=""></option>
+                                                        <option value="Direct">Direct</option>
+                                                        <option value="PE">RFQ</option>
+                                                        <option value="PE">PE</option>
+                                                        <option value="PE">PR</option>
+                                                    </select>
+                                                    <span class="text-danger">
+                                                        <strong id="reference-error" class="rmerror"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-6 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
+                                                    id="pediv">
+                                                    <label strong style="font-size: 14px;">Reference<b
+                                                            style="color:red;">*</b></label>
+                                                    <select class="select2 form-control form-control-lg selectclass"
+                                                        name="purchasevaulation_id" id="pe"
+                                                        data-placeholder="Select Reference#">
+                                                        <option></option>
+                                                        @foreach ($pe as $key)
+                                                            <option value="{{ $key->id }}">
+                                                                {{ $key->documentumber }},{{ $key->Name }},{{ $key->TinNumber }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    <span class="text-danger">
+                                                        <strong id="pe-error" class="rmerror"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
+                                                    id="commoditytypediv">
+                                                    <label strong style="font-size: 14px;">Commodity Type <b
+                                                            style="color:red;">*</b></label>
+                                                    <select class="select2 form-control form-control-lg selectclass"
+                                                        name="commoditytype" id="commoditytype"
+                                                        data-placeholder="Select Commodity Type">
+                                                        <option selected disabled value=""></option>
+                                                        <option value="Coffee">Coffee</option>
+                                                        <option value="Sesame Seeds">Sesame Seeds</option>
+                                                        <option value="White PeaBeans">White PeaBeans</option>
+                                                        <option value="Live Animals">Live Animals</option>
+                                                        <option value="Soya Beans">Soya Beans</option>
+                                                        <option value="Green Mung">Green Mung</option>
+                                                        <option value="Red Kidney Bean">Red Kidney Bean</option>
+                                                        <option value="Pinto Bean">Pinto Bean</option>
+                                                        <option value="White/Bulla Pea Beans">White/Bulla Pea Beans</option>
+                                                        <option value="Sprilinked Kidney Beans">Sprilinked Kidney Beans
+                                                        </option>
+                                                        <option value="Pigeon pea beans">Pigeon pea beans</option>
+                                                    </select>
+                                                    <span class="text-danger">
+                                                        <strong id="commoditytype-error" class="rmerror"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 errorclear"
+                                                    id="coffeesourcediv">
+                                                    <label strong style="font-size: 14px;" id="docfslabel">Commodity Source <b
+                                                            style="color:red;">*</b></label>
+                                                    <select class="select2 form-control sr" name="coffeesource"
+                                                        id="coffeesource" data-placeholder="Commodity Source">
+                                                        <option selected disabled value=""></option>
+                                                        <option value="Commercial">Commercial</option>
+                                                        <option value="Horizontol">Horizontol</option>
+                                                        <option value="ECX">ECX</option>
+                                                        <option value="Grower">Grower</option>
+                                                        <option value="Vertical">Vertical</option>
+                                                        <option value="Union">Union</option>
+                                                        <option value="Farmer">Farmer</option>
+                                                        <option value="Value-Added">Value Added</option>
+                                                    </select>
+                                                    <span class="text-danger">
+                                                        <strong id="coffeesource-error" class="rmerror"></strong>
+                                                    </span>
+                                                </div>
+                                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 errorclear"
+                                                    id="coffestatusdiv">
+                                                    <label strong style="font-size: 14px;" id="docfslabel">Commodity Status <b
+                                                            style="color:red;">*</b></label>
+                                                    <select class="select2 form-control sr" name="coffestatus"
+                                                        id="coffestatus" data-placeholder="Commodity Status">
+                                                        <option selected disabled value=""></option>
+                                                        <option value="Green Bean">Green Bean</option>
+                                                        <option value="Roast and Grind">Roast and Grind</option>
+                                                        <option value="Other">Other</option>
+                                                    </select>
+                                                    <span class="text-danger">
+                                                        <strong id="coffestatus-error" class="rmerror"></strong>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 mb-1">
+                                            <div class="divider" style="margin-top:-1rem;">
+                                                <div class="divider-text"><b>Supplier Data</b></div>
+                                            </div>
+                                            <div class="row" style="margin-top:-1rem;">
+                                                    <div class="col-xl-6 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear"
+                                                        id="supplierduv">
+                                                        <label strong style="font-size: 14px;">Supplier <b
+                                                                style="color:red;">*</b></label>
+                                                        <select class="select2 form-control form-control-lg selectclass"
+                                                            name="supplier" id="supplier" data-placeholder="Select Supplier">
+                                                            <option></option>
+                                                            @foreach ($customer as $key)
+                                                                <option value="{{ $key->id }}">
+                                                                    {{ $key->Name }},{{ $key->TinNumber }},{{ $key->PhoneNumber }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                        <span class="text-danger">
+                                                            <strong id="supplier-error" class="rmerror"></strong>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="col-xl-6 col-md-6 col-sm-12 mb-2 errorclear">
+                                                        <label strong style="font-size: 14px;">Document No</label>
+                                                        <div class="input-group input-group-merge">
+                                                            <input type="text" name="documentno" id="documentno"
+                                                                class="form-control" placeholder="Document No" />
+                                                        </div>
+                                                        <span class="text-danger">
+                                                            <strong id="documentno-error" class="rmerror"></strong>
+                                                        </span>
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                                <!-- start of item Row -->
+                            </div>
+                            <div class="col-xl-5 col-lg-6 col-md-6 col-sm-12 col-12">
+                                <fieldset class="fset">
+                                    <legend>General Data</legend>
+
+                                    <div class="row">
+                                        <!-- Hidden Continue Field -->
+                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
+                                            <label for="continue" style="font-weight: bold; font-size: 14px;">
+                                                Continue <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="continue" id="continue" data-placeholder="Select continue">
+                                                <option value="" selected disabled></option>
+                                                <option value="Confirm">Confirm</option>
+                                                <option value="Cancel">Cancel</option>
+                                            </select>
                                             <span class="text-danger">
-                                                <strong id="documentno-error" class="rmerror"></strong>
+                                                <strong id="continue-error" class="rmerror"></strong>
                                             </span>
                                         </div>
 
+                                        <!-- Order By -->
                                         <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label style="font-size: 14px;">Order By</label>
-                                            <select name="ordered_by" id="ordered_by"
-                                                class="form-control form-control-lg select2"
-                                                data-placeholder="Select order by">
+                                            <label for="ordered_by" style="font-size: 14px;">Order By</label>
+                                            <select name="ordered_by" id="ordered_by" class="form-control form-control-lg select2" data-placeholder="Select order by">
                                                 @foreach ($users as $user)
-                                                    <option value="{{ $user->id }}"
-                                                        {{ $user->id == $currentUserId ? 'selected' : '' }}>
+                                                    <option value="{{ $user->id }}" {{ $user->id == $currentUserId ? 'selected' : '' }}>
                                                         {{ $user->FullName }}
                                                     </option>
                                                 @endforeach
                                             </select>
-
                                             <span class="text-danger">
                                                 <strong id="ordered_by-error" class="rmerror"></strong>
                                             </span>
                                         </div>
 
+                                        <!-- Order Date -->
                                         <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Delivery Station <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="directwarehouse" id="directwarehouse"
-                                                data-placeholder="Select station">
+                                            <label for="directorderdate" style="font-size: 14px;">
+                                                Order Date <b style="color:red;">*</b>
+                                            </label>
+                                            <div class="input-group input-group-merge">
+                                                <input type="text" name="directorderdate" id="directorderdate" class="form-control" placeholder="YYYY-MM-DD" />
+                                            </div>
+                                            <span class="text-danger">
+                                                <strong id="directorderdate-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Delivery Date -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="directdeliverydate" style="font-size: 14px;">
+                                                Delivery Date <b style="color:red;">*</b>
+                                            </label>
+                                            <div class="input-group input-group-merge">
+                                                <input type="text" name="directdeliverydate" id="directdeliverydate" class="form-control dr" placeholder="YYYY-MM-DD" />
+                                            </div>
+                                            <span class="text-danger">
+                                                <strong id="directdeliverydate-error" class="rmerror"></strong>
+                                            </span>
+                                        </div>
+
+                                        <!-- Delivery Station -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="directwarehouse" style="font-size: 14px;">
+                                                Delivery Station <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="directwarehouse" id="directwarehouse" data-placeholder="Select station">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($stores as $key)
                                                     <option value="{{ $key->id }}">{{ $key->Name }}</option>
@@ -328,211 +388,131 @@
                                             </span>
                                         </div>
 
-                                    </div>
-                                </fieldset>
-
-                                <!-- start of item Row -->
-
-                            </div>
-                            <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12">
-                                <fieldset class="fset">
-                                    <legend>General Data</legend>
-                                    <div class="row">
-
-                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
-                                            <label strong style="font-size: 14px;">continue<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="continue" id="continue" data-placeholder="select continue">
-                                                <option value="" selected disabled></option>
-                                                <option value="Confirm">Confirm</option>
-                                                <option value="Cancel">Cancel</option>
-                                            </select>
-                                            <span class="text-danger">
-                                                <strong id="continue-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Order Date <b
-                                                    style="color:red;">*</b></label>
-                                            <div class="input-group input-group-merge">
-                                                <input type="text" name="directorderdate" id="directorderdate"
-                                                    class="form-control" placeholder="YYYY-MM-DD" />
-                                            </div>
-                                            <span class="text-danger">
-                                                <strong id="directorderdate-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 errorclear">
-                                            <label strong style="font-size: 14px;">Delivery Date <b
-                                                    style="color:red;">*</b></label>
-                                            <div class="input-group input-group-merge">
-                                                <input type="text" name="directdeliverydate"
-                                                    id="directdeliverydate" class="form-control dr"
-                                                    placeholder="YYYY-MM-DD" />
-                                            </div>
-                                            <span class="text-danger">
-                                                <strong id="directdeliverydate-error" class="rmerror"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label style="font-size: 14px;">
+                                        <!-- Payment Type -->
+                                        <div class="col-xl-4 col-lg-4 col-md-6 col-sm-12 col-12 mb-2 errorclear">
+                                            <label for="paymenttype" style="font-size: 14px;">
                                                 Payment Type <b style="color:red;">*</b>
                                             </label>
-
-                                            <select class="select2 form-control form-control-lg selectclass w-100"
-                                                name="paymenttype" id="paymenttype"
-                                                data-placeholder="Select Payment Type">
+                                            <select class="select2 form-control form-control-lg selectclass w-100" name="paymenttype" id="paymenttype" data-placeholder="Select Payment Type">
                                                 <option value=""></option>
                                                 @foreach (config('dn_options.payment_type', []) as $key => $value)
                                                     <option value="{{ $key }}">{{ $value }}</option>
                                                 @endforeach
                                             </select>
-
                                             <span class="text-danger">
                                                 <strong id="paymenttype-error" class="rmerror"></strong>
                                             </span>
                                         </div>
 
-                                        <div class="col-xl-3 col-md-6 col-sm-12 mb-2 errorclear">
-                                            <label style="font-size: 14px;">
+                                        <!-- Payment Term -->
+                                        <div class="col-xl-4 col-md-6 col-sm-12 mb-2 errorclear">
+                                            <label for="directpaymenterm" style="font-size: 14px;">
                                                 Payment Term <b style="color:red;">*</b>
                                             </label>
-
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="directpaymenterm" id="directpaymenterm"
-                                                data-placeholder="Select Payment Term">
+                                            <select class="select2 form-control form-control-lg selectclass" name="directpaymenterm" id="directpaymenterm" data-placeholder="Select Payment Term">
                                                 <option value=""></option>
                                                 <option value="After Delivery">After Delivery</option>
                                                 <option value="Next 7 days">Next 7 days</option>
                                                 <option value="Next 15 days">Next 15 days</option>
                                                 <option value="Next 30 days">Next 30 days</option>
                                             </select>
-
                                             <span class="text-danger">
                                                 <strong id="directpaymenterm-error" class="rmerror"></strong>
                                             </span>
                                         </div>
 
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Header</label>
-                                            <div class="input-group input-group-merge">
-                                                <textarea class="form-control" id="headermemo" placeholder="Write memo here" name="headermemo"></textarea>
-                                            </div>
-                                            <span class="text-danger">
-                                                <strong id="memo-error"></strong>
-                                            </span>
-                                        </div>
-
-                                        <div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12 mb-2 errorclear">
-                                            <label strong style="font-size: 14px;">Footer</label>
-                                            <div class="input-group input-group-merge">
-                                                <textarea class="form-control" id="footermemo" placeholder="Write memo here" name="footermemo"></textarea>
-                                            </div>
-                                            <span class="text-danger">
-                                                <strong id="memo-error"></strong>
-                                            </span>
-                                        </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Commodity <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control" name="hiddencommudity"
-                                                id="hiddencommudity">
+                                        <!-- Hidden Commodity -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;" id="docfslabel">
+                                                Commodity <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control" name="hiddencommudity" id="hiddencommudity">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($woreda as $key)
                                                     <option title="{{ $key->id }}" value="{{ $key->id }}">
-                                                        {{ $key->Rgn_Name }}, {{ $key->Zone_Name }},
-                                                        {{ $key->Woreda_Name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-xl-3 col-lg-12" style="display: none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Item <b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control" name="hiddenitem" id="hiddenitem">
-                                                <option selected disabled value=""></option>
-                                                @foreach ($item as $key)
-                                                    <option title="{{ $key->Type }}" value="{{ $key->id }}">
-                                                        {{ $key->Code }} {{ $key->Name }} {{ $key->SKUNumber }}
+                                                        {{ $key->Rgn_Name }}, {{ $key->Zone_Name }}, {{ $key->Woreda_Name }}
                                                     </option>
                                                 @endforeach
                                             </select>
                                         </div>
+
+                                        <!-- Hidden UOM -->
                                         <div class="col-xl-4 col-md-6 col-sm-12 mb-2" style="display: none;">
-                                            <label strong style="font-size: 14px;">UOM<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control form-control-lg selectclass"
-                                                name="uom" id="uom" data-placeholder="select uom">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                UOM <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control form-control-lg selectclass" name="uom" id="uom" data-placeholder="Select UOM">
                                                 <option value="" selected disabled></option>
                                                 @foreach ($uom as $key)
-                                                    <option value="{{ $key->id }}"
-                                                        bagwieght={{ $key->bagweight }}
-                                                        title="{{ $key->uomamount }}">{{ $key->Name }}</option>
+                                                    <option value="{{ $key->id }}" data-bagweight="{{ $key->bagweight }}" title="{{ $key->uomamount }}">
+                                                        {{ $key->Name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                             <span class="text-danger">
                                                 <strong id="uom-error" class="rmerror"></strong>
                                             </span>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display: none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">UOM <b
-                                                    style="color:red;">*</b></label>
+
+                                        <!-- Secondary Hidden UOM -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display: none;">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                UOM <b style="color:red;">*</b>
+                                            </label>
                                             <select class="select2 form-control" name="hiddenuom" id="hiddenuom">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($uom as $key)
                                                     <option title="{{ $key->Name }}" value="{{ $key->id }}">
-                                                        {{ $key->Name }} </option>
+                                                        {{ $key->Name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Preparation</label>
-                                            <select class="select2 form-control" name="coffeeproccesstype"
-                                                id="coffeeproccesstype" data-placeholder="Proccess type">
-                                                <option selected disabled value=""></option>
 
+                                        <!-- Hidden Process Type -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">Preparation</label>
+                                            <select class="select2 form-control" name="coffeeproccesstype" id="coffeeproccesstype" data-placeholder="Process type">
+                                                <option selected disabled value=""></option>
                                                 @foreach ($proccesstype as $key)
                                                     <option value="{{ $key->ProcessTypeValue }}">
-                                                        {{ $key->ProcessType }}</option>
+                                                        {{ $key->ProcessType }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" id="cropYeardiv" style="display: none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Crop Year<b
-                                                    style="color:red;">*</b></label>
-                                            <select class="select2 form-control sr" name="cropYear" id="cropYear"
-                                                data-placeholder="crop year">
+
+                                        <!-- Hidden Crop Year -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" id="cropYeardiv" style="display: none;">
+                                            <label style="font-size: 14px; font-weight: bold;">
+                                                Crop Year <b style="color:red;">*</b>
+                                            </label>
+                                            <select class="select2 form-control sr" name="cropYear" id="cropYear" data-placeholder="Crop year">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($cropyear as $key)
-                                                    <option value="{{ $key->CropYear }}">{{ $key->CropYear }}
-                                                    </option>
+                                                    <option value="{{ $key->CropYear }}">{{ $key->CropYear }}</option>
                                                 @endforeach
                                             </select>
                                             <span class="text-danger">
                                                 <strong id="year-error" class="rmerror"></strong>
                                             </span>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">Coffee Grade
-                                            </label>
-                                            <select class="select2 form-control" name="coffeegrade" id="coffeegrade"
-                                                data-placeholder="coffee type">
+
+                                        <!-- Hidden Coffee Grade -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">Coffee Grade</label>
+                                            <select class="select2 form-control" name="coffeegrade" id="coffeegrade" data-placeholder="Coffee grade">
                                                 <option selected disabled value=""></option>
                                                 @foreach ($grade as $key)
-                                                    <option value="{{ $key->GradeValue }}">{{ $key->Grade }}
-                                                    </option>
+                                                    <option value="{{ $key->GradeValue }}">{{ $key->Grade }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
-                                        <div class="col-xl-3 col-lg-12" style="display:none;">
-                                            <label strong style="font-size: 14px;" id="docfslabel">PE Commodity
-                                            </label>
-                                            <select class="select2 form-control" name="pecommodity" id="pecommodity"
-                                                data-placeholder="Commodity">
 
+                                        <!-- Hidden PE Commodity -->
+                                        <div class="col-xl-3 col-lg-12 mb-2" style="display:none;">
+                                            <label style="font-size: 14px; font-weight: bold;">PE Commodity</label>
+                                            <select class="select2 form-control" name="pecommodity" id="pecommodity" data-placeholder="Commodity">
                                             </select>
                                         </div>
                                     </div>
@@ -623,32 +603,47 @@
                                                 </tr>
                                             </tfoot>
                                         </table>
-                                        <table id="goodsdynamictables" class="rtable mb-1" width="100%">
+                                        <table id="goodsdynamictables" class="rtable mb-1 w-100">
                                             <thead>
                                                 <tr>
-                                                    <th>#</th>
-                                                    <th>Item Name</th>
-                                                    <th>UOM</th>
-                                                    <th>Qty</th>
-                                                    <th>Unit Price</th>
-                                                    <th>Total Price</th>
-                                                    <th></th>
+                                                    <th scope="col">#</th>
+                                                    <th scope="col">
+                                                        Product Name <span class="text-danger">*</span>
+                                                    </th>
+                                                    <th scope="col">
+                                                        UOM <span class="text-danger">*</span>
+                                                    </th>
+                                                    <th scope="col">
+                                                        Qty <span class="text-danger">*</span>
+                                                    </th>
+                                                    <th scope="col">
+                                                        Unit Price <span class="text-danger">*</span>
+                                                    </th>
+                                                    <th scope="col">
+                                                        Sub Total
+                                                        <i class="fas fa-info-circle" title="Qty × Unit Price"></i>
+                                                    </th>
+                                                    <th scope="col">
+                                                        Tax Amount
+                                                        <i class="fas fa-info-circle" title="(Sub Total × Tax %) [0.00 if Taxable is unchecked]"></i>
+                                                    </th>
+                                                    <th scope="col">
+                                                        Total Amount
+                                                        <i class="fas fa-info-circle" title="Sub Total + Tax Amount"></i>
+                                                    </th>
+                                                    <th scope="col" aria-label="Actions"></th>
                                                 </tr>
                                             </thead>
-                                            <tbody></tbody>
+                                            <tbody>
+                                                <!-- Dynamic Rows Inserted Here via JS -->
+                                            </tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <th colspan="2"
-                                                        style="text-align:left;background-color: #FFFFFF;border:none;padding:0px;">
-                                                        <button type="button" name="goodadds" id="goodadds"
-                                                            class="btn btn-success btn-sm"><i
-                                                                data-feather='plus'></i>Add</button>
-                                                    </th>
-                                                    <th colspan="1" style="text-align: right;">Total</th>
-                                                    <th id="qtytotal"></th>
-                                                    <th id="unitpricetotal"></th>
-                                                    <th id="goodpricetotal"></th>
-                                                    <th></th>
+                                                    <td colspan="2" class="text-start bg-transparent border-0 p-0">
+                                                        <button type="button" name="goodadds" id="goodadds" class="btn btn-success btn-sm">
+                                                            <i data-feather="plus"></i> Add New
+                                                        </button>
+                                                    </td>
                                                 </tr>
                                             </tfoot>
                                         </table>
@@ -661,71 +656,45 @@
                             <div class="col-xl-9 col-lg-12">
                             </div>
                             <div class="col-xl-3 col-lg-12">
-                                <table style="width:100%;" id="directpricetable" class="rtable">
-                                    <tr>
-                                        <td style="text-align: right; width:50%;"><label strong
-                                                style="font-size: 16px;">Sub Total</label></td>
-                                        <td style="text-align: center; width:50%;"><label id="directsubtotalLbl"
-                                                class="lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label></td>
-                                    </tr>
-                                    <tr id="directtaxtr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong
-                                                style="font-size: 16px;">Tax(15%)</label></td>
-                                        <td style="text-align: center;"><label id="directtaxLbl" strong
-                                                style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directgrandtotaltr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">Grand
-                                                Total</label></td>
-                                        <td style="text-align: center;"><label id="directgrandtotalLbl" strong
-                                                style="font-size: 16px; font-weight: bold;" class="lbl"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directwitholdingTr" style="display: visible;">
-                                        <td style="text-align: right;"><label id="directwithodingTitleLbl" strong
-                                                style="font-size: 16px;">Withold(3%)</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="directwitholdingAmntLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directvatTr" style="display: visible;">
-                                        <td style="text-align: right;"><label id="vatTitleLbl" strong
-                                                style="font-size: 16px;">Vat</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="vatAmntLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr id="directnetpayTr" style="display: visible;">
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">Net
-                                                Pay</label></td>
-                                        <td style="text-align: center;">
-                                            <label id="directnetpayLbl" class="formattedNum lbl" strong
-                                                style="font-size: 16px; font-weight: bold;"></label>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: right;"><label strong style="font-size: 16px;">No. of
-                                                Items</label></td>
-                                        <td style="text-align: center;"><label id="directnumberofItemsLbl" strong
-                                                style="font-size: 16px; font-weight: bold;">0</label></td>
-                                    </tr>
-                                    <tr id="hidewitholdTr">
-                                        <td colspan="3" style="text-align: center;">
-                                            <div class="demo-inline-spacing">
-                                                <div class="custom-control custom-checkbox">
-                                                    <input type="checkbox" class="custom-control-input"
-                                                        id="directcustomCheck1" />
-                                                    <label class="custom-control-label"
-                                                        for="directcustomCheck1">Taxable</label>
-                                                </div>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </table>
+                                    <!-- Price Summary Table -->
+                                    <table style="width:100%; font-size: 12px;" id="directpricetable" class="rtable table-bordered m-0">
+                                        <tr>
+                                            <td style="text-align: right; width:50%;"><label class="form_lbl">Sub Total</label></td>
+                                            <td style="text-align: center; width:50%;"><label id="directsubtotalLbl" class="form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+                                        <tr id="directtaxtr">
+                                            <td style="text-align: right;"><label class="form_lbl">Tax (15%)</label></td>
+                                            <td style="text-align: center;"><label id="directtaxLbl" style="font-weight: bold;" class="form_lbl">0.00</label></td>
+                                        </tr>
+                                        <tr id="directgrandtotaltr">
+                                            <td style="text-align: right;"><label class="form_lbl">Grand Total</labelstyle=></td>
+                                            <td style="text-align: center;"><label id="directgrandtotalLbl" style="font-weight: bold;" class="form_lbl">0.00</label></td>
+                                        </tr>
+                                        <tr id="directwitholdingTr">
+                                            <td style="text-align: right;"><label id="directwithodingTitleLbl" class="form_lbl">Withholding (3%)</label></td>
+                                            <td style="text-align: center;"><label id="directwitholdingAmntLbl" class="formattedNum form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+                                        <tr id="directnetpayTr">
+                                            <td style="text-align: right;"><label class="form_lbl">Net Pay</label></td>
+                                            <td style="text-align: center;"><label id="directnetpayLbl" class="formattedNum form_lbl" style="font-weight: bold;">0.00</label></td>
+                                        </tr>
+
+                                    </table>
+                                    <!-- Checkbox Controls (Placed at the end of the Table) -->
+                                    <div class="d-flex align-items-center justify-content-center gap-1 mt-1 pt-1">
+                                        <div class="custom-control custom-checkbox mr-3">
+                                            <input type="checkbox" class="custom-control-input" id="directcustomCheck1" onchange="goodCalculateGrandTotal()" checked />
+                                            <label class="custom-control-label font-weight-bold" for="directcustomCheck1">Taxable (15%)</label>
+                                        </div>
+                                        <div class="custom-control custom-checkbox">
+                                            <input type="checkbox"
+                                                class="custom-control-input"
+                                                id="directcustomCheck2"
+                                                onchange="goodCalculateGrandTotal()"
+                                                disabled />
+                                            <label class="custom-control-label font-weight-bold" for="directcustomCheck2">Withholding (3%)</label>
+                                        </div>
+                                    </div>
                             </div>
                         </div>
                     </div>
@@ -751,17 +720,18 @@
             </div>
             <div class="modal-footer">
                 @can('PE-Add')
-                    <button id="savebutton" type="button" class="btn btn-outline-dark"><i id="savedicon"
-                            class="fa-sharp fa-solid fa-floppy-disk"></i> <span>Save</span></button>
+                    <button id="savebutton" type="button" class="btn btn-info">
+                        <span>Save</span>
+                    </button>
                 @endcan
-                <button id="closebutton" type="button" class="btn btn-outline-danger" data-dismiss="modal"><i
-                        class="fa-regular fa-xmark"></i> Close</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
+
 <div class="modal fade" id="docInfoModal" tabindex="-1" aria-labelledby="exampleModalScrollableTitle"
-    aria-hidden="true" data-backdrop="static" style="display: none;">
+    aria-hidden="true" data-backdrop="static" style="display: none;" role="dialog" aria-modal="true">
     <div class="modal-dialog modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -777,7 +747,6 @@
             <div class="modal-body scroll scrdiv">
                 <form id="holdInfo">
                     @csrf
-
                     <div class="col-12" id="docinfo-block">
                         <div class="row">
                             <div class="col-12">
@@ -796,7 +765,7 @@
                                     </div>
                                     <div class="collapse show infoscl shadow pl-1 pr-1">
                                         <div class="row mb-1">
-                                            <div class="col-xl-2 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0">
@@ -815,45 +784,60 @@
                                                                         style="font-weight: bold;"></label></td>
                                                             </tr>
                                                             <tr class="procurement_cl purchase_tr" id="reference_td">
-                                                                <td><label class="info_lbl">Reference No#</label></td>
+                                                                <td><label class="info_lbl">Reference</label></td>
                                                                 <td><label class="info_lbl" id="infoReferenceno"
                                                                         style="font-weight: bold;"></label></td>
                                                             </tr>
+                                                            <tr class="cmdtyclass">
+                                                                <td><label class="info_lbl">Commodity
+                                                                        Type</label></td>
+                                                                <td><label class="info_lbl"
+                                                                        id="infocommoditype"
+                                                                        style="font-weight: bold;"></label>
+                                                                </td>
+                                                            </tr>
+                                                            <tr class="cmdtyclass">
+                                                                <td><label class="info_lbl">Commodity
+                                                                        Source</label></td>
+                                                                <td><label class="info_lbl"
+                                                                        id="infocommoditysource"
+                                                                        style="font-weight: bold;"></label>
+                                                                </td>
+                                                            </tr>
+                                                            <tr class="cmdtyclass">
+                                                                <td><label class="info_lbl">Commodity
+                                                                        Status</label></td>
+                                                                <td><label class="info_lbl"
+                                                                        id="infocommoditystatus"
+                                                                        style="font-weight: bold;"></label>
+                                                                </td>
+                                                            </tr>
+
                                                         </table>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div
-                                                class="col-xl-7 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 allinfo">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1 allinfo">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0"><i class="fas fa-user"></i>
                                                             Supplier Information</h6>
                                                         <hr class="my-50">
                                                         <div class="row">
-                                                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
+                                                            <div class="col-12">
                                                                 <table class="infotbl"
                                                                     style="width:100%;font-size:12px;">
                                                                     <tr>
                                                                         <td><label class="info_lbl"
-                                                                                title="Customer Name">Name</label></td>
-                                                                        <td><label class="info_lbl" id="infsupname"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><label class="info_lbl"
-                                                                                title="Customer Code">Code</label></td>
+                                                                                title="Customer Code">ID</label></td>
                                                                         <td><label class="info_lbl" id="infosuppid"
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
                                                                     <tr>
                                                                         <td><label class="info_lbl"
-                                                                                title="Customer Category">Category</label>
-                                                                        </td>
-                                                                        <td><label class="info_lbl"
-                                                                                id="info_customer_category"
+                                                                                title="Customer Name">Name</label></td>
+                                                                        <td><label class="info_lbl" id="infsupname"
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
@@ -866,6 +850,16 @@
                                                                         </td>
                                                                     </tr>
                                                                     <tr>
+                                                                        <td><label class="info_lbl"
+                                                                                title="Customer Category">Category</label>
+                                                                        </td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="info_customer_category"
+                                                                                style="font-weight: bold;"></label>
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <tr>
                                                                         <td><label class="info_lbl">Document
                                                                                 No.</label></td>
                                                                         <td><label class="info_lbl" id="info_doc_no"
@@ -875,129 +869,17 @@
 
                                                                 </table>
                                                             </div>
-                                                            <div class="col-xl-6 col-12 mt-2">
-                                                                <div class="accordion" id="poTermsAccordion">
-                                                                    <!-- Header Terms Accordion -->
-                                                                    <div class="card border shadow-none mb-2">
-                                                                        <div class="card-header bg-light p-2"
-                                                                            id="headingHeader">
-                                                                            <h6 class="mb-0">
-                                                                                <button
-                                                                                    class="btn btn-link btn-block text-left text-dark font-weight-bold p-0 d-flex justify-content-between align-items-center"
-                                                                                    type="button"
-                                                                                    data-toggle="collapse"
-                                                                                    data-target="#collapseHeader"
-                                                                                    aria-expanded="true"
-                                                                                    aria-controls="collapseHeader"
-                                                                                    style="font-size: 13px; text-decoration: none;">
-                                                                                    <span><i
-                                                                                            class="bx bx-align-left text-muted mr-50"></i>Header
-                                                                                        Terms & Notes</span>
-                                                                                    <i class="bx bx-chevron-down"></i>
-                                                                                </button>
-                                                                            </h6>
-                                                                        </div>
-                                                                        <div id="collapseHeader" class="collapse show"
-                                                                            aria-labelledby="headingHeader"
-                                                                            data-parent="#poTermsAccordion">
-                                                                            <div class="card-body p-3 bg-white">
-                                                                                <p id="info_header"
-                                                                                    class="card-text text-secondary mb-0"
-                                                                                    style="font-size: 12.5px; line-height: 1.6; white-space: pre-line; max-height: 150px; overflow-y: auto;">
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
 
-                                                                    <!-- Footer Terms Accordion -->
-                                                                    <div class="card border shadow-none mb-0">
-                                                                        <div class="card-header bg-light p-2"
-                                                                            id="headingFooter">
-                                                                            <h6 class="mb-0">
-                                                                                <button
-                                                                                    class="btn btn-link btn-block text-left text-dark font-weight-bold p-0 d-flex justify-content-between align-items-center collapsed"
-                                                                                    type="button"
-                                                                                    data-toggle="collapse"
-                                                                                    data-target="#collapseFooter"
-                                                                                    aria-expanded="false"
-                                                                                    aria-controls="collapseFooter"
-                                                                                    style="font-size: 13px; text-decoration: none;">
-                                                                                    <span><i
-                                                                                            class="bx bx-align-right text-muted mr-50"></i>Footer
-                                                                                        Terms & Notes</span>
-                                                                                    <i class="bx bx-chevron-down"></i>
-                                                                                </button>
-                                                                            </h6>
-                                                                        </div>
-                                                                        <div id="collapseFooter" class="collapse"
-                                                                            aria-labelledby="headingFooter"
-                                                                            data-parent="#poTermsAccordion">
-                                                                            <div class="card-body p-3 bg-white">
-                                                                                <p id="info_footer"
-                                                                                    class="card-text text-secondary mb-0"
-                                                                                    style="font-size: 12.5px; line-height: 1.6; white-space: pre-line; max-height: 150px; overflow-y: auto;">
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1">
+                                            <div class="col-xl-4 col-lg-12 col-md-12 col-sm-12 col-12 mt-1 mb-1">
                                                 <div class="card shadow-none border m-0">
                                                     <div class="card-body">
                                                         <h6 class="card-title mb-0"><i class="fas fa-database"></i>
                                                             General Information</h6>
                                                         <hr class="my-50">
-                                                        <div class="row">
-                                                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
-                                                                <table class="infotbl"
-                                                                    style="width:100%;font-size:12px;">
-                                                                    <tr class="cmdtyclass">
-                                                                        <td><label class="info_lbl">Commodity
-                                                                                Type</label></td>
-                                                                        <td><label class="info_lbl"
-                                                                                id="infocommoditype"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr class="cmdtyclass">
-                                                                        <td><label class="info_lbl">Commodity
-                                                                                Source</label></td>
-                                                                        <td><label class="info_lbl"
-                                                                                id="infocommoditysource"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr class="cmdtyclass">
-                                                                        <td><label class="info_lbl">Commodity
-                                                                                Status</label></td>
-                                                                        <td><label class="info_lbl"
-                                                                                id="infocommoditystatus"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td><label class="info_lbl">Station</label>
-                                                                        </td>
-                                                                        <td><label class="info_lbl" id="infowarehouse"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr class="fl_class info_direct_ref">
-                                                                        <td><label class="info_lbl">Payment
-                                                                                Type</label></td>
-                                                                        <td><label class="info_lbl"
-                                                                                id="info_payment_type"
-                                                                                style="font-weight: bold;"></label>
-                                                                        </td>
-                                                                    </tr>
-                                                                </table>
-                                                            </div>
-                                                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12">
                                                                 <table class="infotbl"
                                                                     style="width:100%;font-size:12px;">
                                                                     <tr>
@@ -1022,8 +904,21 @@
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
-
-
+                                                                    <tr>
+                                                                <td><label class="info_lbl">Station</label>
+                                                                </td>
+                                                                <td><label class="info_lbl" id="infowarehouse"
+                                                                        style="font-weight: bold;"></label>
+                                                                </td>
+                                                            </tr>
+                                                                    <tr class="fl_class info_direct_ref">
+                                                                        <td><label class="info_lbl">Payment
+                                                                                Type</label></td>
+                                                                        <td><label class="info_lbl"
+                                                                                id="info_payment_type"
+                                                                                style="font-weight: bold;"></label>
+                                                                        </td>
+                                                                    </tr>
                                                                     <tr class="fl_class info_payment_direct_ref">
                                                                         <td><label class="info_lbl">Payment
                                                                                 Term</label></td>
@@ -1032,10 +927,7 @@
                                                                                 style="font-weight: bold;"></label>
                                                                         </td>
                                                                     </tr>
-
                                                                 </table>
-                                                            </div>
-                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1055,14 +947,14 @@
                                                 id="info_do_item_tab" data-toggle="tab" href="#info_do_item_view"
                                                 aria-controls="info_do_item_tab" role="tab" aria-selected="true"
                                                 title="Items"><i class="fas fa-database"></i><span
-                                                    class="tab-text">Product / Actual</span></a>
+                                                    class="tab-text">Product</span></a>
                                         </li>
                                         <li class="nav-item formnavitm note">
                                             <a class="nav-link do-tabs tab-title" id="info_do_doc_tab"
                                                 data-toggle="tab" href="#info_do_doc_view"
                                                 aria-controls="info_do_doc_tab" role="tab" aria-selected="true"
                                                 title="Documents"><i class="fas fa-file-alt"></i><span
-                                                    class="tab-text">Documents</span></a>
+                                                    class="tab-text">Others</span></a>
                                         </li>
                                     </ul>
                                     <div class="tab-content formtabcon" style="margin-top:-14px;">
@@ -1078,31 +970,22 @@
                                                 </div>
                                                 <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
                                                     <div class="directgoodsinfodatatablesdiv">
-                                                        <table id="directgoodsinfodatatables"
-                                                            class="display table-bordered table-striped table-hover dt-responsive mb-0">
+                                                        <table id="directgoodsinfodatatables" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width: 100%;">
                                                             <thead>
                                                                 <tr>
                                                                     <th>#</th>
-                                                                    <th>Item Code</th>
-                                                                    <th>Item Name</th>
+                                                                    <th>Product Code</th>
+                                                                    <th>Product Name</th>
                                                                     <th>Barcode</th>
                                                                     <th>UOM</th>
                                                                     <th>QTY.</th>
                                                                     <th>Unit Price</th>
-                                                                    <th>Total</th>
-                                                                    <th></th>
+                                                                    <th>Subtotal <i class="fas fa-info-circle" title="Qty × Unit Price"></i></th>
+                                                                    <th>Tax <i class="fas fa-info-circle" title="(Sub Total × Tax %) [0.00 if Taxable is unchecked]"></i></th>
+                                                                    <th>Total <i class="fas fa-info-circle" title="Sub Total + Tax Amount"></i></th>
+                                                                    <th>Action</th>
                                                                 </tr>
                                                             </thead>
-                                                            <tfoot>
-                                                                <tr>
-                                                                    <th colspan="5" style="text-align: right;">
-                                                                        Total</th>
-                                                                    <th id="infoqtytotal"></th>
-                                                                    <th id="infounitpreicetotal"></th>
-                                                                    <th id="infototal"></th>
-                                                                    <th></th>
-                                                                </tr>
-                                                            </tfoot>
                                                         </table>
                                                     </div>
 
@@ -1161,110 +1044,175 @@
                                                         class="rtable">
                                                         <tr>
                                                             <td style="text-align: right; width:50%;"><label strong
-                                                                    style="font-size: 16px;">Sub Total</label></td>
+                                                                    >Sub Total</label></td>
                                                             <td style="text-align: center; width:50%;"><label
                                                                     id="directinfosubtotalLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="supplierinfotaxtr" style="display: visible;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Tax(15%)</label></td>
+                                                                >Tax(15%)</label></td>
                                                             <td style="text-align: center;"><label
                                                                     id="directinfotaxLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="supplierinforandtotaltr" style="display: visible;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Grand Total</label></td>
+                                                                    >Grand Total</label></td>
                                                             <td style="text-align: center;"><label
                                                                     id="directinfograndtotalLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="visibleinfowitholdingTr" style="display: visible;">
                                                             <td style="text-align: right;"><label
                                                                     id="withodingTitleLbl" strong
-                                                                    style="font-size: 16px;">Withold(3%)</label></td>
+                                                                    >Withold(3%)</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfowitholdingAmntLbl"
                                                                     class="formattedNum" strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="directinfovatTr" style="display: none;">
                                                             <td style="text-align: right;"><label
                                                                     id="supplierinfovatTitleLbl" strong
-                                                                    style="font-size: 16px;">Vat</label></td>
+                                                                    >Vat</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfovatAmntLbl" class="formattedNum"
                                                                     strong
-                                                                    style="font-size: 16px; font-weight: bold;"></label>
+                                                                    style="font-weight: bold;"></label>
                                                             </td>
                                                         </tr>
                                                         <tr id="directinfonetpayTr" style="display: none;">
                                                             <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">Net Pay</label></td>
+                                                                    >Net Pay</label></td>
                                                             <td style="text-align: center;">
                                                                 <label id="directinfonetpayLbl" class="formattedNum"
-                                                                    strong style="font-size: 16px; font-weight: bold;"
+                                                                    strong style="font-weight: bold;"
                                                                     class="lbl"></label>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align: right;"><label strong
-                                                                    style="font-size: 16px;">No. of Items</label></td>
-                                                            <td style="text-align: center;"><label
-                                                                    id="directinfonumberofItemsLbl" strong
-                                                                    style="font-size: 16px; font-weight: bold;">0</label>
                                                             </td>
                                                         </tr>
                                                     </table>
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="tab-pane do-view tab-view border" id="info_do_doc_view"
-                                            aria-labelledby="info_do_doc_view" role="tabpanel">
-                                            <div class="row mt-0 pr-1 pl-1 pb-1">
-                                                <div
-                                                    class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 section-path">
-                                                    <div class="breadcrumb-path">
-                                                        <div class="crumb active"><a>Documents</a></div>
+
+                                        <div class="tab-pane do-view tab-view border" id="info_do_doc_view" aria-labelledby="info_do_doc_view" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-12 col-md-3 col-lg-2 col-xl-2 border-right bg-light-50">
+                                                        <div class="nav nav-fill flex-row flex-md-column nav-tabs text-left w-100 p-1"
+                                                            id="v-tabs-modules" role="tablist"
+                                                            aria-orientation="vertical">
+                                                            <a class="nav-link mod-vertical-tab verticalinfo tab-title active-tab-title ver-cus-tab"
+                                                                id="v-pills-documents-tab"
+                                                                data-toggle="tab"
+                                                                href="#v-pills-documents"
+                                                                role="tab"
+                                                                aria-controls="v-pills-documents"
+                                                                aria-selected="true"
+                                                                title="Consultation">
+                                                                    <i class="fas fa-user-md" aria-hidden="true"></i>
+                                                                    <span class="tab-text">Documents</span>
+                                                            </a>
+                                                            <a class="nav-link active mod-vertical-tab verticalinfo tab-title ver-cus-tab"
+                                                                id="v-pills-terms-tab"
+                                                                data-toggle="tab"
+                                                                href="#v-pills-terms" role="tab"
+                                                                aria-controls="general-tab"
+                                                                aria-selected="false"
+                                                                title="Terms and Conditions">
+                                                                <i class="fas fa-notes-medical"></i>
+                                                                <span class="tab-text">Terms and Conditions</span>
+                                                            </a>
+
+                                                        </div>
+                                                    </div>
+                                                    <!-- Right Tab Content Area -->
+                                                    <div class="col-md-9 col-12 mt-1">
+                                                        <div class="tab-content" id="v-pills-tabContent">
+                                                            <!-- Panel 1: Documents -->
+                                                            <div class="tab-pane fade show active" id="v-pills-documents" role="tabpanel" aria-labelledby="v-pills-documents-tab">
+                                                                <div class="row mt-0 pr-1 pl-1 pb-1">
+                                                                    <div class="col-12 section-path pl-1 pr-1">
+                                                                        <div class="breadcrumb-path mb-2">
+                                                                            <div class="crumb active"><a>Documents</a></div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <table id="info-document-datatable"
+                                                                            class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
+                                                                            style="width: 100%;">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th style="display: none;"></th>
+                                                                                    <th style="width:3%;">#</th>
+                                                                                    <th style="width:13%;">Type</th>
+                                                                                    <th style="width:10%;">Date</th>
+                                                                                    <th style="width:40%;">Document</th>
+                                                                                    <th style="width:24%;">Remark</th>
+                                                                                    <th style="width:10%;">Status</th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody class="table table-sm"></tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <!-- Panel 2: Terms and Conditions -->
+                                                            <div class="tab-pane fade" id="v-pills-terms" role="tabpanel" aria-labelledby="v-pills-terms-tab">
+                                                                <div class="row mt-0 pr-1 pl-1 pb-1">
+                                                                    <div class="col-12 section-path pl-1 pr-1">
+                                                                        <div class="breadcrumb-path mb-2">
+                                                                            <div class="crumb active"><a>Others Documents</a></div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-12">
+                                                                        <div class="row">
+                                                                            <div class="col-12 mb-2">
+                                                                                <div class="divider">
+                                                                                    <div class="divider-text fw-bold">Terms and Conditions</div>
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- Header Info Display -->
+                                                                            <div class="col-md-6 col-12">
+                                                                                <span class="form-label fw-bold d-block">Header</span>
+                                                                                <div id="info_header"
+                                                                                    class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
+                                                                                    style="white-space: pre-line; max-height: 80px; min-height: 60px;">
+                                                                                    <!-- Header content dynamically inserted here -->
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- Footer Info Display -->
+                                                                            <div class="col-md-6 col-12">
+                                                                                <span class="form-label fw-bold d-block">Footer</span>
+                                                                                <div id="info_footer"
+                                                                                    class="p-2 border rounded bg-light text-body text-break overflow-auto style-preserve-lines"
+                                                                                    style="white-space: pre-line; max-height: 80px; min-height: 60px;">
+                                                                                    <!-- Footer content dynamically inserted here -->
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                                <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
-                                                    <table id="info-document-datatable"
-                                                        class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0 info_datatable"
-                                                        style="width: 100%;">
-                                                        <thead>
-                                                            <tr>
-                                                                <th style="display: none;"></th>
-                                                                <th style="width:3%;">#</th>
-                                                                <th style="width:13%;">Type</th>
-                                                                <th style="width:10%;">Date</th>
-                                                                <th style="width:40%;">Document</th>
-                                                                <th style="width:24%;">Remark</th>
-                                                                <th style="width:10%;">Status</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody class="table table-sm"></tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                        </div>
-                    </div>
+                    </div> <!-- END of docinfo-block -->
                 </form>
-            </div>
+            </div> <!-- END of modal-body -->
+
             <div class="modal-footer">
                 <!-- DIRECT FOOTER -->
-                <div class="col-12" id="directfooter">
+                <div class="col-12" id="directfooter" style="display: block;">
                     <div class="row align-items-center">
                         <!-- Hidden Inputs -->
                         <input type="hidden" class="form-control" name="recordIds" id="recordIds" readonly />
@@ -1394,16 +1342,16 @@
 
                         <!-- Right / Modal Close -->
                         <div class="col-6 text-right">
-                            <button id="closebutton" type="button" class="btn btn-danger" data-dismiss="modal"
+                            <button id="closebuttonDirect" type="button" class="btn btn-danger" data-dismiss="modal"
                                 onclick="refreshmaintables();">
-                                </i> Close
+                                Close
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- PE FOOTER -->
-                <div class="col-12" id="pefooter">
+                <div class="col-12" id="pefooter" style="display: none;">
                     <div class="row align-items-center">
                         <!-- Hidden Inputs -->
                         <input type="hidden" class="form-control" name="supplierrecordIds"
@@ -1509,15 +1457,17 @@
 
                         <!-- Right / Modal Close -->
                         <div class="col-6 text-right">
-                            <button id="closebutton" type="button" class="btn btn-danger"
-                                data-dismiss="modal">Close</button>
+                            <button id="closebuttonPe" type="button" class="btn btn-danger"
+                                data-dismiss="modal" onclick="refreshmaintables();">
+                                Close
+                            </button>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
+            </div> <!-- END of modal-footer -->
+        </div> <!-- END of modal-content -->
+    </div> <!-- END of modal-dialog -->
+</div> <!-- END of modal -->
 
 <div class="modal modal-slide-in event-sidebar fade" id="informationordermodals" data-keyboard="false"
     data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="myModalLabel33" aria-hidden="true"
@@ -2028,7 +1978,7 @@
                 <div class="modal-footer">
                     <button id="povoidbutton" type="button" class="btn btn-outline-dark"><i
                             class="fa-solid fa-trash"></i> <span>Void</span></button>
-                    <button id="closebutton" type="button" class="btn btn-outline-danger" data-dismiss="modal"
+                    <button type="button" class="btn btn-outline-danger" data-dismiss="modal"
                         onclick="clearvoiderror();"><i class="fa-regular fa-xmark"></i> Close</button>
                 </div>
             </form>
@@ -2069,7 +2019,7 @@
                 <div class="modal-footer">
                     <button id="supplierpovoidbutton" type="button" class="btn btn-outline-dark"><i
                             class="fa-solid fa-trash"></i> <span>Void</span></button>
-                    <button id="closebutton" type="button" class="btn btn-outline-danger" data-dismiss="modal"
+                    <button type="button" class="btn btn-outline-danger" data-dismiss="modal"
                         onclick="clearvoiderror();"><i class="fa-regular fa-xmark"></i> Close</button>
                 </div>
             </form>
@@ -2448,7 +2398,7 @@ style="overflow-y:scroll;">
                     id="peevalsupplierid" readonly="true" />
                 <input type="hidden" placeholder="" class="form-control" name="peevalstatus"
                     id="peevalstatus" readonly="true" />
-                <button id="closebutton" type="button" class="btn btn-outline-danger"
+                <button type="button" class="btn btn-outline-danger"
                     onclick="pocollapseshow();" data-dismiss="modal"><i class="fa-regular fa-xmark"></i>
                     Close</button>
             </div>
@@ -3116,11 +3066,8 @@ function assigncheckboxstatus(status) {
 
         function setvaluestoempty() {
             // Show modal and set title
-            $("#exampleModalScrollable").modal('show');
-            $('#exampleModalScrollableTitleadd').html('Add Purchase Order');
-            $("#savedicon").removeClass("fa-sharp fa-solid fa-floppy-disk");
-            $("#savedicon").removeClass("fa-duotone fa-pen");
-            $("#savedicon").addClass("fa-duotone fa-pen");
+            $("#add-purchase-order-modal").modal('show');
+            $('#add-purchase-order-modalTitleadd').html('Add Purchase Order');
             $("#savebutton").find('span').text("Save");
             // Hide unnecessary elements
             hideElements();
@@ -3216,7 +3163,7 @@ function assigncheckboxstatus(status) {
             $("#directdynamicTablecommdity > tbody").empty();
             // Reset labels and totals
             $('.lbl').html('0.00');
-            $('#directnumberofItemsLbl').html('0');
+
             $('#directpricetable').hide();
         }
 
@@ -3446,110 +3393,193 @@ function assigncheckboxstatus(status) {
             renumberRows('Commodity');
         });
 
-        $("#goodadds").on('click', function() {
-            var tdValue = -1;
-            var inputValue = -1;
-            const lastRowValues = [];
-            const lastRow = $('#goodsdynamictables > tbody tr:last');
-            lastRow.find('td').each(function() { // Get the value of the <td> element
-                tdValue = $(this).text().trim(); // For text content
-                inputValue = $(this).find('input, select')
-            .val(); // If the <td> contains an input, select, or other form element, get its value instead
-                lastRowValues.push(inputValue || tdValue); // Push the value to the array
-            });
-            if (inputValue != -1) {
-
-                var itemids = $('#itemNameSl' + inputValue).val() || 0;
-                if (itemids == 0) {
-                    $('#select2-itemNameSl' + inputValue + '-container').parent().css('background-color',
-                        errorcolor);
-                    toastrMessage('error', 'Please select item from highlighted field', 'Error');
-                } else {
-                    appendynamictables();
+$("#goodadds").on('click', function () {
+    let hasError = false;
+    // 1. Validate Reference Dropdown (#reference)
+    const $refSelect = $('#reference');
+    const refValue = $refSelect.val();
+    if (!refValue || refValue === '') {
+        $refSelect.next('.select2-container').find('.select2-selection').css('background-color', errorcolor);
+        hasError = true;
+    } else {
+        $refSelect.next('.select2-container').find('.select2-selection').css('background-color', '');
+    }
+    // 2. Validate Item Selection in the Last Row (if a row exists)
+    const $lastRow = $('#goodsdynamictables > tbody tr:last');
+    if ($lastRow.length > 0) {
+        const $itemSelect = $lastRow.find('.eName');
+        const itemId = $itemSelect.val() || 0;
+        if (!itemId || itemId == 0) {
+            $itemSelect.next('.select2-container').find('.select2-selection').css('background-color', errorcolor);
+            hasError = true;
+        } else {
+            $itemSelect.next('.select2-container').find('.select2-selection').css('background-color', '');
+        }
+    }
+    // 3. Halt execution if validation fails
+    if (hasError) {
+        toastr.error(
+                'Please select both Reference to add the products.',
+                'Error',
+                {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 6000,
+                    extendedTimeOut: 2000,
+                    preventDuplicates: true,
+                    preventOpenDuplicates: true
                 }
-            } else {
-                appendynamictables();
-            }
-        });
-
+            );
+        return;
+    }
+    // 4. Append new row if all validation passes
+    appendynamictables();
+});
         function appendynamictables() {
             ++jj;
             ++mm;
             goodsappendtable(jj, mm);
             renumberRows('Goods');
-            for (let k = 1; k <= mm; k++) {
-                const selectedVal = $('#itemNameSl' + k).val();
-                if (selectedVal) {
-                    $('#itemNameSl' + mm + " option[value='" + selectedVal + "']").remove();
-                }
-            }
         }
-
         $(document).on('click', '.remove-tr', function() {
             $(this).parents('tr').remove();
             directCalculateGrandTotal();
             renumberRows('Commodity');
         });
-
         $(document).on('click', '.goodsremove-tr', function() {
             $(this).parents('tr').remove();
             goodCalculateGrandTotal();
             renumberRows('Goods');
         });
-
-
         function renumberRows(type) {
             var ind;
             switch (type) {
                 case 'Goods':
                     $('#goodsdynamictables > tbody > tr').each(function(index, el) {
                         $(this).children('td').first().text(++index);
-                        $('#directnumberofItemsLbl').html(index);
                         ind = index;
                         jj = ind;
                     });
                     break;
-
                 default:
                     $('#directdynamicTablecommdity > tbody > tr').each(function(index, el) {
                         $(this).children('td').first().text(++index);
-                        $('#directnumberofItemsLbl').html(index);
                         ind = index;
                         jj = ind;
                     });
                     break;
             }
-
         }
 
-        function goodsappendtable(jj, mm) {
-            const tables = `<tr id="row${jj}">
-                        <td style="text-align:center;">${jj}</td>
-                        <td><select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select></td>
-                        <td><select id="uom${mm}" class="select2 form-control uom" onchange="goodchanges(this)" name="row[${mm}][uom]"></select></td>
-                        <td><input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" class="goodqty form-control" onkeyup="goodCalculateTotal(this)" onkeypress="return ValidateNum(event);"/></td>
-                        <td><input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" class="goodprice form-control" onkeyup="goodCalculateTotal(this)" onkeypress="return ValidateNum(event);"/></td>
-                        <td><input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" class="goodtotal form-control" onkeypress="return ValidateNum(event);" readonly/></td>
-                        <td style="text-align:center;background-color:#efefef;">
-                            <a type="button"><i class="fa fa-info-circle text-primary viewiteminfo" title="Item Information"></i></a>
-                            <button type="button" class="btn btn-lignt btn-sm goodsremove-tr"><i class="fa-sharp fa-solid fa-x" style="color: #f03000;"></i></button>
-                            </td>
-                        <td style="display:none;"><input type="text" name="row[${mm}][vals]" id="directvals${mm}" class="goodsdirectvals form-control" readonly="true" style="font-weight:bold;" value="${mm}"/></td>
-                    </tr>`;
-            $("#goodsdynamictables > tbody").append(tables);
-            const itemoption = $("#hiddenitem > option").clone();
-            $(`#itemNameSl${mm}`).append(itemoption);
-            $(`#itemNameSl${mm}`).select2({
-                placeholder: "Select Goods"
-            });
+function goodsappendtable(jj, mm) {
+    // 1. Generate Row Template
+    const tableRowHtml = buildGoodsTableRowHtml(jj, mm);
+    // 2. Append to Table Body
+    $("#goodsdynamictables > tbody").append(tableRowHtml);
+    // 3. Initialize Select2 Controls
+    initItemNameSelect2(mm);
+    initUomSelect2(mm);
+}
+function buildGoodsTableRowHtml(jj, mm) {
+    return `
+        <tr id="row${jj}">
+            <td style="text-align:center; width: 2%;">${jj}</td>
+            <td style="min-width: 220px; width: 25%;">
+                <select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select>
+            </td>
+            <td style="min-width: 120px; width: 12%;">
+                <select id="uom${mm}" class="select2 form-control uom" onchange="goodchanges(this)" name="row[${mm}][uom]"></select>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" class="goodqty form-control" onkeypress="return ValidateNum(event);"/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" class="goodprice form-control" onkeypress="return ValidateNum(event);"/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][beforetax]" placeholder="Sub Total" id="goodbeforetax${mm}" class="goodbeforetax form-control" readonly/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][taxamount]" placeholder="Tax Amount" id="goodtaxamount${mm}" class="goodtaxamount form-control" readonly/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" class="goodtotal form-control" readonly/>
+            </td>
+            <td style="text-align:center; width: 80px;">
+                <a type="button" data-toggle="modal" data-target="#itemInfoModal" data-backdrop="static">
+                    <i class="fas fa-info-circle viewiteminfo" title="Item Information" style="color: #82868b;"></i>
+                </a>
+                <button type="button" class="btn btn-light btn-sm goodsremove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF">
+                    <i class="fa-sharp fa-solid fa-x" style="color: #f03000;"></i>
 
-            const uomoption = $("#hiddenuom > option").clone();
-            $(`#uom${mm}`).append(uomoption);
-            $(`#uom${mm}`).select2({
-                placeholder: "Select UOM"
-            });
+                </button>
+            </td>
+            <td style="display:none;">
+                <input type="text" name="row[${mm}][vals]" id="directvals${mm}" class="goodsdirectvals form-control" readonly style="font-weight:bold;" value="${mm}"/>
+            </td>
+        </tr>`;
+}
+function initItemNameSelect2(mm) {
+    $(`#itemNameSl${mm}`).select2({
+        placeholder: "Select Goods",
+        allowClear: true,
+        dropdownParent: $('#add-purchase-order-modal'),
+        ajax: {
+            url: "{{ route('po.items.ajax') }}",
+            dataType: 'json',
+            delay: 300,
+            data: function (params) {
+                // Collect all currently selected item IDs from other rows
+                let selectedItems = [];
+                $('.eName').not(`#itemNameSl${mm}`).each(function () {
+                    let val = $(this).val();
+                    if (val) {
+                        selectedItems.push(val);
+                    }
+                });
 
+                return {
+                    term: params.term,
+                    page: params.page || 1,
+                    selected_ids: selectedItems // Send array of selected IDs to backend
+                };
+            },
+            processResults: function (data, params) {
+                params.page = params.page || 1;
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: data.pagination.more
+                    }
+                };
+            },
+            cache: true
+        },
+        minimumInputLength: 0,
+        // Attach the tax_type_id directly to the option element's data attribute
+        templateSelection: function (container) {
+            if (container.element && container.tax_type_id !== undefined) {
+                $(container.element).attr('data-taxtypeid', container.tax_type_id);
+            }
+            return container.text;
         }
+    });
+}
+
+/**
+ * Configures the UOM Select2 dropdown using cloned static options.
+ * @param {number|string} mm - Row identifier
+ */
+function initUomSelect2(mm) {
+    const $uomSelect = $(`#uom${mm}`);
+    const uomOptions = $("#hiddenuom > option").clone();
+
+    $uomSelect.empty().append(uomOptions);
+    $uomSelect.select2({
+        placeholder: "Select UOM",
+        dropdownParent: $('#add-purchase-order-modal')
+    });
+}
 
         function goodchanges(ele) {
             var itemid = $(ele).closest('tr').find('.eName').val();
@@ -3654,81 +3684,152 @@ function assigncheckboxstatus(status) {
 
         }
 
-        function directappendgoodlist(params) {
-            let jj = 0;
-            const $tbody = $("#goodsdynamictables > tbody");
-            $tbody.empty(); // Clear the table body
-            $.each(params, function(index, value) {
-                ++jj;
-                ++mm;
-                // Generate and append the table row
-                const tableRow = generateTableRow(jj, mm, value);
-                $tbody.append(tableRow);
-                // Populate and configure the item dropdown
-                configureItemDropdown(mm, value);
-                // Populate and configure the UOM dropdown
-                configureUomDropdown(mm, value);
-            });
-            // Update UI and calculate totals
-            updateUI();
+function directappendgoodlist(params) {
+    let jj = 0;
+    const $tbody = $("#goodsdynamictables > tbody");
+    $tbody.empty();
+
+    if (!Array.isArray(params) || params.length === 0) {
+        if (typeof updateUI === 'function') updateUI();
+        return;
+    }
+
+    $.each(params, function (index, value) {
+        ++jj;
+        ++mm;
+
+        // 1. Append Row
+        const tableRow = generateTableRow(jj, mm, value);
+        $tbody.append(tableRow);
+
+        // 2. Configure Dropdowns
+        configureItemDropdown(mm, value);
+        configureUomDropdown(mm, value);
+
+        // 3. Check tax checkbox if tax > 0 on any loaded item
+        if (parseFloat(value.tax) > 0) {
+            $('#directcustomCheck1').prop('checked', true);
         }
 
-        function generateTableRow(jj, mm, value) {
-            return `
+        // 4. Trigger total calculation preserving existing tax amount
+        const $rowQtyInput = $(`#goodqty${mm}`);
+        goodCalculateTotal($rowQtyInput, true); // <--- Pass `isInit = true`
+    });
+
+    if (typeof goodCalculateGrandTotal === 'function') {
+        goodCalculateGrandTotal();
+    }
+
+    if (typeof updateUI === 'function') {
+        updateUI();
+    }
+}
+
+/**
+ * Generates the HTML string for a single table row.
+ */
+function generateTableRow(jj, mm, value) {
+    // Parse numeric values with fallbacks
+    const qty = parseFloat(value.qty) || 0;
+    const price = parseFloat(value.price) || 0;
+    const subtotal = parseFloat(value.beforetax) || (qty * price);
+    const taxamount = parseFloat(value.tax) || 0;
+    const total = parseFloat(value.Total) || (subtotal + taxamount);
+
+    return `
         <tr id="row${jj}">
-            <td style="text-align:center;">${jj}</td>
-            <td><select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select></td>
-            <td><select id="uom${mm}" class="select2 form-control uom" onchange="goodchanges(this)" name="row[${mm}][uom]"></select></td>
-            <td><input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" value="${value.qty}" class="goodqty form-control" onkeyup="goodCalculateTotal(this)" onkeypress="return ValidateNum(event);"/></td>
-            <td><input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" value="${value.price}" class="goodprice form-control" onkeyup="goodCalculateTotal(this)" onkeypress="return ValidateNum(event);"/></td>
-            <td><input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" value="${value.Total}" class="goodtotal form-control" onkeypress="return ValidateNum(event);" readonly/></td>
-            <td style="text-align:center;background-color:#efefef;">
-                <a type="button"><i class="fa fa-info-circle text-primary viewiteminfo" title="Item Information"></i></a>
-                <button type="button" class="btn btn-lignt btn-sm goodsremove-tr">
+            <td style="text-align:center; width:2%;">${jj}</td>
+            <td style="min-width: 220px; width: 25%;">
+                <select id="itemNameSl${mm}" class="select2 form-control form-control-lg eName" onchange="goodchanges(this)" name="row[${mm}][itemid]"></select>
+            </td>
+            <td style="min-width: 120px; width: 12%;">
+                <select id="uom${mm}" class="select2 form-control uom" onchange="goodchanges(this)" name="row[${mm}][uom]"></select>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][qauntity]" placeholder="Quantity" id="goodqty${mm}" value="${qty}" class="goodqty form-control" onkeypress="return ValidateNum(event);" oninput="goodCalculateTotal(this)"/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][unitprice]" placeholder="Price" id="goodprice${mm}" value="${price}" class="goodprice form-control" onkeypress="return ValidateNum(event);" oninput="goodCalculateTotal(this)"/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][beforetax]" placeholder="Sub Total" id="goodbeforetax${mm}" value="${subtotal.toFixed(2)}" class="goodbeforetax form-control" readonly/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][taxamount]" placeholder="Tax Amount" id="goodtaxamount${mm}" value="${taxamount.toFixed(2)}" class="goodtaxamount form-control" readonly/>
+            </td>
+            <td style="width: 10%;">
+                <input type="text" name="row[${mm}][total]" placeholder="Total" id="goodtotal${mm}" value="${total.toFixed(2)}" class="goodtotal form-control" readonly/>
+            </td>
+            <td style="text-align:center; width: 80px;">
+                <a type="button" data-toggle="modal" data-target="#itemInfoModal" data-backdrop="static">
+                    <i class="fas fa-info-circle viewiteminfo" title="Item Information" style="color: #82868b;"></i>
+                </a>
+                <button type="button" class="btn btn-light btn-sm goodsremove-tr" style="color:#ea5455;background-color:#FFFFFF;border-color:#FFFFFF">
                     <i class="fa-sharp fa-solid fa-x" style="color: #f03000;"></i>
                 </button>
             </td>
             <td style="display:none;">
-                <input type="text" name="row[${mm}][vals]" id="directvals${mm}" class="goodsdirectvals form-control" readonly="true" style="font-weight:bold;" value="${mm}"/>
+                <input type="text" name="row[${mm}][vals]" id="directvals${mm}" class="goodsdirectvals form-control" readonly style="font-weight:bold;" value="${mm}"/>
             </td>
-        </tr>
-    `;
+        </tr>`;
+}
+
+/**
+ * Configures the Item Name Select2 dropdown using dynamic AJAX search (po.items.ajax).
+ */
+function configureItemDropdown(mm, value) {
+    const $itemDropdown = $(`#itemNameSl${mm}`);
+
+    if (typeof initItemNameSelect2 === 'function') {
+        initItemNameSelect2(mm);
+    }
+
+    if (value && value.itemid) {
+        const itemText = value.item || 'Selected Item';
+
+        // 1. Resolve tax rate from TaxTypeId or calculate implicit tax rate if missing
+        let taxTypeId = parseFloat(value.TaxTypeId || value.taxtypeid) || 0;
+
+        // Fallback: If tax exists in the record (e.g. 300 tax on 2000 subtotal), infer tax rate (15%)
+        if (taxTypeId === 0 && parseFloat(value.tax) > 0 && parseFloat(value.beforetax) > 0) {
+            taxTypeId = (parseFloat(value.tax) / parseFloat(value.beforetax)) * 100;
         }
 
-        function configureItemDropdown(mm, value) {
-            const $itemDropdown = $(`#itemNameSl${mm}`);
-            const options = $("#hiddenitem > option").clone(); // Clone hidden options
-            const selectedOption =
-            `<option selected value="${value.itemid}">${value.item}</option>`; // Create selected option
-            // Append options, remove the selected one (if it exists), and re-append it as selected
-            $itemDropdown.append(options);
-            $(`#itemNameSl${mm} option[value='${value.itemid}']`).remove();
-            $itemDropdown.append(selectedOption).select2();
-        }
+        // 2. Append option with data-taxtypeid
+        const preSelectedOption = new Option(itemText, value.itemid, true, true);
+        $(preSelectedOption).attr('data-taxtypeid', taxTypeId);
 
-        function configureUomDropdown(mm, value) {
-            const $uomDropdown = $(`#uom${mm}`);
-            const uomOptions = $("#hiddenuom > option").clone(); // Clone hidden UOM options
-            const selectedUom =
-            `<option selected value="${value.uomid}">${value.uomname}</option>`; // Create selected UOM option
-            // Append UOM options, remove the selected one (if it exists), and re-append it as selected
-            $uomDropdown.append(uomOptions);
-            $(`#uom${mm} option[value='${value.uomid}']`).remove();
-            $uomDropdown.append(selectedUom).select2();
-            // Disable all options except the selected one
-            $uomDropdown.find('option').not(':selected').prop('disabled', true);
-            // Prevent dropdown from opening if no other options are enabled
-            $uomDropdown.on('select2:opening', function(e) {
-                if ($(this).find('option:enabled').length <= 1) {
-                    e.preventDefault();
-                }
-            });
-        }
+        $itemDropdown.append(preSelectedOption).trigger('change');
+    }
+}
+function configureUomDropdown(mm, value) {
+    const $uomDropdown = $(`#uom${mm}`);
+    const $uomOptions = $("#hiddenuom > option").clone();
+
+    // Clear dropdown and append clones
+    $uomDropdown.empty().append($uomOptions);
+
+    // If UOM option doesn't exist in hidden template, inject it dynamically
+    const selectedUomId = value.uomid || value.uom;
+    const selectedUomText = value.uomname || value.uom_text || 'Select UOM';
+
+    if (selectedUomId && $uomDropdown.find(`option[value="${selectedUomId}"]`).length === 0) {
+        $uomDropdown.append(new Option(selectedUomText, selectedUomId, true, true));
+    }
+    // Initialize Select2 control
+    $uomDropdown.select2({
+        placeholder: "Select UOM",
+        dropdownParent: $('#add-purchase-order-modal') // Adjust modal ID if needed
+    });
+    // Programmatically select value
+    if (selectedUomId) {
+        $uomDropdown.val(selectedUomId).trigger('change.select2');
+    }
+}
 
         function updateUI() {
             const count = $("#goodsdynamictables > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
             goodCalculateGrandTotal(); // Recalculate totals
         }
 
@@ -3865,7 +3966,6 @@ function assigncheckboxstatus(status) {
             $('#directdynamicTablecommdity').show();
             var count = $("#directdynamicTablecommdity > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
         }
 
         $(document).on('click', '.viewiteminfo, .goodsinfo', function() {
@@ -4066,7 +4166,7 @@ function assigncheckboxstatus(status) {
             $('#directdynamicTablecommdity').show();
             var count = $("#directdynamicTablecommdity > tbody tr").length;
             $('#directpricetable').show();
-            $('#directnumberofItemsLbl').html(count);
+
         }
 
         function calculateaftervat(ele) {
@@ -5809,103 +5909,76 @@ function assigncheckboxstatus(status) {
 
             });
         }
+function directgoodlist(id) {
+    const tableId = '#directgoodsinfodatatables';
+    const cardSection = $(tableId).closest('.card');
+    const renderNumber = $.fn.dataTable.render.number(',', '.', 2, '').display;
 
-        function directgoodlist(id) {
-            const tableId = '#directgoodsinfodatatables';
-            const cardSection = $(tableId).closest('.card'); // Assuming the table is inside a card
-            const renderNumber = $.fn.dataTable.render.number(',', '.', 2, '').display;
-            const suptables = $(tableId).DataTable({
-                responsive: true,
-                processing: true,
-                serverSide: true,
-                searching: true,
-                paging: false,
-                ordering: false,
-                info: false,
-                searchHighlight: true,
-                destroy: true,
-                autoWidth: true, // Enable autoWidth
-                pagingType: "simple",
-                language: {
-                    search: '',
-                    searchPlaceholder: "Search here"
-                },
-                dom: "<'row'<'col-lg-5 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-5'>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
-                ajax: {
-                    url: `{{ url('directgoodlist') }}/${id}`,
-                    type: 'GET',
-                    beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
-                    complete: () => unblockUI(cardSection),
-                },
-                columns: [{
-                        data: 'DT_RowIndex'
-                    },
-                    {
-                        data: 'Code',
-                        name: 'Code'
-                    },
-                    {
-                        data: 'Name',
-                        name: 'Name'
-                    },
-                    {
-                        data: 'SKUNumber',
-                        name: 'SKUNumber'
-                    },
-                    {
-                        data: 'uomname',
-                        name: 'uomname'
-                    },
-                    {
-                        data: 'qty',
-                        name: 'qty',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'price',
-                        name: 'price',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'Total',
-                        name: 'Total',
-                        render: renderNumber
-                    },
-                    {
-                        data: 'goodid',
-                        name: 'goodid'
-                    },
-                ],
-                columnDefs: [{
-                    targets: 8,
-                    render: function(data, type, row, meta) {
-                        return `
-                            <i class="fa fa-info-circle text-primary goodsinfo"
-                            data-itemid="${data}"
-                            title="Item Information">
-                            </i>
-                        `;
-                    }
-                }, ],
-                initComplete: function(settings, json) {
-                    const totalRows = suptables.rows().count();
-                    $('#directinfonumberofItemsLbl').html(totalRows);
-                },
-                footerCallback: function(row, data, start, end, display) {
-                    const api = this.api();
-                    const intVal = (i) => typeof i === 'string' ? i.replace(/[\$,]/g, '') * 1 : typeof i ===
-                        'number' ? i : 0;
-                    const qty = api.column(5).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    const unitprice = api.column(6).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    const total = api.column(7).data().reduce((a, b) => intVal(a) + intVal(b), 0);
-                    $('#infoqtytotal').html(formatFooterValue(qty));
-                    $('#infounitpreicetotal').html(formatFooterValue(unitprice));
-                    $('#infototal').html(formatFooterValue(total));
-                },
-            });
+    const suptables = $(tableId).DataTable({
+        responsive: true,
+        processing: true,
+        serverSide: true,
+        searching: true,
+        paging: false,
+        ordering: false,
+        info: false,
+        searchHighlight: true,
+        destroy: true,
+        autoWidth: true,
+        pagingType: "simple",
+        language: {
+            search: '',
+            searchPlaceholder: "Search here"
+        },
+        dom: "<'row'<'col-lg-5 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-5'>>" +
+            "<'row'<'col-sm-12'tr>>" +
+            "<'row'<'col-sm-12 col-md-3'l><'col-sm-12 col-md-5'i><'col-sm-12 col-md-3'p>>",
+        ajax: {
+            url: `{{ url('directgoodlist') }}/${id}`,
+            type: 'GET',
+            beforeSend: () => blockUI(cardSection, 'Loading Please Wait...'),
+            complete: () => unblockUI(cardSection),
+        },
+        columns: [
+            { data: 'DT_RowIndex' },
+            { data: 'Code', name: 'Code' },
+            { data: 'Name', name: 'Name' },
+            { data: 'SKUNumber', name: 'SKUNumber' },
+            { data: 'uomname', name: 'uomname' },
+            { data: 'qty', name: 'qty', render: renderNumber },
+            { data: 'price', name: 'price', render: renderNumber },
+            { data: 'subtotal', name: 'subtotal', defaultContent: '0.00' }, // Subtotal
+            { data: 'tax', name: 'tax', render: renderNumber },
+            { data: 'Total', name: 'Total', render: renderNumber },
+            { data: 'goodid', name: 'goodid' } // Action
+        ],
+        columnDefs: [
+            {
+                targets: 7, // Subtotal Column (Qty * Price)
+                render: function(data, type, row, meta) {
+                    const qty = parseFloat(row.qty) || 0;
+                    const price = parseFloat(row.price) || 0;
+                    const subtotal = qty * price;
+                    return typeof renderNumber === 'function' ? renderNumber(subtotal) : subtotal.toFixed(2);
+                }
+            },
+            {
+                targets: 10, // Action Column shifted to index 10
+                render: function(data, type, row, meta) {
+                    return `
+                        <i class="fas fa-info-circle goodsinfo"
+                        data-itemid="${data}"
+                        title="Item Information" style="color: #82868b;">
+                        </i>
+                    `;
+                }
+            }
+        ],
+        initComplete: function(settings, json) {
+            
         }
+    });
+}
 
         // Helper function to block UI
         function blockUI(element, message) {
@@ -6068,8 +6141,7 @@ function assigncheckboxstatus(status) {
                     }
                 }, ],
                 "initComplete": function(settings, json) {
-                    var totalRows = suptables.rows().count();
-                    $('#directinfonumberofItemsLbl').html(totalRows);
+                
                 },
                 "footerCallback": function(row, data, start, end, display) {
                     var api = this.api();
@@ -7966,18 +8038,37 @@ function assigncheckboxstatus(status) {
             directCalculateGrandTotal();
         }
 
-        function goodCalculateTotal(ele) {
-            const $row = $(ele).closest('tr');
-            const itemId = $row.find('.eName').val();
-            const idVal = $row.find('.goodsdirectvals').val();
-            const qty = $row.find('.goodqty').val() || 0;
-            const unitprice = $row.find('.goodprice').val() || 0;
+        $(document).on('input keyup change', '.goodqty, .goodprice', function () {
+        goodCalculateTotal(this);
+    });
 
-            let total = parseFloat(qty) * parseFloat(unitprice)
-            total = Number(total).toFixed(2);
-            $row.find('.goodtotal ').val(total);
+function goodCalculateTotal(ele, isInit = false) {
+        const $row = $(ele).closest('tr');
+        const qty = parseFloat($row.find('.goodqty').val()) || 0;
+        const unitPrice = parseFloat($row.find('.goodprice').val()) || 0;
+        // Subtotal (Before Tax)
+        const subtotal = qty * unitPrice;
+        $row.find('.goodbeforetax').val(subtotal.toFixed(2));
+        let taxAmount = 0;
+        if (isInit) {
+            // Keep existing loaded tax value on initial page edit render
+            taxAmount = parseFloat($row.find('.goodtaxamount').val()) || 0;
+        } else {
+            // Dynamic recalculation when user changes values manually
+            const $selectedOption = $row.find('.eName option:selected');
+            const taxTypeId = parseFloat($selectedOption.attr('data-taxtypeid')) || 0;
+            if ($('#directcustomCheck1').is(':checked') && taxTypeId > 0) {
+                taxAmount = subtotal * (taxTypeId / 100);
+            }
+        }
+        $row.find('.goodtaxamount').val(taxAmount.toFixed(2));
+        // Row Total
+        const rowTotal = subtotal + taxAmount;
+        $row.find('.goodtotal').val(rowTotal.toFixed(2));
+        if (typeof goodCalculateGrandTotal === 'function') {
             goodCalculateGrandTotal();
         }
+}
 
         function directCalculateTotal(ele) {
             var reference = $('#reference').val();
@@ -8041,64 +8132,89 @@ function assigncheckboxstatus(status) {
             $('#fevqauntity' + idval).css("background", "white");
             CalculateGrandTotal();
         }
+function goodCalculateGrandTotal() {
+    let grandSubtotal = 0;
+    let grandTax = 0;
+    let itemCount = 0;
 
-        function goodCalculateGrandTotal() {
-            var subtotal = 0;
-            var tax = 0;
-            var grandTotal = 0;
-            var vat = 0;
-            var withold = 0;
-            var aftertax = 0;
-            var netpay = 0;
-            var qty = 0;
-            var unitprice = 0;
+    // Retrieve withholding minimum threshold from hidden input (defaults to 0 if missing/invalid)
+    const withholdMinimumAmount = parseFloat($('#WitholdMinimumAmount').val()) || 0;
+    const isTaxable = $('#directcustomCheck1').is(':checked');
 
-            $("#goodsdynamictables > tbody tr").each(function(i, val) {
-                subtotal += parseFloat($(this).find('td').eq(5).find('input').val() || 0);
-                unitprice += parseFloat($(this).find('td').eq(4).find('input').val() || 0);
-                qty += parseFloat($(this).find('td').eq(3).find('input').val() || 0);
-            });
-            if ($('#directcustomCheck1').is(':checked')) {
-                var percentoadd = parseFloat(15 / 100) + 1;
-                aftertax = parseFloat(subtotal) * parseFloat(percentoadd);
-                $('#directtaxtr').show();
-                $('#directgrandtotaltr').show();
-                tax = parseFloat(aftertax) - parseFloat(subtotal); //recently addedd comment uplad
-                // subtotal=parseFloat(subtotal)-parseFloat(tax);
-            } else {
-                $('#directtaxtr').hide();
-                $('#directgrandtotaltr').hide();
+    // Process each dynamic table row
+    $('#goodsdynamictables tbody tr').each(function () {
+        itemCount++;
+        const $row = $(this);
+        const qty = parseFloat($row.find('.goodqty').val()) || 0;
+        const unitPrice = parseFloat($row.find('.goodprice').val()) || 0;
+
+        // 1. Calculate row subtotal
+        const rowSubtotal = qty * unitPrice;
+        $row.find('.goodbeforetax').val(rowSubtotal.toFixed(2));
+        grandSubtotal += rowSubtotal;
+
+        // 2. Calculate row tax (Explicitly set to 0.00 if isTaxable is false)
+        let rowTax = 0;
+
+        if (isTaxable) {
+            const $selectedOption = $row.find('.eName option:selected');
+            const taxTypeId = parseFloat($selectedOption.attr('data-taxtypeid')) || 0;
+            if (taxTypeId > 0) {
+                rowTax = rowSubtotal * (taxTypeId / 100);
             }
-            if (parseFloat(subtotal) >= 10000) {
-                withold = (parseFloat(subtotal) * 2) / 100;
-                $('#directwitholdingTr').show();
-                $('#directnetpayTr').show();
-                $('#directvatTr').hide();
-            } else {
-                $('#directwitholdingTr').hide();
-                $('#directnetpayTr').hide();
-                $('#directvatTr').hide();
-
-            }
-            grandTotal = parseFloat(subtotal) + parseFloat(tax);
-            netpay = parseFloat(grandTotal) - parseFloat(withold);
-            $('#directsubtotalLbl').html(numformat(subtotal.toFixed(2)));
-            $('#directtaxLbl').html(numformat(tax.toFixed(2)));
-            $('#directgrandtotalLbl').html(numformat(grandTotal.toFixed(2)));
-            $('#directwitholdingAmntLbl').html(numformat(withold.toFixed(2)));
-            $('#directvatAmntLbl').html(numformat(vat.toFixed(2)));
-            $('#directnetpayLbl').html(numformat(netpay.toFixed(2)));
-            $('#directsubtotali').val(subtotal.toFixed(2));
-            $('#directtaxi').val(tax.toFixed(2));
-            $('#directgrandtotali').val(grandTotal.toFixed(2));
-            $('#directwitholdingAmntin').val(withold.toFixed(2));
-            $('#directvatAmntin').val(vat.toFixed(2));
-            $('#directnetpayin').val(netpay.toFixed(2));
-            $('#qtytotal').html(numformat(qty.toFixed(2)));
-            $('#unitpricetotal').html(numformat(unitprice.toFixed(2)));
-            $('#goodpricetotal').html(numformat(subtotal.toFixed(2)));
         }
 
+        // Force reset the input field value to 0.00 when isTaxable is false
+        $row.find('.goodtaxamount').val(rowTax.toFixed(2));
+        grandTax += rowTax;
+
+        // 3. Recalculate row total (Subtotal + Tax)
+        const rowTotal = rowSubtotal + rowTax;
+        $row.find('.goodtotal').val(rowTotal.toFixed(2));
+    });
+
+    // 4. Handle Withholding Checkbox State based on Threshold
+    const $withholdingCheckbox = $('#directcustomCheck2');
+    const meetsWithholdCriteria = grandSubtotal >= withholdMinimumAmount && grandSubtotal > 0;
+
+    // Enable if criteria met, otherwise disable
+    $withholdingCheckbox.prop('disabled', !meetsWithholdCriteria);
+
+    // Uncheck if criteria is no longer met (e.g., user lowered quantity or price)
+    if (!meetsWithholdCriteria) {
+        $withholdingCheckbox.prop('checked', false);
+    }
+
+    // Read checkbox state AFTER evaluating criteria & state update
+    const isWithholding = $withholdingCheckbox.is(':checked');
+
+    // 5. Calculate Summary Totals
+    const grandTotal = grandSubtotal + grandTax;
+    const withholdingApplies = isWithholding && meetsWithholdCriteria;
+    const withholdingAmount = withholdingApplies ? (grandSubtotal * 0.03) : 0;
+    const netPay = grandTotal - withholdingAmount;
+
+    // 6. Toggle Row Visibility
+    $('#directtaxtr,#directgrandtotaltr').toggle(isTaxable && grandTax > 0);
+    $('#directwitholdingTr, #directnetpayTr').toggle(withholdingApplies);
+
+    // Helper for formatting UI display numbers
+    const fmt = (num) => num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // 7. Update Summary UI Labels
+    $('#directsubtotalLbl').text(fmt(grandSubtotal));
+    $('#directtaxLbl').text(fmt(grandTax));
+    $('#directgrandtotalLbl').text(fmt(grandTotal));
+    $('#directwitholdingAmntLbl').text(fmt(withholdingAmount));
+    $('#directnetpayLbl').text(fmt(netPay));
+    // 8. Update Hidden Form Inputs
+    $('#directistaxable').val(isTaxable ? 1 : 0);
+    $('#directsubtotali').val(grandSubtotal.toFixed(2));
+    $('#directtaxi').val(grandTax.toFixed(2));
+    $('#directgrandtotali').val(grandTotal.toFixed(2));
+    $('#directwitholdingAmntin').val(withholdingAmount.toFixed(2));
+    $('#directnetpayin').val(netPay.toFixed(2));
+}
         function directCalculateGrandTotal() {
             var subtotal = 0;
             var tax = 0;
@@ -8249,25 +8365,6 @@ function assigncheckboxstatus(status) {
             }
             CalculateGrandTotal();
         });
-        $('#directcustomCheck1').on('change', function() {
-            // 1. Update hidden input value based on checked state
-            const isTaxable = this.checked ? '1' : '0';
-            $('#directistaxable').val(isTaxable);
-
-            // 2. Fetch selected purchase order type (handling radio inputs safely)
-            const type = $('input[name="purchaseordertype"]:checked').val() || $('#purchaseordertype').val() || 0;
-
-            // 3. Recalculate totals based on product type
-            switch (String(type)) {
-                case '1':
-                case 'Goods':
-                    goodCalculateGrandTotal();
-                    break;
-                default:
-                    directCalculateGrandTotal();
-                    break;
-            }
-        });
 
         function calculatetaxableforeeach() {
             var percentoadd = parseFloat(15 / 100) + 1;
@@ -8379,89 +8476,143 @@ function assigncheckboxstatus(status) {
             toastrMessage(type, message, title);
         }
 
-        function savederaftdata() {
-            const registerForm = $("#purchaseorderegisterform");
-            const formdata = registerForm.serialize();
-            const id = $('#porderid').val() || 0;
-            $.ajax({
-                type: "POST",
-                url: "{{ url('posavedraftdata') }}",
-                data: formdata,
-                dataType: "json",
-                beforeSend: showLoadingSpinner,
-                complete: hideLoadingSpinner,
-                error: handleAjaxError,
-                success: handleAjaxSuccess
-            });
-        }
+function savederaftdata() {
+    const registerForm = $("#purchaseorderegisterform");
+    const formdata = registerForm.serialize();
+    const id = $('#porderid').val() || 0;
+    $.ajax({
+        type: "POST",
+        url: "{{ url('posavedraftdata') }}",
+        data: formdata,
+        dataType: "json",
+        beforeSend: () => blockPage(cardSection, "Please wait..."),
+        complete: () => unblockPage(cardSection),
+        error: handleAjaxError,
+        success: handleAjaxSuccess
+    });
+}
+function handleAjaxError(jqXHR, textStatus, errorThrown) {
+    // 1. Catch HTTP 422 Validation Errors
+    if (jqXHR.status === 422) {
+        const response = jqXHR.responseJSON || {};
+        // Route validation payload into your existing success handler
+        handleAjaxSuccess(response);
+        return;
+    }
 
-        function showLoadingSpinner() {
-            cardSection.block({
-                message: `
-                <div class="d-flex justify-content-center align-items-center">
-                    <p class="mr-50 mb-50">Loading Please Wait...</p>
-                    <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
-                </div>`,
-                css: {
-                    backgroundColor: 'transparent',
-                    color: '#fff',
-                    border: '0'
-                },
-                overlayCSS: {
-                    opacity: 0.5
-                }
-            });
-        }
+    // 2. Handle actual network / server crashes (500, timeout, 404, etc.)
+    const errorMessages = {
+        timeout: 'The request timed out. Please try again later',
+        error: `An error occurred: ${errorThrown}`,
+        abort: 'The request was aborted.',
+        parsererror: 'Parsing JSON request failed.',
+        default: `AJAX Error: ${textStatus}, ${errorThrown}`
+    };
 
-        function hideLoadingSpinner() {
-            cardSection.block({
-                message: '',
-                timeout: 1,
-                css: {
-                    backgroundColor: '',
-                    color: '',
-                    border: ''
-                }
-            });
+    toastr.error(
+        errorMessages[textStatus] || errorMessages.default,
+        'Error',
+        {
+            closeButton: true,
+            progressBar: true,
+            timeOut: 6000,
+            extendedTimeOut: 2000,
+            preventDuplicates: true,
+            preventOpenDuplicates: true
         }
+    );
+}
+function handleAjaxSuccess(response) {
+    if (response.success) {
+        handleSuccessResponse(response);
+    } else if (response.errors) {
+        handleValidationErrors(response.errors);
+    } else if (response.errorv2) {
+        // Fetch the value and parse to integer/string safely
+        const ptype = parseInt($('input[name="purchaseordertype"]:checked').val(), 10) || 0;
 
-        function handleAjaxError(jqXHR, textStatus, errorThrown) {
-            const errorMessages = {
-                timeout: 'The request timed out. Please try again later',
-                error: `An error occurred: ${errorThrown}`,
-                abort: 'The request was aborted.',
-                parsererror: 'Parsing JSON request failed.',
-                default: `AJAX Error: ${textStatus}, ${errorThrown}`
-            };
-            toastrMessage('error', errorMessages[textStatus] || errorMessages.default, 'Error');
+        switch (ptype) {
+            case 1:
+                handleGoodsDynamicValidationErrors(response.errorv2);
+                break;
+            default:
+                handleDynamicValidationErrors(response.errorv2);
+                break;
         }
-
-        function handleAjaxSuccess(response) {
-            if (response.success) {
-                handleSuccessResponse(response);
-            } else if (response.errors) {
-                handleValidationErrors(response.errors);
-            } else if (response.errorv2) {
-                const ptype = $('#purchaseordertype').val() || 0;
-                switch (ptype) {
-                    case 'Goods':
-                        handleGoodsDynamicValidationErrors();
-                        break;
-                    default:
-                        handleDynamicValidationErrors();
-                        break;
-                }
-            }
-        }
+    }
+}
 
         function handleSuccessResponse(response) {
             var id = $('#porderid').val() || 0;
             toastrMessage('success', 'Successfully saved messages', 'Save');
-            $('#exampleModalScrollable').modal('hide');
+            $('#add-purchase-order-modal').modal('hide');
             maingblIndex = id === 0 ? 0 : maingblIndex;
             const oTable = $('#purchaordetables').dataTable();
             oTable.fnDraw(false);
         }
+function handleValidationErrors(errors) {
+    // 1. Clear previous error messages
+    $('[id$="-error"]').html('');
+
+    // 2. Define error field mappings
+    const errorMapping = {
+        purchaseordertype: '#purchaseordertype-error',
+        reference: '#reference-error',
+        purchasevaulation_id: {
+            selector: '#pe-error',
+            replace: {
+                from: "purchasevaulation id",
+                to: "Evaluation"
+            }
+        },
+        date: '#date-error',
+        commoditytype: '#commoditytype-error',
+        coffeesource: '#coffeesource-error',
+        coffestatus: '#coffestatus-error',
+        supplier: '#supplier-error',
+        directorderdate: {
+            selector: '#directorderdate-error',
+            replace: {
+                from: "directorderdate",
+                to: "order date"
+            }
+        },
+        directdeliverydate: {
+            selector: '#directdeliverydate-error',
+            replace: {
+                from: "directdeliverydate",
+                to: "delivery date"
+            }
+        },
+        directwarehouse: {
+            selector: '#directwarehouse-error',
+            replace: {
+                from: "directwarehouse",
+                to: "warehouse"
+            }
+        },
+        directpaymenterm: {
+            selector: '#directpaymenterm-error',
+            replace: {
+                from: "directpaymenterm",
+                to: "payment term"
+            }
+        }
+    };
+
+    // 3. Render validation messages to corresponding DOM elements
+    for (const [key, config] of Object.entries(errorMapping)) {
+        if (errors[key]) {
+            const rawMessage = errors[key][0];
+            const selector = typeof config === 'string' ? config : config.selector;
+            const errorMessage = config.replace
+                ? rawMessage.replace(config.replace.from, config.replace.to)
+                : rawMessage;
+
+            $(selector).html(errorMessage);
+        }
+    }
+}
 
         function handleValidationErrors(errors) {
             const errorMapping = {
@@ -8548,6 +8699,36 @@ function assigncheckboxstatus(status) {
                 highlightErrorField('#directfevqauntity' + k, quantity === 0);
                 highlightErrorField('#directfinalprice' + k, finalprice === 0);
             }
+        }
+
+        function showLoadingSpinner() {
+            cardSection.block({
+                message: `
+                <div class="d-flex justify-content-center align-items-center">
+                    <p class="mr-50 mb-50">Loading Please Wait...</p>
+                    <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
+                </div>`,
+                css: {
+                    backgroundColor: 'transparent',
+                    color: '#fff',
+                    border: '0'
+                },
+                overlayCSS: {
+                    opacity: 0.5
+                }
+            });
+        }
+
+        function hideLoadingSpinner() {
+            cardSection.block({
+                message: '',
+                timeout: 1,
+                css: {
+                    backgroundColor: '',
+                    color: '',
+                    border: ''
+                }
+            });
         }
 
         function highlightErrorField(selector, condition) {
@@ -8675,14 +8856,9 @@ function assigncheckboxstatus(status) {
                 '#commoditytype option, #coffeesource option, #coffestatus option, ' +
                 '#directwarehouse option, #supplier option, #pe option'
             ).prop('disabled', false);
-
             // Update UI Icons and Action Labels
-            $("#savedicon")
-                .removeClass("fa-sharp fa-solid fa-floppy-disk")
-                .addClass("fa-duotone fa-pen");
             $("#savebutton").find('span').text("Update");
-            $('#exampleModalScrollableTitleadd').html('Edit Purchase Order');
-
+            $('#add-purchase-order-modalTitleadd').html('Edit Purchase Order');
             // Fetch PO payload via AJAX
             $.ajax({
                 type: 'GET',
@@ -8691,7 +8867,7 @@ function assigncheckboxstatus(status) {
                 beforeSend: () => blockUI(cardSection, 'Loading, Please Wait...'),
                 complete: () => {
                     unblockUI(cardSection);
-                    $('#exampleModalScrollable').modal('show');
+                    $('#add-purchase-order-modal').modal('show');
                     $('#docInfoModal').modal('hide');
                 },
                 error: handleAjaxError,
@@ -8800,9 +8976,9 @@ function assigncheckboxstatus(status) {
                 case 'Direct':
                 case 'PE':
                     if (potype === '1') {
-                        directappendgoodlist(response.commoditylist);
+                        directappendgoodlist(response.itemlist);
                     } else {
-                        directappendcommoditylist(response.commoditylist);
+                        directappendcommoditylist(response.itemlist);
                     }
                     $('#itemsdatablediv, #commuditylistdatablediv').hide();
                     $('#supplierdiv, .directclass').show();
