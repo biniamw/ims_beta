@@ -4684,6 +4684,10 @@ class booking extends Controller
       'can_undo_receive' => $isIssuedOrReceived,
       'can_return' => $isOpenIssue,
       'can_undo_return' => $status === 'returned',
+      // Printable once it's actually been issued at least once — a still-
+      // Requested (pending) or auto-Rejected package never went through
+      // Issue, so there's nothing meaningful to print yet.
+      'can_print' => in_array($status, ['store_confirmed', 'issued', 'received', 'returned'], true),
       'booking_code' => $service->booking_code ?? 'N/A',
       'type_label' => $service->type_label ?? 'Spa',
       'client_name' => $service->client_name ?: 'N/A',
@@ -4708,6 +4712,46 @@ class booking extends Controller
       'rejected_reason' => $issueRequest->reason,
       'rejected_at' => optional($issueRequest->rejected_at)->format('M d, Y g:i A'),
     ]);
+  }
+
+  /**
+   * Print — a PDF slip for this treatment package (Booking Information +
+   * Package Status Information + items + receiver's signature), opened in
+   * a small popup window the same way appointments-list.blade.php's own
+   * "Print" (Prescription Information) does. Reuses treatmentPackageDetails()
+   * for the data instead of re-querying, so the printed slip always matches
+   * exactly what the info modal itself shows. Same mpdf setup
+   * PrescriptionController::print() uses (already a working, established
+   * pattern in this app) rather than introducing a different PDF approach.
+   */
+  public function treatmentPackagePrint($id)
+  {
+    $response = $this->treatmentPackageDetails($id);
+    $details = json_decode($response->getContent(), true);
+
+    if ($response->getStatusCode() !== 200) {
+      abort(404, $details['message'] ?? 'Treatment package request not found.');
+    }
+
+    $mpdf = new \Mpdf\Mpdf([
+      'margin_left' => 0,
+      'margin_right' => 0,
+      'margin_top' => 40,
+      'margin_bottom' => 40,
+      'margin_header' => 0,
+      'margin_footer' => 0,
+      'setAutoBottomMargin' => 'pad',
+      'orientation' => 'P',
+    ]);
+
+    $html = \View::make('booking.print_treatment_package', ['details' => $details])->render();
+
+    $mpdf->SetTitle("Treatment Package - {$details['tp_number']}");
+    $mpdf->SetAuthor('Designed By RAK Computer Technology');
+
+    $mpdf->WriteHTML($html);
+
+    return $mpdf->Output("TreatmentPackage-{$details['tp_number']}.pdf", 'I');
   }
 
   /**

@@ -778,6 +778,11 @@ Treatment Package
                                         </a>
                                     </li>
                                     <li>
+                                        <a class="dropdown-item" href="javascript:void(0)" id="tp_print_action" style="display:none;">
+                                            <i class="fas fa-print mr-50 text-secondary"></i> Print
+                                        </a>
+                                    </li>
+                                    <li>
                                         <a class="dropdown-item" href="javascript:void(0)" id="tp_receive_action" style="display:none;">
                                             <i class="fa-solid fa-signature mr-50"></i> Receive
                                         </a>
@@ -1785,6 +1790,7 @@ Treatment Package
             });
 
             $('#tp_issue_action').toggle(!!details.can_issue);
+            $('#tp_print_action').toggle(!!details.can_print);
             $('#tp_receive_action').toggle(!!details.can_receive);
             $('#tp_undo_receive_action').toggle(!!details.can_undo_receive);
             $('#tp_undo_issue_action').toggle(!!details.can_undo_issue);
@@ -1963,6 +1969,30 @@ Treatment Package
                     });
                 }
             });
+        });
+
+        // Same popup-window print appointments-list.blade.php's own
+        // "Print" (Prescription Information) uses — a small top-right
+        // window pointing at a print route, instead of navigating away
+        // from the page or opening a full browser tab.
+        $('#tp_print_action').on('click', function (e) {
+            e.preventDefault();
+
+            if (!activeRequestId) {
+                return;
+            }
+
+            const url = "{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/print";
+            const width = 900;
+            const height = 700;
+            const left = screen.availWidth - width;
+            const top = 0;
+
+            window.open(
+                url,
+                'TreatmentPackagePrint',
+                `width=${width},height=${height},top=${top},left=${left},toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes`
+            );
         });
 
         $('#tp_receive_action').on('click', function (e) {

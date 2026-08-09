@@ -344,6 +344,7 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/treatment_package/datatable', [booking::class, 'treatmentPackageDataTable']);
     Route::get('/treatment_package/category-options', [booking::class, 'treatmentPackageCategoryOptions']);
     Route::get('/treatment_package/{id}/details', [booking::class, 'treatmentPackageDetails']);
+    Route::get('/treatment_package/{id}/print', [booking::class, 'treatmentPackagePrint']);
     Route::post('/treatment_package/{id}/issue', [booking::class, 'treatmentPackageIssue']);
     Route::post('/treatment_package/{id}/receive', [booking::class, 'treatmentPackageReceive']);
     Route::post('/treatment_package/{id}/undo-issue', [booking::class, 'treatmentPackageUndoIssue']);
