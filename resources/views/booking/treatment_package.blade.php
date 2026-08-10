@@ -12,7 +12,7 @@
     );
 @endphp
 @section('title')
-Treatment Package
+Service Package
 @endsection
 @section('styles')
 <style>
@@ -217,9 +217,10 @@ Treatment Package
        selected card gets; unselected cards would otherwise all look identical
        (plain border-light) with only the small status text to tell them apart. */
     .tp-ecommerce-card.status-pending:not(.border-primary) { border-left: 4px solid #ff9f43; }
-    .tp-ecommerce-card.status-store_confirmed:not(.border-primary) { border-left: 4px solid #00cfe8; }
+    .tp-ecommerce-card.status-store_confirmed:not(.border-primary) { border-left: 4px solid #7367f0; }
     .tp-ecommerce-card.status-issued:not(.border-primary) { border-left: 4px solid #28c76f; }
     .tp-ecommerce-card.status-rejected:not(.border-primary) { border-left: 4px solid #ea5455; }
+    .tp-ecommerce-card.status-void:not(.border-primary) { border-left: 4px solid #ea5455; }
     .tp-ecommerce-card.status-returned:not(.border-primary) { border-left: 4px solid #82868b; }
     .tp-ecommerce-card.status-received:not(.border-primary) { border-left: 4px solid #28c76f; }
 
@@ -244,14 +245,27 @@ Treatment Package
     }
 
     .tp-badge.status-pending { background: #ff9f43; }
-    .tp-badge.status-store_confirmed { background: #00cfe8; }
+    .tp-badge.status-store_confirmed { background: #7367f0; }
     .tp-badge.status-issued { background: #28c76f; }
     .tp-badge.status-rejected { background: #ea5455; }
+    .tp-badge.status-void { background: #ea5455; }
     .tp-badge.status-returned { background: #82868b; }
     .tp-badge.status-received { background: #28c76f; }
 
     .tp-items-table input.tp-qty-input {
         width: 90px;
+    }
+
+    /* The theme's global .table thead th rule (bootstrap-extended.css)
+       force-uppercases every header regardless of the actual HTML text.
+       That rule loads after this inline <style> block, so at equal
+       selector specificity it would otherwise win the cascade tie on
+       source order — !important overridden here so headers on this page
+       really do render as typed ("Item Code", "Uom", ...) instead of
+       always showing all-caps. */
+    #tp_list_table thead th,
+    .tp-items-table thead th {
+        text-transform: none !important;
     }
 
     #treatment_package_modal .modal-footer {
@@ -316,7 +330,8 @@ Treatment Package
         flex: 0 0 auto;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
+        gap: 0.2rem;
     }
 
     .tp-issue-qty-input,
@@ -341,6 +356,25 @@ Treatment Package
     .card-profile .infotbl,
     .card-profile .infotbl td {
         text-align: left;
+    }
+
+    /* .infotbl's own td:first-child/td:last-child rules (extended-style.css)
+       only account for a 2-column label/value layout — with 4 columns
+       (Booking Information's paired left/right fields), the 2nd column
+       (1st value) and 3rd column (2nd label) get neither the nowrap
+       protection nor the spacing those rules give the 1st/4th columns,
+       so a value like a date can wrap mid-string and the two label/value
+       pairs read as touching with no gap between them. */
+    .tp-4col-infotbl td {
+        white-space: nowrap;
+    }
+
+    .tp-4col-infotbl td:nth-child(2) {
+        padding-right: 20px;
+    }
+
+    .tp-4col-infotbl td:nth-child(3) {
+        padding-right: 10px;
     }
 
     /* dataTables.bootstrap4.css centers .dataTables_length by default
@@ -464,6 +498,36 @@ Treatment Package
         font-weight: 700;
     }
 
+    /* Range selection — two-click picker: first click sets the start
+       (is-range-start alone, nothing else highlighted yet), second click
+       sets the end and everything between gets is-in-range. Hovering a day
+       while only the start is picked previews the would-be range the same
+       way. */
+    .booking-eth-day.is-in-range {
+        background: #e7f1ff;
+        color: #007bff;
+        border-radius: 0;
+    }
+
+    .booking-eth-day.is-range-start,
+    .booking-eth-day.is-range-end {
+        background: #007bff;
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .booking-eth-day.is-range-start {
+        border-radius: 6px 0 0 6px;
+    }
+
+    .booking-eth-day.is-range-end {
+        border-radius: 0 6px 6px 0;
+    }
+
+    .booking-eth-day.is-range-start.is-range-end {
+        border-radius: 6px;
+    }
+
     /* List tab — freeze the Action column so it stays visible while
        scrolling the table horizontally (DataTables FixedColumns, already
        loaded globally — same right: N pattern appointments-list.blade.php's
@@ -477,11 +541,11 @@ Treatment Package
 @csrf
 @php
     $tpStats = [
-        ['label' => 'Pending', 'key' => 'pendingCount', 'color' => 'warning'],
-        ['label' => 'Issued', 'key' => 'storeConfirmedCount', 'color' => 'info'],
+        ['label' => 'Requested', 'key' => 'pendingCount', 'color' => 'warning'],
+        ['label' => 'Issued', 'key' => 'storeConfirmedCount', 'color' => 'primary'],
         ['label' => 'Issued', 'key' => 'issuedCount', 'color' => 'success'],
-        ['label' => 'Issued (Signed)', 'key' => 'receivedCount', 'color' => 'success'],
-        ['label' => 'Rejected', 'key' => 'rejectedCount', 'color' => 'danger'],
+        ['label' => 'Issued /Received', 'key' => 'receivedCount', 'color' => 'success'],
+        ['label' => 'Void', 'key' => 'voidCount', 'color' => 'danger'],
         ['label' => 'Returned', 'key' => 'returnedCount', 'color' => 'secondary'],
     ];
 @endphp
@@ -491,25 +555,8 @@ Treatment Package
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-4" style="text-align: left !important; align-items: center; padding: 10px 5px;">
-                        <h3 class="card-title form_title">Treatment Package</h3>
-                    </div>
-
-                    <div class="col-xl-6 col-lg-6 col-md-6 col-sm-6 col-5" style="text-align: center !important;">
-                        <ul class="nav nav-tabs justify-content-center" role="tablist" style="gap: 1px;">
-                            <li class="nav-item">
-                                <a class="nav-link active header-tab align-items-center justify-content-center" id="tp_grid_tab" data-toggle="tab" href="#tp_grid_pane" role="tab" title="Grid View" style="padding: 6px 10px; font-size: 0.85rem; gap: 4px;">
-                                    <i class="fa-regular fa-th-large" style="font-size: 0.9rem;"></i>
-                                    <span class="tab-text d-none d-sm-inline">Grid</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link header-tab align-items-center justify-content-center" id="tp_list_tab" data-toggle="tab" href="#tp_list_pane" role="tab" title="List View" style="padding: 6px 10px; font-size: 0.85rem; gap: 4px;">
-                                    <i class="fa-regular fa-list" style="font-size: 0.9rem;"></i>
-                                    <span class="tab-text d-none d-sm-inline">List</span>
-                                </a>
-                            </li>
-                        </ul>
+                    <div class="col-xl-9 col-lg-9 col-md-9 col-sm-9 col-9" style="text-align: left !important; align-items: center; padding: 10px 5px;">
+                        <h3 class="card-title form_title">Service Package</h3>
                     </div>
 
                     <div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-3" style="text-align: right !important; align-items: center; padding: 10px 5px;">
@@ -545,19 +592,38 @@ Treatment Package
                      filter values. -->
                 <div id="tp_filter_row" class="row mx-0 mt-1 mb-1 p-1 border rounded" style="border-color: #ebe9f1 !important;">
                     <div class="col-12 d-flex flex-wrap align-items-center justify-content-start p-0" style="gap: 12px;">
+                        <ul class="nav nav-tabs flex-nowrap" role="tablist" style="gap: 1px;">
+                            <li class="nav-item">
+                                <a class="nav-link active header-tab d-flex align-items-center justify-content-center" id="tp_grid_tab" data-toggle="tab" href="#tp_grid_pane" role="tab" title="Grid View" style="padding: 6px 10px; font-size: 0.85rem; gap: 4px; height: 38px;">
+                                    <i class="fa-regular fa-th-large" style="font-size: 0.9rem;"></i>
+                                    <span class="tab-text d-none d-sm-inline">Grid</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link header-tab d-flex align-items-center justify-content-center" id="tp_list_tab" data-toggle="tab" href="#tp_list_pane" role="tab" title="List View" style="padding: 6px 10px; font-size: 0.85rem; gap: 4px; height: 38px;">
+                                    <i class="fa-regular fa-list" style="font-size: 0.9rem;"></i>
+                                    <span class="tab-text d-none d-sm-inline">List</span>
+                                </a>
+                            </li>
+                        </ul>
                         <div style="flex: 1; min-width: 200px; max-width: 260px;">
                             <input type="text" id="tp_search" class="form-control form-control-sm" placeholder="Search booking #, client, service..." style="border-color: #d8d6de; height: 38px;">
                         </div>
-                        <div class="d-flex align-items-center" style="flex: 1; min-width: 160px; max-width: 190px; gap: 4px;">
+                        <div class="d-flex align-items-center" style="flex: 1; min-width: 220px; max-width: 280px; gap: 4px;">
                             <input type="text"
                                   id="tp_date_filter_eth_visible"
                                   class="form-control form-control-sm tp-date-filter-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
-                                  placeholder="DD/MM/YYYY"
+                                  placeholder="DD/MM/YYYY - DD/MM/YYYY"
                                   readonly
                                   autocomplete="off"
                                   style="border-color: #d8d6de; height: 38px; background: #fff; cursor: pointer;">
                             <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
-                                  id="tp_date_filter"
+                                  id="tp_date_filter_from"
+                                  class="{{ $useEthiopianBookingCalendar ? '' : 'form-control form-control-sm' }}"
+                                  style="{{ $useEthiopianBookingCalendar ? '' : 'border-color: #d8d6de; height: 38px;' }}">
+                            <span class="{{ $useEthiopianBookingCalendar ? 'd-none' : '' }}">&ndash;</span>
+                            <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
+                                  id="tp_date_filter_to"
                                   class="{{ $useEthiopianBookingCalendar ? '' : 'form-control form-control-sm' }}"
                                   style="{{ $useEthiopianBookingCalendar ? '' : 'border-color: #d8d6de; height: 38px;' }}">
                         </div>
@@ -575,8 +641,9 @@ Treatment Package
                                 <option value="pending">Requested</option>
                                 <option value="store_confirmed">Issued</option>
                                 <option value="issued">Issued</option>
-                                <option value="received">Issued (Signed)</option>
+                                <option value="received">Issued /Received</option>
                                 <option value="rejected">Rejected</option>
+                                <option value="void">Void</option>
                                 <option value="returned">Returned</option>
                             </select>
                         </div>
@@ -629,7 +696,7 @@ Treatment Package
                                 <table id="tp_list_table" class="display table-bordered table-striped table-hover defaultdatatable mb-0 mobile-dt w-100">
                                     <thead class="bg-light text-nowrap">
                                         <tr>
-                                            <th>TP #</th>
+                                            <th>Tp #</th>
                                             <th>Booking #</th>
                                             <th>Type</th>
                                             <th>Client</th>
@@ -656,22 +723,22 @@ Treatment Package
     </div>
 </div>
 
-<!-- Treatment Package Information modal — same custom-mod-*/card-profile/
+<!-- Service Package Information modal — same custom-mod-*/card-profile/
      infotbl/info_lbl classes (all from customcss/cardcustom.css, already
      loaded globally by layout.app1) and dropup Actions footer button
      appointmentInfoModal (dn_patient/appointments-list.blade.php) uses,
-     just with Treatment Package's own fields instead of patient/visit ones. -->
+     just with Service Package's own fields instead of patient/visit ones. -->
 <div class="modal fade text-left" id="treatment_package_modal" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="treatment_package_modal_title" aria-hidden="true">
     <div class="modal-dialog custom-mod-dialog custom-mod-dialog-scrollable modal-dialog-scrollable modal-xl" role="document">
         <div class="modal-content custom-mod-content">
             <div class="modal-header custom-mod-header">
                 <div class="row w-100 m-0 d-flex align-items-center">
                     <div class="col-8 p-0 text-left">
-                        <h5 class="modal-title form_title" id="treatment_package_modal_title">Treatment Package Information</h5>
+                        <h5 class="modal-title form_title" id="treatment_package_modal_title">Service Package Information</h5>
                     </div>
                     <div class="col-4 p-0 text-right">
-                        <span class="form_title" id="tp_modal_number_label"></span>
-                        <span class="form_title ml-1" id="tp_modal_status_label"></span>
+                        <span class="form_title" id="tp_modal_number_label"></span><span class="form_title">,</span>
+                        <span class="form_title " id="tp_modal_status_label"></span>
                     </div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -683,7 +750,7 @@ Treatment Package
                     <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
                          data-toggle="collapse" data-target="#tp_basic_info_collapse" aria-expanded="true">
                         <h5 class="mb-0 form_title">
-                            <i class="fas fa-circle-info mr-50"></i> Basic Information
+                            <i class="far fa-info-circle mr-50"></i> <span id="tp_basic_info_header_title">Basic Information</span>
                         </h5>
                         <div class="d-flex align-items-center header-tab">
                             <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
@@ -694,35 +761,48 @@ Treatment Package
                     </div>
                     <div class="collapse show" id="tp_basic_info_collapse">
                         <div class="row">
-                            <div class="col-xl-4 col-lg-4 col-md-12 col-sm-12 col-12 mb-1">
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
                                 <div class="card card-profile h-100 shadow-none border rounded-lg">
                                     <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-bottom py-1">
                                         <h4 class="form_title mb-0">
                                             <i class="fas fa-spa mr-50 text-secondary"></i>Booking Information
                                         </h4>
                                     </div>
-                                    <div class="card-body">
-                                        <table class="infotbl" style="width:100%; font-size:12px;">
-                                            <tr><td><label class="info_lbl">Booking #</label></td><td><label class="info_lbl" id="tp_booking_code" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Client</label></td><td><label class="info_lbl" id="tp_client" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Service Type</label></td><td><label class="info_lbl" id="tp_type_label" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Category</label></td><td><label class="info_lbl" id="tp_category" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Service</label></td><td><label class="info_lbl" id="tp_service" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Therapist</label></td><td><label class="info_lbl" id="tp_therapist" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Service Status</label></td><td><label class="info_lbl" id="tp_service_status_lbl" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Floor</label></td><td><label class="info_lbl" id="tp_floor" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Room</label></td><td><label class="info_lbl" id="tp_room" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Date Request</label></td><td><label class="info_lbl" id="tp_date_request" style="font-weight:bold;"></label></td></tr>
-                                            <tr><td><label class="info_lbl">Service Time</label></td><td><label class="info_lbl" id="tp_service_time" style="font-weight:bold;"></label></td></tr>
+                                    <div class="card-body" style="overflow-x:auto;">
+                                        <table class="infotbl tp-4col-infotbl" style="width:100%; font-size:12px;">
+                                            <tr>
+                                                <td><label class="info_lbl">Booking #</label></td><td><label class="info_lbl" id="tp_booking_code" style="font-weight:bold;"></label></td>
+                                                <td><label class="info_lbl">Therapist</label></td><td><label class="info_lbl" id="tp_therapist" style="font-weight:bold;"></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td><label class="info_lbl">Client</label></td><td><label class="info_lbl" id="tp_client" style="font-weight:bold;"></label></td>
+                                                <td><label class="info_lbl">Service Status</label></td><td><label class="info_lbl" id="tp_service_status_lbl" style="font-weight:bold;"></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td><label class="info_lbl">Service Type</label></td><td><label class="info_lbl" id="tp_type_label" style="font-weight:bold;"></label></td>
+                                                <td><label class="info_lbl">Floor</label></td><td><label class="info_lbl" id="tp_floor" style="font-weight:bold;"></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td><label class="info_lbl">Category</label></td><td><label class="info_lbl" id="tp_category" style="font-weight:bold;"></label></td>
+                                                <td><label class="info_lbl">Room</label></td><td><label class="info_lbl" id="tp_room" style="font-weight:bold;"></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td><label class="info_lbl">Service</label></td><td><label class="info_lbl" id="tp_service" style="font-weight:bold;"></label></td>
+                                                <td><label class="info_lbl">Booking Date</label></td><td><label class="info_lbl" id="tp_date_request" style="font-weight:bold;"></label></td>
+                                            </tr>
+                                            <tr>
+                                                <td><label class="info_lbl">Start Service</label></td><td><label class="info_lbl" id="tp_service_time" style="font-weight:bold;"></label></td>
+                                                <td colspan="2"></td>
+                                            </tr>
                                         </table>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-xl-8 col-lg-8 col-md-12 col-sm-12 col-12 mb-1">
+                            <div class="col-xl-6 col-lg-6 col-md-12 col-sm-12 col-12 mb-1">
                                 <div class="card card-profile h-100 shadow-none border rounded-lg">
                                     <div class="card-header d-flex justify-content-between align-items-center bg-transparent border-bottom py-1">
                                         <h4 class="form_title mb-0">
-                                            <i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Package Status Information
+                                            <i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Service Package Status Information
                                         </h4>
                                     </div>
                                     <div class="card-body">
@@ -734,11 +814,17 @@ Treatment Package
                                                     <tr><td><label class="info_lbl">Requested Date</label></td><td><label class="info_lbl" id="tp_requested_at" style="font-weight:bold;"></label></td></tr>
                                                     <tr><td><label class="info_lbl">Issued By</label></td><td><label class="info_lbl" id="tp_issued_by" style="font-weight:bold;"></label></td></tr>
                                                     <tr><td><label class="info_lbl">Issued Date</label></td><td><label class="info_lbl" id="tp_issued_date" style="font-weight:bold;"></label></td></tr>
-                                                    <tr><td><label class="info_lbl">Received By</label></td><td><label class="info_lbl" id="tp_received_by" style="font-weight:bold;"></label></td></tr>
-                                                    <tr><td><label class="info_lbl">Received Date</label></td><td><label class="info_lbl" id="tp_received_date" style="font-weight:bold;"></label></td></tr>
                                                 </table>
                                             </div>
                                             <div class="col-4 d-flex flex-column align-items-center justify-content-center border-left">
+                                                <div class="w-100 text-center mb-50">
+                                                    <label class="info_lbl">Received By:</label>
+                                                    <label class="info_lbl" id="tp_received_by" style="font-weight:bold;"></label>
+                                                </div>
+                                                <div class="w-100 text-center mb-1">
+                                                    <label class="info_lbl">Received Date:</label>
+                                                    <label class="info_lbl" id="tp_received_date" style="font-weight:bold;"></label>
+                                                </div>
                                                 <label class="info_lbl mb-50"><i class="fa-solid fa-signature mr-25"></i>Signature</label>
                                                 <img id="tp_signature_img" src="" alt="Receiver's Signature" class="img-thumbnail" style="display:none;">
                                                 <span class="text-muted font-small-2 text-center" id="tp_signature_placeholder">Not signed yet.</span>
@@ -760,10 +846,10 @@ Treatment Package
                                         <th>#</th>
                                         <th>Item Code</th>
                                         <th>Item Name</th>
-                                        <th>Requested Qty</th>
-                                        <th>Issued Qty</th>
+                                        <th>Uom</th>
+                                        <th>Requested Qty.</th>
+                                        <th>Issued Qty.</th>
                                         <th>Qty Returned</th>
-                                        <th>UOM</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tp_items_body"></tbody>
@@ -789,6 +875,11 @@ Treatment Package
                                     <li>
                                         <a class="dropdown-item" href="javascript:void(0)" id="tp_issue_action">
                                             <i class="fa-sharp fa-solid fa-check mr-25"></i> Issue
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="javascript:void(0)" id="tp_void_action" style="display:none;">
+                                            <i class="fa-solid fa-ban mr-50 text-danger"></i> Void
                                         </a>
                                     </li>
                                     <li>
@@ -845,11 +936,11 @@ Treatment Package
             <div class="modal-header">
                 <div class="row w-100 m-0 d-flex align-items-center">
                     <div class="col-8 p-0 text-left">
-                        <h5 class="modal-title form_title" id="tp_issue_modal_title">Issue Treatment Package</h5>
+                        <h5 class="modal-title form_title" id="tp_issue_modal_title">Issue Service Package</h5>
                     </div>
                     <div class="col-4 p-0 text-right">
-                        <span class="form_title" id="tp_issue_number_label"></span>
-                        <span class="form_title ml-1" id="tp_issue_status_label"></span>
+                        <span class="form_title" id="tp_issue_number_label"></span><span class="form_title">,</span>
+                        <span class="form_title" id="tp_issue_status_label"></span>
                     </div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -861,7 +952,7 @@ Treatment Package
                     <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
                          data-toggle="collapse" data-target="#tp_issue_basic_info_collapse" aria-expanded="true">
                         <h6 class="mb-0 form_title">
-                            <i class="fas fa-circle-info mr-50"></i> Basic Information
+                            <i class="far fa-info-circle mr-50"></i> Basic Information
                         </h6>
                         <div class="d-flex align-items-center header-tab">
                             <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
@@ -885,7 +976,7 @@ Treatment Package
                             <div class="col-md-6 col-12 mb-1">
                                 <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
                                     <div class="card-header bg-transparent border-bottom py-50">
-                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Package Status Information</h6>
+                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Service Package Status Information</h6>
                                     </div>
                                     <div class="card-body">
                                         <table class="infotbl w-100" style="font-size:12px;" id="tp_issue_status_info_body"></table>
@@ -896,22 +987,18 @@ Treatment Package
                     </div>
                 </section>
                 <div class="table-responsive">
-                    <table class="table table-sm tp-items-table">
+                    <table class="table table-sm table-bordered table-striped table-hover mobile-dt tp-items-table" id="tp_issue_items_table">
                         <thead>
                             <tr>
-                                <th>Item</th>
                                 <th>Item Code</th>
-                                <th>Requested Qty</th>
-                                <th>Issue Qty</th>
+                                <th>Item Name</th>
+                                <th>Uom</th>
+                                <th>Requested Qty.</th>
+                                <th>Issue Qty.</th>
                             </tr>
                         </thead>
                         <tbody id="tp_issue_items_body"></tbody>
                     </table>
-                </div>
-                <div class="form-group mt-1">
-                    <label class="info_lbl">Issue Reason <span class="text-danger">*</span></label>
-                    <textarea class="form-control form-control-sm" id="tp_issue_reason" placeholder="Enter issue reason"></textarea>
-                    <small class="text-danger" id="tp_issue_reason_error" style="display:none;">Issue reason is required.</small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -931,11 +1018,11 @@ Treatment Package
             <div class="modal-header">
                 <div class="row w-100 m-0 d-flex align-items-center">
                     <div class="col-8 p-0 text-left">
-                        <h5 class="modal-title form_title" id="tp_receive_modal_title">Receive Treatment Package</h5>
+                        <h5 class="modal-title form_title" id="tp_receive_modal_title">Receive Service Package</h5>
                     </div>
                     <div class="col-4 p-0 text-right">
-                        <span class="form_title" id="tp_receive_number_label"></span>
-                        <span class="form_title ml-1" id="tp_receive_status_label"></span>
+                        <span class="form_title" id="tp_receive_number_label"></span><span class="form_title">,</span>
+                        <span class="form_title" id="tp_receive_status_label"></span>
                     </div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -947,7 +1034,7 @@ Treatment Package
                     <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
                          data-toggle="collapse" data-target="#tp_receive_basic_info_collapse" aria-expanded="true">
                         <h6 class="mb-0 form_title">
-                            <i class="fas fa-circle-info mr-50"></i> Basic Information
+                            <i class="far fa-info-circle mr-50"></i> Basic Information
                         </h6>
                         <div class="d-flex align-items-center header-tab">
                             <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
@@ -971,7 +1058,7 @@ Treatment Package
                             <div class="col-md-6 col-12 mb-1">
                                 <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
                                     <div class="card-header bg-transparent border-bottom py-50">
-                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Package Status Information</h6>
+                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Service Package Status Information</h6>
                                     </div>
                                     <div class="card-body">
                                         <table class="infotbl w-100" style="font-size:12px;" id="tp_receive_status_info_body"></table>
@@ -987,7 +1074,8 @@ Treatment Package
                             <b>Receiver's Signature</b> <span class="text-danger">*</span>
                         </h5>
                         <p class="text-muted small text-center mb-0 mt-50">
-                            <strong id="tp_receive_receiver_name"></strong> is confirming receipt of the issued items.
+                            <select id="tp_receive_receiver_select" class="selectpicker show-tick" data-style="btn btn-outline-secondary btn-sm waves-effect" data-live-search="true" data-width="220px" data-container="body" data-size="6" data-dropup-auto="false" data-none-selected-text="Select receiver"></select>
+                            is confirming receipt of the issued items.
                         </p>
                         <div class="text-danger small text-center mt-50" id="tp_receive_signature_error" style="display:none;">A signature is required.</div>
                     </div>
@@ -997,11 +1085,6 @@ Treatment Package
                             <button type="button" class="btn btn-outline-secondary btn-sm" id="tp_receive_signature_clear">Clear</button>
                         </div>
                     </div>
-                </div>
-                <div class="form-group mt-1">
-                    <label class="info_lbl">Receive Reason <span class="text-danger">*</span></label>
-                    <textarea class="form-control form-control-sm" id="tp_receive_reason" placeholder="Enter receive reason"></textarea>
-                    <small class="text-danger" id="tp_receive_reason_error" style="display:none;">Receive reason is required.</small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1021,11 +1104,11 @@ Treatment Package
             <div class="modal-header">
                 <div class="row w-100 m-0 d-flex align-items-center">
                     <div class="col-8 p-0 text-left">
-                        <h5 class="modal-title form_title" id="tp_return_modal_title">Return Treatment Package</h5>
+                        <h5 class="modal-title form_title" id="tp_return_modal_title">Return Service Package</h5>
                     </div>
                     <div class="col-4 p-0 text-right">
-                        <span class="form_title" id="tp_return_number_label"></span>
-                        <span class="form_title ml-1" id="tp_return_status_label"></span>
+                        <span class="form_title" id="tp_return_number_label"></span><span class="form_title">,</span>
+                        <span class="form_title" id="tp_return_status_label"></span>
                     </div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -1035,38 +1118,55 @@ Treatment Package
             <div class="modal-body">
                 <section class="mb-1">
                     <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
-                         data-toggle="collapse" data-target="#tp_return_basic_info_collapse" aria-expanded="false">
+                         data-toggle="collapse" data-target="#tp_return_basic_info_collapse" aria-expanded="true">
                         <h6 class="mb-0 form_title">
-                            <i class="fas fa-circle-info mr-50"></i> Basic Information
+                            <i class="far fa-info-circle mr-50"></i> Basic Information
                         </h6>
                         <div class="d-flex align-items-center header-tab">
-                            <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Expand</span>
+                            <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
                             <div class="collapse-icon">
-                                <i class="fas fa-plus-circle text-secondary toggle-icon"></i>
+                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
                             </div>
                         </div>
                     </div>
-                    <div class="collapse" id="tp_return_basic_info_collapse">
-                        <table class="infotbl w-100" style="font-size:12px;" id="tp_return_basic_info_body"></table>
+                    <div class="collapse show" id="tp_return_basic_info_collapse">
+                        <div class="row">
+                            <div class="col-md-6 col-12 mb-1">
+                                <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
+                                    <div class="card-header bg-transparent border-bottom py-50">
+                                        <h6 class="form_title mb-0"><i class="fas fa-spa mr-50 text-secondary"></i>Booking Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="infotbl w-100" style="font-size:12px;" id="tp_return_booking_info_body"></table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-1">
+                                <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
+                                    <div class="card-header bg-transparent border-bottom py-50">
+                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Service Package Status Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="infotbl w-100" style="font-size:12px;" id="tp_return_status_info_body"></table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
                 <div class="table-responsive">
-                    <table class="table table-sm tp-items-table">
+                    <table class="table table-sm table-bordered table-striped table-hover mobile-dt tp-items-table" id="tp_return_items_table">
                         <thead>
                             <tr>
-                                <th>Item</th>
                                 <th>Item Code</th>
-                                <th>Issued Qty</th>
-                                <th>Return Qty</th>
+                                <th>Item Name</th>
+                                <th>Uom</th>
+                                <th>Issued Qty.</th>
+                                <th>Return Qty.</th>
                             </tr>
                         </thead>
                         <tbody id="tp_return_items_body"></tbody>
                     </table>
-                </div>
-                <div class="form-group mt-1">
-                    <label class="info_lbl">Return Reason <span class="text-danger">*</span></label>
-                    <textarea class="form-control form-control-sm" id="tp_return_reason" placeholder="Enter return reason"></textarea>
-                    <small class="text-danger" id="tp_return_reason_error" style="display:none;">Return reason is required.</small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -1122,8 +1222,9 @@ Treatment Package
             pending: 'Requested',
             store_confirmed: 'Issued',
             issued: 'Issued',
-            received: 'Issued (Signed)',
+            received: 'Issued /Received',
             rejected: 'Rejected',
+            void: 'Void',
             returned: 'Returned'
         };
 
@@ -1132,17 +1233,46 @@ Treatment Package
         let activeRequestId = null;
         let listTable = null;
         // Empty = today — same "no date picked yet" default the backend's
-        // own attendanceDateFromRequest()-style resolution falls back to,
-        // so the page shows today's requests until the date filter is used.
-        let currentDateFilter = '';
+        // own applyTreatmentPackageFilters() falls back to (both from/to
+        // default to today), so the page shows today's requests until the
+        // date filter is used.
+        let currentDateFilterFrom = '';
+        let currentDateFilterTo = '';
+        // Holds the Gregorian Date of the first click of an in-progress
+        // two-click range selection in the Ethiopian popup — null when no
+        // selection is in progress (fresh picker, or a range just completed).
+        let tpRangeAnchor = null;
+        // Gregorian date string (YYYY-MM-DD) of whichever day is currently
+        // hovered while tpRangeAnchor is set — previews the would-be range
+        // before the second click commits it.
+        let tpHoverPreviewDate = null;
 
-        $('#tp_status_filter, #tp_type_filter, #tp_category_filter').selectpicker();
+        $('#tp_status_filter, #tp_type_filter, #tp_category_filter, #tp_receive_receiver_select').selectpicker();
+
+        // With data-container="body" (needed so the long employee list
+        // isn't clipped by the modal's own scrolling body), Bootstrap's
+        // dropdown/Popper still measures "space below" against
+        // .modal-body's scroll boundary instead of the real viewport --
+        // so whenever the toggle is scrolled near the bottom of that
+        // panel it wrongly flips the menu upward and lands it far from
+        // the button. Forcing the boundary to the window fixes that
+        // flip decision to use the actual available space.
+        $('#tp_receive_receiver_select').closest('.bootstrap-select').find('> button.dropdown-toggle').attr('data-boundary', 'window');
 
         $.get("{{ url('/treatment_package/category-options') }}").done(function (res) {
             const options = (res.categories || []).map(function (c) {
                 return '<option value="' + c.id + '">' + escapeHtml(c.Name) + '</option>';
             }).join('');
             $('#tp_category_filter').html(options).selectpicker('refresh');
+        });
+
+        // Populated once and reused every time the Receive modal opens —
+        // lets the admin pick a different receiving therapist than the one
+        // assigned to the booking, which openReceiveModal() below still
+        // preselects by default.
+        let tpTherapistOptions = [];
+        $.get("{{ url('/treatment_package/therapist-options') }}").done(function (res) {
+            tpTherapistOptions = res.therapists || [];
         });
 
         // Same date-nav widget booking.blade.php's own Manage Assignment
@@ -1222,13 +1352,23 @@ Treatment Package
             return now.getFullYear() + '-' + tpPadDate(now.getMonth() + 1) + '-' + tpPadDate(now.getDate());
         }
 
-        function tpSetDateFilterFromGregorian(gregorianValue) {
-            currentDateFilter = gregorianValue || '';
-            $('#tp_date_filter').val(gregorianValue || '');
+        function tpSetDateRangeFromGregorian(fromValue, toValue) {
+            currentDateFilterFrom = fromValue || '';
+            currentDateFilterTo = toValue || '';
+            $('#tp_date_filter_from').val(currentDateFilterFrom);
+            $('#tp_date_filter_to').val(currentDateFilterTo);
 
             if (useEthiopianBookingCalendar) {
-                const date = tpDateFromGregorianString(gregorianValue);
-                $('#tp_date_filter_eth_visible').val(date ? tpFormatEthDate(tpGregorianToEthiopian(date)) : '');
+                const fromDate = tpDateFromGregorianString(currentDateFilterFrom);
+                const toDate = tpDateFromGregorianString(currentDateFilterTo);
+
+                if (fromDate && toDate) {
+                    const fromLabel = tpFormatEthDate(tpGregorianToEthiopian(fromDate));
+                    const toLabel = tpFormatEthDate(tpGregorianToEthiopian(toDate));
+                    $('#tp_date_filter_eth_visible').val(fromLabel === toLabel ? fromLabel : fromLabel + ' - ' + toLabel);
+                } else {
+                    $('#tp_date_filter_eth_visible').val('');
+                }
             }
 
             reloadActiveView();
@@ -1249,6 +1389,39 @@ Treatment Package
             picker.style.zIndex = 10050;
         }
 
+        // Lightweight — only toggles classes on the day cells already in
+        // the DOM (matched via their own data-date attribute), no rebuild.
+        // Used for the hover-preview on every mousemove during range
+        // selection, where recreating 30+ DOM nodes per pointer move would
+        // be wasteful and (worse) risks the exact bug tpRenderEthCalendar()
+        // rebuilding mid-click already caused once — a cell getting
+        // destroyed/replaced out from under an in-flight event.
+        function tpApplyRangeHighlightClasses() {
+            let rangeFrom = currentDateFilterFrom;
+            let rangeTo = currentDateFilterTo;
+            if (tpRangeAnchor) {
+                const anchorValue = tpGregorianStringFromDate(tpRangeAnchor);
+                const hoverValue = tpHoverPreviewDate || anchorValue;
+                rangeFrom = anchorValue <= hoverValue ? anchorValue : hoverValue;
+                rangeTo = anchorValue <= hoverValue ? hoverValue : anchorValue;
+            }
+
+            document.querySelectorAll('#tp_eth_grid .booking-eth-day[data-date]').forEach(function (cell) {
+                const value = cell.getAttribute('data-date');
+                cell.classList.remove('is-range-start', 'is-range-end', 'is-in-range');
+
+                if (rangeFrom && value === rangeFrom) {
+                    cell.classList.add('is-range-start');
+                }
+                if (rangeTo && value === rangeTo) {
+                    cell.classList.add('is-range-end');
+                }
+                if (rangeFrom && rangeTo && value > rangeFrom && value < rangeTo) {
+                    cell.classList.add('is-in-range');
+                }
+            });
+        }
+
         function tpRenderEthCalendar() {
             const grid = document.getElementById('tp_eth_grid');
             const yearLabel = document.getElementById('tp_eth_label_year');
@@ -1261,7 +1434,6 @@ Treatment Package
             grid.innerHTML = '';
 
             const firstGregorian = tpEthiopianToGregorian(tpEthViewYear, tpEthViewMonth, 1);
-            const selectedGregorian = tpDateFromGregorianString(currentDateFilter || tpGetTodayDateString());
             const todayGregorian = tpDateFromGregorianString(tpGetTodayDateString());
             const todayEth = tpGregorianToEthiopian(todayGregorian);
 
@@ -1280,6 +1452,7 @@ Treatment Package
                 const gregorianValue = tpGregorianStringFromDate(gregorianDate);
 
                 cell.className = 'booking-eth-day';
+                cell.setAttribute('data-date', gregorianValue);
                 cell.innerHTML =
                     '<div class="booking-eth-day-main">' + day + '</div>' +
                     '<div class="booking-greg-day-small">' + gregorianDate.getDate() + '</div>';
@@ -1288,26 +1461,78 @@ Treatment Package
                     cell.classList.add('is-today');
                 }
 
-                if (selectedGregorian && gregorianValue === tpGregorianStringFromDate(selectedGregorian)) {
-                    cell.classList.add('is-selected');
-                }
+                cell.addEventListener('click', function (e) {
+                    // Without this, the document-level "click outside
+                    // closes the popup" handler (below) sees this click
+                    // during its bubbling phase — but if a full
+                    // tpRenderEthCalendar() rebuild ran first, this exact
+                    // cell would already be destroyed/detached, so that
+                    // handler's $(e.target).closest('#tp_eth_picker') finds
+                    // nothing and wrongly treats it as an outside click,
+                    // closing the popup right after the first day is
+                    // picked. Belt-and-braces now that highlighting no
+                    // longer rebuilds the grid, but still correct to keep.
+                    e.stopPropagation();
 
-                cell.addEventListener('click', function () {
-                    tpSetDateFilterFromGregorian(gregorianValue);
+                    if (!tpRangeAnchor) {
+                        // First click — applies immediately as a single day
+                        // (so just picking one date behaves exactly like
+                        // the old single-date picker did) and sets the
+                        // anchor for an optional second click to extend it
+                        // into a range. Popup stays open either way.
+                        tpRangeAnchor = gregorianDate;
+                        tpHoverPreviewDate = gregorianValue;
+                        tpSetDateRangeFromGregorian(gregorianValue, gregorianValue);
+                        tpApplyRangeHighlightClasses();
+                        return;
+                    }
+
+                    const anchorValue = tpGregorianStringFromDate(tpRangeAnchor);
+
+                    if (anchorValue === gregorianValue) {
+                        // Clicking the same day again — confirm the
+                        // single-day selection already applied and close.
+                        tpRangeAnchor = null;
+                        tpHoverPreviewDate = null;
+                        $('#tp_eth_picker').hide();
+                        return;
+                    }
+
+                    // Second click on a different day — extend into a
+                    // range (swap if the user clicked an earlier date than
+                    // the anchor).
+                    const from = anchorValue <= gregorianValue ? anchorValue : gregorianValue;
+                    const to = anchorValue <= gregorianValue ? gregorianValue : anchorValue;
+
+                    tpRangeAnchor = null;
+                    tpHoverPreviewDate = null;
+                    tpSetDateRangeFromGregorian(from, to);
                     $('#tp_eth_picker').hide();
+                });
+
+                cell.addEventListener('mouseenter', function () {
+                    if (!tpRangeAnchor) {
+                        return;
+                    }
+                    tpHoverPreviewDate = gregorianValue;
+                    tpApplyRangeHighlightClasses();
                 });
 
                 grid.appendChild(cell);
             }
+
+            tpApplyRangeHighlightClasses();
         }
 
         function tpToggleEthPicker() {
             const picker = $('#tp_eth_picker');
-            const currentDate = tpDateFromGregorianString(currentDateFilter) || tpDateFromGregorianString(tpGetTodayDateString());
+            const currentDate = tpDateFromGregorianString(currentDateFilterFrom) || tpDateFromGregorianString(tpGetTodayDateString());
             const currentEth = tpGregorianToEthiopian(currentDate);
 
             tpEthViewMonth = currentEth.month;
             tpEthViewYear = currentEth.year;
+            tpRangeAnchor = null;
+            tpHoverPreviewDate = null;
 
             if (picker.parent()[0] !== document.body) {
                 picker.appendTo(document.body);
@@ -1364,6 +1589,10 @@ Treatment Package
             $(document).on('click', function (e) {
                 const picker = document.getElementById('tp_eth_picker');
                 if (picker && picker.style.display !== 'none' && !$(e.target).closest('#tp_eth_picker, #tp_date_filter_eth_visible').length) {
+                    // Clicking away mid-selection cancels the in-progress
+                    // range rather than committing a single-day one.
+                    tpRangeAnchor = null;
+                    tpHoverPreviewDate = null;
                     $('#tp_eth_picker').hide();
                 }
             });
@@ -1374,8 +1603,8 @@ Treatment Package
                 }
             });
         } else {
-            $('#tp_date_filter').on('change', function () {
-                tpSetDateFilterFromGregorian($(this).val());
+            $('#tp_date_filter_from, #tp_date_filter_to').on('change', function () {
+                tpSetDateRangeFromGregorian($('#tp_date_filter_from').val(), $('#tp_date_filter_to').val());
             });
         }
 
@@ -1444,10 +1673,11 @@ Treatment Package
 
         const statusTextClasses = {
             pending: 'text-warning',
-            store_confirmed: 'text-info',
+            store_confirmed: 'text-primary',
             issued: 'text-success',
             received: 'text-success',
             rejected: 'text-danger',
+            void: 'text-danger',
             returned: 'text-secondary'
         };
 
@@ -1539,6 +1769,10 @@ Treatment Package
                                             <td>${escapeHtml(item.room_name)}</td>
                                         </tr>
                                         <tr>
+                                            <td class="pr-1">Date:</td>
+                                            <td>${escapeHtml(item.requested_at)}</td>
+                                        </tr>
+                                        <tr>
                                             <td class="pr-1">Start Time:</td>
                                             <td>${escapeHtml(item.start_time)}</td>
                                         </tr>
@@ -1554,26 +1788,97 @@ Treatment Package
                 </div>`;
         }
 
+        // Ported from appointments-list.blade.php's own proven card search
+        // (loadAppointmentsCardView()'s #searchFilter handler) — a plain,
+        // DOM-safe substring match + highlight against whatever's already
+        // loaded, instead of a server round trip on every keystroke. The
+        // phrase is matched/highlighted exactly as typed (not split into
+        // separate words), so "Coffee Moroccan" highlights as one
+        // contiguous match wherever it appears, same as that page.
+        function tpEscapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function tpHighlightDOMNode(node, query) {
+            $(node).find('mark.tp-search-highlight').each(function () {
+                $(this).replaceWith($(this).text());
+            });
+            node.normalize();
+
+            if (!query) {
+                return;
+            }
+
+            const regex = new RegExp('(' + tpEscapeRegExp(query) + ')', 'gi');
+
+            function walk(currentNode) {
+                if (currentNode.nodeType === 3) {
+                    const val = currentNode.nodeValue;
+                    if (regex.test(val)) {
+                        const span = document.createElement('span');
+                        span.innerHTML = val.replace(regex, '<mark class="tp-search-highlight bg-warning text-dark p-0">$1</mark>');
+                        currentNode.parentNode.replaceChild(span, currentNode);
+                    }
+                } else if (
+                    currentNode.nodeType === 1 &&
+                    !['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(currentNode.tagName) &&
+                    !currentNode.classList.contains('tp-search-highlight')
+                ) {
+                    Array.from(currentNode.childNodes).forEach(walk);
+                }
+            }
+
+            walk(node);
+        }
+
+        // Shows/hides + highlights already-loaded cards client-side. Server
+        // search (treatmentPackageList()'s own word-matching) still runs on
+        // every real reload (filter/date changes, Load More) so the loaded
+        // set itself stays narrowed and paginates correctly — this just
+        // handles the instant as-you-type feedback on top of that without
+        // hitting the server again for every keystroke.
+        function applyGridSearchFilter() {
+            const query = (currentSearch || '').trim();
+            const queryLower = query.toLowerCase();
+            let visibleCount = 0;
+
+            $('#tp_grid .tp-ecommerce-card').each(function () {
+                const $card = $(this);
+                const cardText = $card.text().toLowerCase();
+
+                if (!query || cardText.includes(queryLower)) {
+                    $card.removeClass('d-none');
+                    visibleCount++;
+                    tpHighlightDOMNode(this, query);
+                } else {
+                    $card.addClass('d-none');
+                }
+            });
+
+            $('#tp_grid_empty').toggle(visibleCount === 0);
+        }
+
         function loadList(reset) {
             if (reset) {
                 currentPage = 1;
                 $('#tp_grid').empty();
             }
 
-            blockUI(cardSection, 'Loading Treatment Packages...');
+            blockUI(cardSection, 'Loading Service Packages...');
 
             $.get("{{ url('/treatment_package/list') }}", {
                 status_filter: currentStatusFilter(),
                 type_filter: currentTypeFilter(),
                 category_filter: currentCategoryFilter(),
-                date: currentDateFilter,
+                date_from: currentDateFilterFrom,
+                date_to: currentDateFilterTo,
                 search: currentSearch,
                 page: currentPage
             }).done(function (res) {
                 const rows = res.data || [];
                 $('#tp_grid').append(rows.map(renderCard).join(''));
-                $('#tp_grid_empty').toggle(currentPage === 1 && rows.length === 0);
                 $('#tp_load_more_wrap').toggle(!!res.has_more);
+                applyGridSearchFilter();
             }).always(function () {
                 unblockUI(cardSection);
             });
@@ -1622,7 +1927,8 @@ Treatment Package
                         d.status_filter = currentStatusFilter();
                         d.type_filter = currentTypeFilter();
                         d.category_filter = currentCategoryFilter();
-                        d.date = currentDateFilter;
+                        d.date_from = currentDateFilterFrom;
+                        d.date_to = currentDateFilterTo;
                         d.search.value = currentSearch;
                     }
                 },
@@ -1663,7 +1969,7 @@ Treatment Package
 
         $('#tp_list_tab').on('shown.bs.tab', function () {
             initListTable();
-            listTable.ajax.reload();
+            listTable.search(currentSearch).draw();
         });
 
         $('#tp_status_filter, #tp_type_filter, #tp_category_filter').on('changed.bs.select', function () {
@@ -1673,9 +1979,12 @@ Treatment Package
         $('#tp_reset_filters').on('click', function () {
             $('#tp_search').val('');
             currentSearch = '';
-            $('#tp_date_filter').val('');
+            $('#tp_date_filter_from, #tp_date_filter_to').val('');
             $('#tp_date_filter_eth_visible').val('');
-            currentDateFilter = '';
+            currentDateFilterFrom = '';
+            currentDateFilterTo = '';
+            tpRangeAnchor = null;
+            tpHoverPreviewDate = null;
             $('#tp_status_filter, #tp_type_filter, #tp_category_filter').selectpicker('deselectAll');
             reloadActiveView();
         });
@@ -1690,7 +1999,17 @@ Treatment Package
             const value = $(this).val();
             searchTimer = setTimeout(function () {
                 currentSearch = value;
-                reloadActiveView();
+
+                if ($('#tp_list_pane').hasClass('active')) {
+                    // List view: DataTables' own server-side search, unaffected.
+                    reloadActiveView();
+                } else {
+                    // Grid view: instant client-side filter/highlight of
+                    // whatever's already loaded — no server round trip per
+                    // keystroke, same as appointments-list.blade.php's own
+                    // card search.
+                    applyGridSearchFilter();
+                }
             }, 350);
         });
 
@@ -1706,10 +2025,10 @@ Treatment Package
                     <td></td>
                     <td>${escapeHtml(item.code)}</td>
                     <td>${escapeHtml(item.name)}</td>
+                    <td>${escapeHtml(item.unit)}</td>
                     <td>${escapeHtml(item.qty_requested)}</td>
                     <td>${item.qty_issued != null ? escapeHtml(item.qty_issued) : '<span class="text-muted">N/A</span>'}</td>
                     <td>${hasReturn ? escapeHtml(item.qty_returned) : '<span class="text-muted">N/A</span>'}</td>
-                    <td>${escapeHtml(item.unit)}</td>
                 </tr>`;
         }
 
@@ -1720,34 +2039,10 @@ Treatment Package
                 '</label></td></tr>';
         }
 
-        // Shared by the Issue/Return modals' own collapsible Basic
-        // Information section — same fields the main info modal's two
-        // cards show, just flattened into one table since these panels are
-        // narrower right-slide sheets, not a full-width modal.
-        function renderModalInfoTable(details) {
-            return tpInfoRow('Package #', details.tp_number) +
-                tpInfoRow('Booking #', details.booking_code) +
-                tpInfoRow('Client', details.client_name) +
-                tpInfoRow('Service Type', details.type_label) +
-                tpInfoRow('Category', details.category_name) +
-                tpInfoRow('Service', details.service_name) +
-                tpInfoRow('Therapist', details.therapist_name) +
-                tpInfoRow('Service Status', details.service_status) +
-                tpInfoRow('Floor', details.floor) +
-                tpInfoRow('Room', details.room_name) +
-                tpInfoRow('Date Request', details.requested_at) +
-                tpInfoRow('Service Time', details.service_time) +
-                tpInfoRow('Requested By', details.requested_by) +
-                tpInfoRow('Issued By', details.approved_by) +
-                tpInfoRow('Received By', details.received_by);
-        }
-
-        // tp_receive_modal shows Basic Information as the same two
-        // side-by-side sections (Booking Information / Package Status
-        // Information) the main info modal uses, expanded by default —
-        // Receive is the step where reviewing full context before signing
-        // matters most, so it isn't tucked behind a collapsed/flattened
-        // summary the way Issue/Return's own basic info is.
+        // Shared by the Issue/Receive/Return modals' own Basic Information
+        // section — same two side-by-side cards (Booking Information /
+        // Service Package Status Information) the main Service Package
+        // Information modal uses, expanded by default across all three.
         function renderBookingInfoSection(details) {
             return tpInfoRow('Booking #', details.booking_code) +
                 tpInfoRow('Client', details.client_name) +
@@ -1758,8 +2053,8 @@ Treatment Package
                 tpInfoRow('Service Status', details.service_status) +
                 tpInfoRow('Floor', details.floor) +
                 tpInfoRow('Room', details.room_name) +
-                tpInfoRow('Date Request', details.requested_at) +
-                tpInfoRow('Service Time', details.service_time);
+                tpInfoRow('Booking Date', details.requested_at) +
+                tpInfoRow('Start Service', details.service_time);
         }
 
         function renderPackageStatusSection(details) {
@@ -1782,8 +2077,30 @@ Treatment Package
             $('#' + prefix + '_number_label').text(details.tp_number);
             $('#' + prefix + '_status_label')
                 .text(statusLabels[details.status] || details.status)
-                .attr('class', 'form_title ml-1 font-weight-bolder ' + (statusTextClasses[details.status] || 'text-secondary'));
+                .attr('class', 'form_title font-weight-bolder ' + (statusTextClasses[details.status] || 'text-secondary'));
         }
+
+        // Same collapsed-header-swap pattern services.blade.php's own Basic
+        // Information sections use — the heading itself hides "Basic
+        // Information" and shows a compact identifying summary instead
+        // while collapsed, restoring the plain label once expanded again.
+        function getCollapsedTpBasicInfoText() {
+            if (!activeDetails) {
+                return 'Information';
+            }
+
+            const parts = [activeDetails.booking_code, activeDetails.client_name, activeDetails.service_name].filter(Boolean);
+
+            return parts.length ? parts.join(' - ') : 'Information';
+        }
+
+        $('#tp_basic_info_collapse')
+            .on('show.bs.collapse', function () {
+                $('#tp_basic_info_header_title').text('Basic Information');
+            })
+            .on('hide.bs.collapse', function () {
+                $('#tp_basic_info_header_title').text(getCollapsedTpBasicInfoText());
+            });
 
         let activeDetails = null;
 
@@ -1793,7 +2110,7 @@ Treatment Package
             $('#tp_modal_number_label').text(details.tp_number);
             $('#tp_modal_status_label')
                 .text(statusLabels[details.status] || details.status)
-                .attr('class', 'form_title ml-1 font-weight-bolder ' + (statusTextClasses[details.status] || 'text-secondary'));
+                .attr('class', 'form_title font-weight-bolder ' + (statusTextClasses[details.status] || 'text-secondary'));
             $('#tp_number').text(details.tp_number);
             $('#tp_booking_code').text(details.booking_code);
             $('#tp_client').text(details.client_name);
@@ -1867,7 +2184,7 @@ Treatment Package
                             return meta.row + meta.settings._iDisplayStart + 1;
                         }
                     },
-                    { targets: 5, visible: hasAnyReturn }
+                    { targets: 6, visible: hasAnyReturn }
                 ],
                 dom: `<'row'<'col-sm-6'f><'col-sm-6'>>
                     <'row'<'col-sm-12't>>
@@ -1882,6 +2199,7 @@ Treatment Package
             });
 
             $('#tp_issue_action').toggle(!!details.can_issue);
+            $('#tp_void_action').toggle(!!details.can_void);
             $('#tp_print_action').toggle(!!details.can_print);
             $('#tp_receive_action').toggle(!!details.can_receive);
             $('#tp_undo_receive_action').toggle(!!details.can_undo_receive);
@@ -1920,7 +2238,7 @@ Treatment Package
             const blockTarget = $('#treatment_package_modal').hasClass('show')
                 ? $('#treatment_package_modal .modal-body')
                 : cardSection;
-            blockUI(blockTarget, 'Loading Treatment Package...');
+            blockUI(blockTarget, 'Loading Service Package...');
 
             $.get("{{ url('/treatment_package') }}/" + encodeURIComponent(id) + "/details").done(function (details) {
                 renderModal(details);
@@ -2007,6 +2325,44 @@ Treatment Package
 
             $('#confirmationModal').modal('show');
         }
+
+        $('#tp_void_action').on('click', function (e) {
+            e.preventDefault();
+
+            if (!activeRequestId) {
+                return;
+            }
+
+            showBookingActionConfirmation({
+                title: 'Void',
+                message: 'This cancels the request before any materials are issued. This can\'t be undone from here.',
+                confirmText: 'Void',
+                requireReason: true,
+                reasonPlaceholder: 'Enter reason',
+                reasonError: 'Reason is required.',
+                onConfirm: function (reason) {
+                    const $blockTarget = $('#treatment_package_modal .modal-body');
+                    blockUI($blockTarget, 'Voiding...');
+
+                    $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/void", {
+                        _token: $('input[name="_token"]').first().val(),
+                        reason: reason
+                    }).done(function (res) {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.success(res.message || 'Voided.');
+                        }
+                        openDetails(activeRequestId);
+                        loadList(true);
+                    }).fail(function (xhr) {
+                        if (typeof toastr !== 'undefined') {
+                            toastr.error(xhr.responseJSON?.message || 'Failed to void.');
+                        }
+                    }).always(function () {
+                        unblockUI($blockTarget);
+                    });
+                }
+            });
+        });
 
         $('#tp_undo_issue_action').on('click', function (e) {
             e.preventDefault();
@@ -2235,8 +2591,9 @@ Treatment Package
         function issueItemRow(item) {
             return `
                 <tr data-item-id="${item.id}">
-                    <td>${escapeHtml(item.name)}</td>
                     <td>${escapeHtml(item.code)}</td>
+                    <td>${escapeHtml(item.name)}</td>
+                    <td>${escapeHtml(item.unit)}</td>
                     <td>${escapeHtml(item.qty_requested)}</td>
                     <td>
                         <input type="number" step="0.001" min="0" max="${item.qty_requested}"
@@ -2268,8 +2625,6 @@ Treatment Package
 
         function resetIssueModal() {
             $('#tp_issue_confirm_btn').prop('disabled', false);
-            $('#tp_issue_reason').val('');
-            $('#tp_issue_reason_error').hide();
         }
 
         function openIssueModal(details) {
@@ -2277,7 +2632,52 @@ Treatment Package
             applyModalHeader(details, 'tp_issue');
             $('#tp_issue_booking_info_body').html(renderBookingInfoSection(details));
             $('#tp_issue_status_info_body').html(renderPackageStatusSection(details));
+
+            if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tp_issue_items_table')) {
+                $('#tp_issue_items_table').DataTable().destroy();
+            }
+
             $('#tp_issue_items_body').html((details.items || []).map(issueItemRow).join(''));
+
+            // Same DataTable look #tp_items_table uses — rows are already
+            // in the DOM (built above), this just turns that static markup
+            // into a DataTable in place. The Issue Qty column holds a live
+            // <input>, not sortable text, so it's excluded from ordering to
+            // avoid sorting against a stale value= attribute instead of
+            // whatever the user actually typed.
+            $('#tp_issue_items_table').DataTable({
+                destroy: true,
+                autoWidth: false,
+                searching: true,
+                searchHighlight: true,
+                ordering: true,
+                info: true,
+                paging: true,
+                pageLength: 10,
+                lengthMenu: [
+                    [10, 25, 50, 100],
+                    [10, 25, 50, 100]
+                ],
+                pagingType: 'simple',
+                language: {
+                    search: '',
+                    searchPlaceholder: 'Search here'
+                },
+                columnDefs: [
+                    { targets: 4, orderable: false, searchable: false }
+                ],
+                dom: `<'row'<'col-sm-6'f><'col-sm-6'>>
+                    <'row'<'col-sm-12't>>
+                    <'row'<'col-sm-4'l><'col-sm-4 d-flex justify-content-center'i><'col-sm-4 d-flex justify-content-end'p>>`,
+                drawCallback: function () {
+                    const api = this.api();
+                    api.columns().every(function () {
+                        const headerText = $(this.header()).text().trim();
+                        $(this.nodes()).attr('data-title', headerText);
+                    });
+                }
+            });
+
             $('#tp_issue_modal').modal('show');
         }
 
@@ -2285,18 +2685,11 @@ Treatment Package
 
         $('#tp_issue_confirm_btn').on('click', function () {
             const $btn = $(this);
-            const reason = ($('#tp_issue_reason').val() || '').trim();
 
-            if (!reason) {
-                $('#tp_issue_reason_error').show();
-                if (typeof toastr !== 'undefined') {
-                    toastr.error('Issue reason is required.');
-                }
-                return;
-            }
-            $('#tp_issue_reason_error').hide();
-
-            const items = $('#tp_issue_items_body tr').map(function () {
+            // .rows().nodes() (not a plain tbody-tr selector) — with paging
+            // enabled, only the current page's rows sit in the DOM at once,
+            // so a plain selector would silently drop items on other pages.
+            const items = $('#tp_issue_items_table').DataTable().rows().nodes().to$().map(function () {
                 return {
                     id: $(this).data('item-id'),
                     qty_issued: $(this).find('.tp-issue-qty-input').val()
@@ -2309,8 +2702,7 @@ Treatment Package
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/issue", {
                 _token: $('input[name="_token"]').first().val(),
-                items: items,
-                reason: reason
+                items: items
             }).done(function (res) {
                 if (typeof toastr !== 'undefined') {
                     toastr.success(res.message || 'Issued.');
@@ -2406,23 +2798,41 @@ Treatment Package
         function resetReceiveModal() {
             $('#tp_receive_confirm_btn').prop('disabled', false);
             $('#tp_receive_signature_error').hide();
-            $('#tp_receive_reason').val('');
-            $('#tp_receive_reason_error').hide();
+        }
+
+        // The booking's assigned therapist is only the default — the admin
+        // can pick someone else here, since the actual receiver isn't
+        // always the one originally assigned. Falls back to including the
+        // assigned therapist as an option even if the fetched list somehow
+        // doesn't have them (belt-and-braces, shouldn't normally happen
+        // since being assigned to a booking already puts them in that
+        // list).
+        function populateReceiverSelect(details) {
+            const options = tpTherapistOptions.slice();
+            const hasDefault = details.therapist_id && options.some(function (t) {
+                return String(t.id) === String(details.therapist_id);
+            });
+
+            if (details.therapist_id && !hasDefault) {
+                options.unshift({ id: details.therapist_id, name: details.therapist_name });
+            }
+
+            const html = options.map(function (t) {
+                const selected = details.therapist_id && String(t.id) === String(details.therapist_id) ? ' selected' : '';
+                return '<option value="' + t.id + '"' + selected + '>' + escapeHtml(t.name) + '</option>';
+            }).join('');
+
+            $('#tp_receive_receiver_select')
+                .html(html || '<option value="">No employee available</option>')
+                .selectpicker('refresh');
         }
 
         function openReceiveModal(details) {
-            if (!details.therapist_id) {
-                if (typeof toastr !== 'undefined') {
-                    toastr.error('No therapist is assigned to this booking service to receive it.');
-                }
-                return;
-            }
-
             resetReceiveModal();
             applyModalHeader(details, 'tp_receive');
             $('#tp_receive_booking_info_body').html(renderBookingInfoSection(details));
             $('#tp_receive_status_info_body').html(renderPackageStatusSection(details));
-            $('#tp_receive_receiver_name').text(details.therapist_name);
+            populateReceiverSelect(details);
             $('#tp_receive_modal').modal('show');
         }
 
@@ -2431,22 +2841,19 @@ Treatment Package
 
         $('#tp_receive_confirm_btn').on('click', function () {
             const $btn = $(this);
+            const receiverTherapistId = $('#tp_receive_receiver_select').val();
+
+            if (!receiverTherapistId) {
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('Select who is receiving the items.');
+                }
+                return;
+            }
 
             if (!receiveSignatureHasStroke) {
                 $('#tp_receive_signature_error').show();
                 return;
             }
-
-            const reason = ($('#tp_receive_reason').val() || '').trim();
-
-            if (!reason) {
-                $('#tp_receive_reason_error').show();
-                if (typeof toastr !== 'undefined') {
-                    toastr.error('Receive reason is required.');
-                }
-                return;
-            }
-            $('#tp_receive_reason_error').hide();
 
             const signature = document.getElementById('tp_receive_signature_canvas').toDataURL('image/png');
 
@@ -2458,7 +2865,7 @@ Treatment Package
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/receive", {
                 _token: $('input[name="_token"]').first().val(),
                 signature: signature,
-                reason: reason
+                therapist_id: receiverTherapistId
             }).done(function (res) {
                 if (typeof toastr !== 'undefined') {
                     toastr.success(res.message || 'Received.');
@@ -2478,11 +2885,18 @@ Treatment Package
 
         // ---- Return modal: per-item return quantities ----
         function returnItemRow(item) {
-            const maxReturn = item.qty_issued != null ? parseFloat(item.qty_issued) : 0;
+            const issuedQty = item.qty_issued != null ? parseFloat(item.qty_issued) : 0;
+            const alreadyReturned = item.qty_returned != null ? parseFloat(item.qty_returned) : 0;
+            // A prior partial return no longer closes the request out, so a
+            // second Return can happen later — cap this round's input at
+            // what's actually still outstanding, not the full issued qty
+            // again (which would let it be returned twice over).
+            const maxReturn = Math.max(0, issuedQty - alreadyReturned);
             return `
                 <tr data-item-id="${item.id}">
-                    <td>${escapeHtml(item.name)}</td>
                     <td>${escapeHtml(item.code)}</td>
+                    <td>${escapeHtml(item.name)}</td>
+                    <td>${escapeHtml(item.unit)}</td>
                     <td>${item.qty_issued != null ? escapeHtml(item.qty_issued) : '<span class="text-muted">N/A</span>'}</td>
                     <td>
                         <input type="number" step="0.001" min="0" max="${maxReturn}"
@@ -2509,25 +2923,62 @@ Treatment Package
 
         function openReturnModal(details) {
             $('#tp_return_confirm_btn').prop('disabled', false);
-            $('#tp_return_reason').val('');
-            $('#tp_return_reason_error').hide();
             applyModalHeader(details, 'tp_return');
-            $('#tp_return_basic_info_body').html(renderModalInfoTable(details));
+            $('#tp_return_booking_info_body').html(renderBookingInfoSection(details));
+            $('#tp_return_status_info_body').html(renderPackageStatusSection(details));
+
+            if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tp_return_items_table')) {
+                $('#tp_return_items_table').DataTable().destroy();
+            }
+
             $('#tp_return_items_body').html((details.items || []).map(returnItemRow).join(''));
+
+            // Same DataTable setup as the Issue modal's own items table —
+            // the Return Qty column holds a live <input>, so it's excluded
+            // from ordering/searching for the same reason.
+            $('#tp_return_items_table').DataTable({
+                destroy: true,
+                autoWidth: false,
+                searching: true,
+                searchHighlight: true,
+                ordering: true,
+                info: true,
+                paging: true,
+                pageLength: 10,
+                lengthMenu: [
+                    [10, 25, 50, 100],
+                    [10, 25, 50, 100]
+                ],
+                pagingType: 'simple',
+                language: {
+                    search: '',
+                    searchPlaceholder: 'Search here'
+                },
+                columnDefs: [
+                    { targets: 4, orderable: false, searchable: false }
+                ],
+                dom: `<'row'<'col-sm-6'f><'col-sm-6'>>
+                    <'row'<'col-sm-12't>>
+                    <'row'<'col-sm-4'l><'col-sm-4 d-flex justify-content-center'i><'col-sm-4 d-flex justify-content-end'p>>`,
+                drawCallback: function () {
+                    const api = this.api();
+                    api.columns().every(function () {
+                        const headerText = $(this.header()).text().trim();
+                        $(this.nodes()).attr('data-title', headerText);
+                    });
+                }
+            });
+
             $('#tp_return_modal').modal('show');
         }
 
         $('#tp_return_confirm_btn').on('click', function () {
             const $btn = $(this);
-            const reason = ($('#tp_return_reason').val() || '').trim();
 
-            if (!reason) {
-                $('#tp_return_reason_error').show();
-                return;
-            }
-            $('#tp_return_reason_error').hide();
-
-            const items = $('#tp_return_items_body tr').map(function () {
+            // .rows().nodes() (not a plain tbody-tr selector) — with paging
+            // enabled, only the current page's rows sit in the DOM at once,
+            // so a plain selector would silently drop items on other pages.
+            const items = $('#tp_return_items_table').DataTable().rows().nodes().to$().map(function () {
                 return {
                     id: $(this).data('item-id'),
                     qty_returned: $(this).find('.tp-return-qty-input').val()
@@ -2551,8 +3002,7 @@ Treatment Package
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/return", {
                 _token: $('input[name="_token"]').first().val(),
-                items: items,
-                reason: reason
+                items: items
             }).done(function (res) {
                 if (typeof toastr !== 'undefined') {
                     toastr.success(res.message || 'Returned.');

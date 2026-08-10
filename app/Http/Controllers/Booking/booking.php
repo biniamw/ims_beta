@@ -281,7 +281,7 @@ class booking extends Controller
 
         $this->logBookingAction(
           $bookingsId,
-          'Material Issue Requested',
+          'TP: Requested',
           'In Service',
           ''
         );
@@ -297,7 +297,7 @@ class booking extends Controller
   }
 
   /**
-   * Auto-rejects a still-pending Store Material Issue request when a
+   * Auto-voids a still-pending Store Material Issue request when a
    * therapist assignment is undone. An already-`issued` request is left
    * untouched — the stock deduction already happened, and reversing it in
    * software wouldn't un-hand-back physical goods.
@@ -316,14 +316,14 @@ class booking extends Controller
         }
 
         $issueRequest->update([
-          'statuses_id' => MaterialIssueRequest::STATUS_REJECTED,
+          'statuses_id' => MaterialIssueRequest::STATUS_VOID,
           'rejected_at' => now(),
-          'reason' => 'Auto-rejected: therapist assignment was undone. ' . $undoReason,
+          'reason' => 'Auto-voided: therapist assignment was undone. ' . $undoReason,
         ]);
 
         $this->logBookingAction(
           $bookingsId,
-          'Material Issue Auto-Rejected',
+          'TP: Void',
           'Checked In',
           $undoReason
         );
@@ -3408,15 +3408,8 @@ class booking extends Controller
       ];
     })->values();
 
-    $approvedByName = null;
-    if ($issueRequest->approved_by_employees_id) {
-      $approvedByName = optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name;
-    }
-
-    $receivedByName = null;
-    if ($issueRequest->received_by_employees_id) {
-      $receivedByName = optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name;
-    }
+    $approvedByName = $this->treatmentPackageEmployeeDisplayName($issueRequest->approved_by_employees_id);
+    $receivedByName = $this->treatmentPackageEmployeeDisplayName($issueRequest->received_by_employees_id);
 
     $requestedByName = null;
     if ($issueRequest->created_by_user_id) {
@@ -3427,6 +3420,7 @@ class booking extends Controller
       MaterialIssueRequest::STATUS_PENDING => 'pending',
       MaterialIssueRequest::STATUS_ISSUED => 'issued',
       MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+      MaterialIssueRequest::STATUS_VOID => 'void',
       MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'store_confirmed',
     ];
 
@@ -4286,7 +4280,11 @@ class booking extends Controller
       'storeConfirmedCount' => $counts->get(MaterialIssueRequest::STATUS_STORE_CONFIRMED, 0),
       'issuedCount' => $counts->get(MaterialIssueRequest::STATUS_ISSUED, 0),
       'receivedCount' => $counts->get(MaterialIssueRequest::STATUS_RECEIVED, 0),
-      'rejectedCount' => $counts->get(MaterialIssueRequest::STATUS_REJECTED, 0),
+      // Old STATUS_REJECTED (33) records plus new STATUS_VOID (12) ones —
+      // Void replaced Rejected for every new cancel/reject-style action,
+      // but this stays a single continuous count rather than dropping
+      // existing historical rejections off the dashboard.
+      'voidCount' => $counts->get(MaterialIssueRequest::STATUS_REJECTED, 0) + $counts->get(MaterialIssueRequest::STATUS_VOID, 0),
       'returnedCount' => $counts->get(MaterialIssueRequest::STATUS_RETURNED, 0),
     ];
 
@@ -4310,7 +4308,10 @@ class booking extends Controller
       MaterialIssueRequest::STATUS_PENDING => 'pending',
       MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'store_confirmed',
       MaterialIssueRequest::STATUS_ISSUED => 'issued',
+      // Old records only — every new cancel/reject-style action now
+      // writes STATUS_VOID instead, see that entry below.
       MaterialIssueRequest::STATUS_REJECTED => 'rejected',
+      MaterialIssueRequest::STATUS_VOID => 'void',
       MaterialIssueRequest::STATUS_RETURNED => 'returned',
       MaterialIssueRequest::STATUS_RECEIVED => 'received',
     ];
@@ -4336,11 +4337,14 @@ class booking extends Controller
       // device alone writes, coincidentally labelled the same for display.
       MaterialIssueRequest::STATUS_STORE_CONFIRMED => 'Issued',
       MaterialIssueRequest::STATUS_ISSUED => 'Issued',
+      // Old records only — kept so anything voided/rejected before this
+      // change still shows its original historical label.
       MaterialIssueRequest::STATUS_REJECTED => 'Rejected',
+      MaterialIssueRequest::STATUS_VOID => 'Void',
       MaterialIssueRequest::STATUS_RETURNED => 'Returned',
-      // "Issued (Signed)" — the same Issued state, just with the receiving
+      // "Issued /Received" — the same Issued state, just with the receiving
       // therapist's signature captured via this page's own "Receive" action.
-      MaterialIssueRequest::STATUS_RECEIVED => 'Issued (Signed)',
+      MaterialIssueRequest::STATUS_RECEIVED => 'Issued /Received',
     ];
   }
 
@@ -4433,6 +4437,30 @@ class booking extends Controller
   }
 
   /**
+   * Resolves a display name for an employees.id. Some employees rows
+   * (accounts that aren't actual staff, like this app's admin logins) only
+   * have a literal "-" placeholder for `name`, which isn't a useful value
+   * to show as "Issued By"/"Received By" — this falls back to whichever
+   * users row is linked to that same employee (users.empid) and uses its
+   * FullName/username instead.
+   */
+  private function treatmentPackageEmployeeDisplayName(?int $employeeId): ?string
+  {
+    if (!$employeeId) {
+      return null;
+    }
+
+    $name = DB::table('employees')->where('id', $employeeId)->value('name');
+    if ($name && $name !== '-') {
+      return $name;
+    }
+
+    $user = DB::table('users')->where('empid', $employeeId)->first();
+
+    return $user ? ($user->FullName ?: $user->username) : $name;
+  }
+
+  /**
    * Status/type/category/date filters shared by both views — same param
    * names (status_filter/type_filter/category_filter/date) sent by both
    * the Grid's own ajax call and the List DataTable's, so this one method
@@ -4460,8 +4488,26 @@ class booking extends Controller
       $query->whereIn('booking_services.categories_id', array_map('intval', $categoryFilter));
     }
 
-    $date = $this->attendanceDateFromRequest($request);
-    $query->whereDate('material_issue_requests.created_at', $date);
+    // date_from/date_to instead of attendanceDateFromRequest()'s own
+    // single-date param — that helper is shared with Manage Assignment's
+    // own single-day resolution, so a range variant lives here instead of
+    // changing its signature/behavior for every other caller. Same
+    // "empty = today" default as before: a range picker that's never been
+    // touched collapses to a single-day (today) range.
+    $today = Carbon::now('Africa/Addis_Ababa')->format('Y-m-d');
+
+    $dateFrom = $request->query('date_from');
+    $dateFrom = ($dateFrom && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $dateFrom)) ? $dateFrom : $today;
+
+    $dateTo = $request->query('date_to');
+    $dateTo = ($dateTo && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $dateTo)) ? $dateTo : $today;
+
+    if ($dateFrom > $dateTo) {
+      [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+    }
+
+    $query->whereDate('material_issue_requests.created_at', '>=', $dateFrom)
+      ->whereDate('material_issue_requests.created_at', '<=', $dateTo);
   }
 
   /**
@@ -4482,6 +4528,23 @@ class booking extends Controller
   }
 
   /**
+   * Receiving-therapist picker for the Receive modal — defaults to
+   * whoever's assigned to the booking service, but the admin can pick any
+   * active employee (the actual receiver isn't always the one originally
+   * assigned, and isn't necessarily someone who's been a
+   * booking_services.therapists_id before either).
+   */
+  public function treatmentPackageTherapistOptions()
+  {
+    $therapists = DB::table('employees')
+      ->where('Status', 'Active')
+      ->orderBy('name')
+      ->get(['id', 'name']);
+
+    return response()->json(['therapists' => $therapists]);
+  }
+
+  /**
    * Card grid data for the Treatment Package page — one row per
    * material_issue_requests row (a "TP"), joined out to the booking/
    * service/client fields the card shows. Filterable by status/type/
@@ -4497,11 +4560,23 @@ class booking extends Controller
     $this->applyTreatmentPackageFilters($query, $request);
 
     if ($search !== '') {
-      $like = "%{$search}%";
-      $query->where(function ($q) use ($like) {
-        $q->where('bookings.booking_code', 'like', $like)
-          ->orWhere('memberships.Name', 'like', $like)
-          ->orWhere('services.ServiceName', 'like', $like);
+      // Split into words instead of matching the whole typed phrase as one
+      // literal substring — "John Doe" previously required booking_code/
+      // client name/service name to contain that exact contiguous text,
+      // so typing more than one word almost always matched nothing and
+      // the grid just went empty. Each word now only has to appear
+      // somewhere across those fields, all words still required (AND
+      // across words, OR across fields per word).
+      $words = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY);
+      $query->where(function ($q) use ($words) {
+        foreach ($words as $word) {
+          $like = "%{$word}%";
+          $q->where(function ($sub) use ($like) {
+            $sub->where('bookings.booking_code', 'like', $like)
+              ->orWhere('memberships.Name', 'like', $like)
+              ->orWhere('services.ServiceName', 'like', $like);
+          });
+        }
       });
     }
 
@@ -4565,11 +4640,19 @@ class booking extends Controller
           return;
         }
 
-        $like = "%{$search}%";
-        $query->where(function ($q) use ($like) {
-          $q->where('bookings.booking_code', 'like', $like)
-            ->orWhere('memberships.Name', 'like', $like)
-            ->orWhere('services.ServiceName', 'like', $like);
+        // Same per-word matching as treatmentPackageList()'s own grid
+        // search — see that method's comment for why a single literal
+        // LIKE against the whole phrase broke on more than one word.
+        $words = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY);
+        $query->where(function ($q) use ($words) {
+          foreach ($words as $word) {
+            $like = "%{$word}%";
+            $q->where(function ($sub) use ($like) {
+              $sub->where('bookings.booking_code', 'like', $like)
+                ->orWhere('memberships.Name', 'like', $like)
+                ->orWhere('services.ServiceName', 'like', $like);
+            });
+          }
         });
       })
       ->addColumn('tp_number', fn ($row) => $this->treatmentPackageNumber($row->id))
@@ -4659,25 +4742,26 @@ class booking extends Controller
       ];
     })->values();
 
-    $approvedByName = $issueRequest->approved_by_employees_id
-      ? optional(DB::table('employees')->where('id', $issueRequest->approved_by_employees_id)->first())->name
-      : null;
-    $receivedByName = $issueRequest->received_by_employees_id
-      ? optional(DB::table('employees')->where('id', $issueRequest->received_by_employees_id)->first())->name
-      : null;
+    $approvedByName = $this->treatmentPackageEmployeeDisplayName($issueRequest->approved_by_employees_id);
+    $receivedByName = $this->treatmentPackageEmployeeDisplayName($issueRequest->received_by_employees_id);
     $requestedByName = $issueRequest->created_by_user_id
       ? optional(DB::table('users')->where('id', $issueRequest->created_by_user_id)->first())->FullName
       : null;
 
     $status = $this->treatmentPackageStatusSlugs()[$issueRequest->statuses_id] ?? 'pending';
     $isIssuedOrReceived = in_array($status, ['issued', 'received'], true);
-    $isOpenIssue = in_array($status, ['store_confirmed', 'issued', 'received'], true);
+    // Return only makes sense once items have actually been received/signed
+    // for — store_confirmed (the "Issued" state right after this page's own
+    // Issue button, before Receive) intentionally excluded, since nobody's
+    // confirmed receipt yet at that point.
+    $canReturn = $isIssuedOrReceived;
 
     return response()->json([
       'id' => $issueRequest->id,
       'tp_number' => $this->treatmentPackageNumber($issueRequest->id),
       'status' => $status,
       'can_issue' => $status === 'pending',
+      'can_void' => $status === 'pending',
       'can_receive' => $status === 'store_confirmed',
       // Mutually exclusive with can_undo_receive — Issued (store_confirmed)
       // only offers Back to Request; Issued/Received (the kiosk-only raw
@@ -4685,7 +4769,7 @@ class booking extends Controller
       // undo actions showed together at once, which was confusing.
       'can_undo_issue' => $status === 'store_confirmed',
       'can_undo_receive' => $isIssuedOrReceived,
-      'can_return' => $isOpenIssue,
+      'can_return' => $canReturn,
       'can_undo_return' => $status === 'returned',
       // Printable once it's actually been issued at least once — a still-
       // Requested (pending) or auto-Rejected package never went through
@@ -4766,7 +4850,7 @@ class booking extends Controller
 
     $mpdf->SetTitle("Treatment Package - {$details['tp_number']}");
     $mpdf->SetAuthor('Designed By RAK Computer Technology');
-    $mpdf->SetWatermarkText('Treatment Package Verified');
+    $mpdf->SetWatermarkText('Treatment Packages');
     $mpdf->showWatermarkText = true;
 
     $mpdf->WriteHTML($html);
@@ -4839,27 +4923,23 @@ class booking extends Controller
       'items' => ['required', 'array', 'min:1'],
       'items.*.id' => ['required', 'integer'],
       'items.*.qty_issued' => ['required', 'numeric', 'min:0'],
-      'reason' => ['required', 'string'],
     ]);
-
-    $reason = trim($validated['reason']);
-
-    if ($reason === '') {
-      return response()->json(['message' => 'Issue reason is required.'], 422);
-    }
 
     $itemAdjustments = collect($validated['items'])
       ->keyBy(fn ($row) => (int) $row['id'])
       ->map(fn ($row) => (float) $row['qty_issued']);
 
     $adminEmployeeId = Auth::user()->empid ?? null;
-    $adminEmployeeName = $adminEmployeeId
-      ? optional(DB::table('employees')->where('id', $adminEmployeeId)->first())->name
-      : null;
-    $adminEmployeeName = $adminEmployeeName ?: (Auth::user()->FullName ?? Auth::user()->username ?? null);
+    $adminEmployeeName = $this->treatmentPackageEmployeeDisplayName($adminEmployeeId)
+      ?? Auth::user()->FullName
+      ?? Auth::user()->username
+      ?? null;
 
+    // No reasonOverride — the client decided Issue doesn't need a typed
+    // reason, so this falls back to finalizeStoreConfirmation()'s own
+    // auto-generated summary text (same as the physical kiosk's flow).
     return app(\App\Http\Controllers\Store\StoreKioskController::class)
-      ->finalizeStoreConfirmation($id, $adminEmployeeId, null, $adminEmployeeName, $itemAdjustments, $reason);
+      ->finalizeStoreConfirmation($id, $adminEmployeeId, null, $adminEmployeeName, $itemAdjustments);
   }
 
   /**
@@ -4879,16 +4959,17 @@ class booking extends Controller
 
     $validated = $request->validate([
       'signature' => ['required', 'string', 'starts_with:data:image/'],
-      'reason' => ['required', 'string'],
+      'therapist_id' => ['nullable', 'integer'],
     ]);
 
-    $reason = trim($validated['reason']);
+    // Defaults to the therapist assigned to the booking service, but the
+    // admin can pick someone else on the page (the actual receiver isn't
+    // always the one originally assigned) — whoever's chosen there wins.
+    $therapistId = $validated['therapist_id'] ?? null;
 
-    if ($reason === '') {
-      return response()->json(['message' => 'Receive reason is required.'], 422);
+    if (empty($therapistId)) {
+      $therapistId = DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->value('therapists_id');
     }
-
-    $therapistId = DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->value('therapists_id');
 
     if (empty($therapistId)) {
       return response()->json(['message' => 'No therapist is assigned to this booking service to receive it.'], 422);
@@ -4896,8 +4977,15 @@ class booking extends Controller
 
     $therapistName = DB::table('employees')->where('id', $therapistId)->value('name');
 
+    if (!$therapistName) {
+      return response()->json(['message' => 'Selected therapist was not found.'], 422);
+    }
+
+    // No reasonOverride — same as Issue, the client doesn't want a typed
+    // reason here either, so this keeps finalizeReceiptConfirmation()'s
+    // own auto-generated summary.
     $receiptResponse = app(\App\Http\Controllers\Store\StoreKioskController::class)
-      ->finalizeReceiptConfirmation($id, $therapistId, $validated['signature'], $therapistName, $reason);
+      ->finalizeReceiptConfirmation($id, $therapistId, $validated['signature'], $therapistName);
 
     if ($receiptResponse->getStatusCode() !== 200) {
       return $receiptResponse;
@@ -4911,6 +4999,44 @@ class booking extends Controller
     $issueRequest->update(['statuses_id' => MaterialIssueRequest::STATUS_RECEIVED]);
 
     return response()->json(['message' => "Received by {$therapistName}."]);
+  }
+
+  /**
+   * Void — manually cancels a still-Requested (pending) request, the same
+   * end state autoRejectMaterialIssueRequest() reaches automatically when
+   * a therapist assignment is undone, just user-triggered instead. Only
+   * reachable while PENDING, same reasoning as that auto-reject: once
+   * Issue has happened stock is already deducted, and voiding in software
+   * wouldn't un-hand-back physical goods — Back to Request/Return exist
+   * for those later stages instead. Requires a reason.
+   */
+  public function treatmentPackageVoid(Request $request, $id)
+  {
+    $issueRequest = MaterialIssueRequest::find($id);
+
+    if (!$issueRequest) {
+      return response()->json(['message' => 'Treatment package request not found.'], 404);
+    }
+
+    if ($issueRequest->statuses_id !== MaterialIssueRequest::STATUS_PENDING) {
+      return response()->json(['message' => 'Only a requested (not yet issued) request can be voided.'], 422);
+    }
+
+    $reason = trim((string) $request->input('reason', ''));
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Void reason is required.'], 422);
+    }
+
+    $issueRequest->update([
+      'statuses_id' => MaterialIssueRequest::STATUS_VOID,
+      'rejected_at' => now(),
+      'reason' => $reason,
+    ]);
+
+    $this->logBookingAction($issueRequest->bookings_id, 'TP: Void', 'In Service', $reason);
+
+    return response()->json(['message' => 'Treatment package voided.']);
   }
 
   /**
@@ -4984,7 +5110,7 @@ class booking extends Controller
       ]);
     });
 
-    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Undo Issue', 'In Service', $reason);
+    $this->logBookingAction($issueRequest->bookings_id, 'TP: Back to Request', 'In Service', $reason);
 
     return response()->json(['message' => 'Back to Request — stock restored.']);
   }
@@ -5021,7 +5147,7 @@ class booking extends Controller
       'received_signature_data' => null,
     ]);
 
-    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Undo Receive', 'In Service', $reason);
+    $this->logBookingAction($issueRequest->bookings_id, 'TP: Back to Issue', 'In Service', $reason);
 
     return response()->json(['message' => 'Back to Issue.']);
   }
@@ -5033,9 +5159,14 @@ class booking extends Controller
    * back. Reachable from STORE_CONFIRMED (issued but not yet received) or
    * RECEIVED (fully complete) — either way stock has already been
    * deducted, which this reverses per item (a positive stock_ledger_entries
-   * row, mirroring finalizeStoreConfirmation()'s own negative one) — then
-   * closes the request out as RETURNED; there's no earlier stage to step
-   * back to once the goods are back; the transaction is simply over.
+   * row, mirroring finalizeStoreConfirmation()'s own negative one).
+   *
+   * Per the client's own rule: this only closes the request out as
+   * RETURNED once every issued item has been returned in full. A partial
+   * return (anything less than the full issued qty on any item) leaves
+   * the status exactly where it was — still "Issued"/"Issued /Received" —
+   * so it stays reachable for a later Return call to finish the rest,
+   * rather than looking closed out when goods are still outstanding.
    */
   public function treatmentPackageReturn(Request $request, $id)
   {
@@ -5045,99 +5176,132 @@ class booking extends Controller
       return response()->json(['message' => 'Treatment package request not found.'], 404);
     }
 
-    if (!in_array($issueRequest->statuses_id, [MaterialIssueRequest::STATUS_STORE_CONFIRMED, MaterialIssueRequest::STATUS_ISSUED, MaterialIssueRequest::STATUS_RECEIVED], true)) {
-      return response()->json(['message' => 'Only an issued request can be returned.'], 422);
+    // Matches can_return in treatmentPackageDetails() — items can only be
+    // returned once they've actually been received/signed for, not merely
+    // issued and still awaiting receipt.
+    if (!in_array($issueRequest->statuses_id, [MaterialIssueRequest::STATUS_ISSUED, MaterialIssueRequest::STATUS_RECEIVED], true)) {
+      return response()->json(['message' => 'Only a received request can be returned.'], 422);
     }
 
     $validated = $request->validate([
       'items' => ['required', 'array', 'min:1'],
       'items.*.id' => ['required', 'integer'],
       'items.*.qty_returned' => ['required', 'numeric', 'min:0'],
-      'reason' => ['required', 'string'],
     ]);
-
-    $reason = trim($validated['reason']);
-
-    if ($reason === '') {
-      return response()->json(['message' => 'Return reason is required.'], 422);
-    }
 
     $returnedQtyByItemId = collect($validated['items'])
       ->keyBy(fn ($row) => (int) $row['id'])
       ->map(fn ($row) => (float) $row['qty_returned']);
 
     $employeeId = Auth::user()->empid ?? null;
+    $employeeName = $this->treatmentPackageEmployeeDisplayName($employeeId)
+      ?? Auth::user()->FullName
+      ?? Auth::user()->username
+      ?? null;
 
-    $result = DB::transaction(function () use ($issueRequest, $returnedQtyByItemId, $reason, $employeeId) {
+    // No typed reason from the client anymore (matching Issue/Receive) —
+    // auto-generated here instead, same "who + what" summary style
+    // finalizeStoreConfirmation() already uses for Issue.
+    $result = DB::transaction(function () use ($issueRequest, $returnedQtyByItemId, $employeeId, $employeeName) {
       $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)
         ->where('qty_issued', '>', 0)
         ->get();
 
       $anyReturned = false;
+      $summaryParts = [];
+      $isFullyReturned = true;
 
       foreach ($items as $item) {
+        $alreadyReturned = (float) ($item->qty_returned ?? 0);
+        $issuedQty = (float) $item->qty_issued;
         $requestedReturn = (float) ($returnedQtyByItemId->get($item->id) ?? 0);
 
-        if ($requestedReturn <= 0) {
-          continue;
+        // Server-side clamp — never trust the client to not exceed what's
+        // actually still outstanding (issued minus whatever a prior
+        // partial return already brought back), same guard
+        // finalizeStoreConfirmation() uses against qty_requested.
+        $remainingReturnable = max(0.0, $issuedQty - $alreadyReturned);
+        $qtyReturnedNow = max(0.0, min($remainingReturnable, $requestedReturn));
+
+        if ($qtyReturnedNow > 0) {
+          $anyReturned = true;
+
+          $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
+          $itemName = $regitem->Name ?? ('Item #' . $item->regitems_id);
+          $qtyDisplay = rtrim(rtrim(sprintf('%.3f', $qtyReturnedNow), '0'), '.');
+          $summaryParts[] = $itemName . ' x' . $qtyDisplay;
+
+          $lastEntry = DB::table('stock_ledger_entries')
+            ->where('regitems_id', $item->regitems_id)
+            ->orderByDesc('id')
+            ->lockForUpdate()
+            ->first();
+
+          $previousBalance = $lastEntry->balance_after ?? 0;
+          $newBalance = $previousBalance + $qtyReturnedNow;
+
+          StockLedgerEntry::create([
+            'regitems_id' => $item->regitems_id,
+            'material_issue_request_id' => $issueRequest->id,
+            'material_issue_item_id' => $item->id,
+            'transaction_type' => 'material_return',
+            'quantity' => $qtyReturnedNow,
+            'balance_after' => $newBalance,
+            'employees_id' => $employeeId,
+          ]);
+
+          $item->update(['qty_returned' => $alreadyReturned + $qtyReturnedNow]);
         }
 
-        // Server-side clamp — never trust the client to not exceed what
-        // was actually issued, same guard finalizeStoreConfirmation() uses
-        // against qty_requested.
-        $maxReturnable = (float) $item->qty_issued;
-        $qtyReturned = max(0.0, min($maxReturnable, $requestedReturn));
-
-        if ($qtyReturned <= 0) {
-          continue;
+        if (($alreadyReturned + $qtyReturnedNow) < $issuedQty) {
+          $isFullyReturned = false;
         }
-
-        $anyReturned = true;
-
-        $lastEntry = DB::table('stock_ledger_entries')
-          ->where('regitems_id', $item->regitems_id)
-          ->orderByDesc('id')
-          ->lockForUpdate()
-          ->first();
-
-        $previousBalance = $lastEntry->balance_after ?? 0;
-        $newBalance = $previousBalance + $qtyReturned;
-
-        StockLedgerEntry::create([
-          'regitems_id' => $item->regitems_id,
-          'material_issue_request_id' => $issueRequest->id,
-          'material_issue_item_id' => $item->id,
-          'transaction_type' => 'material_return',
-          'quantity' => $qtyReturned,
-          'balance_after' => $newBalance,
-          'employees_id' => $employeeId,
-          'remark' => $reason,
-        ]);
-
-        $item->update(['qty_returned' => $qtyReturned]);
       }
 
       if (!$anyReturned) {
         return ['error' => 'Enter at least one return quantity.'];
       }
 
-      $issueRequest->update([
-        'statuses_id' => MaterialIssueRequest::STATUS_RETURNED,
+      $reason = $employeeName
+        ? "Returned by {$employeeName}. Items returned: " . implode(', ', $summaryParts) . '.'
+        : 'Items returned: ' . implode(', ', $summaryParts) . '.';
+
+      $updates = [
         'returned_by_employees_id' => $employeeId,
         'returned_at' => now(),
         'reason' => $reason,
-      ]);
+      ];
 
-      return ['ok' => true];
+      if ($isFullyReturned) {
+        $updates['statuses_id'] = MaterialIssueRequest::STATUS_RETURNED;
+      }
+
+      $issueRequest->update($updates);
+
+      return ['ok' => true, 'reason' => $reason, 'is_fully_returned' => $isFullyReturned];
     });
 
     if (isset($result['error'])) {
       return response()->json(['message' => $result['error']], 422);
     }
 
-    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Returned', 'In Service', $reason);
+    // Blank, not $result['reason'] — that's an auto-composed "Returned by
+    // X. Items returned: ..." description of what Return itself just did,
+    // not a reason the user actually typed. It's still saved on the
+    // request's own reason column above for record-keeping; it just
+    // doesn't belong in the log timeline's "Reason:" line.
+    $this->logBookingAction(
+      $issueRequest->bookings_id,
+      $result['is_fully_returned'] ? 'TP: Returned' : 'TP: Partially Returned',
+      'In Service',
+      ''
+    );
 
-    return response()->json(['message' => 'Treatment package marked as returned — stock restored.']);
+    return response()->json([
+      'message' => $result['is_fully_returned']
+        ? 'Treatment package marked as returned — stock restored.'
+        : 'Partial return recorded — stock restored.',
+    ]);
   }
 
   /**
@@ -5209,7 +5373,7 @@ class booking extends Controller
       ]);
     });
 
-    $this->logBookingAction($issueRequest->bookings_id, 'Material Issue Undo Return', 'In Service', $reason);
+    $this->logBookingAction($issueRequest->bookings_id, 'TP: Undo Return', 'In Service', $reason);
 
     return response()->json(['message' => 'Return undone — stock deducted again.']);
   }
@@ -5217,8 +5381,13 @@ class booking extends Controller
   /**
    * User Action Log for the Treatment Package Information modal — reuses
    * bookingActions()'s same `actions` table read, filtered down to just
-   * this request's Material Issue events (Requested/Store Confirmed/
-   * Received/Rejected/Edited) rather than every unrelated booking action.
+   * this request's own events (Requested/Issued/Received/Rejected/
+   * Returned/etc.) rather than every unrelated booking action sharing the
+   * same bookings_id. The "TP: " prefix is only an internal marker so this
+   * filter can reliably tell those rows apart from unrelated booking
+   * actions (a bare status word like "Issued" would be too likely to
+   * collide with other actions logged against the same booking) — it's
+   * stripped before the text ever reaches the page.
    */
   public function treatmentPackageActionLog($id)
   {
@@ -5232,12 +5401,12 @@ class booking extends Controller
       ->leftJoin('users', 'actions.user_id', '=', 'users.id')
       ->where('actions.pagename', 'booking')
       ->where('actions.pageid', $issueRequest->bookings_id)
-      ->where('actions.action', 'like', 'Material Issue%')
+      ->where('actions.action', 'like', 'TP: %')
       ->orderByDesc('actions.id')
       ->get(['actions.action', 'actions.reason', 'actions.time', 'actions.user_id', 'users.username as user'])
       ->map(function ($row) {
         return [
-          'action' => $row->action,
+          'action' => preg_replace('/^TP:\s*/', '', $row->action),
           'reason' => $row->reason,
           'time' => $row->time,
           'user' => $row->user ?: ($row->user_id ? 'User #' . $row->user_id : 'System'),
