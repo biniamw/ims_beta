@@ -19,7 +19,7 @@
                                                 <a class="nav-link active header-tab pur-view receiving-tab-view" id="purchase-tab" data-toggle="tab" href="#purchase-view" aria-controls="purchase-tab" role="tab" aria-selected="false" title="Purchase List"><i class="fas fa-shopping-cart"></i><span class="tab-text">Purchase</span></a>
                                             </li>
                                             <li class="nav-item">
-                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry"></i><span class="tab-text">Production</span></a>                                
+                                                <a class="nav-link header-tab prd-view receiving-tab-view" id="production-tab" data-toggle="tab" href="#production-view" aria-controls="production-tab" role="tab" aria-selected="true" title="Production List"><i class="fas fa-industry-alt"></i><span class="tab-text">Production</span></a>                                
                                             </li>
                                         </ul>
                                     </div>
@@ -532,7 +532,7 @@
                                     <div class="tab-pane rec_info_tab tab-view" id="info-rec-view" role="tabpanel" aria-labelledby="info-rec-view">
                                         <ul class="nav nav-tabs nav-fill" role="tablist">
                                             <li class="nav-item formnavitm note">
-                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Items"><i class="fas fa-list-ul"></i><span class="tab-text">Items</span></a>                                
+                                                <a class="nav-link active receiving-tabs tab-title active-tab-title" id="info_rec_item_tab" data-toggle="tab" href="#info_rec_item_view" aria-controls="info_rec_item_tab" role="tab" aria-selected="true" title="Products"><i class="fas fa-list-ul"></i><span class="tab-text">Products</span></a>                                
                                             </li>
                                             <li class="nav-item formnavitm note">
                                                 <a class="nav-link receiving-tabs tab-title" id="info_rec_doc_tab" data-toggle="tab" href="#info_rec_doc_view" aria-controls="info_rec_doc_tab" role="tab" aria-selected="true" title="Documents"><i class="fas fa-file-alt"></i><span class="tab-text">Documents</span></a>
@@ -3088,7 +3088,7 @@
                                 $('#savebutton').text('Update');
                                 $('#savebutton').prop("disabled", false);
                             }
-                            toastrMessage('error',`These items cannot be updated, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
+                            toastrMessage('error',`These products cannot be updated, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
                         }
                         else if (data.success) {
                             toastrMessage('success',"Successful","Success");
@@ -5208,7 +5208,7 @@
                         $.each(data.item_variances, function(key, value) {
                             item_list += `${++key}. ${value.item_name}</br>`;
                         });
-                        toastrMessage('warning',`Please enter all required batch and/or serial numbers for the items listed below</br>----------------</br>${item_list}`,"Warning");
+                        toastrMessage('warning',`Please enter all required batch and/or serial numbers for the products listed below</br>----------------</br>${item_list}`,"Warning");
                     }
                     else if (data.success) {
                         toastrMessage('success',"Successful","Success");
@@ -5411,7 +5411,7 @@
                                     });
                                     $('#voidbtn').text('Void');
                                     $('#voidbtn').prop("disabled", false);
-                                    toastrMessage('error',`These items cannot be void, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
+                                    toastrMessage('error',`These products cannot be void, the requested change is not supported by the available quantity and would result negative balance.</br>-------------------</br>${item_list}`,"Error");
                                 }
                                 else if (data.dberrors) {
                                     $('#voidbtn').text('Void');

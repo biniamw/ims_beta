@@ -117,6 +117,8 @@ class PayrollController extends Controller
                 payrolldetails.payrolls_id = payrolls.id
         ) AS Branch,
         (SELECT GROUP_CONCAT(DISTINCT " ", employees.branches_id) FROM employees) AS branches_id,
+        CONCAT(DATE_FORMAT(payrolls.PayRangeFrom,"%Y-%m-%d")," to ",DATE_FORMAT(payrolls.PayRangeTo,"%Y-%m-%d")) AS GregPayRange,
+        CONCAT(DATE_FORMAT(payrolls.pay_range_from_eth,"%Y-%m-%d")," to ",DATE_FORMAT(payrolls.pay_range_to_eth,"%Y-%m-%d")) AS EthPayRange,
         CONCAT(DATE_FORMAT(payrolls.PayRangeFrom,"%M-%d-%Y")," to ",DATE_FORMAT(payrolls.PayRangeTo,"%M-%d-%Y")) AS PayRange,
         CONCAT(
             CASE 
@@ -402,7 +404,7 @@ class PayrollController extends Controller
                 }
             }
 
-            $getAdditionOrDeduction = DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$employee->id.' AND payrolladditions.Status="Approved" AND payrolladditions.PayRangeFrom >= "'.Carbon::parse($start_date)->format('Y-m').'" AND payrolladditions.PayRangeTo <= "'.Carbon::parse($end_date)->format('Y-m').'"');
+            $getAdditionOrDeduction = DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$employee->id.' AND payrolladditions.Status="Approved" AND "'.Carbon::parse($end_date)->format('Y-m').'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
             foreach($getAdditionOrDeduction as $pad){
                 $salarytypeprop = salarytype::where('id',$pad->salarytypes_id)->first();
                 if($salarytypeprop->show_on_payroll == 1){
@@ -1295,10 +1297,10 @@ class PayrollController extends Controller
         $recdata = payroll::findorFail($id);
         
         $firstDayOfMonth = $recdata->PayRangeFrom;
-        $formattedFirstDay = Carbon::parse($firstDayOfMonth)->format('F-d-Y');
+        $formattedFirstDay = Carbon::parse($firstDayOfMonth)->format('Y-m-d');
 
         $endDayOfMonth = $recdata->PayRangeTo;
-        $formattedEndDay = Carbon::parse($endDayOfMonth)->format('F-d-Y');
+        $formattedEndDay = Carbon::parse($endDayOfMonth)->format('Y-m-d');
         $carbon = Carbon::createFromFormat('Y-m-d', $recdata->PayRangeFrom);
         $formatted_month = Carbon::parse($firstDayOfMonth)->format('F-Y');
 
@@ -1538,22 +1540,20 @@ class PayrollController extends Controller
     public function payrollDetail(Request $request){
         $companyinfo = DB::table('companyinfos')->latest()->first();
         $settings = DB::table('settings')->latest()->first();
-        $workhour = round(($settings->WorkingMinute / 60),2);
-        $companyPension = $settings->CompPensionPercent;
-        $pension = $settings->PensionPercent;
         $company_name = $companyinfo->Name;
-        $empid=$_POST['employeeid']; 
-        $frompaymonth=$_POST['frompaymonth']; 
-        $topaymonth=$_POST['topaymonth']; 
-        $recId=$_POST['recId']; 
-        $carbon = Carbon::createFromFormat('Y-m', $frompaymonth);
-        $daysInMonth = $carbon->daysInMonth;
-        $formatted_month = $carbon->format('F-Y'); 
-        $payrolldata=[];
-        $payrollotdata=[];
-        $payrolltaxdata=[];
-        $payrollpensiondata=[];
-        $payrolltaxabledata=[];
+        $empid = $_POST['employeeid']; 
+        $frompaymonth = $_POST['frompaymonth']; 
+        $topaymonth = $_POST['topaymonth']; 
+        $recId = $_POST['recId']; 
+        //$carbon = Carbon::createFromFormat('Y-m', $frompaymonth);
+        $daysInMonth = $this->getDaysBetweenFn($frompaymonth,$topaymonth, true); 
+        $formatted_month = "{$frompaymonth} to {$topaymonth}";
+        $parsedToDate = Carbon::parse($topaymonth)->format('Y-m');
+        $payrolldata = [];
+        $payrollotdata = [];
+        $payrolltaxdata = [];
+        $payrollpensiondata = [];
+        $payrolltaxabledata = [];
         $basicSalary = 0;
         $totalOt = 0;
         $salarydetdata = "";
@@ -1571,6 +1571,11 @@ class PayrollController extends Controller
         ->where('employees.id',$empid)
         ->orderBy('employees.name','ASC')
         ->get(['employees.*','branches.BranchName','departments.DepartmentName','positions.PositionName','employees.id AS EmpId','banks.BankName']);
+
+        $workhour = $data[0]->monthly_work_hour ?? 0;
+        $companyPension = $data[0]->CompanyPensionPercent ?? 0;
+        $pension = $data[0]->PensionPercent ?? 0;
+        
         
         if($recId == null){
             $salarydetdata = salarydetail::leftJoin('salarytypes','salarydetails.salarytypes_id','salarytypes.id')
@@ -1589,9 +1594,9 @@ class PayrollController extends Controller
                 }
             }
 
-            $payrolladditionded=DB::select('SELECT payrolladditions.id,payrolladdetails.salarytypes_id,salarytypes.SalaryTypeName,payrolladdetails.Amount,payrolladditions.type,payrolladditions.DocumentNumber FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id LEFT JOIN salarytypes ON payrolladdetails.salarytypes_id=salarytypes.id WHERE payrolladdetails.employees_id='.$empid.' AND payrolladditions.Status="Approved" AND "'.$topaymonth.'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
+            $payrolladditionded = DB::select('SELECT payrolladditions.id,payrolladdetails.salarytypes_id,salarytypes.SalaryTypeName,payrolladdetails.Amount,payrolladditions.type,payrolladditions.DocumentNumber FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id LEFT JOIN salarytypes ON payrolladdetails.salarytypes_id=salarytypes.id WHERE payrolladdetails.employees_id='.$empid.' AND payrolladditions.Status="Approved" AND "'.$parsedToDate.'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
         
-            $getOvertimeData=DB::select('SELECT attendance_overtimes.overtime_id,attendance_overtimes.Rate,COALESCE(SUM(attendance_overtimes.OtDurationMin), 0)/60 AS TotalOT FROM attendance_overtimes LEFT JOIN overtimes ON attendance_overtimes.overtime_id=overtimes.id WHERE attendance_overtimes.employees_id='.$empid.' AND DATE_FORMAT(attendance_overtimes.Date,"%Y-%m")="'.$topaymonth.'" GROUP BY attendance_overtimes.overtime_id');
+            $getOvertimeData = DB::select('SELECT attendance_overtimes.overtime_id,attendance_overtimes.Rate,COALESCE(SUM(attendance_overtimes.OtDurationMin), 0)/60 AS TotalOT FROM attendance_overtimes LEFT JOIN overtimes ON attendance_overtimes.overtime_id=overtimes.id WHERE attendance_overtimes.employees_id='.$empid.' AND attendance_overtimes.Date BETWEEN "'.$frompaymonth.'" AND "'.$topaymonth.'" GROUP BY attendance_overtimes.overtime_id');
             foreach ($getOvertimeData as $ot) {
                 $perhoursalary = $workhour > 0 ? round(($basicSalary / $workhour),2) : 0;
                 $overtime = $ot->TotalOT * $perhoursalary * $ot->Rate;
@@ -1639,15 +1644,20 @@ class PayrollController extends Controller
                 ->where('payrolldetails.payrolls_id', $recId)
                 ->get(['payrolldetails.per_hr_salary','payrolldetails.working_day','payrolldetails.net_pay']);
             
-            $perhoursalary = $payrolldetail[0]->per_hr_salary;
-            $working_days = $payrolldetail[0]->working_day;
-            $amount_in_word = $this->toCurrencyWords($payrolldetail[0]->net_pay);
+            $perhoursalary = $payrolldetail[0]->per_hr_salary ?? 0;
+            $working_days = $payrolldetail[0]->working_day ?? 0;
+            $amount_in_word = $this->toCurrencyWords($payrolldetail[0]->net_pay ?? 0);
         }
 
-        return response()->json(['empdata'=>$data,'payrollsalarydata'=>$payrollsalarydata,'salarydetdata'=>$salarydetdata,'payrolladditionded'=>$payrolladditionded,
-                                'otamount'=>$totalOt,'companyPension'=>$companyPension,'pension'=>$pension,'perhoursalary'=>$perhoursalary,'working_days'=>$working_days,
-                                'daysInMonth'=>$daysInMonth,'formatted_month'=>$formatted_month,'company_name'=>$company_name,'amount_in_word'=>$amount_in_word
-                            ]);
+        return response()->json([
+            'empdata' => $data,'payrollsalarydata' => $payrollsalarydata,
+            'salarydetdata' => $salarydetdata,'payrolladditionded' => $payrolladditionded,
+            'otamount' => $totalOt,'companyPension' => $companyPension,
+            'pension' => $pension,'perhoursalary' => $perhoursalary,
+            'working_days' => $working_days,'daysInMonth' => $daysInMonth,
+            'formatted_month' => $formatted_month,'company_name' => $company_name,
+            'amount_in_word'=>$amount_in_word
+        ]);
     }
 
     public function numberToWords($number)

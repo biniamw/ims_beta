@@ -1140,7 +1140,10 @@
                 </li>
 
                 @if(auth()->user()->can('Client-View') || auth()->user()->can('Service-View') ||
-                auth()->user()->can('Commission-View') || auth()->user()->can('SpaSetting-View'))
+                auth()->user()->can('Commission-View') || auth()->user()->can('SpaSetting-View') ||
+                auth()->user()->can('Invoice-View') || auth()->user()->can('General-Service-Income') || 
+                auth()->user()->can('Service-Income-By-Service') || auth()->user()->can('Service-Income-By-Client') || 
+                auth()->user()->can('Service-Income-By-Invoice') || auth()->user()->can('Service-Status'))
                     <li class="nav-item">
                         <a class="d-flex align-items-center">
                             <i class="fa-solid fa-spa"></i>
@@ -1166,13 +1169,23 @@
                             <li>
                                 <a class="d-flex align-items-center" href="{{ url('spa_commission') }}">
                                     <i class="fas fa-dot-circle"></i>
-                                    <span class="menu-item text-truncate" data-i18n="Commission">Commission</span></a>
+                                    <span class="menu-item text-truncate" data-i18n="Commission">Commission</span>
+                                </a>
                             </li>
                             @endcan
+                            @if (auth()->user()->can('Invoice-View'))
+                                <li>
+                                    <a class="d-flex align-items-center ref" href="{{ url('application') }}">
+                                        <i class="fas fa-dot-circle"></i>
+                                        <span class="menu-item text-truncate" data-i18n="Fitness">Fitness</span>
+                                    </a>
+                                </li>
+                            @endif
                             <li>
                                 <a class="d-flex align-items-center" href="{{ url('booking') }}">
                                     <i class="fas fa-dot-circle"></i>
-                                    <span class="menu-item text-truncate" data-i18n="Booking">Booking</span></a>
+                                    <span class="menu-item text-truncate" data-i18n="Booking">Booking</span>
+                                </a>
                             </li>
                             <li>
                                 <a class="d-flex align-items-center" href="{{ url('treatment_package') }}">
@@ -1188,6 +1201,59 @@
                                 </a>
                             </li>
                             @endcan
+                            @if (auth()->user()->can('General-Service-Income') || auth()->user()->can('Service-Income-By-Service') ||
+                            auth()->user()->can('Service-Income-By-Client') || auth()->user()->can('Service-Income-By-Invoice') ||
+                            auth()->user()->can('Service-Status'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-analytics" style="font-size: 15px;height:15px;width15px;"></i>
+                                        <span class="menu-title text-truncate" data-i18n="Reports">Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @can('General-Service-Income')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('generalservice') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="General Service Income">General Service Income</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Service-Income-By-Service')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('servicebyservice') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Service Income by Service Type">Income by Service Type</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Service-Income-By-Client')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('servicebyclient') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Service Income by Client">Income by Client</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Service-Income-By-Invoice')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('invoicedetail') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Service Income by Invoice">Income by Invoice</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                        @can('Service-Status')
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('servicestatus') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Service Status">Service Status</span>
+                                            </a>
+                                        </li>
+                                        @endcan
+                                    </ul>
+                                </li>
+                            @endif
+                            <hr class="ml-2 mr-2"/>
                         </ul>
                     </li>
                 @endif
@@ -1199,10 +1265,11 @@
                 auth()->user()->can('Device-View') || auth()->user()->can('Period-View') ||
                 auth()->user()->can('Branch-View') || auth()->user()->can('Department-View') || 
                 auth()->user()->can('Region-View') || auth()->user()->can('Zone-View') || 
-                auth()->user()->can('Woreda-View'))
+                auth()->user()->can('Woreda-View') || auth()->user()->can('Log-View-Local-Item') || 
+                auth()->user()->can('Log-View-Import-Item'))
                     <li class="nav-item">
                         <a class="d-flex align-items-center" href="#">
-                            <i class="fas fa-bars"></i>
+                            <i class="fas fa-list-ul"></i>
                             <span class="menu-title text-truncate" data-i18n="Registry">Registry</span>
                         </a>
                         <ul class="menu-content">
@@ -1330,31 +1397,25 @@
                                 </a>
                             </li>
                             @endcan
-                        </ul>
-                    </li>
-                @endif
-
-                @if (auth()->user()->can('Log-View-Local-Item')||auth()->user()->can('Log-View-Import-Item'))
-                    <li class="nav-item">
-                        <a class="d-flex align-items-center" href="#">
-                            <i class="fas fa-analytics" style="font-size: 15px;height:15px;width15px;"></i>
-                            <span class="menu-title text-truncate" data-i18n="Report">Report</span>
-                        </a>
-                        <ul class="menu-content">
-                            <li>
-                                <a class="d-flex align-items-center" href="#">
-                                    <i data-feather="file"></i>
-                                    <span class="menu-item text-truncate" data-i18n="Inventory">Logs</span>
-                                </a>
-                                <ul class="menu-content">
-                                    <li>
-                                        <a class="d-flex align-items-center" href="{{ url('pricehangelog') }}">
-                                            <i class="fas fa-dot-circle"></i>
-                                            <span class="menu-item text-truncate" data-i18n="Item Movement">Price Update Log</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li>
+                            @if (auth()->user()->can('Log-View-Local-Item') || auth()->user()->can('Log-View-Import-Item'))
+                                <li class="nav-item">
+                                    <a class="d-flex align-items-center" href="#">
+                                        <i class="fas fa-analytics" style="font-size: 15px;height:15px;width15px;"></i>
+                                        <span class="menu-title text-truncate" data-i18n="Reports">Reports</span>
+                                    </a>
+                                    <ul class="menu-content">
+                                        @if (auth()->user()->can('Log-View-Local-Item') || auth()->user()->can('Log-View-Import-Item'))
+                                        <li>
+                                            <a class="d-flex align-items-center ref" href="{{ url('pricehangelog') }}">
+                                                <i class="fas fa-dot-circle"></i>
+                                                <span class="menu-item text-truncate" data-i18n="Price Update Log">Price Update Log</span>
+                                            </a>
+                                        </li>
+                                        @endif
+                                    </ul>
+                                </li>
+                            @endif
+                            <hr class="ml-2 mr-2"/>
                         </ul>
                     </li>
                 @endif

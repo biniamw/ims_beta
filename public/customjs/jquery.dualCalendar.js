@@ -90,7 +90,8 @@
         maxYear: 2100,
         minDate: null,
         maxDate: null,
-        onSelect: null
+        onSelect: null,
+        onClear: null
       }, options);
 
       const isRange = settings.mode === 'range';
@@ -805,7 +806,14 @@
         $input.data('viewJD', todayJD);
         $input.data('viewJD2', EthCalendar.addMonths(todayJD, currentCal, 1));
 
+        // optional: clear the input
+        // $input.val('').trigger('change');
+
         renderGrid();
+
+        if (typeof settings.onClear === 'function') {
+          settings.onClear.call($input);
+        }
       });
 
       $picker.off('click.ethioNav').on('click.ethioNav', '.ethio-nav-btn', function (e) {

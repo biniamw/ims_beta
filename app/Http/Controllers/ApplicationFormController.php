@@ -49,38 +49,82 @@ class ApplicationFormController extends Controller
         $userid=Auth()->user()->id;
         $users=Auth()->user();
         $curdate=Carbon::today()->toDateString();
+        $settings = DB::table('settings')->latest()->first();
+        $fyear = $settings->FiscalYear;
         //DB::table('applications')->where('ExpiryDate','<=',$curdate)->update(['Status'=>"Expired"]);
         //DB::table('appconsolidates')->where('ExpiryDate','<=',$curdate)->update(['Status'=>"Expired"]);
         $groupmem = groupmember::where("Status","Active")->orderBy("GroupName","ASC")->get();
         $paymenttr = paymentterm::where("Status","Active")->orderBy("PaymentTermName","ASC")->get();
         //$periodpr = period::where("Status","Active")->orderBy("PeriodName","ASC")->get();
         //$servicepr = service::where("Status","Active")->orderBy("ServiceName","ASC")->get();
-        $servicepr=DB::select('SELECT DISTINCT services.ServiceName,services.id,servicedetails.groupmembers_id,servicedetails.paymentterms_id FROM servicedetails INNER JOIN services ON servicedetails.services_id=services.id WHERE services.Status="Active" ORDER BY services.ServiceName ASC');
-        $periodpr=DB::select('SELECT periods.PeriodName,periods.id,servicedetails.groupmembers_id,servicedetails.paymentterms_id,servicedetails.services_id FROM servicedetails INNER JOIN periods ON servicedetails.periods_id=periods.id WHERE periods.Status="Active" ORDER BY periods.PeriodName ASC');
+        $servicepr=DB::select('SELECT DISTINCT services.ServiceName,services.id,servicedetails.groupmembers_id,servicedetails.paymentterms_id FROM servicedetails LEFT JOIN services ON servicedetails.services_id=services.id WHERE services.Status="Active" ORDER BY services.ServiceName ASC');
+        $periodpr=DB::select('SELECT periods.PeriodName,periods.id,servicedetails.groupmembers_id,servicedetails.paymentterms_id,servicedetails.services_id FROM servicedetails LEFT JOIN periods ON servicedetails.periods_id=periods.id WHERE periods.Status="Active" ORDER BY periods.PeriodName ASC');
         $servicedetpr = servicedetail::where("Status","Active")->get();
         $membershipval = membership::where("Status","Active")->orderBy('Name', 'ASC')->get();
         $deviceval = device::where("Status","Active")->where("id",">",1)->where("devicetype",2)->get();
         //$shop = store::where("ActiveStatus","Active")->where("type","Shop")->get();
-        $shop=DB::select('SELECT StoreId AS id,stores.Name FROM storeassignments INNER JOIN stores ON storeassignments.StoreId=stores.id WHERE storeassignments.UserId="'.$userid.'" AND storeassignments.Type=17 AND stores.ActiveStatus="Active" AND stores.IsDeleted=1');
+        $shop=DB::select('SELECT StoreId AS id,stores.Name FROM storeassignments LEFT JOIN stores ON storeassignments.StoreId=stores.id WHERE storeassignments.UserId="'.$userid.'" AND storeassignments.Type=17 AND stores.ActiveStatus="Active" AND stores.IsDeleted=1');
         $mrclist = storemrc::where("Status","Active")->get();
-        $appidsrc=DB::select('SELECT applications.id,CONCAT(IFNULL(applications.VoucherNumber,""),"    ,   ",IFNULL(applications.InvoiceNumber,"")) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 GROUP BY applications.id ORDER BY applications.id DESC');
-        $membershipinfos=DB::select('SELECT DISTINCT appconsolidates.applications_id,appconsolidates.memberships_id,CONCAT(IFNULL(memberships.Name,""),", ",IFNULL(memberships.Mobile,""),", ",IFNULL(memberships.Phone,"")) AS MemberInfo FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status IN("Pending","Active","To-Be-Active") ORDER BY memberships.Name ASC');
-        $serviceinfos=DB::select('SELECT appconsolidates.id AS AppConsId,appconsolidates.applications_id,appconsolidates.memberships_id,appconsolidates.services_id,services.ServiceName FROM appconsolidates INNER JOIN services ON appconsolidates.services_id=services.id WHERE services.Status="Active" AND appconsolidates.Status IN("Pending","Active") ORDER BY services.ServiceName ASC');
-        $trainerinfos=DB::select('SELECT employeedetails.services_id,employeedetails.employes_id,employes.Name AS TrainerName FROM employeedetails INNER JOIN employes ON employeedetails.employes_id=employes.id WHERE employes.Status="Active" ORDER BY employes.Name ASC');
+        $appidsrc=DB::select('SELECT applications.id,CONCAT(IFNULL(applications.VoucherNumber,""),"    ,   ",IFNULL(applications.InvoiceNumber,"")) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 GROUP BY applications.id ORDER BY applications.id DESC');
+        $membershipinfos=DB::select('SELECT DISTINCT appconsolidates.applications_id,appconsolidates.memberships_id,CONCAT(IFNULL(memberships.Name,""),", ",IFNULL(memberships.Mobile,""),", ",IFNULL(memberships.Phone,"")) AS MemberInfo FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status IN("Pending","Active","To-Be-Active") ORDER BY memberships.Name ASC');
+        $serviceinfos=DB::select('SELECT appconsolidates.id AS AppConsId,appconsolidates.applications_id,appconsolidates.memberships_id,appconsolidates.services_id,services.ServiceName FROM appconsolidates LEFT JOIN services ON appconsolidates.services_id=services.id WHERE services.Status="Active" AND appconsolidates.Status IN("Pending","Active","To-Be-Active") ORDER BY services.ServiceName ASC');
+        $trainerinfos=DB::select('SELECT employeedetails.services_id,employeedetails.employes_id,employes.Name AS TrainerName FROM employeedetails LEFT JOIN employes ON employeedetails.employes_id=employes.id WHERE employes.Status="Active" ORDER BY employes.Name ASC');
+        $fiscalyears = DB::select('SELECT * FROM fiscalyear WHERE fiscalyear.FiscalYear BETWEEN "2022" AND '.$fyear.' ORDER BY fiscalyear.FiscalYear DESC');
+        $servicestatus = DB::select('SELECT DISTINCT appconsolidates.Status FROM appconsolidates ORDER BY appconsolidates.Status ASC');
         if($request->ajax()) {
-            return view('gym.application',['groupmem'=>$groupmem,'paymenttr'=>$paymenttr,'periodpr'=>$periodpr,'servicepr'=>$servicepr,'servicedetpr'=>$servicedetpr,'membershipval'=>$membershipval,'shop'=>$shop,'mrclist'=>$mrclist,'appidsrc'=>$appidsrc,'user'=> $user,'membershipinfos'=>$membershipinfos,'serviceinfos'=>$serviceinfos,'trainerinfos'=>$trainerinfos,'cdate'=>$curdate,'deviceval'=>$deviceval])->renderSections()['content'];
+            return view('gym.application',['groupmem'=>$groupmem,'paymenttr'=>$paymenttr,'periodpr'=>$periodpr,'servicepr'=>$servicepr,'servicedetpr'=>$servicedetpr,'membershipval'=>$membershipval,'shop'=>$shop,'mrclist'=>$mrclist,'appidsrc'=>$appidsrc,'user'=> $user,'membershipinfos'=>$membershipinfos,'serviceinfos'=>$serviceinfos,'trainerinfos'=>$trainerinfos,'cdate'=>$curdate,'deviceval'=>$deviceval,'fiscalyears'=>$fiscalyears,'servicestatus'=>$servicestatus])->renderSections()['content'];
         }
         else{
-            return view('gym.application',['groupmem'=>$groupmem,'paymenttr'=>$paymenttr,'periodpr'=>$periodpr,'servicepr'=>$servicepr,'servicedetpr'=>$servicedetpr,'membershipval'=>$membershipval,'shop'=>$shop,'mrclist'=>$mrclist,'appidsrc'=>$appidsrc,'user'=> $user,'membershipinfos'=>$membershipinfos,'serviceinfos'=>$serviceinfos,'trainerinfos'=>$trainerinfos,'cdate'=>$curdate,'deviceval'=>$deviceval]);
+            return view('gym.application',['groupmem'=>$groupmem,'paymenttr'=>$paymenttr,'periodpr'=>$periodpr,'servicepr'=>$servicepr,'servicedetpr'=>$servicedetpr,'membershipval'=>$membershipval,'shop'=>$shop,'mrclist'=>$mrclist,'appidsrc'=>$appidsrc,'user'=> $user,'membershipinfos'=>$membershipinfos,'serviceinfos'=>$serviceinfos,'trainerinfos'=>$trainerinfos,'cdate'=>$curdate,'deviceval'=>$deviceval,'fiscalyears'=>$fiscalyears,'servicestatus'=>$servicestatus]);
         }
     }
 
-    public function applicationListCon()
+    public function applicationListCon(Request $request)
     {
-        $user=Auth()->user()->username;
-        $userid=Auth()->user()->id;
-        $users=Auth()->user();
-        $applist=DB::select('SELECT applications.id,applications.ApplicationNumber,applications.Type,applications.Status,applications.VoucherType,applications.paymentterms_id,paymentterms.PaymentTermName,groupmembers.GroupName,applications.VoucherNumber,applications.InvoiceNumber,applications.InvoiceDate,applications.ApplicationType,stores.Name AS POS,CASE WHEN applications.Status="Void" THEN CONCAT(applications.Status,"(",applications.OldStatus,")") WHEN applications.Status="Refund" THEN CONCAT(applications.Status,"(",applications.OldStatus,")") WHEN applications.Status!="Void" AND applications.Status!="Refund" THEN applications.Status END AS StatusVal,(SELECT GROUP_CONCAT(DISTINCT memberships.Name,"	") FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id=applications.id) AS Members,(SELECT GROUP_CONCAT(IFNULL(memberships.Mobile,""),",",IFNULL(memberships.Phone,"")," ") FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id=applications.id) AS Phone,(SELECT GROUP_CONCAT(DISTINCT services.ServiceName," ") FROM appconsolidates INNER JOIN services ON appconsolidates.services_id=services.id WHERE appconsolidates.applications_id=applications.id) AS Services FROM applications INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id INNER JOIN groupmembers ON applications.groupmembers_id=groupmembers.id INNER JOIN stores ON applications.stores_id=stores.id ORDER BY applications.id DESC');
+        $fiscal_year = $_POST['fiscal_year']; 
+        $user = Auth()->user()->username;
+        $userid = Auth()->user()->id;
+        $users = Auth()->user();
+        $applist = DB::select('SELECT 
+            a.id,
+            a.ApplicationNumber,
+            a.Type,
+            a.Status,
+            a.VoucherType,
+            a.paymentterms_id,
+            pt.PaymentTermName,
+            gm.GroupName,
+            a.VoucherNumber,
+            a.InvoiceNumber,
+            a.InvoiceDate,
+            a.ApplicationType,
+            s.Name AS POS,
+            CASE 
+                WHEN a.Status = "Void" OR a.Status = "Refund" 
+                THEN CONCAT(a.Status, "(", a.OldStatus, ")")
+                ELSE a.Status 
+            END AS StatusVal,
+
+            GROUP_CONCAT(DISTINCT m.Name SEPARATOR "	") AS Members,
+            GROUP_CONCAT(DISTINCT CONCAT_WS(",", IFNULL(m.Mobile, ""), IFNULL(m.Phone, ""))) AS Phone,
+            GROUP_CONCAT(DISTINCT sv.ServiceName SEPARATOR " ") AS Services
+
+        FROM 
+            applications a
+        LEFT JOIN paymentterms pt ON a.paymentterms_id = pt.id
+        LEFT JOIN groupmembers gm ON a.groupmembers_id = gm.id
+        LEFT JOIN stores s ON a.stores_id = s.id
+
+        LEFT JOIN appconsolidates ac ON ac.applications_id = a.id
+        LEFT JOIN memberships m ON m.id = ac.memberships_id
+        LEFT JOIN services sv ON sv.id = ac.services_id
+
+        WHERE 
+            a.FiscalYear = '.$fiscal_year.'
+        GROUP BY 
+            a.id
+        ORDER BY 
+            a.id DESC');
         if(request()->ajax()) {
             return datatables()->of($applist)
             ->addIndexColumn()
@@ -198,8 +242,16 @@ class ApplicationFormController extends Controller
         }
     }
 
-    public function memberListCon()
+    public function memberListCon(Request $request)
     {
+        if($_POST['service_status'] == 0){
+            $service_status = "NULL";
+        }
+        else{
+            $service_status = $_POST['service_status']; 
+            $service_status= '"' .implode('","', $service_status). '"';
+        }
+
         $user=Auth()->user()->username;
         $userid=Auth()->user()->id;
         $users=Auth()->user();
@@ -211,7 +263,7 @@ class ApplicationFormController extends Controller
         @totalcount:=(SELECT COUNT(appconsolidates.id) FROM appconsolidates WHERE appconsolidates.memberships_id=memberships.id),
         @activecount:=(SELECT COUNT(appconsolidates.id) FROM appconsolidates WHERE appconsolidates.memberships_id=memberships.id AND appconsolidates.Status="Active"),
         CASE WHEN @activecount>=1 THEN "Active" WHEN @activecount=0 AND @pendingcount>=1 THEN "Pending" WHEN @activecount=0 AND @frozencount>=1 THEN "Frozen" WHEN @activecount=0 AND @expiredcount>=1 THEN "Expired" WHEN @activecount=0 AND @voidcount>=1 THEN "Void" END AS ServiceStatus
-        FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id ORDER BY memberships.Name ASC');
+        FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id HAVING ServiceStatus IN ('.$service_status.') ORDER BY memberships.Name ASC');
         if(request()->ajax()) {
             return datatables()->of($applist)
             ->addIndexColumn()
@@ -446,23 +498,18 @@ class ApplicationFormController extends Controller
                             "DataEnd":"EndFlag"
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$msgs,2);
                         $mqtt->loop(true);
                     }
                     $mqtt->disconnect();
                 }
                 if($frozencnt==0){
-                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id='.$memberids);
+                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id='.$memberids);
                     foreach($getallclients as $row)
                     {
                         if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -612,16 +659,11 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$msgs,2);
                         $mqtt->loop(true);
 
@@ -647,40 +689,13 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$fpmquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$fpmsgs,2);
                         $mqtt->loop(true);
-
-                        // $resmsgs='{
-                        //     "operator": "RebootDevice",
-                        //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                        //     "info":
-                        //     {
-                        //         "facesluiceId":"'.$devid.'",
-                        //     },
-                        // }';     
-                        // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        //     if ($elapsedTime >= 8) {
-                        //         $mqtts->interrupt();
-                        //     }
-                        // });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
-                        // $mqtt->publish($topic,$resmsgs,2);
-                        // $mqtt->loop(true);
 
                         $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                         foreach($getexitdevice as $devrow)
@@ -709,16 +724,11 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$msgs,2);
                             $mqtt->loop(true);
 
@@ -744,40 +754,13 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$fpmquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$fpmsgs,2);
                             $mqtt->loop(true);
-
-                            // $resmsgs='{
-                            //     "operator": "RebootDevice",
-                            //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                            //     "info":
-                            //     {
-                            //         "facesluiceId":"'.$devid.'",
-                            //     },
-                            // }';     
-                            // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            //     if ($elapsedTime >= 8) {
-                            //         $mqtts->interrupt();
-                            //     }
-                            // });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
-                            // $mqtt->publish($topic,$resmsgs,2);
-                            // $mqtt->loop(true);
 
                         }
                     }
@@ -802,7 +785,7 @@ class ApplicationFormController extends Controller
             $mid=implode(',', $memarr);
             $sid=implode(',', $servarr);
             $pid=implode(',', $perarr);
-            $getfrozenmem=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$mid.') AND appconsolidates.services_id IN('.$sid.') AND appconsolidates.periods_id IN('.$pid.') AND appconsolidates.Status="Frozen"');
+            $getfrozenmem=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$mid.') AND appconsolidates.services_id IN('.$sid.') AND appconsolidates.periods_id IN('.$pid.') AND appconsolidates.Status="Frozen"');
             return Response::json(['frozenerr'=>"error",'frozenmem'=>$getfrozenmem]);
         }
         
@@ -1008,18 +991,19 @@ class ApplicationFormController extends Controller
                             $periodid=$value['period_id'];
                         }
                         if($periodid!=null && $serviceid!=null && $memidv!=null && $request->RegistationDate!=null){
-                            $getmemberval=DB::select('SELECT COUNT(appconsolidates.id) AS MemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.ApplicationType="'.$applicationtypevar.'" AND appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND appconsolidates.applications_id!='.$findid.' AND appconsolidates.type=0 AND appconsolidates.ExpiryDate>"'.$request->RegistationDate.'" AND appconsolidates.Status IN("Pending","Active")');
+                            $getmemberval=DB::select('SELECT COUNT(appconsolidates.id) AS MemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.ApplicationType!="Trainer-Fee" AND applications.ApplicationType="'.$applicationtypevar.'" AND appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND appconsolidates.applications_id!='.$findid.' AND appconsolidates.type=0 AND appconsolidates.ExpiryDate>"'.$request->RegistationDate.'" AND appconsolidates.Status IN("Pending","Active")');
                             foreach ($getmemberval as $getmemberval) {
                                 $membercnt = $getmemberval->MemberCount;
                                 if($membercnt>=1){
-                                    $membertotalcnt+=1;
+                                    $membertotalcnt=0;
+                                    //$membertotalcnt+=1;
                                     $listofmem[]=$memidv;
                                     $listofserv[]=$serviceid;
                                     $listofperiod[]=$periodid;
                                 }
                             }
                             if($applicationtypehidden=="Renew"){
-                                $getextendedmember=DB::select('SELECT COUNT(appconsolidates.id) AS MemberExtendedCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND applications.RenewParentId='.$appidvar.' AND applications.id!='.$findid.' AND appconsolidates.type=0 AND applications.Status IN("Pending","Active")');
+                                $getextendedmember=DB::select('SELECT COUNT(appconsolidates.id) AS MemberExtendedCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND applications.RenewParentId='.$appidvar.' AND applications.id!='.$findid.' AND appconsolidates.type=0 AND applications.Status IN("Pending","Active")');
                                 foreach ($getextendedmember as $getextendedmember) {
                                     $exmembercnt = $getextendedmember->MemberExtendedCount;
                                     if($exmembercnt>=1){
@@ -1050,20 +1034,23 @@ class ApplicationFormController extends Controller
                 $serimp=implode(',', $serarr);
                 if($memimp!=null && $serimp!=null){
                     if($applicationtypevar=="New"){
-                        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT applications.id) AS MemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id!='.$findid.' AND appconsolidates.services_id IN('.$serimp.')');
+                        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT applications.id) AS MemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id!='.$findid.' AND appconsolidates.services_id IN('.$serimp.')');
                         foreach ($getmembersinformation as $memrow) {
                             $renewmembercnt=$memrow->MemberCount;
                         }
                     }
 
                     if($applicationtypevar=="Renew"){
-                        $getrenewedmember=DB::select('SELECT COUNT(DISTINCT applications.id) AS RenewMemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND applications.id!='.$findid.' AND appconsolidates.applications_id<'.$appidvar);
+                        $getrenewedmember=DB::select('SELECT COUNT(DISTINCT applications.id) AS RenewMemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND applications.ApplicationType IN("New","Renew") AND appconsolidates.services_id IN('.$serimp.') AND applications.id!='.$findid.' AND applications.paymentterms_id!=5 AND appconsolidates.applications_id<'.$appidvar);
                         foreach ($getrenewedmember as $renmem) {
                             $renewcount=$renmem->RenewMemberCount;
                         }
                     }
                 }
             }
+            
+            $renewcount = 0;
+            
 
             $servlisttrarr=[]; 
             $servlisttr=apptrainers::where('applications_id',$request->applicationId)->get(['services_id']);
@@ -1123,9 +1110,7 @@ class ApplicationFormController extends Controller
                 $groupval=0;
             }
 
-            
-
-            if($validator->passes() && $v2->passes() && $v3->passes() && $v4->passes() && $expirydate>$curentdate && $regmember==$groupval && $membertotalcnt==0 && $exmembertotalcnt==0 && $emptytblerr==0 && $emptyserverr==0 && $emptytrainerr==0 && $renewmembercnt<=1 && $renewcount==0){
+            if($validator->passes() && $v2->passes() && $v3->passes() && $v4->passes() && $expirydate >= $curentdate && $regmember == $groupval && $membertotalcnt == 0 && $exmembertotalcnt == 0 && $emptytblerr == 0 && $emptyserverr == 0 && $emptytrainerr == 0 && $renewcount == 0){
                 try
                 {
                     $mquuid = Str::uuid()->toString();
@@ -1248,34 +1233,34 @@ class ApplicationFormController extends Controller
 
                         foreach ($request->rowm as $key => $value)
                         {
-                            $headeridsval=$request->applicationId;
-                            $loyaltystatus="";
-                            $memberid=$value['member_id'];
-                            $memcnt=$value['MemberCount'];
-                            $loyaltyst=$value['LoyalityStatus'];
-                            $staydays=$value['StayDay'];
-                            $staydayrenews=$value['StayDayRenew'];
-
-                            if($applicationtypevar=="New"){
-                                $totalstayday=$staydays+$paymentval;
-                                $updateloyalty=DB::select('UPDATE memberships SET memberships.LoyalityStatus=(SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
+                            $headeridsval = $request->applicationId;
+                            $loyaltystatus = "";
+                            $memberid = $value['member_id'];
+                            $memcnt = $value['MemberCount'];
+                            $loyaltyst = $value['LoyalityStatus'];
+                            $staydays = $value['StayDay'] ?? 0;
+                            $staydayrenews = $value['StayDayRenew'] ?? 0;
+                            $staydaynew = $staydays == 0 ? $staydayrenews : 0;
+                            $memprop = membership::where('id',$memberid)->first();
+                            $initialdt = $memprop->InitialStayDay;
+                            $initialdt = !empty($initialdt) ? $initialdt : 0;
+                            
+                            if($applicationtypevar == "New"){
+                                $totalstayday = (int)$staydaynew + (int)$paymentval + (int)$initialdt;
+                                $updateloyalty = DB::select('UPDATE memberships SET memberships.LoyalityStatus = (SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
                                 
-                                $getloyalstatus=DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
-                                foreach($getloyalstatus as $row)
-                                {
-                                    $loyaltystatus=$row->LoyalityStatus;
-                                }
+                                $getloyalstatus = DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
+                                
+                                $loyaltystatus = $getloyalstatus[0]->LoyalityStatus;
                             }
 
-                            else if($applicationtypevar=="Renew"){
-                                $totalstayday=$staydayrenews+$paymentval;
-                                $updateloyalty=DB::select('UPDATE memberships SET memberships.LoyalityStatus=(SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
+                            else if($applicationtypevar == "Renew"){
+                                $totalstayday = (int)$staydayrenews + (int)$paymentval + (int)$initialdt;
+                                $updateloyalty = DB::select('UPDATE memberships SET memberships.LoyalityStatus = (SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
                                 
-                                $getloyalstatus=DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
-                                foreach($getloyalstatus as $row)
-                                {
-                                    $loyaltystatus=$row->LoyalityStatus;
-                                }
+                                $getloyalstatus = DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
+                                
+                                $loyaltystatus = $getloyalstatus[0]->LoyalityStatus;
                             }
                             
                             if(in_array($memberid,$memarr)){
@@ -1373,14 +1358,14 @@ class ApplicationFormController extends Controller
                             $delmemberconid[]=$memberidvals;
                         }
                         $memidvals=implode(',', $delmemberid);
-                        $updateloyaltymem=DB::select('UPDATE appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id NOT IN('.$memidvals.') AND appmembers.applications_id='.$request->applicationId);
+                        $updateloyaltymem=DB::select('UPDATE appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id NOT IN('.$memidvals.') AND appmembers.applications_id='.$request->applicationId);
                         appmember::where('applications_id',$request->applicationId)->whereNotIn('memberships_id',$delmemberid)->delete();
                         appservice::where('applications_id',$request->applicationId)->whereNotIn('services_id',$delserviceid)->delete();
                         appconsolidate::where('applications_id',$request->applicationId)->whereNotIn('memberships_id',$delmemberconid)->delete();
                         appconsolidate::where('applications_id',$request->applicationId)->whereNotIn('services_id',$delserviconid)->delete();
                     }
 
-                    if($oldapptype=="Trainer-Fee" && $applicationtypevar=="Trainer-Fee"){
+                    if($oldapptype == "Trainer-Fee" && $applicationtypevar == "Trainer-Fee"){
                         foreach ($request->rowTrn as $keytr => $trvalue)
                         {
                             $headerids=$request->applicationId;
@@ -1395,6 +1380,7 @@ class ApplicationFormController extends Controller
                             $discountamount=$trvalue['DiscountAmount'];
                             $regdatecons=$request->RegistationDate;
                             $expirydatecons=$request->ExpiryDate;
+                            
                             if(in_array($serviceid,$servlisttrarr)){
                                 $updatesrvlist=apptrainers::where('applications_id',$request->applicationId)->where('services_id',$serviceid)->update(['employes_id'=>$employeid,'memberships_id'=>$memberidvals,'periods_id'=>$periodid,'BeforeTotal'=>$beforetax,'Tax'=>$tax,'TotalAmount'=>$grandtotal,'DiscountServicePercent'=>$discountper,'DiscountServiceAmount'=>$discountamount]);
                                 $updateconslist=appconsolidate::where('applications_id',$request->applicationId)->where('services_id',$serviceid)->update(['memberships_id'=>$memberidvals,'periods_id'=>$periodid,'RegistrationDate'=>$regdatecons,'ExpiryDate'=>$expirydatecons,'type'=>1,'Status'=>$updatestatus,'devices_id'=>1]);
@@ -1431,9 +1417,7 @@ class ApplicationFormController extends Controller
                         appconsolidate::where('applications_id',$request->applicationId)->whereNotIn('services_id',$delservicontrid)->delete();
                     }
 
-                   
-
-                    if($updatestatus=="Verified"){
+                    if($updatestatus == "Verified"){
                         
                         $devids=implode(',', $deviceids);
                         $delmembers=implode(',', $memidarr);
@@ -1457,21 +1441,16 @@ class ApplicationFormController extends Controller
                                 "DataEnd":"EndFlag"
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$msgs,2);
                             $mqtt->loop(true);
                         }
 
-                        $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Verified") AND appconsolidates.applications_id='.$request->applicationId);
+                        $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Verified") AND appconsolidates.applications_id='.$request->applicationId);
                         foreach($getallclients as $row)
                         {
                             if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -1704,7 +1683,7 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
@@ -1739,7 +1718,7 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
@@ -1752,27 +1731,6 @@ class ApplicationFormController extends Controller
                             $mqtt->publish($topic,$fpmsgs,2);
                             $mqtt->loop(true);
 
-                            // $resmsgs='{
-                            //     "operator": "RebootDevice",
-                            //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                            //     "info":
-                            //     {
-                            //         "facesluiceId":"'.$devid.'",
-                            //     },
-                            // }';     
-                            // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            //     if ($elapsedTime >= 8) {
-                            //         $mqtts->interrupt();
-                            //     }
-                            // });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
-                            // $mqtt->publish($topic,$resmsgs,2);
-                            // $mqtt->loop(true);
 
                             $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                             foreach($getexitdevice as $devrow)
@@ -1787,7 +1745,7 @@ class ApplicationFormController extends Controller
                                     {
                                         "facesluiceId":"'.$devrow->DeviceId.'",
                                         "customId":"'.$row->MemberIdVal.'",
-                                        "tempCardType":1,
+                                        "tempCardType":2,
                                         "personType":"'.$persontype.'",
                                         "name":"'.$row->Name.'",
                                         "gender":"'.$gender.'",
@@ -1801,16 +1759,11 @@ class ApplicationFormController extends Controller
                                     },
                                 }';
                                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                    if ($elapsedTime >= 8) {
+                                    if ($elapsedTime >= 4) {
                                         $mqtts->interrupt();
                                     }
                                 });
-                                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                                //     $mqt->userid=$userid;
-                                //     $mqt->uuid=$mquuid;
-                                //     $mqt->message=$message;
-                                //     $mqt->save();
-                                // }, 2);
+
                                 $mqtt->publish($topic,$msgs,2);
                                 $mqtt->loop(true);
 
@@ -1836,45 +1789,18 @@ class ApplicationFormController extends Controller
                                     },
                                 }';
                                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                    if ($elapsedTime >= 8) {
+                                    if ($elapsedTime >= 4) {
                                         $mqtts->interrupt();
                                     }
                                 });
-                                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                                //     $mqt->userid=$userid;
-                                //     $mqt->uuid=$fpmquuid;
-                                //     $mqt->message=$message;
-                                //     $mqt->save();
-                                // }, 2);
+
                                 $mqtt->publish($topic,$fpmsgs,2);
                                 $mqtt->loop(true);
-
-                                // $resmsgs='{
-                                //     "operator": "RebootDevice",
-                                //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                                //     "info":
-                                //     {
-                                //         "facesluiceId":"'.$devid.'",
-                                //     },
-                                // }';     
-                                // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                //     if ($elapsedTime >= 8) {
-                                //         $mqtts->interrupt();
-                                //     }
-                                // });
-                                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                                //     $mqt->userid=$userid;
-                                //     $mqt->uuid=$mquuid;
-                                //     $mqt->message=$message;
-                                //     $mqt->save();
-                                // }, 2);
-                                // $mqtt->publish($topic,$resmsgs,2);
-                                // $mqtt->loop(true);
-
                             }
                         }
                         $mqtt->disconnect();
                     }
+                    
                     return Response::json(['success' =>1]);
                 }
                 catch(Exception $e)
@@ -1912,7 +1838,7 @@ class ApplicationFormController extends Controller
                 return Response::json(['renewmemerr'=>"error"]);
             }
             if($renewcount>=1){
-                $getrenewedmember=DB::select('SELECT CONCAT(IFNULL(memberships.MemberId,"")," ",IFNULL(memberships.Name,"")) AS MemberName FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND appconsolidates.applications_id>'.$appidvar);
+                $getrenewedmember=DB::select('SELECT CONCAT(IFNULL(memberships.MemberId,"")," ",IFNULL(memberships.Name,"")) AS MemberName FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND applications.paymentterms_id!=5 AND appconsolidates.applications_id>'.$appidvar);
                 return Response::json(['renewcount'=>"error",'memberlists'=>$getrenewedmember]);
             }
             if($expirydate<=$curentdate){
@@ -1925,26 +1851,26 @@ class ApplicationFormController extends Controller
                 $mem=implode(',', $listofmem);
                 $serv=implode(',', $listofserv);
                 $prd=implode(',', $listofperiod);
-                $getduplicatemember=DB::select('SELECT DISTINCT CONCAT(memberships.Name,"  ,  ",services.ServiceName,"  ,  ",periods.PeriodName) AS MemberService FROM appservices INNER JOIN applications ON appservices.applications_id=applications.id INNER JOIN appmembers ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id INNER JOIN services ON appservices.services_id=services.id INNER JOIN periods ON appservices.periods_id=periods.id WHERE appmembers.memberships_id IN('.$mem.') AND appservices.services_id IN('.$serv.') AND appservices.periods_id IN('.$prd.') AND applications.Status IN("Pending","Active")');
+                $getduplicatemember=DB::select('SELECT DISTINCT CONCAT(memberships.Name,"  ,  ",services.ServiceName,"  ,  ",periods.PeriodName) AS MemberService FROM appservices LEFT JOIN applications ON appservices.applications_id=applications.id LEFT JOIN appmembers ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id LEFT JOIN services ON appservices.services_id=services.id LEFT JOIN periods ON appservices.periods_id=periods.id WHERE appmembers.memberships_id IN('.$mem.') AND appservices.services_id IN('.$serv.') AND appservices.periods_id IN('.$prd.') AND applications.Status IN("Pending","Active")');
                 return Response::json(['duperror'=>"error",'duperrorname'=>$getduplicatemember]);
             }
             if($frmembertotalcnt>=1){
                 $frmem=implode(',', $frlistofmem);
                 $frserv=implode(',', $frlistofserv);
                 $frprd=implode(',', $frlistofperiod);
-                $getfrozenservices=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$frmem.') AND appconsolidates.services_id IN('.$frserv.') AND appconsolidates.periods_id IN('.$frprd.') AND appconsolidates.Status="Frozen"');
+                $getfrozenservices=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$frmem.') AND appconsolidates.services_id IN('.$frserv.') AND appconsolidates.periods_id IN('.$frprd.') AND appconsolidates.Status="Frozen"');
                 return Response::json(['frerror'=>"error",'frerrorname'=>$getfrozenservices]);
             }
             if($exmembertotalcnt>=1){
                 $exmem=implode(',', $exlistofmem);
                 $exserv=implode(',', $exlistofserv);
                 $exprd=implode(',', $exlistofperiod);
-                $getextendedmember=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$exmem.') AND appconsolidates.services_id IN('.$exserv.') AND appconsolidates.periods_id IN('.$exprd.') AND applications.RenewParentId='.$appidvar.' AND applications.Status IN("Pending","Active")');
+                $getextendedmember=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$exmem.') AND appconsolidates.services_id IN('.$exserv.') AND appconsolidates.periods_id IN('.$exprd.') AND applications.RenewParentId='.$appidvar.' AND applications.Status IN("Pending","Active")');
                 return Response::json(['exerror'=>"error",'exerrorname'=>$getextendedmember]);
             }
         }
 
-        if($findid==null){
+        if($findid == null){
 
             $validator = Validator::make($request->all(), [
                 'ApplicationType' => ['required'],
@@ -1966,7 +1892,7 @@ class ApplicationFormController extends Controller
                 ],
                 'mrc' => ['required_if:VoucherType,Fiscal-Receipt'],
                 'RegistationDate' => ['required'],
-                'ExpiryDate' => ['required','after:now'],
+                'ExpiryDate' => ['required'],
                 'date' => ['required','before:now'],
             ]);
 
@@ -2022,11 +1948,12 @@ class ApplicationFormController extends Controller
                             $periodid=$value['period_id'];
                         }
                         if($periodid!=null && $serviceid!=null && $memidv!=null && $request->RegistationDate!=null){
-                            $getmemberval=DB::select('SELECT COUNT(appconsolidates.id) AS MemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND appconsolidates.ExpiryDate>"'.$request->RegistationDate.'" AND appconsolidates.Status IN("Pending","Active")');
+                            $getmemberval=DB::select('SELECT COUNT(appconsolidates.id) AS MemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.ApplicationType!="Trainer-Fee" AND appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND appconsolidates.ExpiryDate>"'.$request->RegistationDate.'" AND appconsolidates.Status IN("Pending","Active")');
                             foreach ($getmemberval as $getmemberval) {
                                 $membercnt = $getmemberval->MemberCount;
                                 if($membercnt>=1){
-                                    $membertotalcnt+=1;
+                                    //$membertotalcnt+=1;
+                                    $membertotalcnt=0;
                                     $listofmem[]=$memidv;
                                     $listofserv[]=$serviceid;
                                     $listofperiod[]=$periodid;
@@ -2034,7 +1961,7 @@ class ApplicationFormController extends Controller
                             }
                                 
                             if($applicationtypehidden=="Renew"){
-                                $getextendedmember=DB::select('SELECT COUNT(appconsolidates.id) AS MemberExtendedCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND applications.RenewParentId='.$appidvar.' AND appconsolidates.type=0 AND applications.Status IN("Pending","Active")');
+                                $getextendedmember=DB::select('SELECT COUNT(appconsolidates.id) AS MemberExtendedCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id='.$memidv.' AND appconsolidates.services_id='.$serviceid.' AND appconsolidates.periods_id='.$periodid.' AND applications.RenewParentId='.$appidvar.' AND appconsolidates.type=0 AND applications.Status IN("Pending","Active")');
                                 foreach ($getextendedmember as $getextendedmember) {
                                     $exmembercnt = $getextendedmember->MemberExtendedCount;
                                     if($exmembercnt>=1){
@@ -2083,14 +2010,14 @@ class ApplicationFormController extends Controller
                 $serimp=implode(',', $serarr);
                 if($memimp!=null && $serimp!=null){
                     if($applicationtypevar=="New"){
-                        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT applications.id) AS MemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND appconsolidates.applications_id!='.$appidvar);
+                        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT applications.id) AS MemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND appconsolidates.applications_id!='.$appidvar);
                         foreach ($getmembersinformation as $memrow) {
                             $renewmembercnt=$memrow->MemberCount;
                         }
                     }
 
                     if($applicationtypevar=="Renew"){
-                        $getrenewedmember=DB::select('SELECT COUNT(DISTINCT applications.id) AS RenewMemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND appconsolidates.applications_id>'.$appidvar);
+                        $getrenewedmember=DB::select('SELECT COUNT(DISTINCT applications.id) AS RenewMemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND applications.ApplicationType IN("New","Renew") AND appconsolidates.services_id IN('.$serimp.') AND applications.paymentterms_id!=5 AND appconsolidates.applications_id>'.$appidvar);
                         foreach ($getrenewedmember as $renmem) {
                             $renewcount=$renmem->RenewMemberCount;
                         }
@@ -2115,7 +2042,7 @@ class ApplicationFormController extends Controller
                 $groupval=0;
             }
 
-            if($validator->passes() && $v2->passes() && $v3->passes() && $v4->passes() && $expirydate>$curentdate && $regmember==$groupval && $membertotalcnt==0 && $frmembertotalcnt==0 && $exmembertotalcnt==0 && $emptytblerr==0 && $notfound==0 && $renewmembercnt<=1 && $renewcount==0){
+            if($validator->passes() && $v2->passes() && $v3->passes() && $v4->passes() && $regmember==$groupval && $membertotalcnt==0 && $frmembertotalcnt==0 && $exmembertotalcnt==0 && $emptytblerr==0 && $notfound==0 && $renewcount==0){
                 try
                 {
                     if ($request->file('ApplicationDocument')) {
@@ -2171,11 +2098,16 @@ class ApplicationFormController extends Controller
                             $memberid=$value['member_id'];
                             $memcnt=$value['MemberCount'];
                             $loyaltyst=$value['LoyalityStatus'];
-                            $staydays=$value['StayDay'];
-                            $staydayrenews=$value['StayDayRenew'];
+                            $staydays=$value['StayDay'] ?? 0;
+                            $staydayrenews=$value['StayDayRenew'] ?? 0;
+                            $staydaynew = $staydays == 0 ? $staydayrenews : 0;
+                            $memprop = membership::where('id',$memberid)->first();
+                            $initialdt=$memprop->InitialStayDay;
+                            $initialdt = !empty($initialdt) ? $initialdt : 0;
 
-                            if($applicationtypevar=="New"){
-                                $totalstayday=$staydays+$paymentval;
+                            if($applicationtypevar == "New"){
+                                $totalstayday = (int)$staydaynew + (int)$paymentval + (int)$initialdt;
+                                
                                 $updateloyalty=DB::select('UPDATE memberships SET memberships.LoyalityStatus=(SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
                                 
                                 $getloyalstatus=DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
@@ -2184,8 +2116,8 @@ class ApplicationFormController extends Controller
                                     $loyaltystatus=$row->LoyalityStatus;
                                 }
                             }
-                            else if($applicationtypevar=="Renew"){
-                                $totalstayday=$staydayrenews+$paymentval;
+                            else if($applicationtypevar == "Renew"){
+                                $totalstayday = (int)$staydayrenews + (int)$paymentval + (int)$initialdt;
                                 $updateloyalty=DB::select('UPDATE memberships SET memberships.LoyalityStatus=(SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1) WHERE memberships.id='.$memberid);
                                 
                                 $getloyalstatus=DB::select('SELECT loyaltystatuses.LoyalityStatus FROM loyaltystatuses WHERE '.$totalstayday.' BETWEEN loyaltystatuses.MinDay AND loyaltystatuses.MaxDay ORDER BY id DESC LIMIT 1');
@@ -2258,7 +2190,7 @@ class ApplicationFormController extends Controller
                     
                     //Queue::push(new SendEmail());
 
-                    // $usersattr=DB::select('SELECT users.FullName,users.username,users.email FROM users INNER JOIN model_has_roles ON users.id=model_has_roles.model_id WHERE (users.email is not null AND users.email <>"") AND users.id>0 AND model_has_roles.role_id IN(SELECT role_has_permissions.role_id FROM role_has_permissions WHERE role_has_permissions.permission_id=(SELECT permissions.id FROM permissions WHERE permissions.name="Invoice-Verify"))');
+                    // $usersattr=DB::select('SELECT users.FullName,users.username,users.email FROM users LEFT JOIN model_has_roles ON users.id=model_has_roles.model_id WHERE (users.email is not null AND users.email <>"") AND users.id>0 AND model_has_roles.role_id IN(SELECT role_has_permissions.role_id FROM role_has_permissions WHERE role_has_permissions.permission_id=(SELECT permissions.id FROM permissions WHERE permissions.name="Invoice-Verify"))');
                     // foreach($usersattr as $row){
                     //     $usersfullname=$row->FullName;
                     //     $usersusername=$row->username;
@@ -2267,7 +2199,7 @@ class ApplicationFormController extends Controller
                     //    // Mail::to($row->email)->send(new NotifyVerification($usersfullname,$usersusername,$usersemail));
                     // }
                    // SendEmail::dispatch()->onQueue('fast');
-                    dispatch(new SendEmail());
+                    //dispatch(new SendEmail());
                     return Response::json(['success' =>1]);
                     
                 }
@@ -2309,7 +2241,7 @@ class ApplicationFormController extends Controller
                 return Response::json(['renewmemerr'=>"error"]);
             }
             if($renewcount>=1){
-                $getrenewedmember=DB::select('SELECT DISTINCT CONCAT(IFNULL(memberships.MemberId,"")," ",IFNULL(memberships.Name,"")) AS MemberName FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND appconsolidates.applications_id>'.$appidvar);
+                $getrenewedmember=DB::select('SELECT DISTINCT CONCAT(IFNULL(memberships.MemberId,"")," ",IFNULL(memberships.Name,"")) AS MemberName FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.memberships_id IN('.$memimp.') AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$serimp.') AND applications.paymentterms_id!=5 AND appconsolidates.applications_id>'.$appidvar);
                 return Response::json(['renewcount'=>"error",'memberlists'=>$getrenewedmember]);
             }
             if($notfound>=1){
@@ -2324,21 +2256,21 @@ class ApplicationFormController extends Controller
                 $mem=implode(',', $listofmem);
                 $serv=implode(',', $listofserv);
                 $prd=implode(',', $listofperiod);
-                $getduplicatemember=DB::select('SELECT DISTINCT CONCAT(memberships.Name,"  ,  ",services.ServiceName,"  ,  ",periods.PeriodName) AS MemberService FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$mem.') AND appconsolidates.services_id IN('.$serv.') AND appconsolidates.periods_id IN('.$prd.') AND appconsolidates.Status IN("Pending","Active")');
+                $getduplicatemember=DB::select('SELECT DISTINCT CONCAT(memberships.Name,"  ,  ",services.ServiceName,"  ,  ",periods.PeriodName) AS MemberService FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$mem.') AND appconsolidates.services_id IN('.$serv.') AND appconsolidates.periods_id IN('.$prd.') AND appconsolidates.Status IN("Pending","Active")');
                 return Response::json(['duperror'=>"error",'duperrorname'=>$getduplicatemember]);
             }
             if($frmembertotalcnt>=1){
                 $frmem=implode(',', $frlistofmem);
                 $frserv=implode(',', $frlistofserv);
                 $frprd=implode(',', $frlistofperiod);
-                $getfrozenservices=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$frmem.') AND appconsolidates.services_id IN('.$frserv.') AND appconsolidates.periods_id IN('.$frprd.') AND appconsolidates.Status="Frozen"');
+                $getfrozenservices=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.memberships_id IN('.$frmem.') AND appconsolidates.services_id IN('.$frserv.') AND appconsolidates.periods_id IN('.$frprd.') AND appconsolidates.Status="Frozen"');
                 return Response::json(['frerror'=>"error",'frerrorname'=>$getfrozenservices]);
             }
             if($exmembertotalcnt>=1){
                 $exmem=implode(',', $exlistofmem);
                 $exserv=implode(',', $exlistofserv);
                 $exprd=implode(',', $exlistofperiod);
-                $getextendedmember=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$exmem.') AND appconsolidates.services_id IN('.$exserv.') AND appconsolidates.periods_id IN('.$exprd.') AND applications.RenewParentId='.$appidvar.' AND applications.Status IN("Pending","Active")');
+                $getextendedmember=DB::select('SELECT memberships.Name,services.ServiceName,periods.PeriodName FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN('.$exmem.') AND appconsolidates.services_id IN('.$exserv.') AND appconsolidates.periods_id IN('.$exprd.') AND applications.RenewParentId='.$appidvar.' AND applications.Status IN("Pending","Active")');
                 return Response::json(['exerror'=>"error",'exerrorname'=>$getextendedmember]);
             }
         }
@@ -2381,9 +2313,9 @@ class ApplicationFormController extends Controller
         $memdata = appmember::join('memberships','appmembers.memberships_id','=','memberships.id')
         ->where('appmembers.applications_id',$id)
         ->get(['appmembers.*','memberships.Name',DB::raw('IFNULL(memberships.Mobile,"") AS Mobile'),DB::raw('IFNULL(memberships.Phone,"") AS Phone'),'memberships.Picture','memberships.MemberId','appmembers.LoyalityStatus','memberships.LoyalityStatus AS LoyalityStatusMem',
-            DB::raw('(SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id=memberships.id AND appconsolidates.applications_id<'.$id.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee") AS StayDay'),
-            DB::raw('(SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id=memberships.id AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee") AS StayDayRenew'),
-            DB::raw('(SELECT COUNT(DISTINCT appconsolidates.memberships_id) FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id>'.$id.' AND appconsolidates.memberships_id=appmembers.memberships_id AND applications.Status NOT IN("Archived","Void","Refund")) AS MemberActivity'),
+            DB::raw('(SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id=memberships.id AND appconsolidates.applications_id<'.$id.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee") AS StayDay'),
+            DB::raw('(SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id=memberships.id AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee") AS StayDayRenew'),
+            DB::raw('(SELECT COUNT(DISTINCT appconsolidates.memberships_id) FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id>'.$id.' AND appconsolidates.memberships_id=appmembers.memberships_id AND applications.Status NOT IN("Archived","Void","Refund")) AS MemberActivity'),
             DB::raw('(SELECT loyaltystatuses.Discount FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=memberships.LoyalityStatus) AS MemberDiscount')
         ]);
 
@@ -2402,7 +2334,7 @@ class ApplicationFormController extends Controller
         ->where('apptrainers.applications_id',$id)
         ->get(['apptrainers.*','services.ServiceName','periods.PeriodName','applications.groupmembers_id AS GroupId','applications.paymentterms_id AS PaymentTerms','applications.groupmembers_id','applications.paymentterms_id','memberships.MemberId','memberships.Name AS MemberName','memberships.Mobile','memberships.Phone','memberships.Picture','employes.Name AS TrainerName']);
  
-        $appidsrc=DB::select('SELECT applications.id,applications.ApplicationNumber,(SELECT GROUP_CONCAT(DISTINCT (memberships.Name),"  ",(memberships.Mobile),"	",(memberships.Phone)) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo,(SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.id='.$id.' GROUP BY applications.id ORDER BY applications.ApplicationNumber ASC');
+        $appidsrc=DB::select('SELECT applications.id,applications.ApplicationNumber,(SELECT GROUP_CONCAT(DISTINCT (memberships.Name),"  ",(memberships.Mobile),"	",(memberships.Phone)) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo,(SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.id='.$id.' GROUP BY applications.id ORDER BY applications.ApplicationNumber ASC');
         foreach($appidsrc as $rw){
             $meminfo=$rw->MemberInfo;
             $serviceinfo=$rw->ServiceInfo;
@@ -2417,7 +2349,7 @@ class ApplicationFormController extends Controller
             $applicationtypeval=$row->ApplicationType;
         }
 
-        $getbaseinvinfo=DB::select('SELECT applications.id,CONCAT(IFNULL(applications.VoucherNumber,""),"    ,   ",IFNULL(applications.InvoiceNumber,"")) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND appconsolidates.applications_id='.$baseappid.' AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 GROUP BY applications.id ORDER BY applications.id ASC');
+        $getbaseinvinfo=DB::select('SELECT applications.id,CONCAT(IFNULL(applications.VoucherNumber,""),"    ,   ",IFNULL(applications.InvoiceNumber,"")) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND appconsolidates.applications_id='.$baseappid.' AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 GROUP BY applications.id ORDER BY applications.id ASC');
         foreach($getbaseinvinfo as $rws){
             $fsnumbers=$rws->FSNum;
             $memberinfo=$rws->MemberInfo;
@@ -2434,7 +2366,7 @@ class ApplicationFormController extends Controller
             $applicationbasecnt=$row->AppCount;
         }
 
-        $getstatusloyalty=DB::select('SELECT COUNT(DISTINCT appconsolidates.memberships_id) AS MemberCount FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id>'.$id.' AND  memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$id.') AND applications.Status NOT IN("Archived","Void","Refund")');
+        $getstatusloyalty=DB::select('SELECT COUNT(DISTINCT appconsolidates.memberships_id) AS MemberCount FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id>'.$id.' AND  memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$id.') AND applications.Status NOT IN("Archived","Void","Refund")');
         foreach ($getstatusloyalty as $row) {
             $statusloyalty=$row->MemberCount;
         }
@@ -2650,7 +2582,7 @@ class ApplicationFormController extends Controller
 
     public function showEachMember($id)
     {
-        $detailTable=DB::select('SELECT memberships.MemberId,memberships.Name AS MemberName,CONCAT(memberships.Mobile,", ",memberships.Phone) AS MobilePhone,CONCAT(appconsolidates.RegistrationDate," to ",appconsolidates.ExpiryDate) AS ActiveRange,services.ServiceName,periods.PeriodName,appconsolidates.*,CASE WHEN ExtendDay=0 THEN "" WHEN ExtendDay>=1 THEN appconsolidates.ExtendDay END AS FreezeDayVal FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.applications_id='.$id);
+        $detailTable=DB::select('SELECT memberships.MemberId,memberships.Name AS MemberName,CONCAT(memberships.Mobile,", ",memberships.Phone) AS MobilePhone,CONCAT(appconsolidates.RegistrationDate," to ",appconsolidates.ExpiryDate) AS ActiveRange,services.ServiceName,periods.PeriodName,appconsolidates.*,CASE WHEN ExtendDay=0 THEN "" WHEN ExtendDay>=1 THEN appconsolidates.ExtendDay END AS FreezeDayVal FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id WHERE appconsolidates.applications_id='.$id);
         return datatables()->of($detailTable)
         ->addIndexColumn()
             ->addColumn('action', function($data)
@@ -2665,7 +2597,7 @@ class ApplicationFormController extends Controller
 
     public function showDetailService($id)
     {
-        $detailTable=DB::select('SELECT appconsolidates.id,appconsolidates.applications_id,applications.ApplicationNumber,applications.ApplicationType,applications.Type,stores.Name AS POS,applications.VoucherNumber,IFNULL(applications.InvoiceNumber,"") AS InvoiceNumber,applications.InvoiceDate,CONCAT(appconsolidates.RegistrationDate," to ",appconsolidates.ExpiryDate) AS ActiveRange,applications.SubTotal,applications.TotalTax,applications.GrandTotal,applications.DiscountAmount, services.ServiceName,appconsolidates.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN stores ON applications.stores_id=stores.id WHERE appconsolidates.memberships_id='.$id.' ORDER BY appconsolidates.id DESC');
+        $detailTable=DB::select('SELECT appconsolidates.id,appconsolidates.applications_id,applications.ApplicationNumber,applications.ApplicationType,applications.Type,stores.Name AS POS,applications.VoucherNumber,IFNULL(applications.InvoiceNumber,"") AS InvoiceNumber,applications.InvoiceDate,CONCAT(appconsolidates.RegistrationDate," to ",appconsolidates.ExpiryDate) AS ActiveRange,applications.SubTotal,applications.TotalTax,applications.GrandTotal,applications.DiscountAmount, services.ServiceName,appconsolidates.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN stores ON applications.stores_id=stores.id WHERE appconsolidates.memberships_id='.$id.' ORDER BY appconsolidates.id DESC');
         return datatables()->of($detailTable)
         ->addIndexColumn()
             ->addColumn('action', function($data)
@@ -2683,8 +2615,8 @@ class ApplicationFormController extends Controller
         $detailTable=DB::select('SELECT applications.ApplicationType,applications.Type,paymentterms.PaymentTermName,groupmembers.GroupName,applications.RegistrationDate,applications.ExpiryDate,memberships.Name AS MemberName,CONCAT(IFNULL(memberships.Phone,""),", ",IFNULL(memberships.Mobile,"")) AS MobilePhone,appmembers.LoyalityStatus,services.ServiceName,periods.PeriodName,appservices.BeforeTotal,appservices.Tax,appservices.TotalAmount,appservices.DiscountServicePercent,appservices.DiscountServiceAmount,devices.DeviceName,CASE WHEN applications.ApplicationType!="Trainer-Fee" THEN 
            (SELECT appconsolidates.Status FROM appconsolidates WHERE appconsolidates.applications_id=applications.id AND appconsolidates.services_id=appservices.services_id AND appconsolidates.memberships_id=appmembers.memberships_id)
             WHEN applications.ApplicationType="Trainer-Fee" THEN 
-           (SELECT appconsolidates.Status FROM appconsolidates INNER JOIN apptrainers ON appconsolidates.applications_id=apptrainers.applications_id WHERE appconsolidates.applications_id=applications.id AND appconsolidates.services_id=apptrainers.services_id AND appconsolidates.memberships_id=apptrainers.memberships_id)       
-           END AS ServiceStatus FROM appservices INNER JOIN applications ON appservices.applications_id=applications.id INNER JOIN appmembers ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id INNER JOIN services ON appservices.services_id=services.id INNER JOIN periods ON appservices.periods_id=periods.id INNER JOIN groupmembers ON applications.groupmembers_id=groupmembers.id INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id INNER JOIN devices ON appservices.devices_id=devices.id WHERE applications.id='.$id);
+           (SELECT appconsolidates.Status FROM appconsolidates LEFT JOIN apptrainers ON appconsolidates.applications_id=apptrainers.applications_id WHERE appconsolidates.applications_id=applications.id AND appconsolidates.services_id=apptrainers.services_id AND appconsolidates.memberships_id=apptrainers.memberships_id)       
+           END AS ServiceStatus FROM appservices LEFT JOIN applications ON appservices.applications_id=applications.id LEFT JOIN appmembers ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id LEFT JOIN services ON appservices.services_id=services.id LEFT JOIN periods ON appservices.periods_id=periods.id LEFT JOIN groupmembers ON applications.groupmembers_id=groupmembers.id LEFT JOIN paymentterms ON applications.paymentterms_id=paymentterms.id LEFT JOIN devices ON appservices.devices_id=devices.id WHERE applications.id='.$id);
         return datatables()->of($detailTable)
         ->addIndexColumn()
             ->addColumn('action', function($data)
@@ -2699,17 +2631,17 @@ class ApplicationFormController extends Controller
 
     public function showMemberPriceTr($id)
     {
-        $detailTable=DB::select('SELECT apptrainers.id,memberships.MemberId,memberships.Name,CONCAT(IFNULL(memberships.Mobile,""),", ",IFNULL(memberships.Phone,"")) AS Phone,services.ServiceName,periods.PeriodName,CONCAT(applications.RegistrationDate," to ",applications.ExpiryDate) AS ActiveRange,employes.Name AS TrainerName,apptrainers.BeforeTotal,apptrainers.Tax,apptrainers.TotalAmount,apptrainers.DiscountServicePercent,apptrainers.DiscountServiceAmount FROM apptrainers INNER JOIN applications ON apptrainers.applications_id=applications.id INNER JOIN memberships ON apptrainers.memberships_id=memberships.id INNER JOIN services ON apptrainers.services_id=services.id INNER JOIN periods ON apptrainers.periods_id=periods.id INNER JOIN employes ON apptrainers.employes_id=employes.id WHERE apptrainers.applications_id='.$id.' ORDER BY apptrainers.id ASC');
+        $detailTable=DB::select('SELECT apptrainers.id,memberships.MemberId,memberships.Name,CONCAT(IFNULL(memberships.Mobile,""),", ",IFNULL(memberships.Phone,"")) AS Phone,services.ServiceName,periods.PeriodName,CONCAT(applications.RegistrationDate," to ",applications.ExpiryDate) AS ActiveRange,employes.Name AS TrainerName,apptrainers.BeforeTotal,apptrainers.Tax,apptrainers.TotalAmount,apptrainers.DiscountServicePercent,apptrainers.DiscountServiceAmount FROM apptrainers LEFT JOIN applications ON apptrainers.applications_id=applications.id LEFT JOIN memberships ON apptrainers.memberships_id=memberships.id LEFT JOIN services ON apptrainers.services_id=services.id LEFT JOIN periods ON apptrainers.periods_id=periods.id LEFT JOIN employes ON apptrainers.employes_id=employes.id WHERE apptrainers.applications_id='.$id.' ORDER BY apptrainers.id ASC');
         return datatables()->of($detailTable)
         ->addIndexColumn()
-            ->addColumn('action', function($data)
-            {     
-                //  $btn = ' <a data-id="'.$data->id.'" class="btn btn-icon btn-gradient-info btn-sm editHoldItem" data-toggle="modal" id="mediumButton" style="color: white;" title="Edit Record"><i class="fa fa-edit"></i></a>';
-                //  $btn = $btn.' <a data-id="'.$data->id.'" data-toggle="modal" id="smallButton" class="btn btn-icon btn-gradient-danger btn-sm" data-target="#holdremovemodal" data-attr="" style="color: white;" title="Delete Record"><i class="fa fa-trash"></i></a>';
-                //  return $btn;
-            })
-            ->rawColumns(['action'])
-            ->make(true);
+        ->addColumn('action', function($data)
+        {     
+            //  $btn = ' <a data-id="'.$data->id.'" class="btn btn-icon btn-gradient-info btn-sm editHoldItem" data-toggle="modal" id="mediumButton" style="color: white;" title="Edit Record"><i class="fa fa-edit"></i></a>';
+            //  $btn = $btn.' <a data-id="'.$data->id.'" data-toggle="modal" id="smallButton" class="btn btn-icon btn-gradient-danger btn-sm" data-target="#holdremovemodal" data-attr="" style="color: white;" title="Delete Record"><i class="fa fa-trash"></i></a>';
+            //  return $btn;
+        })
+        ->rawColumns(['action'])
+        ->make(true);
     }
 
     public function getGroupAttr(Request $request){
@@ -2762,7 +2694,7 @@ class ApplicationFormController extends Controller
         ->whereNotNull('applications.DocumentUploadPath')
         ->get();
 
-        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.memberships_id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id='.$id.') AND applications.Status NOT IN("Void","Refund") AND appmembers.applications_id>'.$id);
+        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.memberships_id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id='.$id.') AND applications.Status NOT IN("Void","Refund") AND appmembers.applications_id>'.$id);
         foreach($getmembercount as $memrow)
         {
             $memcnts=$memrow->MemCount;
@@ -2784,7 +2716,7 @@ class ApplicationFormController extends Controller
             }
         }
 
-        // $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$id.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        // $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$id.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         // foreach($getmembercount as $row)
         // {
         //     $memcnts=$row->MemCount;
@@ -2814,7 +2746,7 @@ class ApplicationFormController extends Controller
         $sett=ApplicationForm::find($findid);
         $stval=$sett->Status;
 
-        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.memberships_id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id='.$findid.') AND applications.Status NOT IN("Void","Refund") AND appmembers.applications_id>'.$findid);
+        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.memberships_id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status NOT IN("Void","Refund") AND appconsolidates.applications_id='.$findid.') AND applications.Status NOT IN("Void","Refund") AND appmembers.applications_id>'.$findid);
         foreach($getmembercount as $memrow)
         {
             $memcount=$memrow->MemCount;
@@ -2834,7 +2766,7 @@ class ApplicationFormController extends Controller
                 if($stval=="Verified" || $stval=="Pending"){
                     $getmemebers=DB::select('SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid);
                     foreach($getmemebers as $memrow){
-                        $getmembercnt=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status="Verified" AND appmembers.memberships_id='.$memrow->memberships_id.' AND appmembers.applications_id!='.$findid);
+                        $getmembercnt=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status="Verified" AND appmembers.memberships_id='.$memrow->memberships_id.' AND appmembers.applications_id!='.$findid);
                         foreach($getmembercnt as $cntrow){
                             $mcnt = $cntrow->MemberCount;
                             if($mcnt==0){
@@ -2882,7 +2814,7 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
@@ -2933,7 +2865,7 @@ class ApplicationFormController extends Controller
                 $sett->save();
                 $updateoldstatus=DB::select('UPDATE appconsolidates SET appconsolidates.OldStatus=appconsolidates.Status WHERE appconsolidates.applications_id='.$findid);
                 $updatestatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status="'.$statusval.'" WHERE appconsolidates.applications_id='.$findid);
-                $updateloyaltymem=DB::select('UPDATE appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
+                $updateloyaltymem=DB::select('UPDATE appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
                 return Response::json(['success' => '1']);
             }
             catch(Exception $e)
@@ -2945,7 +2877,7 @@ class ApplicationFormController extends Controller
             return Response::json(['errors' => $validator->errors()]);
         }
         else if($memcount>=1){
-            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
             return Response::json(['memcnt'=>"error",'countMembers'=>$getmemList]);
         }
     }
@@ -2968,7 +2900,7 @@ class ApplicationFormController extends Controller
         $sett=ApplicationForm::find($findid);
         $stval=$sett->Status;
 
-        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         foreach($getloyaltystaus as $row)
         {
             $memcount=$row->MemberCount;
@@ -2983,7 +2915,7 @@ class ApplicationFormController extends Controller
                 if($stval=="Verified"||$stval=="Pending"){
                     $getmemebers=DB::select('SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid);
                     foreach($getmemebers as $memrow){
-                        $getmembercnt=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status="Verified" AND appmembers.memberships_id='.$memrow->memberships_id.' AND appmembers.applications_id!='.$findid);
+                        $getmembercnt=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status="Verified" AND appmembers.memberships_id='.$memrow->memberships_id.' AND appmembers.applications_id!='.$findid);
                         foreach($getmembercnt as $cntrow){
                             $mcnt = $cntrow->MemberCount;
                             if($mcnt==0){
@@ -3035,7 +2967,7 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
@@ -3056,16 +2988,11 @@ class ApplicationFormController extends Controller
                             "DataEnd":"EndFlag"
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 10) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$msgs,2);
                         $mqtt->loop(true);
                         
@@ -3082,7 +3009,7 @@ class ApplicationFormController extends Controller
                 $sett->save();
                 $updateoldstatus=DB::select('UPDATE appconsolidates SET appconsolidates.OldStatus=appconsolidates.Status WHERE appconsolidates.applications_id='.$findid);
                 $updatestatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status="'.$statusval.'" WHERE appconsolidates.applications_id='.$findid);
-                $updateloyaltymem=DB::select('UPDATE appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
+                $updateloyaltymem=DB::select('UPDATE appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.OldLoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
                 return Response::json(['success' => '1']);
             }
             catch(Exception $e)
@@ -3094,7 +3021,7 @@ class ApplicationFormController extends Controller
             return Response::json(['errors' => $validator->errors()]);
         }
         else if($memcount>=1){
-            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
             return Response::json(['memcnt'=>"error",'countMembers'=>$getmemList]);
         }
     }
@@ -3134,19 +3061,19 @@ class ApplicationFormController extends Controller
         ->where('applications.id',$renewid)
         ->get();
 
-        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$id.')');
+        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$id.')');
         foreach ($getgroupinv as $row) {
             $grpinvolve = $row->MemberGroupCount;
         }
     
-        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$id.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        $getmembercount=DB::select('SELECT COUNT(appmembers.id) AS MemCount FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$id.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         foreach($getmembercount as $memrow)
         {
             $memcnts=$memrow->MemCount;
         }
         $getvoidcount = $checkundovoidval->count();
 
-        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT appconsolidates.id) AS MemberCount FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN ('.$memarr.') AND applications.ApplicationType="New" AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$servarr.') AND appconsolidates.applications_id!='.$id);
+        $getmembersinformation=DB::select('SELECT COUNT(DISTINCT appconsolidates.id) AS MemberCount FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.memberships_id IN ('.$memarr.') AND applications.ApplicationType="New" AND applications.Status NOT IN("Void","Refund") AND appconsolidates.services_id IN('.$servarr.') AND appconsolidates.applications_id!='.$id);
         foreach ($getmembersinformation as $memrow) {
             $renewmembercnt=$memrow->MemberCount;
         }
@@ -3197,7 +3124,7 @@ class ApplicationFormController extends Controller
             $mqtt = MQTT::connection();
             
 
-            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Pending") AND appconsolidates.applications_id='.$findid);
+            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Pending") AND appconsolidates.applications_id='.$findid);
             foreach($getallclients as $row)
             {
                 if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -3428,7 +3355,7 @@ class ApplicationFormController extends Controller
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
@@ -3463,7 +3390,7 @@ class ApplicationFormController extends Controller
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
@@ -3475,28 +3402,6 @@ class ApplicationFormController extends Controller
                 // }, 2);
                 $mqtt->publish($topic,$fpmsgs,2);
                 $mqtt->loop(true);
-
-                // $resmsgs='{
-                //     "operator": "RebootDevice",
-                //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                //     "info":
-                //     {
-                //         "facesluiceId":"'.$devid.'",
-                //     },
-                // }';     
-                // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                //     if ($elapsedTime >= 10) {
-                //         $mqtts->interrupt();
-                //     }
-                // });
-                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                //     $mqt->userid=$userid;
-                //     $mqt->uuid=$mquuid;
-                //     $mqt->message=$message;
-                //     $mqt->save();
-                // }, 2);
-                // $mqtt->publish($topic,$resmsgs,2);
-                // $mqtt->loop(true);
 
                 $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                 foreach($getexitdevice as $devrow)
@@ -3511,7 +3416,7 @@ class ApplicationFormController extends Controller
                         {
                             "facesluiceId":"'.$devrow->DeviceId.'",
                             "customId":"'.$row->MemberIdVal.'",
-                            "tempCardType":1,
+                            "tempCardType":2,
                             "personType":"'.$persontype.'",
                             "name":"'.$row->Name.'",
                             "gender":"'.$gender.'",
@@ -3524,17 +3429,12 @@ class ApplicationFormController extends Controller
                             "picURI":"'.$host."/storage/uploads/MemberPicture/".$picdata.'"                           
                         },
                     }';
+                    
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$mquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
                     $mqtt->publish($topic,$msgs,2);
                     $mqtt->loop(true);
 
@@ -3560,50 +3460,24 @@ class ApplicationFormController extends Controller
                         },
                     }';
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$fpmquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
+
                     $mqtt->publish($topic,$fpmsgs,2);
                     $mqtt->loop(true);
-
-                    // $resmsgs='{
-                    //     "operator": "RebootDevice",
-                    //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                    //     "info":
-                    //     {
-                    //         "facesluiceId":"'.$devid.'",
-                    //     },
-                    // }';     
-                    // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    //     if ($elapsedTime >= 8) {
-                    //         $mqtts->interrupt();
-                    //     }
-                    // });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$mquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
-                    // $mqtt->publish($topic,$resmsgs,2);
-                    // $mqtt->loop(true);
-
                 }
             }
             $mqtt->disconnect();
+            $curdate=Carbon::today()->toDateString();
             $sett=ApplicationForm::find($findid);
             $sett->VerifiedBy= $user;
             $sett->VerifiedDate=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
             $sett->Status="Verified";
             $sett->save();
-            $updatestatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status="Active" WHERE appconsolidates.applications_id='.$findid);
+            $updatestatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status="Active" WHERE appconsolidates.RegistrationDate<="'.$curdate.'" AND appconsolidates.applications_id='.$findid);
+            $updatetobeactivestatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status="To-Be-Active" WHERE appconsolidates.RegistrationDate>"'.$curdate.'" AND appconsolidates.applications_id='.$findid);
             return Response::json(['success' => '1']);  
         }
         catch(Exception $e)
@@ -3654,7 +3528,7 @@ class ApplicationFormController extends Controller
             $mqt=new mqttmessage;
             $mqtt = MQTT::connection();
 
-            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Pending") AND appconsolidates.applications_id='.$findid);
+            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE applications.Status IN("Pending") AND appconsolidates.applications_id='.$findid);
             foreach($getallclients as $row)
             {
                 if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -3855,8 +3729,8 @@ class ApplicationFormController extends Controller
 
                 if($row->Picture!=null){
                     $imagepath = public_path().'/storage/uploads/MemberPicture/'.$row->Picture;
-                    //$picdata = "data:image/jpeg;base64,".base64_encode((file_get_contents($imagepath)));
-                    $picdata=$row->Picture;
+                    $picdata = "data:image/jpeg;base64,".base64_encode((file_get_contents($imagepath)));
+                    //$picdata=$row->Picture;
                 }
                 // if($row->Picture==null){
                 //     $picdata=$defpic;
@@ -3864,6 +3738,7 @@ class ApplicationFormController extends Controller
 
                 $topic="mqtt/face/".$row->DeviceId;
                 $topicrec="mqtt/face/".$row->DeviceId."/Ack";
+                
 
                 $msgs='{
                     "operator": "EditPerson",
@@ -3882,11 +3757,11 @@ class ApplicationFormController extends Controller
                         "PersonUUID":"'.$row->PersonUUID.'",
                         "cardValidBegin":"'.$row->RegistrationDate." ".$starttime.'",
                         "cardValidEnd":"'.$row->RegistrationDate." ".$endtime.'",
-                        "picURI":"'.$host."/storage/uploads/MemberPicture/".$picdata.'"                                 
+                        "pic":"'.$picdata.'",                                
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
@@ -3921,40 +3796,14 @@ class ApplicationFormController extends Controller
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
-                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                //     $mqt->userid=$userid;
-                //     $mqt->uuid=$fpmquuid;
-                //     $mqt->message=$message;
-                //     $mqt->save();
-                // }, 2);
+
                 $mqtt->publish($topic,$fpmsgs,2);
                 $mqtt->loop(true);
 
-                // $resmsgs='{
-                //     "operator": "RebootDevice",
-                //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                //     "info":
-                //     {
-                //         "facesluiceId":"'.$devid.'",
-                //     },
-                // }';     
-                // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                //     if ($elapsedTime >= 10) {
-                //         $mqtts->interrupt();
-                //     }
-                // });
-                // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                //     $mqt->userid=$userid;
-                //     $mqt->uuid=$mquuid;
-                //     $mqt->message=$message;
-                //     $mqt->save();
-                // }, 2);
-                // $mqtt->publish($topic,$resmsgs,2);
-                // $mqtt->loop(true);
 
                 $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                 foreach($getexitdevice as $devrow)
@@ -3969,7 +3818,7 @@ class ApplicationFormController extends Controller
                         {
                             "facesluiceId":"'.$devrow->DeviceId.'",
                             "customId":"'.$row->MemberIdVal.'",
-                            "tempCardType":1,
+                            "tempCardType":2,
                             "personType":"'.$persontype.'",
                             "name":"'.$row->Name.'",
                             "gender":"'.$gender.'",
@@ -3979,20 +3828,15 @@ class ApplicationFormController extends Controller
                             "PersonUUID":"'.$row->PersonUUID.'",
                             "cardValidBegin":"'.$row->RegistrationDate." ".$starttime.'",
                             "cardValidEnd":"'.$row->RegistrationDate." ".$endtime.'",
-                            "picURI":"'.$host."/storage/uploads/MemberPicture/".$picdata.'"                                 
+                            "pic":"'.$picdata.'"                               
                         },
                     }';
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$mquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
+
                     $mqtt->publish($topic,$msgs,2);
                     $mqtt->loop(true);
 
@@ -4018,41 +3862,13 @@ class ApplicationFormController extends Controller
                         },
                     }';
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$fpmquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
+
                     $mqtt->publish($topic,$fpmsgs,2);
                     $mqtt->loop(true);
-
-                    // $resmsgs='{
-                    //     "operator": "RebootDevice",
-                    //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                    //     "info":
-                    //     {
-                    //         "facesluiceId":"'.$devid.'",
-                    //     },
-                    // }';     
-                    // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    //     if ($elapsedTime >= 8) {
-                    //         $mqtts->interrupt();
-                    //     }
-                    // });
-                    // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                    //     $mqt->userid=$userid;
-                    //     $mqt->uuid=$mquuid;
-                    //     $mqt->message=$message;
-                    //     $mqt->save();
-                    // }, 2);
-                    // $mqtt->publish($topic,$resmsgs,2);
-                    // $mqtt->loop(true);
-
                 }
             }
             $mqtt->disconnect();
@@ -4061,7 +3877,7 @@ class ApplicationFormController extends Controller
         }
         catch(Exception $e)
         {
-            return Response::json(['dberrors' =>  $e->getMessage()]);
+            return Response::json(['dberrors' => 468]);
         }
     }
 
@@ -4109,7 +3925,7 @@ class ApplicationFormController extends Controller
             $mqt=new mqttmessage;
             $mqtt = MQTT::connection();
 
-            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status IN("Active") AND appconsolidates.memberships_id='.$memberids);
+            $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,appconsolidates.RegistrationDate,appconsolidates.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status IN("Active") AND appconsolidates.memberships_id='.$memberids);
             foreach($getallclients as $row)
             {
                 if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -4265,8 +4081,8 @@ class ApplicationFormController extends Controller
 
                 if($row->Picture!=null){
                     $imagepath = public_path().'/storage/uploads/MemberPicture/'.$row->Picture;
-                    //$picdata = "data:image/jpeg;base64,".base64_encode((file_get_contents($imagepath)));
-                    $picdata=$row->Picture;
+                    $picdata = "data:image/jpeg;base64,".base64_encode((file_get_contents($imagepath)));
+                    //$picdata=$row->Picture;
                 }
                 // if($row->Picture==null){
                 //     $picdata=$defpic;
@@ -4292,11 +4108,12 @@ class ApplicationFormController extends Controller
                         "PersonUUID":"'.$row->PersonUUID.'",
                         "cardValidBegin":"'.$row->RegistrationDate." ".$starttime.'",
                         "cardValidEnd":"'.$row->ExpiryDate." ".$endtime.'",
-                        "picURI":"'.$host."/storage/uploads/MemberPicture/".$picdata.'"                                 
+                        "pic":"'.$picdata.'" 
+                                           
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
@@ -4326,7 +4143,7 @@ class ApplicationFormController extends Controller
                     },
                 }';
                 $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                    if ($elapsedTime >= 8) {
+                    if ($elapsedTime >= 4) {
                         $mqtts->interrupt();
                     }
                 });
@@ -4347,7 +4164,7 @@ class ApplicationFormController extends Controller
                         {
                             "facesluiceId":"'.$devrow->DeviceId.'",
                             "customId":"'.$row->MemberIdVal.'",
-                            "tempCardType":1,
+                            "tempCardType":2,
                             "personType":"'.$persontype.'",
                             "name":"'.$row->Name.'",
                             "gender":"'.$gender.'",
@@ -4357,11 +4174,11 @@ class ApplicationFormController extends Controller
                             "PersonUUID":"'.$row->PersonUUID.'",
                             "cardValidBegin":"'.$row->RegistrationDate." ".$starttime.'",
                             "cardValidEnd":"'.$row->ExpiryDate." ".$endtime.'",
-                            "picURI":"'.$host."/storage/uploads/MemberPicture/".$picdata.'"                                 
+                            "pic":"'.$picdata.'"                                
                         },
                     }';
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
@@ -4391,7 +4208,7 @@ class ApplicationFormController extends Controller
                         },
                     }';
                     $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        if ($elapsedTime >= 8) {
+                        if ($elapsedTime >= 4) {
                             $mqtts->interrupt();
                         }
                     });
@@ -4475,13 +4292,13 @@ class ApplicationFormController extends Controller
             $icount=$row->InvoiceCount;
         }
 
-        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         foreach($getloyaltystaus as $row)
         {
             $memcount=$row->MemberCount;
         }
 
-        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
+        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
         foreach ($getgroupinv as $row) {
             $grpinvolve = $row->MemberGroupCount;
         }
@@ -4495,11 +4312,11 @@ class ApplicationFormController extends Controller
             return Response::json(['undoinverror'=>"error"]);
         }
         // else if($memcount>=1){
-        //     $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        //     $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         //     return Response::json(['memcnt'=>"error",'countMembers'=>$getmemList]);
         // }
         // else if($grpinvolve>=1){
-        //     $getgrpmember=DB::select('SELECT memberships.Name FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
+        //     $getgrpmember=DB::select('SELECT memberships.Name FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
         //     return Response::json(['grpinv'=>"error",'grpMembers'=>$getgrpmember]);
         // }
         else{
@@ -4509,7 +4326,7 @@ class ApplicationFormController extends Controller
                     $mqt=new mqttmessage;
                     $mqtt = MQTT::connection();
 
-                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id='.$findid);
+                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id='.$findid);
                     foreach($getallclients as $row)
                     {
                         if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -4741,16 +4558,11 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$msgs,2);
                         $mqtt->loop(true);
 
@@ -4776,40 +4588,13 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$fpmquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$fpmsgs,2);
                         $mqtt->loop(true);
-
-                        // $resmsgs='{
-                        //     "operator": "RebootDevice",
-                        //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                        //     "info":
-                        //     {
-                        //         "facesluiceId":"'.$devid.'",
-                        //     },
-                        // }';     
-                        // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        //     if ($elapsedTime >= 8) {
-                        //         $mqtts->interrupt();
-                        //     }
-                        // });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
-                        // $mqtt->publish($topic,$resmsgs,2);
-                        // $mqtt->loop(true);
 
                         $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                         foreach($getexitdevice as $devrow)
@@ -4824,7 +4609,7 @@ class ApplicationFormController extends Controller
                                 {
                                     "facesluiceId":"'.$devrow->DeviceId.'",
                                     "customId":"'.$row->MemberIdVal.'",
-                                    "tempCardType":1,
+                                    "tempCardType":2,
                                     "personType":"'.$persontype.'",
                                     "name":"'.$row->Name.'",
                                     "gender":"'.$gender.'",
@@ -4838,16 +4623,11 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$msgs,2);
                             $mqtt->loop(true);
 
@@ -4873,41 +4653,13 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$fpmquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$fpmsgs,2);
                             $mqtt->loop(true);
-
-                            // $resmsgs='{
-                            //     "operator": "RebootDevice",
-                            //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                            //     "info":
-                            //     {
-                            //         "facesluiceId":"'.$devid.'",
-                            //     },
-                            // }';     
-                            // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            //     if ($elapsedTime >= 8) {
-                            //         $mqtts->interrupt();
-                            //     }
-                            // });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
-                            // $mqtt->publish($topic,$resmsgs,2);
-                            // $mqtt->loop(true);
-
                         }
                     }
                     $mqtt->disconnect();
@@ -4921,7 +4673,7 @@ class ApplicationFormController extends Controller
                 //$sett->UndoVoidDate=Carbon::today()->toDateString();
                 $sett->save();
                 $updatetonewstatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status=appconsolidates.OldStatus WHERE appconsolidates.applications_id='.$findid);
-                $updateloyaltymem=DB::select('UPDATE appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.LoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
+                $updateloyaltymem=DB::select('UPDATE appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.LoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
                 return Response::json(['success' => '1']);
             }
             catch(Exception $e)
@@ -4980,23 +4732,23 @@ class ApplicationFormController extends Controller
         $mquuid = Str::uuid()->toString();
         $currtime=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('H');
 
-        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+        $getloyaltystaus=DB::select('SELECT COUNT(appmembers.id) AS MemberCount FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id>'.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
         foreach($getloyaltystaus as $row)
         {
             $memcount=$row->MemberCount;
         }
 
-        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
+        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
         foreach ($getgroupinv as $row) {
             $grpinvolve = $row->MemberGroupCount;
         }
 
         if($memcount>=1){
-            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
+            $getmemList=DB::select('SELECT appmembers.memberships_id,memberships.Name FROM appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE appmembers.applications_id='.$findid.' AND (SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(memberships.LoyalityStatus))!=((SELECT id FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=(appmembers.LoyalityStatus))-1)');
             return Response::json(['memcnt'=>"error",'countMembers'=>$getmemList]);
         }
         else if($grpinvolve>=1){
-            $getgrpmember=DB::select('SELECT memberships.Name FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id INNER JOIN memberships ON appmembers.memberships_id=memberships.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
+            $getgrpmember=DB::select('SELECT memberships.Name FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id LEFT JOIN memberships ON appmembers.memberships_id=memberships.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.Type IN("Group") AND appmembers.memberships_id IN(SELECT appmembers.memberships_id FROM appmembers WHERE appmembers.applications_id='.$findid.')');
             return Response::json(['grpinv'=>"error",'grpMembers'=>$getgrpmember]);
         }
         else{
@@ -5006,7 +4758,7 @@ class ApplicationFormController extends Controller
                     $mqt=new mqttmessage;
                     $mqtt = MQTT::connection();
 
-                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id='.$findid);
+                    $getallclients=DB::select('SELECT appconsolidates.memberships_id AS MemberIdVal,memberships.*,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,applications.Status FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.applications_id='.$findid);
                     foreach($getallclients as $row)
                     {
                         if($row->LeftThumb==null || $row->LeftThumb==""){
@@ -5238,16 +4990,11 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
+
                         $mqtt->publish($topic,$msgs,2);
                         $mqtt->loop(true);
 
@@ -5273,34 +5020,12 @@ class ApplicationFormController extends Controller
                             },
                         }';
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 8) {
+                            if ($elapsedTime >= 4) {
                                 $mqtts->interrupt();
                             }
                         });
                         $mqtt->publish($topic,$fpmsgs,2);
                         $mqtt->loop(true);
-
-                        // $resmsgs='{
-                        //     "operator": "RebootDevice",
-                        //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                        //     "info":
-                        //     {
-                        //         "facesluiceId":"'.$devid.'",
-                        //     },
-                        // }';     
-                        // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                        //     if ($elapsedTime >= 8) {
-                        //         $mqtts->interrupt();
-                        //     }
-                        // });
-                        // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                        //     $mqt->userid=$userid;
-                        //     $mqt->uuid=$mquuid;
-                        //     $mqt->message=$message;
-                        //     $mqt->save();
-                        // }, 2);
-                        // $mqtt->publish($topic,$resmsgs,2);
-                        // $mqtt->loop(true);
 
                         $getexitdevice=DB::select('SELECT * FROM devices WHERE devices.Status="Active" AND devices.devicetype=3');
                         foreach($getexitdevice as $devrow)
@@ -5315,7 +5040,7 @@ class ApplicationFormController extends Controller
                                 {
                                     "facesluiceId":"'.$devrow->DeviceId.'",
                                     "customId":"'.$row->MemberIdVal.'",
-                                    "tempCardType":1,
+                                    "tempCardType":2,
                                     "personType":"'.$persontype.'",
                                     "name":"'.$row->Name.'",
                                     "gender":"'.$gender.'",
@@ -5329,16 +5054,11 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$msgs,2);
                             $mqtt->loop(true);
 
@@ -5364,40 +5084,13 @@ class ApplicationFormController extends Controller
                                 },
                             }';
                             $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                                if ($elapsedTime >= 8) {
+                                if ($elapsedTime >= 4) {
                                     $mqtts->interrupt();
                                 }
                             });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$fpmquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
+
                             $mqtt->publish($topic,$fpmsgs,2);
                             $mqtt->loop(true);
-
-                            // $resmsgs='{
-                            //     "operator": "RebootDevice",
-                            //     "messageId":"ID:RebootDevice-'.$mquuid.'",
-                            //     "info":
-                            //     {
-                            //         "facesluiceId":"'.$devid.'",
-                            //     },
-                            // }';     
-                            // $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            //     if ($elapsedTime >= 8) {
-                            //         $mqtts->interrupt();
-                            //     }
-                            // });
-                            // $mqtt->subscribe($topicrec, function (string $topic, string $message) use($mqtt,$userid,$mquuid,$mqt) {
-                            //     $mqt->userid=$userid;
-                            //     $mqt->uuid=$mquuid;
-                            //     $mqt->message=$message;
-                            //     $mqt->save();
-                            // }, 2);
-                            // $mqtt->publish($topic,$resmsgs,2);
-                            // $mqtt->loop(true);
 
                         }
                     }
@@ -5411,7 +5104,7 @@ class ApplicationFormController extends Controller
                 $sett->UndoRefundDate=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('Y-m-d @ g:i:s A');
                 $sett->save();
                 $updatetonewstatus=DB::select('UPDATE appconsolidates SET appconsolidates.Status=appconsolidates.OldStatus WHERE appconsolidates.applications_id='.$findid);
-                $updateloyaltymem=DB::select('UPDATE appmembers INNER JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.LoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
+                $updateloyaltymem=DB::select('UPDATE appmembers LEFT JOIN memberships ON appmembers.memberships_id=memberships.id SET memberships.LoyalityStatus=appmembers.LoyalityStatus WHERE memberships.id IN(SELECT DISTINCT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id='.$findid.') AND appmembers.applications_id='.$findid);
                 return Response::json(['success' => '1']);
             }
             catch(Exception $e)
@@ -5422,6 +5115,7 @@ class ApplicationFormController extends Controller
     }
 
     public function syncClients(Request $request){
+        
         $host = request()->getSchemeAndHttpHost(); 
         $gender=null;
         $persontype=null;
@@ -5469,19 +5163,21 @@ class ApplicationFormController extends Controller
         $endtimesecondhalf=null;
         $mquuid = Str::uuid()->toString();
         $currtime=Carbon::now(new \DateTimeZone('Africa/Addis_Ababa'))->format('H');
+        
 
-        for($i=1;$i<=10000000000000;$i++){
+        //for($i=1;$i<=10000000000000;$i++){
             try{
                 $mqtt = MQTT::connection();
-
-                $devicesdata=DB::select('SELECT DISTINCT appconsolidates.devices_id,devices.* FROM appconsolidates INNER JOIN devices ON appconsolidates.devices_id=devices.id WHERE appconsolidates.Status="Active"');
+                
+                $devicesdata=DB::select('SELECT DISTINCT devices.id AS devices_id,devices.* FROM devices WHERE devices.id=5');
                 foreach($devicesdata as $devdata){
                     $batchdata=[];
                     $batchval=null;
                     $memcnt=0;
                     $mlistcount=[];
+                    
 
-                    $memlists=DB::select('SELECT DISTINCT appconsolidates.memberships_id AS MemberIdVal,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,memberships.Name,memberships.Gender,memberships.DOB,memberships.TinNumber,memberships.Nationality,memberships.Country,memberships.cities_id,memberships.subcities_id,memberships.Woreda,memberships.Location,memberships.Mobile,memberships.Phone,memberships.Email,memberships.Occupation,memberships.HealthStatus,memberships.Memo,memberships.Picture,memberships.IdentificationId,memberships.ResidanceId,memberships.PassportNo,memberships.LoyalityStatus,memberships.DateOfJoining,memberships.devices_id AS deviceidsval,memberships.PersonUUID,memberships.LeftThumb,memberships.LeftIndex,memberships.LeftMiddle,memberships.LeftRing,memberships.LeftPinky,memberships.RightThumb,memberships.RightIndex,memberships.RightMiddle,memberships.RightRing,memberships.RightPinky FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN devices ON appconsolidates.devices_id=devices.id INNER JOIN periods ON appconsolidates.periods_id=periods.id INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status="Active" AND memberships.Picture IS NOT NULL AND appconsolidates.devices_id='.$devdata->devices_id.' ORDER BY periods.id DESC');
+                    $memlists=DB::select('SELECT DISTINCT appconsolidates.memberships_id AS MemberIdVal,memberships.Status AS MemberStatus,periods.PeriodName,(SELECT perioddetails.FirstHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfFrom,(SELECT perioddetails.FirstHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS FirstHalfTo,(SELECT perioddetails.SecondHalfFrom FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfFrom,(SELECT perioddetails.SecondHalfTo FROM perioddetails WHERE perioddetails.periods_id=appconsolidates.periods_id AND perioddetails.Days="'.$dayname.'" AND perioddetails.Status="Active") AS SecondHalfTo,appconsolidates.devices_id,devices.*,applications.RegistrationDate,applications.ExpiryDate,memberships.Name,memberships.Gender,memberships.DOB,memberships.TinNumber,memberships.Nationality,memberships.Country,memberships.cities_id,memberships.subcities_id,memberships.Woreda,memberships.Location,memberships.Mobile,memberships.Phone,memberships.Email,memberships.Occupation,memberships.HealthStatus,memberships.Memo,memberships.Picture,memberships.IdentificationId,memberships.ResidanceId,memberships.PassportNo,memberships.LoyalityStatus,memberships.DateOfJoining,memberships.devices_id AS deviceidsval,memberships.PersonUUID,memberships.LeftThumb,memberships.LeftIndex,memberships.LeftMiddle,memberships.LeftRing,memberships.LeftPinky,memberships.RightThumb,memberships.RightIndex,memberships.RightMiddle,memberships.RightRing,memberships.RightPinky FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN devices ON appconsolidates.devices_id=devices.id LEFT JOIN periods ON appconsolidates.periods_id=periods.id LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id WHERE appconsolidates.Status="Active" AND appconsolidates.memberships_id > 2578 AND memberships.Picture IS NOT NULL ORDER BY periods.id DESC');
                     foreach($memlists as $mrow){
                         if($mrow->Gender=="Male"){
                             $gender=0;
@@ -5573,7 +5269,7 @@ class ApplicationFormController extends Controller
                         }
                         $mlistcount[]=$mrow->MemberIdVal;
                         $batchdata[]='{
-                            "facesluiceId":"'.$devdata->DeviceId.'",
+                            "facesluiceId":2361925,
                             "customId":"'.$mrow->MemberIdVal.'",
                             "tempCardType":2,
                             "personType":"'.$persontype.'",
@@ -5590,6 +5286,7 @@ class ApplicationFormController extends Controller
                             "picURI":"'.$host."/storage/uploads/MemberPicture/".$mrow->Picture.'" 
                         }';
                     }
+                    
 
                     for($j=1;$j<=100;$j++){
                         $batchval=null;
@@ -5601,9 +5298,9 @@ class ApplicationFormController extends Controller
                         $batchvaldata=implode(',', $batchval);
 
                         $msgs='{
-                            "messageId":"MessageID-EditPersons-'.$mquuid.'",
+                            "messageId":"MessageID-AddPersons-'.$mquuid.'",
                             "DataBegin":"BeginFlag",
-                            "operator": "EditPersons",
+                            "operator": "AddPersons",
                             "PersonNum":"'.count($batchval).'",
                             "info":
                                ['.$batchvaldata.']
@@ -5611,7 +5308,7 @@ class ApplicationFormController extends Controller
                         }';
 
                         $mqtt->registerLoopEventHandler(function (MqttClient $mqtts, float $elapsedTime) {
-                            if ($elapsedTime >= 100) {
+                            if ($elapsedTime >= 70) {
                                 $mqtts->interrupt();
                             }
                         });
@@ -5628,16 +5325,16 @@ class ApplicationFormController extends Controller
                 }
 
                 $mqttflag=1;
-                $i=10000000000000;
+                //$i=10000000000000;
             }
             catch(Exception $e)
             {
                 $mqttflag=0;
                 
-                //return Response::json(['dberrors' =>  $e->getMessage()]);
+                return Response::json(['dberrors' =>  $e->getMessage()]);
             }
             $conerror[]=$mqttflag;
-        }
+        //}
     }
 
     public function getServicePeriodTrn(Request $request){
@@ -5658,7 +5355,7 @@ class ApplicationFormController extends Controller
             $periodid = $row->periods_id;
         }
 
-        $getmembercount=DB::select('SELECT COUNT(appconsolidates.memberships_id) AS MemberCnt FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id<'.$appid.' AND appconsolidates.memberships_id='.$memid.' AND applications.Status IN("Active","Pending","Expired","Frozen")');
+        $getmembercount=DB::select('SELECT COUNT(appconsolidates.memberships_id) AS MemberCnt FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE appconsolidates.applications_id<'.$appid.' AND appconsolidates.memberships_id='.$memid.' AND applications.Status IN("Active","Pending","Expired","Frozen")');
         foreach ($getmembercount as $row) {
             $membercntval = $row->MemberCnt;
         }
@@ -5698,12 +5395,12 @@ class ApplicationFormController extends Controller
             DB::raw('(SELECT loyaltystatuses.Discount FROM loyaltystatuses WHERE loyaltystatuses.LoyalityStatus=memberships.LoyalityStatus) AS MemberDiscount')
         ]);
 
-        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.id!='.$appid.' AND appmembers.memberships_id='.$mid);
+        $getgroupinv=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberGroupCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.id!='.$appid.' AND appmembers.memberships_id='.$mid);
         foreach ($getgroupinv as $row) {
             $grpinvolve = $row->MemberGroupCount;
         }
 
-        $getMemberCount=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers INNER JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND appmembers.memberships_id='.$mid);
+        $getMemberCount=DB::select('SELECT COUNT(appmembers.memberships_id) AS MemberCount FROM appmembers LEFT JOIN applications ON appmembers.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND appmembers.memberships_id='.$mid);
         foreach ($getMemberCount as $row) {
             $membercnt = $row->MemberCount;
         }
@@ -5714,13 +5411,13 @@ class ApplicationFormController extends Controller
             $memcnt=0;
         }
         if($findid==null){
-            $getstaydate=DB::select('SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) AS TotalStayDay FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id='.$mid.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee"');
+            $getstaydate=DB::select('SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) AS TotalStayDay FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id='.$mid.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee"');
             foreach ($getstaydate as $rowt) {
                 $staydate = $rowt->TotalStayDay;
             }
         }
         else if($findid!=null){
-            $getstaydate=DB::select('SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) AS TotalStayDay FROM appconsolidates INNER JOIN applications ON appconsolidates.applications_id=applications.id INNER JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id='.$mid.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee" AND appconsolidates.memberships_id!='.$findid);
+            $getstaydate=DB::select('SELECT COALESCE(SUM(paymentterms.PaymentTermAmount),0) AS TotalStayDay FROM appconsolidates LEFT JOIN applications ON appconsolidates.applications_id=applications.id LEFT JOIN paymentterms ON applications.paymentterms_id=paymentterms.id WHERE appconsolidates.memberships_id='.$mid.' AND applications.Status NOT IN("Archived","Void","Refund") AND applications.ApplicationType!="Trainer-Fee" AND appconsolidates.memberships_id!='.$findid);
             foreach ($getstaydate as $rowt) {
                 $staydate = $rowt->TotalStayDay;
             }
@@ -5749,7 +5446,7 @@ class ApplicationFormController extends Controller
     public function getlatestapp()
     {
         $renfsnum=$_POST['renfsnum']; 
-        $getlastrec=DB::select('SELECT applications.id,CONCAT(applications.VoucherNumber,"    ,   ",applications.InvoiceNumber) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates INNER JOIN memberships ON appconsolidates.memberships_id=memberships.id INNER JOIN services ON appconsolidates.services_id=services.id INNER JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 AND applications.VoucherNumber='.$renfsnum.' GROUP BY applications.id ORDER BY applications.id DESC LIMIT 1');
+        $getlastrec=DB::select('SELECT applications.id,CONCAT(applications.VoucherNumber,"    ,   ",applications.InvoiceNumber) AS FSNum,(SELECT GROUP_CONCAT(DISTINCT IFNULL(memberships.Name,""),"  ",IFNULL(memberships.Mobile,""),"	",IFNULL(memberships.Phone,"")) FROM memberships WHERE memberships.id IN(SELECT appconsolidates.memberships_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS MemberInfo, (SELECT GROUP_CONCAT(DISTINCT (services.ServiceName)) FROM services WHERE services.id IN(SELECT appconsolidates.services_id FROM appconsolidates WHERE appconsolidates.applications_id=applications.id)) AS ServiceInfo FROM appconsolidates LEFT JOIN memberships ON appconsolidates.memberships_id=memberships.id LEFT JOIN services ON appconsolidates.services_id=services.id LEFT JOIN applications ON appconsolidates.applications_id=applications.id WHERE applications.Status IN("Pending","Verified","Frozen","Expired") AND applications.ApplicationType!="Trainer-Fee" AND applications.paymentterms_id!=5 AND applications.VoucherNumber='.$renfsnum.' GROUP BY applications.id ORDER BY applications.id DESC LIMIT 1');
         return response()->json(['getlastrec'=>$getlastrec]);
     }
 
