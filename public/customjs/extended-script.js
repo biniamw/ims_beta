@@ -139,7 +139,7 @@ const yearSelectPlugin = (pluginConfig) => {
         // Only set dropdownParent if the caller did not already supply one
         if (!options.dropdownParent) {
             // Prefer the nearest stable container
-            var $parent = this.closest('.modal, .modal-content, .form-group, .card, .panel, .collapse, .card-datatable, .tab-pane, .row, form, body');
+            var $parent = this.closest('.modal, .modal-content, .form-group, .card, .panel, .collapse, .card-datatable, .tab-pane, .tab-content, .app-content, .row, form, body');
 
             // Fallback to the direct parent if nothing better is found
             if ($parent.length === 0 || $parent.is('body')) {

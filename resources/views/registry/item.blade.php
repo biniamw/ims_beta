@@ -110,8 +110,7 @@
 					<div class="row mb-1">
 						<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
 							<section id="card-text-alignment">
-								<div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom"
-									data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
+								<div class="d-flex justify-content-between align-items-center cursor-pointer border-bottom" data-toggle="collapse" data-target=".infoscl" aria-expanded="true">
 									<h5 class="mb-0 form_title item_header_info">
 										<i class="fas fa-database"></i> General Information</h5>
 									<div class="d-flex align-items-center header-tab">
@@ -883,8 +882,7 @@
 
 								<div class="tab-pane item-views tab-view" id="item-sales-view" aria-labelledby="item-sales-view" role="tabpanel">
 									<div class="row mr-1 ml-1 mt-1">
-										<div
-											class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
+										<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 pl-1 pr-1 mb-1 section-path">
 											<div class="breadcrumb-path">
 												<div class="crumb active"><a>Sales</a></div>
 											</div>

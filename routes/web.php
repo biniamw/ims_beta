@@ -1073,6 +1073,58 @@ Route::post('deleteperiod','PeriodController@deleteperiod');
 Route::delete('/perioddetaillist/{id}','PeriodController@perioddetaillist');
 //---------End Period-------------------
 
+//----------Start Application Form--------------
+Route::get('/application','ApplicationFormController@index');
+Route::post('/applicationlist','ApplicationFormController@applicationListCon');
+Route::post('/memberlist','ApplicationFormController@memberListCon');
+Route::post('/paymentlist','ApplicationFormController@getPaymentList');
+Route::post('/paymentextendlist','ApplicationFormController@getExtendpaymentlist');
+Route::post('/groupattr','ApplicationFormController@getGroupAttr');
+Route::post('/ptermattr','ApplicationFormController@getPaymenntTermAttr');
+Route::post('/memberListinfo','ApplicationFormController@getMemberList');
+Route::post('/registrationDate','ApplicationFormController@regDateCon');
+Route::post('saveApp','ApplicationFormController@store');
+Route::post('/mrcList','ApplicationFormController@getMrcList');
+Route::get('/showappedit/{id}','ApplicationFormController@showappeditCon');
+Route::delete('/showmemservdata/{id}','ApplicationFormController@showEachMember');
+Route::delete('/showmemprice/{id}','ApplicationFormController@showMemberPrice');
+Route::delete('/showmempricetr/{id}','ApplicationFormController@showMemberPriceTr');
+Route::get('/showvoidinfo/{id}','ApplicationFormController@showVoidInfo');
+Route::post('/voidAppSett','ApplicationFormController@voidApplication');
+Route::get('/showundovoidinfo/{id}','ApplicationFormController@showundoVoidInfo');
+Route::post('/undoAppSett','ApplicationFormController@undoVoidAppliaction');
+Route::post('/verifyAppStatus','ApplicationFormController@updateAppVerified');
+Route::get('/showfreezeinfo/{id}','ApplicationFormController@showfreezeinfo');
+Route::post('saveFreezeUnFreeze','ApplicationFormController@saveFreezeUnFreeze');
+Route::post('/paymentlisttrn','ApplicationFormController@getPaymentListTrn');
+Route::post('/getServicePeriod','ApplicationFormController@getServicePeriodTrn');
+Route::post('/refundAppSett','ApplicationFormController@refundApplication');
+Route::post('/undoRefundAppSett','ApplicationFormController@undoRefundAppliaction');
+Route::delete('/showdetailservice/{id}','ApplicationFormController@showDetailService');
+Route::post('/getPaymentTypeInfo','ApplicationFormController@getPaymentTypeInfo');
+Route::get('/downloadingapp/{id}/{file}','ApplicationFormController@downloadapp');
+Route::post('/getlatestapp','ApplicationFormController@getlatestapp');
+Route::post('/sendToDevice','ApplicationFormController@sendToDevice');
+Route::post('/syncClients','ApplicationFormController@syncClients');
+Route::post('/syncToDevice','ApplicationFormController@syncToDevice');
+//----------End Application Form----------------
+
+//----------Start Fitness report-------------------
+Route::get('/generalservice','FitnessReportController@generalServiceReport');
+Route::get('/servicebyservice','FitnessReportController@serviceByServiceReport');
+Route::get('/servicebyclient','FitnessReportController@serviceByClientReport');
+Route::get('/invoicedetail','FitnessReportController@invoiceDetailReport');
+Route::get('/servicestatus','FitnessReportController@serviceStatusReport');
+//----------End Fitness report---------------------
+
+//--------Start Fitness Data report-------------------
+Route::post('/generalservicedata/{from}/{to}/{paymenttype}','FitnessReportController@generalServiceData');
+Route::post('/servicebyservicedata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@servicebyServiceData');
+Route::post('/servicebyclientdata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@servicebyClientData');
+Route::post('/incomebyinvoicedata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@incomebyInvoiceData');
+Route::post('/servicestatusdata/{from}/{to}/{servstatus}/{invtype}','FitnessReportController@serviceStatusData');
+//-------End Fitness Data report-------------------
+
 //--------------Start Banks-----------------
 Route::get('/bank','BankController@index');
 Route::post('saveBank','BankController@store');
@@ -1289,7 +1341,7 @@ Route::post('deleteotlevel','OvertimeController@deleteotlevelcon');
 
 //----------------------------Start Payroll--------------------------
 Route::get('/payroll','PayrollController@index');
-Route::delete('/payrollList','PayrollController@payrollList');
+Route::post('/payrollList','PayrollController@payrollList');
 Route::get('/payrolldep','PayrollController@departmentlist');
 Route::get('/showPayrollData/{id}','PayrollController@showPayrollData');
 Route::delete('/showEmployeePayroll/{id}','PayrollController@showEmployeePayroll');
@@ -2182,23 +2234,6 @@ Route::post('custdata/{fr}/{tr}/{storeval}','CustomReportController@custdata');
 Route::get('/prcustom','CustomReportController@prindex');
 Route::post('prdata/{fr}/{tr}/{storeval}','CustomReportController@suppdata');
 //----------End Custom report---------------------
-
-//----------Start Fitness report-------------------
-Route::get('/generalservice','FitnessReportController@generalServiceReport');
-Route::get('/servicebyservice','FitnessReportController@serviceByServiceReport');
-Route::get('/servicebyclient','FitnessReportController@serviceByClientReport');
-Route::get('/invoicedetail','FitnessReportController@invoiceDetailReport');
-Route::get('/servicestatus','FitnessReportController@serviceStatusReport');
-//----------End Fitness report---------------------
-
-//--------Start Fitness Data report-------------------
-Route::post('/generalservicedata/{from}/{to}/{paymenttype}','FitnessReportController@generalServiceData');
-Route::post('/servicebyservicedata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@servicebyServiceData');
-Route::post('/servicebyclientdata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@servicebyClientData');
-Route::post('/incomebyinvoicedata/{from}/{to}/{paymenttype}/{invtype}','FitnessReportController@incomebyInvoiceData');
-Route::post('/servicestatusdata/{from}/{to}/{servstatus}/{invtype}','FitnessReportController@serviceStatusData');
-//-------End Fitness Data report-------------------
-
 
 //----------Start User---------------------
 Route::get('/user','UserController@index');

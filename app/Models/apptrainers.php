@@ -11,5 +11,5 @@ class apptrainers extends Model
     protected $table='apptrainers';
     public $primarykey='id';
     public $timestamps=true; 
-    public $fillable = ['applications_id','memberships_id','services_id','periods_id','employes_id','BeforeTotal','Tax','TotalAmount','DiscountServicePercent','DiscountServiceAmount'];
+    public $fillable = ['applications_id','memberships_id','services_id','periods_id','employes_id','BeforeTotal','Tax','TotalAmount','DiscountServicePercent','DiscountServiceAmount','devices_id'];
 }

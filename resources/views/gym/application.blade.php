@@ -8,21 +8,17 @@
             <div class="row">
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header border-bottom">
-                            <h3 class="card-title">Fitness Form</h3>
+                        <div class="card-header border-bottom" style="height: 5rem;padding: 0.8rem;">
+                            <h3 class="card-title">Fitness</h3>
                             <ul class="nav nav-tabs justify-content-center" role="tablist">
                                 <li class="nav-item">
-                                    <a class="nav-link active" id="Voucher-tab" data-toggle="tab" href="#dailytab" aria-controls="settlement" role="tab" aria-selected="true" onclick="masterview()">Invoice View</a>                                
+                                    <a class="nav-link active" id="Voucher-tab" data-toggle="tab" href="#dailytab" aria-controls="invoice" role="tab" aria-selected="true" onclick="masterview()">Invoice View</a>                                
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" id="Members-tab" data-toggle="tab" href="#memberstab" aria-controls="creditors" role="tab" aria-selected="false" onclick="memberview()">Clients View</a>
+                                    <a class="nav-link" id="Members-tab" data-toggle="tab" href="#memberstab" aria-controls="members" role="tab" aria-selected="false" style="display: none;" onclick="memberview()">Clients View</a>
                                 </li>
                             </ul>
                             <div>
-                                <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="syncmodalfn()" title="Synchronize each client to device"><i class="fas fa-sync-alt"></i></button>
-                                @can('Invoice-Add')
-                                    <button type="button" class="btn btn-gradient-info btn-sm addappbutton">Add</button>
-                                @endcan
                                 <input type="hidden" placeholder="" class="form-control" name="currentdateval" id="currentdateval" readonly="true" value="{{$cdate}}">
                             </div>
                         </div>
@@ -30,54 +26,66 @@
                             <div class="tab-content">
                                 <div class="tab-content">
                                     <div class="tab-pane active" id="dailytab" aria-labelledby="dailytab" role="tabpanel">
-                                        <div style="width:98%; margin-left:1%;">
-                                            <div>
-                                                <table id="laravel-datatable-crud" class="display table-bordered table-striped table-hover mb-0" style="width: 100%">
+                                        <div class="col-lg-2 col-xl-2 col-md-4 col-sm-12 col-12" style="position: absolute;left: 260px;top: 85px;z-index: 10;display:none;" id="fiscalyear_div">
+                                            <select class="select2 form-control" name="fiscalyear[]" id="fiscalyear">
+                                                @foreach ($fiscalyears as $fiscalyears)
+                                                    <option value="{{ $fiscalyears->FiscalYear }}">{{ $fiscalyears->Monthrange }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div style="width:99%; margin-left:0.5%;">
+                                            <div id="app_dt" style="display: none;">
+                                                <table id="laravel-datatable-crud" class="display table-bordered table-striped table-hover defaultdatatable mb-0" style="width: 100%">
                                                     <thead>
                                                         <tr>
-                                                            <th>Id</th>
-                                                            <th style="width: 0%;">#</th>
-                                                            <th></th>
-                                                            <th>Invoice Type</th>
-                                                            <th>Group Category</th>
-                                                            <th>POS</th>
-                                                            <th>Voucher Type</th>
-                                                            <th>FS/ Doc #</th>
-                                                            <th>Inv/ Ref #</th>
-                                                            <th>Inv/ Doc Date</th>
-                                                            <th>Service(s)</th>
-                                                            <th>Client(s)</th>
-                                                            <th>Phone</th>
-                                                            <th>Status</th>
-                                                            <th style="width:7%;">Action</th>
+                                                            <th style="display: none;"/th>
+                                                            <th style="width: 3%;">#</th>
+                                                            <th style="width: 8%;">Invoice Type</th>
+                                                            <th style="width: 8%;">Group Category</th>
+                                                            <th style="width: 8%;">POS</th>
+                                                            <th style="width: 8%;">Voucher Type</th>
+                                                            <th style="width: 8%;">FS/ Doc #</th>
+                                                            <th style="width: 8%;">Inv/ Ref #</th>
+                                                            <th style="width: 8%;">Inv/ Doc Date</th>
+                                                            <th style="width: 8%;">Service(s)</th>
+                                                            <th style="width: 13%;">Client(s)</th>
+                                                            <th style="width: 8%;">Phone</th>
+                                                            <th style="width: 8%;">Status</th>
+                                                            <th style="width: 4%;">Action</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody></tbody>
+                                                    <tbody class="table table-sm"></tbody>
                                                 </table>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="tab-pane" id="memberstab" aria-labelledby="memberstab" role="tabpanel">
-                                        <div style="width:98%; margin-left:1%;">
-                                            <div>
-                                                <table id="laravel-datatable-crudmem" class="display table-bordered table-striped table-hover dt-responsive mb-0" style="width: 100%">
+                                        <div class="col-lg-2 col-xl-2 col-md-4 col-sm-12 col-12" style="position: absolute;left: 260px;top: 85px;z-index: 10;display:none;" id="service_st_div">
+                                            <select class="selectpicker form-control" name="service_status[]" id="service_status" title="Select Service status here..." data-style="btn btn-outline-secondary waves-effect" data-live-search="true" multiple="multiple" data-actions-box="true">
+                                                @foreach ($servicestatus as $servicestatus)
+                                                    <option value="{{ $servicestatus->Status }}">{{ $servicestatus->Status }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div style="width:99%; margin-left:0.5%;">
+                                            <div id="member_dt" style="display: none;">
+                                                <table id="laravel-datatable-crudmem" class="display table-bordered table-striped table-hover dt-responsive defaultdatatable mb-0" style="width: 100%">
                                                     <thead>
                                                         <tr>
-                                                            <th>Id</th>
-                                                            <th style="width: 0%;">#</th>
-                                                            <th style="width: 10%;">Picture</th>
-                                                            <th>Client ID</th>
-                                                            <th>Full Name</th>
-                                                            <th>Gender</th>
-                                                            <th>DOB</th>
-                                                            <th>Phone</th>
-                                                            <th>Status</th>
-                                                            <th>Loyalty Status</th>
-                                                            <th>Service Status</th>
-                                                            <th style="width:7%;">Action</th>
+                                                            <th style="display: none;"/th>
+                                                            <th style="width: 3%;">#</th>
+                                                            <th style="width: 5%;">Face ID</th>
+                                                            <th style="width: 12%;">Client ID</th>
+                                                            <th style="width: 16%;">Full Name</th>
+                                                            <th style="width: 12%;">Gender</th>
+                                                            <th style="width: 12%;">DOB</th>
+                                                            <th style="width: 12%;">Phone</th>
+                                                            <th style="width: 12%;">Loyalty Status</th>
+                                                            <th style="width: 12%;">Service Status</th>
+                                                            <th style="width: 4%;">Action</th>
                                                         </tr>
                                                     </thead>
-                                                    <tbody></tbody>
+                                                    <tbody class="table table-sm"></tbody>
                                                 </table>
                                             </div>
                                         </div>
@@ -112,7 +120,7 @@
                                     <div class="col-xl-12 col-md-6 col-sm-12">
                                         <div class="row">
                                             <div class="col-xl-4 col-md-6 col-sm-12">
-                                                <fieldset>
+                                                <fieldset class="fset">
                                                     <legend>Basic Information</legend>
                                                     <div class="row">
                                                         <div class="col-xl-4 col-md-6 col-sm-12 mb-2">
@@ -170,7 +178,7 @@
                                                 </fieldset>
                                             </div>
                                             <div class="col-xl-8 col-md-6 col-sm-12">
-                                                <fieldset>
+                                                <fieldset class="fset">
                                                     <legend>Invoice Information</legend>
                                                     <div class="row">
                                                         <div class="col-xl-3 col-md-6 col-sm-12 mb-2">
@@ -396,7 +404,7 @@
                                     <label strong style="font-size: 12px;">Upload Application Form</label><br>
                                     <div class="row">
                                         <div class="col-xl-5 col-md-6 col-sm-12">
-                                            <input type="file" name="ApplicationDocument" id="ApplicationDocument" accept="application/pdf,image/*" class="form-control">
+                                            <input type="file" name="ApplicationDocument" id="ApplicationDocument" accept="application/pdf,image/*" class="form-control fileuploads mainforminp">
                                         </div>
                                         <div class="col-xl-7 col-md-6 col-sm-12 ml-0">
                                             <button type="button" id="applicationdoclinkbtn" name="applicationdoclinkbtn" class="btn btn-flat-info waves-effect applicationdoclinkcls" style="display:none;"></button>
@@ -1974,10 +1982,13 @@
 
 @section('scripts')
     <script type="text/javascript">
-        var errorcolor="#ffcccc";
+        var errorcolor = "#ffcccc";
+        var fyear = $('#fiscalyear').val();
+        $('#service_status').val("Active").selectpicker('refresh');
         $(function () {
             cardSection = $('#page-block');
         });
+        
         var j=0;
         var i=0;
         var m=0;
@@ -1990,17 +2001,13 @@
         var q=0;
         var r=0;
         var s=0;
-        var latestprop="";
-        var cdatevar=$('#currentdateval').val();
+        var latestprop = "";
+        var cdatevar = $('#currentdateval').val();
 
-        $(document).ready(function() {
-            $('#Dob').pickadate({
-                format: 'yyyy-mm-dd',
-                selectMonths: true,
-                selectYears: 60,
-                max: true
-            });
-
+        function getApplicationListFn(fyear){
+            var fiscal_year = "";
+            $('#fiscalyear_div').hide();
+            $('#app_dt').hide();
             $('#laravel-datatable-crud').DataTable({
                 destroy: true,
                 processing: true,
@@ -2016,44 +2023,35 @@
                     search: '',
                     searchPlaceholder: "Search here"
                 },
-                scrollY:'55vh',
+                scrollY:'60vh',
                 scrollX: true,
                 scrollCollapse: true,
-                "dom": "<'row'<'col-lg-10 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-8'>>" +
+                "dom": "<'row'<'col-sm-12 col-md-2'f><'col-sm-12 col-md-7 left-dom'><'col-sm-12 col-md-3 custom-buttons'>>" +
                     "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-4'><'col-sm-12 col-md-3'p>>",
+                    "<'row'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-4 d-flex justify-content-center'i><'col-sm-12 col-md-4 d-flex justify-content-end'p>>",
                 ajax: {
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     url: '/applicationlist',
-                    type: 'DELETE',
+                    type: 'POST',
+                    data:{
+                        fiscal_year:fyear,
+                    },
                     dataType: "json",
                     beforeSend: function () { 
                         cardSection.block({
                             message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
+                                '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
                             css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
+                                backgroundColor: 'transparent',
+                                color: '#fff',
+                                border: '0'
                             },
                             overlayCSS: {
-                            opacity: 0.5
+                                opacity: 0.5
                             }
                         });
-                    },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
                     },
                 },
 
@@ -2063,84 +2061,120 @@
                         'visible': false
                     },
                     {
-                        data:'DT_RowIndex'
-                    },
-                    {
-                        data: 'ApplicationNumber',
-                        name: 'ApplicationNumber',
-                        'visible': false
+                        data:'DT_RowIndex',
+                        width:"3%"
                     },
                     {
                         data: 'ApplicationType',
-                        name: 'ApplicationType'
+                        name: 'ApplicationType',
+                        width:"8%"
                     },
                     {
                         data: 'Type',
-                        name: 'Type'
+                        name: 'Type',
+                        width:"8%"
                     },
                     {
                         data: 'POS',
-                        name: 'POS'
+                        name: 'POS',
+                        width:"8%"
                     },
                     {
                         data: 'VoucherType',
-                        name: 'VoucherType'
+                        name: 'VoucherType',
+                        width:"8%"
                     },
                     {
                         data: 'VoucherNumber',
                         name: 'VoucherNumber',
+                        width:"8%"
                     },
                     {
                         data: 'InvoiceNumber',
-                        name: 'InvoiceNumber'
+                        name: 'InvoiceNumber',
+                        width:"8%"
                     },
                     {
                         data: 'InvoiceDate',
-                        name: 'InvoiceDate'
+                        name: 'InvoiceDate',
+                        width:"8%"
                     },
                     {
                         data: 'Services',
-                        name: 'Services'
+                        name: 'Services',
+                        width:"8%"
                     },
                     {
                         data: 'Members',
-                        name: 'Members'
+                        name: 'Members',
+                        width:"13%"
                     },
                     {
                         data: 'Phone',
-                        name: 'Phone'
+                        name: 'Phone',
+                        width:"8%"
                     },
                     {
                         data: 'StatusVal',
                         name: 'StatusVal',
+                        "render": function ( data, type, row, meta ) {
+                            if(data == "Pending"){
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                            else if(data == "Verified"){
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            }
+                            else if(data == "Frozen"){
+                                return `<span class="badge bg-info bg-glow">${data}</span>`;
+                            }
+                            else{
+                                return `<span class="badge bg-dark bg-glow">${data}</span>`;
+                            }
+                        },
+                        width:"8%"
                     },
                     {
                         data: 'action',
-                        name: 'action'
+                        name: 'action',
+                        width:"4%"
                     }
                 ],
-                columnDefs:[{targets:[11,12],className:"truncate"}],
+                columnDefs:[{targets:[10,11],className:"truncate"}],
                 createdRow: function(row){
                     $(row).find(".truncate").each(function(){
                         $(this).attr("title", this.innerText);
                     });
                 },
-                "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    if (aData.Status == "Pending") {
-                        $(nRow).find('td:eq(11)').css({"color": "#f6c23e", "font-weight": "bold","text-shadow":"1px 1px 10px #f6c23e"});
-                    } 
-                    else if (aData.Status == "Verified") {
-                        $(nRow).find('td:eq(11)').css({"color": "#1cc88a", "font-weight": "bold","text-shadow":"1px 1px 10px #1cc88a"});
-                    }
-                    else if (aData.Status == "Frozen") {
-                        $(nRow).find('td:eq(11)').css({"color": "#4e73df", "font-weight": "bold","text-shadow":"1px 1px 10px #4e73df"});
-                    }
-                    else{
-                        $(nRow).find('td:eq(11)').css({"color": "#e74a3b", "font-weight": "bold","text-shadow":"1px 1px 10px #e74a3b"});
-                    }
-                }
+                "initComplete": function () {
+                    $('.custom-buttons').html(`
+                        <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="syncmodalfn()" title="Synchronize each client to device"><i class="fas fa-sync-alt"></i></button>
+                        @can('Invoice-Add')
+                            <button type="button" class="btn btn-gradient-info btn-sm addappbutton">Add</button>
+                        @endcan
+                    `);
+                },
+                drawCallback: function () { 
+                    cardSection.block({
+                        message:
+                            '',
+                            timeout: 1,
+                            css: {
+                            backgroundColor: '',
+                            color: '',
+                            border: ''
+                            }, 
+                    });   
+                    $('#fiscalyear_div').show();
+                    $('#app_dt').show();
+                },
             });
+        }
 
+        function getMembersListFn(){
+            var service_status = "";
+            var service_st = $('#service_status').val() != "" ? $('#service_status').val() : 0;
+            $('#member_dt').hide();
+            $('#service_st_div').hide();
             $('#laravel-datatable-crudmem').DataTable({
                 destroy:true,
                 processing: true,
@@ -2155,137 +2189,197 @@
                     search: '',
                     searchPlaceholder: "Search here"
                 },
-                scrollY:'55vh',
+                scrollY:'60vh',
                 scrollX: true,
                 scrollCollapse: true,
-                "dom": "<'row'<'col-lg-10 col-md-10 col-xs-8'f><'col-lg-2 col-md-2 col-xs-8'>>" +
+                "dom": "<'row'<'col-sm-12 col-md-2'f><'col-sm-12 col-md-7 left-dom'><'col-sm-12 col-md-3 custom-buttons'>>" +
                     "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-4'><'col-sm-12 col-md-3'p>>",
+                    "<'row'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-4 d-flex justify-content-center'i><'col-sm-12 col-md-4 d-flex justify-content-end'p>>",
                 ajax: {
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     url: '/memberlist',
-                    type: 'DELETE',
+                    type: 'POST',
+                    data:{
+                        service_status:service_st,
+                    },
                     dataType: "json",
                     beforeSend: function () { 
                         cardSection.block({
                             message:
-                            '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
+                                '<div class="d-flex justify-content-center align-items-center"><p class="mr-50 mb-50">Loading Please Wait...</p><div class="spinner-grow spinner-grow-sm text-white" role="status"></div> </div>',
                             css: {
-                            backgroundColor: 'transparent',
-                            color: '#fff',
-                            border: '0'
+                                backgroundColor: 'transparent',
+                                color: '#fff',
+                                border: '0'
                             },
                             overlayCSS: {
-                            opacity: 0.5
+                                opacity: 0.5
                             }
                         });
                     },
-                    complete: function () { 
-                        cardSection.block({
-                            message:
-                                '',
-                                timeout: 1,
-                                css: {
-                                backgroundColor: '',
-                                color: '',
-                                border: ''
-                                }, 
-                        });     
-                    },
                 },
-
                 columns: [{
                         data: 'id',
                         name: 'id',
                         'visible': false
                     },
                     {
-                        data:'DT_RowIndex'
+                        data:'DT_RowIndex',
+                        width:"3%"
                     },
                     {
                         data: 'Picture',
+                        name: 'Picture',
                         "render": function( data, type, row, meta) {
-                            if(data==null){
-                                if(row.Gender=="Male"){
-                                    return '<div style="text-align:left;margin-left:-10%;width:111px;height:111px;"><img src="../../../storage/uploads/MemberPicture/dummymale.jpg" alt="-" width="140px" height="110px"></div>';
+                            if(data != null){
+                                return `<div style="text-align:left;margin-left:-2%;width:70px;height:82px;"><img src="../../../storage/uploads/MemberPicture/${data}" alt="-" width="80px" height="80px"></div>`;
+                            } 
+                            if(data == null){
+                                if(row.Gender == "Male"){
+                                    return '<div style="text-align:left;margin-left:-2%;width:70px;height:82px;"><img src="../../../storage/uploads/MemberPicture/dummymale.jpg" alt="-" width="80px" height="80px"></div>';
                                 }
-                                if(row.Gender=="Female"){
-                                    return '<div style="text-align:left;margin-left:-10%;width:111px;height:111px;"><img src="../../../storage/uploads/MemberPicture/dummyfemale.jpg" alt="-" width="140px" height="110px"></div>';
+                                if(row.Gender == "Female"){
+                                    return '<div style="text-align:left;margin-left:-2%;width:70px;height:82px;"><img src="../../../storage/uploads/MemberPicture/dummyfemale.jpg" alt="-" width="80px" height="80px"></div>';
                                 }   
                             }
-                            if(data!=null){
-                                return '<div style="text-align:left;margin-left:-10%;width:111px;height:111px;"><img src="../../../storage/uploads/MemberPicture/'+data+'" alt="-" width="140px" height="110px"></div>';
-                            } 
                         },
+                        width:"5%"
                     },
                     {
                         data: 'MemberId',
                         name: 'MemberId',
+                        width:"12%"
                     },
                     {
                         data: 'Name',
-                        name: 'Name'
+                        name: 'Name',
+                        width:"16%"
                     },
                     {
                         data: 'Gender',
-                        name: 'Gender'
+                        name: 'Gender',
+                        width:"12%"
                     },
                     {
                         data: 'DOB',
                         name: 'DOB',
                         "ordering": false,
+                        width:"12%"
                     },
                     {
                         data: 'MobilePhone',
-                        name: 'MobilePhone'
-                    },
-                    {
-                        data: 'Status',
-                        name: 'Status',
-                        'visible': false
+                        name: 'MobilePhone',
+                        width:"12%"
                     },
                     {
                         data: 'LoyalityStatus',
                         name: 'LoyalityStatus',
+                        "render": function ( data, type, row, meta ) {
+                            if(data == "Bronze"){
+                                return `<span class="badge bg-glow" style="background-color:#cd7f32 !important;color:#FFFFFF">${data}</span>`;
+                            }
+                            else if(data == "Silver"){
+                                return `<span class="badge bg-glow" style="background-color:#c0c0c0 !important;color:#FFFFFF">${data}</span>`;
+                            }
+                            else if(data == "Gold"){
+                                return `<span class="badge bg-glow" style="background-color:#ffd700 !important;color:#FFFFFF">${data}</span>`;
+                            }
+                            else if(data == "Platinum"){
+                                return `<span class="badge bg-glow" style="background-color:#e5e4e2 !important;color:#000000">${data}</span>`;
+                            }
+                            else if(data == "Sapphire"){
+                                return `<span class="badge bg-glow" style="background-color:#0f52ba !important;color:#FFFFFF">${data}</span>`;
+                            }
+                            else if(data == "Diamond"){
+                                return `<span class="badge bg-glow" style="background-color:#b9f2ff !important;color:#FFFFFF">${data}</span>`;
+                            }
+                            else{
+                                return `<span class="badge bg-glow" style="background-color:#000000 !important;color:#FFFFFF">${data}</span>`;
+                            }
+                        },
+                        width:"12%"
                     },
                     {
                         data: 'ServiceStatus',
                         name: 'ServiceStatus',
+                        "render": function ( data, type, row, meta ) {
+                            if(data == "Pending"){
+                                return `<span class="badge bg-warning bg-glow">${data}</span>`;
+                            }
+                            else if(data == "Frozen"){
+                                return `<span class="badge bg-primary bg-glow">${data}</span>`;
+                            }
+                            else if(data == "Active"){
+                                return `<span class="badge bg-success bg-glow">${data}</span>`;
+                            }
+                            else{
+                                return `<span class="badge bg-danger bg-glow">${data}</span>`;
+                            }
+                        },
+                        width:"12%"
                     },
                     {
                         data: 'action',
-                        name: 'action'
+                        name: 'action',
+                        width:"4%"
                     }
                 ],
                 columnDefs:[{targets:[2],"width":"12%",orderable:false},{targets:[6],orderable:false}],
-                "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
-                    if (aData.ServiceStatus == "Pending" || aData.ServiceStatus == "Frozen") {
-                        $(nRow).find('td:eq(8)').css({"color": "#f6c23e", "font-weight": "bold","text-shadow":"1px 1px 10px #f6c23e"});
-                    } 
-                    if (aData.ServiceStatus == "Active") {
-                        $(nRow).find('td:eq(8)').css({"color": "#4CAF50", "font-weight": "bold","text-shadow":"1px 1px 10px #4CAF50"});
-                    }
-                    if (aData.ServiceStatus == "Expired" || aData.ServiceStatus == "Void") {
-                        $(nRow).find('td:eq(8)').css({"color": "#f44336", "font-weight": "bold","text-shadow":"1px 1px 10px #f44336"});
-                    }
-                    if (aData.LoyalityStatus == "Bronze") {
-                        $(nRow).find('td:eq(7)').css({"color": "#CD7F32", "font-weight": "bold","text-shadow":"1px 1px 10px #CD7F32"});
-                    } 
-                    if (aData.LoyalityStatus == "Silver") {
-                        $(nRow).find('td:eq(7)').css({"color": "#808080", "font-weight": "bold","text-shadow":"1px 1px 10px #808080"});
-                    } 
-                    if (aData.LoyalityStatus == "Gold") {
-                        $(nRow).find('td:eq(7)').css({"color": "#FFD700", "font-weight": "bold","text-shadow":"1px 1px 10px #FFD700"});
-                    } 
-                    if (aData.LoyalityStatus == "Platinum") {
-                        $(nRow).find('td:eq(7)').css({"color": "#e2e2e2", "font-weight": "bold","text-shadow":"1px 1px 10px #e2e2e2"});
-                    } 
-                }
+                "initComplete": function () {
+                    $('.custom-buttons').html(`
+                        <button type="button" class="btn btn-icon btn-icon rounded-circle btn-flat-info waves-effect btn-sm" onclick="syncmodalfn()" title="Synchronize each client to device"><i class="fas fa-sync-alt"></i></button>
+                        @can('Invoice-Add')
+                            <button type="button" class="btn btn-gradient-info btn-sm addappbutton">Add</button>
+                        @endcan
+                    `);
+                },
+                drawCallback: function () { 
+                    cardSection.block({
+                        message:
+                            '',
+                            timeout: 1,
+                            css: {
+                            backgroundColor: '',
+                            color: '',
+                            border: ''
+                            }, 
+                    });  
+                    $('#member_dt').show(); 
+                    $('#service_st_div').show();
+                    $('#Members-tab').show();
+                },
+            });
+        }
+
+        $(document).ready(function() {
+            $('#Dob').pickadate({
+                format: 'yyyy-mm-dd',
+                selectMonths: true,
+                selectYears: 60,
+                max: true
+            });
+
+            $('#Members-tab').hide();
+            getApplicationListFn(fyear);
+            getMembersListFn();
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                $.fn.dataTable
+                    .tables({ visible: true, api: true })
+                    .columns.adjust();
             });
         });
 
+        $('#fiscalyear').on('change', function() {
+            let fy = $(this).val();
+            getApplicationListFn(fy);
+        });
+
+        $('#service_status').on('change', function() {
+            getMembersListFn();
+        });
 
         $('#laravel-datatable-crud tbody').on('click', 'tr', function () {
             if($(this).hasClass('selected') ) {
@@ -2425,7 +2519,6 @@
                     if(parseFloat(numofservice)==0){
                         toastrMessage('error',"This client does not have any active service","Error");
                     }
-
                     else if(parseFloat(numofservice)>=1){
                         $("#frmemberid").html(data.memid);
                         $("#frmembername").html(data.memname);
@@ -3538,13 +3631,13 @@
                     if (aData.ServiceStatus == "Pending") {
                         $(nRow).find('td:eq(13)').css({"color": "#f6c23e", "font-weight": "bold"});
                     } 
-                    if (aData.ServiceStatus == "Active"||aData.ServiceStatus == "To-Be-Active") {
+                    if (aData.ServiceStatus == "Active" ||aData.ServiceStatus == "To-Be-Active") {
                         $(nRow).find('td:eq(13)').css({"color": "#1cc88a", "font-weight": "bold"});
                     } 
                     if (aData.ServiceStatus == "Frozen") {
                         $(nRow).find('td:eq(13)').css({"color": "#4e73df", "font-weight": "bold"});
                     }
-                    if (aData.ServiceStatus != "Frozen" && aData.ServiceStatus != "Active" && aData.ServiceStatus != "Pending") {
+                    if (aData.ServiceStatus != "Frozen" && aData.ServiceStatus != "Active" && aData.ServiceStatus != "To-Be-Active" && aData.ServiceStatus != "Pending") {
                         $(nRow).find('td:eq(13)').css({"color": "#e74a3b", "font-weight": "bold"});
                     }
                 },
@@ -4019,7 +4112,7 @@
                     else if (aData.Status == "Frozen") {
                         $(nRow).find('td:eq(8)').css({"color": "#4e73df","font-weight": "bold"}); 
                     } 
-                    else if (aData.Status == "Active") {
+                    else if (aData.Status == "Active"||aData.Status == "To-Be-Active") {
                         $(nRow).find('td:eq(8)').css({"color": "#1cc88a","font-weight": "bold"});
                     }
                     else if (aData.Status == "Void") {
@@ -4674,13 +4767,13 @@
                     rday=data.remainingday;
                     ptermval=data.paymenttermval;
                    
-                    if(applicationtypeval=="Trainer-Fee" && parseFloat(rday)<parseFloat(ptermval)){
-                        toastrMessage('error',"The selected payment term is greather than the remaining day","Error");
-                        $('#PaymentTerm').val(null).select2
-                        ({
-                            placeholder: "Select Payment Term here",
-                        });
-                    }
+                    // if(applicationtypeval=="Trainer-Fee" && parseFloat(rday)<parseFloat(ptermval)){
+                    //     toastrMessage('error',"The selected payment term is greater than the remaining day","Error");
+                    //     $('#PaymentTerm').val(null).select2
+                    //     ({
+                    //         placeholder: "Select Payment Term here",
+                    //     });
+                    // }
                     if(!isNaN(parseFloat(regdateval))){
                         regDateFn();
                     }
@@ -5635,7 +5728,7 @@
                             $('#savebutton').text('Renew');
                             $('#savebutton').prop("disabled", false);
                         } 
-                        $('#expdatedate-error').html("Expiry date should be greather than current date");
+                        $('#expdatedate-error').html("Expiry date should be greater than current date");
                         toastrMessage('error',"Unable to save this records, because the invoice is already expired","Error");
                     }
                     else if(data.renewmemerr)
@@ -6501,7 +6594,7 @@
                     if (data.dberrors) {
                         $('#synctodevicesbtn').text('Sync');
                         $('#synctodevicesbtn').prop("disabled",false);
-                        toastrMessage('error',"Connection Failed </br>Please try again!</br>"+data.dberrors,"Error");
+                        toastrMessage('error',"Please contact administrator","Error");
                     }
                     else if (data.success) {
                         var memcount=data.memcnt;
@@ -7268,6 +7361,7 @@
             var applicationId=$('#ApplicationsId').val();
             var defopt = '<option selected value=""></option>';
             var memId="";
+            var appid="";
             var errcount=0;
             for(var t=0;t<=s;t++){
                 var mm=$('#Membertr'+t).val();
@@ -7299,6 +7393,7 @@
                     type: 'POST',
                     data:{
                         memId : $(ele).closest('tr').find('.Membertr').val(),
+                        appid:$('#ApplicationsId').val(),
                     },
                     success: function(data) {
                         $(ele).closest('tr').find('.MemberCount').val(data.memcnt);
@@ -7947,13 +8042,13 @@
         }
 
         function masterview() {
-            var oTable = $('#laravel-datatable-crud').dataTable();
-            oTable.fnDraw(false);
+            //var oTable = $('#laravel-datatable-crud').dataTable();
+            //oTable.fnDraw(false);
         }
 
         function memberview() {
-            var oTable = $('#laravel-datatable-crudmem').dataTable();
-            oTable.fnDraw(false);
+            //var oTable = $('#laravel-datatable-crudmem').dataTable();
+            //oTable.fnDraw(false);
         }
 
         $(function(){
