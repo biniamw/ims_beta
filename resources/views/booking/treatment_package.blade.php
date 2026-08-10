@@ -845,19 +845,40 @@ Treatment Package
             <div class="modal-body">
                 <section class="mb-1">
                     <div class="d-flex justify-content-between align-items-center mb-1 cursor-pointer border-bottom pb-50"
-                         data-toggle="collapse" data-target="#tp_issue_basic_info_collapse" aria-expanded="false">
+                         data-toggle="collapse" data-target="#tp_issue_basic_info_collapse" aria-expanded="true">
                         <h6 class="mb-0 form_title">
                             <i class="fas fa-circle-info mr-50"></i> Basic Information
                         </h6>
                         <div class="d-flex align-items-center header-tab">
-                            <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Expand</span>
+                            <span class="text-uppercase font-weight-bold mr-50 toggle-text-label tab-text">Collapse</span>
                             <div class="collapse-icon">
-                                <i class="fas fa-plus-circle text-secondary toggle-icon"></i>
+                                <i class="fas fa-minus-circle text-secondary toggle-icon"></i>
                             </div>
                         </div>
                     </div>
-                    <div class="collapse" id="tp_issue_basic_info_collapse">
-                        <table class="infotbl w-100" style="font-size:12px;" id="tp_issue_basic_info_body"></table>
+                    <div class="collapse show" id="tp_issue_basic_info_collapse">
+                        <div class="row">
+                            <div class="col-md-6 col-12 mb-1">
+                                <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
+                                    <div class="card-header bg-transparent border-bottom py-50">
+                                        <h6 class="form_title mb-0"><i class="fas fa-spa mr-50 text-secondary"></i>Booking Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="infotbl w-100" style="font-size:12px;" id="tp_issue_booking_info_body"></table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-1">
+                                <div class="card card-profile h-100 shadow-none border rounded-lg mb-0">
+                                    <div class="card-header bg-transparent border-bottom py-50">
+                                        <h6 class="form_title mb-0"><i class="fas fa-clock-rotate-left mr-50 text-secondary"></i>Package Status Information</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="infotbl w-100" style="font-size:12px;" id="tp_issue_status_info_body"></table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </section>
                 <div class="table-responsive">
@@ -1348,6 +1369,36 @@ Treatment Package
             return $('<div>').text(value == null ? '' : String(value)).html();
         }
 
+        // Same jQuery BlockUI pattern used on spa_settings/booking/services/
+        // clients — #page-block is layout.app1's own <body> id, so this
+        // blocks the whole page shell while a page-level load (grid/list/
+        // details fetch) is in flight. Actions triggered from inside an
+        // already-open modal block that modal's own body instead (see the
+        // Issue/Receive/Return/Undo handlers below) — blocking the page
+        // shell behind an open modal would be invisible to the user.
+        const cardSection = $('#page-block');
+
+        function blockUI(element, message) {
+            element.block({
+                message: `<div class="d-flex justify-content-center align-items-center">
+                <p class="mr-50 mb-50">${message}</p>
+                <div class="spinner-grow spinner-grow-sm text-white" role="status"></div>
+            </div>`,
+                css: {
+                    backgroundColor: 'transparent',
+                    color: '#fff',
+                    border: '0'
+                },
+                overlayCSS: {
+                    opacity: 0.5
+                },
+            });
+        }
+
+        function unblockUI(element) {
+            element.unblock();
+        }
+
         function currentStatusFilter() {
             return $('#tp_status_filter').val() || [];
         }
@@ -1487,6 +1538,8 @@ Treatment Package
                 $('#tp_grid').empty();
             }
 
+            blockUI(cardSection, 'Loading Treatment Packages...');
+
             $.get("{{ url('/treatment_package/list') }}", {
                 status_filter: currentStatusFilter(),
                 type_filter: currentTypeFilter(),
@@ -1499,6 +1552,8 @@ Treatment Package
                 $('#tp_grid').append(rows.map(renderCard).join(''));
                 $('#tp_grid_empty').toggle(currentPage === 1 && rows.length === 0);
                 $('#tp_load_more_wrap').toggle(!!res.has_more);
+            }).always(function () {
+                unblockUI(cardSection);
             });
         }
 
@@ -1831,6 +1886,15 @@ Treatment Package
             activeRequestId = id;
             updateCardSelection(id);
 
+            // openDetails() also re-fires after Issue/Receive/Return/Undo to
+            // refresh the modal's own content — at that point the modal is
+            // already open, so blocking the page shell behind it would be
+            // invisible; block the modal's own body instead in that case.
+            const blockTarget = $('#treatment_package_modal').hasClass('show')
+                ? $('#treatment_package_modal .modal-body')
+                : cardSection;
+            blockUI(blockTarget, 'Loading Treatment Package...');
+
             $.get("{{ url('/treatment_package') }}/" + encodeURIComponent(id) + "/details").done(function (details) {
                 renderModal(details);
                 $('#treatment_package_modal').modal('show');
@@ -1838,6 +1902,8 @@ Treatment Package
                 if (typeof toastr !== 'undefined') {
                     toastr.error(xhr.responseJSON?.message || 'Failed to load treatment package.');
                 }
+            }).always(function () {
+                unblockUI(blockTarget);
             });
         }
 
@@ -1930,6 +1996,9 @@ Treatment Package
                 reasonPlaceholder: 'Enter reason',
                 reasonError: 'Reason is required.',
                 onConfirm: function (reason) {
+                    const $blockTarget = $('#treatment_package_modal .modal-body');
+                    blockUI($blockTarget, 'Reverting to Request...');
+
                     $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/undo-issue", {
                         _token: $('input[name="_token"]').first().val(),
                         reason: reason
@@ -1943,6 +2012,8 @@ Treatment Package
                         if (typeof toastr !== 'undefined') {
                             toastr.error(xhr.responseJSON?.message || 'Failed to revert.');
                         }
+                    }).always(function () {
+                        unblockUI($blockTarget);
                     });
                 }
             });
@@ -1963,6 +2034,9 @@ Treatment Package
                 reasonPlaceholder: 'Enter reason',
                 reasonError: 'Reason is required.',
                 onConfirm: function (reason) {
+                    const $blockTarget = $('#treatment_package_modal .modal-body');
+                    blockUI($blockTarget, 'Reverting to Issue...');
+
                     $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/undo-receive", {
                         _token: $('input[name="_token"]').first().val(),
                         reason: reason
@@ -1976,6 +2050,8 @@ Treatment Package
                         if (typeof toastr !== 'undefined') {
                             toastr.error(xhr.responseJSON?.message || 'Failed to revert.');
                         }
+                    }).always(function () {
+                        unblockUI($blockTarget);
                     });
                 }
             });
@@ -2040,6 +2116,9 @@ Treatment Package
                 reasonPlaceholder: 'Enter reason',
                 reasonError: 'Reason is required.',
                 onConfirm: function (reason) {
+                    const $blockTarget = $('#treatment_package_modal .modal-body');
+                    blockUI($blockTarget, 'Undoing Return...');
+
                     $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/undo-return", {
                         _token: $('input[name="_token"]').first().val(),
                         reason: reason
@@ -2053,6 +2132,8 @@ Treatment Package
                         if (typeof toastr !== 'undefined') {
                             toastr.error(xhr.responseJSON?.message || 'Failed to undo return.');
                         }
+                    }).always(function () {
+                        unblockUI($blockTarget);
                     });
                 }
             });
@@ -2167,7 +2248,8 @@ Treatment Package
         function openIssueModal(details) {
             resetIssueModal();
             applyModalHeader(details, 'tp_issue');
-            $('#tp_issue_basic_info_body').html(renderModalInfoTable(details));
+            $('#tp_issue_booking_info_body').html(renderBookingInfoSection(details));
+            $('#tp_issue_status_info_body').html(renderPackageStatusSection(details));
             $('#tp_issue_items_body').html((details.items || []).map(issueItemRow).join(''));
             $('#tp_issue_modal').modal('show');
         }
@@ -2195,6 +2277,8 @@ Treatment Package
             }).get();
 
             $btn.prop('disabled', true);
+            const $blockTarget = $('#tp_issue_modal .modal-body');
+            blockUI($blockTarget, 'Issuing...');
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/issue", {
                 _token: $('input[name="_token"]').first().val(),
@@ -2213,6 +2297,7 @@ Treatment Package
                 }
             }).always(function () {
                 $btn.prop('disabled', false);
+                unblockUI($blockTarget);
             });
         });
 
@@ -2340,6 +2425,9 @@ Treatment Package
 
             $btn.prop('disabled', true);
 
+            const $blockTarget = $('#tp_receive_modal .modal-body');
+            blockUI($blockTarget, 'Receiving...');
+
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/receive", {
                 _token: $('input[name="_token"]').first().val(),
                 signature: signature,
@@ -2357,6 +2445,7 @@ Treatment Package
                 }
             }).always(function () {
                 $btn.prop('disabled', false);
+                unblockUI($blockTarget);
             });
         });
 
@@ -2430,6 +2519,8 @@ Treatment Package
             }
 
             $btn.prop('disabled', true);
+            const $blockTarget = $('#tp_return_modal .modal-body');
+            blockUI($blockTarget, 'Returning...');
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/return", {
                 _token: $('input[name="_token"]').first().val(),
@@ -2448,6 +2539,7 @@ Treatment Package
                 }
             }).always(function () {
                 $btn.prop('disabled', false);
+                unblockUI($blockTarget);
             });
         });
 
