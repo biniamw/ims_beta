@@ -175,7 +175,7 @@ Treatment Package
         /* Filters row — each control goes full-width and stacks instead of
            the fixed min/max-width flex items wrapping awkwardly on a
            narrow phone screen. */
-        #tp_grid_pane .d-flex.flex-wrap > div {
+        #tp_filter_row .d-flex.flex-wrap > div {
             min-width: 0 !important;
             max-width: 100% !important;
             width: 100% !important;
@@ -350,6 +350,14 @@ Treatment Package
        before "Show 10 entries" instead of it sitting flush left. */
     #tp_items_table_wrapper .dataTables_length,
     #tp_list_table_wrapper .dataTables_length {
+        text-align: left !important;
+    }
+
+    /* Same centering default (div.dataTables_wrapper div.dataTables_filter
+       {text-align:center}) hits the search box too — #tp_items_table's
+       search box sits alone in its own col-sm-6, so it reads as pushed
+       toward the middle of that half instead of sitting flush left. */
+    #tp_items_table_wrapper .dataTables_filter {
         text-align: left !important;
     }
 
@@ -529,79 +537,85 @@ Treatment Package
                     @endforeach
                 </div>
 
+                <!-- Filter row lives outside both tab-panes so it stays visible
+                     (and functional) on both Grid and List — it used to be
+                     nested inside #tp_grid_pane only, disappearing entirely
+                     when switching to the List tab even though the List
+                     tab's own datatable ajax already reads these same
+                     filter values. -->
+                <div id="tp_filter_row" class="row mx-0 mt-1 mb-1 p-1 border rounded" style="border-color: #ebe9f1 !important;">
+                    <div class="col-12 d-flex flex-wrap align-items-center justify-content-start p-0" style="gap: 12px;">
+                        <div style="flex: 1; min-width: 200px; max-width: 260px;">
+                            <input type="text" id="tp_search" class="form-control form-control-sm" placeholder="Search booking #, client, service..." style="border-color: #d8d6de; height: 38px;">
+                        </div>
+                        <div class="d-flex align-items-center" style="flex: 1; min-width: 160px; max-width: 190px; gap: 4px;">
+                            <input type="text"
+                                  id="tp_date_filter_eth_visible"
+                                  class="form-control form-control-sm tp-date-filter-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
+                                  placeholder="DD/MM/YYYY"
+                                  readonly
+                                  autocomplete="off"
+                                  style="border-color: #d8d6de; height: 38px; background: #fff; cursor: pointer;">
+                            <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
+                                  id="tp_date_filter"
+                                  class="{{ $useEthiopianBookingCalendar ? '' : 'form-control form-control-sm' }}"
+                                  style="{{ $useEthiopianBookingCalendar ? '' : 'border-color: #d8d6de; height: 38px;' }}">
+                        </div>
+                        <div class="assignment-filter-item" style="flex: 1; min-width: 160px; max-width: 200px;">
+                            <select id="tp_type_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Type" data-selected-text-format="count > 0" data-count-selected-text="Type ({0})">
+                                <option value="spa">Spa</option>
+                                <option value="salon">Salon</option>
+                            </select>
+                        </div>
+                        <div class="assignment-filter-item" style="flex: 1; min-width: 180px; max-width: 220px;">
+                            <select id="tp_category_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Category" data-selected-text-format="count > 0" data-count-selected-text="Category ({0})"></select>
+                        </div>
+                        <div class="assignment-filter-item" style="flex: 1; min-width: 180px; max-width: 220px;">
+                            <select id="tp_status_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Status" data-selected-text-format="count > 0" data-count-selected-text="Status ({0})">
+                                <option value="pending">Requested</option>
+                                <option value="store_confirmed">Issued</option>
+                                <option value="issued">Issued</option>
+                                <option value="received">Issued (Signed)</option>
+                                <option value="rejected">Rejected</option>
+                                <option value="returned">Returned</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button type="button" id="tp_reset_filters" class="btn btn-outline-secondary btn-sm" style="height: 38px; font-weight: 500; padding: 0 15px;">RESET</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ethiopian calendar popup for #tp_date_filter — same
+                     booking-eth-calendar-popup structure/behaviour
+                     booking.blade.php's own date-nav uses, ported here
+                     (with a tp_eth_ prefix) since that JS/CSS lives
+                     local to that page, not a global asset. -->
+                <div id="tp_eth_picker" class="booking-eth-calendar-popup">
+                    <div class="booking-eth-header">
+                        <button type="button" class="tp-eth-year-prev" title="Previous Year">&#171;</button>
+                        <div id="tp_eth_label_year" style="font-size:1.1rem;font-weight:600;text-align:center;"></div>
+                        <button type="button" class="tp-eth-year-next" title="Next Year">&#187;</button>
+                    </div>
+                    <div class="booking-eth-header">
+                        <button type="button" class="tp-eth-month-prev" title="Previous Month">&#10094;</button>
+                        <div id="tp_eth_label_month" style="font-size:1.1rem;font-weight:600;text-align:center;"></div>
+                        <button type="button" class="tp-eth-month-next" title="Next Month">&#10095;</button>
+                    </div>
+                    <div class="booking-eth-weekdays">
+                        <div>Sun</div>
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div>Sat</div>
+                    </div>
+                    <div id="tp_eth_grid" class="booking-eth-grid"></div>
+                </div>
+
                 <div class="tab-content" id="tp_tab_content">
                     <div class="tab-pane show active" id="tp_grid_pane" role="tabpanel">
-                        <div class="row mx-0 mt-1 mb-1 p-1 border rounded" style="border-color: #ebe9f1 !important;">
-                            <div class="col-12 d-flex flex-wrap align-items-center justify-content-start p-0" style="gap: 12px;">
-                                <div style="flex: 1; min-width: 200px; max-width: 260px;">
-                                    <input type="text" id="tp_search" class="form-control form-control-sm" placeholder="Search booking #, client, service..." style="border-color: #d8d6de; height: 38px;">
-                                </div>
-                                <div class="d-flex align-items-center" style="flex: 1; min-width: 160px; max-width: 190px; gap: 4px;">
-                                    <input type="text"
-                                          id="tp_date_filter_eth_visible"
-                                          class="form-control form-control-sm tp-date-filter-eth-visible {{ $useEthiopianBookingCalendar ? '' : 'd-none' }}"
-                                          placeholder="DD/MM/YYYY"
-                                          readonly
-                                          autocomplete="off"
-                                          style="border-color: #d8d6de; height: 38px; background: #fff; cursor: pointer;">
-                                    <input type="{{ $useEthiopianBookingCalendar ? 'hidden' : 'date' }}"
-                                          id="tp_date_filter"
-                                          class="{{ $useEthiopianBookingCalendar ? '' : 'form-control form-control-sm' }}"
-                                          style="{{ $useEthiopianBookingCalendar ? '' : 'border-color: #d8d6de; height: 38px;' }}">
-                                </div>
-                                <div class="assignment-filter-item" style="flex: 1; min-width: 160px; max-width: 200px;">
-                                    <select id="tp_type_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Type" data-selected-text-format="count > 0" data-count-selected-text="Type ({0})">
-                                        <option value="spa">Spa</option>
-                                        <option value="salon">Salon</option>
-                                    </select>
-                                </div>
-                                <div class="assignment-filter-item" style="flex: 1; min-width: 180px; max-width: 220px;">
-                                    <select id="tp_category_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Category" data-selected-text-format="count > 0" data-count-selected-text="Category ({0})"></select>
-                                </div>
-                                <div class="assignment-filter-item" style="flex: 1; min-width: 180px; max-width: 220px;">
-                                    <select id="tp_status_filter" class="selectpicker w-100 show-tick" data-style="btn btn-outline-secondary waves-effect" multiple data-live-search="true" data-actions-box="true" data-none-selected-text="Status" data-selected-text-format="count > 0" data-count-selected-text="Status ({0})">
-                                        <option value="pending">Requested</option>
-                                        <option value="store_confirmed">Issued</option>
-                                        <option value="issued">Issued</option>
-                                        <option value="received">Issued (Signed)</option>
-                                        <option value="rejected">Rejected</option>
-                                        <option value="returned">Returned</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <button type="button" id="tp_reset_filters" class="btn btn-outline-secondary btn-sm" style="height: 38px; font-weight: 500; padding: 0 15px;">RESET</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Ethiopian calendar popup for #tp_date_filter — same
-                             booking-eth-calendar-popup structure/behaviour
-                             booking.blade.php's own date-nav uses, ported here
-                             (with a tp_eth_ prefix) since that JS/CSS lives
-                             local to that page, not a global asset. -->
-                        <div id="tp_eth_picker" class="booking-eth-calendar-popup">
-                            <div class="booking-eth-header">
-                                <button type="button" class="tp-eth-year-prev" title="Previous Year">&#171;</button>
-                                <div id="tp_eth_label_year" style="font-size:1.1rem;font-weight:600;text-align:center;"></div>
-                                <button type="button" class="tp-eth-year-next" title="Next Year">&#187;</button>
-                            </div>
-                            <div class="booking-eth-header">
-                                <button type="button" class="tp-eth-month-prev" title="Previous Month">&#10094;</button>
-                                <div id="tp_eth_label_month" style="font-size:1.1rem;font-weight:600;text-align:center;"></div>
-                                <button type="button" class="tp-eth-month-next" title="Next Month">&#10095;</button>
-                            </div>
-                            <div class="booking-eth-weekdays">
-                                <div>Sun</div>
-                                <div>Mon</div>
-                                <div>Tue</div>
-                                <div>Wed</div>
-                                <div>Thu</div>
-                                <div>Fri</div>
-                                <div>Sat</div>
-                            </div>
-                            <div id="tp_eth_grid" class="booking-eth-grid"></div>
-                        </div>
-
                         <section id="tp_grid" class="grid-view wishlist-items mt-1 p-1 bg-light rounded-border mx-0 fit-content"></section>
                         <div id="tp_grid_empty" style="display:none;">No treatment package requests found.</div>
                         <div id="tp_load_more_wrap" style="display:none;">
@@ -1414,7 +1428,15 @@ Treatment Package
         function reloadActiveView() {
             if ($('#tp_list_pane').hasClass('active')) {
                 initListTable();
-                listTable.ajax.reload();
+                // .search().draw() instead of plain .ajax.reload() — this
+                // updates DataTables' own internal "current search" state
+                // (api.search()), which is what dataTables.searchHighlight
+                // reads on every draw to decide what to highlight. Just
+                // injecting search.value into the raw ajax payload (as the
+                // data() callback below still does, belt-and-braces) filters
+                // correctly server-side but leaves DataTables itself unaware
+                // there's an active search term, so nothing gets highlighted.
+                listTable.search(currentSearch).draw();
             } else {
                 loadList(true);
             }
@@ -1566,6 +1588,7 @@ Treatment Package
                 processing: true,
                 serverSide: true,
                 autoWidth: false,
+                searchHighlight: true,
                 pagingType: 'simple',
                 scrollX: true,
                 // Same fixedColumns pattern appointments-list.blade.php's own
@@ -1587,9 +1610,11 @@ Treatment Package
                 // Same bottom row layout appointments-list.blade.php's own
                 // tables use — "Show entries" (l) explicitly on the left,
                 // info center, pagination right, instead of DataTables'
-                // default top/bottom split.
-                dom: `<'row'<'col-sm-6'f><'col-sm-6'>>
-                    <'row'<'col-sm-12'tr>>
+                // default top/bottom split. No 'f' (built-in search box) —
+                // the shared #tp_search above the tabs drives this table's
+                // search too now, so a second, disconnected search box here
+                // would just be confusing.
+                dom: `<'row'<'col-sm-12't>>
                     <'row'<'col-sm-4'l><'col-sm-4 d-flex justify-content-center'i><'col-sm-4 d-flex justify-content-end'p>>`,
                 ajax: {
                     url: "{{ url('/treatment_package/datatable') }}",
@@ -1598,6 +1623,7 @@ Treatment Package
                         d.type_filter = currentTypeFilter();
                         d.category_filter = currentCategoryFilter();
                         d.date = currentDateFilter;
+                        d.search.value = currentSearch;
                     }
                 },
                 columns: [
@@ -1664,7 +1690,7 @@ Treatment Package
             const value = $(this).val();
             searchTimer = setTimeout(function () {
                 currentSearch = value;
-                loadList(true);
+                reloadActiveView();
             }, 350);
         });
 
@@ -1817,6 +1843,7 @@ Treatment Package
                 destroy: true,
                 autoWidth: false,
                 searching: true,
+                searchHighlight: true,
                 ordering: true,
                 info: true,
                 paging: true,
