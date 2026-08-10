@@ -1,7 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\{PurchaseOrder,receiving,Purchasevaulation,Pesuplliers,Purchasevaulationdetail,purchaseOrderDetails,actions,uom,setting,Regitem,customer,store,supplierlog,companyinfo,User,rfq};
+use App\Models\{
+PurchaseOrder,
+receiving,Purchasevaulation,Pesuplliers,
+Purchasevaulationdetail,purchaseOrderDetails,actions,uom,setting,Regitem,customer,store,supplierlog,companyinfo,User,rfq};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
@@ -17,6 +20,7 @@ class PurchaseOrderController extends Controller
 public function index()
 {
     $settingsval = DB::table('settings')->latest()->first();
+    $WitholdMinimumAmount = $settingsval->WitholdMinimumAmount;
     $fiscalyr = $settingsval->FiscalYear;
     $fiscalyears = DB::select('select * from fiscalyear where fiscalyear.FiscalYear<='.$fiscalyr.' order by fiscalyear.FiscalYear DESC');
 
@@ -26,9 +30,7 @@ public function index()
             ->where('purchasevaulations.status', 11)
             ->orderBy('purchasevaulations.id', 'DESC')
             ->get(['rfqs.documentumber as rfqno', 'customers.Name', 'customers.TinNumber', 'purchasevaulations.documentumber', 'purchasevaulations.id']);
-
     $rfq = rfq::where([['status', 3], ['evrequire', 'Required']])->get(['id', 'documentumber']);
-    $item = Regitem::where('id', '>', 1)->orderby('Code', 'asc')->get();
     $uom = uom::orderby('id', 'desc')->get();
     $woreda = DB::select('SELECT regions.Rgn_Name,zones.Zone_Name,woredas.Woreda_Name,woredas.id FROM woredas INNER JOIN zones ON woredas.zone_id=zones.id INNER JOIN regions ON zones.Rgn_Id=regions.id Where woredas.Type=1');
 
@@ -48,7 +50,6 @@ public function index()
         'fiscalyears'   => $fiscalyears,
         'pe'            => $pe,
         'rfq'           => $rfq,
-        'item'          => $item,
         'uom'           => $uom,
         'woreda'        => $woreda,
         'customer'      => $customer,
@@ -59,6 +60,72 @@ public function index()
         'proccesstype'  => $proccesstype,
         'users'         => $users,         // Added users list
         'currentUserId' => $currentUserId, // Added current user ID
+        'WitholdMinimumAmount' => $WitholdMinimumAmount, // Added WitholdMinimumAmount
+    ]);
+}
+public function getItemsAjax(Request $request)
+{
+    $search = $request->term;
+    $page = $request->input('page', 1);
+    $selectedIds = $request->input('selected_ids', []);
+    $perPage = 30;
+
+    $items = Regitem::query()
+        ->join('categories', 'regitems.CategoryId', '=', 'categories.id')
+        ->where('regitems.id', '>', 1)
+        // Exclude previously selected items from current or other rows
+        ->when(!empty($selectedIds) && is_array($selectedIds), function ($query) use ($selectedIds) {
+            return $query->whereNotIn('regitems.id', $selectedIds);
+        })
+        ->when($search, function ($query, $search) {
+            $escapedSearch = addcslashes($search, '%_');
+
+            return $query->where(function ($q) use ($escapedSearch) {
+                $q->where('regitems.Code', 'LIKE', "%{$escapedSearch}%")
+                  ->orWhere('regitems.Name', 'LIKE', "%{$escapedSearch}%")
+                  ->orWhere('regitems.SKUNumber', 'LIKE', "%{$escapedSearch}%")
+                  ->orWhere('categories.name', 'LIKE', "%{$escapedSearch}%");
+            });
+        })
+        ->orderBy('categories.name', 'asc')
+        ->orderBy('regitems.Code', 'asc')
+        ->select([
+            'regitems.id',
+            'regitems.Code',
+            'regitems.Name',
+            'regitems.SKUNumber',
+            'regitems.Type',
+            'regitems.TaxTypeId',
+            'categories.name as category_name',
+        ])
+        ->paginate($perPage, ['*'], 'page', $page);
+
+    // Group items by category name
+    $groupedResults = $items->getCollection()
+        ->groupBy('category_name')
+        ->map(function ($groupItems, $categoryName) {
+            return [
+                'text'     => $categoryName,
+                'children' => $groupItems->map(function ($item) {
+                    $labelParts = array_filter([$item->Code, $item->Name, $item->SKUNumber]);
+
+                    return [
+                        'id'          => $item->id,
+                        'text'        => implode(' - ', $labelParts),
+                        'title'       => $item->Type,
+                        'tax_type_id' => $item->TaxTypeId ?? 0,
+                    ];
+                })->values()->toArray()
+            ];
+        })
+        ->values()
+        ->toArray();
+
+    return response()->json([
+        'results'    => $groupedResults,
+        'pagination' => [
+            'more' => $items->hasMorePages()
+        ]
     ]);
 }
 
@@ -624,18 +691,35 @@ public function purchaseordelist()
         ]);
 
     }
-    public function directgoodlist($id){
-                $comiditylist=purchaseOrderDetails::join('regitems','purchaseordersdetails.itemid','regitems.id')
-                    ->join('uoms','purchaseordersdetails.uom','uoms.id')
-                    ->orderby('purchaseordersdetails.itemid','ASC')
-                    ->where('purchaseordersdetails.purchaseorder_id',$id)
-                    ->get([ DB::raw('CONCAT(regitems.Code," ", regitems.Name," ",regitems.SKUNumber) AS item'),
-                            'regitems.Code','regitems.Name','regitems.SKUNumber','purchaseordersdetails.itemid as goodid','purchaseordersdetails.id as pdetailid',
-                            'purchaseordersdetails.uom','purchaseordersdetails.qty','purchaseordersdetails.price', 'purchaseordersdetails.Total',
-                            'uoms.Name as uomname','uoms.id as uomid','uoms.uomamount'
-                            ]);
-                        return datatables()->of($comiditylist)->addIndexColumn()->toJson();
-    }
+public function directgoodlist($id)
+{
+    $comiditylist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+        ->join('regitems', 'pod.itemid', '=', 'regitems.id')
+        ->join('uoms', 'pod.uom', '=', 'uoms.id')
+        ->where('pod.purchaseorder_id', $id)
+        ->orderBy('pod.itemid', 'ASC')
+        ->get([
+            DB::raw('CONCAT_WS(" ", regitems.Code, regitems.Name, regitems.SKUNumber) AS item'),
+            'regitems.Code',
+            'regitems.Name',
+            'regitems.SKUNumber',
+            'pod.itemid as goodid',
+            'pod.id as pdetailid',
+            'pod.uom',
+            'pod.qty',
+            'pod.price',
+            'pod.beforetax',
+            'pod.tax', // <--- Added tax column
+            'pod.Total',
+            'uoms.Name as uomname',
+            'uoms.id as uomid',
+            'uoms.uomamount'
+        ]);
+
+    return DataTables::of($comiditylist)
+        ->addIndexColumn()
+        ->toJson();
+}
 
     public function directcommoditylist($id){
                 $comiditylist=purchaseOrderDetails::join('woredas','purchaseordersdetails.itemid','woredas.id')
@@ -750,11 +834,11 @@ public function poinfo(Request $request, $id)
             switch ($type) {
                 case 'Direct':
                 case 'PE':
-                    $commoditylist=$this->getdirectorderlists($id);
+                    $itemlist=$this->getdirectorderlists($id);
                     break;
 
                 default:
-                    $commoditylist=0;
+                    $itemlist=0;
                     break;
             }
 
@@ -765,79 +849,81 @@ public function poinfo(Request $request, $id)
                 'po'=>$po,
                 'type'=>$type,
                 'peid'=>$peid,
-                'commoditylist'=>$commoditylist,
+                'itemlist'=>$itemlist,
         ]);
     }
 
-    public function getdirectorderlists($id)
+
+public function getdirectorderlists($id)
 {
     $po = PurchaseOrder::find($id);
-
     if (!$po) {
-        return collect(); // Return empty collection instead of a JsonResponse
+        return collect();
     }
-
     $type = (int) $po->purchaseordertype;
-
     switch ($type) {
         case 1:
-            $comiditylist = purchaseOrderDetails::join('regitems', 'purchaseordersdetails.itemid', '=', 'regitems.id')
-                ->join('uoms', 'purchaseordersdetails.uom', '=', 'uoms.id')
-                ->where('purchaseordersdetails.purchaseorder_id', $id)
-                ->orderBy('purchaseordersdetails.itemid', 'ASC')
+            // Type 1: Goods / Standard Items
+            $itemlist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+                ->join('regitems', 'pod.itemid', '=', 'regitems.id')
+                ->join('uoms', 'pod.uom', '=', 'uoms.id')
+                ->where('pod.purchaseorder_id', $id)
+                ->orderBy('pod.itemid', 'ASC')
                 ->get([
                     DB::raw('CONCAT_WS(" ", regitems.Code, regitems.Name, regitems.SKUNumber) AS item'),
                     'regitems.id as itemid',
                     'regitems.Code',
                     'regitems.Name',
                     'regitems.SKUNumber',
-                    'purchaseordersdetails.itemid as goodid',
-                    'purchaseordersdetails.id as pdetailid',
-                    'purchaseordersdetails.uom',
-                    'purchaseordersdetails.qty',
-                    'purchaseordersdetails.price',
-                    'purchaseordersdetails.Total',
+                    'regitems.TaxTypeId', // <--- MAKE SURE THIS IS SELECTED
+                    'pod.itemid as goodid',
+                    'pod.id as pdetailid',
+                    'pod.uom',
+                    'pod.qty',
+                    'pod.price',
+                    'pod.beforetax',
+                    'pod.tax',
+                    'pod.Total',
                     'uoms.Name as uomname',
                     'uoms.id as uomid',
                     'uoms.uomamount'
                 ]);
             break;
-
         default:
-            $comiditylist = purchaseOrderDetails::join('woredas', 'purchaseordersdetails.itemid', '=', 'woredas.id')
+            // Type Default: Commodity / Location Origin Items
+            $itemlist = purchaseOrderDetails::from('purchaseordersdetails as pod')
+                ->join('woredas', 'pod.itemid', '=', 'woredas.id')
                 ->join('zones', 'woredas.zone_id', '=', 'zones.id')
                 ->join('regions', 'zones.Rgn_Id', '=', 'regions.id')
-                ->join('uoms', 'purchaseordersdetails.uom', '=', 'uoms.id')
-                ->where('purchaseordersdetails.purchaseorder_id', $id)
-                ->orderBy('purchaseordersdetails.itemid', 'ASC')
+                ->join('uoms', 'pod.uom', '=', 'uoms.id')
+                ->where('pod.purchaseorder_id', $id)
+                ->orderBy('pod.itemid', 'ASC')
                 ->get([
                     DB::raw('CONCAT_WS(" ", regions.Rgn_Name, zones.Zone_Name, woredas.Woreda_Name) AS origin'),
-                    'purchaseordersdetails.itemid as supplyworeda',
-                    'purchaseordersdetails.cropyear',
-                    'purchaseordersdetails.proccesstype',
-                    'purchaseordersdetails.uom',
-                    'purchaseordersdetails.qty',
-                    'purchaseordersdetails.totalKg',
-                    'purchaseordersdetails.feresula',
-                    'purchaseordersdetails.price',
-                    'purchaseordersdetails.Total',
-                    'purchaseordersdetails.status',
-                    'purchaseordersdetails.id',
-                    'purchaseordersdetails.rank',
+                    'pod.id as pdetailid',
+                    'pod.itemid as supplyworeda',
+                    'pod.cropyear',
+                    'pod.proccesstype',
+                    'pod.uom',
+                    'pod.qty',
+                    'pod.totalKg',
+                    'pod.feresula',
+                    'pod.price',
+                    'pod.Total',
+                    'pod.status',
+                    'pod.rank',
+                    'pod.grade',
+                    'pod.bagweight',
+                    'pod.ton',
+                    'pod.netkg',
                     'uoms.Name as uomname',
                     'uoms.id as uomid',
                     'uoms.uomamount',
-                    'uoms.bagweight as uombagweight',
-                    'purchaseordersdetails.grade',
-                    'purchaseordersdetails.bagweight',
-                    'purchaseordersdetails.ton',
-                    'purchaseordersdetails.netkg'
+                    'uoms.bagweight as uombagweight'
                 ]);
             break;
     }
-
-    // ✅ Return the raw collection/data, NOT response()->json(...)
-    return $comiditylist;
+    return $itemlist ?? collect();
 }
 
     public function showsupplierpo($id){
@@ -1601,8 +1687,11 @@ public function posavedraftdata(Request $request)
         return in_array((string)$input->purchaseordertype, ['Commodity', '2'], true);
     });
 
-    if ($validator->fails()) {
-        return Response::json(['errors' => $validator->errors()], 422);
+if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'errors'  => $validator->errors(), // or 'errorv2' => $validator->errors()
+        ], 200); // <-- Must be 200 for $.ajax to trigger success()
     }
 
     // 2. Dynamic Array Row Validation Based on Purchase Order Type
@@ -1641,7 +1730,8 @@ public function posavedraftdata(Request $request)
     if (!empty($rules2)) {
         $v2 = Validator::make($request->all(), $rules2);
         if ($v2->fails()) {
-            return Response::json(['errorv2' => $v2->errors()->all()], 422);
+            // Returns HTTP 422 with validation errors
+            return response()->json(['errorv2' => $v2->errors()->all()], 200);
         }
     }
 
@@ -1708,8 +1798,6 @@ public function posavedraftdata(Request $request)
                 'documentno'           => $request->documentno,
                 'ordered_by'           => $request->ordered_by,
                 'paymenttype'          => $request->paymenttype,
-                'header_text'          => $request->headermemo,
-                'footer_text'          => $request->footermemo,
             ]
         );
 
@@ -1737,6 +1825,8 @@ public function posavedraftdata(Request $request)
                             'uom'   => (int)($value['uom'] ?? 0),
                             'qty'   => (int)($value['qauntity'] ?? 0),
                             'price' => (float)($value['unitprice'] ?? 0),
+                            'beforetax' => (float)($value['beforetax'] ?? 0),
+                            'tax'   => (float)($value['taxamount'] ?? 0),
                             'Total' => (float)($value['total'] ?? 0),
                         ];
                     }
