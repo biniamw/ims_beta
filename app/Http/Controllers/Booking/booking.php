@@ -4839,7 +4839,14 @@ class booking extends Controller
       'items' => ['required', 'array', 'min:1'],
       'items.*.id' => ['required', 'integer'],
       'items.*.qty_issued' => ['required', 'numeric', 'min:0'],
+      'reason' => ['required', 'string'],
     ]);
+
+    $reason = trim($validated['reason']);
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Issue reason is required.'], 422);
+    }
 
     $itemAdjustments = collect($validated['items'])
       ->keyBy(fn ($row) => (int) $row['id'])
@@ -4852,7 +4859,7 @@ class booking extends Controller
     $adminEmployeeName = $adminEmployeeName ?: (Auth::user()->FullName ?? Auth::user()->username ?? null);
 
     return app(\App\Http\Controllers\Store\StoreKioskController::class)
-      ->finalizeStoreConfirmation($id, $adminEmployeeId, null, $adminEmployeeName, $itemAdjustments);
+      ->finalizeStoreConfirmation($id, $adminEmployeeId, null, $adminEmployeeName, $itemAdjustments, $reason);
   }
 
   /**
@@ -4872,7 +4879,14 @@ class booking extends Controller
 
     $validated = $request->validate([
       'signature' => ['required', 'string', 'starts_with:data:image/'],
+      'reason' => ['required', 'string'],
     ]);
+
+    $reason = trim($validated['reason']);
+
+    if ($reason === '') {
+      return response()->json(['message' => 'Receive reason is required.'], 422);
+    }
 
     $therapistId = DB::table('booking_services')->where('id', $issueRequest->booking_service_id)->value('therapists_id');
 
@@ -4883,7 +4897,7 @@ class booking extends Controller
     $therapistName = DB::table('employees')->where('id', $therapistId)->value('name');
 
     $receiptResponse = app(\App\Http\Controllers\Store\StoreKioskController::class)
-      ->finalizeReceiptConfirmation($id, $therapistId, $validated['signature'], $therapistName);
+      ->finalizeReceiptConfirmation($id, $therapistId, $validated['signature'], $therapistName, $reason);
 
     if ($receiptResponse->getStatusCode() !== 200) {
       return $receiptResponse;
