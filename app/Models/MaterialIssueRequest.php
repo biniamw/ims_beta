@@ -36,6 +36,13 @@ class MaterialIssueRequest extends Model
     public const STATUS_STORE_CONFIRMED = 34;
     public const STATUS_RETURNED = 35;
     public const STATUS_RECEIVED = 36;
+    // 12 ("Void") already exists in the shared `statuses` lookup table for
+    // an unrelated feature — reused here rather than inserting a
+    // duplicate row. Replaces STATUS_REJECTED for every new
+    // cancel/reject-style action going forward (manual Void, auto-reject
+    // on undone assignment, kiosk PIN-reject); old STATUS_REJECTED (33)
+    // records are left as-is and keep displaying their original label.
+    public const STATUS_VOID = 12;
 
     protected $casts = [
         'approved_at' => 'datetime',

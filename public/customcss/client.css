@@ -415,7 +415,7 @@ re .custom-consent-btn {
   transform: scale(1.01);
 } */
 
-/* Checkbox and Radio Custom Styling */
+/* Checkbox and Radio Custom Styling
 input[type='checkbox'],
 input[type='radio'] {
   -webkit-appearance: none;
@@ -461,7 +461,7 @@ input[type='radio']:checked::before {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-}
+} */
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {

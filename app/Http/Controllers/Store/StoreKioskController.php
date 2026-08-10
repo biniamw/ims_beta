@@ -460,7 +460,6 @@ class StoreKioskController extends Controller
             }
 
             $items = MaterialIssueItem::where('material_issue_request_id', $issueRequest->id)->get();
-            $summaryParts = [];
 
             foreach ($items as $item) {
                 $requestedQty = (float) $item->qty_requested;
@@ -473,11 +472,7 @@ class StoreKioskController extends Controller
 
                 $item->update(['qty_issued' => $qtyIssued]);
 
-                $regitem = DB::table('regitems')->where('id', $item->regitems_id)->first();
-                $itemName = $regitem->Name ?? ('Item #' . $item->regitems_id);
-
                 if ($qtyIssued <= 0) {
-                    $summaryParts[] = $itemName . ' (not issued — removed by officer)';
                     continue;
                 }
 
@@ -499,11 +494,6 @@ class StoreKioskController extends Controller
                     'balance_after' => $newBalance,
                     'employees_id' => $employeeId,
                 ]);
-
-                $qtyDisplay = rtrim(rtrim(sprintf('%.3f', $qtyIssued), '0'), '.');
-                $summaryParts[] = $qtyIssued < $requestedQty
-                    ? $itemName . ' x' . $qtyDisplay . ' (requested ' . rtrim(rtrim(sprintf('%.3f', $requestedQty), '0'), '.') . ')'
-                    : $itemName . ' x' . $qtyDisplay;
             }
 
             $issueRequest->update([
@@ -513,32 +503,24 @@ class StoreKioskController extends Controller
                 'approved_at' => now(),
             ]);
 
-            // Treatment Package's own Issue action requires the admin to
-            // type an actual reason instead of accepting this auto-composed
-            // summary — the kiosk device has no reason-typing UI, so its
-            // own flow (reasonOverride null) keeps the auto-generated text.
-            if ($reasonOverride !== null && trim($reasonOverride) !== '') {
-                $reason = trim($reasonOverride);
-            } elseif ($employeeName && $signature) {
-                $reason = "Confirmed by {$employeeName} (Store Officer) via signature. Items issued: " . implode(', ', $summaryParts) . '.';
-            } elseif ($employeeName) {
-                $reason = "Confirmed by {$employeeName} (Store Officer). Items issued: " . implode(', ', $summaryParts) . '.';
-            } else {
-                $reason = 'Confirmed via kiosk signature (officer not identified). Items issued: ' . implode(', ', $summaryParts) . '.';
-            }
+            // The User Log Information timeline should only ever show a
+            // "Reason:" line the admin actually typed (a reasonOverride) —
+            // not this auto-composed "Confirmed by X..." summary, which
+            // isn't a reason at all, just a system-generated description
+            // of what the Issue action itself already did.
+            $loggedReason = ($reasonOverride !== null && trim($reasonOverride) !== '') ? trim($reasonOverride) : '';
 
             // actions.user_id is a foreign key to `users`, not `employees` —
             // a store officer's PIN/signature identifies an employees.id,
             // which has no relationship to that column (and would only
             // "work" by an id coinciding with an unrelated real user, or
-            // hard-fail the whole confirmation otherwise). The officer's
-            // name is already embedded in $reason above, so this stays
-            // null — matching how reject() (never has an employee) logs.
+            // hard-fail the whole confirmation otherwise) — this stays
+            // null, matching how reject() (never has an employee) logs.
             $this->logMaterialIssueAction(
                 $issueRequest->bookings_id,
-                'Material Issue - Store Confirmed',
+                'TP: Issued',
                 'In Service',
-                $reason,
+                $loggedReason,
                 null
             );
 
@@ -585,21 +567,17 @@ class StoreKioskController extends Controller
                 'received_signature_data' => $signature,
             ]);
 
-            if ($reasonOverride !== null && trim($reasonOverride) !== '') {
-                $reason = trim($reasonOverride);
-            } elseif ($employeeName && $signature) {
-                $reason = "Received by {$employeeName} via signature.";
-            } elseif ($employeeName) {
-                $reason = "Received by {$employeeName}.";
-            } else {
-                $reason = 'Received via kiosk signature (recipient not identified).';
-            }
+            // Same rule as finalizeStoreConfirmation() — only an actual
+            // typed reasonOverride belongs in the log's "Reason:" line, not
+            // an auto-composed "Received by X..." description of the
+            // action that just happened.
+            $loggedReason = ($reasonOverride !== null && trim($reasonOverride) !== '') ? trim($reasonOverride) : '';
 
             $this->logMaterialIssueAction(
                 $issueRequest->bookings_id,
-                'Material Issue Received',
+                'TP: Issued /Received',
                 'In Service',
-                $reason,
+                $loggedReason,
                 null
             );
 
@@ -636,17 +614,21 @@ class StoreKioskController extends Controller
             }
 
             $issueRequest->update([
-                'statuses_id' => MaterialIssueRequest::STATUS_REJECTED,
+                'statuses_id' => MaterialIssueRequest::STATUS_VOID,
                 'rejected_by_store_device_id' => $device->id ?? null,
                 'rejected_at' => now(),
                 'reason' => $reason,
             ]);
 
+            // $reason here is the officer's own selection from
+            // REJECT_REASONS (a real, user-chosen reason, not a
+            // system-composed description) — logged as-is, without the
+            // "Rejected via store kiosk (...)." framing wrapped around it.
             $this->logMaterialIssueAction(
                 $issueRequest->bookings_id,
-                'Material Issue Rejected',
+                'TP: Void',
                 'In Service',
-                'Rejected via store kiosk (' . ($device->name ?? 'unknown device') . "). Reason: {$reason}.",
+                $reason,
                 null
             );
 
