@@ -1095,7 +1095,7 @@ class PayrollController extends Controller
                         $total_earning += $overtime;
                     }
 
-                    $getAdditionOrDeduction=DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type,payrolladditions.id AS payrolladd_deduct_id FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$empid.' AND payrolladditions.Status="Approved" AND "'.$month.'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
+                    $getAdditionOrDeduction=DB::select('SELECT payrolladdetails.salarytypes_id,payrolladdetails.Amount,payrolladditions.type,payrolladditions.id AS payrolladd_deduct_id FROM payrolladdetails LEFT JOIN payrolladditions ON payrolladdetails.payrolladditions_id=payrolladditions.id WHERE payrolladdetails.employees_id='.$empid.' AND payrolladditions.Status="Approved" AND "'.Carbon::parse($end_date)->format('Y-m').'" BETWEEN payrolladditions.PayRangeFrom AND payrolladditions.PayRangeTo');
                     foreach($getAdditionOrDeduction as $pad){
                         $salarytypeprop = salarytype::where('id',$pad->salarytypes_id)->first();
                         if($pad->type == 1){
