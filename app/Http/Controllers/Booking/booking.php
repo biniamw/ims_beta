@@ -4736,6 +4736,16 @@ class booking extends Controller
       abort(404, $details['message'] ?? 'Treatment package request not found.');
     }
 
+    // The captured signature is a canvas.toDataURL() PNG — canvases are
+    // transparent by default, so this has an alpha channel just like the
+    // logo did. mPDF's alpha/soft-mask handling produces a broken image
+    // embed (structurally present in the PDF, but PDF viewers show it as a
+    // broken-image icon) rather than a hard error, so this has to be
+    // flattened onto white before it ever reaches mPDF.
+    if (!empty($details['received_signature'])) {
+      $details['received_signature'] = $this->flattenPngDataUriAlpha($details['received_signature']);
+    }
+
     $mpdf = new \Mpdf\Mpdf([
       'margin_left' => 0,
       'margin_right' => 0,
@@ -4762,6 +4772,43 @@ class booking extends Controller
     $mpdf->WriteHTML($html);
 
     return $mpdf->Output("TreatmentPackage-{$details['tp_number']}.pdf", 'I');
+  }
+
+  /**
+   * Flattens a base64 PNG data URI onto a white background, stripping its
+   * alpha channel — same fix as the static Rome Beauty Spa logo needed
+   * (see public/image/rome_beauty_spa_logo_flat.png), just applied at
+   * request time since this is per-signature captured data, not a file
+   * that can be pre-processed once. Returns the original value unchanged
+   * if it isn't a decodable PNG data URI.
+   */
+  private function flattenPngDataUriAlpha(string $dataUri): string
+  {
+    if (!preg_match('/^data:image\/png;base64,(.+)$/', $dataUri, $matches)) {
+      return $dataUri;
+    }
+
+    $binary = base64_decode($matches[1]);
+    $source = $binary ? @imagecreatefromstring($binary) : false;
+
+    if (!$source) {
+      return $dataUri;
+    }
+
+    $width = imagesx($source);
+    $height = imagesy($source);
+    $flattened = imagecreatetruecolor($width, $height);
+    $white = imagecolorallocate($flattened, 255, 255, 255);
+    imagefill($flattened, 0, 0, $white);
+    imagealphablending($flattened, true);
+    imagecopy($flattened, $source, 0, 0, 0, 0, $width, $height);
+    imagesavealpha($flattened, false);
+
+    ob_start();
+    imagepng($flattened);
+    $flatBinary = ob_get_clean();
+
+    return 'data:image/png;base64,' . base64_encode($flatBinary);
   }
 
   /**
