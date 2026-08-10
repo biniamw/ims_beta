@@ -339,10 +339,15 @@ Route::group(['middleware' => ['auth']], function() {
     Route::get('/treatment_package', [booking::class, 'treatment_package_index']);
     Route::get('/treatment_package/list', [booking::class, 'treatmentPackageList']);
     Route::get('/treatment_package/datatable', [booking::class, 'treatmentPackageDataTable']);
+    Route::get('/treatment_package/category-options', [booking::class, 'treatmentPackageCategoryOptions']);
     Route::get('/treatment_package/{id}/details', [booking::class, 'treatmentPackageDetails']);
+    Route::get('/treatment_package/{id}/print', [booking::class, 'treatmentPackagePrint']);
     Route::post('/treatment_package/{id}/issue', [booking::class, 'treatmentPackageIssue']);
+    Route::post('/treatment_package/{id}/receive', [booking::class, 'treatmentPackageReceive']);
     Route::post('/treatment_package/{id}/undo-issue', [booking::class, 'treatmentPackageUndoIssue']);
+    Route::post('/treatment_package/{id}/undo-receive', [booking::class, 'treatmentPackageUndoReceive']);
     Route::post('/treatment_package/{id}/return', [booking::class, 'treatmentPackageReturn']);
+    Route::post('/treatment_package/{id}/undo-return', [booking::class, 'treatmentPackageUndoReturn']);
     Route::get('/treatment_package/{id}/log', [booking::class, 'treatmentPackageActionLog']);
     // patients' module routes
     Route::get('/patients', 'Clinic\DNPatientController@patients')->name('patients');
