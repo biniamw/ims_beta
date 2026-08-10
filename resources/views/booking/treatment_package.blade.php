@@ -873,6 +873,11 @@ Treatment Package
                         <tbody id="tp_issue_items_body"></tbody>
                     </table>
                 </div>
+                <div class="form-group mt-1">
+                    <label class="info_lbl">Issue Reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control form-control-sm" id="tp_issue_reason" placeholder="Enter issue reason"></textarea>
+                    <small class="text-danger" id="tp_issue_reason_error" style="display:none;">Issue reason is required.</small>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-info" id="tp_issue_confirm_btn">Issue</button>
@@ -957,6 +962,11 @@ Treatment Package
                             <button type="button" class="btn btn-outline-secondary btn-sm" id="tp_receive_signature_clear">Clear</button>
                         </div>
                     </div>
+                </div>
+                <div class="form-group mt-1">
+                    <label class="info_lbl">Receive Reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control form-control-sm" id="tp_receive_reason" placeholder="Enter receive reason"></textarea>
+                    <small class="text-danger" id="tp_receive_reason_error" style="display:none;">Receive reason is required.</small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -2150,6 +2160,8 @@ Treatment Package
 
         function resetIssueModal() {
             $('#tp_issue_confirm_btn').prop('disabled', false);
+            $('#tp_issue_reason').val('');
+            $('#tp_issue_reason_error').hide();
         }
 
         function openIssueModal(details) {
@@ -2164,6 +2176,16 @@ Treatment Package
 
         $('#tp_issue_confirm_btn').on('click', function () {
             const $btn = $(this);
+            const reason = ($('#tp_issue_reason').val() || '').trim();
+
+            if (!reason) {
+                $('#tp_issue_reason_error').show();
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('Issue reason is required.');
+                }
+                return;
+            }
+            $('#tp_issue_reason_error').hide();
 
             const items = $('#tp_issue_items_body tr').map(function () {
                 return {
@@ -2176,7 +2198,8 @@ Treatment Package
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/issue", {
                 _token: $('input[name="_token"]').first().val(),
-                items: items
+                items: items,
+                reason: reason
             }).done(function (res) {
                 if (typeof toastr !== 'undefined') {
                     toastr.success(res.message || 'Issued.');
@@ -2271,6 +2294,8 @@ Treatment Package
         function resetReceiveModal() {
             $('#tp_receive_confirm_btn').prop('disabled', false);
             $('#tp_receive_signature_error').hide();
+            $('#tp_receive_reason').val('');
+            $('#tp_receive_reason_error').hide();
         }
 
         function openReceiveModal(details) {
@@ -2300,13 +2325,25 @@ Treatment Package
                 return;
             }
 
+            const reason = ($('#tp_receive_reason').val() || '').trim();
+
+            if (!reason) {
+                $('#tp_receive_reason_error').show();
+                if (typeof toastr !== 'undefined') {
+                    toastr.error('Receive reason is required.');
+                }
+                return;
+            }
+            $('#tp_receive_reason_error').hide();
+
             const signature = document.getElementById('tp_receive_signature_canvas').toDataURL('image/png');
 
             $btn.prop('disabled', true);
 
             $.post("{{ url('/treatment_package') }}/" + encodeURIComponent(activeRequestId) + "/receive", {
                 _token: $('input[name="_token"]').first().val(),
-                signature: signature
+                signature: signature,
+                reason: reason
             }).done(function (res) {
                 if (typeof toastr !== 'undefined') {
                     toastr.success(res.message || 'Received.');

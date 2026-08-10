@@ -444,11 +444,11 @@ class StoreKioskController extends Controller
      * signature (that page is already behind an authenticated session, not
      * an anonymous kiosk device).
      */
-    public function finalizeStoreConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName, $itemAdjustments = null)
+    public function finalizeStoreConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName, $itemAdjustments = null, ?string $reasonOverride = null)
     {
         $itemAdjustments = $itemAdjustments ?? collect();
 
-        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName, $itemAdjustments) {
+        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName, $itemAdjustments, $reasonOverride) {
             $issueRequest = MaterialIssueRequest::where('id', $requestId)->lockForUpdate()->first();
 
             if (!$issueRequest) {
@@ -513,7 +513,13 @@ class StoreKioskController extends Controller
                 'approved_at' => now(),
             ]);
 
-            if ($employeeName && $signature) {
+            // Treatment Package's own Issue action requires the admin to
+            // type an actual reason instead of accepting this auto-composed
+            // summary — the kiosk device has no reason-typing UI, so its
+            // own flow (reasonOverride null) keeps the auto-generated text.
+            if ($reasonOverride !== null && trim($reasonOverride) !== '') {
+                $reason = trim($reasonOverride);
+            } elseif ($employeeName && $signature) {
                 $reason = "Confirmed by {$employeeName} (Store Officer) via signature. Items issued: " . implode(', ', $summaryParts) . '.';
             } elseif ($employeeName) {
                 $reason = "Confirmed by {$employeeName} (Store Officer). Items issued: " . implode(', ', $summaryParts) . '.';
@@ -555,9 +561,9 @@ class StoreKioskController extends Controller
      * chained right after finalizeStoreConfirmation() — see that method's
      * own docblock.
      */
-    public function finalizeReceiptConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName)
+    public function finalizeReceiptConfirmation($requestId, ?int $employeeId, ?string $signature, ?string $employeeName, ?string $reasonOverride = null)
     {
-        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName) {
+        $result = DB::transaction(function () use ($requestId, $employeeId, $signature, $employeeName, $reasonOverride) {
             $issueRequest = MaterialIssueRequest::where('id', $requestId)->lockForUpdate()->first();
 
             if (!$issueRequest) {
@@ -579,7 +585,9 @@ class StoreKioskController extends Controller
                 'received_signature_data' => $signature,
             ]);
 
-            if ($employeeName && $signature) {
+            if ($reasonOverride !== null && trim($reasonOverride) !== '') {
+                $reason = trim($reasonOverride);
+            } elseif ($employeeName && $signature) {
                 $reason = "Received by {$employeeName} via signature.";
             } elseif ($employeeName) {
                 $reason = "Received by {$employeeName}.";
